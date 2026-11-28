@@ -17,6 +17,7 @@
 // key and unit, and never assumes that two domains expose the same ones.
 #include "foundation/Result.h"
 #include "optimization/Design.h"
+#include "optimization/Objectives.h"
 
 #include <nlohmann/json.hpp>
 
@@ -70,6 +71,15 @@ struct ModelInfo {
     double typicalSeconds = 0.0;  // rough cost of one evaluation, for algorithm selection
 };
 
+// A constraint an adapter requires of every problem that uses it, with the reason
+// (RES-OPT-026): a run adds it when the problem does not already hold one with the
+// same id, and says so in its notes. Nothing the adapter knows to be infeasible can
+// then reach a result unmarked.
+struct RequiredConstraint {
+    DesignConstraint constraint;
+    std::string reason;
+};
+
 struct Capabilities {
     std::string adapterId;
     std::string domain;     // "acoustic", "mechanical", "electromagnetic"
@@ -79,6 +89,7 @@ struct Capabilities {
     std::vector<ModelInfo> models;
     std::map<std::string, double, std::less<>> constants;  // names usable in expressions ("wavelength")
     std::vector<std::string> limitations;
+    std::vector<RequiredConstraint> requiredConstraints;
     bool threadSafe = true;        // evaluate() may run concurrently
     bool providesGradients = false;  // exact gradients; none of the current adapters does
     bool supportsLinearInverse = false;

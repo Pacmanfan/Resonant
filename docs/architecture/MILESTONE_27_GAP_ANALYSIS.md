@@ -68,6 +68,14 @@
 | External engines (LAMMPS, GROMACS, Quantum ESPRESSO ...) | X | none installed; detection only | -006: adapters with applicability (in-house static lattice runs; LAMMPS decks and parser, run only when found; GROMACS applicability only) |
 | The atomistic-to-continuum data bridge (conditions, statistics, units, frames) | P | partly in `multiscale::Derivation` | -006: transferred-property records with orders, frames, conditions, uncertainty and provenance, as computed material fields |
 
+## 5a. Manufacturing and design (Part V, REQ-CHAT-20261128-007)
+
+| Item | Now | Gap | Phase |
+|---|---|---|---|
+| Manufacturing constraints: feature, layer, material class, temperature, size, residual stress, interface | V | no substrate compatibility, aspect ratio or tolerance violation; no margins | -007: substrate classes, aspect ratios, tolerances as violations, margins (ADR-000236) |
+| Manufacturing in optimization | P | reported as a quantity; the default mode did not enforce it, "ignore" relaxed it silently | -007: required by the adapter (RES-OPT-026); `report` flags each violating design; `ignore` refused |
+| Competing objectives with the new physics | P | the lumped harvester only; no 3D conversion; no field variables | -007: the 3D piezoelectric harvester of a stack; power-law field exponents as variables; process tolerances for robust runs |
+
 ## 6. GUI and visualization
 
 | Item | Now | Gap | Phase |

@@ -1,13 +1,16 @@
-// Inverse design of architectures (RES-FAM-014, -020): a thickness moves the
-// frequency the expected way, a material choice changes the result, an
-// architecture that cannot be made is identified (constrained or rejected), and
-// two competing objectives (harvesting against the stiffness a load-bearing
-// function needs) give a Pareto set whose trade-off is kept.
+// Inverse design of architectures (RES-FAM-014, -020, -023; RES-OPT-026): a thickness
+// moves the frequency the expected way, a material choice changes the result, an
+// architecture that cannot be made is identified (constrained or rejected), two
+// competing objectives give a Pareto set whose trade-off is kept, the manufacturing
+// constraint is required of every problem and never relaxed silently ('report'
+// flags every violating design, 'ignore' is refused), a graded field's exponent is
+// a design variable, and the processes' repeatability makes a robust run.
 #include "MatterFixture.h"
 
 #include "coupling/MatterAdapter.h"
 #include "optimization/Engine.h"
 #include "optimization/Persistence.h"
+#include "optimization/Problem.h"
 
 #include <gtest/gtest.h>
 
@@ -105,3 +108,168 @@ TEST(MatterOptimization, CompetingObjectivesGiveAParetoSet)
     for (size_t i : r.pareto)
         EXPECT_DOUBLE_EQ(r.candidates[i].evaluation.quantities.at("manufacturing.violations"), 0.0);
 }
+
+namespace {
+
+// The trade-off problem over the substrate and PZT thicknesses, with its space built from
+// the adapter's offered variables and no constraint of its own.
+OptimizationProblem tradeoff(const Project& p, const json& mode, const DesignEvaluator& ev, int evaluations)
+{
+    OptimizationProblem problem = resonant::optimization::workspaceOf(p).problems.front();
+    problem.adapterConfig["manufacturing"] = mode;
+    problem.constraints.clear();
+    problem.space.variables.clear();
+    for (const auto& v : ev.capabilities().variables)
+        problem.space.variables.push_back(v);
+    problem.algorithm.maxEvaluations = evaluations;
+    return problem;
+}
+
+bool mentions(const std::vector<std::string>& lines, const std::string& text)
+{
+    return std::any_of(lines.begin(), lines.end(), [&](const std::string& l) { return l.find(text) != std::string::npos; });
+}
+
+}  // namespace
+
+TEST(MatterOptimization, TheManufacturingConstraintIsRequiredAndInfeasibleDesignsStayVisible)
+{
+    auto p = example("g-thickness-tradeoff.resonant");
+    json config = resonant::optimization::workspaceOf(*p).problems.front().adapterConfig;
+    auto ev = matterAdapter(*p, config);
+    ASSERT_TRUE(ev);
+    const auto& required = ev->capabilities().requiredConstraints;
+    ASSERT_EQ(required.size(), 1u);
+    EXPECT_EQ(required.front().constraint.quantity, "manufacturing.violations");
+    EXPECT_TRUE(required.front().constraint.hard);
+    // A problem without the constraint gets it, and says so.
+    OptimizationProblem problem = tradeoff(*p, "constrain", *ev, 96);
+    auto run = runOptimization(problem, ev);
+    ASSERT_TRUE(run.ok()) << run.message();
+    const RunRecord& r = run.value();
+    EXPECT_TRUE(mentions(r.notes, "the adapter requires the constraint")) << "the added constraint is stated";
+    bool listed = false;
+    for (const auto& k : r.problem["constraints"])
+        listed = listed || k.value("quantity", std::string()) == "manufacturing.violations";
+    EXPECT_TRUE(listed) << "the run's problem records the constraint it was run with";
+    int infeasible = 0;
+    for (const auto& c : r.candidates)
+        if (c.evaluation.ok() && c.evaluation.quantities.at("manufacturing.violations") > 0.0) {
+            ++infeasible;
+            EXPECT_FALSE(c.feasible) << "a design that cannot be made is never feasible";
+        }
+    EXPECT_GT(infeasible, 0) << "the space reaches below the printable 0.3 mm: such designs are evaluated and kept, marked infeasible";
+    ASSERT_FALSE(r.pareto.empty());
+    for (size_t i : r.pareto)
+        EXPECT_DOUBLE_EQ(r.candidates[i].evaluation.quantities.at("manufacturing.violations"), 0.0);
+    // A problem that already holds an equivalent constraint is not given a second one.
+    OptimizationProblem own = resonant::optimization::workspaceOf(*p).problems.front();
+    own.algorithm.maxEvaluations = 24;
+    auto ownRun = runOptimization(own, ev);
+    ASSERT_TRUE(ownRun.ok()) << ownRun.message();
+    EXPECT_FALSE(mentions(ownRun.value().notes, "the adapter requires the constraint"));
+    // The record, saved and reloaded, keeps the front and the infeasible candidates.
+    auto back = runRecordFromJson(toJson(r));
+    ASSERT_TRUE(back.ok()) << back.message();
+    EXPECT_EQ(back.value().pareto, r.pareto);
+    EXPECT_EQ(back.value().candidates.size(), r.candidates.size());
+}
+
+TEST(MatterOptimization, ReportModeFlagsEveryViolatingDesignAndIgnoreIsRefused)
+{
+    auto p = example("g-thickness-tradeoff.resonant");
+    json config = resonant::optimization::workspaceOf(*p).problems.front().adapterConfig;
+    config["manufacturing"] = "report";
+    auto ev = matterAdapter(*p, config);
+    ASSERT_TRUE(ev);
+    EXPECT_TRUE(ev->capabilities().requiredConstraints.empty());
+    EXPECT_TRUE(mentions(ev->capabilities().limitations, "reported, not enforced"));
+    auto run = runOptimization(tradeoff(*p, "report", *ev, 96), ev);
+    ASSERT_TRUE(run.ok()) << run.message();
+    int violating = 0;
+    for (const auto& c : run.value().candidates)
+        if (c.evaluation.ok() && c.evaluation.quantities.at("manufacturing.violations") > 0.0) {
+            ++violating;
+            EXPECT_TRUE(mentions(c.evaluation.warnings, "reported, not enforced")) << "every violating evaluation says so";
+        }
+    EXPECT_GT(violating, 0);
+    config["manufacturing"] = "ignore";
+    auto ignored = resonant::coupling::bindMatterAdapter(designSnapshot(*p), config);
+    ASSERT_FALSE(ignored.ok());
+    EXPECT_NE(ignored.message().find("silently"), std::string::npos) << ignored.message();
+    config["manufacturing"] = "sometimes";
+    EXPECT_FALSE(resonant::coupling::bindMatterAdapter(designSnapshot(*p), config).ok());
+}
+
+TEST(MatterOptimization, AGradedFieldsExponentIsADesignVariable)
+{
+    auto p = example("d-graded-metal-ceramic.resonant");
+    resonant::matter::Architecture a = architecture(*p, "arch-step");
+    // A density graded through the alumina layer by a power law.
+    resonant::materials::MaterialField rho;
+    rho.id = "rho-alumina";
+    rho.region = "alumina";
+    rho.property = "mechanical.density";
+    rho.value0 = {3950.0};
+    rho.value1 = {1500.0};
+    rho.profile = "power-law";
+    rho.exponent = 1.0;
+    rho.coordinate = 2;
+    rho.q0 = 0.0;
+    rho.q1 = 0.1;
+    a.materialFields = {rho};
+    put(*p, a);
+    const json options{{"mesh", {{"elementsU", 6}, {"elementsV", 1}}}, {"modes", 1}};
+    const json analysis{{"analysis", "layered-solid"}, {"options", options}};
+    auto ev = matterAdapter(*p, {{"architecture", "arch-step"}, {"stack", "st-fgm"}, {"analyses", json::array({analysis})}});
+    ASSERT_TRUE(ev);
+    const std::string g = "matter/field/rho-alumina/exponent";
+    ASSERT_NE(ev->capabilities().variable(g), nullptr);
+    const Evaluation linear = ev->evaluate({{g, 1.0}}, "matter.analyses");
+    const Evaluation steep = ev->evaluate({{g, 3.0}}, "matter.analyses");
+    ASSERT_TRUE(linear.ok() && steep.ok()) << linear.message << steep.message;
+    // s^3 stays near the dense value over more of the range: more mass.
+    EXPECT_GT(steep.quantities.at("layered-solid.mass"), linear.quantities.at("layered-solid.mass"));
+    EXPECT_EQ(ev->evaluate({{g, -1.0}}, "matter.analyses").status, Evaluation::Status::InvalidDesign);
+}
+
+TEST(MatterOptimization, TheProcessesRepeatabilityMakesARobustRun)
+{
+    auto p = example("g-thickness-tradeoff.resonant");
+    const resonant::matter::Architecture a = architecture(*p, "arch-bonded");
+    const auto tolerances = resonant::coupling::manufacturingTolerances(a, "st-beam");
+    ASSERT_EQ(tolerances.size(), 2u);
+    EXPECT_EQ(tolerances.front().binding, "matter/layer/st-beam/0/thickness");
+    EXPECT_EQ(tolerances.front().distribution, Distribution::Normal);
+    EXPECT_TRUE(tolerances.front().relative);
+    EXPECT_DOUBLE_EQ(tolerances.front().width, 0.05);
+    EXPECT_NE(tolerances.front().source.find("repeatability"), std::string::npos);
+    json config = resonant::optimization::workspaceOf(*p).problems.front().adapterConfig;
+    config["variables"] = json::array({"matter/layer/st-beam/0/thickness"});
+    auto ev = matterAdapter(*p, config);
+    ASSERT_TRUE(ev);
+    OptimizationProblem problem = tradeoff(*p, "constrain", *ev, 4);
+    problem.objectives.resize(1);  // the stiffness only
+    problem.objectives[0] = resonant::optimization::workspaceOf(*p).problems.front().objectives[1];
+    problem.space.variables.front().lower = 3.1e-4;  // just above the printable 0.3 mm
+    problem.space.variables.front().upper = 4.0e-4;
+    problem.space.variables.front().initial = 4.0e-4;
+    problem.algorithm.algorithm = "sweep";
+    problem.algorithm.pointsPerVariable = 2;
+    problem.robust.enabled = true;
+    problem.robust.parameters = {tolerances.front()};
+    problem.robust.samples = 32;
+    problem.robust.requiredProbability = 0.95;
+    auto run = runOptimization(problem, ev);
+    ASSERT_TRUE(run.ok()) << run.message();
+    std::map<long, const Candidate*> byMicrons;
+    for (const auto& c : run.value().candidates)
+        byMicrons[std::lround(c.point.values.begin()->second * 1e6)] = &c;
+    ASSERT_TRUE(byMicrons.count(310) && byMicrons.count(400));
+    // 0.31 mm: nominally makeable, but 5 % repeatability takes about a quarter of the parts below 0.3 mm.
+    EXPECT_DOUBLE_EQ(byMicrons[310]->evaluation.quantities.at("manufacturing.violations"), 0.0);
+    EXPECT_FALSE(byMicrons[310]->feasible);
+    // 0.40 mm: five standard deviations from the limit.
+    EXPECT_TRUE(byMicrons[400]->feasible);
+}
+

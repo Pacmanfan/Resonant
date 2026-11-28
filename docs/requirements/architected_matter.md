@@ -1,6 +1,6 @@
 # Functionally Architected Matter
 
-**Owner of:** `RES-FAM-001..021`
+**Owner of:** `RES-FAM-001..024`
 **Source:** REQ-CHAT-20261127-001 (the foundational architecture prompt "Functionally Architected Matter and Emergent Physical Systems")
 **Refines:** `multiscale.md` RES-MSC-001..014 (lineage, homogenization), `metamaterials.md` RES-META-001..012 (effective properties), `coupled_engine.md` RES-CEME-001..016 (physical systems), `material_state.md` RES-DMS-001..014, `optimization.md` RES-OPT-001..025, `laboratory.md` RES-LAB-001..018, `accounting.md` RES-ACC-001..016
 **Decisions:** ADR-000228 (builds on ADR-000220, ADR-000224, ADR-000225, ADR-000226, ADR-000227)
@@ -346,4 +346,61 @@ Invalid tensors are refused. The three-dimensional analyses read the fields
 element by element; an analysis that does not read them refuses the stack
 with the reason.
 *Verification:* `MaterialFields.*`, `MatterAnalyses.MaterialFieldsReachTheThreeDimensionalSolidAndOnlyIt`.
+
+### RES-FAM-022 — Manufacturing constraints: substrates, aspect ratios, tolerances, margins
+
+Besides layer thickness, feature size, material classes, process temperature,
+size and residual stress, the manufacturing check reports what follows, from
+the processes' stated values only:
+- **Substrate:** a process applied onto a layer whose material class it does
+  not take (`substrateClasses`, checked against the layer below; a missing
+  class is not assessed).
+- **Aspect ratio:** a feature taller than the process allows for its width,
+  for sub-volume regions and for patterned lines and gaps (`maxAspectRatio`).
+- **Tolerance:** a stated thickness tolerance tighter than the process's
+  repeatability (the relative standard deviation of what it makes). This is a
+  violation: the tolerance cannot be met.
+
+It also gives the built-in stress's margins: the smallest limit / |stress|
+against the processes' limits and against the cohesive interfaces' strength.
+It lists each layer's process tolerance, with its source.
+*Verification:* `MatterManufacturing.SubstrateAspectRatioAndTheMarginsOfTheBuiltInStress`, `MatterManufacturing.ThicknessFeatureMaterialAndSequenceViolations`, `MatterManufacturing.TheTolerancesOfAStackAreTheProcessesStatedRepeatability`.
+
+### RES-FAM-023 — Manufacturing-aware multi-objective design
+
+The architecture adapter never relaxes the stated manufacturing constraints
+silently. In the default mode `constrain`, it requires that a design break
+none of them (RES-OPT-026): an infeasible design is evaluated and kept, marked
+infeasible, and is never on the Pareto front. Mode `reject` makes it an invalid
+design. Mode `report` evaluates without enforcing, and the adapter and every
+violating evaluation say so. `ignore` is refused.
+
+The adapter offers as quantities:
+- the stack analyses' metrics: conversion efficiency, stiffness, mass, thermal
+  and electrical performance, interface failure indices;
+- manufacturing feasibility, its violations and the built-in stress's margins.
+
+A power-law material field's exponent is a design variable. The processes'
+repeatability gives the uncertain thicknesses of robust optimization. The
+Pareto front and every candidate are saved and reloaded with the run.
+*Verification:* `MatterOptimization.*`.
+
+### RES-FAM-024 — The three-dimensional piezoelectric harvester of a stack
+
+The analysis `piezoelectric-solid` solves a stack as the three-dimensional
+piezoelectric continuum:
+- electrodes on both faces of each piezoelectric layer, driving one resistive
+  load in parallel;
+- a harmonic base excitation along the stack's normal.
+
+It reports the load power, the conversion efficiency, the input and damping
+power, the voltage, the capacitance, the short- and open-circuit frequencies,
+the coupling k² and the energy-balance residual.
+
+Its piezoelectric constants are the region's tensor material fields
+(piezoelectric.e, electromagnetic.permittivity as eps^S, mechanical.stiffness
+as c^E). A piezoelectric region without them is refused with what is missing,
+and a graded piezoelectric layer is refused. Without a stated loss it warns
+that the efficiency is 1 by construction.
+*Verification:* `MatterPiezoelectricSolid.*`; `MatterPanelTest.TheThreeDimensionalHarvesterIsOfferedAndSaysWhatItNeeds`.
 

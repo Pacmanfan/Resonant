@@ -93,3 +93,25 @@ Antennas (dipole, monopole, small loop; induced EMF): `antenna.inputResistance`,
 `antenna.returnLossDb`, `antenna.vswr`, `antenna.directivityDbi`,
 `antenna.gainDbi` (directivity x radiation efficiency), `antenna.realizedGainDbi`
 (gain x (1 - \|Gamma\|^2)), `antenna.efficiency`.
+
+## Architecture quantities (`matter` adapter)
+
+The quantities are `<analysis>.<metric>` of the configured stack analyses
+(`docs/materials/SOLVER_CAPABILITY_MATRIX.md`), plus those of the
+manufacturing check. The competing objectives of a manufacturing-aware design
+(ADR-000236):
+
+| Objective | Quantity |
+|---|---|
+| energy conversion efficiency | `harvester.efficiency` (lumped cantilever), `piezoelectric-solid.efficiency` (3D) |
+| harvested power | `harvester.power`, `piezoelectric-solid.power` |
+| stiffness | `laminate.bendingStiffness`, `laminate.Ex`, `layered-solid.compliance` (static) |
+| mass | `laminate.massPerArea`, `layered-solid.mass` |
+| thermal performance | `thermal.resistance`, `thermal.effectiveConductivity`, `layered-solid-thermal.heatIn` |
+| electrical performance | `electrical.seriesResistance`, `electrical.capacitancePerArea` |
+| manufacturing feasibility | `manufacturing.violations` (required as a constraint by default), `manufacturing.feasible` |
+| reliability | `layered-solid.maxFailureIndex`, `manufacturing.residualStressMargin`, `manufacturing.interfaceMargin`, and robust constraint probability under the process tolerances |
+
+With several objectives, NSGA-II keeps the feasible Pareto front, and the run
+record keeps every candidate, feasible or not.
+

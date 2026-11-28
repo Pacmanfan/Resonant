@@ -17,6 +17,7 @@ field that a solver's input could hold is not thereby supported.
 | coupled-engine | the layered slab of the engine | thermal, electromagnetic | isotropic, through-thickness conductivity, graded, composition | perfect, thermal contact resistance | - | k, rho, c |
 | layered-solid | 3D layered solid, 20-node hexahedra (`mechanics/LayeredSolid`) | mechanical | isotropic, graded (sublayers), composition, tensor fields (stiffness, density) | perfect, perfect-bonding, finite-stiffness, sliding, frictional-contact | - | E, nu, rho |
 | layered-solid-thermal | 3D layered conduction, 20-node hexahedra | thermal | isotropic, graded (sublayers), composition, tensor fields (conductivity) | perfect, thermal contact resistance | - | k |
+| piezoelectric-solid | 3D piezoelectric harvester, 20-node hexahedra with a nodal potential (`mechanics/PiezoelectricSolid`) | electromechanical | isotropic passive layers, graded (sublayers, passive only), composition, tensor fields (the piezoelectric region's e, eps^S, c^E are required) | perfect, bonded, finite stiffness, sliding | - | E, nu, rho; the piezoelectric fields |
 
 Every analysis also declares its dimensionality, scales, couplings,
 nonlinearities, limitations, inputs and outputs. The main limitations:
@@ -32,6 +33,7 @@ nonlinearities, limitations, inputs and outputs. The main limitations:
 | coupled-engine | the slab geometry; electromagnetic interfaces perfect; anisotropy only through the thickness |
 | layered-solid | linear, small displacements; isotropic layers (an in-plane orthotropic set lacks the 3D constants); no damage evolution; debonded regions without contact; holonomic friction |
 | layered-solid-thermal | steady, isotropic, no radiation; faces without a condition insulated |
+| piezoelectric-solid | linear, harmonic base excitation along the normal; all piezoelectric layers on one load in parallel; constants only from tensor fields (the piezoelectric set's d31 / eps33T do not give the 3D tensors); a graded piezoelectric layer refused; without a stated loss the efficiency is 1 by construction (warned) |
 
 What none of them represents: cohesive damage evolution, dielectric,
 charge-transfer, diffusive and reactive interfaces; out-of-plane orientations

@@ -1,6 +1,6 @@
 # Optimization, Inverse Design, Geometry Optimization and Automated Engineering
 
-**Owner of:** `RES-OPT-001..025`
+**Owner of:** `RES-OPT-001..026`
 **Source:** REQ-CHAT-20261126-009 (Prompt 13, "Advanced optimization, inverse design, geometry optimization and automated engineering")
 **Refines:** `product.md` RES-PRODUCT-004 (inverse field design) and RES-PRODUCT-010 (optimization); `acoustics.md` RES-ACOUSTIC-011
 (inverse design for point targets, kept); `wave_manipulators.md` RES-MANIP-013 (geometry optimization interfaces, kept for the
@@ -277,3 +277,21 @@ Dolph-Chebyshev, robust statistics against known distributions; the same seed
 gives the same candidates on every platform; the original project is never
 changed by a run (`docs/optimization/OPTIMIZATION_VALIDATION.md`).
 *Verification:* the suites above; `OptimizationEngine.ParallelEvaluationGivesTheSameCandidatesAsSequential`.
+
+### RES-OPT-026 — Constraints an adapter requires
+
+An adapter may require constraints of every problem that uses it, each with its
+reason. For example, the architecture adapter requires that a design break none
+of the stated process constraints.
+- A run adds each required constraint the problem does not already hold (the
+  same id, or a hard constraint on the same quantity at least as strict),
+  states it in its notes, and records it in the problem it ran.
+- A candidate that breaks a required constraint is infeasible. It is still
+  evaluated and kept in the record with its constraint results, and it is
+  never on the Pareto front or the best candidate.
+- Relaxing such a constraint is never silent: an adapter mode that does not
+  enforce it says so in the adapter's limitations and in every violating
+  evaluation (REQ-CHAT-20261128-007, ADR-000236).
+
+*Verification:* `MatterOptimization.TheManufacturingConstraintIsRequiredAndInfeasibleDesignsStayVisible`, `MatterOptimization.ReportModeFlagsEveryViolatingDesignAndIgnoreIsRefused`.
+

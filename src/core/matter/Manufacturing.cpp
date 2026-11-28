@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <set>
 #include <sstream>
 
@@ -42,14 +43,14 @@ std::optional<double> limit(const FunctionalRegion& r, const char* key)
 
 const std::vector<ProcessKind>& processKinds()
 {
-    static const std::vector<std::string> deposition{"minLayerThickness", "maxLayerThickness", "temperature", "materialClasses", "maxResidualStress",
-                                                     "roughness", "repeatability"};
-    static const std::vector<std::string> additive{"minLayerThickness", "minFeatureSize", "maxDimension", "temperature", "materialClasses", "roughness",
-                                                   "maxResidualStress", "repeatability"};
-    static const std::vector<std::string> patterning{"minFeatureSize", "maxDimension", "materialClasses", "repeatability"};
-    static const std::vector<std::string> joining{"minLayerThickness", "maxLayerThickness", "temperature", "materialClasses", "maxResidualStress"};
+    static const std::vector<std::string> deposition{"minLayerThickness", "maxLayerThickness", "temperature",       "materialClasses", "substrateClasses",
+                                                     "maxResidualStress", "roughness",         "repeatability"};
+    static const std::vector<std::string> additive{"minLayerThickness", "minFeatureSize", "maxAspectRatio",    "maxDimension",  "temperature",
+                                                   "materialClasses",   "substrateClasses", "roughness",       "maxResidualStress", "repeatability"};
+    static const std::vector<std::string> patterning{"minFeatureSize", "maxAspectRatio", "maxDimension", "materialClasses", "repeatability"};
+    static const std::vector<std::string> joining{"minLayerThickness", "maxLayerThickness", "temperature", "materialClasses", "substrateClasses", "maxResidualStress"};
     static const std::vector<std::string> thermal{"temperature", "maxDimension"};
-    static const std::vector<std::string> subtractive{"minFeatureSize", "maxDimension", "roughness", "repeatability"};
+    static const std::vector<std::string> subtractive{"minFeatureSize", "maxAspectRatio", "maxDimension", "roughness", "repeatability"};
     static const std::vector<ProcessKind> kinds{
         {"metal-additive", "Metal additive manufacturing", "additive", additive, "layer-wise fusion of metal feedstock"},
         {"polymer-additive", "Polymer additive manufacturing", "additive", additive, "extrusion, photopolymerization or sintering of polymers"},
@@ -91,7 +92,37 @@ json ManufacturingCheck::toJson() const
             out.push_back(i.toJson());
         return out;
     };
-    return {{"status", status}, {"violations", list(violations)}, {"unassessed", list(unassessed)}, {"notes", list(notes)}};
+    json out{{"status", status}, {"violations", list(violations)}, {"unassessed", list(unassessed)}, {"notes", list(notes)}};
+    json margins = json::object();
+    if (residualStressMargin)
+        margins["residualStress"] = *residualStressMargin;
+    if (interfaceMargin)
+        margins["interface"] = *interfaceMargin;
+    out["margins"] = margins;
+    return out;
+}
+
+std::vector<ProcessTolerance> processTolerances(const Architecture& a, const std::string& stack)
+{
+    std::vector<ProcessTolerance> out;
+    const Stack* s = a.stack(stack);
+    if (!s)
+        return out;
+    for (size_t i = 0; i < s->layers.size(); ++i) {
+        const FunctionalRegion* r = a.region(s->layers[i].region);
+        if (!r || r->process.empty())
+            continue;
+        const Process* p = a.process(r->process);
+        if (!p)
+            continue;
+        if (const auto rep = constraint(*p, "repeatability"); rep && *rep > 0.0) {
+            std::string source = "the repeatability of " + p->name + " (" + number(*rep * 100.0) + " %)";
+            if (p->constraints.contains("source") && p->constraints["source"].is_string())
+                source += ", " + p->constraints["source"].get<std::string>();
+            out.push_back({static_cast<int>(i), s->layers[i].id, p->id, *rep, source});
+        }
+    }
+    return out;
 }
 
 ManufacturingCheck checkManufacturing(const Architecture& a, const std::vector<ResidualStress>& residual)
@@ -123,18 +154,24 @@ ManufacturingCheck checkManufacturing(const Architecture& a, const std::vector<R
             else if (std::none_of(classes.begin(), classes.end(), [&](const json& c) { return c.is_string() && c.get<std::string>() == r.materialClass; }))
                 violation("incompatible-material", r.id, p->name + " does not process " + r.materialClass + " (the region '" + r.id + "')");
         }
-        if (r.extent == "subvolume")
-            if (const auto f = constraint(*p, "minFeatureSize")) {
-                const json mn = r.subvolume.value("min", json::array()), mx = r.subvolume.value("max", json::array());
-                if (mn.size() == 3 && mx.size() == 3) {
-                    double smallest = 1e300;
-                    for (size_t k = 0; k < 3; ++k)
-                        smallest = std::min(smallest, mx[k].get<double>() - mn[k].get<double>());
-                    if (smallest < *f)
-                        violation("feature-too-small", r.id,
-                                  "the region '" + r.id + "' is " + micro(smallest) + " across, below the minimum feature of " + p->name + " (" + micro(*f) + ")");
-                }
+        if (r.extent == "subvolume") {
+            const json mn = r.subvolume.value("min", json::array()), mx = r.subvolume.value("max", json::array());
+            if (mn.size() == 3 && mx.size() == 3) {
+                double size[3];
+                for (size_t k = 0; k < 3; ++k)
+                    size[k] = mx[k].get<double>() - mn[k].get<double>();
+                const double smallest = std::min({size[0], size[1], size[2]});
+                if (const auto f = constraint(*p, "minFeatureSize"); f && smallest < *f)
+                    violation("feature-too-small", r.id,
+                              "the region '" + r.id + "' is " + micro(smallest) + " across, below the minimum feature of " + p->name + " (" + micro(*f) + ")");
+                // The aspect ratio: the feature's height (z) over its narrower in-plane width.
+                const double lateral = std::min(size[0], size[1]);
+                if (const auto ar = constraint(*p, "maxAspectRatio"); ar && lateral > 0.0 && size[2] / lateral > *ar)
+                    violation("aspect-ratio-too-high", r.id,
+                              "the region '" + r.id + "' is " + number(size[2] / lateral) + " times as tall as it is wide, beyond what " + p->name + " makes (" +
+                                  number(*ar) + ")");
             }
+        }
     }
     for (const auto& s : a.stacks) {
         for (size_t i = 0; i < s.layers.size(); ++i) {
@@ -157,11 +194,35 @@ ManufacturingCheck checkManufacturing(const Architecture& a, const std::vector<R
                     violation("feature-too-small", l.id,
                               "the gaps of '" + l.id + "' are " + micro(l.pattern.gap) + ", below the minimum feature of " + p->name + " (" + micro(*f) + ")");
             }
+            if (const auto ar = constraint(*p, "maxAspectRatio")) {
+                // A patterned layer's lines and trenches: the layer's thickness over their width.
+                if (l.pattern.featureSize > 0.0 && l.thickness / l.pattern.featureSize > *ar)
+                    violation("aspect-ratio-too-high", l.id,
+                              "the pattern lines of '" + l.id + "' are " + number(l.thickness / l.pattern.featureSize) + " times as tall as they are wide, beyond what " +
+                                  p->name + " makes (" + number(*ar) + ")");
+                if (l.pattern.gap > 0.0 && l.thickness / l.pattern.gap > *ar)
+                    violation("aspect-ratio-too-high", l.id,
+                              "the gaps of '" + l.id + "' are " + number(l.thickness / l.pattern.gap) + " times as deep as they are wide, beyond what " + p->name +
+                                  " makes (" + number(*ar) + ")");
+            }
             if (const auto d = constraint(*p, "maxDimension"); d && std::max(s.length, s.width) > *d)
                 violation("too-large", l.id, "the stack '" + s.id + "' is larger than " + p->name + " can make (" + number(*d) + " m)");
+            // A stated tolerance tighter than the process holds cannot be met: a violation, not a remark.
             if (const auto rep = constraint(*p, "repeatability"); rep && l.thicknessUncertainty && *l.thicknessUncertainty < *rep * l.thickness)
-                note("tolerance-tighter-than-process", l.id,
-                     "the stated thickness tolerance of '" + l.id + "' is tighter than the repeatability of " + p->name + " (" + number(*rep * 100.0) + " %)");
+                violation("tolerance-not-achievable", l.id,
+                          "the stated thickness tolerance of '" + l.id + "' (" + micro(*l.thicknessUncertainty) + ") is tighter than " + p->name + " holds (" +
+                              number(*rep * 100.0) + " % repeatability, " + micro(*rep * l.thickness) + ")");
+            // What the process can be applied onto: the material class of the layer below.
+            if (i > 0 && p->constraints.contains("substrateClasses") && p->constraints["substrateClasses"].is_array()) {
+                const json& classes = p->constraints["substrateClasses"];
+                const FunctionalRegion* below = a.region(s.layers[i - 1].region);
+                if (below && below->materialClass.empty())
+                    unassessed("no-substrate-class", s.layers[i - 1].id,
+                               "the material class of '" + below->id + "' is not stated: whether " + p->name + " can be applied onto it is not assessed");
+                else if (below && std::none_of(classes.begin(), classes.end(), [&](const json& c) { return c.is_string() && c.get<std::string>() == below->materialClass; }))
+                    violation("incompatible-substrate", l.id,
+                              p->name + " cannot be applied onto " + below->materialClass + " (the layer '" + s.layers[i - 1].id + "' below '" + l.id + "')");
+            }
             if (const auto t = constraint(*p, "temperature")) {
                 // The process temperature against the region it makes and every layer made before it.
                 for (size_t k = 0; k <= i; ++k) {
@@ -200,17 +261,25 @@ ManufacturingCheck checkManufacturing(const Architecture& a, const std::vector<R
             for (const auto& l : s.layers)
                 if (l.id == rs.layer)
                     made = a.region(l.region);
+        const double magnitude = std::abs(rs.stress);
+        const auto margin = [&](double limitValue) { return magnitude > 0.0 ? limitValue / magnitude : std::numeric_limits<double>::infinity(); };
         if (made && !made->process.empty())
             if (const Process* p = a.process(made->process))
-                if (const auto lim = constraint(*p, "maxResidualStress"); lim && std::abs(rs.stress) > *lim)
-                    violation("residual-stress", in->id,
-                              "the mismatch stress next to '" + in->id + "' after " + p->name + " (" + number(rs.stress / 1e6) + " MPa) exceeds its limit of " +
-                                  number(*lim / 1e6) + " MPa");
+                if (const auto lim = constraint(*p, "maxResidualStress")) {
+                    out.residualStressMargin = std::min(out.residualStressMargin.value_or(std::numeric_limits<double>::infinity()), margin(*lim));
+                    if (magnitude > *lim)
+                        violation("residual-stress", in->id,
+                                  "the mismatch stress next to '" + in->id + "' after " + p->name + " (" + number(rs.stress / 1e6) + " MPa) exceeds its limit of " +
+                                      number(*lim / 1e6) + " MPa");
+                }
         if (const InterfaceModel* m = in->model("cohesive-zone"))
-            if (const SourcedValue* st = m->parameter("strength"); st && std::abs(rs.stress) > st->value)
-                violation("delamination-risk", in->id,
-                          "the mismatch stress next to '" + in->id + "' (" + number(rs.stress / 1e6) + " MPa) exceeds the interface strength (" + number(st->value / 1e6) +
-                              " MPa): a delamination risk (" + rs.basis + ")");
+            if (const SourcedValue* st = m->parameter("strength")) {
+                out.interfaceMargin = std::min(out.interfaceMargin.value_or(std::numeric_limits<double>::infinity()), margin(st->value));
+                if (magnitude > st->value)
+                    violation("delamination-risk", in->id,
+                              "the mismatch stress next to '" + in->id + "' (" + number(rs.stress / 1e6) + " MPa) exceeds the interface strength (" + number(st->value / 1e6) +
+                                  " MPa): a delamination risk (" + rs.basis + ")");
+            }
     }
     for (const auto& r : noProcess)
         unassessed("no-process", r, "the region '" + r + "' names no process: how it is made is not assessed");

@@ -84,3 +84,39 @@ Nelder-Mead), dipole length for zero reactance.
 Limits: no mutual coupling in either array model; the Yee solver does not
 represent arrays; patch, horn and helix antennas have design-formula
 estimates only and no analytical model here.
+
+## Architected matter (`matter`, `src/core/coupling/MatterAdapter`)
+
+Requirements: RES-FAM-014, RES-FAM-023, RES-OPT-026; ADR-000236.
+
+**Variables:**
+- `matter/layer/<stack>/<i>/thickness` (m), `/angle` (rad, anisotropic
+  layers), `/coverage` (piezoelectric or segmented layers);
+- `matter/region/<id>/material` (categorical, among the configured choices);
+- `matter/interface/<id>/<model>/<parameter>`;
+- `matter/field/<id>/exponent`: a power-law material field's exponent, to
+  design a gradation.
+
+**Quantities:**
+- the metrics of the configured stack analyses (`laminate`, `modes`,
+  `harvester`, `thermal`, `electrical`, `electromagnetic`, `interfaces`,
+  `layered-solid`, `layered-solid-thermal`, `piezoelectric-solid`);
+- `manufacturing.violations`, `manufacturing.feasible`,
+  `manufacturing.residualStressMargin` and `manufacturing.interfaceMargin`.
+
+**Manufacturing modes:**
+- `constrain` (default): requires `manufacturing.violations <= 0` of every
+  problem.
+- `reject`: violating designs are invalid.
+- `report`: not enforced; every violating evaluation says so.
+- `ignore`: refused.
+
+**Tolerances:** `coupling::manufacturingTolerances(architecture, stack)` gives
+each layer's process repeatability as an uncertain thickness for robust
+optimization.
+
+**Limits:**
+- every candidate is evaluated on its own copy of the design;
+- an optimized architecture is a prediction, not a validated design;
+- the manufacturing constraints are those the architecture states.
+

@@ -291,6 +291,7 @@ milestones below.)
 | Seven example projects (A-G) run by the tests | Tested | `examples/optimization/` |
 | Python workflows | Tested | the `resonant.optimization` API (REQ-CHAT-20261126-010) and the versioned JSON / CSV exchange |
 | Mutual coupling in array optimization; Yee full-wave evaluation of arrays | Missing | both array models assume isolated elements |
+| Constraints an adapter requires of every problem, added to each run and stated in its notes | Tested | RES-OPT-026, ADR-000236 |
 
 ## Python, automation, plugins, help and demonstrations — `docs/requirements/automation.md`, `docs/python/`, `docs/automation/`, `docs/plugins/`, `docs/help/`, `docs/demos/`
 
@@ -556,6 +557,9 @@ milestones below.)
 | Finite-stiffness, frictional, diffusive, reactive and charge-transfer interfaces in the solvers | Missing | recorded and refused |
 | Fields in two and three dimensions; CAD export; 3D field rendering; editing in the panel | Missing | through the service and files today |
 | Tensor material fields (frames, local bases, analytic or sampled forms, sources; no extrapolation) read by the 3D layered and piezoelectric solids and stored in architectures for the analyses that declare `tensor-field` | Tested | `docs/materials/MATERIAL_FIELDS.md`, RES-FAM-021; element-constant in the solids |
+| Manufacturing check: substrate classes, aspect ratios, tolerances the process cannot hold (violations), built-in stress margins, each layer's process tolerance | Tested | RES-FAM-022, `docs/materials/MANUFACTURING_AWARENESS.md` |
+| Manufacturing-aware multi-objective design: the manufacturing constraint required by default, `report` flags every violating design, `ignore` refused; margins as quantities; power-law field exponents as variables; process tolerances for robust runs | Tested | RES-FAM-023, ADR-000236 |
+| The 3D piezoelectric harvester of a stack (`piezoelectric-solid`): power, efficiency, coupling, energy balance; constants from tensor fields | Tested | RES-FAM-024; all piezoelectric layers on one load in parallel |
 
 ## Release readiness (milestone 27) — `docs/requirements/release_readiness.md`, `docs/architecture/MILESTONE_27_GAP_ANALYSIS.md`
 

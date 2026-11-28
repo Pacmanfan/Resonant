@@ -1,6 +1,7 @@
-// Manufacturing awareness (RES-FAM-015): violations against the stated
-// constraints, the residual stress built in at the process temperature, the
-// unassessed items, and the idealized architecture never reported feasible.
+// Manufacturing awareness (RES-FAM-015, RES-FAM-022): violations against the stated
+// constraints, the residual stress built in at the process temperature and its margins,
+// the substrate a process is applied onto, aspect ratios, tolerances a process cannot
+// hold, the unassessed items, and the idealized architecture never reported feasible.
 #include "MatterFixture.h"
 
 #include "coupling/MatterAnalyses.h"
@@ -90,10 +91,12 @@ TEST(MatterManufacturing, ThicknessFeatureMaterialAndSequenceViolations)
     a = architecture(*p, "arch-film");
     a.processes.push_back({"proc-x", "x", "levitation", json::object(), json::object(), ""});
     EXPECT_TRUE(has(checkManufacturing(a).violations, "unknown-process"));
-    // A tolerance tighter than the process repeatability is noted.
+    // A tolerance tighter than the process repeatability cannot be met: a violation.
     a = architecture(*p, "arch-bonded");
-    a.stack("st-beam")->layers[0].thicknessUncertainty = 1e-6;
-    EXPECT_TRUE(has(checkManufacturing(a).notes, "tolerance-tighter-than-process"));
+    a.stack("st-beam")->layers[0].thicknessUncertainty = 1e-6;  // 0.2 % of 0.5 mm, against 5 % repeatability
+    EXPECT_TRUE(has(checkManufacturing(a).violations, "tolerance-not-achievable", "substrate.0"));
+    a.stack("st-beam")->layers[0].thicknessUncertainty = 3e-5;  // 6 %: holds
+    EXPECT_FALSE(has(checkManufacturing(a).violations, "tolerance-not-achievable"));
     EXPECT_NE(findProcessKind("atomic-layer-deposition"), nullptr);
     EXPECT_EQ(findProcessKind("levitation"), nullptr);
 }
@@ -107,3 +110,70 @@ TEST(MatterManufacturing, IdealizedArchitecturesAreNeverReportedFeasible)
     EXPECT_TRUE(has(c.unassessed, "no-process", "graded"));
     EXPECT_TRUE(has(c.notes, "idealized"));
 }
+
+TEST(MatterManufacturing, SubstrateAspectRatioAndTheMarginsOfTheBuiltInStress)
+{
+    auto p = example("b-energy-converter.resonant");
+    // What a process can be applied onto: the CVD coating onto the gold electrode below it.
+    Architecture a = architecture(*p, "arch-bonded");
+    for (auto& proc : a.processes)
+        if (proc.id == "proc-cvd")
+            proc.constraints["substrateClasses"] = json::array({"polymer"});
+    EXPECT_TRUE(has(checkManufacturing(a).violations, "incompatible-substrate", "encapsulation.0"));
+    for (auto& proc : a.processes)
+        if (proc.id == "proc-cvd")
+            proc.constraints["substrateClasses"] = json::array({"polymer", "metal"});
+    EXPECT_FALSE(has(checkManufacturing(a).violations, "incompatible-substrate"));
+    a.region("electrode-top")->materialClass.clear();
+    EXPECT_TRUE(has(checkManufacturing(a).unassessed, "no-substrate-class", "electrode-top.0"));
+    // A printed pillar 50 um wide and 0.5 mm tall: ten to one, beyond a limit of five.
+    a = architecture(*p, "arch-bonded");
+    a.region("substrate")->extent = "subvolume";
+    a.region("substrate")->subvolume = {{"min", {0.0, 0.0, 0.0}}, {"max", {5e-5, 5e-5, 5e-4}}};
+    for (auto& proc : a.processes)
+        if (proc.id == "proc-pbf")
+            proc.constraints["maxAspectRatio"] = 5.0;
+    const ManufacturingCheck tall = checkManufacturing(a);
+    EXPECT_TRUE(has(tall.violations, "aspect-ratio-too-high", "substrate"));
+    EXPECT_TRUE(has(tall.violations, "feature-too-small", "substrate"));
+    // Pattern lines: the electrode's thickness over the width of its lines and gaps.
+    a = architecture(*p, "arch-bonded");
+    a.stack("st-beam")->layers[4].pattern.featureSize = 2e-4;
+    a.stack("st-beam")->layers[4].pattern.gap = 2e-4;
+    for (auto& proc : a.processes)
+        if (proc.id == "proc-patterned")
+            proc.constraints["maxAspectRatio"] = 0.004;  // 1 um / 200 um = 0.005
+    EXPECT_TRUE(has(checkManufacturing(a).violations, "aspect-ratio-too-high", "electrode-top.0"));
+    // The margins: the hot cure's built-in stress against its limit, and the bonded plate's.
+    const Architecture bonded = architecture(*p, "arch-bonded");
+    const ManufacturingCheck b = checkManufacturing(bonded, residual(bonded, p->materials));
+    ASSERT_TRUE(b.residualStressMargin);
+    EXPECT_GT(*b.residualStressMargin, 1.0);
+    ASSERT_TRUE(b.interfaceMargin);
+    EXPECT_GT(*b.interfaceMargin, 1.0);
+    Architecture hot = bonded;
+    for (auto& proc : hot.processes)
+        if (proc.id == "proc-lam")
+            proc.constraints["temperature"] = 393.0;
+    const ManufacturingCheck h = checkManufacturing(hot, residual(hot, p->materials));
+    ASSERT_TRUE(h.residualStressMargin);
+    EXPECT_LT(*h.residualStressMargin, 1.0);  // the violation, as a margin below one
+    EXPECT_LT(*h.residualStressMargin, *b.residualStressMargin);
+    EXPECT_TRUE(h.toJson()["margins"].contains("residualStress"));
+}
+
+TEST(MatterManufacturing, TheTolerancesOfAStackAreTheProcessesStatedRepeatability)
+{
+    auto p = example("b-energy-converter.resonant");
+    const Architecture a = architecture(*p, "arch-bonded");
+    const auto tolerances = processTolerances(a, "st-beam");
+    // Printed substrate (5 %) and patterned electrode (10 %) state a repeatability; lamination and CVD do not.
+    ASSERT_EQ(tolerances.size(), 2u);
+    EXPECT_EQ(tolerances[0].layerId, "substrate.0");
+    EXPECT_DOUBLE_EQ(tolerances[0].relative, 0.05);
+    EXPECT_NE(tolerances[0].source.find("repeatability"), std::string::npos);
+    EXPECT_EQ(tolerances[1].layerId, "electrode-top.0");
+    EXPECT_DOUBLE_EQ(tolerances[1].relative, 0.1);
+    EXPECT_TRUE(processTolerances(a, "no-such-stack").empty());
+}
+

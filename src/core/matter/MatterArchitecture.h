@@ -241,7 +241,8 @@ struct Process {
     std::string kind;  // one of processKinds() (Manufacturing.h)
     nlohmann::json parameters = nlohmann::json::object();
     // minLayerThickness, maxLayerThickness, minFeatureSize, maxDimension (m), temperature (K),
-    // maxResidualStress (Pa), roughness (m), repeatability (relative), materialClasses [..]; "source" says where they come from.
+    // maxResidualStress (Pa), roughness (m), repeatability (the relative standard deviation of what it makes), materialClasses [..],
+    // substrateClasses [..] (what it can be applied onto), maxAspectRatio; "source" says where they come from.
     nlohmann::json constraints = nlohmann::json::object();
     std::string note;
 };

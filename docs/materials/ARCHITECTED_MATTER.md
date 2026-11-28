@@ -122,6 +122,21 @@ imported, computed). They are read by the analyses that declare
 REQ-CHAT-20261128-006). Atomistic results reach them as computed fields
 (`../architecture/ATOMISTIC_INTEGRATION.md`).
 
+## Manufacturing-aware design (REQ-CHAT-20261128-007)
+
+The optimizer's architecture adapter weighs competing objectives:
+- the conversion efficiency of the lumped or the 3D harvester (`piezoelectric-solid`);
+- stiffness, mass, thermal and electrical performance;
+- reliability: interface failure index and built-in stress margins.
+
+It keeps the feasible Pareto front.
+
+The stated manufacturing constraints are required of every problem by default.
+Designs that break them stay visible in the record as infeasible, and are never
+relaxed silently (`MANUFACTURING_AWARENESS.md`, ADR-000236). The processes'
+repeatability gives the uncertain thicknesses of robust optimization. A
+power-law material field's exponent is a design variable.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

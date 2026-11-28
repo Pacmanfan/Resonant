@@ -53,7 +53,8 @@ MatterPanel::MatterPanel(QWidget* parent) : QWidget(parent), ui_(std::make_uniqu
                                                                            {"electromagnetic", tr("Layered plane-wave solver")},
                                                                            {"interfaces", tr("Interface quantities")},
                                                                            {"layered-solid", tr("Three-dimensional layered solid")},
-                                                                           {"layered-solid-thermal", tr("Three-dimensional layered conduction")}})
+                                                                           {"layered-solid-thermal", tr("Three-dimensional layered conduction")},
+                                                                           {"piezoelectric-solid", tr("Three-dimensional piezoelectric harvester")}})
         ui_->analysisCombo->addItem(label, id);
     for (const char* d : {"mechanical", "electrical", "thermal", "electromagnetic", "acoustic", "magnetic", "optical", "chemical", "fluid"}) {
         ui_->fromCombo->addItem(QString::fromLatin1(d));

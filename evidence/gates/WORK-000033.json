@@ -1,0 +1,45 @@
+{
+ "work": "WORK-000033",
+ "runs": [
+  {
+   "at": "2026-11-28T21:26:14.235535+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000033",
+   "request": "2026-11-28-part-v-manufacturing-and-desig-req-chat-20261128-007.md",
+   "request_id": "REQ-CHAT-20261128-007",
+   "request_fingerprint": "2ec1220043197b15e1cb061660393ad5067d35ec39d694282f0e5cc5a28327e3",
+   "request_code_paths": [
+    "src/app/MatterPanel.cpp",
+    "src/core/coupling/MatterAdapter.cpp",
+    "src/core/coupling/MatterAdapter.h",
+    "src/core/coupling/MatterAnalyses.cpp",
+    "src/core/matter/Manufacturing.cpp",
+    "src/core/matter/Manufacturing.h",
+    "src/core/matter/MatterArchitecture.h",
+    "src/core/optimization/Engine.cpp",
+    "src/core/optimization/Engine.h",
+    "src/core/optimization/Evaluator.cpp",
+    "src/core/optimization/Evaluator.h",
+    "tests/app/test_matter_panel.cpp",
+    "tests/core/test_matter_analyses.cpp",
+    "tests/core/test_matter_manufacturing.cpp",
+    "tests/core/test_matter_optimization.cpp",
+    "tests/core/test_matter_piezoelectric_solid.cpp"
+   ],
+   "test_runs": [
+    "20261128T161845-3853745"
+   ],
+   "evidence": [
+    "VER-000035"
+   ],
+   "head": "e37466cbb9fba7fb456261dee11d8bf949dc0a62",
+   "agent_id": "agent-dev-20261126151713-76f632",
+   "fails": [],
+   "warns": [
+    "349 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

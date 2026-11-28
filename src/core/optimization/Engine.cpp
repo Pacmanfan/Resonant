@@ -652,6 +652,27 @@ Result<RunRecord> runOptimization(const OptimizationProblem& problem, std::share
         return R::failure("no evaluator");
     OptimizationProblem p = problem;
     std::vector<std::string> warnings;
+    // The adapter's required constraints join the problem (RES-OPT-026), stated in the notes.
+    for (const RequiredConstraint& rc : evaluator->capabilities().requiredConstraints) {
+        // Present: the same id, or a hard constraint on the same quantity at least as strict.
+        const DesignConstraint& need = rc.constraint;
+        const bool present = std::any_of(p.constraints.begin(), p.constraints.end(), [&](const DesignConstraint& k) {
+            if (k.id == need.id)
+                return true;
+            if (!k.hard || k.quantity != need.quantity || k.relation != need.relation)
+                return false;
+            switch (need.relation) {
+            case Relation::AtMost: return k.limit <= need.limit;
+            case Relation::AtLeast: return k.limit >= need.limit;
+            default: return k.limit == need.limit && k.tolerance <= need.tolerance;
+            }
+        });
+        if (!present) {
+            p.constraints.push_back(rc.constraint);
+            warnings.push_back("the adapter requires the constraint '" + (rc.constraint.label.empty() ? rc.constraint.id : rc.constraint.label) +
+                               "' (" + rc.reason + "); it was added to the problem");
+        }
+    }
     if (Status s = p.validateAgainst(evaluator->capabilities(), &warnings); !s)
         return R::failure(s.message());
     p.fillUnits(evaluator->capabilities());

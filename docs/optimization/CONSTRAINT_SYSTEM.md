@@ -41,13 +41,27 @@ Soft constraints add penalty x (violation / scale)^2 to the weighted score.
 
 The best candidate and the Pareto front contain feasible candidates only.
 
+## Constraints an adapter requires (RES-OPT-026)
+
+An adapter may require constraints of every problem that uses it
+(`Capabilities::requiredConstraints`, each with its reason).
+- A run adds each one the problem does not already hold (the same id, or a hard
+  constraint on the same quantity at least as strict), states it in the run's
+  notes, and records it in the problem it ran.
+- The architecture adapter requires `manufacturing.violations <= 0` in its
+  default mode. A design that breaks a stated process constraint is then
+  evaluated and kept, marked infeasible, and never chosen.
+- A mode that does not enforce a requirement says so in the adapter's
+  limitations and in every violating evaluation. Nothing is relaxed silently
+  (ADR-000236).
+
 ## Categories
 
 | Category | Examples |
 |---|---|
 | geometric | minimum spacing (`sources.clearance >= 0`), non-overlap, symmetry (as derived variables), relations between parameters (`expr:`) |
 | physical | amplitude, power, field-strength, stress, frequency limits (`sources.maxAmplitude`, `static.maxVonMises`, `pattern.levelDb/null <= -40`) |
-| manufacturing | wall thickness, feature size, maximum dimension (`manipulators.minThickness`, `manipulators.maxExtent`, `expr:` on a thickness); mesh checks at export (`GEOMETRY_OPTIMIZATION.md`) |
+| manufacturing | wall thickness, feature size, maximum dimension (`manipulators.minThickness`, `manipulators.maxExtent`, `expr:` on a thickness); mesh checks at export (`GEOMETRY_OPTIMIZATION.md`); an architecture's stated process constraints (`manufacturing.violations`, required by the architecture adapter; margins `manufacturing.residualStressMargin`, `manufacturing.interfaceMargin`; `MANUFACTURING_AWARENESS.md`) |
 | computational | evaluation time limit, memory budget per evaluation, mesh limits (problem settings; a model that refuses a design records it as refused) |
 
 Robust optimization: a hard constraint must be met in at least the required

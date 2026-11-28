@@ -139,3 +139,16 @@ TEST_F(MatterPanelTest, TheThreeDimensionalSolidRefusesACohesiveZone)
     panel().runButton()->click();
     EXPECT_TRUE(panel().resultText().contains("cohesive-zone")) << panel().resultText().toStdString();
 }
+
+TEST_F(MatterPanelTest, TheThreeDimensionalHarvesterIsOfferedAndSaysWhatItNeeds)
+{
+    // REQ-CHAT-20261128-007: the 3D piezoelectric harvester runs from the panel; a stack
+    // without a piezoelectric layer is refused with the reason, nothing is assumed.
+    open("d-graded-metal-ceramic.resonant");
+    panel().selectArchitecture("arch-step");
+    panel().selectAnalysis("piezoelectric-solid");
+    panel().setOptions("{\"mesh\": {\"elementsU\": 4, \"elementsV\": 1}}");
+    panel().runButton()->click();
+    EXPECT_TRUE(panel().resultText().contains("no piezoelectric layer")) << panel().resultText().toStdString();
+}
+

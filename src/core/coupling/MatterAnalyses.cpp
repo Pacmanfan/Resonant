@@ -10,6 +10,7 @@
 #include "mechanics/Laminate.h"
 #include "mechanics/LayeredSolid.h"
 #include "mechanics/PiezoelectricBeam.h"
+#include "mechanics/PiezoelectricSolid.h"
 
 #include <algorithm>
 #include <cmath>
@@ -858,7 +859,10 @@ Result<Vec3> vectorOf(const json& v)
 
 // The body of a stack: its layers (graded ones divided into sublayers), the
 // interfaces it declares, and the reference surface of the options.
-Result<mechanics::LayeredBody> bodyOf(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib, bool thermal, json& notes)
+// The body of a stack. `origins` receives, per body layer, the stack layer and region it
+// comes from (a graded layer gives several body layers).
+Result<mechanics::LayeredBody> bodyOf(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib, bool thermal, json& notes,
+                                      std::vector<std::pair<int, std::string>>* origins = nullptr)
 {
     using R = Result<mechanics::LayeredBody>;
     auto subs = subLayers(a, s, thermal ? std::set<std::string>{"thermal"} : std::set<std::string>{"mechanical"}, std::max(1, static_cast<int>(optionNumber(o, "sublayers", 4))), lib);
@@ -937,6 +941,8 @@ Result<mechanics::LayeredBody> bodyOf(const Architecture& a, const Stack& s, con
             notes.push_back("the material fields of '" + sub.region + "' are evaluated in the body's frame (x along the stack, z its normal from the base)");
         }
         body.layers.push_back(l);
+        if (origins)
+            origins->emplace_back(sub.layer, sub.region);
         if (i == 0)
             continue;
         // The interface below this sublayer: the same layer (a graded layer's division),
@@ -998,6 +1004,33 @@ Result<mechanics::LayeredBody> bodyOf(const Architecture& a, const Stack& s, con
     return body;
 }
 
+Result<mechanics::LayeredSupports> supportsOf(const json& o)
+{
+    using R = Result<mechanics::LayeredSupports>;
+    mechanics::LayeredSupports supports;
+    const json sp = o.value("supports", json{{"clamped", json::array({"u0"})}});
+    for (const auto& e : sp.value("clamped", json::array())) {
+        auto edge = edgeOf(e);
+        if (!edge)
+            return R::failure(edge.message());
+        supports.clamped.push_back(edge.value());
+    }
+    for (const auto& p : sp.value("symmetry", json::array())) {
+        auto axis = axisOf(p.value("axis", json()));
+        if (!axis)
+            return R::failure(axis.message());
+        supports.symmetry.push_back({axis.value(), p.value("value", 0.0)});
+    }
+    for (const auto& x : sp.value("heldAxes", json::array())) {
+        auto axis = axisOf(x);
+        if (!axis)
+            return R::failure(axis.message());
+        supports.heldAxes.push_back(axis.value());
+    }
+    supports.innerFaceClamped = sp.value("innerFaceClamped", false);
+    return supports;
+}
+
 Result<json> layeredSolidAnalysis(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib, bool thermal)
 {
     using R = Result<json>;
@@ -1050,27 +1083,10 @@ Result<json> layeredSolidAnalysis(const Architecture& a, const Stack& s, const j
         for (const auto& x : v.warnings)
             warnings.push_back(x);
     } else {
-        mechanics::LayeredSupports supports;
-        const json sp = o.value("supports", json{{"clamped", json::array({"u0"})}});
-        for (const auto& e : sp.value("clamped", json::array())) {
-            auto edge = edgeOf(e);
-            if (!edge)
-                return R::failure(edge.message());
-            supports.clamped.push_back(edge.value());
-        }
-        for (const auto& p : sp.value("symmetry", json::array())) {
-            auto axis = axisOf(p.value("axis", json()));
-            if (!axis)
-                return R::failure(axis.message());
-            supports.symmetry.push_back({axis.value(), p.value("value", 0.0)});
-        }
-        for (const auto& x : sp.value("heldAxes", json::array())) {
-            auto axis = axisOf(x);
-            if (!axis)
-                return R::failure(axis.message());
-            supports.heldAxes.push_back(axis.value());
-        }
-        supports.innerFaceClamped = sp.value("innerFaceClamped", false);
+        auto parsedSupports = supportsOf(o);
+        if (!parsedSupports)
+            return R::failure(parsedSupports.message());
+        const mechanics::LayeredSupports& supports = parsedSupports.value();
         const std::string kind = o.value("analysis", std::string("modal"));
         if (kind == "modal") {
             auto r = mechanics::solveLayeredModal(body, supports, static_cast<int>(optionNumber(o, "modes", 4)));
@@ -1163,6 +1179,174 @@ Result<json> layeredSolidAnalysis(const Architecture& a, const Stack& s, const j
     return json{{"metrics", metrics}, {"result", result}, {"assumptions", assumptions}, {"warnings", warnings}};
 }
 
+// The three-dimensional piezoelectric harvester of a stack (REQ-CHAT-20261128-007, RES-FAM-024):
+// the layered body with its piezoelectric layers as the 3D piezoelectric continuum
+// (mechanics/PiezoelectricSolid), electrodes on both faces of each piezoelectric layer,
+// all of them driving one resistive load in parallel, and a harmonic base excitation
+// along the stack's normal. The piezoelectric constants come from the region's tensor
+// material fields (piezoelectric.e, electromagnetic.permittivity as eps^S,
+// mechanical.stiffness as c^E): the piezoelectric set's d31, d32 and eps33T do not
+// give the 3D tensors, and nothing is filled in.
+Result<json> piezoelectricSolidAnalysis(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib)
+{
+    using R = Result<json>;
+    json notes = json::array();
+    std::vector<std::pair<int, std::string>> origins;
+    auto made = bodyOf(a, s, o, lib, false, notes, &origins);
+    if (!made)
+        return R::failure(made.message());
+    mechanics::PiezoelectricBody pb;
+    pb.body = made.value();
+    // Which body layers are piezoelectric, and their constants from the region's fields.
+    std::map<int, int> bodyLayersOfStackLayer;
+    for (const auto& [layer, region] : origins)
+        ++bodyLayersOfStackLayer[layer];
+    double z = 0.0;
+    std::vector<std::string> piezoRegions;
+    for (size_t i = 0; i < pb.body.layers.size(); ++i) {
+        const double t = pb.body.layers[i].thickness.start;
+        const auto& [layer, regionId] = origins[i];
+        const FunctionalRegion* r = a.region(regionId);
+        const bool piezo = r && r->anisotropic.count("piezoelectric");
+        if (piezo) {
+            if (bodyLayersOfStackLayer[layer] > 1)
+                return R::failure("the piezoelectric layer '" + s.layers[static_cast<size_t>(layer)].id + "' is graded: a graded piezoelectric layer is not modeled");
+            std::map<std::string, const materials::MaterialField*> fields;
+            for (const auto& f : a.materialFields)
+                if (f.region == regionId)
+                    fields[f.property] = &f;
+            std::vector<std::string> missing;
+            for (const char* key : {"piezoelectric.e", "electromagnetic.permittivity", "mechanical.stiffness"})
+                if (!fields.count(key))
+                    missing.push_back(key);
+            if (!missing.empty()) {
+                std::string list;
+                for (const auto& m : missing)
+                    list += (list.empty() ? "" : ", ") + m;
+                return R::failure("the piezoelectric region '" + regionId + "' has no material field for " + list +
+                                  ": the three-dimensional model needs e, eps^S and c^E as tensor fields (RES-FAM-021); its piezoelectric set gives d31, d32 "
+                                  "and eps33T only, and nothing is filled in");
+            }
+            mechanics::PiezoLayer3D layer3d;
+            layer3d.layer = static_cast<int>(i);
+            const Vec3 centre(pb.body.surface.length / 2.0, pb.body.surface.width / 2.0, z + t / 2.0);
+            auto e = fields["piezoelectric.e"]->tensorAt(centre);
+            auto eps = fields["electromagnetic.permittivity"]->tensorAt(centre);
+            auto c = fields["mechanical.stiffness"]->tensorAt(centre);
+            if (!e || !eps || !c)
+                return R::failure("the fields of '" + regionId + "': " + (!e ? e.message() : !eps ? eps.message() : c.message()));
+            layer3d.constants.name = regionId;
+            layer3d.constants.provenance = "the material fields of '" + regionId + "'";
+            layer3d.constants.e = e.value();
+            layer3d.constants.epsS = eps.value().rows() == 1 ? Eigen::Matrix3d(Eigen::Matrix3d::Identity() * eps.value()(0, 0)) : Eigen::Matrix3d(eps.value());
+            layer3d.constants.cE = c.value();
+            layer3d.constants.density = pb.body.layers[i].material.base.density;
+            layer3d.poling = +1;  // the fields are in the body's axes: their signs state the polarization
+            for (const auto& [key, f] : fields)
+                if (key == "piezoelectric.e" || key == "electromagnetic.permittivity" || key == "mechanical.stiffness")
+                    layer3d.fields.push_back(*f);
+            pb.piezo.push_back(layer3d);
+            pb.electrodes.push_back({regionId + " inner", static_cast<int>(i), false, std::nullopt, "ground"});
+            pb.electrodes.push_back({regionId + " outer", static_cast<int>(i), true, std::nullopt, "load"});
+            if (std::find(piezoRegions.begin(), piezoRegions.end(), regionId) == piezoRegions.end())
+                piezoRegions.push_back(regionId);
+        }
+        z += t;
+    }
+    if (pb.piezo.empty())
+        return R::failure("the stack has no piezoelectric layer (a region with a piezoelectric set and its tensor fields)");
+    auto parsedSupports = supportsOf(o);
+    if (!parsedSupports)
+        return R::failure(parsedSupports.message());
+    const mechanics::LayeredSupports& supports = parsedSupports.value();
+    json assumptions = json::array(), warnings = json::array();
+
+    // The short- and open-circuit modes give the coupling.
+    pb.terminals = {{"load", mechanics::Terminal::Kind::Load, 0.0, 1.0}};
+    auto shortModes = mechanics::solvePiezoModal(pb, supports, 1, false);
+    if (!shortModes)
+        return R::failure(shortModes.message());
+    auto openModes = mechanics::solvePiezoModal(pb, supports, 1, true);
+    if (!openModes)
+        return R::failure(openModes.message());
+    if (shortModes.value().frequencies.empty() || openModes.value().frequencies.empty())
+        return R::failure("the modal solution gave no frequency");
+    const double fs = shortModes.value().frequencies.front(), fo = openModes.value().frequencies.front();
+    // The capacitance with the supports as stated: 1 V across the electrodes, no load.
+    pb.terminals = {{"load", mechanics::Terminal::Kind::Driven, 1.0, 0.0}};
+    auto charged = mechanics::solvePiezoStatic(pb, supports, mechanics::LayeredLoads{});
+    if (!charged)
+        return R::failure(charged.message());
+    const double capacitance = std::abs(charged.value().terminals.at("load").charge.real());
+    const double frequency = o.contains("frequency") && o["frequency"].is_number() ? o["frequency"].get<double>() : fs;
+    double load = 0.0;
+    if (o.contains("load") && o["load"].is_number()) {
+        load = o["load"].get<double>();
+    } else {
+        load = capacitance > 0.0 ? 1.0 / (2.0 * std::numbers::pi * frequency * capacitance) : 0.0;
+        assumptions.push_back("the load is 1 / (2 pi f C), with C the electrodes' capacitance under the stated supports");
+    }
+    if (!(load > 0.0))
+        return R::failure("the load must be a positive resistance (options.load, ohm)");
+    pb.terminals = {{"load", mechanics::Terminal::Kind::Load, 0.0, load}};
+    mechanics::PiezoHarmonicSettings hs;
+    hs.frequency = frequency;
+    const double acceleration = optionNumber(o, "baseAcceleration", 1.0);
+    hs.baseAcceleration = Vec3(0, 0, acceleration);
+    hs.lossFactor = optionNumber(o, "lossFactor", 0.0);
+    bool lossStated = hs.lossFactor > 0.0;
+    for (const auto& l : pb.body.layers)
+        lossStated = lossStated || (l.material.base.lossFactorStated && l.material.base.lossFactor > 0.0);
+    if (!lossStated)
+        warnings.push_back("no structural loss is stated (materials or options.lossFactor): at steady state the load then takes all the input, and the "
+                           "efficiency is 1 by construction");
+    auto harmonic = mechanics::solvePiezoHarmonic(pb, supports, hs);
+    if (!harmonic)
+        return R::failure(harmonic.message());
+    const auto& h = harmonic.value();
+    const double voltage = std::abs(h.terminals.at("load").voltage);
+    const double efficiency = h.inputPower > 0.0 ? h.loadPower / h.inputPower : 0.0;
+    const double residual = h.inputPower > 0.0 ? std::abs(h.residual()) / h.inputPower : 0.0;
+    if (residual > 1e-4)
+        warnings.push_back("the energy balance closes to " + std::to_string(residual) + " of the input only");
+    if (pb.piezo.size() > 1)
+        assumptions.push_back("all piezoelectric layers drive the one load in parallel (inner faces grounded, outer faces on the load): layers "
+                              "polarized against each other cancel");
+    assumptions.push_back("a harmonic base excitation along the stack's normal (the supports move, the response is relative to them)");
+    assumptions.push_back("the piezoelectric constants are the regions' tensor fields in the body's axes; the piezoelectric set's poling is not applied "
+                          "to them");
+    for (const auto& x : h.assumptions)
+        assumptions.push_back(x);
+    for (const auto& n : notes)
+        assumptions.push_back(n);
+    json result{{"analysis", "harmonic, base excitation"},
+                {"fidelity", h.fidelity},
+                {"piezoelectricRegions", piezoRegions},
+                {"frequency", frequency},
+                {"load", load},
+                {"baseAcceleration", acceleration},
+                {"shortCircuitHz", fs},
+                {"openCircuitHz", fo},
+                {"capacitance", capacitance},
+                {"voltage", voltage},
+                {"loadPower", h.loadPower},
+                {"inputPower", h.inputPower},
+                {"dampingPower", h.dampingPower},
+                {"mesh", {{"elements", h.mesh.structure.elements.size()}, {"nodes", h.mesh.structure.nodes.size()}}}};
+    json metrics{{"power", h.loadPower},
+                 {"efficiency", efficiency},
+                 {"inputPower", h.inputPower},
+                 {"dampingPower", h.dampingPower},
+                 {"voltage", voltage},
+                 {"load", load},
+                 {"capacitance", capacitance},
+                 {"shortCircuitHz", fs},
+                 {"openCircuitHz", fo},
+                 {"couplingSquared", fs > 0.0 ? (fo * fo - fs * fs) / (fs * fs) : 0.0},
+                 {"energyResidual", residual}};
+    return json{{"metrics", metrics}, {"result", result}, {"assumptions", assumptions}, {"warnings", warnings}};
+}
+
 }  // namespace
 
 const std::vector<SolverCapability>& matterCapabilities()
@@ -1225,6 +1409,15 @@ const std::vector<SolverCapability>& matterCapabilities()
          {"steady conduction, isotropic layers, no radiation", "faces without a condition insulated", "debonded regions not represented thermally"},
          {"the stack's conductivities", "options: surface, mesh, thermal (inner and outer temperatures, inner flux, outer convection)"},
          {"the heat flow, interface temperature jumps and layer temperature ranges"}, {"thermal.thermalConductivity"}},
+        {"piezoelectric-solid", "Three-dimensional piezoelectric harvester", "mechanics.piezoelectric-solid.hex20", {"electromechanical"},
+         {"isotropic", "piezoelectric", "graded", "composition-effective", "tensor-field"}, {"perfect", "perfect-bonding", "finite-stiffness", "sliding"}, {},
+         "three-dimensional: a flat, cylindrical, spherical or revolved stack", {"continuum", "mesoscale (layers)", "device"},
+         {"mechanical to electrical conversion"}, {},
+         {"linear piezoelectricity (stress-charge form) and linear elasticity, harmonic", "the piezoelectric constants from the regions' tensor fields",
+          "every piezoelectric layer drives one resistive load, in parallel", "a graded piezoelectric layer is refused; passive layers may be graded"},
+         {"the stack's layers with E, nu, rho; the piezoelectric regions' fields piezoelectric.e, electromagnetic.permittivity and mechanical.stiffness",
+          "options: surface, mesh, supports, frequency, baseAcceleration, load, lossFactor"},
+         {"the load power, conversion efficiency, input and damping power, voltage, short- and open-circuit frequencies, coupling"}, mech},
     };
     return caps;
 }
@@ -1281,6 +1474,8 @@ Result<json> analyzeStack(const Architecture& a, const std::string& stackId, con
         r = layeredSolidAnalysis(a, *s, o, library, false);
     else if (analysis == "layered-solid-thermal")
         r = layeredSolidAnalysis(a, *s, o, library, true);
+    else if (analysis == "piezoelectric-solid")
+        r = piezoelectricSolidAnalysis(a, *s, o, library);
     if (!r)
         return r;
     json out = r.value();
@@ -1320,6 +1515,18 @@ const std::vector<MatterMetric>& matterMetrics(const std::string& analysis)
           {"maxVonMises", "Largest von Mises stress", "Pa", "at element centres, over all layers (static)"},
           {"compliance", "Compliance", "J", "f^T u of the applied loads (static)"},
           {"maxFailureIndex", "Largest interface initiation index", "1", "(max(t_n, 0) / N)^2 + (t_s / S)^2 at interface points with both strengths (static)"}}},
+        {"piezoelectric-solid",
+         {{"power", "Electrical power (3D)", "W", "in the resistive load"},
+          {"efficiency", "Conversion efficiency (3D)", "1", "load power / input power"},
+          {"inputPower", "Input power", "W", "the base excitation's work"},
+          {"dampingPower", "Dissipated power", "W", "in the structural loss"},
+          {"voltage", "Voltage amplitude", "V", "across the load"},
+          {"load", "Load", "ohm", ""},
+          {"capacitance", "Capacitance", "F", "the electrodes' charge per volt under the stated supports"},
+          {"shortCircuitHz", "Short-circuit frequency (3D)", "Hz", "the first mode, electrodes shorted"},
+          {"openCircuitHz", "Open-circuit frequency (3D)", "Hz", "the first mode, electrodes open"},
+          {"couplingSquared", "Coupling k^2 (3D)", "1", "(f_open^2 - f_short^2) / f_short^2"},
+          {"energyResidual", "Energy-balance residual", "1", "|input - damping - load| / input"}}},
         {"layered-solid-thermal",
          {{"heatIn", "Heat flow in", "W", "through the inner face"},
           {"heatFluxIn", "Mean heat flux in", "W/m^2", "the heat flow over the inner face's area"},

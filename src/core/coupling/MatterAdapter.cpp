@@ -7,6 +7,7 @@
 #include "optimization/SceneBindings.h"
 #include "project/Project.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <numbers>
@@ -90,7 +91,14 @@ public:
         const matter::ManufacturingCheck mc = matter::checkManufacturing(*a, residualOf(*a, project.value()->materials));
         e.quantities["manufacturing.violations"] = static_cast<double>(mc.violations.size());
         e.quantities["manufacturing.feasible"] = mc.status == "feasible" ? 1.0 : 0.0;
+        if (mc.residualStressMargin && std::isfinite(*mc.residualStressMargin))
+            e.quantities["manufacturing.residualStressMargin"] = *mc.residualStressMargin;
+        if (mc.interfaceMargin && std::isfinite(*mc.interfaceMargin))
+            e.quantities["manufacturing.interfaceMargin"] = *mc.interfaceMargin;
         details["manufacturing"] = mc.toJson();
+        if (manufacturingMode() == "report" && !mc.violations.empty())
+            e.warnings.push_back("manufacturing constraints are reported, not enforced (mode 'report'): this design violates " +
+                                 std::to_string(mc.violations.size()) + " of them, first: " + mc.violations.front().message);
         e.model.modelId = "matter.analyses";
         e.model.modelName = "Architecture analyses";
         e.model.version = "1";
@@ -146,6 +154,15 @@ protected:
             if (!r || index < 0 || index >= static_cast<long>(choices.size()))
                 return fail("not a material choice of the region");
             r->materialId = choices[static_cast<size_t>(index)].get<std::string>();
+        } else if (parts.size() == 4 && parts[1] == "field" && parts[3] == "exponent") {
+            auto it = std::find_if(a->materialFields.begin(), a->materialFields.end(), [&](const auto& f) { return f.id == parts[2]; });
+            if (it == a->materialFields.end())
+                return fail("no such material field");
+            if (it->profile != "power-law" || !(value > 0.0))
+                return fail("a power-law field's exponent must be positive");
+            it->exponent = value;
+            if (Status st = it->validate(); !st)
+                return fail(st.message());
         } else if (parts.size() == 5 && parts[1] == "interface") {
             matter::Interface* in = a->interfaceById(parts[2]);
             if (!in)
@@ -180,7 +197,7 @@ protected:
         for (const auto& i : issues)
             if (i.severity == "error")
                 return Status::failure(i.message);
-        if (configuration_.value("manufacturing", std::string("constrain")) == "reject") {
+        if (manufacturingMode() == "reject") {
             const matter::ManufacturingCheck mc = matter::checkManufacturing(*a, residualOf(*a, project.materials));
             if (!mc.violations.empty())
                 return Status::failure("cannot be manufactured: " + mc.violations.front().message);
@@ -189,6 +206,8 @@ protected:
     }
 
 private:
+    std::string manufacturingMode() const { return configuration_.value("manufacturing", std::string("constrain")); }
+
     void describe(const Project& project)
     {
         (void)project;
@@ -266,6 +285,23 @@ private:
                     if (v.value > 0.0)
                         offer(p);
                 }
+        // The exponent of a power-law material field of a region in the stack (RES-FAM-021, -023).
+        for (const auto& f : architecture_.materialFields) {
+            const bool inStack = s && std::any_of(s->layers.begin(), s->layers.end(), [&](const matter::Layer& l) { return l.region == f.region; });
+            if (!inStack || f.profile != "power-law" || !(f.exponent > 0.0))
+                continue;
+            opt::DesignVariable g;
+            g.id = f.id + ".exponent";
+            g.label = "Gradation exponent of " + f.id;
+            g.binding = std::string(kPrefix) + "field/" + f.id + "/exponent";
+            g.unit = "";
+            g.role = opt::VariableRole::MaterialParameter;
+            g.initial = f.exponent;
+            g.lower = std::max(0.1, f.exponent / 4.0);
+            g.upper = f.exponent * 4.0;
+            g.group = "fields";
+            offer(g);
+        }
         const json choices = configuration_.value("materialChoices", json::object());
         for (const auto& [region, list] : choices.items()) {
             const matter::FunctionalRegion* r = architecture_.region(region);
@@ -293,10 +329,28 @@ private:
         }
         c.quantities.push_back({"manufacturing.violations", "Manufacturing violations", "", "the number of violated process constraints", {}, {}, false});
         c.quantities.push_back({"manufacturing.feasible", "Manufacturable (1) or not", "", "1 when the stated constraints hold and nothing is unassessed", {}, {}, false});
+        c.quantities.push_back({"manufacturing.residualStressMargin", "Residual-stress margin", "1",
+                                "the smallest process limit / |built-in stress| over the interfaces (above 1 holds); absent when not assessed", {}, {}, false});
+        c.quantities.push_back({"manufacturing.interfaceMargin", "Interface margin", "1",
+                                "the smallest cohesive strength / |built-in stress| over the interfaces (above 1 holds); absent when not assessed", {}, {}, false});
+        if (manufacturingMode() == "constrain") {
+            opt::DesignConstraint k;
+            k.id = "manufacturing";
+            k.label = "Manufacturable within the stated process constraints";
+            k.quantity = "manufacturing.violations";
+            k.relation = opt::Relation::AtMost;
+            k.limit = 0.0;
+            k.hard = true;
+            k.category = opt::ConstraintCategory::Manufacturing;
+            c.requiredConstraints.push_back({k, "the architecture's processes state these limits; manufacturing mode 'constrain'"});
+        }
         c.models.push_back({"matter.analyses", "Architecture analyses", "1", opt::Fidelity::Analytical,
                             {"lamination theory, the lumped piezoelectric cantilever, series conduction and the layered solver, as configured"}, true, {}, 0.001});
         c.limitations = {"every candidate is evaluated on its own copy of the design", "an optimized architecture is a prediction, not a validated design",
                          "manufacturing constraints are those the architecture states"};
+        if (manufacturingMode() == "report")
+            c.limitations.push_back("manufacturing constraints are reported, not enforced (mode 'report'): infeasible designs can be among the results, "
+                                    "and each such evaluation says so");
     }
 
     matter::Architecture architecture_;
@@ -320,12 +374,35 @@ Result<std::shared_ptr<const opt::DesignEvaluator>> bindMatterAdapter(const json
         return R::failure("the architecture has no stack '" + configuration.value("stack", std::string()) + "'");
     if (configuration.value("analyses", json::array()).empty())
         return R::failure("the configuration names no analysis");
+    const std::string mode = configuration.value("manufacturing", std::string("constrain"));
+    if (mode == "ignore")
+        return R::failure("the manufacturing mode 'ignore' would relax the stated process constraints silently: use 'report' to evaluate "
+                          "without enforcing them (every violating design is then flagged), or 'constrain' / 'reject'");
+    if (mode != "constrain" && mode != "reject" && mode != "report")
+        return R::failure("the manufacturing mode is 'constrain', 'reject' or 'report', not '" + mode + "'");
     return R(std::make_shared<MatterAdapter>(snapshot, configuration, *project.value(), *a));
 }
 
 void registerMatterOptimization(opt::AdapterRegistry& registry)
 {
     registry.add(kMatterAdapterId, "Functionally architected matter (stack analyses)", bindMatterAdapter);
+}
+
+std::vector<opt::UncertainParameter> manufacturingTolerances(const matter::Architecture& a, const std::string& stack)
+{
+    std::vector<opt::UncertainParameter> out;
+    for (const matter::ProcessTolerance& t : matter::processTolerances(a, stack)) {
+        opt::UncertainParameter u;
+        u.binding = std::string(kPrefix) + "layer/" + stack + "/" + std::to_string(t.layer) + "/thickness";
+        u.label = "Thickness of " + t.layerId + " as made";
+        u.distribution = opt::Distribution::Normal;
+        u.width = t.relative;
+        u.relative = true;
+        u.truncate = 3.0;
+        u.source = t.source;
+        out.push_back(u);
+    }
+    return out;
 }
 
 }  // namespace resonant::coupling
