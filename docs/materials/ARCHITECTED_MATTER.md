@@ -137,6 +137,17 @@ relaxed silently (`MANUFACTURING_AWARENESS.md`, ADR-000236). The processes'
 repeatability gives the uncertain thicknesses of robust optimization. A
 power-law material field's exponent is a design variable.
 
+## 3D view, CAD export and editing (REQ-CHAT-20261128-008)
+
+- **3D View tab:** a stack is drawn on its 3D body. It shows regions, layer
+  boundaries, interfaces and material directions, and one field with its
+  unit, range and sampling (`MATTER_VISUALIZATION.md`).
+- **CAD:** the regions export as STEP faceted solids or STL, and the export
+  states what the format does not carry (`CAD_EXPORT.md`).
+- **Editor:** it edits regions, stacks, interfaces, fields, functions and
+  processes. Each Apply is one described, undoable revision, and library
+  materials are never changed (`MATTER_EDITOR.md`).
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

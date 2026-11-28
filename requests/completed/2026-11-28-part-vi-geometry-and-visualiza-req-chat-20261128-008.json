@@ -1,0 +1,162 @@
+{
+  "request_id": "REQ-CHAT-20261128-008",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:25:50-05:00",
+  "created_utc": "2026-11-28T16:25:50+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VI \u2014 GEOMETRY AND VISUALIZATION\n\n## 6.1 Three-dimensional material visualization\n\nImplement the missing 3D visualization foundations.\n\nVisualize:\n\n- Material regions.\n- Layer boundaries.\n- Interfaces.\n- Graded property fields.\n- Directional properties.\n- Stress fields.\n- Strain fields.\n- Temperature fields.\n- Electric fields.\n- Magnetic fields.\n- Energy density.\n\nProvide independent controls for each visualization layer.\n\nSupport color scales with explicit units and numerical ranges.\n\nDo not use visual interpolation to imply physical resolution that the underlying solver does not possess.\n\n## 6.2 CAD integration\n\nEstablish CAD export capabilities.\n\nSupport appropriate exchange formats, prioritizing STEP and STL where suitable.\n\nPreserve material-region boundaries where the target format permits.\n\nDocument information that cannot survive export.\n\n## 6.3 Matter editor\n\nExpand the existing Matter panel.\n\nProvide editing capabilities for:\n\n- Material regions.\n- Layer stacks.\n- Interface properties.\n- Graded material fields.\n- Functional assignments.\n- Manufacturing processes.\n\nAll edits must create traceable revisions.\n\nNever silently modify an existing material record.",
+  "file": "requests/inbox/2026-11-28-part-vi-geometry-and-visualiza-req-chat-20261128-008.md",
+  "attachments": [],
+  "context": "Phase 7 of REQ-CHAT-20261128-001 (Prompt 27): three-dimensional visualization, CAD export and the Matter editor.",
+  "text_sha256": "b3fba5676a2f73983851e4b7a7e6bbd4ea0b067c4020987ad7cd8239572c4391",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Implement, Provide, Support, capabilities",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the missing 3D visualization foundations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide independent controls for each visualization layer."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support color scales with explicit units and numerical ranges."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish CAD export capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate exchange formats, prioritizing STEP and STL where suitable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide editing capabilities for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide editing capabilities for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "All edits must create traceable revisions."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 12,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000034"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-28T22:29:11.124281+00:00",
+    "by": "agent-dev-20261126151713-76f632",
+    "gates": [
+      {
+        "work": "WORK-000034",
+        "at": "2026-11-28T22:28:57.283099+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a97b1e10df072fec2c01d6457a3d38b6be64b6ea79b357e7db77423ec67e623e",
+        "test_runs": [
+          "20261128T170440-4152417",
+          "20261128T172340-104799"
+        ]
+      }
+    ]
+  }
+}

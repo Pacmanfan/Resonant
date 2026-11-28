@@ -4,6 +4,8 @@
 // state (title, enabled actions, status bar) in step with the document.
 #pragma once
 
+#include "render/Layers.h"
+
 #include "foundation/Id.h"
 #include "foundation/Result.h"
 
@@ -167,6 +169,8 @@ protected:
     void closeEvent(QCloseEvent* event) override;
 
 private:
+    void updateExtraItems();
+    std::vector<resonant::render::DrawItem> experimentMarkers_;
     void connectActions();
     void connectAcoustics();
     void connectManipulators();

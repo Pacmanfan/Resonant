@@ -862,7 +862,7 @@ Result<Vec3> vectorOf(const json& v)
 // The body of a stack. `origins` receives, per body layer, the stack layer and region it
 // comes from (a graded layer gives several body layers).
 Result<mechanics::LayeredBody> bodyOf(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib, bool thermal, json& notes,
-                                      std::vector<std::pair<int, std::string>>* origins = nullptr)
+                                      std::vector<std::pair<int, std::string>>* origins = nullptr, bool display = false)
 {
     using R = Result<mechanics::LayeredBody>;
     auto subs = subLayers(a, s, thermal ? std::set<std::string>{"thermal"} : std::set<std::string>{"mechanical"}, std::max(1, static_cast<int>(optionNumber(o, "sublayers", 4))), lib);
@@ -976,6 +976,8 @@ Result<mechanics::LayeredBody> bodyOf(const Architecture& a, const Stack& s, con
                     li.frictionCoefficient = param("frictionCoefficient").value_or(0.0);
                     li.normalStiffness = param("normalStiffness").value_or(0.0);
                     li.shearStiffness = param("shearStiffness").value_or(0.0);
+                } else if (display) {
+                    notes.push_back("the " + m->kind + " model of '" + in->id + "' is drawn; the three-dimensional solid does not represent it");
                 } else if (!thermal) {
                     return R::failure("the " + m->kind + " model of '" + in->id + "' is not represented by the three-dimensional solid");
                 }
@@ -1029,6 +1031,29 @@ Result<mechanics::LayeredSupports> supportsOf(const json& o)
     }
     supports.innerFaceClamped = sp.value("innerFaceClamped", false);
     return supports;
+}
+
+Result<mechanics::LayeredLoads> loadsOf(const json& o)
+{
+    using R = Result<mechanics::LayeredLoads>;
+    mechanics::LayeredLoads loads;
+    const json ld = o.value("loads", json::object());
+    loads.innerPressure = optionNumber(ld, "innerPressure", 0.0);
+    loads.outerPressure = optionNumber(ld, "outerPressure", 0.0);
+    if (ld.contains("outerTraction")) {
+        auto t = vectorOf(ld["outerTraction"]);
+        if (!t)
+            return R::failure("the outer traction: " + t.message());
+        loads.outerTraction = t.value();
+    }
+    for (const auto& ef : ld.value("edgeForces", json::array())) {
+        auto edge = edgeOf(ef.value("edge", json()));
+        auto force = vectorOf(ef.value("force", json()));
+        if (!edge || !force)
+            return R::failure("an edge force needs an edge (u0, u1, v0, v1) and a force (three numbers, N)");
+        loads.edgeForces.emplace_back(edge.value(), force.value());
+    }
+    return loads;
 }
 
 Result<json> layeredSolidAnalysis(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib, bool thermal)
@@ -1106,23 +1131,10 @@ Result<json> layeredSolidAnalysis(const Architecture& a, const Stack& s, const j
             for (const auto& x : v.warnings)
                 warnings.push_back(x);
         } else if (kind == "static") {
-            mechanics::LayeredLoads loads;
-            const json ld = o.value("loads", json::object());
-            loads.innerPressure = optionNumber(ld, "innerPressure", 0.0);
-            loads.outerPressure = optionNumber(ld, "outerPressure", 0.0);
-            if (ld.contains("outerTraction")) {
-                auto t = vectorOf(ld["outerTraction"]);
-                if (!t)
-                    return R::failure("the outer traction: " + t.message());
-                loads.outerTraction = t.value();
-            }
-            for (const auto& ef : ld.value("edgeForces", json::array())) {
-                auto edge = edgeOf(ef.value("edge", json()));
-                auto force = vectorOf(ef.value("force", json()));
-                if (!edge || !force)
-                    return R::failure("an edge force needs an edge (u0, u1, v0, v1) and a force (three numbers, N)");
-                loads.edgeForces.emplace_back(edge.value(), force.value());
-            }
+            auto parsedLoads = loadsOf(o);
+            if (!parsedLoads)
+                return R::failure(parsedLoads.message());
+            const mechanics::LayeredLoads& loads = parsedLoads.value();
             if (loads.innerPressure == 0.0 && loads.outerPressure == 0.0 && loads.outerTraction.norm() == 0.0 && loads.edgeForces.empty())
                 return R::failure("a static analysis needs a load (options.loads: innerPressure, outerPressure, outerTraction or edgeForces)");
             auto r = mechanics::solveLayeredStatic(body, supports, loads);
@@ -1179,18 +1191,10 @@ Result<json> layeredSolidAnalysis(const Architecture& a, const Stack& s, const j
     return json{{"metrics", metrics}, {"result", result}, {"assumptions", assumptions}, {"warnings", warnings}};
 }
 
-// The three-dimensional piezoelectric harvester of a stack (REQ-CHAT-20261128-007, RES-FAM-024):
-// the layered body with its piezoelectric layers as the 3D piezoelectric continuum
-// (mechanics/PiezoelectricSolid), electrodes on both faces of each piezoelectric layer,
-// all of them driving one resistive load in parallel, and a harmonic base excitation
-// along the stack's normal. The piezoelectric constants come from the region's tensor
-// material fields (piezoelectric.e, electromagnetic.permittivity as eps^S,
-// mechanical.stiffness as c^E): the piezoelectric set's d31, d32 and eps33T do not
-// give the 3D tensors, and nothing is filled in.
-Result<json> piezoelectricSolidAnalysis(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib)
+Result<mechanics::PiezoelectricBody> piezoBodyOf(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib, json& notes,
+                                               std::vector<std::string>& piezoRegions)
 {
-    using R = Result<json>;
-    json notes = json::array();
+    using R = Result<mechanics::PiezoelectricBody>;
     std::vector<std::pair<int, std::string>> origins;
     auto made = bodyOf(a, s, o, lib, false, notes, &origins);
     if (!made)
@@ -1202,7 +1206,6 @@ Result<json> piezoelectricSolidAnalysis(const Architecture& a, const Stack& s, c
     for (const auto& [layer, region] : origins)
         ++bodyLayersOfStackLayer[layer];
     double z = 0.0;
-    std::vector<std::string> piezoRegions;
     for (size_t i = 0; i < pb.body.layers.size(); ++i) {
         const double t = pb.body.layers[i].thickness.start;
         const auto& [layer, regionId] = origins[i];
@@ -1255,6 +1258,26 @@ Result<json> piezoelectricSolidAnalysis(const Architecture& a, const Stack& s, c
     }
     if (pb.piezo.empty())
         return R::failure("the stack has no piezoelectric layer (a region with a piezoelectric set and its tensor fields)");
+    return pb;
+}
+
+// The three-dimensional piezoelectric harvester of a stack (REQ-CHAT-20261128-007, RES-FAM-024):
+// the layered body with its piezoelectric layers as the 3D piezoelectric continuum
+// (mechanics/PiezoelectricSolid), electrodes on both faces of each piezoelectric layer,
+// all of them driving one resistive load in parallel, and a harmonic base excitation
+// along the stack's normal. The piezoelectric constants come from the region's tensor
+// material fields (piezoelectric.e, electromagnetic.permittivity as eps^S,
+// mechanical.stiffness as c^E): the piezoelectric set's d31, d32 and eps33T do not
+// give the 3D tensors, and nothing is filled in.
+Result<json> piezoelectricSolidAnalysis(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib)
+{
+    using R = Result<json>;
+    json notes = json::array();
+    std::vector<std::string> piezoRegions;
+    auto builtBody = piezoBodyOf(a, s, o, lib, notes, piezoRegions);
+    if (!builtBody)
+        return R::failure(builtBody.message());
+    mechanics::PiezoelectricBody pb = builtBody.value();
     auto parsedSupports = supportsOf(o);
     if (!parsedSupports)
         return R::failure(parsedSupports.message());
@@ -1441,6 +1464,46 @@ Result<Compatibility> checkMatterStack(const Architecture& a, const std::string&
     if (!cap)
         return Result<Compatibility>::failure("no analysis '" + analysis + "'");
     return checkStack(a, *s, *cap, library);
+}
+
+Result<mechanics::LayeredSupports> layeredSupportsOf(const json& options)
+{
+    return supportsOf(options);
+}
+
+Result<mechanics::LayeredLoads> layeredLoadsOf(const json& options)
+{
+    return loadsOf(options);
+}
+
+Result<mechanics::LayeredBody> layeredBodyOfStack(const Architecture& a, const std::string& stackId, const json& options, const MaterialLibrary& library,
+                                                  bool thermal, std::vector<std::string>* notes, std::vector<std::pair<int, std::string>>* origins,
+                                                  bool display)
+{
+    const Stack* s = a.stack(stackId);
+    if (!s)
+        return Result<mechanics::LayeredBody>::failure("the architecture has no stack '" + stackId + "'");
+    json n = json::array();
+    auto body = bodyOf(a, *s, options, library, thermal, n, origins, display);
+    if (notes)
+        for (const auto& x : n)
+            notes->push_back(x.get<std::string>());
+    return body;
+}
+
+Result<mechanics::PiezoelectricBody> piezoelectricBodyOfStack(const Architecture& a, const std::string& stackId, const json& options,
+                                                              const MaterialLibrary& library, std::vector<std::string>* notes)
+{
+    const Stack* s = a.stack(stackId);
+    if (!s)
+        return Result<mechanics::PiezoelectricBody>::failure("the architecture has no stack '" + stackId + "'");
+    json n = json::array();
+    std::vector<std::string> regions;
+    auto body = piezoBodyOf(a, *s, options, library, n, regions);
+    if (notes)
+        for (const auto& x : n)
+            notes->push_back(x.get<std::string>());
+    return body;
 }
 
 Result<json> analyzeStack(const Architecture& a, const std::string& stackId, const std::string& analysis, const json& options, const MaterialLibrary& library)

@@ -31,6 +31,8 @@
 #include "foundation/Result.h"
 #include "matter/MatterArchitecture.h"
 #include "matter/SolverCapability.h"
+#include "mechanics/LayeredSolid.h"
+#include "mechanics/PiezoelectricSolid.h"
 
 #include <nlohmann/json.hpp>
 
@@ -56,6 +58,23 @@ Result<matter::Compatibility> checkMatterStack(const matter::Architecture& archi
 //   {"analysis", "architecture", "revision", "stack", "representation", "compatibility",
 //    "metrics" {name: value}, "result" {...}, "assumptions" [..], "warnings" [..]}
 // Fails with the refusals when the stack is not compatible.
+// The three-dimensional body of a stack, as the layered-solid analyses build it
+// (options: surface, mesh, sublayers): mechanical, or thermal. `origins` receives
+// the stack layer and region of each body layer; `notes` the stated assumptions.
+// `display`: for drawing, an interface model the solid does not represent is noted,
+// not refused (the body is then not for a mechanical solve).
+Result<mechanics::LayeredBody> layeredBodyOfStack(const matter::Architecture& architecture, const std::string& stackId, const nlohmann::json& options,
+                                                  const MaterialLibrary& library, bool thermal, std::vector<std::string>* notes = nullptr,
+                                                  std::vector<std::pair<int, std::string>>* origins = nullptr, bool display = false);
+// The supports and loads of the layered-solid options, as the analyses read them.
+Result<mechanics::LayeredSupports> layeredSupportsOf(const nlohmann::json& options);
+Result<mechanics::LayeredLoads> layeredLoadsOf(const nlohmann::json& options);
+// The piezoelectric body of a stack, as the piezoelectric-solid analysis builds it: each
+// piezoelectric layer's constants from its region's tensor fields, electrodes on both
+// faces (inner on ground, outer on the terminal "load"). Terminals are the caller's.
+Result<mechanics::PiezoelectricBody> piezoelectricBodyOfStack(const matter::Architecture& architecture, const std::string& stackId,
+                                                              const nlohmann::json& options, const MaterialLibrary& library,
+                                                              std::vector<std::string>* notes = nullptr);
 Result<nlohmann::json> analyzeStack(const matter::Architecture& architecture, const std::string& stackId, const std::string& analysis,
                                     const nlohmann::json& options, const MaterialLibrary& library);
 

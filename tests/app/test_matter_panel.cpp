@@ -8,12 +8,19 @@
 #include "MatterController.h"
 #include "MatterPanel.h"
 #include "StackView.h"
+#include "ViewportWidget.h"
+#include "render/ScalarMeshLayer.h"
 
+#include <QAction>
+#include <QFile>
+#include <QImage>
 #include <QPushButton>
 #include <QTest>
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cstdlib>
 #include <filesystem>
 #include <random>
 
@@ -150,5 +157,79 @@ TEST_F(MatterPanelTest, TheThreeDimensionalHarvesterIsOfferedAndSaysWhatItNeeds)
     panel().setOptions("{\"mesh\": {\"elementsU\": 4, \"elementsV\": 1}}");
     panel().runButton()->click();
     EXPECT_TRUE(panel().resultText().contains("no piezoelectric layer")) << panel().resultText().toStdString();
+}
+
+TEST_F(MatterPanelTest, TheThreeDimensionalViewShowsAFieldWithItsUnitRangeAndSampling)
+{
+    // REQ-CHAT-20261128-008: the nickel-alumina step's conduction drawn on the body, with the
+    // legend's unit, range and sampling; each layer of the view switched on its own.
+    open("d-graded-metal-ceramic.resonant");
+    panel().selectArchitecture("arch-step");
+    window_->action("actionFrameAll")->trigger();
+    QCoreApplication::processEvents();
+    const QImage before = window_->viewport().grabFramebuffer();
+    panel().selectViewField("temperature");
+    panel().setViewOptions("{\"mesh\": {\"elementsU\": 3, \"elementsV\": 2}, \"thermal\": {\"innerTemperature\": 400, \"outerTemperature\": 300}}");
+    panel().viewShowButton()->click();
+    QCoreApplication::processEvents();
+    // The field is drawn: the picture changes, and many pixels take the palette's colours.
+    const QImage shown = window_->viewport().grabFramebuffer();
+    EXPECT_NE(before, shown);
+    int coloured = 0;
+    const auto& palette = resonant::render::sequentialPalette();
+    for (int y = 0; y < shown.height(); y += 2)
+        for (int x = 0; x < shown.width(); x += 2) {
+            const QColor c = shown.pixelColor(x, y);
+            for (const auto& p : palette) {
+                // Lit colours are the palette times 0.45 .. 1: compare hue, not brightness.
+                const double r = p[0], g = p[1], b = p[2], k = std::max({c.redF(), c.greenF(), c.blueF()}) / std::max({r, g, b});
+                if (k > 0.3 && std::abs(c.redF() - k * r) < 0.06 && std::abs(c.greenF() - k * g) < 0.06 && std::abs(c.blueF() - k * b) < 0.06) {
+                    ++coloured;
+                    break;
+                }
+            }
+        }
+    EXPECT_GT(coloured, 200) << "the field's colours are on the screen";
+    if (const char* out = std::getenv("RESONANT_TEST_SCREENSHOTS"); out && *out) {
+        before.save(QString::fromUtf8(out) + QStringLiteral("/matter-view-before.png"));
+        shown.save(QString::fromUtf8(out) + QStringLiteral("/matter-view-temperature.png"));
+    }
+    const QString legend = panel().viewLegend();
+    EXPECT_TRUE(legend.contains("[K]")) << legend.toStdString();
+    EXPECT_TRUE(legend.contains("per node")) << legend.toStdString();
+    EXPECT_TRUE(legend.contains("300 to 400")) << legend.toStdString();
+    ASSERT_NE(window_->viewport().scalarMesh(), nullptr);
+    EXPECT_FALSE(window_->viewport().scalarMesh()->empty());
+    EXPECT_FLOAT_EQ(window_->viewport().scalarMesh()->minimum, 300.0f);
+    EXPECT_FLOAT_EQ(window_->viewport().scalarMesh()->scale, 400.0f);
+    // The field off: the surface is gone, the geometry stays.
+    panel().setViewLayers(true, true, true, true, false);
+    panel().viewShowButton()->click();
+    EXPECT_EQ(window_->viewport().scalarMesh(), nullptr);
+    // The magnetic field is listed and refused with the reason.
+    panel().setViewLayers(true, true, true, true, true);
+    panel().selectViewField("magnetic.field");
+    panel().viewShowButton()->click();
+    EXPECT_TRUE(panel().viewLegend().contains("unavailable")) << panel().viewLegend().toStdString();
+}
+
+TEST_F(MatterPanelTest, TheStackExportsAsStepAndStlSolids)
+{
+    open("d-graded-metal-ceramic.resonant");
+    panel().selectArchitecture("arch-step");
+    const QString step = QString::fromStdString((dir_ / "step.stp").string());
+    ASSERT_EQ(panel().exportCadTo(step, "step"), QString());
+    QFile file(step);
+    ASSERT_TRUE(file.open(QIODevice::ReadOnly));
+    const QByteArray text = file.readAll();
+    EXPECT_TRUE(text.startsWith("ISO-10303-21;"));
+    EXPECT_TRUE(text.contains("FACETED_BREP('nickel'"));
+    EXPECT_TRUE(text.contains("FACETED_BREP('alumina'"));
+    EXPECT_TRUE(panel().statusText().contains("not carried")) << panel().statusText().toStdString();
+    const QString stl = QString::fromStdString((dir_ / "step.stl").string());
+    ASSERT_EQ(panel().exportCadTo(stl, "stl"), QString());
+    QFile stlFile(stl);
+    ASSERT_TRUE(stlFile.open(QIODevice::ReadOnly));
+    EXPECT_TRUE(stlFile.readAll().startsWith("solid "));
 }
 

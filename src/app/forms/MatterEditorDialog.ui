@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MatterEditorDialog</class>
+ <widget class="QDialog" name="MatterEditorDialog">
+  <property name="windowTitle"><string>Edit Architecture</string></property>
+  <property name="minimumSize"><size><width>820</width><height>520</height></size></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item><widget class="QLabel" name="titleLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <widget class="QWidget" name="regionsTab">
+      <attribute name="title"><string>Regions</string></attribute>
+      <layout class="QVBoxLayout" name="regionsLayout">
+       <item><widget class="QLabel" name="regionsNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>A region refers to a material of the library; the editor never changes a library material.</string></property></widget></item>
+       <item><widget class="QTableWidget" name="regionsTable"/></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="layersTab">
+      <attribute name="title"><string>Layer Stacks</string></attribute>
+      <layout class="QVBoxLayout" name="layersLayout">
+       <item><widget class="QComboBox" name="stackCombo"/></item>
+       <item><widget class="QTableWidget" name="layersTable"><property name="toolTip"><string>From the stack's base outwards. Thickness in micrometres, angle in degrees.</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="layerButtons">
+         <item><widget class="QPushButton" name="addLayerButton"><property name="text"><string>Add Layer</string></property></widget></item>
+         <item><widget class="QPushButton" name="removeLayerButton"><property name="text"><string>Remove Layer</string></property></widget></item>
+         <item><widget class="QPushButton" name="upLayerButton"><property name="text"><string>Move Down</string></property><property name="toolTip"><string>Towards the base.</string></property></widget></item>
+         <item><widget class="QPushButton" name="downLayerButton"><property name="text"><string>Move Up</string></property><property name="toolTip"><string>Away from the base.</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="interfacesTab">
+      <attribute name="title"><string>Interfaces</string></attribute>
+      <layout class="QVBoxLayout" name="interfacesLayout">
+       <item><widget class="QLabel" name="interfacesNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Each interface model's parameters, with their unit and source. A changed value needs a source.</string></property></widget></item>
+       <item><widget class="QTableWidget" name="interfacesTable"/></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="fieldsTab">
+      <attribute name="title"><string>Material Fields</string></attribute>
+      <layout class="QVBoxLayout" name="fieldsLayout">
+       <item><widget class="QLabel" name="fieldsNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Graded and tensor fields of the regions (components separated by spaces; the coordinate is 0, 1 or 2 of the frame). Invalid tensors are refused when applied.</string></property></widget></item>
+       <item><widget class="QTableWidget" name="fieldsTable"/></item>
+       <item>
+        <layout class="QHBoxLayout" name="fieldButtons">
+         <item><widget class="QPushButton" name="addFieldButton"><property name="text"><string>Add Field</string></property></widget></item>
+         <item><widget class="QPushButton" name="removeFieldButton"><property name="text"><string>Remove Field</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="functionsTab">
+      <attribute name="title"><string>Functions</string></attribute>
+      <layout class="QVBoxLayout" name="functionsLayout">
+       <item><widget class="QLabel" name="functionsNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Which regions each function is assigned to (region ids separated by spaces).</string></property></widget></item>
+       <item><widget class="QTableWidget" name="functionsTable"/></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="processesTab">
+      <attribute name="title"><string>Processes</string></attribute>
+      <layout class="QVBoxLayout" name="processesLayout">
+       <item><widget class="QLabel" name="processesNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Manufacturing processes and their stated constraints (JSON, with their source).</string></property></widget></item>
+       <item><widget class="QTableWidget" name="processesTable"/></item>
+       <item>
+        <layout class="QHBoxLayout" name="processButtons">
+         <item><widget class="QPushButton" name="addProcessButton"><property name="text"><string>Add Process</string></property></widget></item>
+         <item><widget class="QPushButton" name="removeProcessButton"><property name="text"><string>Remove Process</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="messageLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
+   <item>
+    <widget class="QDialogButtonBox" name="buttonBox">
+     <property name="standardButtons"><set>QDialogButtonBox::Apply|QDialogButtonBox::Reset|QDialogButtonBox::Close</set></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

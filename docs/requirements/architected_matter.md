@@ -1,6 +1,6 @@
 # Functionally Architected Matter
 
-**Owner of:** `RES-FAM-001..024`
+**Owner of:** `RES-FAM-001..027`
 **Source:** REQ-CHAT-20261127-001 (the foundational architecture prompt "Functionally Architected Matter and Emergent Physical Systems")
 **Refines:** `multiscale.md` RES-MSC-001..014 (lineage, homogenization), `metamaterials.md` RES-META-001..012 (effective properties), `coupled_engine.md` RES-CEME-001..016 (physical systems), `material_state.md` RES-DMS-001..014, `optimization.md` RES-OPT-001..025, `laboratory.md` RES-LAB-001..018, `accounting.md` RES-ACC-001..016
 **Decisions:** ADR-000228 (builds on ADR-000220, ADR-000224, ADR-000225, ADR-000226, ADR-000227)
@@ -403,4 +403,47 @@ as c^E). A piezoelectric region without them is refused with what is missing,
 and a graded piezoelectric layer is refused. Without a stated loss it warns
 that the efficiency is 1 by construction.
 *Verification:* `MatterPiezoelectricSolid.*`; `MatterPanelTest.TheThreeDimensionalHarvesterIsOfferedAndSaysWhatItNeeds`.
+
+### RES-FAM-025 — Three-dimensional material visualization
+
+A stack's material view is drawn on the body the 3D analyses solve. It shows:
+- each region's closed surface;
+- layer boundaries;
+- each declared interface with its models;
+- material directions (oriented layers, tensor conductivities);
+- one field on the surface: density, modulus, conductivity, von Mises stress,
+  equivalent strain, strain-energy density, displacement, temperature or the
+  piezoelectric electric field.
+
+Every field states its unit, range, solver and sampling: per element, drawn
+flat on each element, or per node. Nothing is interpolated beyond the
+solver's resolution. A field no solver here computes for a stack (the
+magnetic field) is refused with the reason. Each layer of the view is
+switched on its own. The view is available through the service
+(`GetMaterialView`) and in the Matter panel's 3D View tab.
+*Verification:* `MatterVisualization.*`; `MatterPanelTest.TheThreeDimensionalViewShowsAFieldWithItsUnitRangeAndSampling`; `MatterApiTests.test_the_material_view_and_cad_export`.
+
+### RES-FAM-026 — CAD export of a stack
+
+A stack's regions export as closed solids:
+- STEP (ISO 10303-21, AP214): one product per region, each a faceted B-rep
+  with planar triangular faces, in metres;
+- ASCII STL: one solid per region.
+
+Region boundaries survive as the solids' own surfaces. The export states
+what does not survive: materials, fields, anisotropy, interfaces and their
+models, processes, functions, colours and exact curvature.
+*Verification:* `MatterVisualization.StepAndStlCarryClosedNamedSolids`, `MatterVisualization.TheServiceExportsTheStacksRegionsAsSolids`; `MatterPanelTest.TheStackExportsAsStepAndStlSolids`.
+
+### RES-FAM-027 — The Matter editor
+
+The Matter panel edits an architecture's regions (the library material they
+refer to, class, process), layer stacks, interface parameters, material
+fields, function assignments and manufacturing processes.
+
+Each Apply is one revision: undoable, in the audit trail, and described by
+its changes. Applying nothing changes nothing. A library material is never
+changed. A changed interface value needs its source. An edit the validation
+refuses is shown, and nothing is applied.
+*Verification:* `MatterEditorTest.*`.
 

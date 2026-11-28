@@ -179,6 +179,10 @@ struct LayeredMesh {
 // nodes; every other interface gets interface elements (a perfect bond with a
 // debonded region is enforced by a stated penalty).
 Result<LayeredMesh> meshLayeredBody(const LayeredBody& body, const LayeredSupports& supports);
+// The mesh's geometry only, for drawing (REQ-CHAT-20261128-008): nodes, 20-node elements, their
+// layers and parameters. No elastic data, interface model or support is needed or set, so it
+// is not a model to solve.
+Result<LayeredMesh> meshLayeredGeometry(const LayeredBody& body);
 // The nodal forces (full dofs) of the loads on a meshed body.
 Result<Eigen::VectorXd> layeredLoadVector(const LayeredBody& body, const LayeredMesh& mesh, const LayeredLoads& loads);
 
@@ -242,6 +246,8 @@ struct LayeredThermalBoundary {
 struct LayeredThermalResult {
     std::vector<double> temperature;      // per node of `nodes`
     std::vector<Vec3> nodes;
+    std::vector<std::array<int, 20>> elements;  // the conduction mesh's 20-node elements (nodes shared across perfect contact)
+    std::vector<int> elementLayer;
     double heatIn = 0.0;                  // W, into the body through the inner face
     double innerArea = 0.0;               // m^2
     std::vector<double> interfaceJump;    // K, mean T_outer side - T_inner side, per interface

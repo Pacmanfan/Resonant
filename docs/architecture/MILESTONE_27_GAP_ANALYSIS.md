@@ -80,9 +80,9 @@
 
 | Item | Now | Gap | Phase |
 |---|---|---|---|
-| Viewport with fields on planes | V | no isosurfaces or volumes; no 3D property fields or regions; no stress or energy-density overlays | -008 |
-| Matter panel | V | read-only (edits through the service and files) | -008 |
-| CAD | L | STL and OBJ export of meshes for printability; no STEP; no import | -008 (export) |
+| Viewport with fields on planes | V | no isosurfaces or volumes; no 3D property fields or regions; no stress or energy-density overlays | -008: the 3D material view (regions, boundaries, interfaces, directions, property / stress / strain / energy / temperature / electric fields with units and sampling); volumes and isosurfaces remain open |
+| Matter panel | V | read-only (edits through the service and files) | -008: the Matter editor (one described revision per Apply) |
+| CAD | L | STL and OBJ export of meshes for printability; no STEP; no import | -008: STEP (faceted) and STL export of a stack's regions; no import |
 | Viewport handles, grouping from the UI | N | known since V0.1 | - |
 
 ## 7. Testing and reliability

@@ -556,8 +556,9 @@ public:
     explicit MatterService(Session& s) : s_(s) {}
     Outcome<nlohmann::json> architectures(const CallContext& c);
     Outcome<nlohmann::json> architecture(const CallContext& c, const std::string& id);
-    // Refused with the errors of the validation; the warnings are returned.
-    Outcome<MatterChange> setArchitecture(const CallContext& c, const nlohmann::json& architecture);
+    // Refused with the errors of the validation; the warnings are returned. `description` is the
+    // revision's text in the undo history and the audit trail (default: "Set architecture <name>").
+    Outcome<MatterChange> setArchitecture(const CallContext& c, const nlohmann::json& architecture, const std::string& description = {});
     Outcome<Mutation> deleteArchitecture(const CallContext& c, const std::string& id);
     // A copy as an alternative (its parent recorded), for comparison.
     Outcome<MatterChange> duplicateArchitecture(const CallContext& c, const std::string& id, const std::string& newId, const std::string& name);
@@ -581,6 +582,18 @@ public:
     Outcome<MatterChange> addRecord(const CallContext& c, const std::string& architectureId, const nlohmann::json& record);
     Outcome<std::string> report(const CallContext& c, const std::string& architectureId, const std::string& format);
     Outcome<std::string> exportLayers(const CallContext& c, const std::string& architectureId, const std::string& stackId, const std::string& format);
+    // The 3D material view of a stack (coupling::buildMatterView) as JSON: regions, layer
+    // boundaries, interfaces, directions and one field with its unit, range and sampling.
+    Outcome<nlohmann::json> materialView(const CallContext& c, const std::string& architectureId, const std::string& stackId, const std::string& field,
+                                         const nlohmann::json& options);
+    // The stack's regions as CAD solids: "step" (AP214 faceted B-reps) or "stl" (one solid per
+    // region). `notes` says what the format does not carry.
+    struct CadExport {
+        std::string content, fileExtension;
+        std::vector<std::string> notes;
+    };
+    Outcome<CadExport> exportCad(const CallContext& c, const std::string& architectureId, const std::string& stackId, const std::string& format,
+                                 const nlohmann::json& options);
 
 private:
     Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,

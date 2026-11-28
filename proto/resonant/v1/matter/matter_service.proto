@@ -11,7 +11,12 @@ message ListArchitecturesRequest { RequestHeader header = 1; }
 message ListArchitecturesResponse { ResponseHeader header = 1; repeated google.protobuf.Struct architectures = 2; }
 message GetArchitectureRequest { RequestHeader header = 1; string architecture_id = 2; }
 message GetArchitectureResponse { ResponseHeader header = 1; google.protobuf.Struct architecture = 2; }
-message SetArchitectureRequest { RequestHeader header = 1; google.protobuf.Struct architecture = 2; }
+message SetArchitectureRequest {
+  RequestHeader header = 1;
+  google.protobuf.Struct architecture = 2;
+  // The revision's text in the undo history and the audit trail (default: "Set architecture <name>").
+  string description = 3;
+}
 message SetArchitectureResponse { ResponseHeader header = 1; ChangeSummary changes = 2; google.protobuf.Struct result = 3; }
 message DeleteArchitectureRequest { RequestHeader header = 1; string architecture_id = 2; }
 message DeleteArchitectureResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
@@ -45,6 +50,18 @@ message GenerateArchitectureReportRequest { RequestHeader header = 1; string arc
 message GenerateArchitectureReportResponse { ResponseHeader header = 1; string text = 2; }
 message ExportLayerTableRequest { RequestHeader header = 1; string architecture_id = 2; string stack_id = 3; string format = 4; }
 message ExportLayerTableResponse { ResponseHeader header = 1; string text = 2; }
+// field: empty for the geometry, or one of the view's fields (see the matter capabilities' viewFields).
+message GetMaterialViewRequest { RequestHeader header = 1; string architecture_id = 2; string stack_id = 3; string field = 4; google.protobuf.Struct options = 5; }
+message GetMaterialViewResponse { ResponseHeader header = 1; google.protobuf.Struct view = 2; }
+// format: step or stl.
+message ExportArchitectureCadRequest { RequestHeader header = 1; string architecture_id = 2; string stack_id = 3; string format = 4; google.protobuf.Struct options = 5; }
+message ExportArchitectureCadResponse {
+  ResponseHeader header = 1;
+  string content = 2;
+  string file_extension = 3;
+  // What the format does not carry.
+  repeated string notes = 4;
+}
 
 // Functionally architected matter: architectures of regions, layer stacks, interfaces and property
 // fields bound to scene objects; their validation; analyses through declared solver capabilities;
@@ -90,4 +107,9 @@ service MatterService {
   rpc GenerateArchitectureReport(GenerateArchitectureReportRequest) returns (GenerateArchitectureReportResponse);
   // A stack's layer table (csv or json) for manufacturing and analysis.
   rpc ExportLayerTable(ExportLayerTableRequest) returns (ExportLayerTableResponse);
+  // A stack's three-dimensional material view: region surfaces, layer boundaries, interfaces, material directions and one field
+  // with its unit, range, sampling (per element or per node) and source.
+  rpc GetMaterialView(GetMaterialViewRequest) returns (GetMaterialViewResponse);
+  // A stack's regions as CAD solids (STEP faceted B-reps or STL), with what the format does not carry.
+  rpc ExportArchitectureCad(ExportArchitectureCadRequest) returns (ExportArchitectureCadResponse);
 }

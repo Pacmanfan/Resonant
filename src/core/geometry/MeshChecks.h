@@ -9,7 +9,7 @@
 // that fits a build volume, and the area that overhangs beyond an angle from
 // the build direction. Wall thickness and feature size are checked against
 // values the caller supplies (they come from the parametric definition, not
-// from the mesh). STEP export is not implemented; STL and OBJ are.
+// from the mesh). STL and OBJ are written here; STEP solids by geometry/StepWriter (faceted).
 #include "foundation/Result.h"
 #include "geometry/TriangleMesh.h"
 

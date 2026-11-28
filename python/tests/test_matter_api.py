@@ -33,7 +33,7 @@ class MatterApiTests(unittest.TestCase):
         projects.mkdir()
         shutil.copy(EXAMPLES / "b-energy-converter.resonant", projects / "converter.resonant")
         socket_path = cls.dir / "automation.sock"
-        cls.host = subprocess.Popen([HOST, "--socket", str(socket_path), "--project-dir", str(projects), "--allow-files"],
+        cls.host = subprocess.Popen([HOST, "--socket", str(socket_path), "--no-discovery", "--project-dir", str(projects), "--allow-files"],
                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         info = json.loads(cls.host.stdout.readline())
         token = pathlib.Path(info["tokenFile"]).read_text().strip()
@@ -95,6 +95,32 @@ class MatterApiTests(unittest.TestCase):
         self.assertIn("Manufacturing: infeasible", report)
         pathway = json_format.MessageToDict(matter.EvaluatePathway(architecture_id="arch-bonded", function_id="f-harvest").result)
         self.assertTrue(pathway["complete"])
+
+    def test_the_material_view_and_cad_export(self):
+        """REQ-CHAT-20261128-008: a stack's 3D view and CAD solids through the contract."""
+        from google.protobuf import json_format
+        from resonant_api import ApiError
+
+        matter = self.api.MatterService
+        caps = json_format.MessageToDict(matter.GetMatterCapabilities().capabilities)
+        fields = {f["key"]: f for f in caps["viewFields"]}
+        self.assertFalse(fields["magnetic.field"]["available"])
+        self.assertEqual(caps["cadFormats"], ["step", "stl"])
+        view = json_format.MessageToDict(matter.GetMaterialView(architecture_id="arch-bonded", stack_id="st-beam", field="property.density",
+                                                                 options={"mesh": {"elementsU": 4, "elementsV": 1, "elementsThrough": 1}}).view)
+        self.assertEqual(view["field"]["unit"], "kg/m^3")
+        self.assertEqual(view["field"]["sampling"], "per element")
+        self.assertEqual({r["id"] for r in view["regions"]}, {"substrate", "bond", "electrode-bottom", "pzt", "electrode-top", "encapsulation"})
+        with self.assertRaises(ApiError) as e:
+            matter.GetMaterialView(architecture_id="arch-bonded", stack_id="st-beam", field="magnetic.field")
+        self.assertIn("unavailable", e.exception.message)
+        step = matter.ExportArchitectureCad(architecture_id="arch-bonded", stack_id="st-beam", format="step",
+                                            options={"mesh": {"elementsU": 2, "elementsV": 1, "elementsThrough": 1}})
+        self.assertTrue(step.content.startswith("ISO-10303-21;"))
+        self.assertEqual(step.file_extension, "stp")
+        self.assertTrue(any("not carried" in n for n in step.notes))
+        with self.assertRaises(ApiError):
+            matter.ExportArchitectureCad(architecture_id="arch-bonded", stack_id="st-beam", format="iges")
 
     def test_mcp_tools_have_their_levels(self):
         from resonant_api.mcp import TOOLS

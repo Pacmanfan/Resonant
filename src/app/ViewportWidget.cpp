@@ -202,6 +202,20 @@ void ViewportWidget::frameAll()
     update();
 }
 
+resonant::Aabb ViewportWidget::sceneBounds()
+{
+    if (frameStale_)
+        rebuildFrame();
+    return frame_.bounds;
+}
+
+void ViewportWidget::frameBox(const resonant::Aabb& box)
+{
+    if (box.isValid())
+        camera_.frame(box);
+    update();
+}
+
 void ViewportWidget::frameSelection()
 {
     if (frameStale_)

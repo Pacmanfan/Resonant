@@ -4,6 +4,8 @@
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MatterExploration.h"
 #include "coupling/MatterSystems.h"
+#include "coupling/MatterVisualization.h"
+#include "geometry/StepWriter.h"
 #include "foundation/Time.h"
 #include "matter/Manufacturing.h"
 #include "matter/MatterArchitecture.h"
@@ -168,7 +170,7 @@ Outcome<json> MatterService::architecture(const CallContext& c, const std::strin
     return out;
 }
 
-Outcome<MatterChange> MatterService::setArchitecture(const CallContext& c, const json& doc)
+Outcome<MatterChange> MatterService::setArchitecture(const CallContext& c, const json& doc, const std::string& description)
 {
     auto parsed = fam::Architecture::fromJson(doc);
     if (!parsed)
@@ -178,7 +180,8 @@ Outcome<MatterChange> MatterService::setArchitecture(const CallContext& c, const
     for (const auto& i : issues)
         if (i.severity == "error")
             return invalid("the architecture is not valid: " + i.message, i.element);
-    auto m = change(c, "MatterService.SetArchitecture", "Set architecture " + (a.name.empty() ? a.id : a.name), [a](Project& p) -> Outcome<bool> {
+    const std::string text = description.empty() ? "Set architecture " + (a.name.empty() ? a.id : a.name) : description;
+    auto m = change(c, "MatterService.SetArchitecture", text, [a](Project& p) -> Outcome<bool> {
         auto w = workspace(p);
         if (!w)
             return w.error();
@@ -285,7 +288,12 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
         mechanisms.push_back(m.toJson());
     for (auto kind : {fam::PropertyKind::Density, fam::PropertyKind::SpecificHeat, fam::PropertyKind::Transport, fam::PropertyKind::Elastic, fam::PropertyKind::Expansion})
         mixing[std::string(fam::toString(kind))] = fam::methodsFor(kind);
+    json viewFields = json::array();
+    for (const auto& f : coupling::matterViewFields())
+        viewFields.push_back({{"key", f.key}, {"label", f.label}, {"unit", f.unit}, {"sampling", f.sampling}, {"needs", f.needs}, {"available", f.available}});
     return json{{"analyses", solvers},
+                {"viewFields", viewFields},
+                {"cadFormats", json::array({"step", "stl"})},
                 {"interfaceModels", interfaceModels},
                 {"processes", processes},
                 {"mechanisms", mechanisms},
@@ -600,6 +608,74 @@ Outcome<std::string> MatterService::report(const CallContext& c, const std::stri
         return invalid("the format is markdown or html", "format");
     }
     return out.str();
+}
+
+Outcome<json> MatterService::materialView(const CallContext& c, const std::string& architectureId, const std::string& stackId, const std::string& field,
+                                          const json& options)
+{
+    if (auto a = s_.authorize(c, Permission::Read); !a)
+        return a.error();
+    auto found = find(s_.project(), architectureId);
+    if (!found)
+        return found.error();
+    if (!found.value().stack(stackId))
+        return notFound("the stack '" + stackId + "'", "matter-stack", stackId);
+    auto view = coupling::buildMatterView(found.value(), stackId, s_.project().materials, field, options);
+    if (!view)
+        return invalid(view.message(), field.empty() ? "options" : "field");
+    return view.value().toJson();
+}
+
+Outcome<MatterService::CadExport> MatterService::exportCad(const CallContext& c, const std::string& architectureId, const std::string& stackId,
+                                                           const std::string& format, const json& options)
+{
+    if (auto a = s_.authorize(c, Permission::Read); !a)
+        return a.error();
+    if (format != "step" && format != "stl")
+        return invalid("the CAD format is step or stl", "format");
+    auto found = find(s_.project(), architectureId);
+    if (!found)
+        return found.error();
+    const fam::Architecture& a = found.value();
+    if (!a.stack(stackId))
+        return notFound("the stack '" + stackId + "'", "matter-stack", stackId);
+    auto view = coupling::buildMatterView(a, stackId, s_.project().materials, {}, options);
+    if (!view)
+        return invalid(view.message(), "options");
+    std::vector<geometry::NamedSolid> solids;
+    for (const auto& r : view.value().regions) {
+        geometry::NamedSolid s;
+        s.name = r.id;
+        s.description = r.label + (r.material.empty() ? std::string() : " (material " + r.material + ")");
+        s.positions = r.positions;
+        s.triangles = r.triangles;
+        solids.push_back(std::move(s));
+    }
+    CadExport out;
+    out.notes = {"one closed solid per region, in metres, in the stack's own frame (x along its length, z its normal from the base)",
+                 "the boundaries between regions survive as the solids' own surfaces; the quadratic element faces are faceted (8 triangles each)",
+                 "not carried: materials and their properties (only the material id, in the description), graded and tensor fields, anisotropy and "
+                 "orientation, interfaces and their models, processes, functions, units other than metres, colours"};
+    if (format == "step") {
+        geometry::StepHeader h;
+        h.fileName = a.id + "-" + stackId + ".stp";
+        h.description = "Resonant architecture " + a.id + ", stack " + stackId + " (revision " + fam::revision(a) + ")";
+        h.timestamp = utcNowIso8601();
+        auto text = geometry::writeStepSolids(solids, h);
+        if (!text)
+            return invalid(text.message(), "architecture");
+        out.content = text.value();
+        out.fileExtension = "stp";
+        out.notes.push_back("STEP AP214: each region a product with a FACETED_BREP (planar triangular faces); no assembly structure or presentation");
+    } else {
+        auto text = geometry::writeStlSolids(solids);
+        if (!text)
+            return invalid(text.message(), "architecture");
+        out.content = text.value();
+        out.fileExtension = "stl";
+        out.notes.push_back("ASCII STL: one 'solid <region>' block per region; many readers keep only the first block or merge them");
+    }
+    return out;
 }
 
 Outcome<std::string> MatterService::exportLayers(const CallContext& c, const std::string& architectureId, const std::string& stackId, const std::string& format)

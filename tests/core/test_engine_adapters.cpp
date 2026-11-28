@@ -41,8 +41,9 @@ TEST(EngineAdapters, EachEngineStatesWhatItIsForAndWhetherItCanRun)
         EXPECT_FALSE(app.properties.empty()) << id;
         EXPECT_FALSE(app.notFor.empty()) << id;
         const Status here = a->available();
-        if (!here.ok())
+        if (!here.ok()) {
             EXPECT_NE(here.message().find("not installed"), std::string::npos) << here.message();
+        }
     }
     EXPECT_TRUE(engineAdapter("resonant.lattice-statics")->available().ok());
     EXPECT_EQ(engineAdapter("no-such-engine"), nullptr);

@@ -592,7 +592,8 @@ void MainWindow::connectExperiments()
     connect(ui_->actionEmergencyStop, &QAction::triggered, this, [this] { ui_->experimentsPanel->emergencyStop(); });
     // Sensors, actuators, scan positions and measured points of the selected experiment.
     const auto updateMarkers = [this] {
-        ui_->viewport->setExtraItems(experiments_->markers(ui_->experimentsPanel->selectedExperiment()));
+        experimentMarkers_ = experiments_->markers(ui_->experimentsPanel->selectedExperiment());
+        updateExtraItems();
     };
     connect(experiments_, &ExperimentsController::markersChanged, this, updateMarkers);
     connect(ui_->experimentsPanel, &ExperimentsPanel::selectedExperimentChanged, this, updateMarkers);
@@ -615,6 +616,24 @@ void MainWindow::connectMatter()
 {
     matter_ = new MatterController(controller_, this);
     ui_->matterPanel->setController(matter_);
+    // The 3D material view (REQ-CHAT-20261128-008): region surfaces with the other extra
+    // items, a field as the scalar surface, the overlays as its lines.
+    connect(matter_, &MatterController::viewChanged, this, [this] {
+        ui_->viewport->setScalarMesh(matter_->viewMesh(), matter_->viewLines());
+        updateExtraItems();
+    });
+    matter_->setSceneBounds([this] { return ui_->viewport->sceneBounds(); });
+    connect(matter_, &MatterController::frameRequested, this, [this](const resonant::Aabb& box) { ui_->viewport->frameBox(box); });
+}
+
+void MainWindow::updateExtraItems()
+{
+    std::vector<resonant::render::DrawItem> items = experimentMarkers_;
+    if (matter_) {
+        const auto view = matter_->viewItems();
+        items.insert(items.end(), view.begin(), view.end());
+    }
+    ui_->viewport->setExtraItems(std::move(items));
 }
 
 LaboratoryPanel& MainWindow::laboratoryPanel()

@@ -24,7 +24,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [LaboratoryService](#laboratoryservice) (24 methods)
 - [MaterialService](#materialservice) (6 methods)
 - [MaterialStateService](#materialstateservice) (12 methods)
-- [MatterService](#matterservice) (19 methods)
+- [MatterService](#matterservice) (21 methods)
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
@@ -233,10 +233,12 @@ Functionally architected matter: architectures of regions, layer stacks, interfa
 | `DuplicateArchitecture` | `DuplicateArchitectureRequest` | `DuplicateArchitectureResponse` | Copies an architecture as an alternative (its parent recorded); one undo step. |
 | `EvaluatePathway` | `EvaluatePathwayRequest` | `EvaluatePathwayResponse` | Evaluates a function's transformation stages with their balances; a chain efficiency only when every stage is modeled. |
 | `ExploreArchitecture` | `ExploreArchitectureRequest` | `ExploreArchitectureResponse` | What an architecture can do and what may fail: findings apart from hypotheses; changes nothing. |
+| `ExportArchitectureCad` | `ExportArchitectureCadRequest` | `ExportArchitectureCadResponse` | A stack's regions as CAD solids (STEP faceted B-reps or STL), with what the format does not carry. |
 | `ExportLayerTable` | `ExportLayerTableRequest` | `ExportLayerTableResponse` | A stack's layer table (csv or json) for manufacturing and analysis. |
 | `GenerateArchitectureReport` | `GenerateArchitectureReportRequest` | `GenerateArchitectureReportResponse` | An architecture's report (markdown or html). |
 | `GetArchitecture` | `GetArchitectureRequest` | `GetArchitectureResponse` | One architecture with its revision and validation issues. |
 | `GetEffectiveProperties` | `GetEffectivePropertiesRequest` | `GetEffectivePropertiesResponse` | A region's resolved properties with their origin, and every combination method of its composition with its bounds. |
+| `GetMaterialView` | `GetMaterialViewRequest` | `GetMaterialViewResponse` | A stack's three-dimensional material view: region surfaces, layer boundaries, interfaces, material directions and one field with its unit, range, sampling (per element or per node) and source. |
 | `GetMatterCapabilities` | `GetMatterCapabilitiesRequest` | `GetMatterCapabilitiesResponse` | The analyses' declared capabilities, interface models, process kinds, mechanisms and mixing methods. |
 | `ListArchitectures` | `ListArchitecturesRequest` | `ListArchitecturesResponse` | The project's architectures: summaries with their revision and validation counts. |
 | `ListMechanisms` | `ListMechanismsRequest` | `ListMechanismsResponse` | Mechanisms and cascades between two domains with their implementation status (design from function). |
@@ -1673,6 +1675,27 @@ Runs a template (or a definition) on a copy of the project as a job; when it com
 | `text` | `string` |  |
 | `format` | `string` |  |
 
+### ExportArchitectureCadRequest
+
+format: step or stl.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `architecture_id` | `string` |  |
+| `stack_id` | `string` |  |
+| `format` | `string` |  |
+| `options` | `google.protobuf.Struct` |  |
+
+### ExportArchitectureCadResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `content` | `string` |  |
+| `file_extension` | `string` |  |
+| `notes` | repeated `string` | What the format does not carry. |
+
 ### ExportDatasetRequest
 
 | Field | Type | Description |
@@ -2262,6 +2285,25 @@ Geometry of an object: a kind of the geometry registry with its parameters (SI u
 | `header` | `ResponseHeader` |  |
 | `document` | `google.protobuf.Struct` |  |
 | `reliable` | `bool` |  |
+
+### GetMaterialViewRequest
+
+field: empty for the geometry, or one of the view's fields (see the matter capabilities' viewFields).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `architecture_id` | `string` |  |
+| `stack_id` | `string` |  |
+| `field` | `string` |  |
+| `options` | `google.protobuf.Struct` |  |
+
+### GetMaterialViewResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `view` | `google.protobuf.Struct` |  |
 
 ### GetMatterCapabilitiesRequest
 
@@ -3640,6 +3682,7 @@ session.opened / closed
 |---|---|---|
 | `header` | `RequestHeader` |  |
 | `architecture` | `google.protobuf.Struct` |  |
+| `description` | `string` | The revision's text in the undo history and the audit trail (default: "Set architecture <name>"). |
 
 ### SetArchitectureResponse
 

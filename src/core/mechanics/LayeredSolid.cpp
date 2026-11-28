@@ -580,6 +580,43 @@ Status validateElasticity(const LayeredBody& body)
 
 }  // namespace
 
+Result<LayeredMesh> meshLayeredGeometry(const LayeredBody& body)
+{
+    using R = Result<LayeredMesh>;
+    if (Status s = body.surface.validate(); !s)
+        return R::failure(s.message());
+    if (body.layers.empty())
+        return R::failure("the body has no layer");
+    LayeredMesh out;
+    const Built b = buildMesh(body, [&](int i) { return sharesNodes(body.interfaces[static_cast<size_t>(i)]); });
+    StructuralModel& m = out.structure;
+    m.kind = ElementKind::Solid20;
+    m.nodes = b.nodes;
+    out.elementLayer = b.elementLayer;
+    out.elementParameter = b.elementParameter;
+    out.elementCell = b.elementCell;
+    for (size_t e = 0; e < b.elements.size(); ++e) {
+        Element el;
+        for (size_t q = 0; q < 20; ++q)
+            el.nodes[q] = b.elements[e][q];
+        el.material = b.elementLayer[e];
+        m.elements.push_back(el);
+    }
+    out.nodeParameter.assign(m.nodes.size(), {0.0, 0.0});
+    for (size_t layer = 0; layer < body.layers.size(); ++layer) {
+        const int nt = body.layers[layer].elementsThrough;
+        for (int K = 0; K <= 2 * nt; ++K)
+            for (int J = 0; J <= 2 * b.nv; ++J)
+                for (int I = 0; I <= 2 * b.nu; ++I) {
+                    const int node = b.lattice[layer][static_cast<size_t>(I + (2 * b.nu + 1) * (J + (2 * b.nv + 1) * K))];
+                    if (node >= 0)
+                        out.nodeParameter[static_cast<size_t>(node)] = {I / (2.0 * b.nu), J / (2.0 * b.nv)};
+                }
+    }
+    out.assumptions.push_back("geometry only, for drawing: not a model to solve");
+    return out;
+}
+
 Result<LayeredMesh> meshLayeredBody(const LayeredBody& body, const LayeredSupports& supports)
 {
     using R = Result<LayeredMesh>;
@@ -1451,6 +1488,8 @@ Result<LayeredThermalResult> solveLayeredConduction(const LayeredBody& body, con
         out.heatIn = *boundary.innerFlux * out.innerArea;
     }
     out.nodes = b.nodes;
+    out.elements = b.elements;
+    out.elementLayer = b.elementLayer;
     out.temperature.assign(t.data(), t.data() + t.size());
     out.interfaceJump.assign(body.interfaces.size(), 0.0);
     std::vector<double> area(body.interfaces.size(), 0.0);

@@ -49,6 +49,9 @@ public slots:
     void setAxesVisible(bool visible);
     void frameAll();
     void frameSelection();
+    // The visible scene objects' bounds (not the extra items), and framing any box.
+    resonant::Aabb sceneBounds();
+    void frameBox(const resonant::Aabb& box);
     void resetCamera();
     void viewTop();
     void viewFront();

@@ -2013,7 +2013,7 @@ void Dispatcher::registerAutomation()
     unary<v1::SetArchitectureRequest, v1::SetArchitectureResponse>(
         "MatterService", "SetArchitecture", Permission::Modify, true, false,
         [this, matterChanged](const v1::SetArchitectureRequest& in, v1::SetArchitectureResponse& out, const CallContext& c) -> Failure {
-            auto m = session_.services().matter.setArchitecture(c, jsonOf(in.architecture()));
+            auto m = session_.services().matter.setArchitecture(c, jsonOf(in.architecture()), in.description());
             if (!m)
                 return m.error();
             matterChanged(out.mutable_header(), out.mutable_changes(), m.value().mutation);
@@ -2152,6 +2152,27 @@ void Dispatcher::registerAutomation()
             if (!r)
                 return r.error();
             out.set_text(r.value());
+            return std::nullopt;
+        });
+    unary<v1::GetMaterialViewRequest, v1::GetMaterialViewResponse>(
+        "MatterService", "GetMaterialView", Permission::Read, false, true,
+        [this](const v1::GetMaterialViewRequest& in, v1::GetMaterialViewResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().matter.materialView(c, in.architecture_id(), in.stack_id(), in.field(), jsonOf(in.options()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_view());
+        });
+    unary<v1::ExportArchitectureCadRequest, v1::ExportArchitectureCadResponse>(
+        "MatterService", "ExportArchitectureCad", Permission::Read, false, true,
+        [this](const v1::ExportArchitectureCadRequest& in, v1::ExportArchitectureCadResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().matter.exportCad(c, in.architecture_id(), in.stack_id(), in.format().empty() ? std::string("step") : in.format(),
+                                                         jsonOf(in.options()));
+            if (!r)
+                return r.error();
+            out.set_content(r.value().content);
+            out.set_file_extension(r.value().fileExtension);
+            for (const auto& n : r.value().notes)
+                out.add_notes(n);
             return std::nullopt;
         });
     // --- LaboratoryService (REQ-CHAT-20261126-023, RES-LAB-017) -----------------------------------

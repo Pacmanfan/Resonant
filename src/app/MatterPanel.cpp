@@ -1,12 +1,20 @@
 #include "MatterPanel.h"
 
 #include "MatterController.h"
+#include "MatterEditorDialog.h"
 #include "PlotWidget.h"
 #include "StackView.h"
 
 #include "ui_MatterPanel.h"
 
+#include <QFile>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QHeaderView>
+#include <QImage>
+#include <QMessageBox>
+#include <QPixmap>
+#include <QStandardItemModel>
 #include <QPushButton>
 #include <QSignalBlocker>
 
@@ -243,7 +251,149 @@ void MatterPanel::setController(MatterController* controller)
         ui_->statusLabel->setText(r ? tr("Added the physical system %1 to the Coupled Energy-Matter Engine (undo removes it)").arg(text(r.value()["system"], "id"))
                                     : tr("Not created: %1").arg(QString::fromStdString(r.message())));
     });
+    // The 3D view: the fields the service offers (a field nothing computes is listed, disabled).
+    ui_->viewFieldCombo->clear();
+    ui_->viewFieldCombo->addItem(tr("Geometry only"), QString());
+    if (auto fields = controller_->viewFields())
+        for (const json& f : fields.value()) {
+            ui_->viewFieldCombo->addItem(QStringLiteral("%1 (%2)").arg(text(f, "label"), text(f, "unit")), text(f, "key"));
+            const int index = ui_->viewFieldCombo->count() - 1;
+            ui_->viewFieldCombo->setItemData(index, text(f, "needs"), Qt::ToolTipRole);
+            if (!f.value("available", true))
+                if (auto* model = qobject_cast<QStandardItemModel*>(ui_->viewFieldCombo->model()))
+                    model->item(index)->setEnabled(false);
+        }
+    connect(ui_->viewShowButton, &QPushButton::clicked, this, &MatterPanel::showView);
+    connect(ui_->viewClearButton, &QPushButton::clicked, this, [this] {
+        controller_->clearView();
+        ui_->viewLegendLabel->clear();
+        ui_->viewScaleLabel->clear();
+    });
+    connect(ui_->cadButton, &QPushButton::clicked, this, [this] {
+        QString filter;
+        const QString path = QFileDialog::getSaveFileName(this, tr("Export CAD"), currentId() + QStringLiteral(".stp"),
+                                                          tr("STEP faceted solids (*.stp *.step);;STL solids (*.stl)"), &filter);
+        if (path.isEmpty())
+            return;
+        const QString error = exportCadTo(path, path.endsWith(QStringLiteral(".stl"), Qt::CaseInsensitive) ? QStringLiteral("stl") : QStringLiteral("step"));
+        if (!error.isEmpty())
+            QMessageBox::warning(this, tr("Export CAD"), error);
+    });
+    connect(ui_->editButton, &QPushButton::clicked, this, [this] { showEditor(); });
     refresh();
+}
+
+void MatterPanel::showView()
+{
+    json options = json::object();
+    if (!ui_->viewOptionsEdit->text().trimmed().isEmpty()) {
+        try {
+            options = json::parse(ui_->viewOptionsEdit->text().toStdString());
+        } catch (const std::exception& e) {
+            ui_->viewLegendLabel->setText(tr("The options are not JSON: %1").arg(QString::fromUtf8(e.what())));
+            return;
+        }
+    }
+    MatterViewLayers layers;
+    layers.regions = ui_->viewRegionsCheck->isChecked();
+    layers.layerBoundaries = ui_->viewLayersCheck->isChecked();
+    layers.interfaces = ui_->viewInterfacesCheck->isChecked();
+    layers.directions = ui_->viewDirectionsCheck->isChecked();
+    layers.field = ui_->viewFieldCheck->isChecked();
+    layers.opacity = static_cast<float>(ui_->viewOpacitySlider->value()) / 100.0f;
+    auto r = controller_->showView(currentId(), ui_->stackCombo->currentData().toString(), ui_->viewFieldCombo->currentData().toString(), options, layers);
+    ui_->viewScaleLabel->clear();
+    if (!r) {
+        ui_->viewLegendLabel->setText(tr("Not shown: %1").arg(QString::fromStdString(r.message())));
+        return;
+    }
+    const json& view = r.value();
+    QStringList lines;
+    if (view.contains("field")) {
+        const json& f = view["field"];
+        lines << tr("%1 [%2], %3: %4 to %5").arg(text(f, "label"), text(f, "unit"), text(f, "sampling"), number(f["minimum"].get<double>()), number(f["maximum"].get<double>()));
+        lines << tr("Computed by: %1").arg(text(f, "source"));
+        // The colour scale, exactly the colours drawn, minimum on the left.
+        QImage scale(256, 1, QImage::Format_RGB32);
+        const auto& palette = resonant::render::sequentialPalette();
+        for (int x = 0; x < 256; ++x) {
+            const double t = x / 255.0 * 10.0;
+            const int i = std::min(9, static_cast<int>(t));
+            const double w = t - i;
+            const auto& a = palette[static_cast<size_t>(i)];
+            const auto& b = palette[static_cast<size_t>(i + 1)];
+            scale.setPixel(x, 0, qRgb(static_cast<int>(255 * (a[0] + w * (b[0] - a[0]))), static_cast<int>(255 * (a[1] + w * (b[1] - a[1]))),
+                                      static_cast<int>(255 * (a[2] + w * (b[2] - a[2])))));
+        }
+        ui_->viewScaleLabel->setPixmap(QPixmap::fromImage(scale.scaled(256, 16)));
+    }
+    lines << tr("%n region(s), %1 element(s); %2 interface(s), %3 direction(s)", nullptr, static_cast<int>(view["regions"].size()))
+                 .arg(view.value("elements", 0))
+                 .arg(view["interfaces"].size())
+                 .arg(view["directions"].size());
+    for (const json& n : view["notes"])
+        lines << QStringLiteral("- %1").arg(QString::fromStdString(n.get<std::string>()));
+    ui_->viewLegendLabel->setText(lines.join(QLatin1Char('\n')));
+}
+
+void MatterPanel::selectViewField(const QString& key)
+{
+    const int index = ui_->viewFieldCombo->findData(key);
+    if (index >= 0)
+        ui_->viewFieldCombo->setCurrentIndex(index);
+}
+
+void MatterPanel::setViewOptions(const QString& options)
+{
+    ui_->viewOptionsEdit->setText(options);
+}
+
+void MatterPanel::setViewLayers(bool regions, bool layerBoundaries, bool interfaces, bool directions, bool field)
+{
+    ui_->viewRegionsCheck->setChecked(regions);
+    ui_->viewLayersCheck->setChecked(layerBoundaries);
+    ui_->viewInterfacesCheck->setChecked(interfaces);
+    ui_->viewDirectionsCheck->setChecked(directions);
+    ui_->viewFieldCheck->setChecked(field);
+}
+
+QPushButton* MatterPanel::viewShowButton() const
+{
+    return ui_->viewShowButton;
+}
+
+QString MatterPanel::viewLegend() const
+{
+    return ui_->viewLegendLabel->text();
+}
+
+QString MatterPanel::exportCadTo(const QString& path, const QString& format)
+{
+    json options = json::object();
+    if (!ui_->viewOptionsEdit->text().trimmed().isEmpty())
+        try {
+            options = json::parse(ui_->viewOptionsEdit->text().toStdString());
+        } catch (const std::exception&) {
+        }
+    auto r = controller_->exportCad(currentId(), ui_->stackCombo->currentData().toString(), format, options);
+    if (!r)
+        return QString::fromStdString(r.message());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(r.value().content.toUtf8()) < 0)
+        return tr("The file could not be written.");
+    ui_->statusLabel->setText(tr("Exported %1 (%2). Not carried: see the notes.").arg(QFileInfo(path).fileName(), format.toUpper()) + QStringLiteral("\n- ") +
+                              r.value().notes.join(QStringLiteral("\n- ")));
+    return {};
+}
+
+MatterEditorDialog* MatterPanel::showEditor()
+{
+    if (!editor_)
+        editor_ = new MatterEditorDialog(*controller_, this);
+    editor_->load(currentId());
+    editor_->show();
+    editor_->raise();
+    return editor_;
 }
 
 QString MatterPanel::currentId() const

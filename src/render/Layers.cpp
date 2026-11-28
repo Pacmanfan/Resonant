@@ -117,7 +117,23 @@ void MeshLayer::draw(const RenderContext& context)
     program->bind();
     program->setUniformValue("uProjection", toQt(context.projection));
     program->setUniformValue("uHighlight", QVector3D(1.0f, 0.62f, 0.12f));
-    for (const DrawItem& item : items_) {
+    // Opaque items first; then the translucent ones, blended, without writing depth, so what
+    // lies behind or inside them stays visible.
+    std::vector<const DrawItem*> order;
+    for (const DrawItem& item : items_)
+        if (item.color.w() >= 1.0f)
+            order.push_back(&item);
+    const size_t opaque = order.size();
+    for (const DrawItem& item : items_)
+        if (item.color.w() < 1.0f)
+            order.push_back(&item);
+    for (size_t k = 0; k < order.size(); ++k) {
+        const DrawItem& item = *order[k];
+        if (k == opaque) {
+            gl_->glEnable(GL_BLEND);
+            gl_->glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+            gl_->glDepthMask(GL_FALSE);
+        }
         if (!item.mesh || item.mesh->empty())
             continue;
         used.insert(item.mesh.get());
@@ -139,6 +155,10 @@ void MeshLayer::draw(const RenderContext& context)
         program->setUniformValue("uColor", QVector4D(item.color.x(), item.color.y(), item.color.z(), item.color.w()));
         program->setUniformValue("uHighlightMix", item.selected ? 1.0f : 0.0f);
         entry.second->draw();
+    }
+    if (order.size() > opaque) {
+        gl_->glDepthMask(GL_TRUE);
+        gl_->glDisable(GL_BLEND);
     }
     program->release();
 

@@ -78,7 +78,7 @@ PiezoelectricBody freePlate(const std::string& topTerminal, Terminal::Kind kind,
     pb.body.layers = {plainLayer("pzt", 60e9, 0.3, 7750, 0.001, 2)};
     pb.body.elementsU = 2;
     pb.body.elementsV = 2;
-    pb.piezo = {{0, PiezoelectricConstants::pzt5a(), +1}};
+    pb.piezo = {{0, PiezoelectricConstants::pzt5a(), +1, {}}};
     pb.electrodes = {{"bottom", 0, false, std::nullopt, "ground"}, {"top", 0, true, std::nullopt, topTerminal}};
     pb.terminals = {{topTerminal, kind, voltage, 0.0}};
     return pb;
@@ -134,7 +134,7 @@ TEST(PiezoelectricSolid, ASeriesBimorphBendsByThreeHalvesD31VLSquaredOverTSquare
     pb.body.elementsU = 20;
     pb.body.elementsV = 1;
     const auto pvdf = transverse(2e9, d31, d31, 12, 1780);
-    pb.piezo = {{0, pvdf, +1}, {1, pvdf, -1}};  // opposite poling: a series bimorph
+    pb.piezo = {{0, pvdf, +1, {}}, {1, pvdf, -1, {}}};  // opposite poling: a series bimorph
     pb.electrodes = {{"bottom", 0, false, std::nullopt, "ground"}, {"top", 1, true, std::nullopt, "drive"}};
     LayeredSupports s;
     s.clamped = {BodyEdge::U0};
@@ -170,7 +170,7 @@ Unimorph unimorph()
     pb.body.interfaces = {bond()};
     pb.body.elementsU = 16;
     pb.body.elementsV = 1;
-    pb.piezo = {{1, transverse(ep, d31, 0.0, epsR, 7750), +1}};
+    pb.piezo = {{1, transverse(ep, d31, 0.0, epsR, 7750), +1, {}}};
     pb.electrodes = {{"inner", 1, false, std::nullopt, "ground"}, {"outer", 1, true, std::nullopt, "load"}};
     pb.terminals = {{"load", Terminal::Kind::Load, 0.0, 1e4}};
     HarvesterSpec spec;
@@ -285,7 +285,7 @@ TEST(PiezoelectricSolid, AnAcousticWaveIsFollowedToTheElectricalLoad)
     pb.body.interfaces = {bond()};
     pb.body.elementsU = 6;
     pb.body.elementsV = 6;
-    pb.piezo = {{1, PiezoelectricConstants::pzt5a(), +1}};
+    pb.piezo = {{1, PiezoelectricConstants::pzt5a(), +1, {}}};
     pb.electrodes = {{"inner", 1, false, std::nullopt, "ground"}, {"outer", 1, true, std::nullopt, "load"}};
     pb.terminals = {{"load", Terminal::Kind::Load, 0.0, 1e4}};
     spec.supports.clamped = {BodyEdge::U0, BodyEdge::U1, BodyEdge::V0, BodyEdge::V1};

@@ -560,6 +560,9 @@ milestones below.)
 | Manufacturing check: substrate classes, aspect ratios, tolerances the process cannot hold (violations), built-in stress margins, each layer's process tolerance | Tested | RES-FAM-022, `docs/materials/MANUFACTURING_AWARENESS.md` |
 | Manufacturing-aware multi-objective design: the manufacturing constraint required by default, `report` flags every violating design, `ignore` refused; margins as quantities; power-law field exponents as variables; process tolerances for robust runs | Tested | RES-FAM-023, ADR-000236 |
 | The 3D piezoelectric harvester of a stack (`piezoelectric-solid`): power, efficiency, coupling, energy balance; constants from tensor fields | Tested | RES-FAM-024; all piezoelectric layers on one load in parallel |
+| 3D material view of a stack: region solids, layer boundaries, interfaces, directions, one field (properties, static stress / strain / energy density / displacement, temperature, electric field) with unit, range, sampling and solver; the magnetic field refused | Tested | RES-FAM-025, `docs/materials/MATTER_VISUALIZATION.md`; surfaces only (no volumes or isosurfaces) |
+| CAD export of a stack's regions: STEP (AP214 faceted B-reps) and STL, what is not carried stated | Tested | RES-FAM-026, `docs/materials/CAD_EXPORT.md`; checked structurally, no third-party STEP reader available |
+| The Matter editor: regions, layers, interface parameters, material fields, functions, processes; one described undoable revision per Apply; library materials never changed | Tested | RES-FAM-027, `docs/materials/MATTER_EDITOR.md`; adds no regions or interfaces |
 
 ## Release readiness (milestone 27) — `docs/requirements/release_readiness.md`, `docs/architecture/MILESTONE_27_GAP_ANALYSIS.md`
 

@@ -1,0 +1,66 @@
+{
+ "work": "WORK-000034",
+ "runs": [
+  {
+   "at": "2026-11-28T22:28:57.283099+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000034",
+   "request": "2026-11-28-part-vi-geometry-and-visualiza-req-chat-20261128-008.md",
+   "request_id": "REQ-CHAT-20261128-008",
+   "request_fingerprint": "a97b1e10df072fec2c01d6457a3d38b6be64b6ea79b357e7db77423ec67e623e",
+   "request_code_paths": [
+    "proto/resonant/v1/matter/matter_service.proto",
+    "python/tests/test_matter_api.py",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/MatterController.cpp",
+    "src/app/MatterController.h",
+    "src/app/MatterEditorDialog.cpp",
+    "src/app/MatterEditorDialog.h",
+    "src/app/MatterPanel.cpp",
+    "src/app/MatterPanel.h",
+    "src/app/ViewportWidget.cpp",
+    "src/app/ViewportWidget.h",
+    "src/app/forms/MatterEditorDialog.ui",
+    "src/app/forms/MatterPanel.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/MatterAnalyses.cpp",
+    "src/core/coupling/MatterAnalyses.h",
+    "src/core/coupling/MatterVisualization.cpp",
+    "src/core/coupling/MatterVisualization.h",
+    "src/core/geometry/MeshChecks.h",
+    "src/core/geometry/StepWriter.cpp",
+    "src/core/geometry/StepWriter.h",
+    "src/core/mechanics/LayeredSolid.cpp",
+    "src/core/mechanics/LayeredSolid.h",
+    "src/core/services/MatterServices.cpp",
+    "src/core/services/Services.h",
+    "src/render/Layers.cpp",
+    "src/render/ScalarMeshLayer.cpp",
+    "src/render/ScalarMeshLayer.h",
+    "tests/app/test_matter_editor.cpp",
+    "tests/app/test_matter_panel.cpp",
+    "tests/core/test_engine_adapters.cpp",
+    "tests/core/test_matter_visualization.cpp",
+    "tests/core/test_piezoelectric_solid.cpp",
+    "tests/core/test_step_writer.cpp"
+   ],
+   "test_runs": [
+    "20261128T170440-4152417",
+    "20261128T172340-104799"
+   ],
+   "evidence": [
+    "VER-000036"
+   ],
+   "head": "ea2e3b3f917a68b323ac253afefcec43c4762672",
+   "agent_id": "agent-dev-20261126151713-76f632",
+   "fails": [],
+   "warns": [
+    "347 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261128T171631-50605: BLOCKED (tier t2, all scope) \u2014 some suites could not run; it does not cover the request"
+   ],
+   "passes": 15
+  }
+ ]
+}

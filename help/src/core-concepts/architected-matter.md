@@ -5,7 +5,7 @@ category: Core Concepts
 order: 34
 status: available
 summary: Describe how the matter of a part is organized - regions, layers, graded properties, orientations and the interfaces between them - and let the solvers say what that organization does, what may fail and whether it can be made.
-keywords: [architected matter, functional region, layer stack, interface, graded material, orientation, anisotropy, piezoelectric, contact resistance, delamination, manufacturability, energy converter]
+keywords: [architected matter, functional region, layer stack, interface, graded material, orientation, anisotropy, piezoelectric, contact resistance, delamination, manufacturability, energy converter, 3D view, STEP, STL, CAD, editor]
 related: [concepts.materials, concepts.multiscale, concepts.accounting, exp.laboratory]
 ---
 
@@ -63,6 +63,33 @@ project in `examples/matter` to see one.
 - **Check manufacturability** compares the layers with their processes. That
   includes the stress built in when a film cools from its deposition
   temperature.
+
+## See it in 3D, export it, edit it
+
+- **3D View tab:** draws the selected stack as a solid in the viewport, in
+  the stack's own frame (x along its length, z its normal):
+  - its regions, layer boundaries, interfaces (coloured by how they are
+    modelled) and material directions, each with its own check box;
+  - one field: a material property, the stress, strain or energy density of
+    a static load, the temperature of steady conduction, or the electric
+    field of a piezoelectric layer.
+
+  The legend under the colour bar gives the field's unit and range, and says
+  whether it is one value per element (drawn flat) or the solver's values at
+  its nodes. Nothing is smoothed beyond what the solver computed. The magnetic
+  field is listed but not available, because no solver here computes it for
+  a stack.
+- **Export CAD...:** writes the stack's regions as closed solids:
+  - STEP: faceted solids, one per region, in metres;
+  - STL: one solid per region.
+
+  The materials, fields and interface models are not carried, and the status
+  line says so.
+- **Edit...:** opens the editor, with a tab each for regions, layers,
+  interface parameters, material fields, functions and processes.
+  - **Apply** makes all the edits one step, which **Edit > Undo** reverts.
+  - A changed interface value needs its source.
+  - A library material is never changed: a region only refers to one.
 
 ## Alternatives
 

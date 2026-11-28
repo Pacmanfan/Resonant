@@ -11,6 +11,15 @@ constexpr std::array<std::array<float, 3>, 11> kSequential = {{
     {0.478f, 0.821f, 0.318f}, {0.741f, 0.873f, 0.150f}, {0.993f, 0.906f, 0.144f},
 }};
 
+}  // namespace
+
+const std::array<std::array<float, 3>, 11>& sequentialPalette()
+{
+    return kSequential;
+}
+
+namespace {
+
 const char* const kVertex = R"(#version 450 core
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec3 inNormal;
@@ -37,6 +46,7 @@ in float vValue;
 uniform vec3 uSequential[11];
 uniform int uDiverging;
 uniform float uScale;
+uniform float uMinimum;
 out vec4 outColor;
 
 vec3 sequential(float t)
@@ -60,7 +70,7 @@ void main()
         normal = -normal;
     vec3 lightDirection = normalize(vec3(0.35, 0.45, 1.0));
     float diffuse = abs(dot(normal, lightDirection));
-    vec3 base = uDiverging != 0 ? diverging(0.5 + 0.5 * vValue / uScale) : sequential(vValue / uScale);
+    vec3 base = uDiverging != 0 ? diverging(0.5 + 0.5 * vValue / uScale) : sequential((vValue - uMinimum) / (uScale - uMinimum));
     outColor = vec4(base * (0.45 + 0.55 * diffuse), 1.0);
 }
 )";
@@ -137,7 +147,9 @@ void ScalarMeshLayer::draw(const RenderContext& context)
         colours[i] = QVector3D(kSequential[i][0], kSequential[i][1], kSequential[i][2]);
     program->setUniformValueArray("uSequential", colours, 11);
     program->setUniformValue("uDiverging", mesh_->diverging ? 1 : 0);
-    program->setUniformValue("uScale", mesh_->scale > 0.0f ? mesh_->scale : 1.0f);
+    const bool range = mesh_->diverging ? mesh_->scale > 0.0f : mesh_->scale > mesh_->minimum;
+    program->setUniformValue("uScale", range ? mesh_->scale : mesh_->minimum + 1.0f);
+    program->setUniformValue("uMinimum", mesh_->diverging ? 0.0f : mesh_->minimum);
     gl_->glBindVertexArray(vertexArray_);
     gl_->glDrawElements(GL_TRIANGLES, indexCount_, GL_UNSIGNED_INT, nullptr);
     gl_->glBindVertexArray(0);
