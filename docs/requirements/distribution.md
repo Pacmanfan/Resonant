@@ -1,9 +1,9 @@
 # Distribution: the Self-Contained Linux ZIP
 
-**Owner of:** `RES-DIST-001..015`
-**Source:** REQ-CHAT-20261126-013 (Prompt 16, "Self-Contained Linux ZIP Distribution")
+**Owner of:** `RES-DIST-001..016`
+**Source:** REQ-CHAT-20261126-013 (Prompt 16, "Self-Contained Linux ZIP Distribution"); REQ-CHAT-20261128-010 (Prompt 27, Parts IX.2, IX.3: RES-DIST-016)
 **Refines:** `automation.md` RES-HELP-012 (the help is packaged with the application), `automation_api.md` RES-API-PB-003 (the headless host and the bridge ship with the application)
-**Decisions:** ADR-000218
+**Decisions:** ADR-000218; ADR-000239 (the essential operations on clean machines)
 **Documents:** `docs/release/PACKAGING_AUDIT.md`, `docs/release/PACKAGING_DECISIONS.md`, `docs/release/LINUX_COMPATIBILITY.md`, `docs/release/LICENSE_AUDIT.md`, `docs/release/LINUX_ZIP_DISTRIBUTION.md`, `docs/release/RELEASE_REPORT.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -166,6 +166,32 @@ time. Remaining nondeterminism is documented.
 (users of the ZIP), `PACKAGING_AUDIT.md`, `PACKAGING_DECISIONS.md`,
 `LINUX_COMPATIBILITY.md`, `LICENSE_AUDIT.md` and `RELEASE_REPORT.md`.
 *Verification:* `scripts/doc_integrity.py`.
+
+### RES-DIST-016 — The essential operations, in the package and on clean machines
+
+`resonant --check-essentials <folder>` exercises in the main window what a
+clean machine must do beyond starting:
+
+- **Resources:** help, examples, demonstrations, the API descriptors, the
+  command line and Python, found relative to the executable and, in a
+  package, inside it.
+- **Physics:**
+  - four solvers against closed forms;
+  - an acoustic field job through the job system, finite and focused at
+    its target.
+- **Data import:** a data import that leaves the original's bytes unchanged.
+- **Save and reopen:** an identical project, the dataset still readable.
+- **Services:** the built-in automation server answering the package's
+  Python client; MCP listing its tools through it; `resonant-automation`
+  answering a call.
+
+`validate_bundle.py` (RES-DIST-012) and every desktop container of
+`clean_machine_test.sh` (RES-DIST-013, without network) run it on the exact
+ZIP. A release ZIP is built from a commit in a clean worktree, never marked
+`-dirty`, and the distribution is complete only when both groups of the
+`package` lane pass on it.
+*Verification:* `EssentialChecks.EveryEssentialOperationPassesInTheBuildTree`; the
+package lane's run record in evidence; `docs/release/RELEASE_REPORT.md`.
 
 ## Acceptance criteria
 

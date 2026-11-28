@@ -4,6 +4,7 @@
 #include "AcousticsPanel.h"
 #include "FdtdController.h"
 #include "FdtdPanel.h"
+#include "EssentialChecks.h"
 #include "MainWindow.h"
 #include "AutomationServer.h"
 #include "OptimizationController.h"
@@ -183,6 +184,13 @@ int main(int argc, char** argv)
                        "opened)."),
         QStringLiteral("folder"));
     parser.addOption(checkProjectsOption);
+    const QCommandLineOption checkEssentialsOption(
+        QStringLiteral("check-essentials"),
+        QStringLiteral("Exercise the essential operations in the main window, working in <folder>: resources found relative to the executable, "
+                       "physics against closed forms and a field job, a data import, saving and reopening, the automation server with the "
+                       "Python client, the command line and MCP. Prints each result and exits (status 0 when nothing failed)."),
+        QStringLiteral("folder"));
+    parser.addOption(checkEssentialsOption);
     const QCommandLineOption automationServerOption(
         QStringLiteral("automation-server"),
         QStringLiteral("Start the built-in automation server on the open project when the window opens (as Tools > Automation Server: "
@@ -265,6 +273,20 @@ int main(int argc, char** argv)
             }
             std::printf("projects: %d opened, %d failed\n", static_cast<int>(files.size()) - failed, failed);
             return files.isEmpty() || failed > 0 ? 1 : 0;
+        }
+        // --check-essentials: what a clean machine must do beyond starting (RES-DIST-016).
+        if (parser.isSet(checkEssentialsOption)) {
+            QCoreApplication::processEvents();
+            const auto results = runEssentialChecks(window, ResourcePaths::locate(), QDir(parser.value(checkEssentialsOption)).absolutePath());
+            int failed = 0, passed = 0;
+            for (const EssentialResult& r : results) {
+                std::printf("essential: %s %s: %s\n", qPrintable(r.status), qPrintable(r.name), qPrintable(r.detail));
+                failed += r.status == QLatin1String("FAIL");
+                passed += r.status == QLatin1String("PASS");
+            }
+            std::printf("essentials: %d passed, %d failed, %d skipped\n", passed, failed, static_cast<int>(results.size()) - passed - failed);
+            std::fflush(stdout);
+            return failed > 0 ? 1 : 0;
         }
         if (parser.isSet(presenterOption))
             window.setPresenterMode(true);

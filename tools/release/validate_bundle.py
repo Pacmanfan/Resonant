@@ -17,7 +17,7 @@ licenses (validate_licenses.py).
 Runtime checks (under a virtual display, xvfb-run, in a sanitized environment:
 `env -i` with only the display, a scratch HOME, XDG_RUNTIME_DIR and
 PATH=/usr/bin:/bin): the launcher's --check-runtime, --diagnostics (no
-private data), --check-help, the main window (a screenshot), every example
+private data), --check-help, --check-essentials, the main window (a screenshot), every example
 project (--check-projects), every demonstration, the bundled Python and the
 automation host with the gRPC bridge; relocation (renamed, another folder,
 through a symbolic link, from another current directory); extraction
@@ -304,6 +304,15 @@ def check_runtime(pkg, work, projects, demo):
         r = xvfb([launcher, "--run-demo", name, "--demo-output", out_dir], env, cwd="/", timeout=900)
         record(f"demonstration {name}", r.returncode == 0 and "demo: completed" in r.stdout and os.path.isdir(out_dir),
                (r.stdout.strip().splitlines() or ["?"])[-1].replace(work, "<work>") if r.returncode == 0 else (r.stdout + r.stderr)[-600:])
+
+    # The essential operations (RES-DIST-016): physics, an import, save and reopen, the
+    # automation server with the bundled Python client, the command line and MCP.
+    essentials = os.path.join(work, "essentials")
+    r = xvfb([launcher, "--check-essentials", essentials], env, cwd="/", timeout=900)
+    lines = [l for l in r.stdout.splitlines() if l.startswith("essential")]
+    failed = [l for l in lines if l.startswith("essential: FAIL") or l.startswith("essential: SKIP")]
+    record("essential operations (--check-essentials)", r.returncode == 0 and not failed and any(l.startswith("essentials:") for l in lines),
+           (lines[-1] if lines else "?") if r.returncode == 0 and not failed else "; ".join(failed)[:800] or (r.stdout + r.stderr)[-600:])
 
     py = os.path.join(pkg, "python", "runtime", "bin", "python3")
     sock = os.path.join(env["XDG_RUNTIME_DIR"], "v.sock")

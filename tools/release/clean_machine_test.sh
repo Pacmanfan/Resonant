@@ -14,7 +14,10 @@
 #            no Qt, no Resonant dependency - built once with the network; then,
 #            WITHOUT network: extract the ZIP with unzip, --check-runtime,
 #            --check-help, the main window (screenshot), every example project,
-#            every demonstration, a second start, relocation.
+#            every demonstration, the essential operations (--check-essentials:
+#            physics against closed forms and a field job, a data import, saving
+#            and reopening, the automation server with the bundled Python client,
+#            the command line, MCP), a second start, relocation.
 # Results: <out>/<image>/*.log and <out>/summary.md. Exit status 1 when an
 # expected result was not met. Needs docker. Containers cannot show a real
 # desktop session or a GPU driver: those are reported separately.
@@ -117,6 +120,7 @@ for image in "${images[@]}"; do
         echo "== projects";       x ./resonant --check-projects examples > /out/projects.txt 2>/out/projects.err || exit 14
         echo "== demonstrations"; for p in demos/profiles/*.json; do d=$(basename "$p" .json); \
                                   x ./resonant --run-demo "$d" --demo-output /root/demo-run >> /out/demo.txt 2>>/out/demo.err || exit 15; done
+        echo "== essentials";     x ./resonant --check-essentials /root/essentials > /out/essentials.txt 2>/out/essentials.err || exit 18
         echo "== restart";        x ./resonant --check-runtime > /out/restart.txt 2>&1 || exit 16
         echo "== relocation";     mkdir -p "/root/other place" && mv /root/'"$name"' "/root/other place/Resonant moved" && cd / && \
                                   x "/root/other place/Resonant moved/resonant" --check-runtime > /out/relocated.txt 2>&1 || exit 17
@@ -124,9 +128,11 @@ for image in "${images[@]}"; do
     rc=$?
     gl="$(grep -o 'OpenGL: [^(]*([^;]*' "$dir/check-runtime.txt" 2>/dev/null | head -n 1)"
     if [ "$rc" -eq 0 ]; then
-        note "$image" "$system" "desktop image, offline" PASS "unzip; check-runtime 0 failed ($gl); help $(grep -o 'search .array.: [0-9]* topics' "$dir/check-help.txt"); $(tail -n 1 "$dir/projects.txt"); $(grep -c 'demo: completed' "$dir/demo.txt") of $(ls "$pkg/demos/profiles" | grep -c '\.json$') demonstrations completed; restart and relocation pass"
+        note "$image" "$system" "desktop image, offline" PASS "unzip; check-runtime 0 failed ($gl); help $(grep -o 'search .array.: [0-9]* topics' "$dir/check-help.txt"); $(tail -n 1 "$dir/projects.txt"); $(grep -c 'demo: completed' "$dir/demo.txt") of $(ls "$pkg/demos/profiles" | grep -c '\.json$') demonstrations completed; $(tail -n 1 "$dir/essentials.txt") (physics, import, save and reopen, automation server, command line, MCP); restart and relocation pass"
     else
-        note "$image" "$system" "desktop image, offline" FAIL "step $rc failed: $(tail -n 3 "$dir/desktop.log" | tr '\n' ' ')"; status=1
+        why="$(tail -n 3 "$dir/desktop.log" | tr '\n' ' ')"
+        [ "$rc" -eq 18 ] && why="$(grep -E '^essential: (FAIL|SKIP)' "$dir/essentials.txt" | tr '\n' ' ')"
+        note "$image" "$system" "desktop image, offline" FAIL "step $rc failed: $why"; status=1
     fi
 done
 echo; cat "$summary"

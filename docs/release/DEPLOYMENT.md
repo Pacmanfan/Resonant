@@ -42,10 +42,19 @@ python3 scripts/run_tests.py --tier package
 
 | Group | What it checks | Needs |
 |---|---|---|
-| `validate` | the checksum; the bundle's layout and closure, licences and notices, help, launcher; start-up and every demonstration under a virtual display (`tools/release/validate_bundle.py`) | unzip, sha256sum, xvfb-run |
-| `clean-machine` | the ZIP on clean containers (`resonant-clean/*` images, built once): on bare images the launcher names what is missing and never crashes; on desktop images with only the declared system packages it starts, renders, calculates, loads examples, imports data, saves and reopens, and serves the automation endpoint, offline (`tools/release/clean_machine_test.sh`) | docker |
+| `validate` | the checksum; the bundle's layout and closure, licences and notices, help, launcher; start-up, the essential operations (`--check-essentials`) and every demonstration under a virtual display (`tools/release/validate_bundle.py`) | unzip, sha256sum, xvfb-run |
+| `clean-machine` | the ZIP on clean containers (`resonant-clean/*` images, built once): on bare images the launcher names what is missing and never crashes; on desktop images with only the declared system packages it starts, renders, loads every example and runs every demonstration, then `--check-essentials` calculates against closed forms and a field job, imports data, saves and reopens, and serves the automation server to the bundled Python client, the command line and MCP, all offline (`tools/release/clean_machine_test.sh`, RES-DIST-016) | docker |
 
 Both groups must pass, and their run record is kept as evidence (`evidence/VER-*`).
+
+Build the ZIP from a commit in a clean worktree, so that files other people
+have left uncommitted in the shared worktree cannot mark it `-dirty`:
+
+```bash
+git worktree add ../resonant-release HEAD
+(cd ../resonant-release && tools/release/build_linux_zip.sh)
+RESONANT_PACKAGE_ZIP=../resonant-release/dist/RESONANT-Linux-x86_64-<version>.zip python3 scripts/run_tests.py --tier package
+```
 A missing tool fails its group; the lane never substitutes a weaker check.
 
 ## Before a release is published

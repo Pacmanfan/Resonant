@@ -72,13 +72,21 @@ to the application unchanged, and its exit status is returned.
 
 ```bash
 ./resonant --check-runtime                 # every check, without opening the main window
+./resonant --check-essentials ~/resonant-check   # calculations, import, save, the automation server, in the window
 ./resonant --diagnostics --report report.txt
 ./resonant --software-gl                   # Mesa's software OpenGL renderer (slower)
 ```
 
 `--check-runtime` checks the package's files, the C library, Qt, OpenGL 4.5,
 Python, the help, the examples, compute backends and plugins, and prints
-`PASS`, `WARN` or `FAIL` for each. `--diagnostics` adds every loaded library.
+`PASS`, `WARN` or `FAIL` for each. `--check-essentials` opens the main window
+and exercises the essential operations in the folder you give it:
+- physics against known results;
+- importing a file;
+- saving and reopening a project;
+- the automation server with the bundled Python, the command line and MCP.
+
+Delete the folder afterwards. `--diagnostics` adds every loaded library.
 A report shows your home folder as `~` and environment variables by name
 only; it contains no project or setting. Nothing is ever sent: share a
 report only if you want to.

@@ -1,0 +1,87 @@
+{
+  "request_id": "REQ-CHAT-20261128-010",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:25:50-05:00",
+  "created_utc": "2026-11-28T16:25:50+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "processing",
+  "original_text": "## 9.2 Linux distribution\n\nProduce a self-contained Linux distribution.\n\nTarget a ZIP package that includes:\n\n- Application executable.\n- Required Qt runtime libraries.\n- Required plugins.\n- Resources.\n- Supporting libraries.\n- Offline HTML documentation.\n- Example projects.\n- Reference data.\n- Demonstration scenarios.\n\nUse linuxdeployqt or an appropriate alternative.\n\nThe package must not require root privileges, installation scripts, or manual environment configuration to launch.\n\nDocument the supported Linux compatibility baseline.\n\n## 9.3 Clean-machine validation\n\nUse the existing resonant-clean/* Docker images.\n\nTest the distribution in a clean environment.\n\nVerify:\n\n- Startup.\n- GUI rendering.\n- Physics calculations.\n- Example loading.\n- Data import.\n- Saving and reopening projects.\n- Service availability.\n- MCP integration where supported.\n- Offline operation.\n- Resource discovery.\n\nRecord all missing dependencies and failures.\n\nDo not declare the distribution complete until the clean-machine tests pass.",
+  "file": "requests/inbox/2026-11-28-9-2-linux-distribution-produce-req-chat-20261128-010.md",
+  "attachments": [],
+  "context": "Phase 9 of REQ-CHAT-20261128-001 (Prompt 27): the Linux distribution and clean-machine validation (after the process change of phase 1b is approved).",
+  "text_sha256": "651c99ac34b6c0120c8e71ed4d669a52d5cde2b573ad1ad558ec67d880321570",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Produce",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a self-contained Linux distribution."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 3
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000036"
+    ]
+  }
+}

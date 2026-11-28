@@ -424,19 +424,21 @@ TEST(AutomationServer, CallsAndStreamsShareOneConnectionAndStreamsCanBeCancelled
         ASSERT_TRUE(c.send(callFrame(createId, "/resonant.v1.GeometryService/CreatePrimitive", create)));
         const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
         bool thisReplied = false;
+        auto repliedAt = deadline;
         while (std::chrono::steady_clock::now() < deadline && !(thisReplied && eventSeen)) {
-            auto f = c.receive(500);
-            if (!f)
-                continue;
-            if (f->request_id() == createId && f->has_reply()) {
+            auto f = c.receive(200);
+            if (f && f->request_id() == createId && f->has_reply()) {
                 EXPECT_EQ(f->reply().status(), 0);
                 thisReplied = replied = true;
-            } else if (f->request_id() == streamId && f->has_item()) {
+                repliedAt = std::chrono::steady_clock::now();
+            } else if (f && f->request_id() == streamId && f->has_item()) {
                 v1::SubscribeEventsResponse item;
                 ASSERT_TRUE(item.ParseFromString(f->item().payload()));
                 eventSeen = eventSeen || (item.has_event() && item.event().type() == "scene.object.created");
             }
-            if (thisReplied && !eventSeen)
+            // The stream starts "from now" when its handler first runs, which under load can be
+            // after this change: listen a while for the event, then make another change.
+            if (thisReplied && !eventSeen && std::chrono::steady_clock::now() - repliedAt > std::chrono::seconds(1))
                 break;
         }
     }
