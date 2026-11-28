@@ -29,8 +29,10 @@ QString interfaceName(services::Interface i)
     switch (i) {
     case services::Interface::Gui: return QStringLiteral("GUI");
     case services::Interface::Python: return QStringLiteral("Python");
-    case services::Interface::Grpc: return QStringLiteral("gRPC");
+    case services::Interface::Grpc: return QStringLiteral("gRPC gateway");
     case services::Interface::Mcp: return QStringLiteral("MCP");
+    case services::Interface::Remote: return QStringLiteral("automation server");
+    case services::Interface::Cli: return QStringLiteral("command line");
     case services::Interface::Internal: return QStringLiteral("application");
     case services::Interface::Unspecified: break;
     }
@@ -100,6 +102,8 @@ QString AutomationServerDialog::toggleServer()
     o.allowFiles = ui_->filesCheck->isChecked();
     o.projectDirectory = o.allowFiles ? ui_->directoryEdit->text().trimmed() : QString();
     o.allowAdmin = ui_->adminCheck->isChecked();
+    if (ui_->tcpCheck->isChecked())
+        o.tcpAddress = QStringLiteral("127.0.0.1:%1").arg(ui_->tcpPortSpin->value());
     const QString error = server_.start(o);
     refresh();
     return error;
@@ -127,10 +131,13 @@ void AutomationServerDialog::refresh()
     ui_->tokenEdit->setText(on ? shown(server_.tokenFile()) : QString());
     ui_->copyTokenButton->setEnabled(on);
     ui_->permissionsGroup->setEnabled(!on);
+    ui_->tcpCheck->setEnabled(!on);
+    ui_->tcpPortSpin->setEnabled(!on);
+    ui_->tcpEdit->setText(on ? server_.tcpAddress() : QString());
     ui_->bridgeButton->setEnabled(on);
     ui_->portSpin->setEnabled(on && !server_.bridgeRunning());
     ui_->bridgeButton->setText(server_.bridgeRunning() ? tr("Stop Bridge") : tr("Start Bridge"));
-    ui_->bridgeLabel->setText(server_.bridgeRunning() ? server_.bridgeAddress() : tr("not running (127.0.0.1 only)"));
+    ui_->bridgeLabel->setText(server_.bridgeRunning() ? server_.bridgeAddress() : tr("optional; not running (127.0.0.1 only)"));
     const auto sessions = document_.session().sessions();
     ui_->sessionTable->setRowCount(static_cast<int>(sessions.size()));
     const auto now = std::chrono::system_clock::now();

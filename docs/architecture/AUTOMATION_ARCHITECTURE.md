@@ -1,21 +1,25 @@
 # Automation Architecture
 
 How programs, scripts and AI assistants drive Resonant (REQ-CHAT-20261126-012,
-ADR-000216, requirements `RES-API-*` in
-[automation_api.md](../requirements/automation_api.md)). For the workflow
+ADR-000216; the built-in automation server: REQ-CHAT-20261128-003, ADR-000235;
+requirements `RES-API-*` in [automation_api.md](../requirements/automation_api.md)). For the workflow
 engine itself see [the workflow architecture](../automation/AUTOMATION_ARCHITECTURE.md).
 
 ## Layers
 
 ```text
-  GUI (DocumentController, panels)      Python in process      gRPC clients        MCP assistant
-        |  direct calls                    | AutomationSession     |  gRPC (bytes)      | tools
-        |                                  |  (native module)      v                    v
-        |                                  |                  resonant_api.bridge   resonant_api.mcp
-        |                                  |                       | Unix socket        | (a gRPC or socket client)
-        |                                  v                       v                    |
-        |                        src/automation_api: Dispatcher <- LocalEndpoint <------+
-        |                          (decode, call, encode: the only user of generated protobuf types)
+  GUI (DocumentController,   Python in      Python client   MCP assistant   gRPC clients     command line
+       panels)               process        (resonant_api)  (resonant_api   (any language)   (resonant-automation
+        |                      |                  |           .mcp)              |             call)
+        |  direct calls        | AutomationSession|              |               v                |
+        |                      | (native module)  |              |     resonant_api.bridge        |
+        |                      |                  |   session protocol v2  (an optional         |
+        |                      |                  v              v          gateway)            |
+        |                      |        built-in automation server (automation_api::Server) <---+ (no: in process)
+        |                      |         Unix-domain socket | loopback TCP | Hello + token |     |
+        |                      |         calls and streams multiplexed | Discover | Cancel  |     |
+        |                      v                  v                                             v
+        |            src/automation_api: Dispatcher  (decode, call, encode: the only user of generated protobuf types)
         v                                  v
   src/core/services: ProjectService, SceneService, GeometryService, MaterialService, EmitterService,
                      ArrayService, SimulationService, JobService, ResultService, OptimizationService,
@@ -24,6 +28,15 @@ engine itself see [the workflow architecture](../automation/AUTOMATION_ARCHITECT
         v
   domains and infrastructure: scene, commands, materials, acoustics, optimization, automation, ...
 ```
+
+There is one dispatch path. Every caller from outside the GUI reaches the
+services through the `Dispatcher`:
+- the server's clients: the Python client, MCP and the gRPC gateway;
+- the native module, in process;
+- the command line, in process (`JsonCall`).
+
+A future remote gateway is another client of the server, with its own client
+kind; it never calls the services itself.
 
 Rules (checked by `tools/check_layering.py`): the services include no Qt,
 protobuf or gRPC header; nothing outside `src/core/services` includes them;
@@ -44,12 +57,18 @@ headless host `resonant-automation`, tests), and the native module's
 
 ## Threads
 
-Calls run on the session's owner thread. The GUI's `AutomationServer`
-marshals each call to the user-interface thread (`BlockingQueuedConnection`);
-the headless host serializes calls with a lock and collects finished jobs
-every 50 ms. Streams (`SubscribeEvents`, `ReadFieldSlice`) wait on the
-connection's thread and visit the owner only to read. Stopping the endpoint
-keeps the owner's events flowing until every connection ended.
+Calls run on the session's owner thread:
+- the GUI's `AutomationServer` marshals each call to the user-interface
+  thread (`BlockingQueuedConnection`);
+- the headless host serializes calls with a lock and collects finished jobs
+  every 50 ms.
+
+The server reads each connection on a thread of its own and runs each call
+on a worker thread, up to 16 in flight per connection. Frames are written one
+at a time per connection. Streams (`SubscribeEvents`, `ReadFieldSlice`) wait
+on their worker and visit the owner only to read. Stopping the server ends
+the streams and keeps the owner's events flowing until every connection has
+ended.
 
 ## The contract and its build
 
@@ -58,35 +77,43 @@ types) is compiled by protoc at build time: C++ messages for the adapter and
 a descriptor set with comments for Python, documentation and compatibility.
 qmake: `protobuf.pri` (`RESONANT_AUTOMATION_API`), CMake:
 `RESONANT_WITH_AUTOMATION_API`. Without protoc and libprotobuf the
-application builds without the API. `proto/resonant/transport/v1/local.proto`
-is the local endpoint's framing, not part of the public contract.
+application builds without the API. `proto/resonant/transport/v2/automation_session.proto`
+is the built-in server's session protocol, not part of the public contract.
 
 ## Transports
 
-- **Local endpoint** (`LocalEndpoint`): a Unix-domain socket, one call per connection, 4-byte little-endian length frames of `LocalRequest` / `LocalResponse`. See [the security document](../security/AUTOMATION_SECURITY.md).
-- **gRPC** (`python3 -m resonant_api.bridge`): grpcio generic handlers relay each method's bytes to the socket; server streaming for events and slices; errors as gRPC status plus `resonant-error-bin`.
-- **In process**: `resonant_api.connect(project=...)` uses the native module's dispatcher.
+- **The built-in automation server** (`automation_api::Server`): the
+  application's way in from outside its process, in the GUI and in
+  `resonant-automation`.
+  - **Endpoints:** a Unix-domain socket, and a loopback TCP port when asked.
+  - **Sessions:** a connection is one session. The client's Hello (protocol
+    version "2", the token, its kind) comes first. Then 4-byte
+    little-endian length frames of `ClientFrame` / `ServerFrame` carry calls
+    multiplexed by request id: stream items, final replies, `Cancel` and
+    `Discover`.
+  - **Discovery file:** each server writes one (0600) into
+    `$XDG_RUNTIME_DIR/resonant/servers`; `resonant_api.find_servers()` reads
+    them.
+  - See [the security document](../security/AUTOMATION_SECURITY.md).
+- **The command line:** `resonant-automation call METHOD [JSON]` and
+  `methods`, in process through the same Dispatcher. JSON is converted with
+  the generated descriptors.
+- **gRPC** (`python3 -m resonant_api.bridge`): an optional gateway and a
+  client of the server.
+  - Its grpcio generic handlers relay each method's bytes.
+  - Server streaming carries events and slices.
+  - Errors come back as a gRPC status plus `resonant-error-bin`.
+- **In process:** `resonant_api.connect(project=...)` uses the native
+  module's dispatcher.
 
-### The C++ gRPC transport: waiting for the system packages
+### No C++ gRPC (ADR-000235)
 
-A C++ gRPC server in the application would replace the bridge process. It
-would serve the same contract (`AUTOMATION_DECISIONS.md`).
-
-- **Missing packages.** It needs `libgrpc++-dev` and
-  `protobuf-compiler-grpc` (`grpc_cpp_plugin`). They are not installed on the
-  development machine (checked with `dpkg -s`, 2026-11-28; the Ubuntu 24.04
-  archive has 1.51.1). Installing them needs administrator rights, so it is
-  the owner's decision:
-
-  ```bash
-  sudo apt install libgrpc++-dev protobuf-compiler-grpc
-  ```
-
-- **Request parked.** REQ-CHAT-20261128-003 is parked until the packages are
-  installed. Then the C++ transport will be built and tested against the
-  Python client and the MCP tools.
-- **Until then,** the grpcio bridge serves gRPC (RES-API-SEC-002), and
-  nothing reports a C++ transport that does not exist.
+A C++ gRPC server in the application was planned. The owner dropped it on
+2026-11-28, and the system packages it would need (`libgrpc++-dev`,
+`protobuf-compiler-grpc`) are not installed and are not a dependency of any
+build. The built-in server serves every client directly. The gRPC bridge
+remains for programs that want a gRPC channel: it needs only the `grpcio`
+Python package and has no path of its own to the application.
 
 ## Where the GUI uses the services
 

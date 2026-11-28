@@ -329,13 +329,14 @@ milestones below.)
 | Mechanical, electromagnetic and full-wave (FDTD) runs through the API | Missing | available in their panels and from Python; listed by `GetCapabilities` / `ListSolvers` as not startable through the API |
 | Atomic batches and staged transactions (one undo step, base-revision conflicts) | Tested | project changes only: no rollback of files, jobs or hardware |
 | proto3 contract `proto/resonant/v1` (16 services, 68 methods), generated at build time in qmake and CMake, descriptor set, compatibility check against a baseline, generated reference | Tested | optional: builds without protoc / libprotobuf |
-| Local endpoint (Unix socket, same user, token) in the GUI and in the headless host `resonant-automation` | Tested | |
-| gRPC transport | Tested | a grpcio bridge process (`python3 -m resonant_api.bridge`), loopback by default; C++ gRPC is not linked (libgrpc++ not installed here) |
-| C++ gRPC transport | Not implemented | waits for the owner to install `libgrpc++-dev` and `protobuf-compiler-grpc` (REQ-CHAT-20261128-003, parked; `AUTOMATION_ARCHITECTURE.md`) |
+| The built-in automation server (Unix socket, same user; loopback TCP when asked; sessions opened by a Hello with the token; calls and streams multiplexed by request id; Cancel; Discover; a discovery file) in the GUI and in the headless host `resonant-automation` | Tested | ADR-000235, RES-API-SRV-001..004 (after RF_IQ_Analyst's pattern) |
+| gRPC gateway (optional) | Tested | a grpcio bridge process (`python3 -m resonant_api.bridge`), loopback by default, a client of the built-in server; checked when grpcio is installed |
+| C++ gRPC transport | Not planned | dropped by the owner (2026-11-28, ADR-000235, RES-API-SRV-006): no build needs `libgrpc++`; the built-in server serves every client |
+| The command line `resonant-automation call METHOD [JSON]` / `methods` through the same Dispatcher (proto3 JSON) | Tested | RES-API-SRV-005; acts as the application on its project, `--save` writes it back |
 | The GUI's operations through the services (create, rename, move, show / hide, reparent, parameters, materials, library, delete, duplicate, undo, redo, save, field runs); Tools > Automation Server (permissions, token, bridge, sessions) | Tested | domain panels that set a whole component state still push one command (counted like any change) |
-| Python client `resonant_api` (socket, gRPC, in process) and in-process dispatch in the native module | Tested | `SubscribeEvents` needs a socket or gRPC |
+| Python client `resonant_api` (the built-in server over its socket or TCP, the gRPC gateway, in process; `find_servers()`) and in-process dispatch in the native module | Tested | `SubscribeEvents` needs the server or the gateway |
 | MCP adapter: tools from the contract by permission level, dry runs, its own MCP session | Tested | tested without an MCP client; `serve_stdio` uses the `mcp` package |
-| Latency: GetProject median 0.12 ms over the local socket, 0.45 ms over gRPC through the bridge (this machine) | Measured | `AutomationApiTests.test_call_latency` |
+| Latency: GetProject median 0.07 ms over the server's socket, 0.10 ms over its loopback TCP port, 0.35 ms through the gRPC gateway (this machine, 2026-11-28) | Measured | `AutomationApiTests.test_call_latency` |
 | Authentication beyond the local token (TLS, users) | Missing | the bridge is unencrypted and loopback by default |
 
 

@@ -23,7 +23,7 @@ from google.protobuf import descriptor_pb2, descriptor_pool, message_factory
 _PACKAGE_DIR = pathlib.Path(__file__).resolve().parent
 
 API_PACKAGE = "resonant.v1"
-TRANSPORT_PACKAGE = "resonant.transport.v1"
+TRANSPORT_PACKAGE = "resonant.transport.v2"
 
 
 @dataclass
@@ -108,7 +108,7 @@ def _comments(file_proto) -> Dict[tuple, str]:
 
 
 class Contract:
-    """The messages and methods of resonant.v1 (and the local transport's frames)."""
+    """The messages and methods of resonant.v1 (and the automation server's session frames)."""
 
     def __init__(self, data: bytes):
         self.file_set = descriptor_pb2.FileDescriptorSet.FromString(data)
@@ -165,6 +165,10 @@ class Contract:
 
     def new(self, full_name: str, **fields):
         return self.message_class(full_name)(**fields)
+
+    def enum_value(self, enum_full_name: str, value_name: str) -> int:
+        """The number of an enum value, e.g. ("resonant.transport.v2.ClientKind", "CLIENT_KIND_MCP")."""
+        return self.pool.FindEnumTypeByName(enum_full_name).values_by_name[value_name].number
 
     def method(self, name: str) -> Method:
         """A method by "/resonant.v1.Service/Method", "Service.Method" or "Service/Method"."""

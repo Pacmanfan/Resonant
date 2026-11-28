@@ -5,6 +5,7 @@
 #include "FdtdController.h"
 #include "FdtdPanel.h"
 #include "MainWindow.h"
+#include "AutomationServer.h"
 #include "OptimizationController.h"
 #include "OptimizationPanel.h"
 #include "MechanicsController.h"
@@ -37,14 +38,46 @@
 #include <QTemporaryDir>
 #include <QTimer>
 
+#include <atomic>
+#include <csignal>
 #include <memory>
 
 #include <cstdio>
+
+namespace {
+
+// SIGINT / SIGTERM: the first ends the event loop, so the window's normal teardown runs
+// (the automation server stops and removes its socket, token file and discovery file).
+// Unsaved changes are not saved, as before when the signal ended the process, and there
+// is no prompt: nobody may be there to answer it. A second signal ends the process at once.
+std::atomic<int> g_stopSignals{0};
+std::atomic<int> g_stopSignal{0};
+
+extern "C" void onStopSignal(int signal)
+{
+    g_stopSignal = signal;
+    if (g_stopSignals.fetch_add(1) > 0) {
+        std::signal(signal, SIG_DFL);
+        std::raise(signal);
+    }
+}
+
+}  // namespace
 
 int main(int argc, char** argv)
 {
     resonant_app::configureBeforeApplication();
     QApplication application(argc, argv);
+    std::signal(SIGINT, onStopSignal);
+    std::signal(SIGTERM, onStopSignal);
+    QTimer stopWatcher;
+    QObject::connect(&stopWatcher, &QTimer::timeout, &application, [] {
+        // exit(), not quit(): quit() would ask the windows to close, and a window with unsaved
+        // changes answers with a prompt.
+        if (g_stopSignals.load() > 0)
+            QCoreApplication::exit(128 + g_stopSignal.load());
+    });
+    stopWatcher.start(100);
 
     // Everything logged also goes to standard error, so a failure before
     // the console panel exists is still visible.
@@ -150,6 +183,18 @@ int main(int argc, char** argv)
                        "opened)."),
         QStringLiteral("folder"));
     parser.addOption(checkProjectsOption);
+    const QCommandLineOption automationServerOption(
+        QStringLiteral("automation-server"),
+        QStringLiteral("Start the built-in automation server on the open project when the window opens (as Tools > Automation Server: "
+                       "remote sessions may read, modify and run jobs). Its socket, token file and discovery file are printed as one JSON "
+                       "line."));
+    parser.addOption(automationServerOption);
+    const QCommandLineOption automationTcpOption(
+        QStringLiteral("automation-tcp"),
+        QStringLiteral("With --automation-server: also listen on this loopback TCP address (127.0.0.1:PORT, [::1]:PORT or localhost:PORT; "
+                       "port 0 picks a free one)."),
+        QStringLiteral("address"));
+    parser.addOption(automationTcpOption);
     parser.process(application);
 
     // --check-runtime / --diagnostics: no main window (RES-DIST-006).
@@ -228,6 +273,27 @@ int main(int argc, char** argv)
             if (resonant::Status status = window.openProjectFile(path); !status)
                 QMessageBox::critical(&window, QStringLiteral("Could not open the project"),
                                       QString::fromStdString(status.message()));
+        }
+        // --automation-server: the built-in automation server, as Tools > Automation Server starts it (RES-API-GUI-002).
+        if (parser.isSet(automationServerOption)) {
+            AutomationServer::Options o;
+            o.tcpAddress = parser.value(automationTcpOption);
+            if (const QString error = window.automationServer().start(o); !error.isEmpty()) {
+                std::fprintf(stderr, "automation server: %s\n", qPrintable(error));
+                return 1;
+            }
+            AutomationServer& server = window.automationServer();
+            const auto orNull = [](const QString& v) { return v.isEmpty() ? QJsonValue() : QJsonValue(v); };
+            const QJsonObject line{{QStringLiteral("socket"), orNull(server.socketPath())},
+                                   {QStringLiteral("tcp"), orNull(server.tcpAddress())},
+                                   {QStringLiteral("tokenFile"), orNull(server.tokenFile())},
+                                   {QStringLiteral("discoveryFile"), orNull(server.discoveryFile())},
+                                   {QStringLiteral("pid"), static_cast<qint64>(QCoreApplication::applicationPid())}};
+            std::printf("%s\n", QJsonDocument(line).toJson(QJsonDocument::Compact).constData());
+            std::fflush(stdout);
+        } else if (parser.isSet(automationTcpOption)) {
+            std::fprintf(stderr, "--automation-tcp needs --automation-server\n");
+            return 2;
         }
         const auto capture = [&window, &parser, &screenshotOption] {
             // Let the window lay out and the viewport draw before capturing.

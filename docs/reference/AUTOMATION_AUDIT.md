@@ -38,5 +38,8 @@ the code as it was found; the architecture that replaced the gaps is in
 
 ## Conflicts recorded
 
-- The request asks for "generated C++ stubs" of gRPC services. With no `grpc_cpp_plugin` the C++ side generates messages only; the transport is the bridge. Recorded in ADR-000216 (decision 4) and [the automation decisions](../architecture/AUTOMATION_DECISIONS.md); a C++ gRPC server can replace the bridge later without changing the contract.
+- The request asks for "generated C++ stubs" of gRPC services. With no `grpc_cpp_plugin` the C++ side generates messages only; the transport is the bridge. Recorded in ADR-000216 (decision 4) and [the automation decisions](../architecture/AUTOMATION_DECISIONS.md).
+  - **Later (2026-11-28, ADR-000235):** the owner dropped the C++ gRPC component.
+  - The application now serves the built-in automation server: persistent sessions, multiplexed calls and streams, a loopback TCP port and discovery.
+  - The bridge remains only as an optional gRPC gateway in front of it.
 - Mechanical, electromagnetic and full-wave runs stay in their panels for now: the API lists them as available in the application and not yet startable through the API, rather than offering a placeholder.

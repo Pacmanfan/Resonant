@@ -6,7 +6,7 @@ It complements the `resonant` package (the in-process Python API, see
 your process, `resonant_api` talks the same contract as every other client,
 to a running application or in process.
 
-Needs: `protobuf` (and `grpcio` for gRPC, `numpy` for field slices). Message
+Needs: `protobuf` (and `grpcio` only for the optional gRPC gateway, `numpy` for field slices). Message
 classes come from the descriptor set (`RESONANT_API_DESCRIPTORS`, the
 installation, or `protoc` with a source checkout); nothing generated is
 committed.
@@ -16,13 +16,32 @@ committed.
 ```python
 from resonant_api import connect, ApiError, to_dict
 
-api = connect(client_name="sweep")                                   # the local socket (token from the token file)
-api = connect(grpc_target="127.0.0.1:50051", client_name="sweep")    # through the gRPC bridge
+api = connect(client_name="sweep")                                   # the newest running server (its discovery file), else the default socket
+api = connect(socket_path=path, client_name="sweep")                 # a server's Unix-domain socket (token from the token file beside it)
+api = connect(tcp="127.0.0.1:47000", token=token, client_name="sweep")  # a server's loopback TCP port
+api = connect(grpc_target="127.0.0.1:50051", client_name="sweep")    # through the optional gRPC gateway
 api = connect(project=resonant.Project("p"), client_name="local")    # in this process (native module with the API)
 api = connect(client_name="viewer", permissions=["read"])            # ask for less
 ```
 
 `connect` opens a session; `api.close()` (or `with connect(...) as api:`) closes it.
+
+The built-in automation server (ADR-000235) speaks a session protocol:
+- a Hello with the token, then calls multiplexed by request id;
+- `ServerTransport` keeps a few sessions for unary calls, so one client may
+  be used from several threads;
+- each stream gets its own session, and closing a stream early (`close()`, or
+  leaving the loop) cancels it on the server;
+- a refused Hello raises `ProtocolRefusal` (a subclass of `ApiError`), whose
+  `protocol_code` is, for example, `protocol.unauthenticated`.
+
+```python
+from resonant_api import find_servers, ServerTransport
+for s in find_servers():                     # the running servers: host, pid, socket, tcp, tokenFile, versions
+    print(s["host"], s["socket"], s["tcp"])
+with ServerTransport(contract, socket_path) as t:
+    offered = t.discover()                   # every method: permission, mutating, streaming, allowed here
+```
 
 ## Calls
 
@@ -53,7 +72,7 @@ for item in api.subscribe(categories=["EVENT_CATEGORY_SCENE"], include_snapshot=
         print(item.event.sequence, item.event.type, item.event.source.client_name)
 ```
 
-## The gRPC bridge and MCP from Python
+## The gRPC gateway and MCP from Python
 
 ```python
 from resonant_api.bridge import serve
@@ -66,7 +85,7 @@ tools = open_adapter(allow=("modify",)).tools()       # what an assistant would 
 
 `connect(project=p)` runs the contract's dispatcher in the native module on
 `p`: the same validation, revisions, events and audit as remote clients,
-without a socket. `SubscribeEvents` needs a socket or gRPC; in process, poll
+without a socket. `SubscribeEvents` needs the server (or the gRPC gateway); in process, poll
 `EventService.ListEvents`. Edits made with the `resonant` package on the
 same project still produce revisions and events.
 

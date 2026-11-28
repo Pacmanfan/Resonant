@@ -2,8 +2,11 @@
 
     python3 -m resonant_api.bridge [--socket PATH] [--token-file PATH] [--port N]
 
-A gRPC server (grpcio) that relays every resonant.v1 method, as bytes, to the
-application's local endpoint (the GUI's automation server or resonant-automation).
+An optional gateway (REQ-CHAT-20261128-003, ADR-000235): a gRPC server (grpcio)
+that relays every resonant.v1 method, as bytes, to the application's built-in
+automation server (the GUI's or resonant-automation's). It is a client of that
+server like any other, with its sessions attributed to the gRPC gateway, and
+has no path of its own to the application.
 It decodes nothing it does not need: the application validates every request.
 Server streaming carries SubscribeEvents and ReadFieldSlice. A refused call
 ends with the gRPC status of the error and the serialized resonant.v1.Error in
@@ -30,7 +33,7 @@ from typing import Optional
 import grpc
 
 from .contract import Contract, load_contract
-from .transports import ERROR_METADATA_KEY, TOKEN_METADATA_KEY, LocalTransport, default_socket_path, read_token
+from .transports import ERROR_METADATA_KEY, TOKEN_METADATA_KEY, ServerTransport, default_socket_path, read_token
 
 _STATUS = {s.value[0]: s for s in grpc.StatusCode}
 
@@ -47,7 +50,7 @@ def _token_of(context) -> str:
 class Bridge:
     """The relaying gRPC server."""
 
-    def __init__(self, contract: Contract, local: LocalTransport, token: str):
+    def __init__(self, contract: Contract, local: ServerTransport, token: str):
         self.contract = contract
         self.local = local
         self.token = token
@@ -103,7 +106,7 @@ class Bridge:
                             self._fail(context, status, error)
                         return
             finally:
-                frames.close()  # closes the socket: the application ends the stream
+                frames.close()  # cancels the stream on the server and closes its session
 
         return handle
 
@@ -136,7 +139,8 @@ def serve(
     contract = contract or load_contract()
     path = socket_path or default_socket_path()
     token = token if token is not None else read_token(path, token_file)
-    bridge = Bridge(contract, LocalTransport(contract, path, token, timeout=None), token)
+    server_transport = ServerTransport(contract, path, token, timeout=None, client_name="gRPC bridge", client_kind="CLIENT_KIND_GRPC_GATEWAY")
+    bridge = Bridge(contract, server_transport, token)
     server = grpc.server(
         futures.ThreadPoolExecutor(max_workers=max_workers),
         handlers=bridge.handlers(),
@@ -153,7 +157,7 @@ def serve(
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m resonant_api.bridge", description=__doc__.split("\n\n")[0])
-    parser.add_argument("--socket", help="the application's local endpoint (default: the per-user runtime directory)")
+    parser.add_argument("--socket", help="the automation server's socket (default: the per-user runtime directory)")
     parser.add_argument("--token-file", help="the token file (default: beside the socket); RESONANT_AUTOMATION_TOKEN overrides")
     parser.add_argument("--host", default="127.0.0.1", help="the address to bind (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=50051, help="the port (0: any free port)")

@@ -82,7 +82,7 @@
 | Item | Now | Gap | Phase |
 |---|---|---|---|
 | Jobs/RunningJobIsCancelledPromptly | L | flaky under load; fixed: the race was wait() returning before listeners heard the final state, plus out-of-order notifications (ADR-000231) | -003 |
-| C++ gRPC transport | X | `libgrpc++-dev` and `protobuf-compiler-grpc` are not installed (checked 2026-11-28 with dpkg); gRPC is served by the grpcio bridge (ADR-000216) | -003 (needs the owner's system install) |
+| C++ gRPC transport | X | `libgrpc++-dev` and `protobuf-compiler-grpc` are not installed (checked 2026-11-28 with dpkg); gRPC is served by the grpcio bridge (ADR-000216) | -003: dropped by the owner (2026-11-28); answered by the built-in automation server (sessions, multiplexing, loopback TCP, discovery, the command line) on one dispatch path (ADR-000235) |
 | GPU comparisons | X | skipped (the GPU's memory) | - |
 | Hardware (ALSA, SDR) | L | null device; discovery only | - |
 
@@ -118,7 +118,7 @@ scenarios are assessed in `docs/demos/DEMONSTRATION_READINESS.md`.
 |---|---|---|---|
 | 1 | REQ-CHAT-20261128-001 | I, X, the audit of XI | - |
 | 1b | REQ-CHAT-20261128-002 | IX.1 (process change) | the owner's review |
-| 2 | REQ-CHAT-20261128-003 | VIII.1, VIII.2 | the owner's gRPC install |
+| 2 | REQ-CHAT-20261128-003 | VIII.1, VIII.2 | the owner's decision (given 2026-11-28: no C++ gRPC; the built-in server) |
 | 3 | REQ-CHAT-20261128-004 | III.1, III.2 | - |
 | 4 | REQ-CHAT-20261128-005 | II | 3 (structures for piezoelectric plates) |
 | 5 | REQ-CHAT-20261128-006 | III.3, IV | - |

@@ -7,7 +7,7 @@
   "created_utc": "2026-11-28T16:25:49+00:00",
   "id_date": "2026-11-28",
   "timezone": "EST (UTC-05:00)",
-  "status": "needs-review",
+  "status": "completed",
   "original_text": "# PART VIII \u2014 RELIABILITY AND TESTING\n\nAddress the outstanding reliability issues.\n\n## 8.1 Flaky cancellation test\n\nInvestigate and eliminate the flakiness in:\n\nJobs/RunningJobIsCancelledPromptly\n\nIdentify the actual race condition or synchronization defect.\n\nDo not merely increase timeouts or disable the test.\n\nAdd deterministic regression coverage.\n\n## 8.2 C++ gRPC transport\n\nResolve the outstanding dependency requirement:\n\nlibgrpc++-dev  \nprotobuf-compiler-grpc\n\nCheck whether the packages are installed.\n\nIf not, document the required system installation and request appropriate authorization rather than silently skipping the integration.\n\nBuild and test the C++ transport.\n\nVerify interoperability with existing services and MCP tools.",
   "file": "requests/inbox/2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.md",
   "attachments": [],
@@ -119,9 +119,22 @@
   "commits": [],
   "resolution": {
     "from": "processing",
-    "to": "needs-review",
-    "at": "2026-11-28T17:14:09.978518+00:00",
+    "to": "completed",
+    "at": "2026-11-28T20:53:20.735828+00:00",
     "by": "agent-dev-20261126151713-76f632",
-    "reason": "owner action: sudo apt install libgrpc++-dev protobuf-compiler-grpc, to build and test the C++ gRPC transport (Part VIII.2); Part VIII.1 done, gate PASS"
+    "gates": [
+      {
+        "work": "WORK-000028",
+        "at": "2026-11-28T20:53:07.613067+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "c22f5167f3ea50206eb35e4ce24e7fda39a6b847f619bace973ca4fb1a67e892",
+        "test_runs": [
+          "20261128T120814-2358487",
+          "20261128T153507-3544492",
+          "20261128T154601-3632405",
+          "20261128T155029-3669904"
+        ]
+      }
+    ]
   }
 }

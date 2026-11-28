@@ -339,7 +339,7 @@ void sessionToProto(const services::SessionInfo& s, v1::Session* out)
 
 bool remote(services::Interface source)
 {
-    return source == services::Interface::Grpc || source == services::Interface::Mcp || source == services::Interface::Unspecified;
+    return services::isRemote(source);
 }
 
 // --- functional structures ------------------------------------------------------------------
@@ -578,9 +578,14 @@ void Dispatcher::registerApplication()
         "SessionService", "OpenSession", Permission::Read, false, false,
         [this](const v1::OpenSessionRequest& in, v1::OpenSessionResponse& out, const CallContext& c) -> Failure {
             // A remote client may say it is an MCP adapter; it cannot claim to be the GUI or Python.
+            // Otherwise its session keeps the transport's attribution (the automation server or a gateway).
             services::Interface source = c.source;
-            if (remote(source))
-                source = in.source_interface() == v1::SOURCE_INTERFACE_MCP ? services::Interface::Mcp : services::Interface::Grpc;
+            if (remote(source)) {
+                if (in.source_interface() == v1::SOURCE_INTERFACE_MCP)
+                    source = services::Interface::Mcp;
+                else if (source == services::Interface::Unspecified || source == services::Interface::Mcp)
+                    source = services::Interface::Remote;
+            }
             const std::uint32_t policy = remote(c.source) ? policy_ : services::kAllPermissions;
             auto s = session_.openSession(in.client_name(), source, permissionsOf(in.requested_permissions()), policy);
             if (!s)

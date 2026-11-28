@@ -1,12 +1,16 @@
-"""The automation API from the outside (REQ-CHAT-20261126-012).
+"""The automation API from the outside (REQ-CHAT-20261126-012, REQ-CHAT-20261128-003).
 
-Against a real headless host (resonant-automation) and the gRPC bridge:
-clients over gRPC and the local socket, structured errors, sessions and
-permissions, optimistic concurrency between clients, idempotent retries,
-transactions, events with snapshots and resumption, jobs and streamed
-results, the MCP adapter's tools and permission levels, the in-process
-transport, and call latencies. Skipped when this build has no automation API
-(RESONANT_AUTOMATION_HOST / RESONANT_API_DESCRIPTORS unset or missing).
+Against a real headless host (resonant-automation) and its built-in automation
+server. Clients use the server's Unix-domain socket and its loopback TCP port.
+Covered: structured errors, the session Hello and its refusals, discovery of
+the running server and of what it offers, sessions and permissions, optimistic
+concurrency between clients, idempotent retries, transactions, events with
+snapshots and resumption, streams closed early, jobs and streamed results, the
+MCP adapter's tools and permission levels, the command line on the same
+contract, the in-process transport, and call latencies. The gRPC bridge, an
+optional gateway in front of the server, is checked when grpcio is installed.
+Skipped when this build has no automation API (RESONANT_AUTOMATION_HOST /
+RESONANT_API_DESCRIPTORS unset or missing).
 """
 
 import json
@@ -34,12 +38,13 @@ except ImportError:  # pragma: no cover
 
 def _start_host(directory: pathlib.Path, *extra):
     socket_path = directory / "automation.sock"
-    process = subprocess.Popen([HOST, "--socket", str(socket_path), *extra], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    process = subprocess.Popen([HOST, "--socket", str(socket_path), "--tcp", "127.0.0.1:0", "--discovery-dir", str(directory / "servers"), *extra],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     line = process.stdout.readline()
     if not line:
         raise RuntimeError("the host did not start: " + process.stderr.read())
     info = json.loads(line)
-    return process, info["socket"], pathlib.Path(info["tokenFile"]).read_text().strip()
+    return process, info, pathlib.Path(info["tokenFile"]).read_text().strip()
 
 
 @unittest.skipUnless(AVAILABLE, "this build has no automation API (protobuf) or the host was not given")
@@ -51,7 +56,8 @@ class AutomationApiTests(unittest.TestCase):
         cls.contract = load_contract()
         cls.dir = pathlib.Path(tempfile.mkdtemp(prefix="resonant-api-"))
         (cls.dir / "projects").mkdir()
-        cls.host, cls.socket, cls.token = _start_host(cls.dir, "--project-dir", str(cls.dir / "projects"), "--allow-files")
+        cls.host, cls.info, cls.token = _start_host(cls.dir, "--project-dir", str(cls.dir / "projects"), "--allow-files")
+        cls.socket, cls.tcp = cls.info["socket"], cls.info["tcp"]
         cls.server = None
         if HAVE_GRPC:
             from resonant_api.bridge import serve
@@ -63,25 +69,31 @@ class AutomationApiTests(unittest.TestCase):
     def tearDownClass(cls):
         if cls.server is not None:
             cls.server.stop(0).wait()
+            cls.server.bridge.local.close()
         cls.host.terminate()
         cls.host.wait(10)
         cls.host.stdout.close()
         cls.host.stderr.close()
         shutil.rmtree(cls.dir, ignore_errors=True)
 
-    def client(self, name="test", over="grpc", **kw):
+    def client(self, name="test", over="local", **kw):
+        """A client over the server's socket ("local"), its loopback TCP port ("tcp"), or the gRPC gateway ("grpc")."""
         from resonant_api import connect
 
-        if over == "grpc" and HAVE_GRPC:
+        if over == "grpc":
+            if not HAVE_GRPC:
+                self.skipTest("grpcio is not installed (the gRPC gateway is optional)")
             return connect(grpc_target=self.target, token=self.token, client_name=name, contract=self.contract, **kw)
+        if over == "tcp":
+            return connect(tcp=self.tcp, token=self.token, client_name=name, contract=self.contract, **kw)
         return connect(socket_path=self.socket, token=self.token, client_name=name, contract=self.contract, **kw)
 
     # --- basics ---------------------------------------------------------------------------------
 
-    def test_crud_over_both_transports_with_structured_errors(self):
+    def test_crud_over_the_server_and_its_gateway_with_structured_errors(self):
         from resonant_api import ApiError
 
-        for over in ("grpc", "local"):
+        for over in ("local", "tcp") + (("grpc",) if HAVE_GRPC else ()):
             with self.client("crud " + over, over) as api:
                 made = api.GeometryService.CreatePrimitive(kind_id="cone", parameters={"radius": 0.02, "height": 0.05})
                 oid = made.object.object_id
@@ -331,25 +343,155 @@ class AutomationApiTests(unittest.TestCase):
             api.GeometryService.CreatePrimitive(kind_id="box", name="Made in process")
             self.assertEqual([o.name for o in project.objects()], ["Made in process"])
 
+    # --- the built-in server: its session, discovery, streams, the command line ------------------------
+
+    def test_the_server_refuses_a_session_without_the_token(self):
+        from resonant_api import ProtocolRefusal, ServerTransport
+
+        for where in ({"socket_path": self.socket}, {"tcp": self.tcp}):
+            with ServerTransport(self.contract, token="not the token", **where) as transport, self.assertRaises(ProtocolRefusal) as e:
+                transport.unary("/resonant.v1.ApplicationService/GetApplicationInfo", b"")
+            self.assertEqual(e.exception.protocol_code, "protocol.unauthenticated")
+            self.assertEqual(e.exception.status_name, "UNAUTHENTICATED")
+        # A bare connection that sends a call before its Hello is refused too.
+        import socket as sockets
+        import struct
+
+        frame = self.contract.new("resonant.transport.v2.ClientFrame", request_id=1)
+        frame.call.method = "/resonant.v1.ApplicationService/GetApplicationInfo"
+        s = sockets.socket(sockets.AF_UNIX, sockets.SOCK_STREAM)
+        s.settimeout(10)
+        s.connect(self.socket)
+        data = frame.SerializeToString()
+        s.sendall(struct.pack("<I", len(data)) + data)
+        (size,) = struct.unpack("<I", s.recv(4, sockets.MSG_WAITALL))
+        reply = self.contract.new("resonant.transport.v2.ServerFrame")
+        reply.ParseFromString(s.recv(size, sockets.MSG_WAITALL))
+        s.close()
+        self.assertEqual(reply.protocol_error.code, "protocol.hello_required")
+
+    def test_discovery_finds_the_running_server_and_what_it_offers(self):
+        from resonant_api import ServerTransport, connect, find_servers
+
+        servers = find_servers(str(self.dir / "servers"))
+        self.assertEqual(len(servers), 1)
+        info = servers[0]
+        self.assertEqual(info["pid"], self.host.pid)
+        self.assertEqual(info["host"], "headless")
+        self.assertEqual(info["socket"], self.socket)
+        self.assertEqual(info["tcp"], self.tcp)
+        self.assertNotIn("token", info)
+        self.assertEqual(os.stat(info["discoveryFile"]).st_mode & 0o777, 0o600)
+        with connect(socket_path=info["socket"], token_file=info["tokenFile"], client_name="found", contract=self.contract) as api:
+            self.assertEqual(api.transport.hello.host, "headless")
+            self.assertEqual(api.transport.hello.server_id, info["serverId"])
+        with ServerTransport(self.contract, self.socket, self.token) as transport:
+            offered = transport.discover()
+        methods = {m.method: m for m in offered.methods}
+        self.assertEqual(set(methods), {name for name in self.contract.methods if name.startswith("/resonant.v1.")})
+        self.assertEqual(sorted(offered.permissions), ["execute", "files", "modify", "read"])  # this host allows files, not admin
+        for m in offered.methods:
+            self.assertEqual(m.allowed, m.permission in offered.permissions, m.method)
+        self.assertTrue(methods["/resonant.v1.ProjectService/OpenProject"].allowed)
+        self.assertEqual(offered.protocol_version, "2")
+
+    def test_a_stream_closed_early_is_cancelled_and_sessions_are_the_servers(self):
+        with self.client("early closer", "tcp") as api:
+            stream = api.subscribe(include_snapshot=True)
+            first = next(stream)
+            self.assertEqual(first.WhichOneof("item"), "snapshot")
+            stream.close()  # sends Cancel and closes that stream's own connection
+            self.assertTrue(api.ProjectService.GetProject().project.name)
+            sessions = {s.client_name: s for s in api.SessionService.ListSessions().sessions}
+            self.assertEqual(sessions["early closer"].source_interface, self.contract.enum_value("resonant.v1.SourceInterface", "SOURCE_INTERFACE_REMOTE"))
+
+    def test_the_command_line_calls_the_same_contract(self):
+        project = self.dir / "cli.resonant"
+        shutil.copy(pathlib.Path(__file__).resolve().parents[2] / "examples" / "accounting" / "a-closed-collision.resonant", project)
+
+        def cli(*args):
+            return subprocess.run([HOST, "call", *args], capture_output=True, text=True, timeout=120)
+
+        before = json.loads(cli("SceneService.ListObjects", "{}", "--project", str(project)).stdout)
+        made = cli("GeometryService.CreatePrimitive", '{"kind_id": "box", "name": "From the command line"}', "--project", str(project), "--save")
+        self.assertEqual(made.returncode, 0, made.stderr)
+        self.assertEqual(json.loads(made.stdout)["object"]["name"], "From the command line")
+        after = json.loads(cli("SceneService.ListObjects", "{}", "--project", str(project)).stdout)
+        self.assertEqual(len(after.get("objects", [])), len(before.get("objects", [])) + 1)
+        refused = cli("SceneService.GetObject", '{"object_id": "no-such-object"}')
+        self.assertEqual(refused.returncode, 1)
+        self.assertEqual(json.loads(refused.stderr)["code"], "ERROR_CODE_NOT_FOUND")
+        listed = subprocess.run([HOST, "methods"], capture_output=True, text=True, timeout=60).stdout.split("\n")
+        names = {line.split()[0] for line in listed if line.strip()}
+        self.assertEqual(names, {name for name in self.contract.methods if name.startswith("/resonant.v1.")})
+
+    def test_the_desktop_application_serves_the_same_protocol_and_cleans_up_on_a_signal(self):
+        """resonant --automation-server: the real window serves the server (socket and loopback TCP),
+        is found through its discovery file, applies a change, and on SIGTERM ends with its
+        socket, token file and discovery file removed, even with unsaved changes (no prompt)."""
+        import signal
+
+        from resonant_api import connect, find_servers
+
+        app_binary = pathlib.Path(HOST).resolve().parents[1] / "main" / "resonant"
+        if not app_binary.is_file() or shutil.which("xvfb-run") is None:
+            self.skipTest("the desktop application or xvfb-run is not available here")
+        runtime = pathlib.Path(tempfile.mkdtemp(prefix="resonant-runtime-"))
+        env = dict(os.environ, XDG_RUNTIME_DIR=str(runtime), QT_QPA_PLATFORM="xcb")
+        app = subprocess.Popen(["xvfb-run", "-a", "-s", "-screen 0 1280x800x24", str(app_binary), "--automation-server", "--automation-tcp", "127.0.0.1:0"],
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, env=env)
+        info = None
+        try:
+            deadline = time.monotonic() + 120
+            while info is None and time.monotonic() < deadline:
+                line = app.stdout.readline()
+                if not line:
+                    break
+                if line.startswith("{"):
+                    info = json.loads(line)
+            self.assertIsNotNone(info, "the application did not report its automation server")
+            self.assertTrue(info["tcp"].startswith("127.0.0.1:"))
+            found = find_servers(str(runtime / "resonant" / "servers"))
+            self.assertEqual([s["host"] for s in found], ["gui"])
+            self.assertEqual(found[0]["pid"], info["pid"])
+            with connect(tcp=info["tcp"], token_file=info["tokenFile"], client_name="desktop check", contract=self.contract) as api:
+                self.assertEqual(api.transport.hello.host, "gui")
+                made = api.GeometryService.CreatePrimitive(kind_id="sphere", name="Made over TCP")
+                self.assertEqual(made.object.name, "Made over TCP")  # an unsaved change in the window
+            os.kill(info["pid"], signal.SIGTERM)
+            app.wait(60)
+            leftovers = sorted(p.name for p in (runtime / "resonant").rglob("*") if p.is_file() or p.is_socket())
+            self.assertEqual(leftovers, [])
+        finally:
+            if app.poll() is None:
+                if info:
+                    os.kill(info["pid"], signal.SIGKILL)
+                app.kill()
+                app.wait(10)
+            app.stdout.close()
+            shutil.rmtree(runtime, ignore_errors=True)
+
     def test_call_latency(self):
-        with self.client("latency", "local") as local:
+        def median_ms(api):
             samples = []
             for _ in range(100):
                 t = time.perf_counter()
-                local.ProjectService.GetProject()
+                api.ProjectService.GetProject()
                 samples.append(time.perf_counter() - t)
-            local_ms = statistics.median(samples) * 1e3
+            return statistics.median(samples) * 1e3
+
+        with self.client("latency", "local") as local:
+            local_ms = median_ms(local)
+        with self.client("latency", "tcp") as tcp:
+            tcp_ms = median_ms(tcp)
         grpc_ms = float("nan")
         if HAVE_GRPC:
-            with self.client("latency") as remote:
-                samples = []
-                for _ in range(100):
-                    t = time.perf_counter()
-                    remote.ProjectService.GetProject()
-                    samples.append(time.perf_counter() - t)
-                grpc_ms = statistics.median(samples) * 1e3
-        print(f"\n[automation latency] GetProject median: local socket {local_ms:.2f} ms, gRPC via bridge {grpc_ms:.2f} ms")
+            with self.client("latency", "grpc") as remote:
+                grpc_ms = median_ms(remote)
+        print(f"\n[automation latency] GetProject median: server socket {local_ms:.2f} ms, server TCP {tcp_ms:.2f} ms, "
+              f"gRPC gateway {grpc_ms:.2f} ms")
         self.assertLess(local_ms, 50.0)
+        self.assertLess(tcp_ms, 50.0)
 
 
 if __name__ == "__main__":

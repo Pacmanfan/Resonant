@@ -80,3 +80,9 @@ integration silently:
 - the request is parked in needs-review, asking the owner to install them.
 
 Until then, gRPC is served by the grpcio bridge (RES-API-SEC-002, ADR-000216).
+
+**Resolved 2026-11-28 (ADR-000235).** The owner decided to drop the C++ gRPC
+component, and not to install the packages. Part VIII.2 is answered instead by
+the built-in automation server, which follows the RF_IQ_Analyst pattern.
+Desktop, command line, MCP and any future gateway share one dispatch path. The
+tests and the completion criteria validate that server, not gRPC.

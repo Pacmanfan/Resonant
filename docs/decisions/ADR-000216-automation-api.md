@@ -93,3 +93,18 @@ external interface existed. The audit is `docs/reference/AUTOMATION_AUDIT.md`.
 
 Extends ADR-000215: Python keeps its `resonant` package and gains
 `resonant_api`; workflows are also reachable through the API.
+
+## Addendum 2026-11-28: decision 4 is superseded (ADR-000235)
+
+The owner dropped the C++ gRPC transport (REQ-CHAT-20261128-003), and
+`libgrpc++` is not installed. Decision 4's local endpoint, one call per
+connection, is replaced by the built-in automation server of ADR-000235:
+- persistent sessions opened by a Hello with the token;
+- calls and streams multiplexed by request id, with Cancel;
+- a loopback TCP port besides the Unix-domain socket;
+- discovery of the methods, and a discovery file;
+- a command line (`resonant-automation call`) on the same Dispatcher.
+
+The grpcio bridge stays as an optional gateway that is a client of that
+server. Decisions 1-3 and 5-9 are unchanged.
+

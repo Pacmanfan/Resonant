@@ -1,7 +1,9 @@
 # Adding an Automation Operation
 
-How to add a capability to Resonant so that the window, Python, gRPC and MCP
-all get it from one implementation (RES-API-SVC-001, ADR-000216). **Do not
+How to add a capability to Resonant so that the window, Python, the built-in
+automation server's clients, the command line, MCP and the gRPC gateway all get
+it from one implementation (RES-API-SVC-001, RES-API-SRV-001, ADR-000216,
+ADR-000235). **Do not
 add an operation to a panel or to `DocumentController` alone**: a meaningful
 operation that exists only in the GUI is a defect.
 
@@ -34,14 +36,18 @@ operation that exists only in the GUI is a defect.
 5. **The GUI.** Make the window's action call the service
    (`document.services().<service>.<method>(DocumentController::guiContext(), ...)`);
    keep only presentation (dialogs, selection) in the GUI.
-6. **Python.** Nothing for `resonant_api` (it follows the contract); add a
+6. **The server and the command line.** Nothing to do. Once the Dispatcher
+   has the handler, the server offers it, `Discover` lists it, and
+   `resonant-automation call` reaches it with JSON. Never add a second path
+   to the services, in a transport or a gateway.
+7. **Python.** Nothing for `resonant_api` (it follows the contract); add a
    `resonant` package function only if the in-process API needs it. For MCP,
    add an entry to `TOOLS` in `python/resonant_api/mcp.py` with its level.
-7. **Tests.** A service test in `tests/core/test_services.cpp`; the contract
+8. **Tests.** A service test in `tests/core/test_services.cpp`; the contract
    test (`AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods`)
    fails until the handler exists; an end-to-end case in
    `python/tests/test_automation_api.py`; a GUI test when the window uses it.
-8. **Documentation.** Regenerate the reference
+9. **Documentation.** Regenerate the reference
    (`python3 tools/automation/generate_protobuf_docs.py`), add the requirement
    to `docs/requirements/automation_api.md`, update the guides when behaviour
    changes, and record the baseline at release
@@ -53,3 +59,5 @@ operation that exists only in the GUI is a defect.
 - Every method and service must have a comment, and the reference must match (schema tests).
 - Within v1 nothing may be removed or changed incompatibly (compatibility test).
 - The services may not include transport headers, and domains may not include the services (layering).
+- Nothing under `src/` includes a C++ gRPC header (layering, ADR-000235).
+- The server's `Discover` must list exactly the Dispatcher's methods (`AutomationServer.DiscoveryDescribesExactlyWhatTheDispatcherOffers`).

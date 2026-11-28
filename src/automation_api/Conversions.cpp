@@ -246,6 +246,8 @@ v1::SourceInterface toProto(services::Interface source)
     case services::Interface::Grpc: return v1::SOURCE_INTERFACE_GRPC;
     case services::Interface::Mcp: return v1::SOURCE_INTERFACE_MCP;
     case services::Interface::Internal: return v1::SOURCE_INTERFACE_INTERNAL;
+    case services::Interface::Remote: return v1::SOURCE_INTERFACE_REMOTE;
+    case services::Interface::Cli: return v1::SOURCE_INTERFACE_CLI;
     case services::Interface::Unspecified: break;
     }
     return v1::SOURCE_INTERFACE_UNSPECIFIED;
@@ -258,9 +260,11 @@ services::Interface fromProto(v1::SourceInterface source)
     case v1::SOURCE_INTERFACE_PYTHON: return services::Interface::Python;
     case v1::SOURCE_INTERFACE_MCP: return services::Interface::Mcp;
     case v1::SOURCE_INTERFACE_INTERNAL: return services::Interface::Internal;
+    case v1::SOURCE_INTERFACE_GRPC: return services::Interface::Grpc;
+    case v1::SOURCE_INTERFACE_CLI: return services::Interface::Cli;
     default: break;
     }
-    return services::Interface::Grpc;
+    return services::Interface::Remote;
 }
 
 v1::Permission toProto(services::Permission p)

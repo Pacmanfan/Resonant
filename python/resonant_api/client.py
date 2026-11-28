@@ -23,7 +23,7 @@ from typing import Any, Dict, Iterator, Optional
 from google.protobuf import json_format
 
 from .contract import Contract, Method, load_contract
-from .transports import ApiError, GrpcTransport, InProcessTransport, LocalTransport, default_socket_path, read_token
+from .transports import ApiError, GrpcTransport, InProcessTransport, ServerTransport, default_socket_path, find_servers, read_token
 
 PERMISSIONS = ("PERMISSION_READ", "PERMISSION_MODIFY", "PERMISSION_EXECUTE", "PERMISSION_FILES", "PERMISSION_ADMIN")
 
@@ -64,7 +64,7 @@ class Client:
         contract: Optional[Contract] = None,
         client_name: str = "resonant_api client",
         permissions=None,
-        source_interface: str = "SOURCE_INTERFACE_GRPC",
+        source_interface: str = "SOURCE_INTERFACE_REMOTE",
         open_session: bool = True,
     ):
         self.contract = contract or transport.contract
@@ -185,10 +185,19 @@ def connect(
     project=None,
     client_name: str = "resonant_api client",
     permissions=None,
-    source_interface: str = "SOURCE_INTERFACE_GRPC",
+    source_interface: str = "SOURCE_INTERFACE_REMOTE",
     contract: Optional[Contract] = None,
+    tcp: Optional[str] = None,
+    client_kind: str = "CLIENT_KIND_TOOL",
 ) -> Client:
-    """A client: in-process around `project`, over gRPC to `grpc_target`, or over the local socket (default)."""
+    """A client of the application:
+
+    * in process around `project` (a resonant.Project), no server;
+    * over the built-in automation server: its socket (`socket_path`) or a loopback TCP port
+      (`tcp`, "127.0.0.1:PORT"); with neither, the newest running server found through its
+      discovery file, else the default socket;
+    * over gRPC to the bridge at `grpc_target` (an optional gateway in front of the server).
+    """
     contract = contract or load_contract()
     if project is not None:
         transport = InProcessTransport(contract, project)
@@ -197,6 +206,13 @@ def connect(
             token = read_token(socket_path or default_socket_path(), token_file)
         transport = GrpcTransport(contract, grpc_target, token)
     else:
-        path = socket_path or default_socket_path()
-        transport = LocalTransport(contract, path, token if token is not None else read_token(path, token_file))
+        if not socket_path and not tcp:
+            servers = find_servers()
+            if servers:
+                server = servers[0]
+                socket_path, tcp = server.get("socket"), None if server.get("socket") else server.get("tcp")
+                token_file = token_file or server.get("tokenFile")
+        if token is None:
+            token = read_token(socket_path or default_socket_path(), token_file)
+        transport = ServerTransport(contract, socket_path, token, tcp=tcp, client_name=client_name, client_kind=client_kind)
     return Client(transport, contract, client_name=client_name, permissions=permissions, source_interface=source_interface)

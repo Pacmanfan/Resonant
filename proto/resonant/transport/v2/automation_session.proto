@@ -1,0 +1,112 @@
+// The built-in automation server's session protocol (REQ-CHAT-20261128-003,
+// ADR-000235). Internal: the frames around the public resonant.v1 contract,
+// not part of it.
+//
+// A connection carries one session. The client's Hello, with the token, comes
+// first, and nothing else is accepted before it. Then any number of frames
+// travel in either direction. A frame is a 4-byte little-endian length
+// followed by a ClientFrame (client to server) or a ServerFrame (server to
+// client).
+//
+// Calls are multiplexed by their request id. Several calls may be in flight on
+// one connection. A streaming call's items and its final reply carry its id,
+// so events arrive on the connection that subscribed to them.
+syntax = "proto3";
+
+package resonant.transport.v2;
+
+message ClientFrame {
+  // Chosen by the client and unique among its calls in flight; never 0 for a
+  // call or a cancel. 0 for Hello; Discover echoes whatever is given.
+  uint64 request_id = 1;
+  oneof kind {
+    Hello hello = 2;
+    Call call = 3;
+    Cancel cancel = 4;
+    DiscoverRequest discover = 5;
+  }
+}
+
+// What kind of program is connecting: the source interface its calls are
+// attributed to in events and the audit trail.
+enum ClientKind {
+  CLIENT_KIND_UNSPECIFIED = 0;    // treated as a tool
+  CLIENT_KIND_TOOL = 1;           // a program or script (the Python client)
+  CLIENT_KIND_MCP = 2;            // the MCP adapter
+  CLIENT_KIND_GRPC_GATEWAY = 3;   // the gRPC bridge, relaying its own clients' calls
+}
+
+message Hello {
+  repeated string versions = 1;   // the protocol versions the client speaks ("2")
+  string token = 2;               // the server's access token
+  string client_name = 3;         // for diagnostics
+  ClientKind client_kind = 4;
+}
+
+message Call {
+  string method = 1;   // "/resonant.v1.SceneService/GetObject"
+  bytes payload = 2;   // the serialized request message
+}
+
+// Ends the streaming call with this frame's request id. The stream's final
+// reply still follows (CANCELLED). A unary call cannot be cancelled.
+message Cancel {}
+
+message DiscoverRequest {}
+
+message ServerFrame {
+  uint64 request_id = 1;  // the call answered; 0 for HelloReply and ProtocolError
+  oneof kind {
+    HelloReply hello = 2;
+    Reply reply = 3;                   // a unary call's reply, or a stream's end
+    StreamItem item = 4;               // one message of a streaming call
+    Discovery discovery = 5;
+    ProtocolError protocol_error = 6;  // the server closes the connection after it
+  }
+}
+
+message HelloReply {
+  string version = 1;              // the protocol version selected ("2")
+  string server_id = 2;            // unique per server start
+  string connection_id = 3;        // unique per connection
+  string api_revision = 4;         // the resonant.v1 schema revision
+  string application_version = 5;
+  string host = 6;                 // "gui" or "headless"
+}
+
+message Reply {
+  int32 status = 1;   // 0 OK, otherwise a gRPC status code
+  bytes payload = 2;  // the serialized response message (OK, unary)
+  bytes error = 3;    // a serialized resonant.v1.Error when status != 0
+}
+
+message StreamItem {
+  bytes payload = 1;  // one serialized response message
+}
+
+// One method of the contract, as this server offers it.
+message MethodDescriptor {
+  string method = 1;      // "/resonant.v1.SceneService/GetObject"
+  string permission = 2;  // read, modify, execute, files or admin
+  bool mutating = 3;
+  bool idempotent = 4;    // safe to retry without an idempotency key
+  bool streaming = 5;
+  bool allowed = 6;       // within the permissions this server grants remote sessions
+}
+
+message Discovery {
+  string protocol_version = 1;
+  string api_revision = 2;
+  repeated MethodDescriptor methods = 3;
+  repeated string permissions = 4;  // what a remote session may be granted here
+  uint32 max_in_flight = 5;         // calls in flight per connection
+  uint64 max_frame_bytes = 6;       // the largest frame a client may send
+}
+
+message ProtocolError {
+  // protocol.hello_required, protocol.unsupported_version,
+  // protocol.unauthenticated, protocol.invalid_frame, protocol.unexpected_hello,
+  // protocol.invalid_request_id, protocol.duplicate_request
+  string code = 1;
+  string message = 2;
+}

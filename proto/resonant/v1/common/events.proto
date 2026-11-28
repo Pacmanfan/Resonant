@@ -19,13 +19,16 @@ enum EventCategory {
   EVENT_CATEGORY_DIAGNOSTIC = 7;
 }
 
+// Where a change or a call came from.
 enum SourceInterface {
   SOURCE_INTERFACE_UNSPECIFIED = 0;
   SOURCE_INTERFACE_GUI = 1;
-  SOURCE_INTERFACE_PYTHON = 2;
-  SOURCE_INTERFACE_GRPC = 3;
-  SOURCE_INTERFACE_MCP = 4;
+  SOURCE_INTERFACE_PYTHON = 2;       // a Python project in its own process
+  SOURCE_INTERFACE_GRPC = 3;         // a client of the gRPC bridge (a gateway of the automation server)
+  SOURCE_INTERFACE_MCP = 4;          // the MCP adapter
   SOURCE_INTERFACE_INTERNAL = 5;
+  SOURCE_INTERFACE_REMOTE = 6;       // a client of the built-in automation server (local socket or loopback TCP)
+  SOURCE_INTERFACE_CLI = 7;          // resonant-automation call, in process
 }
 
 message EventSource {

@@ -1,6 +1,10 @@
 """The Model Context Protocol adapter of the automation API (REQ-CHAT-20261126-012).
 
-    python3 -m resonant_api.mcp [--socket PATH] [--allow modify,execute,files]
+    python3 -m resonant_api.mcp [--socket PATH | --tcp 127.0.0.1:PORT] [--allow modify,execute,files]
+
+It is a client of the application's built-in automation server
+(REQ-CHAT-20261128-003, ADR-000235), like any other. Without --socket or
+--tcp it uses the newest running server found through its discovery file.
 
 Exposes chosen resonant.v1 methods as MCP tools to an AI assistant. The tool
 list, descriptions and input schemas come from the contract (the .proto
@@ -333,9 +337,12 @@ class McpAdapter:
 def open_adapter(allow=("read",), socket_path: Optional[str] = None, token_file: Optional[str] = None, **connect_args) -> McpAdapter:
     """An adapter with its own MCP session holding exactly the allowed permissions."""
     levels = {"read", *allow}
+    if "project" not in connect_args and "grpc_target" not in connect_args:
+        connect_args.setdefault("client_kind", "CLIENT_KIND_MCP")
     client = connect(socket_path=socket_path, token_file=token_file, client_name=connect_args.pop("client_name", "MCP assistant"),
                      permissions=[PERMISSION_OF_LEVEL[level] for level in LEVELS if level in levels],
                      source_interface="SOURCE_INTERFACE_MCP", **connect_args)
+    # (connect_args may name the server: socket_path, tcp, or a running server found through its discovery file.)
     return McpAdapter(client, tuple(levels))
 
 
@@ -369,13 +376,14 @@ def serve_stdio(adapter: McpAdapter):  # pragma: no cover - needs an MCP client 
 
 def main(argv=None) -> int:  # pragma: no cover
     parser = argparse.ArgumentParser(prog="python3 -m resonant_api.mcp", description="Resonant's tools for MCP assistants.")
-    parser.add_argument("--socket", help="the application's local endpoint")
-    parser.add_argument("--token-file", help="the token file (default: beside the socket)")
+    parser.add_argument("--socket", help="the automation server's socket (default: the newest running server, else the default socket)")
+    parser.add_argument("--tcp", help="the automation server's loopback TCP address instead (127.0.0.1:PORT)")
+    parser.add_argument("--token-file", help="the token file (default: the server's, beside its socket)")
     parser.add_argument("--allow", default="", help="extra permission levels: modify, execute, files (comma separated)")
     parser.add_argument("--list-tools", action="store_true", help="print the offered tools as JSON and exit")
     args = parser.parse_args(argv)
     allow = tuple(a.strip() for a in args.allow.split(",") if a.strip())
-    adapter = open_adapter(allow, args.socket, args.token_file)
+    adapter = open_adapter(allow, args.socket, args.token_file, tcp=args.tcp)
     if args.list_tools:
         print(json.dumps(adapter.tools(), indent=2))
         return 0

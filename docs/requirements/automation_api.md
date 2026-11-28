@@ -1,9 +1,9 @@
-# Automation API: Application Services, Protocol Buffers, gRPC, Events, Transactions and MCP
+# Automation API: Application Services, Protocol Buffers, the Built-in Automation Server, Events, Transactions and MCP
 
-**Owner of:** `RES-API-SVC-001..010`, `RES-API-EVT-001..004`, `RES-API-TX-001..003`, `RES-API-PB-001..005`, `RES-API-SEC-001..004`, `RES-API-GUI-001..003`, `RES-API-PY-001..002`, `RES-API-MCP-001`, `RES-API-PERF-001`, `RES-API-DOC-001`
-**Source:** REQ-CHAT-20261126-012 (Prompt 15, "Resonant Automation Framework")
+**Owner of:** `RES-API-SVC-001..010`, `RES-API-SRV-001..006`, `RES-API-EVT-001..004`, `RES-API-TX-001..003`, `RES-API-PB-001..005`, `RES-API-SEC-001..004`, `RES-API-GUI-001..003`, `RES-API-PY-001..002`, `RES-API-MCP-001`, `RES-API-PERF-001`, `RES-API-DOC-001`
+**Source:** REQ-CHAT-20261126-012 (Prompt 15, "Resonant Automation Framework"); the built-in automation server: REQ-CHAT-20261128-003 (Prompt 27, Part VIII.2, with the owner's decision)
 **Refines:** `automation.md` (Python API, workflows: kept, now also reachable through the API), `application_foundation.md` (document, undo history, jobs)
-**Decisions:** ADR-000216
+**Decisions:** ADR-000216, ADR-000235 (the built-in automation server; no C++ gRPC)
 **Documents:** `docs/architecture/AUTOMATION_ARCHITECTURE.md`, `docs/architecture/AUTOMATION_DECISIONS.md`, `docs/security/AUTOMATION_SECURITY.md`, `docs/architecture/MCP_INTEGRATION.md`, `docs/reference/AUTOMATION_AUDIT.md`, `docs/reference/PROTOBUF_API.md` (generated), `docs/reference/GRPC_CLIENT_GUIDE.md`, `docs/reference/PYTHON_AUTOMATION.md`, `docs/reference/EVENTS_AND_JOBS.md`, `docs/reference/TRANSACTIONS_AND_WORKFLOWS.md`, `docs/development/ADDING_AUTOMATION_OPERATIONS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -14,9 +14,9 @@
 The meaningful operations on a project are implemented once, in
 `src/core/services` (project, scene, geometry, materials, emitters, arrays,
 simulation, jobs, results, optimization, workflows, transactions,
-application). The GUI, in-process Python, the protobuf adapter (local socket
-and gRPC) and the MCP adapter call this implementation; none has its own
-copy. The layer includes no Qt, protobuf or gRPC header, and nothing else in
+application). The GUI, in-process Python, the protobuf adapter (the built-in
+automation server, its gRPC gateway and the command line) and the MCP adapter
+call this implementation; none has its own copy. The layer includes no Qt, protobuf or gRPC header, and nothing else in
 the core includes it.
 *Verification:* `Services.*`; `AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods`; `tools/check_layering.py` (layering suite).
 
@@ -212,29 +212,35 @@ must match the contract.
 
 ## Transport and security
 
-### RES-API-SEC-001 — The local endpoint
+### RES-API-SEC-001 — The server's endpoints and access
 
-The application (GUI or headless host) listens on a Unix-domain socket in a
-directory private to the user (0700, socket 0600), accepts only peers of the
-same user (SO_PEERCRED), requires the endpoint's 256-bit token on every call
-(compared in constant time), bounds frames (64 MiB) and connections (64),
-and reaps finished connection threads.
-*Verification:* `AutomationApi.TheLocalEndpointAdmitsOnlyTheTokenHolder`.
+The built-in automation server (RES-API-SRV-001) listens on:
+- a Unix-domain socket in a directory private to the user (0700, socket
+  0600), accepting only peers of the same user (SO_PEERCRED);
+- when asked, a TCP port on a loopback address only (RES-API-SRV-003).
 
-### RES-API-SEC-002 — The gRPC transport
+Every session must open with a Hello that carries the server's 256-bit token
+(compared in constant time). Frames (64 MiB), connections (64), calls in
+flight per connection (16) and the time for the Hello (10 s) are bounded.
+Finished connection and call threads are reaped.
+*Verification:* `AutomationServer.OnlyATokenHolderThatSaysHelloIsServed`, `AutomationServer.InvalidOrOversizedFramesEndTheSession`; `AutomationApiTests.test_the_server_refuses_a_session_without_the_token`.
 
-The gRPC bridge (`python3 -m resonant_api.bridge`, grpcio) relays every
-method, unary and server streaming, to the local endpoint as bytes; it binds
-127.0.0.1 unless a non-loopback address is explicitly allowed (the channel
-is not encrypted), requires the token in the `x-resonant-token` metadata,
-and ends refused calls with the error's gRPC status and the serialized error
-in the `resonant-error-bin` trailing metadata.
-*Verification:* `AutomationApiTests.*` (over gRPC), `test_crud_over_both_transports_with_structured_errors`.
+### RES-API-SEC-002 — The gRPC gateway (optional)
+
+The gRPC bridge (`python3 -m resonant_api.bridge`, grpcio) is an optional
+gateway and a client of the built-in server (client kind gRPC gateway). It
+relays every method, unary and server streaming, as bytes, and has no path
+of its own to the application. It binds 127.0.0.1 unless a non-loopback
+address is explicitly allowed (the channel is not encrypted), and requires
+the token in the `x-resonant-token` metadata. It ends refused calls with the
+error's gRPC status and the serialized error in the `resonant-error-bin`
+trailing metadata. Resonant builds and needs no C++ gRPC (ADR-000235).
+*Verification:* `AutomationApiTests.test_crud_over_the_server_and_its_gateway_with_structured_errors` (its gateway part when grpcio is installed).
 
 ### RES-API-SEC-003 — The headless host
 
-`resonant-automation` hosts one project, the services and the local endpoint
-without a window; it writes its token to a 0600 file (never prints it),
+`resonant-automation` hosts one project, the services and the built-in
+automation server without a window; it writes its token to a 0600 file (never prints it),
 grants files only with a project directory and admin only when told, and
 cancels its jobs when it stops.
 *Verification:* `AutomationApiTests` (every test runs against it).
@@ -247,6 +253,82 @@ outputs. Remote file access is limited to names inside the host's project
 directory (no absolute paths, no `..`) and needs the files permission; files
 written for clients stay on the application's side.
 *Verification:* `Services.SessionsAndPermissionsAreEnforced`; `AutomationApiTests.test_sessions_hold_only_what_they_asked_for_within_the_policy`.
+
+## The built-in automation server
+
+### RES-API-SRV-001 — One server, one dispatch path
+
+The application has one way in from outside its process: the built-in
+automation server (`automation_api::Server`). The desktop application and the
+headless host both run it on their own project. Every call it accepts, every
+in-process call of the native module and every command-line call goes
+through one `Dispatcher` to the application services. MCP, the gRPC gateway
+and any future remote gateway are clients of the server, with no path of
+their own. Their calls are attributed to their kind: the server's clients as
+REMOTE, MCP, the gRPC gateway as GRPC, and the command line as CLI.
+*Verification:* `AutomationServer.OnlyATokenHolderThatSaysHelloIsServed` (attribution), `AutomationServer.TheCommandLinesJsonCallsUseTheSameDispatcher`; `AutomationServerTest.*`; `AutomationApiTests.*`.
+
+### RES-API-SRV-002 — Sessions, multiplexed calls, streams and cancellation
+
+A connection carries one session of the protocol
+`proto/resonant/transport/v2/automation_session.proto`.
+- It opens with a Hello (protocol version, token, client kind). The
+  HelloReply names the server, the connection, the API revision, the
+  application version and the host.
+- Calls carry a request id and may be in flight together. A streaming call's
+  items and its final reply carry its id, so events arrive on the connection
+  that subscribed. `Cancel` ends a stream with CANCELLED. Calls beyond the
+  bound are refused with RESOURCE_EXHAUSTED, not queued.
+- Each of these ends the session with a protocol error code: no Hello, a
+  wrong token, an unsupported version, an invalid or oversized frame, a
+  second Hello, a request id of 0, or a duplicate request id in flight.
+- Stopping the server ends open streams and waits for calls without hanging.
+*Verification:* `AutomationServer.CallsAndStreamsShareOneConnectionAndStreamsCanBeCancelled`, `AutomationServer.InvalidOrOversizedFramesEndTheSession`, `AutomationServer.StoppingWithAStreamOpenEndsItWithoutHanging`; `AutomationServerTest.TheDialogListsSessionsAndStopsWithAStreamOpen`; `AutomationApiTests.test_a_stream_closed_early_is_cancelled_and_sessions_are_the_servers`.
+
+### RES-API-SRV-003 — Loopback TCP only
+
+Besides its socket, the server may listen on a TCP port of 127.0.0.1, ::1 or
+localhost (port 0 picks a free one, which is reported). Any other address is
+refused with the reason (the channel is not encrypted), and accepted peers
+must be loopback.
+*Verification:* `AutomationServer.TcpIsLoopbackOnly`; `AutomationServerTest.ALoopbackTcpClientReachesTheSameDocument`; `AutomationApiTests` over TCP.
+
+### RES-API-SRV-004 — Discovery
+
+`Discover` lists every method the Dispatcher offers. Each entry gives the
+method's permission, whether it mutates, is idempotent or streams, and
+whether this server's policy allows it. It also gives the protocol version,
+the API revision and the limits.
+
+While running, the server writes a discovery file (0600, in a 0700
+directory). It names the protocol, the server id, the process, the host, the
+socket, the TCP address, the token file and the versions, and never the
+token. It is removed when the server stops; files of ended processes are
+pruned when a server starts. `resonant_api.find_servers()` reads them, and
+`connect()` and the MCP adapter use the newest when given no endpoint.
+*Verification:* `AutomationServer.DiscoveryDescribesExactlyWhatTheDispatcherOffers`; `AutomationApiTests.test_discovery_finds_the_running_server_and_what_it_offers`.
+
+### RES-API-SRV-005 — The command line
+
+`resonant-automation call METHOD [JSON]` makes one call through the same
+Dispatcher, in process, acting as the application on its project, attributed
+to the command line.
+- The request and response use the proto3 JSON mapping of the method's
+  messages.
+- `--project FILE [--save]` names the project and saves it back.
+- Streaming methods print one JSON line per message, ended by `--max-items`
+  or `--timeout`.
+- A refused call prints the structured error and exits 1.
+- `resonant-automation methods` lists the contract's methods.
+*Verification:* `AutomationServer.TheCommandLinesJsonCallsUseTheSameDispatcher`; `AutomationApiTests.test_the_command_line_calls_the_same_contract`.
+
+### RES-API-SRV-006 — No C++ gRPC
+
+No build of Resonant needs `libgrpc++`, `grpc_cpp_plugin` or their system
+packages, and the application links no gRPC (the owner's decision,
+2026-11-28, ADR-000235). The dependency documentation says so. gRPC remains
+available only through the optional Python gateway (RES-API-SEC-002).
+*Verification:* `tools/check_layering.py` (no source under `src/` includes a C++ gRPC header); `BUILDING.md`; review.
 
 ## GUI
 
@@ -261,13 +343,20 @@ session (interface GUI), with the GUI's own undo texts.
 
 ### RES-API-GUI-002 — The automation server in the GUI
 
-Tools > Automation Server starts and stops the local endpoint on the open
-project (off until started), sets what remote sessions may do, starts the
-gRPC bridge, shows the socket and token file (home as `~`), copies the
-token and lists the sessions. Remote calls run on the user-interface thread,
+Tools > Automation Server starts and stops the built-in automation server on
+the open project (off until started, or started at launch by
+`resonant --automation-server [--automation-tcp ADDRESS]`). The dialog:
+- sets what remote sessions may do;
+- offers the loopback TCP port;
+- starts the optional gRPC gateway;
+- shows the socket, the TCP address and the token file (home as `~`);
+- copies the token and lists the sessions.
+
+On SIGINT or SIGTERM the application ends its event loop without a prompt and
+the server removes its socket, token file and discovery file. Remote calls run on the user-interface thread,
 so a remote change is a GUI change; stopping with calls or streams open
 completes without hanging.
-*Verification:* `AutomationServerTest.*`.
+*Verification:* `AutomationServerTest.*`. `AutomationApiTests.test_the_desktop_application_serves_the_same_protocol_and_cleans_up_on_a_signal`.
 
 ### RES-API-GUI-003 — No dependency of the GUI on the API
 
@@ -281,8 +370,11 @@ the automation API built.
 
 `resonant_api` builds its messages from the descriptor set, opens a
 session, fills headers, raises `ApiError` with the structured error, and
-offers `subscribe`, `wait_for_job` and `read_field_slice` (NumPy) over the
-local socket, gRPC or in-process; the `resonant` package (API 1.0) is kept.
+offers `subscribe`, `wait_for_job` and `read_field_slice` (NumPy). It works
+over the built-in server (its socket or loopback TCP port, with pooled
+sessions for unary calls and a session per stream, which closing cancels), the
+gRPC gateway, or in process. With no endpoint given it uses the newest running
+server from the discovery files. The `resonant` package (API 1.0) is kept.
 *Verification:* `AutomationApiTests.*`.
 
 ### RES-API-PY-002 — The same contract in process
@@ -295,7 +387,7 @@ revisions and events.
 
 ### RES-API-MCP-001 — An MCP adapter on the same API
 
-`resonant_api.mcp` offers chosen methods as MCP tools with descriptions and
+`resonant_api.mcp`, a client of the built-in server (client kind MCP), offers chosen methods as MCP tools with descriptions and
 JSON schemas from the contract, by permission level (read by default;
 modify, execute and files only when allowed), with dry runs and idempotency
 keys for changes; its session is opened as an MCP client with exactly those
@@ -307,8 +399,9 @@ permissions, so validation and audit apply; it runs over stdio with the
 
 ### RES-API-PERF-001 — Measured, and no serialization in the GUI
 
-Call latency over the local socket and over gRPC is measured and recorded
-in the evidence; the GUI calls the services directly (no serialization).
+Call latency over the built-in server's socket and loopback TCP port (and
+through the gRPC gateway when grpcio is installed) is measured and recorded in
+the evidence; the GUI calls the services directly (no serialization).
 *Verification:* `AutomationApiTests.test_call_latency`.
 
 ### RES-API-DOC-001 — Documentation

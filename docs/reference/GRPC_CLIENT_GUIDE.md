@@ -3,13 +3,22 @@
 Driving Resonant from any language over gRPC (RES-API-SEC-002, RES-API-PB-*).
 The messages and methods are in the [protobuf reference](PROTOBUF_API.md).
 
+gRPC is an optional gateway. The application itself serves its built-in
+automation server (ADR-000235). The bridge below is a client of that server
+which offers the same contract as gRPC services, and Resonant builds no C++
+gRPC. A program can skip the gateway and speak the server's session protocol
+directly: length-prefixed `ClientFrame` / `ServerFrame` messages of
+`proto/resonant/transport/v2/automation_session.proto`, over the socket or a
+loopback TCP port, as `resonant_api.ServerTransport` and
+`automation_api::Client` do.
+
 ## 1. Start the application side
 
 Either the GUI (Tools > Automation Server > Start Server, then Start Bridge)
 or headless:
 
 ```bash
-resonant-automation --project-dir ~/projects --allow-files &      # prints {"socket": ..., "tokenFile": ..., "pid": ...}
+resonant-automation --project-dir ~/projects --allow-files &      # prints {"socket": ..., "tcp": ..., "tokenFile": ..., "discoveryFile": ..., "pid": ...}
 PYTHONPATH=<share>/resonant/python python3 -m resonant_api.bridge --port 50051   # prints {"grpc": "127.0.0.1:50051"}
 ```
 
@@ -20,7 +29,8 @@ source checkout.
 ## 2. Generate a client from `proto/`
 
 The `.proto` files are the contract; generate stubs with your language's
-gRPC plugin, for example:
+gRPC plugin (the plugin is needed only for your client, never by Resonant),
+for example:
 
 ```bash
 protoc -I proto --cpp_out=gen --grpc_out=gen --plugin=protoc-gen-grpc=$(which grpc_cpp_plugin) $(find proto/resonant/v1 -name '*.proto')

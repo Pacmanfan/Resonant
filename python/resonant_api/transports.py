@@ -1,23 +1,35 @@
-"""How a Client reaches the application (REQ-CHAT-20261126-012).
+"""How a Client reaches the application (REQ-CHAT-20261126-012; REQ-CHAT-20261128-003).
 
 Every transport moves the same serialized resonant.v1 messages:
 
-* LocalTransport: the application's Unix-domain socket (the GUI's automation
-  server or the headless host resonant-automation), one call per connection.
-* GrpcTransport: a gRPC channel to the bridge (python3 -m resonant_api.bridge).
+* ServerTransport: the built-in automation server of the application (the
+  GUI's Tools > Automation Server, `resonant --automation-server`, or the
+  headless host resonant-automation), over its Unix-domain socket or a
+  loopback TCP port. It speaks the session protocol of
+  proto/resonant/transport/v2/automation_session.proto: a Hello with the
+  token, then calls multiplexed by request id. Unary calls borrow a session
+  from a small pool, so the transport may be used from several threads. Each
+  stream has a session of its own, and closing it early cancels it.
+  (LocalTransport is the same class, under its earlier name.)
+* GrpcTransport: a gRPC channel to the bridge (python3 -m resonant_api.bridge),
+  an optional gateway that is itself a client of the server.
 * InProcessTransport: the dispatcher inside this Python process, around a
   resonant.Project (the native module built with the automation API).
+
+find_servers() lists the running servers from their discovery files.
 
 A failed call raises ApiError with the structured resonant.v1.Error.
 """
 
 from __future__ import annotations
 
+import json
 import os
 import pathlib
 import socket
 import struct
-from typing import Iterator, Optional, Tuple
+import threading
+from typing import Dict, Iterator, List, Optional, Tuple
 
 from .contract import Contract
 
@@ -72,76 +84,216 @@ def _error(contract: Contract, status: int, data: bytes, fallback: str = "") -> 
     return ApiError(status, None, fallback or STATUS_NAMES.get(status, "error"))
 
 
-def default_socket_path() -> str:
-    """The socket the application listens on by default (as LocalEndpoint::defaultSocketPath)."""
+TRANSPORT = "resonant.transport.v2"
+PROTOCOL_VERSION = "2"
+
+
+def _runtime_directory() -> pathlib.Path:
     runtime = os.environ.get("XDG_RUNTIME_DIR")
     if runtime:
-        return str(pathlib.Path(runtime) / "resonant" / "automation.sock")
+        return pathlib.Path(runtime) / "resonant"
     import tempfile
 
-    return str(pathlib.Path(tempfile.gettempdir()) / f"resonant-{os.getuid()}" / "automation.sock")
+    return pathlib.Path(tempfile.gettempdir()) / f"resonant-{os.getuid()}"
 
 
-def read_token(socket_path: str, token_file: Optional[str] = None) -> str:
+def default_socket_path() -> str:
+    """The socket the application listens on by default (as Server::defaultSocketPath)."""
+    return str(_runtime_directory() / "automation.sock")
+
+
+def discovery_directory() -> str:
+    """Where running servers write their discovery files (as Server::defaultDiscoveryDirectory)."""
+    return str(_runtime_directory() / "servers")
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def find_servers(directory: Optional[str] = None) -> List[Dict]:
+    """The running automation servers of this user, newest first: their discovery files
+    (protocol, serverId, pid, host, socket, tcp, tokenFile, versions). Files of processes
+    that have ended are skipped (the next server to start removes them)."""
+    found = []
+    root = pathlib.Path(directory or discovery_directory())
+    if not root.is_dir():
+        return found
+    for path in root.glob("*.json"):
+        try:
+            info = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if info.get("protocol") != TRANSPORT or not _alive(int(info.get("pid", 0))):
+            continue
+        info["discoveryFile"] = str(path)
+        info["_mtime"] = path.stat().st_mtime
+        found.append(info)
+    found.sort(key=lambda i: i["_mtime"], reverse=True)
+    for info in found:
+        info.pop("_mtime", None)
+    return found
+
+
+def read_token(socket_path: Optional[str] = None, token_file: Optional[str] = None) -> str:
     """The access token: RESONANT_AUTOMATION_TOKEN, else the token file (beside the socket by default)."""
     env = os.environ.get("RESONANT_AUTOMATION_TOKEN")
     if env:
         return env.strip()
-    path = pathlib.Path(token_file) if token_file else pathlib.Path(socket_path).parent / "automation.token"
+    path = pathlib.Path(token_file) if token_file else pathlib.Path(socket_path or default_socket_path()).parent / "automation.token"
     return path.read_text().strip()
 
 
-class LocalTransport:
-    """The application's Unix-domain socket."""
+class ProtocolRefusal(ApiError):
+    """The server refused the session (a protocol error such as protocol.unauthenticated)."""
+
+    def __init__(self, code: str, message: str):
+        super().__init__(16 if code == "protocol.unauthenticated" else 14, None, f"{code}: {message}")
+        self.protocol_code = code
+
+
+class _Session:
+    """One connection to the server, its Hello done."""
 
     MAX_FRAME = 256 << 20
 
-    def __init__(self, contract: Contract, socket_path: Optional[str] = None, token: Optional[str] = None, timeout: Optional[float] = 120.0):
-        self.contract = contract
-        self.socket_path = socket_path or default_socket_path()
-        self.token = token if token is not None else read_token(self.socket_path)
-        self.timeout = timeout
-
-    def _send(self, method: str, payload: bytes) -> socket.socket:
-        s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        s.settimeout(self.timeout)
+    def __init__(self, transport: "ServerTransport", timeout: Optional[float]):
+        self.contract = transport.contract
+        if transport.tcp:
+            host, _, port = transport.tcp.rpartition(":")
+            host = host.strip("[]")
+            try:
+                self.sock = socket.create_connection((host, int(port)), timeout=timeout)
+            except OSError as e:
+                raise ApiError(14, None, f"the application is not reachable at {transport.tcp} ({e.strerror or e})") from None
+            self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        else:
+            self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            self.sock.settimeout(timeout)
+            try:
+                self.sock.connect(transport.socket_path)
+            except OSError as e:
+                self.sock.close()
+                raise ApiError(14, None, f"the application is not reachable at its socket ({e.strerror})") from None
+        self.next_id = 1
+        hello = self.contract.new(f"{TRANSPORT}.ClientFrame")
+        hello.hello.versions.append(PROTOCOL_VERSION)
+        hello.hello.token = transport.token
+        hello.hello.client_name = transport.client_name
+        hello.hello.client_kind = self.contract.enum_value(f"{TRANSPORT}.ClientKind", transport.client_kind)
         try:
-            s.connect(self.socket_path)
-        except OSError as e:
-            s.close()
-            raise ApiError(14, None, f"the application is not reachable at its socket ({e.strerror})") from None
-        request = self.contract.new("resonant.transport.v1.LocalRequest", method=method, payload=payload)
-        request.metadata["token"] = self.token
-        data = request.SerializeToString()
-        s.sendall(struct.pack("<I", len(data)) + data)
-        return s
+            self.send(hello)
+            reply = self.read()  # raises ProtocolRefusal when the server refuses the session
+        except (OSError, ApiError):
+            self.close()
+            raise
+        if reply.WhichOneof("kind") != "hello":
+            self.close()
+            raise ApiError(14, None, "the server did not answer the Hello")
+        self.hello = reply.hello
 
-    @staticmethod
-    def _read_exact(s: socket.socket, n: int) -> bytes:
+    def send(self, frame):
+        data = frame.SerializeToString()
+        self.sock.sendall(struct.pack("<I", len(data)) + data)
+
+    def _read_exact(self, n: int) -> bytes:
         chunks, got = [], 0
         while got < n:
-            chunk = s.recv(min(n - got, 1 << 20))
+            chunk = self.sock.recv(min(n - got, 1 << 20))
             if not chunk:
                 raise ApiError(14, None, "the application closed the connection")
             chunks.append(chunk)
             got += len(chunk)
         return b"".join(chunks)
 
-    def _frame(self, s: socket.socket):
-        (size,) = struct.unpack("<I", self._read_exact(s, 4))
+    def read(self):
+        (size,) = struct.unpack("<I", self._read_exact(4))
         if size > self.MAX_FRAME:
-            raise ApiError(8, None, "a response frame is too large")
-        response = self.contract.new("resonant.transport.v1.LocalResponse")
-        response.ParseFromString(self._read_exact(s, size))
-        return response
+            raise ApiError(8, None, "a frame from the server is too large")
+        frame = self.contract.new(f"{TRANSPORT}.ServerFrame")
+        frame.ParseFromString(self._read_exact(size))
+        if frame.WhichOneof("kind") == "protocol_error":
+            raise ProtocolRefusal(frame.protocol_error.code, frame.protocol_error.message)
+        return frame
+
+    def call(self, method: str, payload: bytes) -> int:
+        rid = self.next_id
+        self.next_id += 1
+        frame = self.contract.new(f"{TRANSPORT}.ClientFrame")
+        frame.request_id = rid
+        frame.call.method = method
+        frame.call.payload = payload
+        self.send(frame)
+        return rid
+
+    def cancel(self, rid: int):
+        frame = self.contract.new(f"{TRANSPORT}.ClientFrame")
+        frame.request_id = rid
+        frame.cancel.SetInParent()
+        self.send(frame)
+
+    def close(self):
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+
+class ServerTransport:
+    """The application's built-in automation server (Unix-domain socket or loopback TCP)."""
+
+    POOL = 4  # idle sessions kept for unary calls
+
+    def __init__(self, contract: Contract, socket_path: Optional[str] = None, token: Optional[str] = None, timeout: Optional[float] = 120.0,
+                 tcp: Optional[str] = None, token_file: Optional[str] = None, client_name: str = "resonant_api client",
+                 client_kind: str = "CLIENT_KIND_TOOL"):
+        self.contract = contract
+        self.tcp = tcp
+        self.socket_path = None if tcp else (socket_path or default_socket_path())
+        self.token = token if token is not None else read_token(socket_path, token_file)
+        self.timeout = timeout
+        self.client_name = client_name
+        self.client_kind = client_kind
+        self._idle: List[_Session] = []
+        self._lock = threading.Lock()
+        self.hello = None
+
+    def _take(self) -> _Session:
+        with self._lock:
+            if self._idle:
+                return self._idle.pop()
+        s = _Session(self, self.timeout)
+        self.hello = self.hello or s.hello
+        return s
+
+    def _give(self, s: _Session):
+        with self._lock:
+            if len(self._idle) < self.POOL:
+                self._idle.append(s)
+                return
+        s.close()
 
     def raw_unary(self, method: str, payload: bytes) -> Tuple[int, bytes, bytes]:
-        s = self._send(method, payload)
+        s = self._take()
         try:
-            r = self._frame(s)
-            return r.status, r.payload, r.error
-        finally:
+            rid = s.call(method, payload)
+            while True:
+                frame = s.read()
+                if frame.request_id == rid and frame.WhichOneof("kind") == "reply":
+                    break
+        except (OSError, ApiError) as e:
             s.close()
+            if isinstance(e, ApiError):
+                raise
+            raise ApiError(14, None, f"the connection to the application failed ({e})") from None
+        self._give(s)
+        return frame.reply.status, frame.reply.payload, frame.reply.error
 
     def unary(self, method: str, payload: bytes) -> bytes:
         status, data, error = self.raw_unary(method, payload)
@@ -150,18 +302,29 @@ class LocalTransport:
         return data
 
     def raw_stream(self, method: str, payload: bytes, timeout: Optional[float] = None):
-        """Yields (True, item) per item, then (False, (status, error))."""
-        s = self._send(method, payload)
-        s.settimeout(timeout)
+        """Yields (True, item) per item, then (False, (status, error)). Closing it early cancels the stream."""
+        s = _Session(self, self.timeout)
+        s.sock.settimeout(timeout)
+        finished = False
         try:
+            rid = s.call(method, payload)
             while True:
-                r = self._frame(s)
-                if r.stream_item:
-                    yield True, r.payload
+                frame = s.read()
+                if frame.request_id != rid:
                     continue
-                yield False, (r.status, r.error)
-                return
+                kind = frame.WhichOneof("kind")
+                if kind == "item":
+                    yield True, frame.item.payload
+                elif kind == "reply":
+                    finished = True
+                    yield False, (frame.reply.status, frame.reply.error)
+                    return
         finally:
+            if not finished:
+                try:
+                    s.cancel(rid)
+                except (OSError, UnboundLocalError):
+                    pass
             s.close()
 
     def stream(self, method: str, payload: bytes, timeout: Optional[float] = None) -> Iterator[bytes]:
@@ -173,8 +336,39 @@ class LocalTransport:
                 if status != 0:
                     raise _error(self.contract, status, error)
 
+    def discover(self):
+        """The server's Discovery: its methods, what its policy allows, its limits."""
+        s = self._take()
+        try:
+            frame = self.contract.new(f"{TRANSPORT}.ClientFrame")
+            frame.request_id = 0
+            frame.discover.SetInParent()
+            s.send(frame)
+            while True:
+                reply = s.read()
+                if reply.WhichOneof("kind") == "discovery":
+                    break
+        except (OSError, ApiError):
+            s.close()
+            raise
+        self._give(s)
+        return reply.discovery
+
     def close(self):
-        pass
+        with self._lock:
+            idle, self._idle = self._idle, []
+        for s in idle:
+            s.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
+# The earlier name of the server's transport.
+LocalTransport = ServerTransport
 
 
 class GrpcTransport:

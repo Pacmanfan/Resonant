@@ -7,7 +7,7 @@
 
 #ifdef RESONANT_HAVE_AUTOMATION_API
 #include "Dispatcher.h"
-#include "LocalEndpoint.h"
+#include "Server.h"
 #endif
 
 #include <QCoreApplication>
@@ -68,15 +68,25 @@ QString AutomationServer::start(const Options& options)
                 QMetaObject::invokeMethod(this, [&f] { f(); }, Qt::BlockingQueuedConnection);
         },
         policy_);
-    endpoint_ = std::make_unique<automation_api::LocalEndpoint>(*dispatcher_);
-    token_ = QString::fromStdString(automation_api::LocalEndpoint::newToken());
-    const std::string path = options.socketPath.isEmpty() ? automation_api::LocalEndpoint::defaultSocketPath() : options.socketPath.toStdString();
-    if (const std::string error = endpoint_->start(path, token_.toStdString()); !error.empty()) {
+    endpoint_ = std::make_unique<automation_api::Server>(*dispatcher_);
+    token_ = QString::fromStdString(automation_api::Server::newToken());
+    const std::string path = options.socketPath.isEmpty() ? automation_api::Server::defaultSocketPath() : options.socketPath.toStdString();
+    tokenFile_ = QFileInfo(QString::fromStdString(path)).dir().absoluteFilePath(QStringLiteral("automation.token"));
+    automation_api::Server::Options serverOptions;
+    serverOptions.socketPath = path;
+    serverOptions.tcpAddress = options.tcpAddress.toStdString();
+    serverOptions.token = token_.toStdString();
+    serverOptions.host = "gui";
+    serverOptions.tokenFile = tokenFile_.toStdString();
+    serverOptions.discoveryDirectory =
+        options.discoveryDirectory.isEmpty() ? automation_api::Server::defaultDiscoveryDirectory() : options.discoveryDirectory.toStdString();
+    if (const std::string error = endpoint_->start(serverOptions); !error.empty()) {
         endpoint_.reset();
         dispatcher_.reset();
+        tokenFile_.clear();
+        token_.clear();
         return QString::fromStdString(error);
     }
-    tokenFile_ = QFileInfo(QString::fromStdString(path)).dir().absoluteFilePath(QStringLiteral("automation.token"));
     const mode_t previous = ::umask(0177);
     QFile file(tokenFile_);
     const bool written = file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(token_.toUtf8() + '\n') > 0;
@@ -124,7 +134,25 @@ bool AutomationServer::running() const
 QString AutomationServer::socketPath() const
 {
 #ifdef RESONANT_HAVE_AUTOMATION_API
-    return endpoint_ ? QString::fromStdString(endpoint_->path()) : QString();
+    return endpoint_ ? QString::fromStdString(endpoint_->socketPath()) : QString();
+#else
+    return {};
+#endif
+}
+
+QString AutomationServer::tcpAddress() const
+{
+#ifdef RESONANT_HAVE_AUTOMATION_API
+    return endpoint_ ? QString::fromStdString(endpoint_->tcpAddress()) : QString();
+#else
+    return {};
+#endif
+}
+
+QString AutomationServer::discoveryFile() const
+{
+#ifdef RESONANT_HAVE_AUTOMATION_API
+    return endpoint_ ? QString::fromStdString(endpoint_->discoveryFile()) : QString();
 #else
     return {};
 #endif

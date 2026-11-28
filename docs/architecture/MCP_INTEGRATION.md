@@ -1,23 +1,29 @@
 # MCP Integration
 
 How an AI assistant uses Resonant through the Model Context Protocol
-(RES-API-MCP-001). The adapter is `python/resonant_api/mcp.py`.
+(RES-API-MCP-001). The adapter is `python/resonant_api/mcp.py`. It is a client
+of the application's built-in automation server (ADR-000235), connecting as an
+MCP client over the same session protocol and Dispatcher as every other client.
 
 ## Running it
 
 ```bash
-# The application's automation server (GUI: Tools > Automation Server) or the headless host:
-resonant-automation --socket "$XDG_RUNTIME_DIR/resonant/automation.sock" &
-# An MCP server on stdin/stdout for the assistant (reading tools only):
+# The application's automation server (GUI: Tools > Automation Server, or resonant --automation-server)
+# or the headless host:
+resonant-automation &
+# An MCP server on stdin/stdout for the assistant (reading tools only); it finds the newest running server:
 PYTHONPATH=<share>/resonant/python python3 -m resonant_api.mcp
+# Or name the server: its socket, or its loopback TCP port:
+python3 -m resonant_api.mcp --socket "$XDG_RUNTIME_DIR/resonant/automation.sock"
+python3 -m resonant_api.mcp --tcp 127.0.0.1:47000
 # Allow changes and jobs as well:
 python3 -m resonant_api.mcp --allow modify,execute
 # See what would be offered:
 python3 -m resonant_api.mcp --allow modify --list-tools
 ```
 
-An MCP client configuration names the command above; the adapter reads the
-token file beside the socket.
+An MCP client configuration names the command above. The adapter reads the
+server's token file, named in its discovery file or beside its socket.
 
 ## Mapping
 

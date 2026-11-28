@@ -1,0 +1,449 @@
+{
+ "run_id": "20261128T154601-3632405",
+ "runner_version": 2,
+ "started_at": "2026-11-28T20:50:14.339517+00:00",
+ "wall_seconds": 252.8,
+ "tier": "t2",
+ "scope": "all",
+ "changes_from": "request 2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.md",
+ "changed": [
+  "BUILDING.md",
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/architecture/AUTOMATION_ARCHITECTURE.md",
+  "docs/architecture/AUTOMATION_DECISIONS.md",
+  "docs/architecture/MCP_INTEGRATION.md",
+  "docs/architecture/MILESTONE_27_GAP_ANALYSIS.md",
+  "docs/decisions/ADR-000216-automation-api.md",
+  "docs/decisions/ADR-000231-ordered-job-notifications.md",
+  "docs/decisions/ADR-000235-built-in-automation-server.md",
+  "docs/decisions/decisions.txt",
+  "docs/development/ADDING_AUTOMATION_OPERATIONS.md",
+  "docs/reference/AUTOMATION_AUDIT.md",
+  "docs/reference/GRPC_CLIENT_GUIDE.md",
+  "docs/reference/PROTOBUF_API.md",
+  "docs/reference/PYTHON_AUTOMATION.md",
+  "docs/requirements/automation_api.md",
+  "docs/requirements/requirements.txt",
+  "docs/security/AUTOMATION_SECURITY.md",
+  "help/src/python/automation-server.md",
+  "proto/resonant/transport/v1/local.proto",
+  "proto/resonant/transport/v2/automation_session.proto",
+  "proto/resonant/transport/v2/session.proto",
+  "proto/resonant/v1/common/events.proto",
+  "python/resonant_api/__init__.py",
+  "python/resonant_api/bridge.py",
+  "python/resonant_api/client.py",
+  "python/resonant_api/contract.py",
+  "python/resonant_api/mcp.py",
+  "python/resonant_api/transports.py",
+  "python/tests/test_automation_api.py",
+  "requests/needs-review/2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.json",
+  "requests/needs-review/2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.md",
+  "requests/processing/2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.json",
+  "requests/processing/2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.md",
+  "src/app/AutomationServer.cpp",
+  "src/app/AutomationServer.h",
+  "src/app/AutomationServerDialog.cpp",
+  "src/app/AutomationServerDialog.h",
+  "src/app/MainWindow.cpp",
+  "src/app/MainWindow.h",
+  "src/app/forms/AutomationServerDialog.ui",
+  "src/automation_api/CMakeLists.txt",
+  "src/automation_api/Client.cpp",
+  "src/automation_api/Client.h",
+  "src/automation_api/Conversions.cpp",
+  "src/automation_api/Dispatcher.cpp",
+  "src/automation_api/Dispatcher.h",
+  "src/automation_api/Handlers.cpp",
+  "src/automation_api/JsonCall.cpp",
+  "src/automation_api/JsonCall.h",
+  "src/automation_api/LocalEndpoint.cpp",
+  "src/automation_api/LocalEndpoint.h",
+  "src/automation_api/Server.cpp",
+  "src/automation_api/Server.h",
+  "src/automation_api/automation_api.pro",
+  "src/automation_host/main.cpp",
+  "src/core/services/ServiceTypes.cpp",
+  "src/core/services/ServiceTypes.h",
+  "src/core/services/Session.cpp",
+  "src/main/main.cpp",
+  "tests/app/test_automation_server.cpp",
+  "tests/core/test_automation_api.cpp",
+  "tools/check_layering.py",
+  "work/active/WORK-000028-reliability-ordered-job-notifications-an.md",
+  "work/needs-review/WORK-000028-reliability-ordered-job-notifications-an.md",
+  "work/work.txt"
+ ],
+ "unmapped": [
+  "python/tests/test_automation_api.py"
+ ],
+ "head": "3340512641dc3e42b5113970760d78bc0c312f6e",
+ "describe": "3340512",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 49,
+  "diff_sha256": "eb4d56783e616e1d4873b52a93e5706b4179061c9fe737ad0656077055a6bd15",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "3e9782a716e07d5cfe9aab5bab9c80e70ee0322c0f96f3b8b2d34904b0fae55d",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant/build/debug",
+ "jobs": 4,
+ "host": "dev",
+ "request": "2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.md",
+ "request_fingerprint": "c22f5167f3ea50206eb35e4ce24e7fda39a6b847f619bace973ca4fb1a67e892",
+ "request_code_paths": [
+  "proto/resonant/transport/v1/local.proto",
+  "proto/resonant/transport/v2/automation_session.proto",
+  "proto/resonant/transport/v2/session.proto",
+  "proto/resonant/v1/common/events.proto",
+  "python/resonant_api/__init__.py",
+  "python/resonant_api/bridge.py",
+  "python/resonant_api/client.py",
+  "python/resonant_api/contract.py",
+  "python/resonant_api/mcp.py",
+  "python/resonant_api/transports.py",
+  "python/tests/test_automation_api.py",
+  "src/app/AutomationServer.cpp",
+  "src/app/AutomationServer.h",
+  "src/app/AutomationServerDialog.cpp",
+  "src/app/AutomationServerDialog.h",
+  "src/app/MainWindow.cpp",
+  "src/app/MainWindow.h",
+  "src/app/forms/AutomationServerDialog.ui",
+  "src/automation_api/CMakeLists.txt",
+  "src/automation_api/Client.cpp",
+  "src/automation_api/Client.h",
+  "src/automation_api/Conversions.cpp",
+  "src/automation_api/Dispatcher.cpp",
+  "src/automation_api/Dispatcher.h",
+  "src/automation_api/Handlers.cpp",
+  "src/automation_api/JsonCall.cpp",
+  "src/automation_api/JsonCall.h",
+  "src/automation_api/LocalEndpoint.cpp",
+  "src/automation_api/LocalEndpoint.h",
+  "src/automation_api/Server.cpp",
+  "src/automation_api/Server.h",
+  "src/automation_api/automation_api.pro",
+  "src/automation_host/main.cpp",
+  "src/core/services/ServiceTypes.cpp",
+  "src/core/services/ServiceTypes.h",
+  "src/core/services/Session.cpp",
+  "src/main/main.cpp",
+  "tests/app/test_automation_server.cpp",
+  "tests/core/test_automation_api.cpp",
+  "tools/check_layering.py"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.0649470379576087,
+   "wall": 0.0649470379576087,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3152602219488472,
+   "wall": 0.3152602219488472,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000028"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.1651250619906932,
+   "wall": 0.1651250619906932,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000028"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.06402648193761706,
+   "wall": 0.06402648193761706,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000028"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "scripts",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261128T115100-2235108 (2026-11-28T16:57:59)"
+   ],
+   "reasons": [
+    "all scope"
+   ],
+   "command": "python3 -m unittest discover -s scripts/tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "audit_py",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261127T140757-3199780 (2026-11-27T19:15:20)"
+   ],
+   "reasons": [
+    "all scope"
+   ],
+   "command": "python3 -m unittest discover -s tools/audit_system/tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261128T153507-3544492 (2026-11-28T20:41:47)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000028"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261128T153507-3544492 (2026-11-28T20:41:47)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "cmake",
+   "group": "build_and_ctest",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 252.44980042497627,
+   "wall": 252.44980042497627,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/app/AutomationServer.cpp (+27)",
+    "requested by WORK-000028"
+   ],
+   "command": "bash tools/verify_cmake_build.sh",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.16430496098473668,
+   "wall": 0.16430496098473668,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/app/AutomationServer.cpp (+26)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.06,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/01-3632405/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 0.32,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/01-3632405/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.17,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/01-3632405/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.06,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/01-3632405/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "scripts/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261128T115100-2235108 (2026-11-28T16:57:59)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "audit_py/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261127T140757-3199780 (2026-11-27T19:15:20)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261128T153507-3544492 (2026-11-28T20:41:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261128T153507-3544492 (2026-11-28T20:41:47)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "cmake/build_and_ctest",
+   "status": "PASS",
+   "seconds": 252.45,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/01-3632405/006/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.16,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/01-3632405/005/output.log",
+   "cases": []
+  }
+ ]
+}

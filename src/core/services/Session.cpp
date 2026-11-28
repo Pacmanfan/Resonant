@@ -34,6 +34,8 @@ std::string_view toString(Interface source)
     case Interface::Grpc: return "grpc";
     case Interface::Mcp: return "mcp";
     case Interface::Internal: return "internal";
+    case Interface::Remote: return "remote";
+    case Interface::Cli: return "cli";
     case Interface::Unspecified: break;
     }
     return "unspecified";
@@ -385,7 +387,7 @@ Outcome<CallContext> Session::authorize(const CallContext& context, Permission r
     CallContext c = context;
     if (c.sessionId.empty()) {
         // In-process callers (the GUI, a Python project) act as the application.
-        if (c.source == Interface::Grpc || c.source == Interface::Mcp || c.source == Interface::Unspecified) {
+        if (isRemote(c.source)) {
             ServiceError e = ServiceError::make(ErrorCode::PermissionDenied, "open a session first (SessionService.OpenSession)");
             e.requestId = c.requestId;
             return e;
@@ -394,8 +396,7 @@ Outcome<CallContext> Session::authorize(const CallContext& context, Permission r
         if (c.clientName.empty())
             c.clientName = sessions_[kApplicationSession].clientName;
     } else {
-        const bool remote = c.source == Interface::Grpc || c.source == Interface::Mcp || c.source == Interface::Unspecified;
-        if (remote && c.sessionId == kApplicationSession) {
+        if (isRemote(c.source) && c.sessionId == kApplicationSession) {
             // The application's own session is never available to a remote client.
             ServiceError e = ServiceError::make(ErrorCode::PermissionDenied, "the application session is not available remotely: open a session");
             e.requestId = c.requestId;

@@ -27,6 +27,74 @@
     "278 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 14
+  },
+  {
+   "at": "2026-11-28T20:53:07.613067+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000028",
+   "request": "2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.md",
+   "request_id": "REQ-CHAT-20261128-003",
+   "request_fingerprint": "c22f5167f3ea50206eb35e4ce24e7fda39a6b847f619bace973ca4fb1a67e892",
+   "request_code_paths": [
+    "proto/resonant/transport/v1/local.proto",
+    "proto/resonant/transport/v2/automation_session.proto",
+    "proto/resonant/transport/v2/session.proto",
+    "proto/resonant/v1/common/events.proto",
+    "python/resonant_api/__init__.py",
+    "python/resonant_api/bridge.py",
+    "python/resonant_api/client.py",
+    "python/resonant_api/contract.py",
+    "python/resonant_api/mcp.py",
+    "python/resonant_api/transports.py",
+    "python/tests/test_automation_api.py",
+    "src/app/AutomationServer.cpp",
+    "src/app/AutomationServer.h",
+    "src/app/AutomationServerDialog.cpp",
+    "src/app/AutomationServerDialog.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/forms/AutomationServerDialog.ui",
+    "src/automation_api/CMakeLists.txt",
+    "src/automation_api/Client.cpp",
+    "src/automation_api/Client.h",
+    "src/automation_api/Conversions.cpp",
+    "src/automation_api/Dispatcher.cpp",
+    "src/automation_api/Dispatcher.h",
+    "src/automation_api/Handlers.cpp",
+    "src/automation_api/JsonCall.cpp",
+    "src/automation_api/JsonCall.h",
+    "src/automation_api/LocalEndpoint.cpp",
+    "src/automation_api/LocalEndpoint.h",
+    "src/automation_api/Server.cpp",
+    "src/automation_api/Server.h",
+    "src/automation_api/automation_api.pro",
+    "src/automation_host/main.cpp",
+    "src/core/services/ServiceTypes.cpp",
+    "src/core/services/ServiceTypes.h",
+    "src/core/services/Session.cpp",
+    "src/main/main.cpp",
+    "tests/app/test_automation_server.cpp",
+    "tests/core/test_automation_api.cpp",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261128T120814-2358487",
+    "20261128T153507-3544492",
+    "20261128T154601-3632405",
+    "20261128T155029-3669904"
+   ],
+   "evidence": [
+    "VER-000028",
+    "VER-000034"
+   ],
+   "head": "3340512641dc3e42b5113970760d78bc0c312f6e",
+   "agent_id": "agent-dev-20261126151713-76f632",
+   "fails": [],
+   "warns": [
+    "351 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 18
   }
  ]
 }

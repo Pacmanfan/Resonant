@@ -82,8 +82,16 @@ inline ServiceError invalid(std::string message, std::string field = {})
 }
 
 // Who calls, through which interface.
-enum class Interface { Unspecified, Gui, Python, Grpc, Mcp, Internal };
+// Grpc: a client of the gRPC bridge; Remote: a client of the built-in automation server;
+// Cli: resonant-automation call (in process, acting as the application like Python).
+enum class Interface { Unspecified, Gui, Python, Grpc, Mcp, Internal, Remote, Cli };
 std::string_view toString(Interface source);
+// Whether calls from this interface come from outside the application's process
+// (they need an open session and get at most the server's policy).
+inline bool isRemote(Interface source)
+{
+    return source == Interface::Grpc || source == Interface::Mcp || source == Interface::Remote || source == Interface::Unspecified;
+}
 
 // Permissions (bit set). No permission ever starts a physical output.
 enum class Permission : std::uint32_t { Read = 1, Modify = 2, Execute = 4, Files = 8, Admin = 16 };

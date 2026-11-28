@@ -41,7 +41,8 @@ sequences and run manifests) and src/core/plugins (the plugin manager) are
 infrastructure: they include no physics domain and no coupling (plugins may
 use the automation registries)
 
-the automation rules of ADR-000216:
+the automation rules of ADR-000216 (and ADR-000235: nothing in src/
+includes a C++ gRPC header):
 
     src/core/services   (the application services) includes no protobuf or
                         gRPC header: transports adapt to the services, never
@@ -185,6 +186,16 @@ def violations():
                 if re.match(r"Q[A-Z]", name) or header.startswith(("Qt", "GL/", "render/", "app/", "hardware/")) \
                         or name in APP_HEADERS or name in RENDER_HEADERS or name in HARDWARE_HEADERS:
                     found.append(f"{path.relative_to(ROOT)}:{number}: src/{directory} must not include <{header}>")
+    # No C++ gRPC anywhere in the application (ADR-000235, RES-API-SRV-006): the built-in
+    # automation server serves every client; gRPC is only the optional Python gateway.
+    for path in sorted((ROOT / "src").rglob("*")):
+        if path.suffix not in (".h", ".cpp", ".cu"):
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = INCLUDE.match(line)
+            if match and match.group(1).startswith(("grpc/", "grpcpp/", "grpc++/")):
+                found.append(f"{path.relative_to(ROOT)}:{number}: <{match.group(1)}>: Resonant uses no C++ gRPC "
+                             f"(ADR-000235; the built-in automation server serves every client)")
     # .proto basenames are unique, and differ from the adapter's own sources.
     adapter = {p.stem: p for p in (ROOT / "src" / "automation_api").glob("*.cpp")}
     protos = {}
