@@ -25,6 +25,7 @@ public:
     int pointCount() const { return curves_.isEmpty() ? 0 : static_cast<int>(curves_.front().x.size()); }
     int curveCount() const { return static_cast<int>(curves_.size()); }
     const QString& title() const { return title_; }
+    const QString& xLabel() const { return xLabel_; }
     const QVector<double>& xValues() const;
     const QVector<double>& yValues() const;
     const QVector<double>& yValues(int curve) const { return curves_[curve].y; }

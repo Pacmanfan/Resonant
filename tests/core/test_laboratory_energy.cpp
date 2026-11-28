@@ -17,9 +17,10 @@ ExperimentalBalance heater(double out, std::vector<std::pair<std::string, std::s
     ExperimentalBalance b;
     b.title = "a heated block";
     b.members = {"block"};
-    b.terms = {{"electrical", "input", "supply", "block", "Joule heating", 100.0, 1.0, false, "P = V I from voltage and current", {"v", "i"}},
-               {"stored", "stored", "", "block", "thermal (m c dT)", 60.0, 2.0, false, "m c dT from the block's mass, specific heat and temperature rise", {}},
-               {"convection", "output", "block", "surroundings", "convection", out, 1.5, false, "h A (T - T_air) dt with h from a correlation", {}}};
+    b.terms = {{"electrical", "input", "supply", "block", "Joule heating", 100.0, 1.0, false, "P = V I from voltage and current", {"v", "i"}, "electrical"},
+               {"stored", "stored", "", "block", "thermal (m c dT)", 60.0, 2.0, false, "m c dT from the block's mass, specific heat and temperature rise", {},
+                "thermal"},
+               {"convection", "output", "block", "surroundings", "convection", out, 1.5, false, "h A (T - T_air) dt with h from a correlation", {}, "thermal"}};
     b.unmeasured = std::move(unmeasured);
     return b;
 }

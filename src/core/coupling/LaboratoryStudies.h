@@ -5,7 +5,7 @@
 // reads the measurement store) and models through coupling/LaboratoryModels, and returns a
 // record for the project's laboratory extension.
 //
-//   comparison   {"id", "name", "study", "kind": response | transient | field | scalar | resonance | retrieval,
+//   comparison   {"id", "name", "study", "kind": response | transient | sweep | field | scalar | resonance | retrieval,
 //                 "measured": "<dataset>", "predicted": {"model", "configuration", "parameters"} | {"dataset"} |
 //                 {"value", "standard", "unit"} | {"grid": {...}}, "options": {...}, "link": {model link}}
 //   calibration  {"id", "study", "model", "configuration", "parameters": [{"id", "initial", "lower", "upper",

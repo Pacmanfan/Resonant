@@ -23,7 +23,7 @@ std::map<std::string, std::vector<json>> importStudy(Fixture& f, const std::stri
 TEST(LaboratoryExamples, EveryExampleLoadsWithItsStudies)
 {
     for (const char* file : {"a-resonator-frf.resonant", "b-ring-down.resonant", "c-thermal-slab.resonant", "d-dielectric-reflection.resonant",
-                             "e-stress-strain.resonant", "f-energy-balance.resonant", "g-invalid-data.resonant"}) {
+                             "e-stress-strain.resonant", "f-energy-balance.resonant", "g-invalid-data.resonant", "h-thermoelectric-bench.resonant"}) {
         Fixture f(file);
         auto studies = f.s.laboratory.studies(f.local());
         ASSERT_TRUE(studies) << file;
@@ -69,4 +69,79 @@ TEST(LaboratoryExamples, RingDownDielectricAndCoupon)
                                      {Fixture::datasetOf(files["validation"][0], "strain")});
     ASSERT_TRUE(v) << v.error().message;
     EXPECT_EQ(v.value().result["status"], "validated within uncertainty") << v.value().result.dump();
+}
+
+// Example h (REQ-CHAT-20261128-009, RES-LAB-019, -020): a thermoelectric module across
+// domains - Seebeck coefficient and resistivity calibrated from a load sweep and validated on
+// a repeat, the temperature profile through its spreader against layered conduction, and its
+// energy by domain, the synthetic data named.
+TEST(LaboratoryExamples, ThermoelectricBenchAcrossDomains)
+{
+    Fixture f("h-thermoelectric-bench.resonant");
+    auto files = importStudy(f, "st-teg");
+    const json st = f.s.laboratory.study(f.local(), "st-teg").value();
+    const std::string sweep = Fixture::datasetOf(files["calibration"][0]), repeat = Fixture::datasetOf(files["validation"][0]);
+    const std::string profile = Fixture::datasetOf(files["raw"][0]);
+    const json cal = f.calibrate({{"id", "cal-teg"}, {"study", "st-teg"}, {"model", "electrical.thermoelectric-generator"},
+                                  {"configuration", st["conditions"]["teg"]},
+                                  {"parameters", {{{"id", "seebeckP"}}, {{"id", "resistivityP"}}}}, {"datasets", {sweep}}, {"observable", "value"}});
+    ASSERT_EQ(cal["status"], "calibrated") << cal.dump().substr(0, 800);
+    // The generator's values within three standard errors (the two are correlated: one noise
+    // realization moves both).
+    for (const auto& [id, truth] : std::vector<std::pair<std::string, double>>{{"seebeckP", 2.1e-4}, {"resistivityP", 1.2e-5}}) {
+        const json* p = parameter(cal, id);
+        ASSERT_NE(p, nullptr) << id;
+        EXPECT_LE(std::abs((*p)["estimate"].get<double>() - truth), 3.0 * (*p)["standardError"].get<double>()) << p->dump();
+        EXPECT_EQ((*p)["identifiability"], "identified") << id;
+    }
+    EXPECT_NE(cal["notes"].dump().find("synthetic"), std::string::npos);
+    // Independent data only.
+    auto same = f.s.laboratory.validate(f.local(), "cal-teg", {sweep}, "val-same");
+    ASSERT_FALSE(same);
+    EXPECT_NE(same.error().message.find("not independent"), std::string::npos);
+    auto val = f.s.laboratory.validate(f.local(), "cal-teg", {repeat}, "val-teg");
+    ASSERT_TRUE(val) << val.error().message;
+    EXPECT_EQ(val.value().result["status"], "validated within uncertainty") << val.value().result.dump().substr(0, 800);
+    // The model predicting a current is not fitted to a voltage.
+    json current = st["conditions"]["teg"];
+    current["output"] = "current";
+    auto wrong = f.s.laboratory.calibrate(f.local(), {{"model", "electrical.thermoelectric-generator"}, {"configuration", current},
+                                                      {"parameters", {{{"id", "seebeckP"}}}}, {"datasets", {sweep}}, {"observable", "value"}});
+    ASSERT_TRUE(wrong);
+    ASSERT_TRUE(f.waitForJobs());
+    auto view = f.s.jobs.get(f.local(), wrong.value().id);
+    EXPECT_EQ(view.value().state, "failed");
+    ASSERT_TRUE(view.value().error.has_value());
+    EXPECT_NE(view.value().error->message.find("measures voltage"), std::string::npos) << view.value().error->message;
+
+    // The temperature profile: a sweep over depth against steady layered conduction.
+    auto cmp = f.s.laboratory.compare(f.local(), {{"study", "st-teg"}, {"kind", "sweep"}, {"measured", profile},
+                                                  {"predicted", {{"model", "thermal.layered-conduction"}, {"configuration", st["conditions"]["profile"]}}}});
+    ASSERT_TRUE(cmp) << cmp.error().message;
+    EXPECT_EQ(cmp.value().result["verdict"], "consistent within the combined uncertainty") << cmp.value().result.dump().substr(0, 800);
+    EXPECT_EQ(cmp.value().result["result"]["axis"]["quantity"], "displacement");
+    // The gradient is not a temperature.
+    json gradient = st["conditions"]["profile"];
+    gradient["output"] = "gradient";
+    auto refused = f.s.laboratory.compare(f.local(), {{"kind", "sweep"}, {"measured", profile},
+                                                      {"predicted", {{"model", "thermal.layered-conduction"}, {"configuration", gradient}}}});
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.error().message.find("temperature-gradient"), std::string::npos) << refused.error().message;
+
+    // Energy by domain: the electrical term from the synthetic load sweep.
+    json balance = st["conditions"]["balance"];
+    balance["terms"][1]["datasets"] = {sweep};
+    auto b = f.s.laboratory.energyBalance(f.local(), balance);
+    ASSERT_TRUE(b) << b.error().message;
+    const json cross = b.value()["crossDomain"];
+    EXPECT_EQ(cross["closure"], "verified") << cross.dump().substr(0, 800);
+    EXPECT_EQ(cross["synthetic"], json::array({"electrical"}));
+    ASSERT_EQ(cross["conversions"].size(), 1u);
+    EXPECT_EQ(cross["conversions"][0]["from"], json::array({"thermal"}));
+    EXPECT_EQ(cross["conversions"][0]["to"], "electrical");
+    EXPECT_NEAR(cross["conversions"][0]["fraction"].get<double>(), 1.91 / 44.3, 1e-12);
+    EXPECT_NE(cross["markdown"].get<std::string>().find("Synthetic data"), std::string::npos);
+    // A dataset the project does not hold is named.
+    balance["terms"][0]["datasets"] = {"no-such-dataset"};
+    EXPECT_NE(f.s.laboratory.energyBalance(f.local(), balance).value()["crossDomain"]["notes"].dump().find("not in the project"), std::string::npos);
 }

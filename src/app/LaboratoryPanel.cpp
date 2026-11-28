@@ -42,6 +42,7 @@ LaboratoryPanel::LaboratoryPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
     ui_->setupUi(this);
     ui_->kindCombo->addItem(tr("Frequency response"), QStringLiteral("response"));
     ui_->kindCombo->addItem(tr("Transient"), QStringLiteral("transient"));
+    ui_->kindCombo->addItem(tr("Sweep (values over a swept quantity)"), QStringLiteral("sweep"));
     ui_->kindCombo->addItem(tr("Resonance"), QStringLiteral("resonance"));
     ui_->observableCombo->addItem(tr("Magnitude"), QStringLiteral("magnitude"));
     ui_->observableCombo->addItem(tr("Real and imaginary parts"), QStringLiteral("real-imag"));
@@ -124,9 +125,15 @@ void LaboratoryPanel::setController(LaboratoryController* controller)
             ui_->comparePlot->addCurve(vec(res["frequencyHz"]), vec(res["predictedMagnitude"]), tr("predicted"), QColor(200, 80, 40));
             ui_->residualPlot->setCurve(vec(res["frequencyHz"]), vec(res["residual"]), tr("Residual"), tr("Frequency (Hz)"), tr("measured - predicted"));
         } else if (res.contains("times")) {
-            ui_->comparePlot->setCurve(vec(res["times"]), vec(res["measured"]), tr("Measured and predicted"), tr("Time (s)"), text(res, "unit"));
+            // A sweep states its axis (voltage, load, position ...); a transient is over time.
+            QString axis = tr("Time (s)");
+            if (res.contains("axis")) {
+                const json a = res["axis"];
+                axis = QStringLiteral("%1 (%2)").arg(text(a, "quantity"), text(a, "unit"));
+            }
+            ui_->comparePlot->setCurve(vec(res["times"]), vec(res["measured"]), tr("Measured and predicted"), axis, text(res, "unit"));
             ui_->comparePlot->addCurve(vec(res["times"]), vec(res["predicted"]), tr("predicted"), QColor(200, 80, 40));
-            ui_->residualPlot->setCurve(vec(res["times"]), vec(res["residual"]), tr("Residual"), tr("Time (s)"), tr("measured - predicted"));
+            ui_->residualPlot->setCurve(vec(res["times"]), vec(res["residual"]), tr("Residual"), axis, tr("measured - predicted"));
         }
     });
     connect(ui_->calibrateButton, &QPushButton::clicked, this, [this] {
@@ -426,6 +433,12 @@ int LaboratoryPanel::issueRows() const { return ui_->issuesTable->rowCount(); }
 QString LaboratoryPanel::studyText() const { return ui_->studyText->toPlainText(); }
 QString LaboratoryPanel::verdictText() const { return ui_->verdictLabel->text(); }
 int LaboratoryPanel::comparisonCurves() const { return ui_->comparePlot->curveCount(); }
+void LaboratoryPanel::selectComparisonKind(const QString& kind)
+{
+    if (const int i = ui_->kindCombo->findData(kind); i >= 0)
+        ui_->kindCombo->setCurrentIndex(i);
+}
+QString LaboratoryPanel::comparisonAxis() const { return ui_->comparePlot->xLabel(); }
 int LaboratoryPanel::residualPoints() const { return ui_->residualPlot->pointCount(); }
 void LaboratoryPanel::setParameterEnabled(const QString& id, bool enabled)
 {

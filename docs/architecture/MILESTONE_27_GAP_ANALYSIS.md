@@ -30,7 +30,7 @@
 | Piezoelectric conversion | L | lumped first-mode cantilever only; the engine's piezoelectric coupling is planned | -005: a 3D piezoelectric continuum (electrodes, terminals, static, modal, harmonic) with the lumped model as reference (ADR-000233); the engine's participant still planned |
 | Thermoelectric, magnetostrictive, photovoltaic | N | listed as mechanisms, not modeled | -005: standalone models (a 1D couple with Thomson heat; a linear rod and coil; a single-diode cell); not yet analyses of architectures |
 | Electromagnetics (analytical, Yee, layered) | V/L | patch, horn, helix are estimates only | - |
-| Optical response | N | the electromagnetic domain is RF; no optical materials | -005 (the photovoltaic input only) |
+| Optical response | N | the electromagnetic domain is RF; no optical materials | -005 (the photovoltaic input only); -009: optical measurements against the cell's I–V model |
 
 ## 2. Multiphysics integration
 
@@ -75,6 +75,16 @@
 | Manufacturing constraints: feature, layer, material class, temperature, size, residual stress, interface | V | no substrate compatibility, aspect ratio or tolerance violation; no margins | -007: substrate classes, aspect ratios, tolerances as violations, margins (ADR-000236) |
 | Manufacturing in optimization | P | reported as a quantity; the default mode did not enforce it, "ignore" relaxed it silently | -007: required by the adapter (RES-OPT-026); `report` flags each violating design; `ignore` refused |
 | Competing objectives with the new physics | P | the lumped harvester only; no 3D conversion; no field variables | -007: the 3D piezoelectric harvester of a stack; power-law field exponents as variables; process tolerances for robust runs |
+
+## 5b. Experimental laboratory (Part VII, REQ-CHAT-20261128-009)
+
+| Item | Now | Gap | Phase |
+|---|---|---|---|
+| Measurement domains | L | vibration, S-parameters, temperature over time, stress; no current, flux density, gradient, heat flux or irradiance | -009: the quantities and their domains (ADR-000238) |
+| Data shapes | L | time, frequency and spatial files only | -009: sweeps over any quantity, and a sweep comparison |
+| Models | L | resonator, layered EM, coupled engine, J2, metrics | -009: Helmholtz gain, magnetostrictive harvester, thermoelectric generator, photovoltaic I–V, layered conduction; no optical spectra or flux-density model |
+| Calibration | V | no check that model and data measure the same quantity | -009: models stating their quantity and axis refuse a mismatched dataset |
+| Energy balances | V | one system, no domains | -009: terms with domains and the cross-domain report |
 
 ## 6. GUI and visualization
 

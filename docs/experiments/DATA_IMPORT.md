@@ -23,10 +23,17 @@ The first column decides the kind of dataset:
   measured, and it is then never compared.
 - **`x, y, z [m]`:** spatial points, followed by a value and an optional phase.
   The frame is taken from the `frame` metadata line.
+- **any other quantity with its unit** (`voltage [V]`, `load [ohm]`,
+  `depth [mm]`): a sweep, with values over the swept quantity. The axis is
+  converted to SI and its quantity is kept in `acquisition.axis`; state it with
+  `# axis quantity:` when the unit is ambiguous. The axis must increase, and a
+  file that does not is refused rather than sorted. A `frequency [Hz]` column
+  followed by plain amplitudes (no `real`/`imag` or `magnitude`) is a sweep over
+  frequency. See `MEASUREMENT_DOMAINS.md`.
 
-Metadata keys: `quantity`, `provenance` (measured or synthetic), `instrument`,
-`sensor`, `domain`, `frame`, `uncertainty` (a percentage or an absolute value),
-`sample rate`.
+Metadata keys: `quantity`, `axis quantity` (a sweep's axis), `provenance`
+(measured or synthetic), `instrument`, `sensor`, `domain`, `frame`,
+`uncertainty` (a percentage or an absolute value), `sample rate`.
 
 ## Units and conversions
 
@@ -35,7 +42,8 @@ dimension:
 
 - a quantity stated in the metadata or named by the column wins;
 - an assumed quantity is reported;
-- ratios such as m/N become a quantity per a quantity (Displacement per Force).
+- ratios such as m/N become a quantity per a quantity (Displacement per Force);
+- W/m² is a heat flux unless the column or metadata names an irradiance.
 
 Values are stored in SI. A conversion (for example kHz to Hz, mm/N to m/N, or deg to
 rad) is recorded in the record's `acquisition.importSteps`, because a raw record has

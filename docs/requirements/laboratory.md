@@ -1,10 +1,10 @@
 # Experimental Energy–Matter Laboratory and Physics-Based Validation
 
-**Owner of:** `RES-LAB-001..018`
-**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation")
+**Owner of:** `RES-LAB-001..020`
+**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation"); REQ-CHAT-20261128-009 (Prompt 27, Part VII: RES-LAB-019, -020)
 **Refines:** `experiments.md` RES-EXP-001..027 (the experiment framework it builds on), `accounting.md` RES-ACC-010, `resonance.md` RES-RSN-001, `material_state.md` RES-DMS-005, `metamaterials.md`, `multiscale.md` RES-MSC-003, `optimization.md`
-**Decisions:** ADR-000227 (builds on ADR-000213, ADR-000226)
-**Documents:** `docs/experiments/LABORATORY_AUDIT.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`, `docs/experiments/DATA_IMPORT.md`, `docs/experiments/MODEL_CALIBRATION.md`, `docs/experiments/LABORATORY_VALIDATION.md`
+**Decisions:** ADR-000227 (builds on ADR-000213, ADR-000226); ADR-000238 (measurement domains, sweeps, energy by domain)
+**Documents:** `docs/experiments/LABORATORY_AUDIT.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`, `docs/experiments/DATA_IMPORT.md`, `docs/experiments/MODEL_CALIBRATION.md`, `docs/experiments/LABORATORY_VALIDATION.md`, `docs/experiments/MEASUREMENT_DOMAINS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-LAB-001 — Audit and reuse
@@ -181,3 +181,58 @@ spatial comparison, thermal comparison through the coupled engine, an
 experimental energy balance with a missing pathway, invalid datasets, and
 calibration against one dataset validated against another.
 *Verification:* `LaboratoryExamples.*`, `docs/experiments/LABORATORY_VALIDATION.md`.
+
+### RES-LAB-019 — Measurements in every physical domain
+
+The laboratory compares and calibrates measurements of acoustic response,
+mechanical vibration, electrical output, temperature, thermal gradients,
+magnetic response and optical response:
+
+- **Quantities.** The vocabulary names current, charge, energy, magnetic flux
+  density, temperature gradient, heat flux and irradiance, and each quantity's
+  domain. A W/m² column is an irradiance only when named so.
+- **Sweeps.** Values over a swept quantity (voltage, load, temperature, depth,
+  frequency) are imported with the axis's quantity and SI unit. A
+  non-increasing axis is refused, not sorted.
+- **Sweep comparisons.** These compare on the overlap of the axes.
+- **Models.** At least one model per domain, from the existing solvers:
+  - the Helmholtz gain;
+  - the lumped resonator;
+  - the magnetostrictive harvester;
+  - the thermoelectric generator;
+  - the photovoltaic I–V curve;
+  - layered conduction;
+  - the coupled engine.
+
+  Each exposes only physical parameters.
+- **Quantity checks.** A model that states its quantity and axis is refused
+  against a dataset of another dimension or axis, in comparisons,
+  calibrations and validations.
+
+Originals stay read-only (RES-LAB-004), validation needs independent data
+(RES-LAB-010), and synthetic data stays labelled (RES-LAB-018).
+*Verification:* `LaboratoryDomains.*` (each model against its solver or a
+closed form, sweep imports, the refusals); `LaboratoryExamples.ThermoelectricBenchAcrossDomains`
+(calibration from a load sweep, validation on a repeat, the refusal of a mismatched
+quantity, the sweep comparison of a temperature profile); `LaboratoryPanelTest.ASweepIsComparedOverItsSweptQuantity`;
+`python/tests/test_laboratory_api.py`; `docs/experiments/MEASUREMENT_DOMAINS.md`.
+
+### RES-LAB-020 — Energy balances across domains
+
+A measured term may name its domain (acoustic, mechanical, electrical, thermal,
+magnetic, optical, chemical); an unknown domain is refused. The energy-balance
+result carries a cross-domain report:
+
+- **Domain totals.** The terms grouped by domain, with standard uncertainties.
+- **Fractions of the input.** The fraction of the input leaving as each
+  domain's output, with its uncertainty, marked as a conversion or a
+  transmission.
+- **Notes.** Terms sharing a dataset (correlated); terms naming no dataset;
+  datasets the project does not hold.
+- **Closure.** The accounting module's own verdict on the same ledger, never
+  a second one.
+- **Synthetic data.** The terms from synthetic datasets are listed first.
+
+The report is returned as data and as Markdown.
+*Verification:* `LaboratoryDomains.TheCrossDomainReportGroupsTermsByDomain`, `LaboratoryExamples.ThermoelectricBenchAcrossDomains`,
+`python/tests/test_laboratory_api.py`.

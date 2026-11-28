@@ -45,8 +45,15 @@ its SHA-256 in `<project>.data/laboratory/sources/`.
 | `functional.metric` | `functional::analyzeDocument` on `withParameters` | the structure's free and bound parameters |
 | `material.property` | the library material (with its provenance and derivation) | none |
 | `design-revision.metric` | a promoted candidate's evaluation | none |
+| `acoustic.helmholtz-gain` | `manipulators::helmholtzPressureGain` | cavity and neck dimensions, speed of sound, viscosity |
+| `magnetic.magnetostrictive-harvester` | `mechanics::magnetostrictiveHarvester` | d33, compliance, permeability, damping ratio, tip mass, coil resistance |
+| `electrical.thermoelectric-generator` | `thermal::solveThermoelectric` | Seebeck coefficients, resistivities, conductivities, contact resistance |
+| `optical.photovoltaic-iv` | `conversion::cellCurrent` | saturation current, ideality, series and shunt resistance, collection fraction |
+| `thermal.layered-conduction` | steady Fourier conduction | each layer's conductivity and contact resistance |
 
-A calibration may vary only these parameters, never a correction factor.
+A calibration may vary only these parameters, never a correction factor. The
+last five state their quantity and axis, so a dataset of another dimension or
+axis is refused (`MEASUREMENT_DOMAINS.md`, ADR-000238).
 
 ## Guardrails, and where they are enforced
 
@@ -74,7 +81,8 @@ A calibration may vary only these parameters, never a correction factor.
   never assumed to be a resonance.
 - **Measured energy balances.** These are judged against the measurement
   uncertainty, and unmeasured pathways are declared, so the balance is reported
-  as incomplete.
+  as incomplete. The cross-domain report groups the terms by domain, takes the
+  closure from the same judgement, and lists synthetic terms first.
 - **Operating range.** A validation outside the calibrated range is reported as
   an extrapolation.
 - **Instruments and acquisition** remain in the Experiments workspace, with its

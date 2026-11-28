@@ -89,6 +89,30 @@ class LaboratoryApiTests(unittest.TestCase):
         report = lab.GenerateLaboratoryReport(study_id="st-resonator", format="markdown").text
         self.assertIn("validated", report)
 
+    def test_the_other_domains_and_the_cross_domain_report(self):
+        """REQ-CHAT-20261128-009: a model for every measurement domain, and the energy balance by domain."""
+        from google.protobuf import json_format
+
+        lab = self.api.LaboratoryService
+        domains = {json_format.MessageToDict(m)["domain"] for m in lab.ListLaboratoryModels().models}
+        for d in ("acoustic", "mechanical", "electrical", "thermal", "magnetic", "optical"):
+            self.assertIn(d, domains)
+        params = [json_format.MessageToDict(p)["id"] for p in lab.GetLaboratoryModelParameters(model="optical.photovoltaic-iv").parameters]
+        self.assertIn("idealityFactor", params)
+        balance = {"title": "a photovoltaic cell under a lamp", "basis": "rate", "members": ["cell"], "terms": [
+            {"id": "light", "role": "input", "from": "lamp", "to": "cell", "domain": "optical", "value": 10.0, "standard": 0.3,
+             "derivation": "irradiance x area from a calibrated pyranometer"},
+            {"id": "power", "role": "output", "from": "cell", "to": "load", "domain": "electrical", "value": 1.8, "standard": 0.02,
+             "derivation": "P = V I at the maximum power point"},
+            {"id": "heat", "role": "dissipated", "from": "cell", "to": "air", "domain": "thermal", "value": 8.0, "standard": 0.4,
+             "derivation": "h A dT from the cell's temperature rise"}]}
+        result = json_format.MessageToDict(lab.EvaluateEnergyBalance(balance=balance).result)
+        cross = result["crossDomain"]
+        self.assertEqual(cross["closure"], "verified")
+        self.assertEqual([c["to"] for c in cross["conversions"]], ["electrical"])
+        self.assertAlmostEqual(cross["conversions"][0]["fraction"], 0.18)
+        self.assertIn("## By domain", cross["markdown"])
+
     def test_mcp_tools_have_their_levels(self):
         from resonant_api.mcp import TOOLS
 

@@ -28,7 +28,9 @@ enum class MeasurementKind {
     TransferFunction,  // complex ratio on a frequency axis, with coherence
     NetworkParameters, // S-parameters on a frequency axis (ports x ports per frequency)
     Scalar,            // one value (RMS, level, delay, ...)
-    Vector             // a few values with names
+    Vector,            // a few values with names
+    Sweep              // values over a swept quantity (current against voltage, power against load, temperature
+                       // against position): the axis's quantity and unit in acquisition["axis"]
 };
 std::string_view toString(MeasurementKind kind);
 Result<MeasurementKind> measurementKindFromString(std::string_view text);
@@ -97,7 +99,7 @@ Result<MeasurementRecord> measurementRecordFromJson(const nlohmann::json& value)
 struct MeasurementData {
     std::vector<double> real;                  // TimeSeries, PowerSpectrum, Scalar, Vector
     std::vector<std::complex<double>> complex; // Spectrum, TransferFunction, NetworkParameters, I/Q time series
-    std::vector<double> axis;                  // frequency (Hz) or angle for frequency-domain kinds
+    std::vector<double> axis;                  // frequency (Hz) or angle for frequency-domain kinds; the swept quantity (SI) of a sweep
     std::vector<double> auxiliary;             // coherence of a transfer function, ...
     std::vector<std::string> labels;           // Vector
     bool isComplex() const { return !complex.empty(); }

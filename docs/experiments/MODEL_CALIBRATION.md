@@ -22,6 +22,12 @@ prior term `((p − μ) / σ_p)²` for each parameter that has a prior:
   - a reduced χ² above 3 is flagged as model-form trouble or understated
     uncertainties.
 
+**What is fitted to what.** A model that states its quantity and axis, such as
+the domain models of `MEASUREMENT_DOMAINS.md`, is checked against each dataset
+at the start of a calibration and in a validation. A model predicting a current
+fitted to a voltage, or a function of depth fitted to a time series, is refused
+with both named. Sweeps are calibrated over their own axis.
+
 ## Identifiability
 
 The scaled Jacobian's singular values and the parameters' correlations and relative

@@ -1,0 +1,18 @@
+# provenance: synthetic
+# note: generated from Fourier's law for the laboratory examples - not a physical measurement
+# generator: steady conduction, heat flux 20000.0 W/m^2 from a hot face at 400.0 K through alumina 3 mm (30 W/(m K)), paste 0.1 mm (3 W/(m K)), copper 2 mm (390 W/(m K)); thermocouples at depths from the hot face; 0.05 K noise (seed 5)
+# quantity: Temperature
+# axis quantity: Displacement
+# instrument: synthetic embedded thermocouples (example)
+# uncertainty: 0.1
+depth [mm], temperature [degC]
+0.50, 126.4577
+1.00, 126.1259
+1.50, 125.8835
+2.00, 125.4020
+2.50, 125.1762
+3.30, 124.0603
+3.60, 124.2127
+4.00, 124.1473
+4.50, 124.1794
+5.00, 124.0607

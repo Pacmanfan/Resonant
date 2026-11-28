@@ -2,6 +2,7 @@
 
 #include "coupling/LaboratoryModels.h"
 #include "electromagnetics/Retrieval.h"
+#include "foundation/Dimensions.h"
 #include "foundation/Time.h"
 #include "laboratory/ExperimentalResonance.h"
 #include "laboratory/ParameterEstimation.h"
@@ -56,6 +57,41 @@ std::vector<double> pointUncertainty(const ex::ProcessingItem& item)
     for (size_t k = 0; k < n; ++k)
         u.push_back(item.record.uncertainty.combinedStandard(item.data.isComplex() ? std::abs(item.data.complex[k]) : std::abs(item.data.real[k])));
     return u;
+}
+
+// The quantity of a dataset's axis: a sweep's stated axis, time or frequency by its kind.
+std::string axisQuantityOf(const ex::ProcessingItem& item)
+{
+    if (item.record.acquisition.contains("axis") && item.record.acquisition["axis"].is_object())
+        return item.record.acquisition["axis"].value("quantity", std::string());
+    switch (item.record.kind) {
+    case ex::MeasurementKind::TimeSeries: return "time";
+    case ex::MeasurementKind::Spectrum:
+    case ex::MeasurementKind::PowerSpectrum:
+    case ex::MeasurementKind::TransferFunction:
+    case ex::MeasurementKind::NetworkParameters: return "frequency";
+    case ex::MeasurementKind::Scalar:
+    case ex::MeasurementKind::Vector:
+    case ex::MeasurementKind::Sweep: break;
+    }
+    return std::string();
+}
+
+// A model that states its quantity is not compared with, or fitted to, a dataset of another
+// dimension or over another axis.
+Status checkPrediction(const Prediction& p, const ex::QuantitySpec& measured, const std::string& axisQuantity, const std::string& dataset)
+{
+    if (!p.statesQuantity)
+        return Status::success();
+    const std::string pu = p.quantity.unit(), mu = measured.unit();
+    const auto a = parseUnit(pu), b = parseUnit(mu);
+    const bool same = a && b ? a.value().dimension == b.value().dimension : pu == mu;
+    if (!same)
+        return Status::failure("the model " + p.model + " predicts " + p.quantity.describe() + " (" + pu + ") and the dataset '" + dataset + "' measures " +
+                               measured.describe() + " (" + mu + ")");
+    if (!p.axisQuantity.empty() && !axisQuantity.empty() && p.axisQuantity != axisQuantity)
+        return Status::failure("the model " + p.model + " is a function of " + p.axisQuantity + " and the dataset '" + dataset + "' of " + axisQuantity);
+    return Status::success();
 }
 
 std::vector<double> timesOf(const ex::ProcessingItem& item)
@@ -263,6 +299,43 @@ Result<json> runComparison(const json& spec, const Project& project, const Datas
         record["alignment"].push_back("the prediction interpolated onto the measured times; the overlap only");
         record["result"] = c.value().toJson();
         record["verdict"] = c.value().verdict;
+    } else if (kind == "sweep") {
+        // Values over a swept quantity (a sweep, or a time or frequency series of real values),
+        // compared on the overlap of the two axes like a transient.
+        if (m.data.isComplex() || m.data.axis.size() != m.data.size())
+            return R::failure("a sweep comparison needs real values over an axis (a sweep, or a time or frequency series)");
+        const std::string axisQuantity = axisQuantityOf(m);
+        std::vector<double> pt, pv;
+        if (other) {
+            if (!(other->record.quantity == m.record.quantity))
+                return R::failure("the datasets measure different quantities (" + m.record.quantity.describe() + ", " + other->record.quantity.describe() + ")");
+            if (axisQuantityOf(*other) != axisQuantity)
+                return R::failure("the datasets are over different axes (" + axisQuantity + ", " + axisQuantityOf(*other) + ")");
+            pt = other->data.axis.size() == other->data.size() ? other->data.axis : timesOf(*other);
+            pv = other->data.real;
+        } else {
+            if (Status st = predict(m.data.axis); !st)
+                return R::failure(st.message());
+            if (!prediction)
+                return R::failure("the comparison names no prediction");
+            if (Status st = checkPrediction(*prediction, m.record.quantity, axisQuantity, m.record.id); !st)
+                return R::failure(st.message());
+            pt = prediction->axis;
+            for (const auto& v : prediction->values)
+                pv.push_back(v.real());
+        }
+        auto c = laboratory::compareTransients(m.data.axis, m.data.real, pointUncertainty(m), pt, pv, 0.0, m.record.quantity.unit(),
+                                               options.value("coverage", 2.0));
+        if (!c)
+            return R::failure(c.message());
+        json result = c.value().toJson();
+        result["axisShift"] = result["shiftSeconds"];  // in the axis's unit
+        result.erase("shiftSeconds");
+        result["axis"] = {{"quantity", axisQuantity}, {"unit", m.record.acquisition.value("axis", json::object()).value("unit", std::string())}};
+        record["alignment"].push_back("the prediction interpolated onto the measured axis (" + (axisQuantity.empty() ? std::string("unstated") : axisQuantity) +
+                                      "); the overlap only");
+        record["result"] = result;
+        record["verdict"] = c.value().verdict;
     } else if (kind == "field") {
         if (m.data.axis.size() != 3 * m.data.size())
             return R::failure("a field comparison needs a spatial dataset (x, y, z per point)");
@@ -416,7 +489,7 @@ Result<json> runComparison(const json& spec, const Project& project, const Datas
             record["verdict"] = nonlocal > 0 ? "retrieved (part of the band is outside the homogenization regime)" : "retrieved";
         }
     } else {
-        return R::failure("unknown comparison kind '" + kind + "' (response, transient, field, scalar, resonance, retrieval)");
+        return R::failure("unknown comparison kind '" + kind + "' (response, transient, sweep, field, scalar, resonance, retrieval)");
     }
     return record;
 }
@@ -429,6 +502,8 @@ struct Observable {
     std::vector<laboratory::Observation> observations;
     std::vector<std::vector<double>> axes;
     std::vector<std::string> datasets;
+    std::vector<ex::QuantitySpec> quantities;
+    std::vector<std::string> axisQuantities;
 };
 
 // axisIds: per dataset, another dataset whose values are its axis (a strain path for a stress), or empty.
@@ -449,6 +524,7 @@ Result<Observable> observationsOf(const std::vector<std::string>& ids, const std
         o.unit = d.record.quantity.unit();
         const std::vector<double> u = pointUncertainty(d);
         std::vector<double> axis = d.data.axis.size() == d.data.size() ? d.data.axis : timesOf(d);
+        std::string axisQuantity = axisQuantityOf(d);
         if (index < axisIds.size() && !axisIds[index].empty()) {
             auto a = load(axisIds[index]);
             if (!a)
@@ -456,7 +532,10 @@ Result<Observable> observationsOf(const std::vector<std::string>& ids, const std
             if (a.value().data.real.size() != d.data.size())
                 return R::failure("the axis dataset '" + axisIds[index] + "' and '" + id + "' differ in length");
             axis = a.value().data.real;
+            axisQuantity = std::string(ex::toString(a.value().record.quantity.quantity));
         }
+        out.quantities.push_back(d.record.quantity);
+        out.axisQuantities.push_back(axisQuantity);
         if (d.data.isComplex()) {
             if (observable == "real-imag") {
                 for (size_t k = 0; k < d.data.size(); ++k) {
@@ -551,6 +630,18 @@ Result<json> runCalibration(const json& spec, const Project& project, const Data
         return R::failure(obs.message());
     if (obs.value().observations.empty())
         return R::failure("the calibration names no dataset");
+    {
+        std::map<std::string, double> initial;
+        for (const auto& e : params)
+            initial[e.id] = e.initial;
+        for (size_t i = 0; i < obs.value().datasets.size(); ++i) {
+            auto p0 = predictLaboratoryModel(model, cfg, initial, obs.value().axes[i], project, nullptr);
+            if (!p0)
+                return R::failure(p0.message());
+            if (Status st = checkPrediction(p0.value(), obs.value().quantities[i], obs.value().axisQuantities[i], obs.value().datasets[i]); !st)
+                return R::failure(st.message());
+        }
+    }
     const laboratory::Predictor predict = [&](const std::vector<double>& values, size_t i) -> Result<std::vector<double>> {
         std::map<std::string, double> pm;
         for (size_t k = 0; k < params.size(); ++k)
@@ -631,6 +722,8 @@ Result<json> runValidation(const json& cal, const std::vector<std::string>& data
         auto p = predictLaboratoryModel(model, cfg, params, obs.value().axes[i], project, ctx);
         if (!p)
             return Result<std::vector<double>>::failure(p.message());
+        if (Status st = checkPrediction(p.value(), obs.value().quantities[i], obs.value().axisQuantities[i], obs.value().datasets[i]); !st)
+            return Result<std::vector<double>>::failure(st.message());
         return transformPrediction(p.value(), observable);
     };
     json performance = json::array();

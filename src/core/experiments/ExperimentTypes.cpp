@@ -14,7 +14,7 @@ struct QuantityEntry {
     std::string_view unit;
 };
 
-constexpr std::array<QuantityEntry, 19> kQuantities{{
+constexpr std::array<QuantityEntry, 26> kQuantities{{
     {Quantity::Voltage, "voltage", "V"},
     {Quantity::DigitalFullScale, "full-scale", "FS"},
     {Quantity::Pressure, "pressure", "Pa"},
@@ -34,6 +34,13 @@ constexpr std::array<QuantityEntry, 19> kQuantities{{
     {Quantity::Time, "time", "s"},
     {Quantity::Frequency, "frequency", "Hz"},
     {Quantity::Dimensionless, "dimensionless", "1"},
+    {Quantity::Current, "current", "A"},
+    {Quantity::Charge, "charge", "C"},
+    {Quantity::Energy, "energy", "J"},
+    {Quantity::MagneticFluxDensity, "magnetic-flux-density", "T"},
+    {Quantity::TemperatureGradient, "temperature-gradient", "K/m"},
+    {Quantity::HeatFlux, "heat-flux", "W/m^2"},
+    {Quantity::Irradiance, "irradiance", "W/m^2"},
 }};
 
 template <typename E, size_t N>
@@ -69,6 +76,39 @@ constexpr std::array<std::pair<SampleFormat, std::string_view>, 8> kFormats{{
 }};
 
 }  // namespace
+
+std::string_view measurementDomain(Quantity q)
+{
+    switch (q) {
+    case Quantity::Pressure: return "acoustic";
+    case Quantity::Acceleration:
+    case Quantity::Velocity:
+    case Quantity::Displacement:
+    case Quantity::Force:
+    case Quantity::Strain:
+    case Quantity::Stress: return "mechanical";
+    case Quantity::Voltage:
+    case Quantity::Current:
+    case Quantity::Charge:
+    case Quantity::Power:
+    case Quantity::ElectricField:
+    case Quantity::Impedance:
+    case Quantity::ScatteringParameter: return "electrical";
+    case Quantity::Temperature:
+    case Quantity::TemperatureGradient:
+    case Quantity::HeatFlux: return "thermal";
+    case Quantity::MagneticField:
+    case Quantity::MagneticFluxDensity: return "magnetic";
+    case Quantity::Irradiance: return "optical";
+    case Quantity::Energy:
+    case Quantity::DigitalFullScale:
+    case Quantity::Angle:
+    case Quantity::Time:
+    case Quantity::Frequency:
+    case Quantity::Dimensionless: break;
+    }
+    return "general";
+}
 
 std::string_view toString(Quantity quantity)
 {

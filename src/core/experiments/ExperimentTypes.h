@@ -38,10 +38,21 @@ enum class Quantity {
     Angle,                // rad
     Time,                 // s (delays, time constants)
     Frequency,            // Hz (identified resonances)
-    Dimensionless         // 1
+    Dimensionless,        // 1
+    // REQ-CHAT-20261128-007 (Part VII): electrical, magnetic, thermal and optical measurements.
+    Current,              // A
+    Charge,               // C
+    Energy,               // J
+    MagneticFluxDensity,  // T
+    TemperatureGradient,  // K/m
+    HeatFlux,             // W/m^2 (a heat flow per area)
+    Irradiance            // W/m^2 (light on a surface: optical, not a heat flux)
 };
 
 std::string_view toString(Quantity quantity);
+// The measurement domain a quantity belongs to: acoustic, mechanical, electrical, thermal,
+// magnetic, optical or general (time, frequency, angle, ratios).
+std::string_view measurementDomain(Quantity quantity);
 Result<Quantity> quantityFromString(std::string_view text);
 std::string_view siUnit(Quantity quantity);
 

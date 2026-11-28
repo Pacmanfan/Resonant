@@ -530,8 +530,10 @@ milestones below.)
 | Calibration as a job, kept explicitly; validation on independent data; application as a new material or material-state revision | Tested | validation on calibration data refused; not-identifiable results not applied |
 | Measured resonances classified with evidence; ring-downs | Tested | nothing called a mode without phase |
 | Experimental energy balances as measured accounting ledgers | Tested | judged against the expanded measurement uncertainty |
+| Measurements in every domain: current, flux density, temperature gradient, heat flux, irradiance; sweeps; sweep comparisons; models for acoustic, magnetic, electrical, optical and thermal-gradient data; quantity and axis checks | Tested | `docs/experiments/MEASUREMENT_DOMAINS.md`; the magnetic and optical models are standalone devices; no optical spectra or flux-density model |
+| Energy balances by domain: totals, fractions of the input (conversion or transmission), correlated and untraceable terms named, synthetic terms first | Tested | the closure is the accounting module's; correlations named, not modelled |
 | Evidence summaries and reports (Markdown, HTML) | Tested | deterministic; change nothing |
-| LaboratoryService, Python, MCP, Laboratory panel, examples a–g | Tested | |
+| LaboratoryService, Python, MCP, Laboratory panel, examples a–h | Tested | |
 | NetCDF, TDMS, external HDF5 and image imports | Missing | |
 | Bayesian sampling of posteriors | Missing | maximum a posteriori with Gaussian priors only |
 | New instrument protocol adapters (VISA, SCPI, serial); instrument control through the automation API | Missing | acquisition stays in the Experiments workspace |

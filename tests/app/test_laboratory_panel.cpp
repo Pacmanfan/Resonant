@@ -30,6 +30,7 @@ protected:
         fs::create_directories(dir_);
         const fs::path source = fs::path(RESONANT_SOURCE_DIR) / "examples" / "laboratory";
         fs::copy_file(source / "a-resonator-frf.resonant", dir_ / "a-resonator-frf.resonant");
+        fs::copy_file(source / "h-thermoelectric-bench.resonant", dir_ / "h-thermoelectric-bench.resonant");
         fs::copy(source / "data", dir_ / "data", fs::copy_options::recursive);
         window_ = std::make_unique<MainWindow>();
         window_->unsavedChangesPrompt = [] { return QMessageBox::Discard; };
@@ -92,4 +93,24 @@ TEST_F(LaboratoryPanelTest, ImportCompareCalibrateValidateAndReport)
     panel().explainButton()->click();
     QTest::qWait(20);
     EXPECT_TRUE(panel().reportText().contains("no model or parameter was changed"));
+}
+
+// A sweep (REQ-CHAT-20261128-009): the thermoelectric bench's load sweep against its model,
+// drawn over the swept quantity rather than time.
+TEST_F(LaboratoryPanelTest, ASweepIsComparedOverItsSweptQuantity)
+{
+    ASSERT_TRUE(window_->openProjectFile(QString::fromStdString((dir_ / "h-thermoelectric-bench.resonant").string())).ok());
+    QTest::qWait(20);
+    ASSERT_EQ(panel().studyCount(), 1);
+    panel().importStudyButton()->click();
+    QTest::qWait(20);
+    ASSERT_EQ(panel().datasetCount(), 3) << panel().statusText().toStdString();
+    panel().selectComparisonKind(QStringLiteral("sweep"));
+    panel().compareButton()->click();
+    QTest::qWait(20);
+    EXPECT_EQ(panel().comparisonCurves(), 2) << panel().verdictText().toStdString();
+    EXPECT_EQ(panel().comparisonAxis(), QStringLiteral("impedance (ohm)"));
+    EXPECT_EQ(panel().residualPoints(), 25);
+    // The nominal Seebeck coefficient and resistivity are not the generator's: the verdict says so.
+    EXPECT_TRUE(panel().verdictText().contains("inconsistent")) << panel().verdictText().toStdString();
 }

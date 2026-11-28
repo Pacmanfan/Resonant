@@ -48,6 +48,16 @@ Nothing is dropped silently. The original file is kept unchanged.
   the measurement just as well.
 - **Keep** saves the calibration in the project. **Validate** tests it against
   the study's *other* data. Testing on the data it was fitted to is refused.
+- **Sweep** compares values over a swept quantity, such as a cell's current
+  over its voltage, a generator's voltage over its load, or temperatures over
+  depth. The plot's axis is that quantity. Models exist for:
+  - acoustic resonators;
+  - vibration;
+  - thermoelectric, magnetostrictive and photovoltaic devices;
+  - layered conduction;
+  - the coupled engine.
+
+  A model is never fitted to a quantity it does not predict.
 - **Apply…** creates a new material, or a new material-state study, with the
   fitted values. The original is never changed, and you can undo it.
 
@@ -59,6 +69,11 @@ Nothing is dropped silently. The original file is kept unchanged.
 - its datasets;
 - its comparisons, calibrations and validations;
 - its limitations.
+
+An **energy balance** can name each term's domain (mechanical, electrical,
+thermal, magnetic, optical and so on). Its report then shows the energy by
+domain and the share of the input converted into each output. Terms taken from
+synthetic data are listed first.
 
 **Explain the latest record** lists what the records establish, possible causes
 (clearly marked as hypotheses), what is missing and what to measure next. It

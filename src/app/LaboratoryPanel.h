@@ -43,6 +43,8 @@ public:
     QString studyText() const;
     QString verdictText() const;
     int comparisonCurves() const;
+    void selectComparisonKind(const QString& kind);  // response, transient, sweep, resonance
+    QString comparisonAxis() const;                  // the overlay's axis label
     int residualPoints() const;
     void setParameterEnabled(const QString& id, bool enabled);
     int estimateRows() const;

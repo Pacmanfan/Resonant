@@ -94,6 +94,10 @@ std::optional<ex::Quantity> byName(const std::string& name)
 {
     const std::string n = lower(name);
     const std::vector<std::pair<const char*, ex::Quantity>> words = {
+        // The more specific words first.
+        {"flux density", ex::Quantity::MagneticFluxDensity}, {"heat flux", ex::Quantity::HeatFlux}, {"irradiance", ex::Quantity::Irradiance},
+        {"gradient", ex::Quantity::TemperatureGradient}, {"current", ex::Quantity::Current}, {"charge", ex::Quantity::Charge},
+        {"energy", ex::Quantity::Energy},
         {"pressure", ex::Quantity::Pressure},     {"stress", ex::Quantity::Stress},         {"strain", ex::Quantity::Strain},
         {"accel", ex::Quantity::Acceleration},    {"velocity", ex::Quantity::Velocity},     {"displacement", ex::Quantity::Displacement},
         {"force", ex::Quantity::Force},           {"voltage", ex::Quantity::Voltage},       {"power", ex::Quantity::Power},
@@ -127,7 +131,9 @@ UnitMatch matchUnit(const std::string& unit, const std::string& columnName, cons
         ex::Quantity::Displacement,  ex::Quantity::Force,         ex::Quantity::Strain,       ex::Quantity::Stress,
         ex::Quantity::Power,         ex::Quantity::ElectricField, ex::Quantity::MagneticField, ex::Quantity::Impedance,
         ex::Quantity::Temperature,   ex::Quantity::Angle,         ex::Quantity::Time,         ex::Quantity::Frequency,
-        ex::Quantity::ScatteringParameter, ex::Quantity::Dimensionless};
+        ex::Quantity::ScatteringParameter, ex::Quantity::Dimensionless, ex::Quantity::Current, ex::Quantity::Charge, ex::Quantity::Energy,
+        ex::Quantity::MagneticFluxDensity, ex::Quantity::TemperatureGradient,
+        ex::Quantity::HeatFlux};  // W/m^2 from the unit alone; irradiance only when named (light is not a heat flux)
     // A quantity stated in the metadata, or named by the column, wins when its dimension agrees.
     std::optional<ex::Quantity> wanted;
     if (!stated.empty())
@@ -197,12 +203,18 @@ PhysicsDomain domainOf(const std::string& s, ex::Quantity q)
     case ex::Quantity::Pressure:
         return PhysicsDomain::Acoustic;
     case ex::Quantity::Temperature:
+    case ex::Quantity::TemperatureGradient:
+    case ex::Quantity::HeatFlux:
         return PhysicsDomain::Thermal;
     case ex::Quantity::Voltage:
+    case ex::Quantity::Current:
+    case ex::Quantity::Charge:
     case ex::Quantity::ElectricField:
     case ex::Quantity::MagneticField:
+    case ex::Quantity::MagneticFluxDensity:
     case ex::Quantity::ScatteringParameter:
     case ex::Quantity::Impedance:
+    case ex::Quantity::Irradiance:  // light: an electromagnetic field
         return PhysicsDomain::Electromagnetic;
     default:
         return PhysicsDomain::Mechanical;
@@ -434,14 +446,26 @@ private:
         const bool time = axisUnit && axisUnit.value().dimension == parseUnit("s").value().dimension;
         const bool frequency = axisUnit && axisUnit.value().dimension == parseUnit("Hz").value().dimension && first.find("freq") != std::string::npos;
         const bool spatial = cols.size() >= 4 && first == "x" && lower(cols[1].name) == "y" && lower(cols[2].name) == "z";
+        // Over frequency without real / imag / magnitude columns: real amplitudes, a sweep over frequency.
+        bool responseColumns = false;
+        for (size_t c = 1; c < cols.size(); ++c) {
+            const std::string n = lower(cols[c].name);
+            responseColumns = responseColumns || n == "real" || n == "re" || n == "magnitude" || n == "mag" || n == "amplitude";
+        }
         if (time)
             timeSeries(cols, values, rows, axisUnit.value().factor);
-        else if (frequency)
+        else if (frequency && responseColumns)
             frequencyResponse(cols, values, axisUnit.value().factor);
+        else if (frequency)
+            sweep(cols, values);
         else if (spatial)
             spatialPoints(cols, values);
+        else if (axisUnit)
+            sweep(cols, values);
         else
-            issue("error", "unreadable", "the first column must be time [s], frequency [Hz] or x, y, z [m] (found '" + cols[0].raw + "')", -1, cols[0].name);
+            issue("error", "unreadable",
+                  "the first column must be time [s], frequency [Hz], x, y, z [m] or a swept quantity with its unit (found '" + cols[0].raw + "')", -1,
+                  cols[0].name);
     }
 
     bool unitFor(const Column& c, UnitMatch& m)
@@ -524,6 +548,70 @@ private:
             d.record.shape = {d.data.real.size()};
             addStep(d.record, "import", "imported from " + r_.report.file + " (" + r_.report.format + "), column '" + cols[c].raw + "'",
                     {{"factor", m.factor}, {"offset", m.offset}, {"unit", cols[c].unit}, {"timeUnit", cols[0].unit}});
+            noteExclusions(d.record);
+            r_.datasets.push_back(std::move(d));
+        }
+    }
+
+    // A sweep: values over a swept quantity named by the first column (voltage, load resistance,
+    // temperature, position ...). The axis is converted to SI like any value; its quantity comes
+    // from "# axis quantity:" or the column's name and unit.
+    void sweep(const std::vector<Column>& cols, const std::vector<std::vector<double>>& values)
+    {
+        r_.report.kind = "sweep";
+        UnitMatch am = matchUnit(cols[0].unit, cols[0].name, meta("axis quantity"));
+        if (!am.ok) {
+            issue("error", "unknown-unit", "the unit '" + cols[0].unit + "' of the swept column '" + cols[0].name + "' is not a unit of a measured quantity", -1,
+                  cols[0].name);
+            return;
+        }
+        if (!am.note.empty())
+            issue("info", am.offset != 0.0 ? "conversion" : "assumed-quantity", am.note, -1, cols[0].name);
+        std::vector<double> x;
+        for (double v : values[0])
+            x.push_back(v * am.factor + am.offset);
+        for (size_t k = 1; k < x.size(); ++k)
+            if (!(x[k] > x[k - 1])) {
+                issue("error", "non-monotonic-axis", "the swept quantity does not increase: sort the rows explicitly (the original stays as it is)", -1, cols[0].name);
+                if (!o_.acceptPartial)
+                    return;
+                break;
+            }
+        const json axis{{"quantity", std::string(ex::toString(am.spec.quantity))}, {"unit", std::string(ex::siUnit(am.spec.quantity))}, {"name", cols[0].name}};
+        const auto uncertaintyOf = [&](const std::string& name) -> int {
+            for (size_t u = 1; u < cols.size(); ++u)
+                if (lower(cols[u].name) == lower(name) + " uncertainty")
+                    return static_cast<int>(u);
+            return -1;
+        };
+        for (size_t c = 1; c < cols.size(); ++c) {
+            const std::string n = lower(cols[c].name);
+            if (n.size() > 12 && n.compare(n.size() - 12, 12, " uncertainty") == 0)
+                continue;
+            UnitMatch m;
+            if (!unitFor(cols[c], m))
+                continue;
+            ImportedDataset d;
+            d.record = record(cols[c].name, m.spec, ex::MeasurementKind::Sweep);
+            if (const int u = uncertaintyOf(cols[c].name); u >= 0) {
+                UnitMatch um;
+                if (!unitFor(cols[static_cast<size_t>(u)], um) || um.spec.quantity != m.spec.quantity) {
+                    issue("error", "unknown-unit", "the uncertainty column '" + cols[static_cast<size_t>(u)].name + "' is not in a unit of its quantity", -1,
+                          cols[static_cast<size_t>(u)].name);
+                    continue;
+                }
+                for (double v : values[static_cast<size_t>(u)])
+                    d.data.auxiliary.push_back(v * um.factor);
+                d.record.acquisition["auxiliary"] = "standard-uncertainty";
+            }
+            d.record.acquisition["axis"] = axis;
+            for (double v : values[c])
+                d.data.real.push_back(v * m.factor + m.offset);
+            d.data.axis = x;
+            d.record.shape = {d.data.real.size()};
+            addStep(d.record, "import", "imported from " + r_.report.file + " (" + r_.report.format + "), column '" + cols[c].raw + "' over '" + cols[0].raw + "'",
+                    {{"factor", m.factor}, {"offset", m.offset}, {"unit", cols[c].unit}, {"axisUnit", cols[0].unit}, {"axisFactor", am.factor},
+                     {"axisOffset", am.offset}});
             noteExclusions(d.record);
             r_.datasets.push_back(std::move(d));
         }

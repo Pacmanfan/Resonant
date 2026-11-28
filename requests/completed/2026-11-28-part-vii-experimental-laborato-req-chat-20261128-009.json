@@ -1,0 +1,138 @@
+{
+  "request_id": "REQ-CHAT-20261128-009",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:25:50-05:00",
+  "created_utc": "2026-11-28T16:25:50+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VII \u2014 EXPERIMENTAL LABORATORY\n\nBuild upon the existing experimental laboratory.\n\nExtend measurement comparison to the additional physical domains.\n\nSupport appropriate measurements involving:\n\n- Acoustic response.\n- Mechanical vibration.\n- Electrical output.\n- Temperature.\n- Thermal gradients.\n- Magnetic response.\n- Optical response.\n\nMaintain the existing read-only original-file policy.\n\nExpand calibration where appropriate.\n\nPreserve the requirement that calibration validation must use independent data.\n\nAdd cross-domain experimental energy-balance reports.\n\nEnsure synthetic measurements remain explicitly labeled synthetic.",
+  "file": "requests/inbox/2026-11-28-part-vii-experimental-laborato-req-chat-20261128-009.md",
+  "attachments": [],
+  "context": "Phase 8 of REQ-CHAT-20261128-001 (Prompt 27): experimental laboratory expansion.",
+  "text_sha256": "0c24e72cbf749075bb4702a2a760d18ce4c992852d1942cb8a752358c27dc428",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Build",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build upon the existing experimental laboratory."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend measurement comparison to the additional physical domains."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate measurements involving:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Preserve the requirement that calibration validation must use independent data."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add cross-domain experimental energy-balance reports."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000035"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-28T23:12:47.617771+00:00",
+    "by": "agent-dev-20261126151713-76f632",
+    "gates": [
+      {
+        "work": "WORK-000035",
+        "at": "2026-11-28T23:12:35.499257+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5f7422c70ca32c2eb89afc95bf03d9c3d3f90183154268e5d4ca7b33b79fdd5d",
+        "test_runs": [
+          "20261128T180452-376973",
+          "20261128T180738-401373"
+        ]
+      }
+    ]
+  }
+}

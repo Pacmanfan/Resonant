@@ -1,0 +1,33 @@
+# provenance: synthetic
+# note: generated from the closed form for the laboratory examples - not a physical measurement
+# generator: V = Voc R / (R + R_int) with 50 couples, Seebeck p 0.00021 V/K and n -0.0002 V/K, resistivity p 1.2e-05 and n 1e-05 ohm m, legs 2 mm x 4 mm^2, junctions at 400.0 K and 300.0 K (Voc = 2.0500 V, R_int = 0.5500 ohm); 0.5 % relative noise (seed 3)
+# quantity: Voltage
+# axis quantity: Impedance
+# instrument: synthetic electronic load and voltmeter (example)
+# uncertainty: 0.5 %
+load [ohm], voltage [V]
+0.100000, 0.315534
+0.117704, 0.363636
+0.138542, 0.410561
+0.163069, 0.471133
+0.191938, 0.529645
+0.225919, 0.596103
+0.265915, 0.674462
+0.312992, 0.744084
+0.368403, 0.822149
+0.433624, 0.907026
+0.510392, 0.992274
+0.600751, 1.070040
+0.707107, 1.156489
+0.832291, 1.228316
+0.979638, 1.310490
+1.153072, 1.384920
+1.357209, 1.449104
+1.597486, 1.513465
+1.880302, 1.573164
+2.213186, 1.639997
+2.605004, 1.691172
+3.066188, 1.735423
+3.609019, 1.779517
+4.247952, 1.802883
+5.000000, 1.846113

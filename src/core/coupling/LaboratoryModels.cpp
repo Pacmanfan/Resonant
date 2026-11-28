@@ -3,9 +3,13 @@
 #include "coupling/MatterAnalyses.h"
 #include "matter/MatterArchitecture.h"
 
+#include "conversion/Photovoltaic.h"
 #include "coupling/MaterialStateModels.h"
 #include "coupling/StateEvolution.h"
 #include "electromagnetics/LayeredMedia.h"
+#include "manipulators/Helmholtz.h"
+#include "mechanics/Magnetostrictive.h"
+#include "thermal/Thermoelectric.h"
 #include "functional/FunctionalStructure.h"
 #include "functional/FunctionalStudy.h"
 #include "mechanics/Plasticity.h"
@@ -471,6 +475,381 @@ Result<Prediction> predictMatter(const json& cfg, const std::map<std::string, do
     return out;
 }
 
+// --- the other measurement domains (RES-LAB-019) ---------------------------------------------------
+
+double num(const json& cfg, const char* key, double fallback)
+{
+    const auto it = cfg.find(key);
+    return it != cfg.end() && it->is_number() ? it->get<double>() : fallback;
+}
+
+// Acoustic: a Helmholtz resonator's pressure gain.
+std::vector<LabModelParameter> helmholtzParameters(const json& cfg)
+{
+    return {mp("cavityRadius", "Cavity radius", "m", num(cfg, "cavityRadius", 0.05), 1e-4, 10.0, "the cylindrical cavity's radius"),
+            mp("cavityLength", "Cavity length", "m", num(cfg, "cavityLength", 0.1), 1e-4, 10.0, "the cylindrical cavity's length"),
+            mp("neckRadius", "Neck radius", "m", num(cfg, "neckRadius", 0.01), 1e-5, 1.0, "the neck's radius"),
+            mp("neckLength", "Neck length", "m", num(cfg, "neckLength", 0.03), 1e-5, 1.0, "the neck's physical length (end corrections added by the model)"),
+            mp("soundSpeed", "Speed of sound", "m/s", num(cfg, "soundSpeed", 343.0), 100.0, 2000.0, "of the gas"),
+            mp("viscosity", "Dynamic viscosity", "Pa s", num(cfg, "viscosity", 1.81e-5), 1e-7, 1e-2, "of the gas: the neck's viscous loss")};
+}
+
+Result<Prediction> predictHelmholtz(const json& cfg, const std::map<std::string, double>& p, const std::vector<double>& f)
+{
+    using R = Result<Prediction>;
+    manipulators::HelmholtzSpec s;
+    s.cavityRadius = param(p, "cavityRadius", num(cfg, "cavityRadius", 0.05));
+    s.cavityLength = param(p, "cavityLength", num(cfg, "cavityLength", 0.1));
+    s.neckRadius = param(p, "neckRadius", num(cfg, "neckRadius", 0.01));
+    s.neckLength = param(p, "neckLength", num(cfg, "neckLength", 0.03));
+    s.soundSpeed = param(p, "soundSpeed", num(cfg, "soundSpeed", 343.0));
+    s.viscosity = param(p, "viscosity", num(cfg, "viscosity", 1.81e-5));
+    s.density = num(cfg, "density", 1.204);
+    s.flanged = cfg.value("flanged", true);
+    s.radiationLoss = cfg.value("radiationLoss", true);
+    s.viscousLoss = cfg.value("viscousLoss", true);
+    if (Status st = s.validate(); !st)
+        return R::failure(st.message());
+    auto a = manipulators::analyzeHelmholtz(s);
+    if (!a)
+        return R::failure(a.message());
+    Prediction out;
+    out.axis = f;
+    out.model = "acoustic.helmholtz-gain";
+    out.axisQuantity = "frequency";
+    out.axisUnit = "Hz";
+    out.statesQuantity = true;
+    out.solver = "manipulators.helmholtz (lumped)";
+    out.quantity.quantity = ex::Quantity::Pressure;
+    out.quantity.per = ex::Quantity::Pressure;
+    out.unit = "1";
+    for (double x : f)
+        out.values.push_back(manipulators::helmholtzPressureGain(s, x));
+    out.details = {{"resonanceHz", a.value().frequencyHz}, {"quality", a.value().quality}, {"neckKa", a.value().neckKa}, {"warnings", a.value().warnings},
+                   {"assumptions", json::array({"lumped: the cavity and neck small against the wavelength", "the mouth's pressure is twice the incident (flanged)"})}};
+    return out;
+}
+
+// Magnetic and electrical: a magnetostrictive harvester.
+Result<mechanics::MagnetostrictiveRod> rodOf(const json& cfg, const std::map<std::string, double>& p)
+{
+    using R = Result<mechanics::MagnetostrictiveRod>;
+    mechanics::MagnetostrictiveRod rod;
+    rod.material = mechanics::PiezomagneticConstants::terfenolD();
+    const json m = cfg.value("material", json::object());
+    rod.material.complianceH = num(m, "complianceH", rod.material.complianceH);
+    rod.material.d33 = num(m, "d33", rod.material.d33);
+    rod.material.permeabilityT = num(m, "permeabilityT", rod.material.permeabilityT);
+    rod.material.density = num(m, "density", rod.material.density);
+    rod.material.linearFieldLimit = num(m, "linearFieldLimit", rod.material.linearFieldLimit);
+    if (m.contains("name"))
+        rod.material.name = m.value("name", std::string());
+    rod.material.complianceH = param(p, "complianceH", rod.material.complianceH);
+    rod.material.d33 = param(p, "d33", rod.material.d33);
+    rod.material.permeabilityT = param(p, "permeabilityT", rod.material.permeabilityT);
+    rod.length = num(cfg, "length", 0.05);
+    rod.area = num(cfg, "area", 1e-4);
+    rod.turns = cfg.value("turns", 500);
+    rod.coilResistance = param(p, "coilResistance", num(cfg, "coilResistance", 2.0));
+    rod.tipMass = param(p, "tipMass", num(cfg, "tipMass", 0.2));
+    rod.dampingRatio = param(p, "dampingRatio", num(cfg, "dampingRatio", 0.02));
+    if (Status st = rod.validate(); !st)
+        return R::failure(st.message());
+    return rod;
+}
+
+std::vector<LabModelParameter> magnetostrictiveParameters(const json& cfg)
+{
+    auto rod = rodOf(cfg, {});
+    const mechanics::MagnetostrictiveRod r = rod ? rod.value() : mechanics::MagnetostrictiveRod{};
+    return {mp("d33", "Piezomagnetic constant d33", "m/A", r.material.d33, 1e-10, 1e-6, "strain per field about the bias"),
+            mp("complianceH", "Compliance s^H_33", "1/Pa", r.material.complianceH, 1e-13, 1e-9, "at constant field"),
+            mp("permeabilityT", "Permeability mu^T_33", "H/m", r.material.permeabilityT, 1e-7, 1e-3, "at constant stress"),
+            mp("dampingRatio", "Damping ratio", "1", r.dampingRatio, 1e-5, 0.5, "viscous, of the open-coil mode"),
+            mp("tipMass", "Tip mass", "kg", r.tipMass, 1e-6, 100.0, "the mass the rod carries"),
+            mp("coilResistance", "Coil resistance", "ohm", r.coilResistance, 0.0, 1e6, "the winding's resistance")};
+}
+
+Result<Prediction> predictMagnetostrictive(const json& cfg, const std::map<std::string, double>& p, const std::vector<double>& f)
+{
+    using R = Result<Prediction>;
+    auto rod = rodOf(cfg, p);
+    if (!rod)
+        return R::failure(rod.message());
+    auto m = mechanics::magnetostrictiveModel(rod.value());
+    if (!m)
+        return R::failure(m.message());
+    const std::string output = cfg.value("output", std::string("voltage"));
+    const double load = num(cfg, "load", 100.0), acceleration = num(cfg, "acceleration", 1.0);
+    if (!(load > 0.0) || !(acceleration > 0.0))
+        return R::failure("the harvester needs a positive load (ohm) and base acceleration amplitude (m/s^2)");
+    Prediction out;
+    out.axis = f;
+    out.model = "magnetic.magnetostrictive-harvester";
+    out.axisQuantity = "frequency";
+    out.axisUnit = "Hz";
+    out.statesQuantity = true;
+    out.solver = "mechanics.magnetostrictive (linear about the bias)";
+    if (output == "voltage")
+        out.quantity.quantity = ex::Quantity::Voltage, out.unit = "V";
+    else if (output == "current")
+        out.quantity.quantity = ex::Quantity::Current, out.unit = "A";
+    else if (output == "power")
+        out.quantity.quantity = ex::Quantity::Power, out.unit = "W";
+    else if (output == "field")
+        out.quantity.quantity = ex::Quantity::MagneticField, out.unit = "A/m";
+    else
+        return R::failure("unknown output '" + output + "' (voltage, current, power or field)");
+    int outside = 0;
+    for (double x : f) {
+        const auto h = mechanics::magnetostrictiveHarvester(rod.value(), m.value(), x, load, acceleration);
+        if (!h.withinLinearRange)
+            ++outside;
+        const double v = output == "voltage" ? std::abs(h.current) * load
+                         : output == "current" ? std::abs(h.current)
+                         : output == "power"   ? h.loadPower
+                                               : h.dynamicField;
+        out.values.push_back(v);
+    }
+    out.details = {{"openCoilHz", m.value().openCoilHz}, {"couplingSquared", m.value().couplingSquared}, {"load", load}, {"acceleration", acceleration},
+                   {"amplitudes", "peak amplitudes; the power is the time average"},
+                   {"pointsOutsideLinearRange", outside}, {"assumptions", m.value().assumptions}};
+    if (outside > 0)
+        out.details["warning"] = std::to_string(outside) + " point(s) drive the coil's field beyond the linear range: the model is not claimed there";
+    return out;
+}
+
+// Electrical: a thermoelectric generator.
+std::vector<LabModelParameter> thermoelectricParameters(const json& cfg)
+{
+    const json pl = cfg.value("p", json::object()), nl = cfg.value("n", json::object());
+    return {mp("seebeckP", "Seebeck coefficient, p leg", "V/K", num(pl, "seebeck", 2e-4), 1e-6, 1e-2, "constant over the temperature range"),
+            mp("seebeckN", "Seebeck coefficient, n leg", "V/K", num(nl, "seebeck", -2e-4), -1e-2, -1e-6, "constant (negative)"),
+            mp("resistivityP", "Resistivity, p leg", "ohm m", num(pl, "resistivity", 1e-5), 1e-9, 1.0, "constant"),
+            mp("resistivityN", "Resistivity, n leg", "ohm m", num(nl, "resistivity", 1e-5), 1e-9, 1.0, "constant"),
+            mp("conductivityP", "Thermal conductivity, p leg", "W/(m K)", num(pl, "conductivity", 1.5), 1e-3, 1e3, "constant"),
+            mp("conductivityN", "Thermal conductivity, n leg", "W/(m K)", num(nl, "conductivity", 1.5), 1e-3, 1e3, "constant"),
+            mp("contactResistance", "Contact resistance", "ohm", num(cfg, "contactResistance", 0.0), 0.0, 1e3, "electrical, per couple")};
+}
+
+Result<Prediction> predictThermoelectric(const json& cfg, const std::map<std::string, double>& p, const std::vector<double>& axis)
+{
+    using R = Result<Prediction>;
+    const auto leg = [&](const char* key, const char* suffix, double seebeck) {
+        const json l = cfg.value(key, json::object());
+        thermal::ThermoelectricLeg out;
+        out.name = key;
+        out.length = num(l, "length", 2e-3);
+        out.area = num(l, "area", 4e-6);
+        out.seebeck = thermal::TemperatureFunction::constant(param(p, std::string("seebeck") + suffix, num(l, "seebeck", seebeck)));
+        out.resistivity = thermal::TemperatureFunction::constant(param(p, std::string("resistivity") + suffix, num(l, "resistivity", 1e-5)));
+        out.conductivity = thermal::TemperatureFunction::constant(param(p, std::string("conductivity") + suffix, num(l, "conductivity", 1.5)));
+        return out;
+    };
+    thermal::ThermoelectricCouple c;
+    c.p = leg("p", "P", 2e-4);
+    c.n = leg("n", "N", -2e-4);
+    c.contactResistance = param(p, "contactResistance", num(cfg, "contactResistance", 0.0));
+    c.couples = cfg.value("couples", 1);
+    if (Status st = c.validate(); !st)
+        return R::failure(st.message());
+    const std::string sweep = cfg.value("axis", std::string("load"));
+    const std::string output = cfg.value("output", std::string("voltage"));
+    Prediction out;
+    out.axis = axis;
+    out.model = "electrical.thermoelectric-generator";
+    out.statesQuantity = true;
+    out.solver = "thermal.thermoelectric (one-dimensional legs, constant properties)";
+    if (sweep == "load")
+        out.axisQuantity = "impedance", out.axisUnit = "ohm";
+    else if (sweep == "hotTemperature" || sweep == "temperatureDifference")
+        out.axisQuantity = "temperature", out.axisUnit = "K";
+    else
+        return R::failure("unknown axis '" + sweep + "' (load, hotTemperature or temperatureDifference)");
+    if (output == "voltage")
+        out.quantity.quantity = ex::Quantity::Voltage, out.unit = "V";
+    else if (output == "current")
+        out.quantity.quantity = ex::Quantity::Current, out.unit = "A";
+    else if (output == "power" || output == "heatHot")
+        out.quantity.quantity = ex::Quantity::Power, out.unit = "W";
+    else if (output == "efficiency")
+        out.quantity.quantity = ex::Quantity::Dimensionless, out.unit = "1";
+    else
+        return R::failure("unknown output '" + output + "' (voltage, current, power, heatHot or efficiency)");
+    double worstResidual = 0.0;
+    for (double x : axis) {
+        thermal::ThermoelectricOperation op;
+        op.hotTemperature = num(cfg, "hotTemperature", 400.0);
+        op.coldTemperature = num(cfg, "coldTemperature", 300.0);
+        op.loadResistance = num(cfg, "load", 0.01);
+        op.nodes = cfg.value("nodes", 101);
+        if (sweep == "load")
+            op.loadResistance = x;
+        else if (sweep == "hotTemperature")
+            op.hotTemperature = x;
+        else
+            op.hotTemperature = op.coldTemperature + x;
+        auto r = thermal::solveThermoelectric(c, thermal::ThermoelectricMode::Generator, op);
+        if (!r)
+            return R::failure(r.message());
+        const auto& v = r.value();
+        worstResidual = std::max(worstResidual, std::abs(v.energyResidual));
+        out.values.push_back(output == "voltage"   ? v.voltage
+                             : output == "current" ? v.current
+                             : output == "power"   ? v.electricalPower
+                             : output == "heatHot" ? v.heatHot
+                                                   : v.efficiency);
+    }
+    out.details = {{"axis", sweep}, {"output", output}, {"couples", c.couples}, {"worstEnergyResidualW", worstResidual},
+                   {"assumptions", json::array({"constant properties over the temperature range", "the junction temperatures imposed (no heat-exchanger resistance)"})}};
+    return out;
+}
+
+// Optical and electrical: a photovoltaic cell's I-V curve.
+std::vector<LabModelParameter> photovoltaicParameters(const json& cfg)
+{
+    const json c = cfg.value("cell", json::object());
+    return {mp("saturationCurrent", "Saturation current I_0", "A", num(c, "saturationCurrent", 1e-10), 1e-18, 1e-3, "at the reference temperature"),
+            mp("idealityFactor", "Ideality factor n", "1", num(c, "idealityFactor", 1.0), 0.5, 3.0, "of the diode"),
+            mp("seriesResistance", "Series resistance", "ohm", num(c, "seriesResistance", 0.005), 0.0, 100.0, "of the cell"),
+            mp("shuntResistance", "Shunt resistance", "ohm", num(c, "shuntResistance", 50.0), 1e-3, 1e9, "of the cell"),
+            mp("collection", "Collection fraction", "1", num(c, "collection", 0.95), 1e-3, 1.0, "of the generated carriers: scales the photocurrent")};
+}
+
+Result<Prediction> predictPhotovoltaic(const json& cfg, const std::map<std::string, double>& p, const std::vector<double>& voltage)
+{
+    using R = Result<Prediction>;
+    const json c = cfg.value("cell", json::object());
+    conversion::PhotovoltaicCell cell;
+    cell.name = c.value("name", std::string("cell"));
+    cell.area = num(c, "area", 0.01);
+    cell.bandGap = num(c, "bandGap", 1.12);
+    cell.thickness = num(c, "thickness", 180e-6);
+    cell.absorptionAboveGap = num(c, "absorptionAboveGap", 1e5);
+    cell.reflectance = num(c, "reflectance", 0.05);
+    cell.collection = param(p, "collection", num(c, "collection", 0.95));
+    cell.saturationCurrent = param(p, "saturationCurrent", num(c, "saturationCurrent", 1e-10));
+    cell.idealityFactor = param(p, "idealityFactor", num(c, "idealityFactor", 1.0));
+    cell.seriesResistance = param(p, "seriesResistance", num(c, "seriesResistance", 0.005));
+    cell.shuntResistance = param(p, "shuntResistance", num(c, "shuntResistance", 50.0));
+    if (Status st = cell.validate(); !st)
+        return R::failure(st.message());
+    const double irradiance = num(cfg, "irradiance", 1000.0), source = num(cfg, "sourceTemperature", 5778.0), temperature = num(cfg, "temperature", 298.15);
+    if (!(irradiance > 0.0) || !(source > 0.0) || !(temperature > 0.0))
+        return R::failure("the cell needs a positive irradiance (W/m^2), source temperature and cell temperature (K)");
+    const conversion::Spectrum spectrum = conversion::blackBodySpectrum(source, irradiance);
+    const conversion::PhotovoltaicState state = conversion::cellState(cell, spectrum, temperature);
+    const std::string output = cfg.value("output", std::string("current"));
+    Prediction out;
+    out.axis = voltage;
+    out.model = "optical.photovoltaic-iv";
+    out.statesQuantity = true;
+    out.solver = "conversion.photovoltaic (single diode, Newton)";
+    out.axisQuantity = "voltage";
+    out.axisUnit = "V";
+    if (output == "current")
+        out.quantity.quantity = ex::Quantity::Current, out.unit = "A";
+    else if (output == "power")
+        out.quantity.quantity = ex::Quantity::Power, out.unit = "W";
+    else
+        return R::failure("unknown output '" + output + "' (current or power)");
+    for (double v : voltage) {
+        const double i = conversion::cellCurrent(cell, state, v);
+        out.values.push_back(output == "current" ? i : i * v);
+    }
+    out.details = {{"photocurrent", state.photocurrent}, {"irradiance", irradiance}, {"temperature", temperature},
+                   {"assumptions", json::array({"a black-body spectrum at the source temperature scaled to the irradiance (a measured spectrum's "
+                                                "difference enters through the collection fraction)",
+                                                "the single-diode equivalent circuit: no semiconductor transport"})}};
+    return out;
+}
+
+// Thermal: steady conduction through layers.
+std::vector<LabModelParameter> conductionParameters(const json& cfg)
+{
+    std::vector<LabModelParameter> out;
+    const json layers = cfg.value("layers", json::array());
+    for (size_t i = 0; i < layers.size(); ++i) {
+        const std::string id = layers[i].value("id", "layer" + std::to_string(i + 1));
+        out.push_back(mp("conductivity/" + id, "Thermal conductivity of " + id, "W/(m K)", num(layers[i], "conductivity", 1.0), 1e-4, 1e4,
+                         "through the layer's thickness"));
+        if (i + 1 < layers.size())
+            out.push_back(mp("contact/" + id, "Contact resistance below " + id, "m^2 K/W", num(layers[i], "contactResistance", 0.0), 0.0, 1.0,
+                             "between " + id + " and the next layer"));
+    }
+    return out;
+}
+
+Result<Prediction> predictConduction(const json& cfg, const std::map<std::string, double>& p, const std::vector<double>& x)
+{
+    using R = Result<Prediction>;
+    const json layers = cfg.value("layers", json::array());
+    if (layers.empty())
+        return R::failure("the conduction model needs layers [{id, thickness, conductivity, contactResistance}] from the hot face");
+    std::vector<double> start, thickness, k, contact;
+    std::vector<std::string> ids;
+    double total = 0.0, resistance = 0.0;
+    for (size_t i = 0; i < layers.size(); ++i) {
+        const std::string id = layers[i].value("id", "layer" + std::to_string(i + 1));
+        const double t = num(layers[i], "thickness", 0.0), ki = param(p, "conductivity/" + id, num(layers[i], "conductivity", 0.0));
+        const double rc = i + 1 < layers.size() ? param(p, "contact/" + id, num(layers[i], "contactResistance", 0.0)) : 0.0;
+        if (!(t > 0.0) || !(ki > 0.0) || rc < 0.0)
+            return R::failure("the layer '" + id + "' needs a positive thickness and conductivity and a non-negative contact resistance");
+        ids.push_back(id);
+        start.push_back(total);
+        thickness.push_back(t);
+        k.push_back(ki);
+        contact.push_back(rc);
+        total += t;
+        resistance += t / ki + rc;
+    }
+    const double hot = num(cfg, "hotTemperature", 0.0);
+    if (!(hot > 0.0))
+        return R::failure("the conduction model needs the hot face's temperature (K)");
+    double q = 0.0;
+    std::string boundary;
+    if (cfg.contains("heatFlux")) {
+        q = num(cfg, "heatFlux", 0.0);
+        boundary = "the heat flux imposed";
+    } else if (cfg.contains("coldTemperature")) {
+        q = (hot - num(cfg, "coldTemperature", 0.0)) / resistance;
+        boundary = "both face temperatures imposed";
+    } else {
+        return R::failure("state the heat flux (W/m^2) or the cold face's temperature (K)");
+    }
+    const std::string output = cfg.value("output", std::string("temperature"));
+    if (output != "temperature" && output != "gradient")
+        return R::failure("unknown output '" + output + "' (temperature or gradient)");
+    Prediction out;
+    out.axis = x;
+    out.model = "thermal.layered-conduction";
+    out.statesQuantity = true;
+    out.solver = "Fourier's law, steady, one-dimensional";
+    out.axisQuantity = "displacement";
+    out.axisUnit = "m";
+    if (output == "temperature")
+        out.quantity.quantity = ex::Quantity::Temperature, out.unit = "K";
+    else
+        out.quantity.quantity = ex::Quantity::TemperatureGradient, out.unit = "K/m";
+    const double eps = 1e-12 * total;
+    for (double at : x) {
+        if (at < -eps || at > total + eps)
+            return R::failure("the position " + std::to_string(at) + " m lies outside the layers (0 to " + std::to_string(total) + " m from the hot face)");
+        size_t i = 0;
+        while (i + 1 < start.size() && at >= start[i + 1])
+            ++i;
+        // The temperature at the start of layer i: the drops through the layers and contacts above it.
+        double t0 = hot;
+        for (size_t j = 0; j < i; ++j)
+            t0 -= q * (thickness[j] / k[j] + contact[j]);
+        out.values.push_back(output == "temperature" ? t0 - q * (at - start[i]) / k[i] : -q / k[i]);
+    }
+    out.details = {{"heatFlux", q}, {"totalThickness", total}, {"resistance", resistance}, {"boundary", boundary}, {"layers", ids},
+                   {"positions", "from the hot face; a position on an interface belongs to the layer below it"},
+                   {"assumptions", json::array({"steady state", "one-dimensional: laterally uniform layers, no edge losses", "constant conductivities"})}};
+    return out;
+}
+
 }  // namespace
 
 json LabModel::toJson() const
@@ -510,6 +889,25 @@ const std::vector<LabModel>& laboratoryModels()
         {"matter.stack-metric", "Architecture: a stack analysis metric", "general", "one metric of a stack analysis (per axis value, or one value)",
          "the option the axis sets (heat flux, frequency ...)", "the stack analysis's own assumptions (lamination theory, series conduction, the lumped cantilever ...)",
          false, false, {}, {"architecture", "stack", "analysis", "metric", "options", "axisOption"}},
+        {"acoustic.helmholtz-gain", "Helmholtz resonator: cavity pressure gain", "acoustic", "|p_cavity / p_incident|", "frequency (Hz)",
+         "lumped (cavity and neck small against the wavelength), radiation and viscous losses, a flanged mouth", false, false,
+         helmholtzParameters(json::object()),
+         {"cavityRadius", "cavityLength", "neckRadius", "neckLength", "soundSpeed", "viscosity", "density", "flanged", "radiationLoss", "viscousLoss"}},
+        {"magnetic.magnetostrictive-harvester", "Magnetostrictive harvester: output over frequency", "magnetic",
+         "the load's voltage, current or power, or the coil's dynamic field (peak amplitudes)", "frequency (Hz)",
+         "linear about the bias field; a single mode; viscous damping; the base acceleration amplitude stated", false, false,
+         magnetostrictiveParameters(json::object()),
+         {"material", "length", "area", "turns", "coilResistance", "tipMass", "dampingRatio", "load", "acceleration", "output"}},
+        {"electrical.thermoelectric-generator", "Thermoelectric generator: output over load or temperature", "electrical",
+         "voltage, current, power, heat drawn or efficiency", "load (ohm), hot temperature or temperature difference (K)",
+         "one-dimensional legs with constant properties; junction temperatures imposed", false, false, thermoelectricParameters(json::object()),
+         {"p", "n", "contactResistance", "couples", "hotTemperature", "coldTemperature", "load", "axis", "output", "nodes"}},
+        {"optical.photovoltaic-iv", "Photovoltaic cell: current or power over voltage", "optical", "the terminal current or power", "terminal voltage (V)",
+         "single-diode equivalent circuit; a black-body spectrum scaled to the irradiance", false, false, photovoltaicParameters(json::object()),
+         {"cell", "irradiance", "sourceTemperature", "temperature", "output"}},
+        {"thermal.layered-conduction", "Layered conduction: temperature or gradient through the layers", "thermal", "temperature (K) or dT/dx (K/m)",
+         "position from the hot face (m)", "steady, one-dimensional, constant conductivities, contact resistances between layers", false, false, {},
+         {"layers", "hotTemperature", "heatFlux", "coldTemperature", "output"}},
     };
     return m;
 }
@@ -550,6 +948,16 @@ Result<std::vector<LabModelParameter>> laboratoryModelParameters(const std::stri
     }
     if (id == "matter.stack-metric")
         return matterParameters(cfg, project);
+    if (id == "acoustic.helmholtz-gain")
+        return helmholtzParameters(cfg);
+    if (id == "magnetic.magnetostrictive-harvester")
+        return magnetostrictiveParameters(cfg);
+    if (id == "electrical.thermoelectric-generator")
+        return thermoelectricParameters(cfg);
+    if (id == "optical.photovoltaic-iv")
+        return photovoltaicParameters(cfg);
+    if (id == "thermal.layered-conduction")
+        return conductionParameters(cfg);
     return std::vector<LabModelParameter>{};
 }
 
@@ -589,6 +997,16 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
     }
     if (id == "matter.stack-metric")
         return predictMatter(cfg, p, axis, project);
+    if (id == "acoustic.helmholtz-gain")
+        return predictHelmholtz(cfg, p, axis);
+    if (id == "magnetic.magnetostrictive-harvester")
+        return predictMagnetostrictive(cfg, p, axis);
+    if (id == "electrical.thermoelectric-generator")
+        return predictThermoelectric(cfg, p, axis);
+    if (id == "optical.photovoltaic-iv")
+        return predictPhotovoltaic(cfg, p, axis);
+    if (id == "thermal.layered-conduction")
+        return predictConduction(cfg, p, axis);
     if (id == "design-revision.metric") {
         const auto w = optimization::workspaceOf(project);
         const std::string rid = cfg.value("revision", std::string());

@@ -7,7 +7,7 @@ namespace resonant::experiments {
 
 namespace {
 
-constexpr std::array<std::pair<MeasurementKind, std::string_view>, 7> kKinds{{
+constexpr std::array<std::pair<MeasurementKind, std::string_view>, 8> kKinds{{
     {MeasurementKind::TimeSeries, "time-series"},
     {MeasurementKind::Spectrum, "spectrum"},
     {MeasurementKind::PowerSpectrum, "power-spectrum"},
@@ -15,6 +15,7 @@ constexpr std::array<std::pair<MeasurementKind, std::string_view>, 7> kKinds{{
     {MeasurementKind::NetworkParameters, "network-parameters"},
     {MeasurementKind::Scalar, "scalar"},
     {MeasurementKind::Vector, "vector"},
+    {MeasurementKind::Sweep, "sweep"},
 }};
 
 }  // namespace

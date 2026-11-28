@@ -18,6 +18,20 @@
 //   material.property           a library material's property value (with its provenance and
 //                               derivation: measured, homogenized, computed ...)
 //   design-revision.metric      a promoted optimization candidate's evaluated quantity
+//
+// The other measurement domains (REQ-CHAT-20261128-009, RES-LAB-019, ADR-000238):
+//   acoustic.helmholtz-gain               |p_cavity / p_incident| of a Helmholtz resonator over
+//                                         frequency (lumped, with radiation and viscous losses)
+//   magnetic.magnetostrictive-harvester   a magnetostrictive rod on a vibrating base: the load's
+//                                         voltage, current or power, or the coil's dynamic magnetic
+//                                         field, over frequency (peak amplitudes; linear about the bias)
+//   electrical.thermoelectric-generator   a thermoelectric couple's output (voltage, current, power,
+//                                         heat drawn, efficiency) over the load or the temperatures
+//   optical.photovoltaic-iv               a single-diode cell's current or power over the terminal
+//                                         voltage, the photocurrent from a stated spectrum
+//   thermal.layered-conduction            steady one-dimensional conduction through layers: the
+//                                         temperature or its gradient over the position
+// Each states the quantity of its axis, so a sweep's axis is checked as well as its values.
 
 #include "experiments/ExperimentTypes.h"
 #include "foundation/Result.h"
@@ -59,6 +73,8 @@ struct Prediction {
     bool scalar = false;  // one value (the axis is ignored)
     experiments::QuantitySpec quantity;
     std::string unit, model, solver;
+    std::string axisQuantity, axisUnit;  // the quantity of the axis (frequency, voltage, impedance, displacement ...); empty: not stated
+    bool statesQuantity = false;         // the quantity is the model's own: a dataset of another dimension or axis is refused
     double standard = 0.0;  // a scalar's stated uncertainty (material.property), else 0
     nlohmann::json details = nlohmann::json::object();
 };

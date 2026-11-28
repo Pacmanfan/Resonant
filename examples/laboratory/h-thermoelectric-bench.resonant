@@ -1,0 +1,242 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-lab-teg",
+  "name": "h-thermoelectric-bench",
+  "createdUtc": "2026-11-28T00:00:00Z",
+  "modifiedUtc": "2026-11-28T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "ex-lab-module",
+    "type": "geometry",
+    "name": "Thermoelectric module",
+    "visible": true,
+    "transform": {
+     "position": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.04,
+      "depth": 0.04,
+      "height": 0.004
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "laboratory": {
+   "format": "resonant.laboratory",
+   "version": 1,
+   "studies": [
+    {
+     "id": "st-teg",
+     "name": "A thermoelectric module on a hot plate",
+     "objective": "Calibrate the module's Seebeck coefficient and resistivity from a load sweep, check the temperature profile through its spreader, and account for its energy by domain",
+     "hypothesis": "A constant-property couple model describes the module's output; the heat drawn from the plate leaves as electrical output and rejected heat",
+     "domain": "electrical",
+     "specimen": "a 50-couple bismuth-telluride-order module on an alumina and copper spreader",
+     "operator": "",
+     "status": "planned",
+     "models": [
+      {
+       "kind": "scene-object",
+       "id": "ex-lab-module",
+       "revision": "",
+       "label": "the module",
+       "note": ""
+      }
+     ],
+     "deviations": [],
+     "conditions": {
+      "model": {
+       "id": "electrical.thermoelectric-generator",
+       "configuration": {
+        "p": {
+         "length": 0.002,
+         "area": 4e-06,
+         "seebeck": 0.0002,
+         "resistivity": 1e-05,
+         "conductivity": 1.5
+        },
+        "n": {
+         "length": 0.002,
+         "area": 4e-06,
+         "seebeck": -0.0002,
+         "resistivity": 1e-05,
+         "conductivity": 1.5
+        },
+        "couples": 50,
+        "hotTemperature": 400.0,
+        "coldTemperature": 300.0,
+        "axis": "load",
+        "output": "voltage"
+       }
+      },
+      "teg": {
+       "p": {
+        "length": 0.002,
+        "area": 4e-06,
+        "seebeck": 0.0002,
+        "resistivity": 1e-05,
+        "conductivity": 1.5
+       },
+       "n": {
+        "length": 0.002,
+        "area": 4e-06,
+        "seebeck": -0.0002,
+        "resistivity": 1e-05,
+        "conductivity": 1.5
+       },
+       "couples": 50,
+       "hotTemperature": 400.0,
+       "coldTemperature": 300.0,
+       "axis": "load",
+       "output": "voltage"
+      },
+      "profile": {
+       "layers": [
+        {
+         "id": "alumina",
+         "thickness": 0.003,
+         "conductivity": 30.0
+        },
+        {
+         "id": "paste",
+         "thickness": 0.0001,
+         "conductivity": 3.0
+        },
+        {
+         "id": "copper",
+         "thickness": 0.002,
+         "conductivity": 390.0
+        }
+       ],
+       "hotTemperature": 400.0,
+       "heatFlux": 20000.0,
+       "output": "temperature"
+      },
+      "balance": {
+       "title": "The module at its matched load",
+       "basis": "rate",
+       "members": [
+        "module"
+       ],
+       "coverage": 2.0,
+       "terms": [
+        {
+         "id": "heat-in",
+         "role": "input",
+         "from": "hot-plate",
+         "to": "module",
+         "mechanism": "conduction",
+         "domain": "thermal",
+         "value": 44.3,
+         "standard": 1.5,
+         "direct": false,
+         "derivation": "q A from the heat-flux sensor under the module",
+         "datasets": []
+        },
+        {
+         "id": "electrical",
+         "role": "output",
+         "from": "module",
+         "to": "load",
+         "mechanism": "Seebeck effect",
+         "domain": "electrical",
+         "value": 1.91,
+         "standard": 0.02,
+         "direct": false,
+         "derivation": "P = V^2 / R at the matched load from the load sweep",
+         "datasets": []
+        },
+        {
+         "id": "heat-out",
+         "role": "dissipated",
+         "from": "module",
+         "to": "coolant",
+         "mechanism": "conduction to the cold plate",
+         "domain": "thermal",
+         "value": 42.0,
+         "standard": 1.2,
+         "direct": false,
+         "derivation": "m c dT of the cold plate's coolant",
+         "datasets": []
+        },
+        {
+         "id": "side-losses",
+         "role": "dissipated",
+         "from": "module",
+         "to": "air",
+         "mechanism": "convection and radiation from the sides",
+         "domain": "thermal",
+         "value": 0.2,
+         "standard": 0.1,
+         "direct": false,
+         "derivation": "h A (T - T_air) with h from a natural-convection correlation",
+         "datasets": []
+        }
+       ],
+       "unmeasured": []
+      },
+      "files": [
+       {
+        "path": "data/h-teg-load-sweep.csv",
+        "role": "calibration"
+       },
+       {
+        "path": "data/h-teg-load-sweep-repeat.csv",
+        "role": "validation"
+       },
+       {
+        "path": "data/h-temperature-profile.csv",
+        "role": "raw"
+       }
+      ]
+     },
+     "datasets": [],
+     "notes": []
+    }
+   ],
+   "imports": [],
+   "comparisons": [],
+   "calibrations": [],
+   "validations": [],
+   "sources": []
+  }
+ }
+}

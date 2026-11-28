@@ -13,5 +13,6 @@ generated with the parameters stated in their headers.
 | `e-stress-strain.resonant` | a tensile coupon: yield stress and hardening of the J2 model |
 | `f-energy-balance.resonant` | a heated block's energy balance against its measurement uncertainty, with an unmeasured pathway |
 | `g-invalid-data.resonant` | files with problems: how the import report lists them |
+| `h-thermoelectric-bench.resonant` | a thermoelectric module across domains: Seebeck coefficient and resistivity from a load sweep (validated on a repeat), the temperature profile through its spreader against layered conduction, and its energy by domain |
 
 Every example is run by `LaboratoryExamples.*`.

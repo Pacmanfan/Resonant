@@ -1,0 +1,61 @@
+{
+ "work": "WORK-000035",
+ "runs": [
+  {
+   "at": "2026-11-28T23:12:35.499257+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000035",
+   "request": "2026-11-28-part-vii-experimental-laborato-req-chat-20261128-009.md",
+   "request_id": "REQ-CHAT-20261128-009",
+   "request_fingerprint": "5f7422c70ca32c2eb89afc95bf03d9c3d3f90183154268e5d4ca7b33b79fdd5d",
+   "request_code_paths": [
+    "examples/laboratory/data/h-teg-load-sweep-repeat.csv",
+    "examples/laboratory/data/h-teg-load-sweep.csv",
+    "examples/laboratory/data/h-temperature-profile.csv",
+    "examples/laboratory/h-thermoelectric-bench.resonant",
+    "python/tests/test_laboratory_api.py",
+    "src/app/LaboratoryController.cpp",
+    "src/app/LaboratoryController.h",
+    "src/app/LaboratoryPanel.cpp",
+    "src/app/LaboratoryPanel.h",
+    "src/app/PlotWidget.h",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryModels.h",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/coupling/LaboratoryStudies.h",
+    "src/core/experiments/ExperimentTypes.cpp",
+    "src/core/experiments/ExperimentTypes.h",
+    "src/core/experiments/MeasurementRecord.cpp",
+    "src/core/experiments/MeasurementRecord.h",
+    "src/core/laboratory/ExperimentalEnergy.cpp",
+    "src/core/laboratory/ExperimentalEnergy.h",
+    "src/core/laboratory/LabImport.cpp",
+    "src/core/services/LaboratoryServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_laboratory_panel.cpp",
+    "tests/core/test_laboratory_domains.cpp",
+    "tests/core/test_laboratory_energy.cpp",
+    "tests/core/test_laboratory_examples.cpp",
+    "tests/core/test_laboratory_import.cpp",
+    "tests/core/test_laboratory_models.cpp",
+    "tests/core/test_laboratory_services.cpp"
+   ],
+   "test_runs": [
+    "20261128T180452-376973",
+    "20261128T180738-401373"
+   ],
+   "evidence": [
+    "VER-000037"
+   ],
+   "head": "4e18ab7cbb2a28c7d450e9d8f5218e940cbfb615",
+   "agent_id": "agent-dev-20261126151713-76f632",
+   "fails": [],
+   "warns": [
+    "345 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261128T175758-324331: BLOCKED (tier t2, all scope) \u2014 some suites could not run; it does not cover the request"
+   ],
+   "passes": 15
+  }
+ ]
+}

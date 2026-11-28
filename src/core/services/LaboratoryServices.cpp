@@ -19,6 +19,7 @@
 #include <filesystem>
 #include <fstream>
 #include <mutex>
+#include <set>
 #include <sstream>
 
 namespace resonant::services {
@@ -549,7 +550,36 @@ Outcome<json> LaboratoryService::energyBalance(const CallContext& c, const json&
     accounting::Tolerances t;
     t.coverage = b.value().coverage;
     const auto report = accounting::evaluate(l.value(), accounting::wholeSystem(l.value()), t);
-    return json{{"ledger", l.value().toJson()}, {"report", report.toJson()}};
+    // The cross-domain view (RES-LAB-020): the datasets' provenance from the project's records.
+    std::set<std::string> synthetic, named;
+    for (const auto& term : b.value().terms)
+        named.insert(term.datasets.begin(), term.datasets.end());
+    json missing = json::array();
+    if (!named.empty()) {
+        auto ew = experimentsOf(s_.project());
+        std::set<std::string> known;
+        if (ew)
+            for (const auto& r : ew.value().measurements) {
+                known.insert(r.id);
+                if (named.count(r.id) && (r.simulatedDevice || r.acquisition.value("provenance", std::string()) == "synthetic"))
+                    synthetic.insert(r.id);
+            }
+        for (const std::string& d : named)
+            if (!known.count(d))
+                missing.push_back(d);
+    }
+    accounting::Check energy;
+    for (const auto& check : report.checks)
+        if (check.family == accounting::Family::Energy && check.scope == "global") {
+            energy = check;
+            break;
+        }
+    auto cross = lab::crossDomainReport(b.value(), energy, synthetic);
+    for (const auto& d : missing)
+        cross.notes.push_back("the dataset '" + d.get<std::string>() + "' is not in the project: its provenance is unknown");
+    json crossJson = cross.toJson();
+    crossJson["markdown"] = cross.markdown();
+    return json{{"ledger", l.value().toJson()}, {"report", report.toJson()}, {"crossDomain", crossJson}};
 }
 
 Outcome<JobView> LaboratoryService::calibrate(const CallContext& c, const json& specIn)
