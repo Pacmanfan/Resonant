@@ -165,6 +165,8 @@ Status BellResonator::validate() const
     }
     if (!(tipMass >= 0.0) || !std::isfinite(tipMass))
         return Status::failure("a negative tip mass");
+    if (!(rootStiffness >= 0.0) || !std::isfinite(rootStiffness))
+        return Status::failure("the root's rotational stiffness is zero (rigidly clamped) or positive");
     if (!std::isfinite(dampingRatio) || dampingRatio >= 1.0)
         return Status::failure("the damping ratio is below 1 (a resonator), or negative to take it from the layers' loss factors");
     if (!oneOf(mounting, {"baffle", "housing"}))
@@ -276,7 +278,7 @@ json ElectricBellSystem::toJson() const
               {"ambientPressure", medium.ambientPressure}}},
             {"resonator",
              {{"kind", resonator.kind}, {"length", resonator.length}, {"width", resonator.width}, {"layers", layers}, {"tipMass", resonator.tipMass},
-              {"dampingRatio", resonator.dampingRatio}, {"mounting", resonator.mounting}, {"position", vecJson(resonator.position)},
+              {"dampingRatio", resonator.dampingRatio}, {"rootStiffness", resonator.rootStiffness}, {"mounting", resonator.mounting}, {"position", vecJson(resonator.position)},
               {"axis", vecJson(resonator.axis)}, {"normal", vecJson(resonator.normal)}}},
             {"transducers", piezo},
             {"connection", connection},
@@ -324,6 +326,7 @@ Result<ElectricBellSystem> ElectricBellSystem::fromJson(const json& j)
         s.resonator.width = res.value("width", 0.0);
         s.resonator.tipMass = res.value("tipMass", 0.0);
         s.resonator.dampingRatio = res.value("dampingRatio", -1.0);
+        s.resonator.rootStiffness = res.value("rootStiffness", 0.0);
         s.resonator.mounting = res.value("mounting", s.resonator.mounting);
         s.resonator.position = vecFrom(res, "position", s.resonator.position);
         s.resonator.axis = vecFrom(res, "axis", s.resonator.axis);
@@ -443,6 +446,7 @@ const ParameterRule kRules[] = {
     {"resonator.width", "Resonator width", "mechanical", "m", 0.0, true},
     {"resonator.tipMass", "Tip mass", "mechanical", "kg", 0.0, false},
     {"resonator.dampingRatio", "Modal damping ratio", "mechanical", "", -1.0, false},
+    {"resonator.rootStiffness", "Support rotational stiffness (0: clamped)", "mechanical", "N m/rad", 0.0, false},
     {"resonator.layers.*.thickness", "Layer thickness", "mechanical", "m", 0.0, true},
     {"resonator.layers.*.youngsModulus", "Layer Young's modulus", "mechanical", "Pa", 0.0, true},
     {"resonator.layers.*.poissonRatio", "Layer Poisson ratio", "mechanical", "", -1.0, true},
@@ -684,6 +688,8 @@ Result<BellDescription> describeBell(const ElectricBellSystem& system)
         d.distance = (system.source.position - r.faceCentre()).norm();
     d.fidelity = BellFidelity::ReducedOrder;
     d.assumptions = d.model.assumptions;
+    if (r.rootStiffness > 0.0)
+        d.assumptions.push_back("these lumped properties are those of a rigidly clamped root: the support's stated compliance is in the modal model only");
     d.assumptions.push_back("the source is prescribed: its strength is given and the resonator does not act back on it");
     d.assumptions.push_back(r.mounting == "baffle"
                                 ? "the resonator is flush in a large rigid baffle: its exposed face meets twice the incident pressure, its back face none"
@@ -826,6 +832,16 @@ json BellAcousticLoad::toJson() const
             {"prescribedSource", true},
             {"assumptions", load.assumptions},
             {"warnings", warnings}};
+}
+
+// --- the resonator's modes -------------------------------------------------------------------
+
+Result<mechanics::ModalHarvesterModel> bellModalModel(const ElectricBellSystem& system, int modes)
+{
+    auto description = describeBell(system);
+    if (!description.ok())
+        return Result<mechanics::ModalHarvesterModel>::failure(description.message());
+    return mechanics::modalHarvester(description.value().spec, modes, system.resonator.rootStiffness);
 }
 
 }  // namespace resonant::coupling
