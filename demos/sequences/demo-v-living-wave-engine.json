@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-v-living-wave-engine",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "V. The Living Wave Engine",
  "steps": [
   {
@@ -19,32 +19,16 @@
    }
   },
   {
-   "id": "layout",
-   "action": "workspace",
-   "description": "The viewport and the Living Wave Engine panel",
-   "params": {
-    "panel": "waveAnimationDock",
-    "docks": [
-     "waveAnimationDock"
-    ]
-   },
-   "timeoutSeconds": 60
-  },
-  {
-   "id": "prepare",
+   "id": "calculate",
    "action": "animate",
-   "description": "Calculate both configurations with the full-wave solver",
+   "description": "Start both calculations in the background, the engineered configuration first",
    "params": {
     "op": "prepare",
-    "backend": "fastest"
+    "backend": "fastest",
+    "wait": false
    },
-   "timeoutSeconds": 3600,
-   "caption": {
-    "text": "Two full-wave simulations on one grid: the graded lens and a uniform sphere of the same mass",
-    "provenance": "computed"
-   },
-   "narration": "Before anything moves, the solver calculates the experiment twice, on one grid: once for the graded lens and once for a uniform sphere of the same mass.",
-   "notes": "Takes a minute or two at full resolution; the panel shows the plan, the progress and Cancel. Nothing is animated until both runs are in."
+   "timeoutSeconds": 60,
+   "notes": "Both configurations are calculated in the background from here on, the engineered one first; nobody waits for a progress bar. A repeated run in the same session takes them from the session's cache, and the overlay says so."
   },
   {
    "id": "stage",
@@ -56,6 +40,44 @@
     "docks": []
    },
    "timeoutSeconds": 60
+  },
+  {
+   "id": "set-up",
+   "action": "animate",
+   "description": "The set-up, while the solver works",
+   "params": {
+    "op": "move",
+    "seconds": 16.5,
+    "camera": {
+     "yaw": -95,
+     "pitch": 14,
+     "distance": 0.21,
+     "target": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Two full-wave simulations on one grid: the graded lens and a uniform sphere of the same mass",
+    "provenance": "computed"
+   },
+   "narration": "The full-wave solver calculates this experiment twice, on one grid: once for the graded lens and once for a uniform sphere of the same mass. It runs in the background while we look at the set-up."
+  },
+  {
+   "id": "ready",
+   "action": "animate",
+   "description": "The engineered configuration's result",
+   "params": {
+    "op": "await",
+    "configurations": [
+     "engineered"
+    ]
+   },
+   "timeoutSeconds": 3600,
+   "notes": "Waits only if the engineered calculation is not finished yet (a machine without CUDA); the overlay then says what it waits for."
   },
   {
    "id": "material",
@@ -91,7 +113,7 @@
    "description": "Establishing shot: the whole experiment",
    "params": {
     "op": "play",
-    "seconds": 7,
+    "seconds": 14.5,
     "camera": {
      "yaw": -105,
      "pitch": 16,
@@ -126,7 +148,7 @@
    "description": "Look inside: the graded layers",
    "params": {
     "op": "play",
-    "seconds": 6,
+    "seconds": 8.5,
     "camera": {
      "yaw": -90,
      "pitch": 8,
@@ -146,6 +168,15 @@
    "narration": "Cut open, the grading is visible. This is the solver's own material map, cell by cell, not a drawing."
   },
   {
+   "id": "all-ready",
+   "action": "animate",
+   "description": "Both results, before the field is shown on one colour scale",
+   "params": {
+    "op": "await"
+   },
+   "timeoutSeconds": 3600
+  },
+  {
    "id": "close-up",
    "action": "animate",
    "description": "Close the sphere and show the field",
@@ -163,7 +194,7 @@
    "description": "Move to the source",
    "params": {
     "op": "play",
-    "seconds": 4,
+    "seconds": 4.0,
     "camera": {
      "yaw": -70,
      "pitch": 14,
@@ -184,9 +215,9 @@
    "description": "Wave generation",
    "params": {
     "op": "play",
-    "seconds": 7,
+    "seconds": 9.0,
     "fromFraction": 0.0,
-    "toFraction": 0.17
+    "toFraction": 0.1
    },
    "timeoutSeconds": 600,
    "caption": {
@@ -201,8 +232,8 @@
    "description": "Follow the wave to the sphere",
    "params": {
     "op": "play",
-    "seconds": 6,
-    "fromFraction": 0.17,
+    "seconds": 5.0,
+    "fromFraction": 0.1,
     "toEvent": "arrival:lwe-probe-entry",
     "camera": {
      "yaw": -98,
@@ -238,7 +269,7 @@
    "description": "Inside the material",
    "params": {
     "op": "play",
-    "seconds": 9,
+    "seconds": 17.0,
     "fromEvent": "arrival:lwe-probe-entry",
     "toEvent": "arrival:lwe-probe-exit",
     "camera": {
@@ -275,7 +306,7 @@
    "description": "The transformed wave converges",
    "params": {
     "op": "play",
-    "seconds": 9,
+    "seconds": 16.0,
     "fromEvent": "arrival:lwe-probe-exit",
     "toEvent": "target-peak",
     "camera": {
@@ -312,7 +343,7 @@
    "description": "The complete transformed field",
    "params": {
     "op": "play",
-    "seconds": 6,
+    "seconds": 6.0,
     "fromEvent": "target-peak",
     "toEvent": "end",
     "camera": {
@@ -350,7 +381,7 @@
    "description": "Where the pressure was largest",
    "params": {
     "op": "play",
-    "seconds": 6,
+    "seconds": 10.0,
     "camera": {
      "yaw": -120,
      "pitch": 20,
@@ -397,7 +428,7 @@
    "description": "The same wave through two spheres",
    "params": {
     "op": "play",
-    "seconds": 16,
+    "seconds": 18.0,
     "fromFraction": 0.0,
     "toFraction": 1.0
    },
@@ -425,7 +456,7 @@
    "description": "Where each sphere sent the energy",
    "params": {
     "op": "play",
-    "seconds": 6,
+    "seconds": 10.0,
     "camera": {
      "yaw": -90,
      "pitch": 72,
@@ -485,7 +516,7 @@
    "description": "Geometry, probes and the instrument readings",
    "params": {
     "op": "play",
-    "seconds": 5,
+    "seconds": 7.5,
     "camera": {
      "yaw": -80,
      "pitch": 30,
@@ -542,7 +573,7 @@
    "description": "Cross-sections and the measured comparison",
    "params": {
     "op": "play",
-    "seconds": 6
+    "seconds": 6.0
    },
    "timeoutSeconds": 600,
    "caption": {

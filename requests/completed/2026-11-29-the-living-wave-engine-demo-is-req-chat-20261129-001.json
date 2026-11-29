@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261129-001",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-11-29T10:41:44-05:00",
+  "created_utc": "2026-11-29T15:41:44+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The Living Wave Engine demo is good, but the pacing is too slow. Resonant should run the calculation so the user does not have to wait for the progress bar. The animation playback of the demo should be roughly twice as fast. The visualizations, framing and cinematic mode are really good; keep them. Look for ways to pick up the pace and redo the demo at a faster pace. Keep the old video. Start a new folder for video demonstrations so they are kept.",
+  "file": "requests/inbox/2026-11-29-the-living-wave-engine-demo-is-req-chat-20261129-001.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "ca9b9844753d123fbec1f3b062d1bc1ce4f03551623d0f65f4a82b373573bd29",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: faster, too slow)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "too slow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The Living Wave Engine demo is good, but the pacing is too slow."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "faster",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Look for ways to pick up the pace and redo the demo at a faster pace."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 2,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000070"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T17:35:34.916796+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000070",
+        "at": "2026-11-29T17:35:21.430267+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e34e34619fe277bef5f090811c83f9f56dc8b2e9f37b885ecc4fd96afe1ab286",
+        "test_runs": [
+          "20261129T121724-755495"
+        ]
+      }
+    ]
+  }
+}

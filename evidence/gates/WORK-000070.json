@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000070",
+ "runs": [
+  {
+   "at": "2026-11-29T17:35:21.430267+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000070",
+   "request": "2026-11-29-the-living-wave-engine-demo-is-req-chat-20261129-001.md",
+   "request_id": "REQ-CHAT-20261129-001",
+   "request_fingerprint": "e34e34619fe277bef5f090811c83f9f56dc8b2e9f37b885ecc4fd96afe1ab286",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-v-living-wave-engine.json",
+    "demos/sequences/demo-v-living-wave-engine.json",
+    "src/app/DemoController.cpp",
+    "src/app/WaveAnimationController.cpp",
+    "src/app/WaveAnimationController.h",
+    "src/app/WaveAnimationPanel.cpp",
+    "src/core/demo/Demo.cpp",
+    "tests/app/test_living_wave_engine_ui.cpp"
+   ],
+   "test_runs": [
+    "20261129T121724-755495"
+   ],
+   "evidence": [
+    "VER-000070"
+   ],
+   "head": "00c175bee9bca725ade37efd2d58e2e32bdc923b",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "28 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

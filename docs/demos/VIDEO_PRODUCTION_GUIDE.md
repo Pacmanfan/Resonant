@@ -142,10 +142,12 @@ Titles, music, graphics and a voice-over added in editing are post-production.
 They are not in the folder, and must not be presented as computed. Re-capture the help's screenshots
 (`--capture-screenshots`) when the interface changed, so help and video match.
 
-## Animated presentations (REQ-CHAT-20261128-182)
+## Animated presentations (REQ-CHAT-20261128-182, REQ-CHAT-20261129-001)
 
-A demonstration with `animate` steps (the Living Wave Engine) follows the
-frames while they are captured: each captured frame advances its playback
-clock by exactly `1 / fps`, so the simulated time and the camera in the frames
-are those of a playback at the recording rate, whatever the machine's speed.
-Assemble the frames at that rate. See `docs/demos/LIVING_WAVE_ENGINE.md`.
+A demonstration with `animate` steps (the Living Wave Engine) runs on the
+video's clock while frames are captured: each captured frame advances its
+playback clock by the time since the previous frame, which is how long the
+video holds that frame. One second of the video is then one second of
+playback, segments last as long as the sequence says, and the rate the overlay
+states is the video's. A machine that captures slowly gives fewer distinct
+frames, not a slower wave. See `docs/demos/LIVING_WAVE_ENGINE.md`.

@@ -83,6 +83,9 @@ The audit (`docs/demos/LIVING_WAVE_ENGINE.md`) found:
    export, expect, close), which delegates to that controller. The
    demonstration is a profile and a sequence like every other. A captured
    frame advances the presentation by exactly one frame's playback time.
+   *Amended by ADR-000250: a captured frame advances it by the time since the
+   previous frame, the time the video holds it, so a recording plays at the
+   rate the overlay states.*
 
 8. **The solver gets its three-dimensional reference**: the exact series of
    a monopole outside a layered fluid sphere, implemented in the test.
