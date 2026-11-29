@@ -27,7 +27,7 @@ The tests check:
 
 | Scenario | Chain | Readiness | Missing |
 |---|---|---|---|
-| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | not ready | the bell's geometry as a project; radiation from a curved vibrating body; the computed field driving the resonator and the cantilever (`acoustic.pressure-to-structure` is planned) |
+| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | not ready | the bell's geometry as a project; radiation from a curved vibrating body; the coupled response of the chain (a prescribed source's load on the cantilever exists since REQ-CHAT-20261128-058; a load path into the Helmholtz resonator does not) |
 | Energy-focusing metamaterial | geometry → wave interaction → focusing → energy redistribution | partly ready | a periodic or graded metamaterial in the full-wave solver, validated where shown; a ledger for full-wave fields |
 | Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | partly ready | animation of the motion with its plots (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123) |
 
@@ -39,8 +39,9 @@ The electric bell's available stages are:
 - the electrical output into a load.
 
 Its partial stages are the bell's modes (a layered solid of revolution exists,
-no bell does), the radiated sound (Rayleigh covers baffled plates only) and the
-energy ledger across the chain. These are Prompt 30's work. Prompts 28 and 29
+no bell does), the radiated sound (Rayleigh covers baffled plates only), the
+field driving the cantilever (the load exists, the coupled response does not
+yet) and the energy ledger across the chain. These are Prompt 30's work. Prompts 28 and 29
 (visualization and Demo Studio) provide the timeline and the animation.
 
 ## What the demonstration system supports for them

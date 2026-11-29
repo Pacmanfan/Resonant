@@ -496,6 +496,15 @@ Each capability is reported as fully implemented, implemented with limitations, 
 | Unit cells: lattices (chain, square, rectangular, triangular, hexagonal, cubic, custom) with reciprocal vectors and rotations; regions (circle / sphere, rectangle, ellipse, polygon, layer, ring) with periodic images; embedded resonators and interfaces as data; design parameters; symmetry; validation with manufacturing limits (RES-META-015) | Tested | fully implemented as a description; polygons and rings in two dimensions only; the minimum-wall check covers a region against its own periodic image, not two different regions |
 | Finite assemblies: counts in one to three directions, missing / modified / replaced cells, graded parameters (linear, power, table, symmetric), graded cell lengths, placed cells, finite against infinite-approximation (RES-META-016) | Tested | fully implemented as a description; a cell length varies only along its own translation; no curved or conformal arrangements |
 | Material assignment at cell, region, inclusion, layer and interface level; the acoustic view of the library with provenance, uncertainty (propagated to impedance and bulk modulus) and frequency tables read at a stated frequency (RES-META-017) | Tested | implemented with limitations: acoustic properties are isotropic scalars (anisotropy is not represented and the result says so); a time-domain run uses one value per material across its bandwidth; interface materials are listed, not modeled as layers |
+| Structures in the full-wave solver: an assembly written into the grid's cell materials (rigid and pressure-release treatments included), property fields (density, speed, attenuation) exact or in stated levels (RES-META-018) | Tested | implemented with limitations: stepped at the cell size (cells across the smallest feature reported); at most 255 materials per grid; verified in 2D; 3D grids are filled the same way but not validated |
+| Layered fluids in the frequency domain: transfer matrices, reflection / transmission / absorbed power at normal and oblique incidence, Bloch wavenumber and stop bands of a repeated cell (RES-META-018) | Tested | fully implemented for fluids; analytical; a solid layer is a fluid (exact at normal incidence only) |
+| Full-wave solver against the layered model on a periodic stack (pass bands and stop band) | Tested | two formulations of the same physics agree within 0.02 in transmitted power |
+| Fidelity classes (six) named by every result | Tested | `metastructure/Fidelity.h` |
+| Bloch-Floquet analysis of periodic fluids: plane-wave expansion for any lattice in one and two dimensions, bands along high-symmetry or custom paths, convergence against a coarser truncation (RES-META-019) | Tested | implemented with limitations: fluids only (no shear waves), lossless, non-dispersive; rigid bodies and lumped resonators refused; light inclusions in a heavy fluid converge slowly (reported); against the empty lattice, the layered relation, the mixing rule and reference values |
+| Bloch-Floquet analysis in three dimensions | Partial | the same formulation runs for a cubic or custom 3D lattice and reproduces the empty lattice; no 3D structure is validated beyond that, and mode inspection is 1D / 2D only |
+| Band gaps: edges, where they lie, width, relative width; complete on the path against directional; whole-zone check (RES-META-020) | Tested | "complete" is established on the sampled path and, where asked, on a zone grid; it is a statement about the infinite periodic cell |
+| Bloch-periodic faces in the full-wave solver | Missing | not implemented: band structures come from the plane-wave expansion; the full-wave solver checks finite structures |
+| Elastic waves in engineered structures (shear, flexural band structures of continua) | Missing | not implemented: the mechanical domain has structural elements and the one-dimensional periodic rod; no elastic metamaterial field solver is claimed |
 
 ## Multiscale material modeling — `docs/requirements/multiscale.md`, `docs/materials/MULTISCALE_ARCHITECTURE.md`
 
@@ -567,6 +576,20 @@ Each capability is reported as fully implemented, implemented with limitations, 
 | Magnetostrictive rods: linear piezomagnetic actuator and coil harvester (RES-CONV-004) | Tested | linear about a bias only: no hysteresis, saturation or Delta-E effect |
 | Photovoltaic cells: single-diode circuit (Newton and Lambert W), spectral photocurrent, temperature, a term-by-term light budget (RES-CONV-005) | Tested | no semiconductor transport; a scaled black-body spectrum unless one is given |
 | Acoustic to electrical chain: a duct plane wave, a piezoelectric plate, a load (RES-CONV-006) | Tested | 1D plane wave; nothing behind the plate |
+
+## The Electric Bell (milestone 30) — `docs/requirements/electric_bell.md`, `docs/physics/ELECTRIC_BELL.md`
+
+Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
+
+| Capability | State | Notes |
+|---|---|---|
+| The audit before the model: reusable and missing models and couplings, numerical limits, prerequisites (RES-BELL-001) | Documented | a document; it adds no capability |
+| One parameterized definition: source, medium, layered cantilever with its mounting, transducer layers, electrodes, load network; JSON form; parameters by path; refusals with reasons (RES-BELL-002) | Tested | a definition: it computes no response by itself. The source is prescribed (no bell shell is solved); the resonator is a layered cantilever only; baffle or sealed housing only |
+| The reference configuration, its lumped properties and four fidelity labels (RES-BELL-003) | Tested | reduced-order: one Rayleigh mode, 1.5 % above the exact beam frequency; handbook constants, not a measured device |
+| Prescribed acoustic excitation: monopole, dipole, plane wave; harmonic, tone burst, sweep; exact pressure and velocity; transient fields (RES-BELL-004) | Tested | prescribed: no source dynamics; free field; transients in lossless media only |
+| The acoustic environment: density, speed of sound, attenuation, ambient pressure; air, water, the acoustic module's media; baffle or housing (RES-BELL-005) | Tested | no room, no finite-baffle diffraction |
+| Sound pressure loading a face, integrated in amplitude and phase, and the face's radiation resistance; `acoustic.pressure-to-structure` external (RES-BELL-006) | Tested | flat shielded rectangular face; radiation for k L < 1 only; added mass estimated, not applied; not an engine participant |
+| The chain's response: the coupled solution, the ledger | Missing | REQ-CHAT-20261128-062 and later |
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`
 
@@ -665,3 +688,4 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), 
 | Nonlinear frequency and amplitude response: stepped sweeps up and down, hysteresis, jumps (as observations), the linear prediction, and the branch of periodic responses by continuation (`nonlinear-frequency-sweep`, `nonlinear-amplitude-sweep`; RES-ADS-007) | 1 | lumped networks; sweeps reach only stable responses; isolated branches are not found |
 | Stability: equilibria by Jacobian eigenvalues, periodic responses by shooting and Floquet multipliers, limit cycles (`stability` study; RES-ADS-008) | 2 | local statements only, and stated as such; no global (Lyapunov) stability, no basins of attraction |
 | Bifurcations with their evidence: saddle-node, period-doubling, Neimark-Sacker along a continued branch; Hopf of an equilibrium (RES-ADS-009) | 2 | detection on one branch; no branch switching, no continuation of period-doubled or torus branches, no chaos measures |
+| Coupled nonlinear resonators: nonlinear coupling elements, energy by resonator and by coupling, dissipation and external work, transfer and localization, modes of the linearized network (`coupled-resonators`; RES-ADS-010, -011) | 1 | lumped; beams and membranes through their modal parameters; independent resonators are refused as an array; internal resonance and synchronization are not analysed by a dedicated method |

@@ -93,6 +93,7 @@ const std::vector<Reference>& registry()
     {"coupling", "thermal.temperature-to-mechanical-properties", "CoupledValidation.TemperatureDependentModulusScalesTheThermalStress", "closed-form", "", "sigma = -(E0 + slope dT) alpha dT/(1 - nu)"},
     {"coupling", "mechanics.deformation-to-geometry", "StateEvolution.ThermoMechanicalStressFollowsTheTemperature", "closed-form", "", "updated thickness d (1 + alpha dT (1+nu)/(1-nu))"},
     {"coupling", "thermal.uniform-expansion", "CavityHeating.FeedbackConvergesToTheLumpedFixedPoint", "independent-implementation", "", "a scalar fixed point with the cavity re-analysed by bisection"},
+    {"coupling", "acoustic.pressure-to-structure", "AcousticLoading.AMatchedResonatorAbsorbsTheLargestCrossSectionOfASimpleSource", "closed-form", "", "the largest absorption cross-section of a simple source, lambda^2/(2 pi) in a baffle and lambda^2/(4 pi) in free space, from the separately computed load and radiation resistance"},
     {"coupling", "mechanics.structure-to-acoustic.rayleigh", "MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis", "closed-form", "", "baffled piston far field rho omega^2 w A/(2 pi r)"},
     {"material-state", "mechanics.j2.point", "Plasticity.ElasticThenHardeningAgainstTheBilinearLaw", "closed-form", "", "the bilinear law written in the test; tangent E H/(E+H)"},
     {"material-state", "mechanics.j2.bar", "Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress", "closed-form", "", "the analytic two-segment bar P(u), first yield and residual displacement"},
@@ -126,6 +127,7 @@ const std::vector<Reference>& registry()
     {"adaptive", "nonlinear-frequency-sweep", "NonlinearResponse.ContinuationFollowsTheBranchThroughItsTwoSaddleNodes", "independent-implementation", "", "the fold (jump) frequencies and the three amplitudes of the harmonic-balance Duffing response"},
     {"adaptive", "nonlinear-amplitude-sweep", "NonlinearResponse.AnAmplitudeSweepAboveResonanceIsHysteretic", "independent-implementation", "", "the fold forces of the harmonic-balance Duffing response"},
     {"adaptive", "stability", "Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues", "closed-form", "", "eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells"},
+    {"adaptive", "coupled-resonators", "EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold", "published-benchmark", "", "the self-trapping threshold A^2 = 16 kc / (3 alpha) of the discrete self-trapping dimer (Kenkre and Campbell 1986); the linear beat period"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;

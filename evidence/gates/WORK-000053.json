@@ -1,0 +1,42 @@
+{
+ "work": "WORK-000053",
+ "runs": [
+  {
+   "at": "2026-11-29T08:50:46.611286+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000053",
+   "request": "2026-11-28-2-1-acoustic-source-support-an-req-chat-20261128-058.md",
+   "request_id": "REQ-CHAT-20261128-058",
+   "request_fingerprint": "5e2e5c61013646c41e59b50e6356cc1cd28edbdccf4ae6c64d4e1070bc197e39",
+   "request_code_paths": [
+    "demos/scenarios/electric-bell.json",
+    "src/core/acoustics/Excitation.cpp",
+    "src/core/acoustics/Excitation.h",
+    "src/core/acoustics/SourceExcitation.cpp",
+    "src/core/acoustics/SourceExcitation.h",
+    "src/core/coupling/AcousticLoading.cpp",
+    "src/core/coupling/AcousticLoading.h",
+    "src/core/coupling/CouplingModels.cpp",
+    "src/core/coupling/ElectricBell.cpp",
+    "src/core/coupling/ElectricBell.h",
+    "tests/core/test_acoustic_loading.cpp",
+    "tests/core/test_electric_bell.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T033708-996249"
+   ],
+   "evidence": [
+    "VER-000052"
+   ],
+   "head": "c080e19c2e26e995fefcaea426025e042555d4d3",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "24 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

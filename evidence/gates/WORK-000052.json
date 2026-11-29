@@ -1,0 +1,63 @@
+{
+ "work": "WORK-000052",
+ "runs": [
+  {
+   "at": "2026-11-29T07:50:46.089730+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000052",
+   "request": "2026-11-28-part-iv-dispersion-and-band-st-req-chat-20261128-078.md",
+   "request_id": "REQ-CHAT-20261128-078",
+   "request_fingerprint": "073ef2bd69e01fb08a2c4f6ef32966fcb4e135f454d048c08ef372fcc1309f97",
+   "request_code_paths": [
+    "src/core/acoustics/BlochAcoustics.cpp",
+    "src/core/acoustics/BlochAcoustics.h",
+    "src/core/metastructure/Dispersion.cpp",
+    "src/core/metastructure/Dispersion.h",
+    "tests/core/test_acoustic_bloch.cpp"
+   ],
+   "test_runs": [],
+   "evidence": [
+    "VER-000051"
+   ],
+   "head": "e72c1e36f8e1a8e4920666509c830b6189cb7c15",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [
+    "No recorded test run linked (**Test-Run:** <run id> from scripts/run_tests.py) but the request changed code: src/core/acoustics/BlochAcoustics.cpp, src/core/acoustics/BlochAcoustics.h, src/core/metastructure/Dispersion.cpp, src/core/metastructure/Dispersion.h, tests/core/test_acoustic_bloch.cpp"
+   ],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 12
+  },
+  {
+   "at": "2026-11-29T07:51:14.458779+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000052",
+   "request": "2026-11-28-part-iv-dispersion-and-band-st-req-chat-20261128-078.md",
+   "request_id": "REQ-CHAT-20261128-078",
+   "request_fingerprint": "073ef2bd69e01fb08a2c4f6ef32966fcb4e135f454d048c08ef372fcc1309f97",
+   "request_code_paths": [
+    "src/core/acoustics/BlochAcoustics.cpp",
+    "src/core/acoustics/BlochAcoustics.h",
+    "src/core/metastructure/Dispersion.cpp",
+    "src/core/metastructure/Dispersion.h",
+    "tests/core/test_acoustic_bloch.cpp"
+   ],
+   "test_runs": [
+    "20261129T023539-549172"
+   ],
+   "evidence": [
+    "VER-000051"
+   ],
+   "head": "e72c1e36f8e1a8e4920666509c830b6189cb7c15",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
