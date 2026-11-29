@@ -1,0 +1,655 @@
+// The demonstration standard, data side (REQ-CHAT-20261128-183, RES-DEMO-013..016,
+// ADR-000246): narration as one text per step with a checked honesty rule; the voice from a
+// recording, then the synthesizer, then none; the video planned from the frames and clips at
+// their recorded times; tours with optional stops; and every bundled demonstration narrated.
+#include "demo/Demo.h"
+#include "demo/Narration.h"
+#include "demo/Recording.h"
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+
+using namespace resonant::demo;
+using json = nlohmann::json;
+
+namespace {
+const std::filesystem::path kSource = RESONANT_SOURCE_DIR;
+
+json sequenceJson(const json& steps)
+{
+    return {{"format", kSequenceFormat}, {"version", 1}, {"id", "test"}, {"steps", steps}};
+}
+
+// A folder of this test's own, emptied first.
+std::filesystem::path scratch(const std::string& name)
+{
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / ("resonant-narration-" + name);
+    std::error_code error;
+    std::filesystem::remove_all(folder, error);
+    std::filesystem::create_directories(folder);
+    return folder;
+}
+
+// A PCM WAV file of `seconds` of a quiet tone: 16-bit mono at 8 kHz.
+void writeWav(const std::filesystem::path& file, double seconds)
+{
+    const std::uint32_t rate = 8000, samples = static_cast<std::uint32_t>(std::lround(seconds * rate)), bytes = samples * 2;
+    std::ofstream out(file, std::ios::binary);
+    const auto u32 = [&](std::uint32_t v) { out.write(reinterpret_cast<const char*>(&v), 4); };
+    const auto u16 = [&](std::uint16_t v) { out.write(reinterpret_cast<const char*>(&v), 2); };
+    out.write("RIFF", 4);
+    u32(36 + bytes);
+    out.write("WAVEfmt ", 8);
+    u32(16);
+    u16(1);
+    u16(1);
+    u32(rate);
+    u32(rate * 2);
+    u16(2);
+    u16(16);
+    out.write("data", 4);
+    u32(bytes);
+    for (std::uint32_t k = 0; k < samples; ++k)
+        u16(static_cast<std::uint16_t>(static_cast<std::int16_t>(2000.0 * std::sin(2.0 * 3.14159265358979 * 440.0 * k / rate))));
+}
+
+int countOf(const std::string& text, const std::string& what)
+{
+    int n = 0;
+    for (size_t at = text.find(what); at != std::string::npos; at = text.find(what, at + what.size()))
+        ++n;
+    return n;
+}
+
+bool has(const std::vector<std::string>& arguments, const std::string& value)
+{
+    return std::find(arguments.begin(), arguments.end(), value) != arguments.end();
+}
+}  // namespace
+
+// --- narration ------------------------------------------------------------------------------
+
+TEST(DemoNarration, ANarrationIsOneTextGivenAsAStringOrWithARecording)
+{
+    auto s = sequenceFromJson(sequenceJson(
+        {{{"id", "plain"}, {"action", "presenter"}, {"narration", "The array makes a beam."}},
+         {{"id", "voiced"}, {"action", "presenter"}, {"narration", {{"text", "A recorded line."}, {"audio", "demos/audio/test/voiced.wav"}}}},
+         {{"id", "old"}, {"action", "pause"}, {"params", {{"text", "An older pause text."}}}},
+         {{"id", "described"}, {"action", "pause"}, {"description", "Only a description."}},
+         {{"id", "silent"}, {"action", "presenter"}, {"description", "Says nothing."}}}));
+    ASSERT_TRUE(s.ok()) << s.message();
+    const auto& steps = s.value().steps;
+    EXPECT_EQ(narrationText(steps[0]), "The array makes a beam.");
+    EXPECT_EQ(steps[1].narration.audio, "demos/audio/test/voiced.wav");
+    // A pause written before narration existed is narrated by its text (or its description).
+    EXPECT_EQ(narrationText(steps[2]), "An older pause text.");
+    EXPECT_EQ(narrationText(steps[3]), "Only a description.");
+    EXPECT_TRUE(narrationText(steps[4]).empty());
+    // It survives a round trip, in the short form when there is no recording.
+    const json again = toJson(s.value());
+    EXPECT_EQ(again["steps"][0]["narration"], "The array makes a beam.");
+    EXPECT_EQ(again["steps"][1]["narration"]["audio"], "demos/audio/test/voiced.wav");
+    EXPECT_FALSE(again["steps"][2].contains("narration"));
+    auto reread = sequenceFromJson(again);
+    ASSERT_TRUE(reread.ok()) << reread.message();
+    EXPECT_EQ(reread.value().steps[1].narration.text, "A recorded line.");
+    // Not a text and not an object, or an empty one: refused.
+    EXPECT_FALSE(sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"narration", 3}}})).ok());
+    EXPECT_FALSE(sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"narration", {{"audio", "a.wav"}}}}})).ok());
+}
+
+TEST(DemoNarration, TheProvenanceIsTheCaptionsAndExplanatoryNarrationHoldsNoNumber)
+{
+    // Without a caption a narration is explanatory, and then it holds no number.
+    auto words = sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"narration", "Sixteen elements, driven in phase."}}}));
+    ASSERT_TRUE(words.ok()) << words.message();
+    EXPECT_EQ(narrationProvenance(words.value().steps[0]), "explanatory");
+    auto number = sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"narration", "The peak is 142 pascal."}}}));
+    ASSERT_FALSE(number.ok());
+    EXPECT_NE(number.message().find("explanatory narration holds no number"), std::string::npos) << number.message();
+    // The same number on a step whose caption says where it comes from is accepted, with that provenance.
+    for (const char* provenance : {"computed", "idealized", "synthetic", "measured"}) {
+        auto stated = sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"narration", "The peak is 142 pascal."},
+                                                      {"caption", {{"text", "Peak of the field"}, {"provenance", provenance}}}}}));
+        ASSERT_TRUE(stated.ok()) << stated.message();
+        EXPECT_EQ(narrationProvenance(stated.value().steps[0]), provenance);
+        EXPECT_TRUE(narrationProblem(stated.value().steps[0]).empty());
+    }
+    // An explanatory caption does not license a number either.
+    EXPECT_FALSE(sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"narration", "About 16 Hz."},
+                                                 {"caption", {{"text", "In words"}, {"provenance", "explanatory"}}}}}))
+                     .ok());
+    // An older pause text is left valid (it loads), and the rule still names its problem.
+    auto old = sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "pause"}, {"params", {{"text", "The S11 is stored."}}}}}));
+    ASSERT_TRUE(old.ok()) << old.message();
+    EXPECT_FALSE(narrationProblem(old.value().steps[0]).empty());
+}
+
+TEST(DemoNarration, ARecordedNarrationIsAReadableWavInsideTheResources)
+{
+    const auto withAudio = [](const std::string& audio) {
+        return sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"narration", {{"text", "A line."}, {"audio", audio}}}}}));
+    };
+    EXPECT_TRUE(withAudio("demos/audio/a/x.wav").ok());
+    for (const char* bad : {"/abs/x.wav", "../outside/x.wav", "demos/audio/x.mp3", ".wav"}) {
+        auto s = withAudio(bad);
+        ASSERT_FALSE(s.ok()) << bad;
+        EXPECT_NE(s.message().find(".wav file inside the resources"), std::string::npos) << s.message();
+    }
+    // The duration comes from the file itself.
+    const auto folder = scratch("wav");
+    writeWav(folder / "line.wav", 1.25);
+    auto seconds = wavSeconds(folder / "line.wav");
+    ASSERT_TRUE(seconds.ok()) << seconds.message();
+    EXPECT_NEAR(seconds.value(), 1.25, 1e-3);
+    std::ofstream(folder / "text.wav") << "not audio at all";
+    EXPECT_FALSE(wavSeconds(folder / "text.wav").ok());
+    EXPECT_FALSE(wavSeconds(folder / "absent.wav").ok());
+    {
+        // A header without samples is not a clip.
+        writeWav(folder / "empty.wav", 0.0);
+        EXPECT_FALSE(wavSeconds(folder / "empty.wav").ok());
+    }
+
+    // A demonstration that names a recording which is not there is reported, not loaded without it.
+    std::filesystem::create_directories(folder / "demos/profiles");
+    std::filesystem::create_directories(folder / "demos/sequences");
+    json profile = {{"format", kProfileFormat}, {"version", 1}, {"id", "voiced"}, {"name", "Voiced"}, {"sequence", "demos/sequences/voiced.json"},
+                    {"story", {{"problem", "p"}, {"calculate", "c"}, {"assumptions", "a"}}}};
+    std::ofstream(folder / "demos/profiles/voiced.json") << profile.dump();
+    json sequence = sequenceJson({{{"id", "say"}, {"action", "presenter"}, {"narration", {{"text", "A line."}, {"audio", "demos/audio/voiced/say.wav"}}}}});
+    std::ofstream(folder / "demos/sequences/voiced.json") << sequence.dump();
+    DemoLibrary missing = loadDemoLibrary(folder);
+    EXPECT_TRUE(missing.demos.empty());
+    ASSERT_EQ(missing.errors.size(), 1u);
+    EXPECT_NE(missing.errors.front().find("demos/audio/voiced/say.wav does not exist"), std::string::npos) << missing.errors.front();
+    std::filesystem::create_directories(folder / "demos/audio/voiced");
+    writeWav(folder / "demos/audio/voiced/say.wav", 0.5);
+    DemoLibrary present = loadDemoLibrary(folder);
+    EXPECT_TRUE(present.errors.empty());
+    EXPECT_EQ(present.demos.size(), 1u);
+}
+
+TEST(DemoNarration, TheVoiceComesFromARecordingThenTheSynthesizerThenNone)
+{
+    const auto folder = scratch("voice");
+    std::filesystem::create_directories(folder / "demos/audio/t");
+    writeWav(folder / "demos/audio/t/say.wav", 0.75);
+    std::ofstream(folder / "demos/audio/t/broken.wav") << "noise";
+    DemoStep recorded;
+    recorded.id = "say";
+    recorded.action = "presenter";
+    recorded.narration = {"A recorded line.", "demos/audio/t/say.wav"};
+    DemoStep plain = recorded;
+    plain.narration.audio.clear();
+    DemoStep broken = recorded;
+    broken.narration.audio = "demos/audio/t/broken.wav";
+    DemoStep silent;
+    silent.id = "silent";
+    silent.action = "presenter";
+    const VoiceTools with{"/usr/bin/espeak-ng", "", "", "", ""}, without{};
+
+    // (a) the step's recording, whether or not a synthesizer exists;
+    for (const VoiceTools& tools : {with, without}) {
+        const VoicePlan plan = planVoice(recorded, folder, tools, true);
+        EXPECT_EQ(plan.source, VoiceSource::Recorded);
+        EXPECT_EQ(plan.file, (folder / "demos/audio/t/say.wav").string());
+    }
+    // (b) else the configured voice command, before espeak-ng;
+    VoiceTools configured = with;
+    configured.voiceCommand = "speak --text {text} --out {out}";
+    configured.voiceEngine = "local-neural-voice";
+    const VoicePlan own = planVoice(plain, folder, configured, true);
+    EXPECT_EQ(own.source, VoiceSource::Synthesized);
+    EXPECT_TRUE(own.command);
+    EXPECT_EQ(own.engine, "local-neural-voice");
+    EXPECT_EQ(planVoice(recorded, folder, configured, true).source, VoiceSource::Recorded);  // a recording still comes first
+    // an engine "named" by a path is not named at all: no path reaches a manifest;
+    configured.voiceEngine = "/somewhere/private/voice";
+    EXPECT_EQ(planVoice(plain, folder, configured, true).engine, kUnnamedEngine);
+    // (c) else espeak-ng, when it is installed;
+    const VoicePlan robot = planVoice(plain, folder, with, true);
+    EXPECT_EQ(robot.source, VoiceSource::Synthesized);
+    EXPECT_FALSE(robot.command);
+    EXPECT_EQ(robot.engine, kEspeakEngine);
+    // (d) else none, with the reason.
+    const VoicePlan none = planVoice(plain, folder, without, true);
+    EXPECT_EQ(none.source, VoiceSource::None);
+    EXPECT_NE(none.reason.find("espeak-ng"), std::string::npos) << none.reason;
+    EXPECT_NE(none.reason.find("shown on screen only"), std::string::npos) << none.reason;
+    // A recording that cannot be used is reported; a synthetic voice does not quietly replace it.
+    const VoicePlan unusable = planVoice(broken, folder, with, true);
+    EXPECT_EQ(unusable.source, VoiceSource::None);
+    EXPECT_NE(unusable.reason.find("cannot be used"), std::string::npos) << unusable.reason;
+    // No voice asked for, or nothing to say: none, and it says which.
+    EXPECT_EQ(planVoice(recorded, folder, with, false).source, VoiceSource::None);
+    EXPECT_NE(planVoice(recorded, folder, with, false).reason.find("no voice was asked for"), std::string::npos);
+    EXPECT_NE(planVoice(silent, folder, with, true).reason.find("no narration"), std::string::npos);
+    EXPECT_EQ(std::string(toString(VoiceSource::Synthesized)), "synthesized");
+}
+
+TEST(DemoNarration, TheRunStatesWhichVoiceWasUsedAndWhatItIs)
+{
+    const VoiceTools with{"/usr/bin/espeak-ng", "", "", "", ""};
+    const json synthesized = voiceStatement(0, {{"espeak-ng", 5}}, 0, with, true);
+    EXPECT_EQ(synthesized["voice"], "synthesized");
+    const std::string said = synthesized["statement"];
+    // A synthesized voice is the application's narration: not a measurement, not a person.
+    EXPECT_NE(said.find("espeak-ng"), std::string::npos) << said;
+    EXPECT_NE(said.find("not a measurement"), std::string::npos) << said;
+    EXPECT_NE(said.find("a recording per step or a configured voice replaces it"), std::string::npos) << said;
+    EXPECT_EQ(synthesized["engines"]["espeak-ng"], 5);
+    EXPECT_EQ(synthesized["voiceCommand"], "not configured");
+    // A configured engine is named (a name, never a path) and called what it is: synthetic speech.
+    VoiceTools configured = with;
+    configured.voiceCommand = "speak {text} {out}";
+    configured.voiceEngine = "local-neural-voice";
+    const json engine = voiceStatement(0, {{"local-neural-voice", 4}, {"espeak-ng", 1}}, 0, configured, true);
+    EXPECT_EQ(engine["voice"], "synthesized");
+    EXPECT_EQ(engine["synthesized"], 5);
+    EXPECT_EQ(engine["engines"]["local-neural-voice"], 4);
+    EXPECT_EQ(engine["voiceCommand"], "configured (local-neural-voice)");
+    const std::string named = engine["statement"];
+    EXPECT_NE(named.find("synthetic voice from the configured voice engine 'local-neural-voice'"), std::string::npos) << named;
+    EXPECT_NE(named.find("not a live human recording"), std::string::npos) << named;
+    EXPECT_EQ(engine.dump().find("speak {text}"), std::string::npos);  // the command line itself is nobody's business
+    const json mixed = voiceStatement(2, {{"espeak-ng", 3}}, 1, with, true);
+    EXPECT_EQ(mixed["voice"], "recorded and synthesized");
+    EXPECT_NE(mixed["statement"].get<std::string>().find("supplied material"), std::string::npos);
+    EXPECT_NE(mixed["statement"].get<std::string>().find("without a voice"), std::string::npos);
+    EXPECT_EQ(voiceStatement(0, {}, 4, {}, true)["voice"], "none");
+    EXPECT_EQ(voiceStatement(0, {}, 4, {}, true)["synthesizer"], "not found");
+    EXPECT_NE(voiceStatement(0, {}, 4, with, false)["statement"].get<std::string>().find("No voice was asked for"), std::string::npos);
+    EXPECT_NE(voiceStatement(0, {}, 0, with, true)["statement"].get<std::string>().find("no narration"), std::string::npos);
+    // The text is the single source of both.
+    EXPECT_NE(synthesized["source"].get<std::string>().find("single source"), std::string::npos);
+
+    // Without a clip a narration stays for a reading time: longer for more words, never under two seconds.
+    EXPECT_DOUBLE_EQ(readingSeconds("Short."), 2.0);
+    EXPECT_NEAR(readingSeconds("one two three four five six seven eight nine ten eleven twelve thirteen"), 1.0 + 13 / 2.6, 1e-9);
+    EXPECT_GT(readingSeconds(std::string(400, 'a') + " b c d e f g h i j k l m n o p q r s t"), readingSeconds("a b c d"));
+
+    // The synthesizer is told the text after "--", so a line that begins with a dash is not an option.
+    const auto arguments = synthesizerArguments("-A dash first.", "out.wav");
+    ASSERT_GE(arguments.size(), 4u);
+    EXPECT_EQ(arguments.back(), "-A dash first.");
+    EXPECT_EQ(arguments[arguments.size() - 2], "--");
+    EXPECT_TRUE(has(arguments, "out.wav"));
+    EXPECT_EQ(playerArguments("/usr/bin/aplay", "clip.wav"), (std::vector<std::string>{"-q", "clip.wav"}));
+    EXPECT_TRUE(has(playerArguments("/usr/bin/ffplay", "clip.wav"), "-autoexit"));
+}
+
+// The voice command is the user's own command line: split into words here (no shell), with the
+// line and its file put in; lines an engine has spoken are kept by engine and text.
+TEST(DemoNarration, TheVoiceCommandIsATemplateRunWithoutAShell)
+{
+    EXPECT_EQ(splitCommand("python3 voice.py  --speaker 'Some One' --note \"a b\" --empty ''"),
+              (std::vector<std::string>{"python3", "voice.py", "--speaker", "Some One", "--note", "a b", "--empty", ""}));
+    EXPECT_TRUE(splitCommand("   ").empty());
+    auto line = voiceCommandArguments("speak --voice 'My Voice' --text {text} --out={out}", "It's \"quoted\"; $(not run) & more", "clips/a b.wav");
+    ASSERT_TRUE(line.ok()) << line.message();
+    // The text is one argument, exactly as written: nothing in it is interpreted.
+    EXPECT_EQ(line.value(), (std::vector<std::string>{"speak", "--voice", "My Voice", "--text", "It's \"quoted\"; $(not run) & more", "--out=clips/a b.wav"}));
+    // A narration that mentions a placeholder is spoken as it is.
+    auto literal = voiceCommandArguments("speak {text} {out}", "Write {out} here.", "x.wav");
+    ASSERT_TRUE(literal.ok());
+    EXPECT_EQ(literal.value()[1], "Write {out} here.");
+    EXPECT_NE(voiceCommandArguments("speak {text}", "a", "b").message().find("needs {text} and {out}"), std::string::npos);
+    EXPECT_FALSE(voiceCommandArguments("", "a", "b").ok());
+    // A command that takes a list is started once for all lines.
+    EXPECT_TRUE(voiceCommandIsBatch("speak --batch {batch}"));
+    EXPECT_FALSE(voiceCommandIsBatch("speak {text} {out}"));
+    auto batch = voiceBatchArguments("speak --batch {batch}", "lines.tsv");
+    ASSERT_TRUE(batch.ok());
+    EXPECT_EQ(batch.value(), (std::vector<std::string>{"speak", "--batch", "lines.tsv"}));
+    EXPECT_FALSE(voiceBatchArguments("speak {text} {out}", "lines.tsv").ok());
+    EXPECT_EQ(voiceBatchList({{"a.wav", "First line."}, {"b.wav", "Second\tline,\nstill one."}}), "a.wav\tFirst line.\nb.wav\tSecond line, still one.\n");
+    // The cache: the same engine and text give the same name; another engine or text, another.
+    const std::string name = voiceCacheName("local-neural-voice", "The array makes a beam.");
+    EXPECT_EQ(name.size(), 64u + 4u);
+    EXPECT_EQ(name, voiceCacheName("local-neural-voice", "The array makes a beam."));
+    EXPECT_NE(name, voiceCacheName("local-neural-voice", "The array makes a beam!"));
+    EXPECT_NE(name, voiceCacheName("espeak-ng", "The array makes a beam."));
+    EXPECT_EQ(sha256OfText("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+
+    // Configured by the environment; "none" switches it off.
+    setenv("RESONANT_NARRATION_COMMAND", "speak {text} {out}", 1);
+    setenv("RESONANT_NARRATION_ENGINE", "local-neural-voice", 1);
+    EXPECT_EQ(findVoiceTools().voiceCommand, "speak {text} {out}");
+    EXPECT_EQ(findVoiceTools().voiceEngine, "local-neural-voice");
+    unsetenv("RESONANT_NARRATION_ENGINE");
+    EXPECT_EQ(findVoiceTools().voiceEngine, kUnnamedEngine);
+    setenv("RESONANT_NARRATION_COMMAND", "none", 1);
+    EXPECT_TRUE(findVoiceTools().voiceCommand.empty());
+    unsetenv("RESONANT_NARRATION_COMMAND");
+    EXPECT_TRUE(findVoiceTools().voiceCommand.empty());
+}
+
+TEST(DemoNarration, TheToolsAreFoundOnThePathOrNamedByTheEnvironmentAndNeverRequired)
+{
+    EXPECT_FALSE(findProgram("sh").empty());
+    EXPECT_TRUE(findProgram("resonant-no-such-program").empty());
+    EXPECT_TRUE(findProgram("").empty());
+    EXPECT_TRUE(findProgram("/no/such/folder/ffmpeg").empty());
+    // "none" switches a tool off; a named program that does not exist is not found.
+    const char* before = std::getenv("RESONANT_FFMPEG");
+    const std::string saved = before ? before : "";
+    setenv("RESONANT_FFMPEG", "none", 1);
+    EXPECT_TRUE(findVoiceTools().encoder.empty());
+    setenv("RESONANT_FFMPEG", "/no/such/ffmpeg", 1);
+    EXPECT_TRUE(findVoiceTools().encoder.empty());
+    setenv("RESONANT_FFMPEG", findProgram("sh").c_str(), 1);
+    EXPECT_EQ(findVoiceTools().encoder, findProgram("sh"));
+    if (before)
+        setenv("RESONANT_FFMPEG", saved.c_str(), 1);
+    else
+        unsetenv("RESONANT_FFMPEG");
+}
+
+TEST(DemoNarration, EveryBundledDemonstrationIsNarratedHonestly)
+{
+    const DemoLibrary library = loadDemoLibrary(kSource);
+    ASSERT_TRUE(library.errors.empty()) << library.errors.front();
+    for (const char* id : {"demo-a-overview", "demo-b-acoustic-focusing", "demo-c-passive-focusing", "demo-d-mechanical-resonance", "demo-e-rf-antennas",
+                           "demo-f-inverse-design", "demo-g-experimental-correlation", "demo-h-python-automation"})
+        EXPECT_NE(library.find(id), nullptr) << id;
+    for (const LoadedDemo& d : library.demos) {
+        if (d.profile.status == "planned")
+            continue;
+        SCOPED_TRACE(d.profile.id);
+        int narrated = 0;
+        for (const DemoStep& s : d.sequence.steps) {
+            const std::string text = narrationText(s);
+            if (text.empty())
+                continue;
+            ++narrated;
+            SCOPED_TRACE(s.id);
+            // The rule holds for what is shown and spoken, older pause texts included.
+            EXPECT_TRUE(narrationProblem(s).empty()) << text;
+            // A step that calculates says where its result comes from.
+            if (s.action == "run" || s.action == "experiment-data" || s.action == "python" || s.action == "promote") {
+                EXPECT_NE(narrationProvenance(s), "explanatory") << "a calculating step's narration needs a caption with its provenance";
+            }
+            // A sentence, not a label: it ends like one and is short enough to be read on screen.
+            EXPECT_GE(text.size(), 20u) << text;
+            EXPECT_LE(text.size(), 240u) << text;
+            EXPECT_TRUE(text.back() == '.' || text.back() == ',' || text.back() == ':') << text;
+        }
+        // The standard: a demonstration introduces itself and narrates its steps.
+        EXPECT_FALSE(narrationText(d.sequence.steps.front()).empty()) << "the first step introduces the demonstration";
+        EXPECT_GE(narrated, 5);
+        // Every simulation it runs is narrated.
+        for (const DemoStep& s : d.sequence.steps)
+            if (s.action == "run") {
+                EXPECT_FALSE(narrationText(s).empty()) << s.id;
+            }
+    }
+    // Synthetic data is called synthetic wherever it is spoken about (demonstration G).
+    const LoadedDemo* g = library.find("demo-g-experimental-correlation");
+    ASSERT_NE(g, nullptr);
+    int synthetic = 0;
+    for (const DemoStep& s : g->sequence.steps)
+        if (s.action == "experiment-data" || s.id == "explain-import" || s.id == "explain-compare") {
+            EXPECT_EQ(narrationProvenance(s), "synthetic") << s.id;
+            EXPECT_NE(s.caption.find("not a measurement"), std::string::npos) << s.id;
+            ++synthetic;
+        }
+    EXPECT_EQ(synthetic, 4);
+    EXPECT_NE(narrationText(g->sequence.steps.front()).find("synthetic"), std::string::npos);
+}
+
+// --- the video ------------------------------------------------------------------------------
+
+TEST(DemoRecording, FramesArePlacedAtTheirTimesAndClipsWhereTheirStepsBegan)
+{
+    VideoRequest request;
+    request.fps = 10.0;
+    // Captured unevenly: a busy step delayed the third frame.
+    request.frames = {{"frame-000000.png", 0.0}, {"frame-000001.png", 0.5}, {"frame-000002.png", 2.0}};
+    request.clips = {{"say", "narration/001-say.wav", 0.5, 1.0}, {"more", "narration/002-more.wav", 1.75, 0.5}};
+    request.output = "demo.mp4";
+    auto plan = planVideo(request);
+    ASSERT_TRUE(plan.ok()) << plan.message();
+    const VideoPlan& p = plan.value();
+    // The last frame at 2.0 s, the last word at 2.25 s, half a second of tail: 2.75 s, 28 frames at 10 per second.
+    EXPECT_EQ(p.frames, 28);
+    EXPECT_NEAR(p.seconds, 2.8, 1e-9);
+    // Each video frame shows the newest captured frame at its instant: the three captured frames stay for
+    // 5, 15 and 8 video frames - whole frames, so nothing drifts (and the format's closing repeat).
+    EXPECT_EQ(p.frameList, "ffconcat version 1.0\n"
+                           "file 'frame-000000.png'\nduration 0.500000\n"
+                           "file 'frame-000001.png'\nduration 1.500000\n"
+                           "file 'frame-000002.png'\nduration 0.800000\n"
+                           "file 'frame-000002.png'\n");
+    EXPECT_EQ(p.frameList.rfind("ffconcat version 1.0\n", 0), 0u);
+    // Each clip is an input, delayed to the time its step began.
+    EXPECT_TRUE(p.audio);
+    EXPECT_TRUE(has(p.arguments, "narration/001-say.wav"));
+    EXPECT_TRUE(has(p.arguments, "narration/002-more.wav"));
+    const auto filter = std::find(p.arguments.begin(), p.arguments.end(), "-filter_complex");
+    ASSERT_NE(filter, p.arguments.end());
+    const std::string graph = *(filter + 1);
+    EXPECT_NE(graph.find("[1:a]"), std::string::npos) << graph;
+    EXPECT_NE(graph.find("adelay=500:all=1[a1]"), std::string::npos) << graph;
+    EXPECT_NE(graph.find("adelay=1750:all=1[a2]"), std::string::npos) << graph;
+    EXPECT_NE(graph.find("amix=inputs=2:normalize=0"), std::string::npos) << graph;
+    EXPECT_NE(graph.find("fps=10.000"), std::string::npos) << graph;
+    // H.264 and AAC in an MP4 every player reads; the output is the last argument; nothing waits for input.
+    for (const char* needed : {"libx264", "aac", "-nostdin", "frames/video-frames.txt", "+faststart"})
+        EXPECT_TRUE(has(p.arguments, needed)) << needed;
+    EXPECT_NE(graph.find("format=yuv420p"), std::string::npos);
+    EXPECT_NE(graph.find("scale=trunc(iw/2)*2:trunc(ih/2)*2"), std::string::npos);
+    EXPECT_EQ(p.arguments.back(), "demo.mp4");
+    const auto t = std::find(p.arguments.begin(), p.arguments.end(), "-t");
+    ASSERT_NE(t, p.arguments.end());
+    EXPECT_EQ(*(t + 1), "2.800");
+}
+
+TEST(DemoRecording, ANarrationLongerThanThePictureExtendsTheVideoAndOneClipNeedsNoMix)
+{
+    VideoRequest request;
+    request.fps = 30.0;
+    request.frames = {{"frame-000000.png", 0.0}, {"frame-000001.png", 1.0}};
+    request.clips = {{"say", "narration/001-say.wav", 0.5, 4.0}};
+    auto plan = planVideo(request);
+    ASSERT_TRUE(plan.ok()) << plan.message();
+    // The voice ends at 4.5 s: the last picture stays until then (and the tail).
+    EXPECT_EQ(plan.value().frames, 150);
+    EXPECT_NEAR(plan.value().seconds, 5.0, 1e-9);
+    const std::string graph = *(std::find(plan.value().arguments.begin(), plan.value().arguments.end(), "-filter_complex") + 1);
+    EXPECT_EQ(graph.find("amix"), std::string::npos) << graph;
+    EXPECT_NE(graph.find("[a1]anull,apad[a]"), std::string::npos) << graph;
+}
+
+TEST(DemoRecording, WithoutClipsThereIsNoSoundTrackUnlessASilentOneIsAskedFor)
+{
+    VideoRequest request;
+    request.fps = 25.0;
+    request.frames = {{"frame-000000.png", 0.0}, {"frame-000001.png", 0.4}, {"it's.png", 0.8}};
+    auto mute = planVideo(request);
+    ASSERT_TRUE(mute.ok()) << mute.message();
+    EXPECT_FALSE(mute.value().audio);
+    EXPECT_FALSE(has(mute.value().arguments, "aac"));
+    EXPECT_FALSE(has(mute.value().arguments, "[a]"));
+    // A quote in a name is quoted the way the list format reads it.
+    EXPECT_NE(mute.value().frameList.find("file 'it'\\''s.png'"), std::string::npos) << mute.value().frameList;
+    request.silentTrack = true;
+    auto silent = planVideo(request);
+    ASSERT_TRUE(silent.ok());
+    EXPECT_TRUE(silent.value().audio);
+    EXPECT_TRUE(has(silent.value().arguments, "anullsrc=r=44100:cl=stereo"));
+    EXPECT_TRUE(has(silent.value().arguments, "1:a"));
+    EXPECT_TRUE(has(silent.value().arguments, "aac"));
+}
+
+TEST(DemoRecording, WhatCannotMakeAVideoIsRefusedWithTheReason)
+{
+    VideoRequest request;
+    EXPECT_NE(planVideo(request).message().find("no frames were captured"), std::string::npos);
+    request.frames = {{"a.png", 0.0}, {"b.png", 1.0}};
+    request.fps = 0.0;
+    EXPECT_NE(planVideo(request).message().find("frame rate"), std::string::npos);
+    request.fps = 30.0;
+    request.frames = {{"a.png", 1.0}, {"b.png", 0.5}};
+    EXPECT_NE(planVideo(request).message().find("not in time order"), std::string::npos);
+    request.frames = {{"a.png", 0.0}, {"b.png", 1.0}};
+    request.clips = {{"say", "", 0.0, 1.0}};
+    EXPECT_NE(planVideo(request).message().find("step 'say'"), std::string::npos);
+    request.clips = {{"say", "say.wav", 0.0, 0.0}};
+    EXPECT_FALSE(planVideo(request).ok());
+}
+
+TEST(DemoRecording, TheVideosOfATourAreJoinedInOrder)
+{
+    const std::string list = joinList({"demo-a/demo-a.mp4", "demo-b/demo-b.mp4"});
+    EXPECT_LT(list.find("demo-a/demo-a.mp4"), list.find("demo-b/demo-b.mp4"));
+    EXPECT_EQ(countOf(list, "file '"), 2);
+    const auto voiced = joinArguments("tour-videos.txt", "tour.mp4", true);
+    EXPECT_TRUE(has(voiced, "tour-videos.txt"));
+    EXPECT_TRUE(has(voiced, "aac"));
+    EXPECT_EQ(voiced.back(), "tour.mp4");
+    const auto mute = joinArguments("tour-videos.txt", "tour.mp4", false);
+    EXPECT_TRUE(has(mute, "-an"));
+    EXPECT_FALSE(has(mute, "aac"));
+}
+
+// --- tours ----------------------------------------------------------------------------------
+
+namespace {
+DemoLibrary libraryOf(const std::vector<std::pair<std::string, std::string>>& idsAndStatus)
+{
+    DemoLibrary library;
+    for (const auto& [id, status] : idsAndStatus) {
+        LoadedDemo d;
+        d.profile.id = id;
+        d.profile.name = "Demonstration " + id;
+        d.profile.status = status;
+        DemoStep step;
+        step.id = "only";
+        step.action = "presenter";
+        d.sequence.id = id;
+        d.sequence.steps.push_back(step);
+        library.demos.push_back(d);
+    }
+    return library;
+}
+json tourJson(const json& demos)
+{
+    return {{"format", kTourFormat}, {"version", 1}, {"id", "t"}, {"name", "A tour"}, {"demos", demos}};
+}
+}  // namespace
+
+TEST(DemoTours, ATourNamesDemonstrationsInOrderAndSurvivesARoundTrip)
+{
+    auto t = tourFromJson(tourJson({"one", {{"demo", "two"}, {"narration", "Next, the second."}}, {{"demo", "later"}, {"optional", true}}}));
+    ASSERT_TRUE(t.ok()) << t.message();
+    ASSERT_EQ(t.value().entries.size(), 3u);
+    EXPECT_EQ(t.value().entries[0].demo, "one");
+    EXPECT_FALSE(t.value().entries[0].optional);
+    EXPECT_EQ(t.value().entries[1].narration, "Next, the second.");
+    EXPECT_TRUE(t.value().entries[2].optional);
+    const json again = toJson(t.value());
+    EXPECT_EQ(again["demos"][0], "one");
+    EXPECT_EQ(again["demos"][2]["optional"], true);
+    auto reread = tourFromJson(again);
+    ASSERT_TRUE(reread.ok()) << reread.message();
+    EXPECT_EQ(reread.value().entries[1].narration, "Next, the second.");
+}
+
+TEST(DemoTours, BrokenToursAreRefusedWithTheReason)
+{
+    EXPECT_NE(tourFromJson({{"format", "something"}}).message().find("not a demonstration tour"), std::string::npos);
+    EXPECT_NE(tourFromJson(tourJson(json::array())).message().find("names no demonstration"), std::string::npos);
+    EXPECT_NE(tourFromJson(tourJson({"one", "one"})).message().find("named twice"), std::string::npos);
+    EXPECT_NE(tourFromJson(tourJson({{{"optional", true}}})).message().find("needs its demonstration's id"), std::string::npos);
+    EXPECT_FALSE(tourFromJson(tourJson({7})).ok());
+    // An introduction is said before anything is computed: words only.
+    EXPECT_NE(tourFromJson(tourJson({{{"demo", "one"}, {"narration", "A gain of 12 decibels awaits."}}})).message().find("holds no number"), std::string::npos);
+}
+
+TEST(DemoTours, OptionalStopsAreSkippedWithTheReasonAndAMissingStopIsAnError)
+{
+    const DemoLibrary library = libraryOf({{"one", "available"}, {"two", "partial"}, {"planned", "planned"}});
+    auto tour = tourFromJson(tourJson({"one", {{"demo", "not-written-yet"}, {"optional", true}}, "two", {{"demo", "planned"}, {"optional", true}}}));
+    ASSERT_TRUE(tour.ok()) << tour.message();
+    auto stops = resolveTour(tour.value(), library);
+    ASSERT_TRUE(stops.ok()) << stops.message();
+    ASSERT_EQ(stops.value().size(), 4u);
+    EXPECT_TRUE(stops.value()[0].plays);
+    EXPECT_FALSE(stops.value()[1].plays);
+    EXPECT_NE(stops.value()[1].reason.find("not in this installation"), std::string::npos) << stops.value()[1].reason;
+    EXPECT_TRUE(stops.value()[2].plays);  // a partial demonstration runs (and says what remains)
+    EXPECT_FALSE(stops.value()[3].plays);
+    EXPECT_NE(stops.value()[3].reason.find("planned, not implemented"), std::string::npos);
+    // The same stops, not optional: the tour cannot be run, and says which stop.
+    auto strict = tourFromJson(tourJson({"one", "not-written-yet"}));
+    ASSERT_TRUE(strict.ok());
+    auto refused = resolveTour(strict.value(), library);
+    ASSERT_FALSE(refused.ok());
+    EXPECT_NE(refused.message().find("not-written-yet"), std::string::npos) << refused.message();
+    EXPECT_NE(refused.message().find("not optional"), std::string::npos) << refused.message();
+    // A tour of nothing but absent optional stops has nothing to show.
+    auto empty = tourFromJson(tourJson({{{"demo", "a"}, {"optional", true}}}));
+    ASSERT_TRUE(empty.ok());
+    EXPECT_NE(resolveTour(empty.value(), library).message().find("none of its demonstrations"), std::string::npos);
+}
+
+TEST(DemoTours, AStopIsIntroducedByANarratedFirstStep)
+{
+    const DemoLibrary library = libraryOf({{"one", "available"}});
+    const LoadedDemo& demo = library.demos.front();
+    const DemoSequence said = withTourIntroduction(demo, {"one", false, "Next, the first one."});
+    ASSERT_EQ(said.steps.size(), 2u);
+    EXPECT_EQ(said.steps[0].id, kTourIntroductionStep);
+    EXPECT_EQ(said.steps[0].action, "pause");
+    EXPECT_EQ(narrationText(said.steps[0]), "Next, the first one.");
+    EXPECT_EQ(said.steps[1].id, "only");
+    EXPECT_TRUE(said.validate().ok());
+    // Without its own words, the demonstration's name introduces it.
+    EXPECT_EQ(narrationText(withTourIntroduction(demo, {"one", false, ""}).steps[0]), "Demonstration one");
+    // A name with a number in it is not spoken as an explanation.
+    LoadedDemo numbered = demo;
+    numbered.profile.name = "Mode 3 of the beam";
+    const DemoSequence plain = withTourIntroduction(numbered, {"one", false, ""});
+    EXPECT_TRUE(narrationProblem(plain.steps[0]).empty());
+    EXPECT_TRUE(plain.validate().ok());
+}
+
+TEST(DemoTours, TheBundledTourWalksEveryBundledDemonstration)
+{
+    const DemoLibrary library = loadDemoLibrary(kSource);
+    ASSERT_TRUE(library.errors.empty()) << library.errors.front();
+    const DemoTour* tour = library.findTour("standard-tour");
+    ASSERT_NE(tour, nullptr);
+    EXPECT_EQ(library.findTour("no-such-tour"), nullptr);
+    auto stops = resolveTour(*tour, library);
+    ASSERT_TRUE(stops.ok()) << stops.message();
+    std::vector<std::string> playing;
+    for (const TourStop& s : stops.value()) {
+        if (s.plays)
+            playing.push_back(s.entry.demo);
+        else
+            EXPECT_TRUE(s.entry.optional) << s.entry.demo;
+        EXPECT_FALSE(s.entry.narration.empty()) << s.entry.demo;
+    }
+    // The eight bundled demonstrations, in order, before whatever was added since.
+    const std::vector<std::string> first = {"demo-a-overview",    "demo-b-acoustic-focusing", "demo-c-passive-focusing",         "demo-d-mechanical-resonance",
+                                            "demo-e-rf-antennas", "demo-f-inverse-design",    "demo-g-experimental-correlation", "demo-h-python-automation"};
+    ASSERT_GE(playing.size(), first.size());
+    EXPECT_TRUE(std::equal(first.begin(), first.end(), playing.begin()));
+    // A tour file that cannot be resolved is reported by the library.
+    const auto folder = scratch("tours");
+    std::filesystem::create_directories(folder / "demos/profiles");
+    std::filesystem::create_directories(folder / "demos/tours");
+    std::ofstream(folder / "demos/tours/broken.json") << tourJson({"absent"}).dump();
+    const DemoLibrary broken = loadDemoLibrary(folder);
+    EXPECT_TRUE(broken.tours.empty());
+    ASSERT_FALSE(broken.errors.empty());
+    EXPECT_NE(broken.errors.back().find("broken.json"), std::string::npos) << broken.errors.back();
+}

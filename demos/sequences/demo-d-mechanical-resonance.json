@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-d-mechanical-resonance",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "D. Mechanical resonance",
  "steps": [
   {
@@ -15,7 +15,8 @@
    "expect": {
     "object": "ex-me-beam"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Mechanical resonance. This is an aluminium beam, clamped at one end and free at the other."
   },
   {
    "id": "layout",
@@ -53,6 +54,11 @@
    "timeoutSeconds": 300,
    "expect": {
     "minModes": 3
+   },
+   "narration": "A modal analysis calculates the beam's natural frequencies, and the shape it takes at each of them.",
+   "caption": {
+    "text": "Natural frequencies and mode shapes calculated in this run: linear elasticity, the project's mesh",
+    "provenance": "computed"
    }
   },
   {
@@ -76,7 +82,12 @@
     "text": "The first natural frequency: the beam bends once, the tip moves most."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "At the first natural frequency the beam bends once, and the tip moves the most.",
+   "caption": {
+    "text": "First calculated mode shape: linear elasticity, the project's mesh",
+    "provenance": "computed"
+   }
   },
   {
    "id": "mode2",
@@ -110,7 +121,12 @@
     "text": "Higher modes bend more times, at higher frequencies."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Higher modes bend more times along the beam, at higher frequencies.",
+   "caption": {
+    "text": "Calculated mode shapes: linear elasticity, the project's mesh",
+    "provenance": "computed"
+   }
   },
   {
    "id": "open-forced",
@@ -122,7 +138,8 @@
    "expect": {
     "object": "ex-me-actuator"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Now the same beam, with a shaker pushing at its tip."
   },
   {
    "id": "harmonic-tab",
@@ -142,7 +159,12 @@
     "what": "mechanics.harmonic",
     "structure": "ex-me-beam"
    },
-   "timeoutSeconds": 300
+   "timeoutSeconds": 300,
+   "narration": "The forced response is calculated across a range of frequencies.",
+   "caption": {
+    "text": "Forced response calculated in this run: linear elasticity, light damping",
+    "provenance": "computed"
+   }
   },
   {
    "id": "explain-resonance",
@@ -152,7 +174,12 @@
     "text": "The response peaks at the natural frequencies: resonance."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The response peaks at the natural frequencies. That is resonance: a small force, a large motion.",
+   "caption": {
+    "text": "Calculated forced response: linear elasticity, light damping",
+    "provenance": "computed"
+   }
   }
  ]
 }

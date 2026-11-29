@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-c-passive-focusing",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "C. Passive acoustic focusing",
  "steps": [
   {
@@ -15,7 +15,8 @@
    "expect": {
     "object": "ex-ma-reflector"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Passive focusing. Sound can be focused with no electronics at all: here, by a parabolic reflector."
   },
   {
    "id": "layout",
@@ -39,7 +40,8 @@
     "object": "ex-ma-reflector"
    },
    "notes": "Show its focal length and diameter, and its material (aluminium) in the property editor.",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The reflector is a paraboloid of aluminium. Its focal length, its diameter and its material are properties of the object."
   },
   {
    "id": "camera",
@@ -60,7 +62,8 @@
     "text": "A source 1 m away lights the reflector; the plane cuts through its focus."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "A source one metre away lights the reflector, and the field plane cuts through its focus."
   },
   {
    "id": "field",
@@ -70,7 +73,12 @@
     "what": "acoustics.field",
     "region": "ex-ma-region"
    },
-   "timeoutSeconds": 300
+   "timeoutSeconds": 300,
+   "narration": "Resonant calculates the reflected field with its reflector model, which treats the surface as large compared with the wavelength.",
+   "caption": {
+    "text": "Field calculated in this run: Kirchhoff physical optics, rigid reflector, no multiple reflections",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "decibels",
@@ -80,7 +88,12 @@
     "domain": "acoustics",
     "quantity": "decibels"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "In decibels, the pattern of the reflected sound stands out.",
+   "caption": {
+    "text": "The calculated field in decibels: Kirchhoff physical optics, rigid reflector",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "explain-field",
@@ -90,7 +103,12 @@
     "text": "The reflected waves meet at the focus: a bright spot where the probe sits."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The reflected waves meet at the focus: a bright spot, exactly where the probe sits.",
+   "caption": {
+    "text": "The focus in the calculated field: Kirchhoff physical optics, rigid reflector",
+    "provenance": "idealized"
+   }
   }
  ]
 }

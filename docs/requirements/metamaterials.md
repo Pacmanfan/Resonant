@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..020`
+**Owner of:** `RES-META-001..021`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -275,3 +275,28 @@ reported as complete. Whether the path bounds the irreducible zone of the
 lattice is stated, and a gap can be checked over the whole Brillouin zone.
 The eigenvalue convergence of the band structure accompanies the gaps.
 *Verification:* `Dispersion.GapsOfLumpedLatticesFollowTheirClosedForms`, `AcousticBloch.LayeredCellFollowsTheClosedFormDispersionRelation`, `AcousticBloch.CompleteAndDirectionalGapsAreToldApartAndHoldOverTheWholeZone`.
+
+### RES-META-021 — Dispersion curves, band display data and mode inspection
+
+Frequency against wavevector is available as an analysis of a functional
+structure (`acoustic.periodic-bands`): one-dimensional dispersion and
+two-dimensional reciprocal-space paths, the usual high-symmetry path of the
+lattice kind or a custom path, with two models that are compared on layered
+cells - the plane-wave expansion (modal) and the closed-form layered
+relation (analytical). The result carries what a band diagram needs: one
+curve per band over the path's distance, the node positions and labels, the
+gaps of the whole path and the directional gaps with their extent, the
+eigenfrequencies at a chosen point of the path, the long-wave speed, the
+convergence, and the statement whether the path bounds the irreducible zone.
+The structure's description is stored in the analysis settings, so design
+parameters of the functional structure drive the cell, and studies,
+optimization, services, Python and MCP apply unchanged. A point of a curve
+can be chosen and its mode inspected: the complex pressure on the cell, the
+share of the pressure and of the potential energy in the background and in
+each region next to their share of the cell, the participation ratio, the
+group velocity, the parity under the mirror that keeps the wavevector, and a
+classification - extended, concentrated (in a region), flat band,
+antisymmetric (deaf) - that is given only where these numbers support it and
+is "unclassified" otherwise, always with its evidence. An assembly's
+gradings and defects are not part of a Bloch analysis, and the result says so.
+*Verification:* `PeriodicBandsAnalysis.*`, `BlochModes.*` (`tests/core/test_periodic_bands_analysis.cpp`); `ReferenceResults.*`.

@@ -16,6 +16,11 @@ the instruction (larger type), the presenter notes behind **Notes**, and
 Presenter Mode** (Esc). At a narration pause **Next** is the default button.
 F11 and F1 keep working without the menu bar.
 
+The audience's narration is not in the presenter bar: it is shown in the
+narration overlay over the window (`NarrationOverlay`, `DEMO_STANDARD.md`),
+with **Back** (Page Up), **Pause** and **Next**. In presenter mode Page Down
+belongs to the presenter bar; both do the same.
+
 Steps can still show panels in presenter mode (`workspace` with `docks`
 keeps the presenter bar), so a demonstration can show, for example, the mode
 table beside the viewport.

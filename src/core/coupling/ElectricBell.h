@@ -29,6 +29,7 @@
 #include "coupling/AcousticLoading.h"
 #include "foundation/Result.h"
 #include "foundation/Types.h"
+#include "mechanics/ModalHarvester.h"
 #include "mechanics/PiezoelectricBeam.h"
 
 #include <nlohmann/json.hpp>
@@ -89,6 +90,9 @@ struct BellResonator {
     std::vector<BellLayer> layers;     // from the shielded back face to the exposed face
     double tipMass = 0.0;              // kg
     double dampingRatio = -1.0;        // modal; < 0: from the layers' loss factors (zeta = eta / 2)
+    // N m/rad: the rotational stiffness of the support at the root. 0: rigidly clamped.
+    // A compliant support is solved by the modal model; the lumped model is clamped.
+    double rootStiffness = 0.0;
     // The acoustic mounting: "baffle" (flush in a large rigid baffle: the blocked
     // pressure is twice the incident one) or "housing" (over a sealed housing small
     // against the wavelength: the incident pressure itself).
@@ -204,5 +208,11 @@ struct BellAcousticLoad {
 };
 // frequencyHz = 0: the source's own frequency.
 Result<BellAcousticLoad> bellAcousticLoad(const ElectricBellSystem& system, double frequencyHz = 0.0, int pointsAlong = 16, int pointsAcross = 4);
+
+// --- the resonator's modes (REQ-CHAT-20261128-059, RES-BELL-007, -008) ----------------------
+
+// The resonator with several bending modes: frequencies, shapes, modal masses and
+// stiffnesses, and each mode's piezoelectric coupling, with the support's compliance.
+Result<mechanics::ModalHarvesterModel> bellModalModel(const ElectricBellSystem& system, int modes);
 
 }  // namespace resonant::coupling

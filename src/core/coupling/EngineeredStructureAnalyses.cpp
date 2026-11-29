@@ -1,0 +1,425 @@
+#include "coupling/EngineeredStructureAnalyses.h"
+
+#include "acoustics/BlochAcoustics.h"
+#include "acoustics/BlochModes.h"
+#include "acoustics/LayeredAcoustics.h"
+#include "metastructure/Fidelity.h"
+#include "project/Project.h"
+
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+
+namespace resonant::coupling {
+
+using namespace functional;
+using json = nlohmann::json;
+using R = Result<AnalysisOutcome>;
+
+namespace {
+
+constexpr double kPi = std::numbers::pi;
+
+double number(const json& where, const char* key, const Values& parameters, double fallback)
+{
+    const auto it = where.find(key);
+    if (it == where.end() || it->is_null())
+        return fallback;
+    if (it->is_number())
+        return it->get<double>();
+    if (it->is_string()) {
+        const auto p = parameters.find(it->get<std::string>());
+        if (p != parameters.end())
+            return p->second;
+        throw std::runtime_error(std::string("the setting '") + key + "' names the parameter '" + it->get<std::string>() + "', which does not exist");
+    }
+    throw std::runtime_error(std::string("the setting '") + key + "' must be a number or a parameter id");
+}
+
+int whole(const json& where, const char* key, const Values& parameters, int fallback, int lo, int hi)
+{
+    return std::clamp(static_cast<int>(std::lround(number(where, key, parameters, fallback))), lo, hi);
+}
+
+Curve curve(std::string id, std::string title, std::string xl, std::string xu, std::string yl, std::string yu)
+{
+    Curve c;
+    c.id = std::move(id);
+    c.title = std::move(title);
+    c.xLabel = std::move(xl);
+    c.xUnit = std::move(xu);
+    c.yLabel = std::move(yl);
+    c.yUnit = std::move(yu);
+    return c;
+}
+
+// The layers of a one-dimensional cell made of the background and slab regions, in order along the cell.
+Result<std::vector<acoustics::AcousticLayer>> layersOf(const metastructure::UnitCell& cell, const acoustics::StructureMaterials& materials)
+{
+    using LR = Result<std::vector<acoustics::AcousticLayer>>;
+    using namespace metastructure;
+    if (cell.lattice.dimensions != 1)
+        return LR::failure("the layered model needs a one-dimensional cell (a chain)");
+    if (!cell.resonators.empty())
+        return LR::failure("the layered model holds fluid layers only: the cell's embedded resonators are not represented");
+    for (const CellRegion& r : cell.regions)
+        if (r.shape.kind != ShapeKind::Slab || r.treatment != "material")
+            return LR::failure("the layered model needs layer (slab) regions with materials; region '" + r.id + "' is not one");
+    // Break points of the cell, then the material at the middle of each piece.
+    std::vector<double> cuts{0.0, 1.0};
+    for (const CellRegion& r : cell.regions) {
+        cuts.push_back(r.shape.from);
+        cuts.push_back(r.shape.to);
+    }
+    std::sort(cuts.begin(), cuts.end());
+    cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
+    const double a = cell.lattice.vectors[0].norm();
+    std::vector<acoustics::AcousticLayer> layers;
+    for (size_t n = 0; n + 1 < cuts.size(); ++n) {
+        const double mid = 0.5 * (cuts[n] + cuts[n + 1]);
+        const CellRegion* r = cell.regionAt(cell.lattice.position(Vec3(mid, 0, 0)));
+        const acoustics::StructureMaterial* m = materials.find(r ? r->materialId : cell.matrixMaterialId);
+        if (!m)
+            return LR::failure("a layer's material was not resolved");
+        const acoustics::AcousticLayer layer{(cuts[n + 1] - cuts[n]) * a, m->density, m->soundSpeed, 0.0};
+        if (!layers.empty() && layers.back().density == layer.density && layers.back().soundSpeed == layer.soundSpeed)
+            layers.back().thickness += layer.thickness;
+        else
+            layers.push_back(layer);
+    }
+    return layers;
+}
+
+// The bands of a layered cell from its closed-form dispersion relation cos(q a) = rhs(f): for each
+// wavenumber of the path the roots in f, by scanning and bisection.
+Result<metastructure::BandStructure> layeredBands(const metastructure::UnitCell& cell, const acoustics::StructureMaterials& materials,
+                                                  const metastructure::ReciprocalPath& path, int bands)
+{
+    using BR = Result<metastructure::BandStructure>;
+    auto layers = layersOf(cell, materials);
+    if (!layers)
+        return BR::failure(layers.message());
+    double transit = 0.0;
+    for (const acoustics::AcousticLayer& l : layers.value())
+        transit += l.thickness / l.soundSpeed;
+    // Band n ends near n / (2 transit time); scan somewhat beyond the last band asked for.
+    const double fmax = (bands + 1.5) / (2.0 * transit);
+    const int samples = 4000 * (bands + 2);
+    metastructure::BandStructure out;
+    out.lattice = cell.lattice;
+    out.path = path;
+    const std::vector<Vec3> k = path.wavevectors(cell.lattice);
+    out.frequencies.assign(static_cast<size_t>(bands), std::vector<double>(k.size(), 0.0));
+    std::vector<double> rhs(static_cast<size_t>(samples) + 1);
+    for (int n = 0; n <= samples; ++n)
+        rhs[static_cast<size_t>(n)] = n == 0 ? 1.0 : acoustics::layeredBlochRhs(layers.value(), fmax * n / samples).real();
+    for (size_t p = 0; p < k.size(); ++p) {
+        const double target = std::cos(k[p].dot(cell.lattice.vectors[0]));
+        int found = 0;
+        if (std::abs(target - 1.0) < 1e-14)
+            out.frequencies[static_cast<size_t>(found++)][p] = 0.0;  // the acoustic branch starts at zero
+        for (int n = 1; n < samples && found < bands; ++n) {
+            const double g0 = rhs[static_cast<size_t>(n)] - target, g1 = rhs[static_cast<size_t>(n) + 1] - target;
+            if (g0 == 0.0 || (g0 < 0.0) != (g1 < 0.0)) {
+                double lo = fmax * n / samples, hi = fmax * (n + 1) / samples;
+                for (int it = 0; it < 60; ++it) {
+                    const double mid = 0.5 * (lo + hi);
+                    const double gm = acoustics::layeredBlochRhs(layers.value(), mid).real() - target;
+                    ((gm < 0.0) == (g0 < 0.0) ? lo : hi) = mid;
+                }
+                out.frequencies[static_cast<size_t>(found++)][p] = 0.5 * (lo + hi);
+            }
+        }
+        if (found < bands)
+            return BR::failure("the layered relation gave fewer than " + std::to_string(bands) + " bands below " + std::to_string(fmax) + " Hz");
+    }
+    out.method = std::string(kLayeredBlochModel) + ": roots of cos(q a) = (M11 + M22) / 2 of the cell's transfer matrix";
+    out.fidelity = std::string(metastructure::toString(metastructure::Fidelity::AnalyticalUnitCell));
+    out.convergence = 0.0;
+    out.convergenceBasis = "closed form: the roots are refined by bisection to rounding";
+    out.assumptions = {"the cell repeated without end (Bloch-Floquet)", "plane waves along the layers' normal",
+                       "ideal fluids without loss; a solid layer is a fluid with its longitudinal speed (exact at normal incidence)"};
+    return out;
+}
+
+json gapsJson(const std::vector<metastructure::BandGap>& gaps)
+{
+    json a = json::array();
+    for (const metastructure::BandGap& g : gaps)
+        a.push_back(g.toJson());
+    return a;
+}
+
+R evaluatePeriodicBands(const FunctionalStructure& s, const Project& p, const Values& v, const ModelInfo& mi, JobContext*)
+{
+    using namespace metastructure;
+    const json& st = s.analysis.settings;
+    auto assembly = engineeredStructureOf(s, v);
+    if (!assembly)
+        return R::failure(assembly.message());
+    auto resolved = assembly.value().resolve();
+    if (!resolved)
+        return R::failure(resolved.message());
+    // A Bloch analysis is of the cell, repeated without end. Gradings and defects belong to the finite
+    // structure and are not part of it; the analysis says which cell it used.
+    const UnitCell& cell = assembly.value().cell;
+    auto materials = engineeredStructureMaterials(s, p, resolved.value(), v);
+    if (!materials)
+        return R::failure(materials.message());
+    AnalysisOutcome out;
+    out.solver = mi.id;
+    out.assumptions = mi.assumptions;
+    const int d = cell.lattice.dimensions;
+    acoustics::BlochOptions options;
+    options.harmonics = whole(st, "harmonics", v, d == 1 ? 20 : d == 2 ? 7 : 3, 1, 400);
+    options.bands = whole(st, "bands", v, 6, 1, 40);
+    ReciprocalPath path;
+    if (st.contains("path")) {
+        auto custom = ReciprocalPath::fromJson(st["path"]);
+        if (!custom)
+            return R::failure(custom.message());
+        path = custom.value();
+    } else {
+        path = highSymmetryPath(cell.lattice, whole(st, "pointsPerSegment", v, 16, 2, 200));
+    }
+    if (Status status = path.validate(cell.lattice); !status.ok())
+        return R::failure(status.message());
+
+    Result<BandStructure> bands = mi.id == kLayeredBlochModel ? layeredBands(cell, materials.value(), path, options.bands)
+                                                             : acoustics::acousticBandStructure(cell, materials.value(), path, options);
+    if (!bands)
+        return R::failure(bands.message());
+    const BandStructure& b = bands.value();
+    for (const std::string& a : b.assumptions)
+        if (std::find(out.assumptions.begin(), out.assumptions.end(), a) == out.assumptions.end())
+            out.assumptions.push_back(a);
+    out.warnings = b.warnings;
+    if (!assembly.value().gradings.empty() || !assembly.value().defects.empty() || !assembly.value().placed.empty())
+        out.warnings.push_back("the band structure is that of the assembly's base cell repeated without end; its gradings, defects and placed "
+                               "cells belong to the finite structure and are not in it");
+    if (assembly.value().cellCount() > 1)
+        out.assumptions.push_back("an infinite periodic approximation of the " + std::to_string(assembly.value().cellCount()) +
+                                  "-cell structure: its ends are not in the band structure");
+
+    const std::vector<BandGap> complete = findBandGaps(b);
+    const std::vector<BandGap> partial = partialGaps(b);
+    const bool bounds = pathBoundsIrreducibleZone(cell.lattice, b.path);
+    Values& x = out.metrics;
+    x["cell.fillFraction"] = 1.0 - cell.fillFraction("");
+    x["cell.latticeConstant"] = cell.lattice.vectors[0].norm();
+    x["bands.count"] = static_cast<double>(b.bandCount());
+    x["bands.convergence"] = b.convergence;
+    x["bands.firstBandMaximum"] = *std::max_element(b.frequencies[0].begin(), b.frequencies[0].end());
+    const BandGap* widest = nullptr;
+    for (const BandGap& g : complete)
+        if (!widest || g.relativeWidth() > widest->relativeWidth())
+            widest = &g;
+    x["gap.count"] = static_cast<double>(complete.size());
+    x["gap.lower"] = widest ? widest->lowerEdge : 0.0;
+    x["gap.upper"] = widest ? widest->upperEdge : 0.0;
+    x["gap.width"] = widest ? widest->width() : 0.0;
+    x["gap.centre"] = widest ? widest->centre() : 0.0;
+    x["gap.relativeWidth"] = widest ? widest->relativeWidth() : 0.0;
+    const std::vector<BandGap> first = findDirectionalGaps(b, 0);
+    const BandGap* directional = nullptr;
+    for (const BandGap& g : first)
+        if (!directional || g.relativeWidth() > directional->relativeWidth())
+            directional = &g;
+    x["gap.directional.lower"] = directional ? directional->lowerEdge : 0.0;
+    x["gap.directional.upper"] = directional ? directional->upperEdge : 0.0;
+    x["gap.directional.relativeWidth"] = directional ? directional->relativeWidth() : 0.0;
+    // Long waves along the first translation, from the lowest band at a small wavenumber.
+    {
+        const Vec3 direction = cell.lattice.vectors[0].normalized();
+        if (mi.id == kLayeredBlochModel) {
+            auto layers = layersOf(cell, materials.value());
+            const double f = 1e-3 * b.frequencies[std::min<size_t>(1, b.bandCount() - 1)].back() + 1e-9;
+            x["longWave.speed"] = 2.0 * kPi * f / acoustics::layeredBlochWavenumber(layers.value(), f).real();
+        } else {
+            auto speed = acoustics::longWaveSpeed(cell, materials.value(), direction, options);
+            if (!speed)
+                return R::failure(speed.message());
+            x["longWave.speed"] = speed.value();
+        }
+    }
+
+    const std::vector<double> distance = b.path.distances(cell.lattice);
+    for (size_t n = 0; n < b.bandCount(); ++n) {
+        Curve c = curve("band" + std::to_string(n + 1), "Band " + std::to_string(n + 1), "Path through reciprocal space", "1/m", "Frequency", "Hz");
+        c.x = distance;
+        c.y = b.frequencies[n];
+        out.curves.push_back(std::move(c));
+    }
+
+    // The modes at one point of the path, and one of them inspected.
+    const json modeSetting = st.value("mode", json::object());
+    size_t point = b.path.nodeIndices().size() > 1 ? b.path.nodeIndices()[1] : 0;
+    if (modeSetting.contains("point")) {
+        if (modeSetting["point"].is_string()) {
+            bool matched = false;
+            const std::vector<size_t> nodes = b.path.nodeIndices();
+            for (size_t n = 0; n < nodes.size() && !matched; ++n)
+                if (b.path.nodes[n].label == modeSetting["point"].get<std::string>()) {
+                    point = nodes[n];
+                    matched = true;
+                }
+            if (!matched)
+                return R::failure("mode.point: the path has no node '" + modeSetting["point"].get<std::string>() + "'");
+        } else if (modeSetting["point"].is_number_integer() && modeSetting["point"].get<long>() >= 0 &&
+                   static_cast<size_t>(modeSetting["point"].get<long>()) < b.pointCount()) {
+            point = static_cast<size_t>(modeSetting["point"].get<long>());
+        } else {
+            return R::failure("mode.point: a node label or the index of a point of the path");
+        }
+    }
+    const std::vector<Vec3> k = b.path.wavevectors(cell.lattice);
+    const std::string where = point % static_cast<size_t>(b.path.pointsPerSegment) == 0
+                                  ? b.path.nodes[point / static_cast<size_t>(b.path.pointsPerSegment)].label
+                                  : "path point " + std::to_string(point);
+    for (size_t n = 0; n < b.bandCount(); ++n)
+        out.modes.emplace_back("band " + std::to_string(n + 1) + " at " + where, b.frequencies[n][point], std::numeric_limits<double>::infinity(),
+                               json{{"band", n + 1}, {"point", point}, {"wavevector", {k[point].x(), k[point].y(), k[point].z()}}});
+    json modeDetails = nullptr;
+    if (mi.id != kLayeredBlochModel && d <= 2) {
+        const int band = whole(modeSetting, "band", v, 1, 1, options.bands) - 1;
+        auto report = acoustics::inspectBlochMode(cell, materials.value(), k[point], band, options, whole(modeSetting, "gridSize", v, 40, 8, 256),
+                                                  cell.lattice.vectors[0].normalized());
+        if (!report)
+            return R::failure(report.message());
+        modeDetails = report.value().toJson(true);
+        modeDetails["at"] = where;
+        out.modes[static_cast<size_t>(band)].details["classification"] = report.value().classification;
+        out.modes[static_cast<size_t>(band)].details["evidence"] = report.value().evidence;
+        x["mode.frequency"] = report.value().frequencyHz;
+        x["mode.participation"] = report.value().participation;
+        x["mode.groupVelocity"] = report.value().groupVelocity;
+    }
+
+    out.behaviour = complete.empty() && partial.empty() ? "broadband" : "mixed";
+    out.modelId = mi.id;
+    out.modelName = mi.name;
+    out.modelVersion = mi.version;
+    json fidelity = b.fidelity;
+    out.details = {{"fidelity", fidelity},
+                   {"bandStructure", b.toJson()},
+                   {"gaps", gapsJson(complete)},
+                   {"directionalGaps", gapsJson(partial)},
+                   {"pathBoundsIrreducibleZone", bounds},
+                   {"gapStatement",
+                    complete.empty() ? "no gap on the whole path"
+                                     : bounds ? "gaps hold on the whole boundary of the irreducible zone of this lattice kind; band extrema of a cell "
+                                                "with the lattice's symmetry lie there"
+                                              : "gaps hold on the sampled path, which is not known to bound the irreducible zone: check with a zone scan"},
+                   {"mode", modeDetails},
+                   {"materials", materials.value().toJson()},
+                   {"representations",
+                    {{"constituents", materials.value().toJson()["materials"]},
+                     {"unitCell", cell.toJson()},
+                     {"periodic", {{"periodicity", "infinite-approximation"}, {"symmetries", cell.symmetries()}}},
+                     {"effective", {{"longWaveSpeed", x["longWave.speed"]}}},
+                     {"equivalent", nullptr}}}};
+    out.discretization = {{"model", b.method}, {"harmonics", options.harmonics}, {"bands", options.bands}, {"pathPoints", b.pointCount()},
+                          {"convergence", b.convergence}, {"convergenceBasis", b.convergenceBasis}};
+    return out;
+}
+
+}  // namespace
+
+Result<metastructure::Assembly> engineeredStructureOf(const FunctionalStructure& structure, const Values& parameters)
+{
+    using AR = Result<metastructure::Assembly>;
+    using namespace metastructure;
+    const json& st = structure.analysis.settings;
+    Assembly assembly;
+    if (st.contains("structure")) {
+        auto a = Assembly::fromJson(st["structure"]);
+        if (!a)
+            return AR::failure("structure: " + a.message());
+        assembly = a.value();
+    } else if (st.contains("cell")) {
+        auto c = UnitCell::fromJson(st["cell"]);
+        if (!c)
+            return AR::failure("cell: " + c.message());
+        assembly.cell = c.value();
+        assembly.periodicity = Periodicity::InfiniteApproximation;
+    } else {
+        return AR::failure("the analysis settings need a 'structure' (an assembly) or a 'cell' (a unit cell)");
+    }
+    const json mapping = st.value("parameters", json::object());
+    if (!mapping.is_object())
+        return AR::failure("'parameters' maps structure parameter keys to numbers or parameter ids");
+    for (auto it = mapping.begin(); it != mapping.end(); ++it) {
+        double value = 0.0;
+        if (it.value().is_number()) {
+            value = it.value().get<double>();
+        } else if (it.value().is_string()) {
+            const auto p = parameters.find(it.value().get<std::string>());
+            if (p == parameters.end())
+                return AR::failure("'parameters': '" + it.key() + "' names the parameter '" + it.value().get<std::string>() + "', which does not exist");
+            value = p->second;
+        } else {
+            return AR::failure("'parameters': '" + it.key() + "' must be a number or a parameter id");
+        }
+        if (Status s = assembly.setParameter(it.key(), value); !s.ok())
+            return AR::failure("'parameters': " + s.message());
+    }
+    for (const CellIssue& issue : assembly.validate())
+        if (issue.severity == "error")
+            return AR::failure("the structure is not valid: " + issue.message);
+    return assembly;
+}
+
+Result<acoustics::StructureMaterials> engineeredStructureMaterials(const FunctionalStructure& structure, const Project& project,
+                                                                   const metastructure::ResolvedAssembly& resolved, const Values& parameters)
+{
+    double f = number(structure.analysis.settings, "materialFrequencyHz", parameters, 0.0);
+    if (f == 0.0 && structure.frequencyLow > 0.0 && structure.frequencyHigh > 0.0)
+        f = 0.5 * (structure.frequencyLow + structure.frequencyHigh);
+    return acoustics::resolveStructureMaterials(project.materials, resolved, f);
+}
+
+void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
+{
+    {
+        AnalysisKind k;
+        k.id = kPeriodicBandsAnalysis;
+        k.title = "Band structure of a periodic acoustic structure";
+        k.description = "Bloch-Floquet dispersion of a unit cell repeated without end: bands along a path through reciprocal space, band gaps "
+                        "(complete on the path or directional) with their edges and widths, long-wave speed, and the inspection of one mode";
+        k.domains = {"acoustic"};
+        k.category = Category::Propagation;
+        k.mechanism = "waves scattered by the cells of a periodic structure add up in phase when half a wavelength fits the period (Bragg "
+                      "scattering): around those frequencies no wave propagates along that direction, and where the stopped intervals of all "
+                      "directions overlap there is a complete band gap";
+        k.models = {ModelInfo{kPlaneWaveBlochModel, "Plane-wave expansion of the heterogeneous acoustic equation", "1", "modal",
+                              {"fluids without loss or flow; properties independent of frequency",
+                               "solids as fluids with their density and longitudinal speed: no shear waves",
+                               "plane-wave (Galerkin) truncation: frequencies are upper bounds in two and three dimensions"},
+                              "any lattice in one or two dimensions; rigid bodies, lumped resonators and non-continuous interfaces are refused", 1.0},
+                    ModelInfo{kLayeredBlochModel, "Layered cell: closed-form dispersion relation", "1", "analytical",
+                              {"plane waves along the layers' normal", "ideal fluid layers without loss"},
+                              "one-dimensional cells made of layers", 0.05}};
+        k.metrics = {{"cell.fillFraction", "Fill fraction of the regions", "", "1 - share of the background in the cell"},
+                     {"cell.latticeConstant", "Lattice constant", "m", "length of the first translation"},
+                     {"bands.count", "Bands computed", "", ""},
+                     {"bands.convergence", "Convergence of the bands", "", "largest relative change against a coarser truncation, at the path's nodes"},
+                     {"bands.firstBandMaximum", "Top of the first band", "Hz", "largest frequency of band 1 on the path"},
+                     {"gap.count", "Gaps on the whole path", "", ""},
+                     {"gap.lower", "Gap lower edge", "Hz", "highest frequency of the band below the widest gap of the whole path; 0 when none"},
+                     {"gap.upper", "Gap upper edge", "Hz", "lowest frequency of the band above it"},
+                     {"gap.width", "Gap width", "Hz", "upper - lower"},
+                     {"gap.centre", "Gap centre", "Hz", "(upper + lower) / 2"},
+                     {"gap.relativeWidth", "Relative gap width", "", "width / centre"},
+                     {"gap.directional.lower", "Directional gap lower edge", "Hz", "widest gap along the first segment of the path; 0 when none"},
+                     {"gap.directional.upper", "Directional gap upper edge", "Hz", ""},
+                     {"gap.directional.relativeWidth", "Relative directional gap width", "", "width / centre along the first segment"},
+                     {"longWave.speed", "Long-wave speed", "m/s", "w / |k| of band 1 at a small wavenumber along the first translation"},
+                     {"mode.frequency", "Inspected mode", "Hz", "frequency of the mode chosen by settings.mode"},
+                     {"mode.participation", "Participation ratio of the mode", "", "(mean |p|^2)^2 / mean |p|^4 over the cell"},
+                     {"mode.groupVelocity", "Group velocity of the mode", "m/s", "d w / d k along the wavevector"}};
+        k.evaluate = evaluatePeriodicBands;
+        registry.add(std::move(k));
+    }
+}
+
+}  // namespace resonant::coupling

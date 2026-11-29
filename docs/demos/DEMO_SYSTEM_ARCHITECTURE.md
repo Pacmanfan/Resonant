@@ -1,14 +1,23 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..010. **Decision:** ADR-000215.
+**Requirements:** RES-DEMO-001..016. **Decisions:** ADR-000215, ADR-000240, ADR-000246.
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
+demos/tours/               tours: several demonstrations in sequence
 src/core/demo/Demo         formats: profile, sequence, run manifest; validation; library; SHA-256
-src/app/DemoController     the engine: runs steps with the application's commands, waits for events
+src/core/demo/Narration    the voice of a narration: source order, voice command, WAV duration, cache names
+src/core/demo/Recording    the video: frame list and encoder arguments from frames and clips
+src/core/demo/Tour         tours: format, optional stops, the introduction step
+src/app/DemoController     the engine: runs steps with the application's commands, waits for events;
+                           narration pacing, Back, clips, video assembly, tours
+src/app/NarrationOverlay   the narration over the window (forms/NarrationOverlay.ui)
+src/app/NarrationVoice     runs the voice command, espeak-ng and the audio player
 src/app/DemoStudioPanel    Demo Studio (forms/DemoStudioPanel.ui)
 src/app/PresenterOverlay   the presenter bar (forms/PresenterOverlay.ui)
-src/main/main.cpp          --run-demo, --capture-screenshots, --run-workflow, --presenter, --window-size
+src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, --demo-frames,
+                           --capture-screenshots, --run-workflow, --presenter, --window-size
+tools/narration/           voice commands for local speech engines (none bundled)
 ```
 
 The demonstration infrastructure is separate from the physics: `src/core/demo`
@@ -28,6 +37,8 @@ Waiting steps:
 | `workflow` | its `WorkflowJob`; the result is applied as one undoable change |
 | `python` | the worker's `done` for the request |
 | `pause` | the presenter's **Next** (unattended runs pass it and record that) |
+| any narrated step | after its action: the presenter's **Next** (step by step), or the end of its narration (following the narration); nothing when the run has no pacing |
+| the end of a recorded run | `ffmpeg` assembling the video, before the run is reported finished |
 
 Each step has a time limit (`timeoutSeconds`): it bounds failure only; on
 expiry the step fails and what it started is cancelled. A step's `expect`

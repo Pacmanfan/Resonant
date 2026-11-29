@@ -9,7 +9,9 @@ demonstration shows is calculated when it runs.
 |---|---|
 | `profiles/` | one profile per demonstration (`resonant.demo-profile`): story, audience, project, status, expected results, limits |
 | `sequences/` | the steps (`resonant.demo-sequence`): application-level actions with parameters, expected state, time limit, failure behaviour, notes |
-| `presenter_notes/` | what to say at each step |
+| `tours/` | tours (`resonant.demo-tour`): several demonstrations walked one after the other |
+| `audio/` | recorded voice-overs a step names (`demos/audio/<demo>/<step>.wav`); none yet |
+| `presenter_notes/` | the presenter's own notes (what the audience hears is each step's `narration`) |
 | `assets/` | data a demonstration uses (none yet beyond the example projects; see its README) |
 | `screenshots/`, `reports/` | where to keep curated captures and write-ups (runs write theirs to the user's data folder) |
 | `manifest.json` | every demonstration's project, dependencies, data and expected outputs |
@@ -17,6 +19,14 @@ demonstration shows is calculated when it runs.
 Run one from **Tools > Demo Studio**, or unattended:
 
     resonant --run-demo demo-b-acoustic-focusing [--presenter] [--window-size 1920x1080] [--demo-output <folder>]
+
+Narrated, as a video, or as a tour:
+
+    resonant --run-demo demo-b-acoustic-focusing --demo-video --demo-output <folder>
+    resonant --run-tour standard-tour --demo-video --demo-output <folder>
+
+The standard every demonstration follows (narration, live walk-through, voice,
+video, tours): `docs/demos/DEMO_STANDARD.md`.
 
 Formats: `docs/demos/DEMO_PROFILE_FORMAT.md`, `docs/demos/DEMO_SEQUENCE_FORMAT.md`.
 Catalog: `docs/demos/DEMO_CATALOG.md`.
