@@ -177,6 +177,7 @@ std::vector<AdaptiveStudyKind> buildKinds()
     registerTrackingStudyKinds(kinds);
     registerControlStudyKinds(kinds);
     registerSystemStudyKinds(kinds);
+    registerHarvesterStudyKinds(kinds);
     return kinds;
 }
 

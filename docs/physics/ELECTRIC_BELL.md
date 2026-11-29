@@ -746,6 +746,48 @@ partials' decaying oscillations, each from the end of the contact and the
 travel time. This holds for lightly damped, separated modes; the transient of
 the strike itself is not resolved in the sound.
 
+### The Helmholtz resonator
+
+**Requirement:** RES-BELL-028 (REQ-CHAT-20261129-009, two-way since REQ-CHAT-20261129-011)
+
+Owner's decision: a Helmholtz resonator between the bell and the cantilever.
+Its mouth is flush in the wall where the face was; the cantilever forms part
+of its cavity's back wall. The lumped resonator (`manipulators/Helmholtz`)
+and the reduced-order cantilever are one system, integrated in time from the
+bell's blocked pressure at the mouth (`solveCavityChain`). With X the volume
+in through the neck, q the cantilever's tip deflection into the cavity and a
+its face's displaced volume per unit tip deflection:
+
+M X'' + (R_rad + R_visc) X' + p_c = p_mouth(t),   p_c = (X + a q) / C
+
+m q'' + c q' + k q + θ V = -a p_c,   E V' + A V = θ q'
+
+The cantilever's static volume compliance a²/k is only 0.8 % of the cavity's,
+but the two are tuned to the same frequency, so near it they exchange energy
+strongly: the coupled pair has two resonances, about 760 and 830 Hz, and at
+the prime between them the cavity's pressure is 4.4 times the mouth's, not
+the empty cavity's 38. The first version of this resonator (REQ-CHAT-20261129-009)
+left out the cantilever's action on the cavity; its cantilever took about
+seven times more energy than the sound delivered at the mouth.
+
+| | Reference |
+|---|---|
+| neck | 5 mm radius, 10 mm long |
+| cavity | 15 mm radius, 31.6 mm long (the most load power at the 793 Hz prime; empty, it resonates at 792 Hz) |
+| quality, empty | 38 (re-radiation and the neck's viscous loss) |
+| cavity over mouth pressure at the prime | 4.4 with the cantilever (38 empty) |
+| the cantilever's static volume compliance | 0.8 % of the cavity's |
+
+The reference strike over 2 s (the bell 0.12 m above the wall and beside the
+mouth): the sound does 20.1 nJ of work at the mouth; the resonator re-radiates
+1.1 nJ, loses 1.6 nJ in its neck and passes 17.4 nJ to the cantilever's face;
+the load receives 8.4 nJ (peak power 81 nW), about RATIO times as much as the
+cantilever's face open to the air. The chain's report checks both joins: what
+the resonator passes on from its own balance against the cavity pressure's
+work on the face, and what the cantilever passes on against the work its
+transducer receives. The same equations solved steady (`cavityChainHarmonic`)
+agree with the time-domain solve driven by a tone within 1 %.
+
 **Limits.**
 - The profile and the constants are illustrative; no measured bell exists.
 - The damping ratio is assumed (3e-4); the radiation's share of it is
@@ -754,6 +796,52 @@ the strike itself is not resolved in the sound.
   does not take its absorption from the bell's sound.
 - The bell's wall is at least one grid cell thick in the full-wave run; a
   wall thinner than a cell is thickened, and the run says so.
+
+## Visualization data
+
+**Requirements:** RES-BELL-029, -030 (REQ-CHAT-20261128-068)
+**Code:** `src/core/coupling/ElectricBellVisualization.{h,cpp}`, on the visualization data model (`src/core/visualization`, `docs/visualization/DATA_MODEL.md`) and `coupling/VisualizationAdapters`
+**Tests:** `tests/core/test_bell_visualization.cpp`
+
+`bellScene` computes the bell's results and hands them to the
+visualization data model, one dataset per quantity, grouped by domain:
+
+| Domain | Datasets | From | Time |
+|---|---|---|---|
+| acoustic | pressure on a grid; pressure at instants from switch-on; intensity vectors | the source and its baffle image (`coupling/ElectricBellField`) | harmonic; series; time-averaged |
+| mechanical | undeformed mesh with layers and electrode outline; displacement; strain; stress; strain energy density; mode shapes | the spatially resolved resonator; the modal model for the shapes | harmonic; time-averaged; shapes |
+| piezoelectric | potential; electric field; electric displacement; polarization; electrode charge density | the spatially resolved resonator | harmonic |
+| electrical | voltage; current; instantaneous and average power; stored energy; load response | the reduced-order chain in time; the harmonic chain per load | records on the time axis; per load |
+| energy | work, re-radiated, structural and diode loss, piezoelectric transfer, useful, stored, residual | the reduced-order chain in time | records on the time axis |
+
+Each dataset states its quantity and unit, its frame, its time (harmonic
+with frequency and e^{+jωt}, a series from switch-on, or a static meaning
+such as "time-averaged"), its sampling, how values between samples may be
+read (element shape functions for nodal values, constant over an element
+for element values, linear on the grid, none between swept loads), its
+precision and provenance (computed), and its assumptions.
+
+- The displacement is the physical amplitude; the largest is stated. A view
+  that exaggerates it must state its scale.
+- The mode shapes are normalized to a unit tip deflection: shapes, not
+  amplitudes.
+- The resonator's datasets are computed in its body frame and carried into
+  the world frame by its rigid transform.
+- The fields shown with the structure come from the spatially resolved
+  model, the records in time from the reduced-order chain. The scene states
+  both fidelities. The two models differ by their narrow-beam error (see
+  "The spatially resolved model").
+- The air is not solved around the structure: the pressure shown is the
+  prescribed source's with its baffle image, and the resonator neither
+  scatters nor radiates into it.
+
+**The struck hand bell's scene** (`handBellScene`): the bell's mesh where it
+hangs, its ringing displacement at chosen instants after the strike, its
+partials' shapes, its sound on the ringing's field grid at the same instants
+(each point from its travel time from the bell, so the sound is seen leaving
+it), the pressure at the Helmholtz resonator's mouth, in its cavity and at the
+listener, and the chain's voltage, load power, the work on the face and the
+energy in the load. The sound's dataset states the two-resolution uncertainty.
 
 ## State of the chain
 
@@ -771,3 +859,5 @@ the strike itself is not resolved in the sound.
 | Parameter sweeps, resonance exploration and design revisions | tested (REQ-CHAT-20261128-066) |
 | Optimization with the existing framework | tested (REQ-CHAT-20261128-067) |
 | The struck hand bell: its modes, the strike, its sound from its surface, the chain it drives | tested (REQ-CHAT-20261129-006) |
+| The Helmholtz resonator between the struck bell and the cantilever | tested (REQ-CHAT-20261129-009) |
+| The bell's data in the visualization engine, one scene by domain | tested (REQ-CHAT-20261128-068) |

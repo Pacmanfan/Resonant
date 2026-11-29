@@ -1,10 +1,10 @@
 # Adaptive Resonant Systems: Nonlinear Dynamics, Resonance Tracking, Feedback Control and Adaptive Energy Capture
 
-**Owner of:** `RES-ADS-001..022`
+**Owner of:** `RES-ADS-001..027`
 **Source:** REQ-CHAT-20261128-123 (Prompt 34, "Adaptive Resonant Systems"); its parts REQ-CHAT-20261128-124..132 extend this document
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-010 (Duffing and Mathieu interfaces); `accounting.md` (energy ledgers of lumped networks)
 **Decisions:** ADR-000244
-**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`, `docs/physics/ADAPTIVE_SYSTEMS.md`
+**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`, `docs/physics/ADAPTIVE_SYSTEMS.md`, `docs/physics/ADAPTIVE_ENERGY_HARVESTING.md`, `docs/optimization/ADAPTIVE_SYSTEM_OPTIMIZATION.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-ADS-001 — Audit and reuse
@@ -292,3 +292,68 @@ did not, it says so. For a lattice, a tunable band gap is computed from the
 dispersion relation and the response of a finite chain for each stiffness,
 and is labelled a static parameter variation.
 *Verification:* `AdaptiveLoop.*`, `AdaptiveSystemStudies.*`.
+
+### RES-ADS-023 — REH-1A on the existing harvester model
+
+The adaptive harvester is the single-mode piezoelectric cantilever of
+`mechanics/PiezoelectricBeam.h` written in the time domain, with a cubic
+stiffness, a tuning spring and coupling springs added. Its fixed mode
+reproduces that model's steady harmonic power. REH-1 of Prompt 33 is not part
+of the application; the baseline's layers and sizes are stated with every
+result. The acoustic field is not modelled: the base acceleration is the
+environment.
+*Verification:* `AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution`, `AdaptiveHarvester.TheBaselineIsTheExistingCantileverHarvester`.
+
+### RES-ADS-024 — Operating modes under one environment
+
+Fixed, passive nonlinear, actively tuned, multi-resonator and adaptive
+multi-resonator operation each use their own physical model and run under the
+same base excitation, duration and energy boundary. An array's resonators
+have 1/N of the single harvester's material each; an array is called coupled
+only when coupling springs are modelled. Environments: drift and abrupt
+changes of the excitation frequency, amplitude variation, several components,
+a broadband component, and a drift of the resonators' stiffness.
+*Verification:* `AdaptiveHarvester.TheArrayUsesTheSameMaterialAndSaysWhetherItIsCoupled`, `AdaptiveHarvester.TheModesAreComparedOnNetEnergyUnderOneEnvironment`.
+
+### RES-ADS-025 — Net useful energy
+
+Gross electrical output and control consumption are separate numbers. Control
+consumption is the sum of the sensor, the electronics, standby, the actuator
+and the parametric work the actuator supplied; the boundary — which terms
+count, and the conditioning efficiency — is configurable and written into the
+result. Net energy = conditioned gross output − control consumption, and net
+average power over the interval. A mode is better than the fixed baseline
+only on net energy; a mode that generates more and nets less is reported as
+not better, with the numbers.
+*Verification:* `AdaptiveHarvester.AdaptationThatCostsMoreThanItGainsIsReportedAsWorse`, `AdaptiveSystemStudies.AnAdaptiveHarvesterIsComparedWithItsFixedSelfAndTheVerdictIsStated`.
+
+### RES-ADS-026 — Joint physical and control optimization on the complete model
+
+The optimization framework's adapter `adaptive` evaluates a complete
+adaptive study — plant, sensor, tracker, actuator, mechanism, loop and
+environment — for every candidate; no simplified objective stands in for it.
+Design variables are numbers of the study, physical (mass, stiffness,
+damping, load, coupling, tuning range) and control (control period, dead
+band, confidence limit, tracker window and update, actuator rate, time
+constant and stroke, sensor rate), offered only where the study has them.
+Objectives and constraints are quantities of the run: net and gross energy,
+net average power, control energy, absorbed energy, response error, the use
+of the operating bandwidth, peak displacement, actuator activity, saturation
+time and the number of adjustments. Constraints are checked on the model's
+outputs; a combination the model refuses is an invalid design with the
+model's reason. Peak stress, strain, control voltage and current,
+manufacturing constraints and stability margins are not quantities of this
+adapter.
+*Verification:* `AdaptiveOptimization.TheAdapterEvaluatesTheCompleteStudy`, `AdaptiveOptimization.APhysicalAndAControlVariableAreOptimizedTogetherUnderAConstraint`.
+
+### RES-ADS-027 — Scenario, worst-case and probabilistic evaluation kept apart
+
+With a list of stated scenarios (each an environment and optional changes of
+the plant or the loop: a drift, another damping, sensor noise, a slower
+actuator) every candidate runs in every scenario; each quantity is reported
+per scenario, as the mean over the scenarios and as the worst case over
+them. Optimizing the mean is scenario optimization and optimizing the worst
+case is worst-case optimization over that finite set; neither is called a
+probability. Probabilistic evaluation is the framework's robust settings on
+the design variables, with their distributions documented there.
+*Verification:* `AdaptiveOptimization.ScenariosGiveMeanAndWorstCaseAndAreNotCalledProbabilities`.

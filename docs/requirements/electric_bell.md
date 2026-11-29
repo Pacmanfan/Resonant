@@ -1,7 +1,7 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..027`
-**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006
+**Owner of:** `RES-BELL-001..030`
+**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009, two-way since -011
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
 **Documents:** `docs/physics/ELECTRIC_BELL.md`
@@ -579,3 +579,79 @@ the work of the sound on the face and the energy in the load. The coupling is
 one-way: the air does not act back on the bell, and the resonator's
 absorption is not taken from the bell's sound.
 *Verification:* `ElectricBellResponse.AGivenPressureDrivesTheChainAsTheSourceWould`, `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`.
+
+### RES-BELL-028 — A Helmholtz resonator between the bell and the cantilever
+
+Owner's decision: the chain is bell → sound → Helmholtz resonator →
+piezoelectric cantilever → load. The resonator's mouth is flush in the wall
+where the cantilever's face was; its cylindrical cavity lies behind the wall,
+and the cantilever forms part of the cavity's back wall. The existing lumped
+model (`manipulators/Helmholtz`: end corrections, radiation and viscous
+losses) and the cantilever are solved together in time from the bell's
+blocked pressure at the mouth, two-way: the cavity's pressure follows the
+net volume entering it, through the neck and swept by the cantilever's face,
+and drives the cantilever (REQ-CHAT-20261129-011 corrected the first,
+one-way junction, which created energy). By default the neck is 5 mm in
+radius and 10 mm long, the cavity 15 mm in radius, its length the one that
+gives the load the most power at the partial the cantilever is tuned to (the
+bell's prime), the cantilever acting back. The ledger gains the sound's work
+at the mouth, the resonator's re-radiation, the neck's viscous loss, its
+stored energy and its work on the cantilever's face; the chain's report
+checks every join between two numbers computed independently, and the load
+never receives more than the sound delivered at the mouth. The cantilever is
+reduced-order and the load linear: a rectifier is refused in this path.
+*Verification:* `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`, `-WithoutTheHelmholtzResonatorTheLoadReceivesLess`, `-TheResonatorAndTheCantileverInTimeMatchTheSteadySolution`.
+
+### RES-BELL-029 — The bell's data in the visualization engine
+
+The bell's results reach the Milestone 28 visualization data model
+(`src/core/visualization`) as datasets, each computed by the bell's own
+solvers and stating its quantity, unit, frame, time, sampling,
+interpolation, precision, provenance and assumptions; nothing is shown that
+was not computed:
+- **acoustic:** the prescribed source's pressure with the baffle's image as
+  harmonic phasors on a grid (volume, isosurfaces, slices, wavefronts by
+  phase), the pressure at instants from switch-on (the propagating front,
+  then the steady field), the time-averaged intensity as vectors;
+- **mechanical:** the resonator's undeformed mesh with its layers and the
+  electrode's outline, the displacement at every node (the physical
+  amplitude; a display that scales it says by how much), strain and stress
+  per element, the time-averaged strain energy density, and the modal
+  model's mode shapes on the same mesh (shapes, not amplitudes);
+- **piezoelectric:** the electric potential at every node, the electric
+  field, electric displacement and polarization in the transducer layer,
+  the charge density on the electrode;
+- **electrical:** voltage, current, instantaneous power, average power since
+  switch-on and stored energy in time, and the load response (power and
+  voltage against the load resistance);
+- **energy:** the ledger's terms in time - the sound's work, the re-radiated
+  sound, the structural and diode losses, the piezoelectric transfer, the
+  useful energy, the stored energy and the balance residual.
+
+For the struck hand bell (RES-BELL-024..028) a scene of its own: the bell
+where it hangs, its ringing displacement at instants after the strike
+(physical size), its partials' shapes, its sound around it at the same
+instants (each point from its travel time), the pressure at the
+resonator's mouth, in its cavity and at the listener in time, and the chain's
+electrical and energy records; the radiated numbers carry their
+two-resolution uncertainty.
+
+The resonator's fields are computed in its body frame and carried into the
+world frame by its rigid transform, so the source, the field and the
+structure are in one place. A design the spatially resolved model cannot
+represent is refused with the reason; its fields are never drawn from
+another model.
+*Verification:* `ElectricBellVisualization.EveryDomainIsComputedByTheBellsSolversOnOneTimeline`, `-DomainsCanBeIsolatedAndTheFrameFollowsTheSystem`, `-TheStruckBellsSceneShowsItsRingingItsSoundAndTheChain`.
+
+### RES-BELL-030 — One coordinated scene
+
+The datasets form one scene grouped by domain in the order of the chain
+(acoustic, mechanical, piezoelectric, electrical, energy). Every harmonic
+dataset shares the steady state's frequency and the e^{+jωt} convention, so
+an animation at phase ωt shows them in step; every record shares the
+transient's time axis from switch-on. A domain can be taken alone or all
+together, and the scene's catalogue lists every dataset with its domain,
+quantity, time, frame, provenance and the displays it suits. The model
+fidelity of each part is stated: spatially resolved for the mechanical and
+piezoelectric fields, reduced-order for the electrical and energy records.
+*Verification:* `ElectricBellVisualization.EveryDomainIsComputedByTheBellsSolversOnOneTimeline`, `-DomainsCanBeIsolatedAndTheFrameFollowsTheSystem`.

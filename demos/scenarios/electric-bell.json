@@ -47,7 +47,7 @@
   {
    "id": "helmholtz-resonance",
    "title": "A Helmholtz resonator tuned to the bell",
-   "status": "partial",
+   "status": "available",
    "capabilities": [
     {
      "kind": "functional-analysis",
@@ -62,8 +62,8 @@
      "id": "resonance/a-helmholtz-resonator.resonant"
     }
    ],
-   "needed": "a Helmholtz resonator coupled into the bell's chain, between the field and the cantilever: the resonator exists as a standalone analysis and laboratory model, but the modelled chain (source, blocked pressure on a baffled face, cantilever, piezoelectric layer, load) has none; Demonstration I (demo-i-electric-bell) shows the chain without it and says so on screen",
-   "request": "not requested: needs an owner decision and a physics request (Prompt 30's tickets add none)"
+   "needed": "",
+   "request": ""
   },
   {
    "id": "field-drives-resonator",
