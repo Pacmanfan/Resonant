@@ -85,6 +85,11 @@ One command runs the demonstration and writes `<run folder>/<demo id>.mp4`:
 - **Pacing.** A narrated step holds for the duration of its narration, so the
   voice never runs ahead of the picture. A calculation that takes longer than
   its narration is shown for as long as it takes.
+- **Composition.** `--demo-composition presentation` records the clean
+  layout: the viewport, the narration, callouts and only the panels a step
+  shows. The default records the whole window.
+- **Callouts.** A step's `annotations` point at things on screen with numbered
+  markers and labels; they are part of the picture.
 - **Assembly.** The application runs `ffmpeg` (H.264 and AAC in an MP4). The
   run is reported finished when the video is.
 - **Manifest.** `run-manifest.json` records each step's narration (text,

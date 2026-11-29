@@ -165,6 +165,12 @@ int main(int argc, char** argv)
                        "the tour's manifest; with --demo-video also one video of the whole tour."),
         QStringLiteral("tour id"));
     parser.addOption(runTourOption);
+    const QCommandLineOption demoCompositionOption(
+        QStringLiteral("demo-composition"),
+        QStringLiteral("With --run-demo or --run-tour: what a recording shows. 'workspace' (the default): the whole window. 'presentation': the "
+                       "clean layout - the viewport, the narration, callouts and only the panels a step shows."),
+        QStringLiteral("workspace|presentation"), QStringLiteral("workspace"));
+    parser.addOption(demoCompositionOption);
     const QCommandLineOption presenterOption(QStringLiteral("presenter"), QStringLiteral("Start in presenter mode (with --run-demo: present it)."));
     parser.addOption(presenterOption);
     const QCommandLineOption windowSizeOption(QStringLiteral("window-size"),
@@ -489,6 +495,15 @@ int main(int argc, char** argv)
                     return 2;
                 }
                 demos.setFrameRate(fps);
+            }
+            {
+                const QString composition = parser.value(demoCompositionOption);
+                if (composition != QLatin1String("workspace") && composition != QLatin1String("presentation")) {
+                    std::fprintf(stderr, "--demo-composition is 'workspace' or 'presentation'\n");
+                    return 2;
+                }
+                demos.setComposition(composition == QLatin1String("presentation") ? DemoController::Composition::Presentation
+                                                                                 : DemoController::Composition::Workspace);
             }
             // --demo-video: the narration sets the pace, is in the picture and is spoken (RES-DEMO-015).
             const bool video = parser.isSet(demoVideoOption);

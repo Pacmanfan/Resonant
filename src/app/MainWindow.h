@@ -59,6 +59,7 @@ class AutomationServerDialog;
 class WorkflowsDialog;
 class DemoController;
 class DemoStudioPanel;
+class AnnotationOverlay;
 class NarrationOverlay;
 class PresenterOverlay;
 class QActionGroup;
@@ -145,6 +146,9 @@ public:
     DemoController& demos() { return *demos_; }
     DemoStudioPanel& demoStudioPanel();
     PresenterOverlay& presenterOverlay();
+    AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
+    // The presenter bar can be left out of the clean layout (a recording's presentation composition).
+    void setPresenterBarVisible(bool visible);
     NarrationOverlay& narrationOverlay() { return *narrationOverlay_; }  // what a demonstration step says, over the window (RES-DEMO-013)
     void setPresenterMode(bool on);
     bool presenterMode() const { return presenter_; }
@@ -231,6 +235,7 @@ private:
     QJsonArray pythonExtensions_;
     DemoController* demos_ = nullptr;
     NarrationOverlay* narrationOverlay_ = nullptr;
+    AnnotationOverlay* annotationOverlay_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;

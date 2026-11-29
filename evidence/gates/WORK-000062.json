@@ -1,0 +1,40 @@
+{
+ "work": "WORK-000062",
+ "runs": [
+  {
+   "at": "2026-11-29T11:27:15.362190+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000062",
+   "request": "2026-11-28-part-vii-video-recording-engin-req-chat-20261128-040.md",
+   "request_id": "REQ-CHAT-20261128-040",
+   "request_fingerprint": "402199461077c3a6f94234d0d08a210226cff535405bb8a6ead88310ed6a9360",
+   "request_code_paths": [
+    "src/app/AnnotationOverlay.cpp",
+    "src/app/AnnotationOverlay.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T061332-2280869"
+   ],
+   "evidence": [
+    "VER-000062"
+   ],
+   "head": "3b9aadb7813bb5394906a2cbd0b3839b17f7c681",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "22 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

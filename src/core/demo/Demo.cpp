@@ -183,6 +183,14 @@ Status DemoSequence::validate() const
             if (const std::string problem = soundProblem(sound.volume, sound.fadeIn, sound.fadeOut, sound.offset, 0.0); !problem.empty())
                 return Status::failure(id + "/" + s.id + ": sound - " + problem);
         }
+        for (const StepAnnotation& a : s.annotations) {
+            if (!(a.x >= 0.0 && a.x <= 1.0 && a.y >= 0.0 && a.y <= 1.0))
+                return Status::failure(id + "/" + s.id + ": an annotation lies inside its anchor (x and y between 0 and 1)");
+            if (a.anchor != "window" && a.anchor != "viewport")
+                return Status::failure(id + "/" + s.id + ": an annotation is anchored to the window or to the viewport");
+            if (a.text.empty())
+                return Status::failure(id + "/" + s.id + ": an annotation says what it points at");
+        }
         if (s.notesParts.narrationSeconds < 0.0 || s.notesParts.narrationSeconds > 600.0)
             return Status::failure(id + "/" + s.id + ": a suggested narration duration is between 0 and 600 seconds");
         if (s.action == "workspace")
@@ -268,6 +276,8 @@ Result<DemoSequence> sequenceFromJson(const json& j)
                 d.notesParts.narrationSeconds = n.value("narrationSeconds", 0.0);
             } else
                 d.notes = step.value("notes", std::string());
+            for (const json& a : step.value("annotations", json::array()))
+                d.annotations.push_back({a.value("x", 0.5), a.value("y", 0.5), a.value("text", std::string()), a.value("anchor", std::string("window"))});
             for (const json& sound : step.value("sounds", json::array()))
                 d.sounds.push_back({sound.value("file", std::string()), sound.value("label", std::string()), sound.value("offset", 0.0),
                                     sound.value("volume", 1.0), sound.value("fadeIn", 0.0), sound.value("fadeOut", 0.0)});
@@ -329,6 +339,12 @@ json toJson(const DemoSequence& s)
             step["notes"] = notes;
         } else if (!d.notes.empty())
             step["notes"] = d.notes;
+        if (!d.annotations.empty()) {
+            json annotations = json::array();
+            for (const StepAnnotation& a : d.annotations)
+                annotations.push_back({{"x", a.x}, {"y", a.y}, {"text", a.text}, {"anchor", a.anchor}});
+            step["annotations"] = annotations;
+        }
         if (!d.sounds.empty()) {
             json sounds = json::array();
             for (const StepSound& sound : d.sounds) {

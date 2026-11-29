@@ -45,6 +45,14 @@ A sound is supplied material (a recording, music): the label is required and
 the manifest names it as supplied. It is placed `offset` seconds after its
 step begins and is heard in recordings.
 
+**Annotations** (REQ-CHAT-20261128-040) are callouts the step shows over the
+window while it lasts: `"annotations": [{"x": 0.5, "y": 0.3, "text": "the
+focus", "anchor": "viewport"}]`. `x` and `y` are fractions of the anchor
+(`window`, the default, or `viewport`); each callout is a numbered marker with
+its label. They go when the next step begins. (A `capture` step's
+`params.annotations` are drawn into the annotated copy of its screenshot
+instead.)
+
 **Notes** are for the presenter. They are a text, or parts:
 `"notes": {"text": "...", "talkingPoints": [...], "explanation": "...",
 "keyResults": [...], "warnings": [...], "narrationSeconds": 8}`.
