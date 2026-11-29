@@ -62,6 +62,7 @@ so they need no reference.
 | coupling | `mechanics.deformation-to-geometry` | closed-form | `StateEvolution.ThermoMechanicalStressFollowsTheTemperature` | updated thickness d (1 + alpha dT (1+nu)/(1-nu)) |
 | coupling | `thermal.uniform-expansion` | independent-implementation | `CavityHeating.FeedbackConvergesToTheLumpedFixedPoint` | a scalar fixed point with the cavity re-analysed by bisection |
 | coupling | `acoustic.pressure-to-structure` | closed-form | `AcousticLoading.AMatchedResonatorAbsorbsTheLargestCrossSectionOfASimpleSource` | the largest absorption cross-section of a simple source, lambda^2/(2 pi) in a baffle and lambda^2/(4 pi) in free space |
+| conversion | `conversion.load-circuit` | closed-form | `LoadCircuit.ARectifierSettlesAtTheClassicalVoltage` | the classical rectified voltage (I0 - 2 w Cp Vd) R / (w Cp R + pi/2); the RC charging curve; the admittances |
 | coupling | `mechanics.structure-to-acoustic.rayleigh` | closed-form | `MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis` | baffled piston far field rho omega^2 w A/(2 pi r) |
 | material-state | `mechanics.j2.point` | closed-form | `Plasticity.ElasticThenHardeningAgainstTheBilinearLaw` | the bilinear law written in the test; tangent E H/(E+H) |
 | material-state | `mechanics.j2.bar` | closed-form | `Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress` | the analytic two-segment bar P(u), first yield and residual displacement |

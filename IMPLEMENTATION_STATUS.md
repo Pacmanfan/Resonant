@@ -598,6 +598,7 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | The resonator's bending modes by Rayleigh-Ritz: clamped or spring-held root, tip mass, layered section; frequencies, shapes, modal masses (RES-BELL-007) | Tested | Euler-Bernoulli, uniform section, narrow beam; a rotational root spring only |
 | The modal piezoelectric resonator: each mode's coupling from its slope across the electrode; strain-node cancellation (RES-BELL-008) | Tested | one damping ratio for all modes; the lumped model stays the reduced-order reference and is clamped |
 | The piezoelectric constitutive model: stress-charge tensors of PZT-5A, PZT-5H and PZT-4 with provenance, both constitutive forms, the uniaxial reduction of a bending layer, direct and converse effect, open and short circuit, electrodes, poling and wiring (RES-BELL-009) | Tested | linear; no dielectric or piezoelectric loss; narrow beam (no plane-strain reduction); handbook constants, batches differ by 10-20 % |
+| The electrical load: open, short, resistor, capacitor, both in parallel (admittance, voltage, current, charge, power, stored energy), and a diode bridge with storage in time (RES-BELL-010) | Tested | ideal elements; a constant diode drop; no inductive load, diode capacitance or lead resistance; the rectifier's switching resolved to one time step |
 | The chain's response: the coupled solution, the ledger | Missing | REQ-CHAT-20261128-062 and later |
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`

@@ -407,3 +407,34 @@ TEST(ElectricBell, TheResonatorsModesFollowFromTheDefinition)
     EXPECT_LT(tipped.value().shortCircuitHz[0], 0.7 * modal.value().shortCircuitHz[0]);
     EXPECT_EQ(ElectricBellSystem::fromJson(soft.value().toJson()).value().resonator.rootStiffness, 2.0);
 }
+
+// --- the load circuit (REQ-CHAT-20261128-061, RES-BELL-010) -----------------------------------
+
+// The circuit of the definition is the conversion module's load, kind by kind; for the reference
+// the transducer's short-circuit current I = j omega theta x into the matched resistor gives the
+// voltage I R / (1 + j): the circuit alone, before any coupled solution.
+TEST(ElectricBell, TheDefinitionsCircuitIsTheLoadNetwork)
+{
+    ElectricBellSystem s = ElectricBellSystem::reference();
+    for (const char* kind : {"open", "short", "resistive", "capacitive", "resistive-capacitive", "rectifier-storage"}) {
+        s.circuit.kind = kind;
+        s.circuit.capacitance = 10e-9;
+        s.circuit.storageCapacitance = 1e-6;
+        s.circuit.diodeDrop = 0.3;
+        const conversion::LoadCircuit c = bellCircuit(s);
+        EXPECT_EQ(std::string(conversion::toString(c.kind)), kind);
+        EXPECT_TRUE(c.validate().ok()) << kind;
+        EXPECT_EQ(c.resistance, s.circuit.resistance);
+        EXPECT_EQ(c.linear(), std::string(kind) != "rectifier-storage");
+    }
+    const ElectricBellSystem ref = ElectricBellSystem::reference();
+    const BellDescription d = describeBell(ref).value();
+    const double w = 2 * kPi * ref.source.frequency;
+    const std::complex<double> current(0.0, w * d.model.theta * 1e-6);  // 1 um of tip deflection
+    const std::complex<double> voltage = conversion::loadVoltage(bellCircuit(ref), w, d.model.capacitance, current);
+    const std::complex<double> expected = current / (std::complex<double>(0.0, w * d.model.capacitance) + 1.0 / ref.circuit.resistance);
+    EXPECT_NEAR(std::abs(voltage - expected), 0.0, 1e-12 * std::abs(expected));
+    // The reference's load is matched: omega R C is one to two figures, so |V| is the open-circuit voltage over sqrt 2.
+    const double open = std::abs(conversion::loadVoltage(conversion::LoadCircuit{conversion::LoadCircuit::Kind::Open}, w, d.model.capacitance, current));
+    EXPECT_NEAR(std::abs(voltage) / open, 1 / std::sqrt(2.0), 0.02);
+}

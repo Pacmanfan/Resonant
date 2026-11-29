@@ -875,4 +875,18 @@ Result<ElectricBellSystem> withTransducerMaterial(const ElectricBellSystem& syst
     return out;
 }
 
+// --- the load circuit --------------------------------------------------------------------------
+
+conversion::LoadCircuit bellCircuit(const ElectricBellSystem& system)
+{
+    conversion::LoadCircuit c;
+    auto kind = conversion::loadKindFromString(system.circuit.kind);
+    c.kind = kind.ok() ? kind.value() : conversion::LoadCircuit::Kind::Open;
+    c.resistance = system.circuit.resistance;
+    c.capacitance = system.circuit.capacitance;
+    c.storageCapacitance = system.circuit.storageCapacitance;
+    c.diodeDrop = system.circuit.diodeDrop;
+    return c;
+}
+
 }  // namespace resonant::coupling

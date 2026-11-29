@@ -26,6 +26,7 @@
 // struck bell's shell modes) are not modelled.
 
 #include "acoustics/SourceExcitation.h"
+#include "conversion/LoadCircuit.h"
 #include "coupling/AcousticLoading.h"
 #include "foundation/Result.h"
 #include "foundation/Types.h"
@@ -222,5 +223,10 @@ Result<mechanics::ModalHarvesterModel> bellModalModel(const ElectricBellSystem& 
 // transducer; 1 / s11^E, -s12^E / s11^E and the density for the layer. The layer's loss
 // factor and thickness are kept. Refused for an unknown material or transducer.
 Result<ElectricBellSystem> withTransducerMaterial(const ElectricBellSystem& system, int transducer, const std::string& material);
+
+// --- the load circuit (REQ-CHAT-20261128-061, RES-BELL-010) -----------------------------------
+
+// The system's circuit as the conversion module's load network.
+conversion::LoadCircuit bellCircuit(const ElectricBellSystem& system);
 
 }  // namespace resonant::coupling

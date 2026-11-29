@@ -362,6 +362,37 @@ layer's wiring instead; that is the opposite poling sign here.
 - A narrow beam; a wide plate-like layer would need the plane-strain
   reduction, which is not implemented.
 
+## The electrical load
+
+**Requirements:** RES-BELL-010 (REQ-CHAT-20261128-061)
+**Code:** `src/core/conversion/LoadCircuit.{h,cpp}`
+**Tests:** `tests/core/test_transduction.cpp` (`LoadCircuit.*`)
+
+The circuit sees the transducer as a current source i_s = θ ẋ in parallel
+with its capacitance C_p:
+
+(C_p + C_L) V̇ + V/R = i_s.
+
+| Load | Admittance | Notes |
+|---|---|---|
+| open | 0 | V = I/(jωC_p) |
+| short | ∞ | V = 0; the short carries i_s |
+| resistor | 1/R | power largest at R = 1/(ωC_p) for a given current |
+| capacitor | jωC | a divider; no average power |
+| resistor ∥ capacitor | 1/R + jωC | |
+| rectifier and storage | nonlinear | time domain only |
+
+**The rectifier.** Blocked: C_p V̇ = i_s and the storage capacitor discharges
+into its resistor. Conducting, while |V| = V_s + 2V_d:
+(C_p + C_s) V̇_s = ±i_s − V_s/R. For a sinusoidal current of amplitude I_0
+and a large storage capacitor the steady voltage is
+
+V_s = (I_0 − 2ωC_p V_d) R / (ωC_p R + π/2),
+
+which the simulation reaches to 0.3 %. The switching instants are resolved
+to one time step, and the energy balance shows the cost (under 1 % at 2000
+steps per period).
+
 ## State of the chain
 
 | Step | State |
@@ -370,4 +401,5 @@ layer's wiring instead; that is the opposite poling sign here.
 | The source's field, the load on the face and the face's radiation | tested (REQ-CHAT-20261128-058) |
 | The resonator's modes, the support's compliance and the modal transducer | tested (REQ-CHAT-20261128-059) |
 | The piezoelectric constitutive model, materials, electrodes and wiring | tested (REQ-CHAT-20261128-060) |
+| The electrical load: linear networks and the rectifier with storage | tested (REQ-CHAT-20261128-061) |
 | The coupled response and the ledger | REQ-CHAT-20261128-062 and later |

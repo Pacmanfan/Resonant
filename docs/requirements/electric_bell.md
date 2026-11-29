@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..009`
+**Owner of:** `RES-BELL-001..010`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242
@@ -206,3 +206,23 @@ and the two convert into each other exactly.
   series or in parallel add when poled oppositely and cancel when poled
   alike; the wiring convention is stated.
 *Verification:* `PiezoelectricMaterials.TheCatalogConvertsToThePublishedStressChargeTables`, `-TheStressChargeAndStrainChargeFormsAgree`, `-ABendingLayerUsesTheUniaxialReductionNotTheClampedTensor`, `-TheTransducerTakesItsConstantsFromTheChosenMaterial`, `-DirectAndConverseEffectsAreReciprocalAndTheElectricalBoundaryMatters`, `-PolingAndConnectionDecideWhetherTwoLayersAddOrCancel`.
+
+### RES-BELL-010 — The electrical load
+
+The transducer's terminals connect to a load network:
+- open circuit and short circuit;
+- a resistor, a capacitor, a resistor and capacitor in parallel;
+- a diode bridge into a storage capacitor with a resistor across it, the
+  diodes ideal apart from a constant forward drop.
+
+In the frequency domain a linear load is its admittance; voltage, current,
+charge, average and peak power, reactive power and stored energy follow. In
+time the load is integrated with the transducer's own capacitance as a
+current source's. The rectifier switches between blocked and conducting
+states and is available in time only; asked for a harmonic solution it is
+refused.
+
+Every load reports the energy the source delivered against the resistor,
+the diodes and the stored energy. An inductive load, diode capacitance and
+lead resistance are not modelled.
+*Verification:* `LoadCircuit.LinearLoadsFollowTheirAdmittance`, `-AStepChargesTheCapacitanceExponentially`, `-ARectifierSettlesAtTheClassicalVoltage`.
