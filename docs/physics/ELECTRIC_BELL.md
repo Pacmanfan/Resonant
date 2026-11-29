@@ -748,30 +748,45 @@ the strike itself is not resolved in the sound.
 
 ### The Helmholtz resonator
 
-**Requirement:** RES-BELL-028 (REQ-CHAT-20261129-009)
+**Requirement:** RES-BELL-028 (REQ-CHAT-20261129-009, two-way since REQ-CHAT-20261129-011)
 
 Owner's decision: a Helmholtz resonator between the bell and the cantilever.
 Its mouth is flush in the wall where the face was; the cantilever forms part
-of its cavity's back wall. The lumped model (`manipulators/Helmholtz`) is
-integrated in time from the bell's blocked pressure at the mouth:
+of its cavity's back wall. The lumped resonator (`manipulators/Helmholtz`)
+and the reduced-order cantilever are one system, integrated in time from the
+bell's blocked pressure at the mouth (`solveCavityChain`). With X the volume
+in through the neck, q the cantilever's tip deflection into the cavity and a
+its face's displaced volume per unit tip deflection:
 
-M dU/dt + (R_rad + R_visc) U + q / C = p_mouth(t),   p_cavity = q / C
+M X'' + (R_rad + R_visc) X' + p_c = p_mouth(t),   p_c = (X + a q) / C
+
+m q'' + c q' + k q + θ V = -a p_c,   E V' + A V = θ q'
+
+The cantilever's static volume compliance a²/k is only 0.8 % of the cavity's,
+but the two are tuned to the same frequency, so near it they exchange energy
+strongly: the coupled pair has two resonances, about 760 and 830 Hz, and at
+the prime between them the cavity's pressure is 4.4 times the mouth's, not
+the empty cavity's 38. The first version of this resonator (REQ-CHAT-20261129-009)
+left out the cantilever's action on the cavity; its cantilever took about
+seven times more energy than the sound delivered at the mouth.
 
 | | Reference |
 |---|---|
 | neck | 5 mm radius, 10 mm long |
-| cavity | 15 mm radius, 31.5 mm long (tuned to the 793 Hz prime) |
-| quality | 38 (re-radiation and the neck's viscous loss) |
-| gain over the incident at the prime | 76 (the cavity's pressure is 38 times the mouth's blocked pressure) |
+| cavity | 15 mm radius, 31.6 mm long (the most load power at the 793 Hz prime; empty, it resonates at 792 Hz) |
+| quality, empty | 38 (re-radiation and the neck's viscous loss) |
+| cavity over mouth pressure at the prime | 4.4 with the cantilever (38 empty) |
 | the cantilever's static volume compliance | 0.8 % of the cavity's |
 
-With the resonator the struck bell's prime delivers about 1400 times more
-energy to the load than with the cantilever's face open to the air (the
-reference, the bell 0.12 m above the wall and beside the face). The
-cantilever's face radiates into the cavity, not into the air, so the chain's
-acoustic stage has no radiation term and is not marked verified, though its
-balance closes. The coupling is one-way: near its own resonance the
-cantilever's motion would load the cavity, and the drive is then overstated.
+The reference strike over 2 s (the bell 0.12 m above the wall and beside the
+mouth): the sound does 20.1 nJ of work at the mouth; the resonator re-radiates
+1.1 nJ, loses 1.6 nJ in its neck and passes 17.4 nJ to the cantilever's face;
+the load receives 8.4 nJ (peak power 81 nW), about RATIO times as much as the
+cantilever's face open to the air. The chain's report checks both joins: what
+the resonator passes on from its own balance against the cavity pressure's
+work on the face, and what the cantilever passes on against the work its
+transducer receives. The same equations solved steady (`cavityChainHarmonic`)
+agree with the time-domain solve driven by a tone within 1 %.
 
 **Limits.**
 - The profile and the constants are illustrative; no measured bell exists.
