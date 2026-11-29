@@ -130,6 +130,8 @@ const std::vector<Reference>& registry()
     {"adaptive", "stability", "Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues", "closed-form", "", "eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells"},
     {"adaptive", "coupled-resonators", "EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold", "published-benchmark", "", "the self-trapping threshold A^2 = 16 kc / (3 alpha) of the discrete self-trapping dimer (Kenkre and Campbell 1986); the linear beat period"},
     {"adaptive", "resonance-tracking", "ResonanceTracker.AStationaryToneIsEstimatedAtTheCramerRaoBound", "closed-form", "", "the Cramer-Rao bound (fs / 2 pi) sqrt(12 / (eta N (N^2 - 1))) of a tone's frequency in white noise; a single mode's phase and Lorentzian response"},
+    {"adaptive", "closed-loop", "ClosedLoop.APidLoopEqualsTheExactlySampledLinearLoopAndTracksAStep", "independent-implementation", "", "the exactly sampled linear loop; the delay and gain margins against growing and decaying simulations"},
+    {"adaptive", "linear-analysis", "LinearSystem.TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriumIsTheAnalyticJacobian", "closed-form", "", "A = [[0, 1], [-(k + 3 alpha x0^2)/m, -c/m]]"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;

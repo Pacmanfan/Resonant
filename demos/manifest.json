@@ -135,6 +135,22 @@
     "python-console.png"
    ],
    "steps": 8
+  },
+  {
+   "id": "demo-v-living-wave-engine",
+   "name": "V. The Living Wave Engine",
+   "status": "available",
+   "project": "examples/living_wave_engine/lwe-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "two full-wave results on one grid (reference and engineered), comparable cell by cell",
+    "the animated field of each, from the solver's recorded time steps",
+    "the measured comparison and lwe-1-report.json in the run folder",
+    "four captured views: the focus, the comparison, the engineering and the analytical mode"
+   ],
+   "screenshots": [],
+   "steps": 35
   }
  ]
 }

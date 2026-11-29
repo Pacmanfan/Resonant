@@ -20,8 +20,10 @@ struct FrameStamp {
 struct AudioClip {
     std::string step;
     std::string file;      // relative to the folder the encoder runs in
-    double start = 0.0;    // when its step began
+    double start = 0.0;    // when it begins, from the start of the run
     double seconds = 0.0;  // its duration
+    double volume = 1.0;   // a factor
+    double fadeIn = 0.0, fadeOut = 0.0;  // seconds, at its ends
 };
 
 struct VideoRequest {
@@ -41,6 +43,14 @@ struct VideoPlan {
     bool audio = false;
 };
 Result<VideoPlan> planVideo(const VideoRequest& request);
+
+// Subtitles (RES-DEMO-017): the narration as SubRip (.srt) cues, in time order. A cue ends
+// when its narration ends or the next one begins, whichever is first; long lines are wrapped.
+struct Subtitle {
+    double start = 0.0, end = 0.0;
+    std::string text;
+};
+std::string toSrt(std::vector<Subtitle> cues);
 
 // The arguments that join videos of the same size and rate into one (a tour).
 std::vector<std::string> joinArguments(const std::string& listFile, const std::string& output, bool audio);

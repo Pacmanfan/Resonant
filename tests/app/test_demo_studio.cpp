@@ -101,7 +101,7 @@ DemoSequence sequenceOf(const nlohmann::json& steps)
 
 TEST_F(DemoStudioTest, EveryDemonstrationRunsFromACleanStateWithRealResults)
 {
-    ASSERT_EQ(window_->demoStudioPanel().profileIds().size(), 8);
+    ASSERT_GE(window_->demoStudioPanel().profileIds().size(), 8);  // A to H, and those added since
     for (const QString& id : window_->demoStudioPanel().profileIds()) {
         SCOPED_TRACE(id.toStdString());
         fresh();  // a clean application for each demonstration

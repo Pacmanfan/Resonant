@@ -98,6 +98,8 @@ so they need no reference.
 | adaptive | `stability` | closed-form | `Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues` | eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells (REQ-CHAT-20261128-124) |
 | adaptive | `coupled-resonators` | published-benchmark | `EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold` | the self-trapping threshold A^2 = 16 kc / (3 alpha) of the discrete self-trapping dimer (Kenkre and Campbell 1986); the linear beat period (REQ-CHAT-20261128-125) |
 | adaptive | `resonance-tracking` | closed-form | `ResonanceTracker.AStationaryToneIsEstimatedAtTheCramerRaoBound` | the Cramer-Rao bound (fs / 2 pi) sqrt(12 / (eta N (N^2 - 1))) of a tone's frequency in white noise; a single mode's phase and Lorentzian response (REQ-CHAT-20261128-126) |
+| adaptive | `closed-loop` | independent-implementation | `ClosedLoop.APidLoopEqualsTheExactlySampledLinearLoopAndTracksAStep` | the exactly sampled linear loop; the delay and gain margins against growing and decaying simulations (REQ-CHAT-20261128-127) |
+| adaptive | `linear-analysis` | closed-form | `LinearSystem.TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriumIsTheAnalyticJacobian` | A = [[0, 1], [-(k + 3 alpha x0^2)/m, -c/m]] (REQ-CHAT-20261128-127) |
 
 ## Gaps
 
@@ -120,3 +122,21 @@ Seven entries had no independent reference before REQ-CHAT-20261128-011:
 - the magnetostrictive harvester.
 
 Their tests are in `tests/core/test_reference_results.cpp`.
+
+## Added by REQ-CHAT-20261128-182
+
+The registry has one entry per solver. `acoustic.fdtd` keeps its two-dimensional
+closed-form reference and gains a second, three-dimensional one that is not a
+registry row:
+
+- `FdtdPropagation3D.AMonopoleBehindALayeredSphereMatchesTheExactSeries`
+  (closed-form): a monopole outside a sphere of three concentric fluid layers,
+  against the spherical-harmonic series with pressure and normal velocity
+  matched at every interface, implemented in the test. Steady-state amplitude
+  on the axis behind the sphere within 5 % at ten cells per wavelength (1.2 %
+  found at three quarters of a wavelength of radius, 2.6 % at one wavelength),
+  in front of it within 3 %. This is the first reference of the 3D scheme
+  with materials; it is smaller than the
+  demonstration it supports (`docs/demos/LIVING_WAVE_ENGINE.md`).
+- The measurements of a transient run (`fdtd::transientMetrics`) are checked on
+  analytic fields: `TransientMetrics.WidthConcentrationAndSidelobesOfKnownFields`.

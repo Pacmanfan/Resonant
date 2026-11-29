@@ -164,6 +164,26 @@ so. `espeak-ng` is robotic and is the fallback, not the intended voice.
 `ffplay`, or `RESONANT_AUDIO_PLAYER`). Without one the overlay says the
 narration is not spoken.
 
+## Sound, subtitles and notes
+
+- **Tracks.** A narration is given by the presenter (no voice), by a recorded
+  or imported file, or by a local generating engine; see Voice. No cloud
+  service is used.
+- **Placement.** `delay`, `pauseAfter`, `volume`, `fadeIn` and `fadeOut` in
+  the narration object place and level it (`DEMO_SEQUENCE_FORMAT.md`). The
+  step holds for the delay, the narration and the pause.
+- **Other sounds.** `sounds` on a step are supplied WAV files (the recording
+  of a bell, say), each labelled with what it is. They are heard in
+  recordings and listed as supplied in the manifest: a sound is never
+  presented as something the application computed.
+- **Subtitles.** A recording, and any run that follows its narration, writes
+  `<demo id>.srt` (SubRip) beside the video: each narration from when it
+  began to when it ended. A recorded tour writes `<tour id>.srt`.
+- **Notes.** Presenter notes may come in parts (talking points, explanation,
+  key results, warnings, suggested narration duration). They are shown to the
+  presenter in Demo Studio and behind **Notes** in the presenter bar, and are
+  never in the overlay, the voice or the subtitles.
+
 ## Tours
 
 A tour is a list of demonstrations (`demos/tours/<id>.json`):
@@ -212,8 +232,10 @@ still being written are optional stops.
 - Back does not undo. It is a way to look and listen again.
 - The loader checks that explanatory narration holds no number. Whether a
   stated number is the one the step computed is a matter of review.
-- Volume, fades, subtitles and recording profiles are planned
-  (REQ-CHAT-20261128-043, REQ-CHAT-20261128-042).
+- Volume and fades shape a recording; a live voice and a step's other sounds
+  are not levelled or played live.
+- Subtitles are a separate `.srt` file; they are not embedded in the video.
+- Recording profiles are planned (REQ-CHAT-20261128-042).
 - The video is as large as the window. Set the window size for the format you
   need (`--window-size`), and check the result: a size is not claimed as
   supported until a recording at that size was watched.

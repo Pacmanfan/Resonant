@@ -1,0 +1,52 @@
+{
+ "work": "WORK-000058",
+ "runs": [
+  {
+   "at": "2026-11-29T09:59:33.680028+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000058",
+   "request": "2026-11-28-8-feedback-control-architectur-req-chat-20261128-127.md",
+   "request_id": "REQ-CHAT-20261128-127",
+   "request_fingerprint": "2415e0ffe8cd865da3608a356d5121acf63c42aaf7335e6b198f2b8fd88f02f8",
+   "request_code_paths": [
+    "src/core/control/Actuators.cpp",
+    "src/core/control/Actuators.h",
+    "src/core/control/ClosedLoop.cpp",
+    "src/core/control/ClosedLoop.h",
+    "src/core/control/Controllers.cpp",
+    "src/core/control/Controllers.h",
+    "src/core/control/Estimators.cpp",
+    "src/core/control/Estimators.h",
+    "src/core/control/LinearSystem.cpp",
+    "src/core/control/LinearSystem.h",
+    "src/core/control/Sensors.cpp",
+    "src/core/control/Sensors.h",
+    "src/core/coupling/AdaptiveControlStudies.cpp",
+    "src/core/coupling/AdaptiveStudies.cpp",
+    "src/core/coupling/AdaptiveStudySupport.h",
+    "tests/core/test_actuators.cpp",
+    "tests/core/test_adaptive_control_studies.cpp",
+    "tests/core/test_closed_loop.cpp",
+    "tests/core/test_controllers.cpp",
+    "tests/core/test_estimators.cpp",
+    "tests/core/test_linear_system.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_sensors.cpp"
+   ],
+   "test_runs": [
+    "20261129T044759-1592233"
+   ],
+   "evidence": [
+    "VER-000059"
+   ],
+   "head": "eb7fb650e191e69ac0139388907de6045efab553",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "34 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

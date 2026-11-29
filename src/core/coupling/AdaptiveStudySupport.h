@@ -86,5 +86,6 @@ Result<TransientSetup> parseTransientSetup(const nlohmann::json& study, const ch
 void registerResponseStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveResponseStudies.cpp
 void registerCouplingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveCouplingStudies.cpp
 void registerTrackingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveTrackingStudies.cpp
+void registerControlStudyKinds(std::vector<AdaptiveStudyKind>& kinds);   // AdaptiveControlStudies.cpp
 
 }  // namespace resonant::coupling::adaptive

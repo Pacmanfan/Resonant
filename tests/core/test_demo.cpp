@@ -20,7 +20,7 @@ TEST(Demo, EveryBundledDemonstrationLoadsAndTellsItsStory)
 {
     const DemoLibrary library = loadDemoLibrary(kSource);
     EXPECT_TRUE(library.errors.empty()) << library.errors.front();
-    ASSERT_EQ(library.demos.size(), 8u);
+    ASSERT_GE(library.demos.size(), 8u);  // A to H, and those added since
     std::set<std::string> domains;
     for (const LoadedDemo& d : library.demos) {
         SCOPED_TRACE(d.profile.id);

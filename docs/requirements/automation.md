@@ -1,6 +1,6 @@
 # Python API, Scripting, Automation, Plugins, In-App Help and Demonstrations
 
-**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..016`
+**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..017`
 **Source:** REQ-CHAT-20261126-010 (Prompt 14, "Python API, scripting, automation, extensibility, comprehensive HTML help and demonstrations")
 **Refines:** `product.md` (scripting and automation), `optimization.md` RES-OPT-024 (JSON / CSV exchange for Python, kept)
 **Decisions:** ADR-000215
@@ -415,3 +415,27 @@ run folder:
 - **Bundled demonstrations.** Each of the demonstrations A–H narrates its
   steps and is a stop of the standard tour. (REQ-CHAT-20261128-183, ADR-000246)
 *Verification:* `DemoTours.*`; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`; `DemoWalkthroughTest.ATourWalksSeveralDemonstrationsAndRecordsEachStop`.
+
+### RES-DEMO-017 — Audio placement, notes in parts and subtitles
+
+- **Narration tracks.** A narration is spoken live by the presenter (no
+  voice), from a recorded or imported audio file of the step, or by a locally
+  configured generating engine (RES-DEMO-014). No cloud service is needed.
+- **Placement.** A narration begins `delay` seconds after its step, is
+  followed by `pauseAfter` seconds, and has a `volume` and a `fadeIn` and
+  `fadeOut`. Volume and fades shape the recording's sound track; a live voice
+  is played as it is.
+- **Other sounds.** A step may carry supplied WAV files (`sounds`), each with a
+  label saying what it is, an offset from the step, a volume and fades. They
+  are in the recording's sound track and are named as supplied in the manifest.
+- **Notes.** Presenter notes stay a free text and may come in parts: talking
+  points, a scientific explanation, key results, warnings and a suggested
+  narration duration. They are for the presenter and are never shown to the
+  audience or spoken. The manifest records the suggested duration beside the
+  real one.
+- **Subtitles.** A run paced by its narration writes the narration as a SubRip
+  file (`<demo id>.srt`) on the video's clock; a recorded tour writes one for
+  the whole tour.
+- **Not required.** A demonstration without narration runs and writes no
+  subtitle file. (REQ-CHAT-20261128-043, ADR-000246)
+*Verification:* `DemoNarration.ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds`, `PresenterNotesKeepTheirTextAndMayComeInParts`; `DemoRecording.AClipsLevelAndFadesShapeItBeforeItIsPlaced`, `TheNarrationIsExportedAsSubRipSubtitles`; `DemoWalkthroughTest.NarrationIsPlacedLevelledAndExportedAsSubtitles`.

@@ -12,6 +12,10 @@
 #include <QOpenGLWidget>
 #include <QPoint>
 
+#include <functional>
+
+class QPainter;
+
 class DocumentController;
 
 class ViewportWidget : public QOpenGLWidget {
@@ -35,6 +39,21 @@ public:
     // measured points); not pickable.
     void setExtraItems(std::vector<resonant::render::DrawItem> items);
     size_t extraItemCount() const { return extraItems_.size(); }
+    // A presentation takes the viewport over: the scene's own meshes, markers
+    // and outlines are not drawn while it is hidden (the scene itself is not
+    // changed and stays selectable in the scene tree), and the presentation's
+    // lines and its painted overlay (text, scales, plots, drawn over the 3D
+    // frame in widget coordinates) are shown instead.
+    void setSceneVisible(bool visible);
+    bool sceneVisible() const { return sceneVisible_; }
+    void setPresentationLines(std::vector<resonant::render::LineItem> lines);
+    void setOverlay(std::function<void(QPainter&, const QSize&)> painter);
+    // When set, each frame's drawing time is measured to completion on the GPU (lastFrameMilliseconds).
+    void setFrameTiming(bool measure) { measureFrames_ = measure; }
+    double lastFrameMilliseconds() const { return lastFrameMs_; }
+    quint64 frameCount() const { return frameCount_; }
+    // The widget position (pixels) of a world point, and whether it lies in front of the camera.
+    bool project(const resonant::Vec3& world, QPointF& position) const;
     bool graphicsReady() const { return renderer_.isInitialized(); }
     QString graphicsError() const { return graphicsError_; }
 
@@ -84,6 +103,12 @@ private:
     bool frameStale_ = true;
     std::vector<resonant::render::LineItem> extraLines_;
     std::vector<resonant::render::DrawItem> extraItems_;
+    std::vector<resonant::render::LineItem> presentationLines_;
+    std::function<void(QPainter&, const QSize&)> overlay_;
+    bool sceneVisible_ = true;
+    bool measureFrames_ = false;
+    double lastFrameMs_ = 0.0;
+    quint64 frameCount_ = 0;
     QString graphicsError_;
     QMetaObject::Connection contextConnection_;
 

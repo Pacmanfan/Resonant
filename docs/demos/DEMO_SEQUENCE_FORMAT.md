@@ -25,6 +25,33 @@ says: `"narration": "One or two sentences."`, or with a recorded voice-over
 - A `pause` step without `narration` is narrated by its `text`.
 - Narration is optional: a sequence without it runs as before.
 
+**Placement and level** (REQ-CHAT-20261128-043), all optional, in the
+narration object:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `delay` | seconds after the step begins before the narration starts | 0 |
+| `pauseAfter` | seconds of silence after it before the run goes on | 0 |
+| `volume` | a factor, 0 to 4 | 1 |
+| `fadeIn`, `fadeOut` | seconds, at its ends | 0 |
+
+Volume and fades are applied in a recording's sound track; a live voice is
+played as it is. A `pause` step may carry `"narration": {"pauseAfter": 2}`
+and keeps its own text.
+
+**Other sounds**: `"sounds": [{"file": "demos/audio/<demo>/<name>.wav",
+"label": "what it is", "offset": 0, "volume": 1, "fadeIn": 0, "fadeOut": 0}]`.
+A sound is supplied material (a recording, music): the label is required and
+the manifest names it as supplied. It is placed `offset` seconds after its
+step begins and is heard in recordings.
+
+**Notes** are for the presenter. They are a text, or parts:
+`"notes": {"text": "...", "talkingPoints": [...], "explanation": "...",
+"keyResults": [...], "warnings": [...], "narrationSeconds": 8}`.
+`narrationSeconds` is the suggested duration of the step's narration; the run
+manifest records it beside the real duration and flags a narration more than
+a quarter longer.
+
 **Captions** (REQ-CHAT-20261128-011) tell the viewer what the step shows and
 where its numbers come from: `"caption": {"text": "...", "provenance": "..."}`.
 
@@ -62,6 +89,7 @@ with the step in the run manifest.
 | `presenter` | `on` | presenter mode on or off |
 | `expect` | the checks | checks the state |
 | `export` | `method` (a read-only method of the automation contract, `Service/Method`), `request` (its JSON), `file` (a plain name in the run folder) | writes the response as JSON into the run folder; the manifest lists the file with its SHA-256. A method that changes the project is refused |
+| `animate` | `op` and its parameters, for the project's wave experiment (`docs/demos/LIVING_WAVE_ENGINE.md`): `prepare` (`backend`: project, cpu, cuda or fastest; `frequencyScale`) calculates every configuration without a current result and waits for it; `present` (`mode`: cinematic, engineering, analytical; `quantity`: pressure, peak, exposure; `layout`: single, side-by-side; `configuration`; `materialOpacity`; `field`; `cutAway`; `crossSection`; `choreography`; `timeMs`, `timeFraction` or `timeEvent`; `camera` with `yaw`, `pitch`, `distance`, `target`) sets what is shown; `play` (`seconds` of playback; `fromMs`/`toMs`, `fromFraction`/`toFraction` or `fromEvent`/`toEvent`; `camera`) plays a piece of simulated time while the camera eases to the pose, and waits for it; `export` (`file`) writes the experiment's report into the run folder; `expect` (`maxEnergyResidual`) checks that both runs are current, comparable and passive; `close` leaves the presentation | events are what the run recorded: `start`, `end`, `target-peak`, `arrival:<probe object id>`. While frames are captured, each frame advances the presentation by one frame's playback time. An exported report is listed in the manifest with its SHA-256 |
 
 ## Checks (`expect`)
 

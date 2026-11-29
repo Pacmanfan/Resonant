@@ -1,0 +1,514 @@
+{
+  "request_id": "REQ-CHAT-20261128-182",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T15:00:28-05:00",
+  "created_utc": "2026-11-28T20:00:28+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 39 \u2014 THE LIVING WAVE ENGINE\n## A Flagship Animated Scientific Demonstration for RESONANT \u2014 Wave Field Engineering Studio\n\n## Mission\n\nBuild the most visually impressive, scientifically defensible animated demonstration RESONANT can currently produce.\n\nThe immediate objective is simple:\n\n**When this work is finished, I want to launch RESONANT, start the demonstration, and watch an extraordinary animated physical simulation unfold on my screen.**\n\nThis is not a request for another static plot, a collection of screenshots, or a cinematic sequence with fabricated physics.\n\nBuild a genuine animated scientific experience using RESONANT's existing simulation engines, visualization infrastructure, and Demo Studio.\n\nThe demonstration should communicate something profound:\n\n**Energy is not merely traveling through a material. The geometry and physical properties of that material determine how the energy moves\u2014and changing those properties changes the behavior of the wave field.**\n\nThe working title is:\n\n# THE LIVING WAVE ENGINE\n### Sculpting the movement of energy through matter\n\nThe demonstration should show a wave entering an engineered material, propagating through its internal structure, interacting with spatially varying physical properties, and emerging as a dramatically transformed wave field.\n\nThe material should be visually understandable as an engineered object, while the wave field should be visible as a dynamic, evolving physical phenomenon.\n\nThe result should feel like watching an advanced scientific instrument operate.\n\n---\n\n# 1. First: audit what is actually available\n\nBefore implementation, inspect the current repository and identify the strongest existing capabilities that can support this demonstration.\n\nInspect:\n\n- Acoustic wave solvers.\n- Elastic wave solvers.\n- FDTD and time-domain simulation infrastructure.\n- Frequency-domain solvers.\n- Wave propagation and interference.\n- Acoustic focusing and lens models.\n- Metamaterial and periodic structure models.\n- Graded material fields.\n- Anisotropic material properties.\n- Three-dimensional layered solids.\n- Field-programmable constitutive material capabilities, if implemented.\n- Material-state evolution, if implemented.\n- Scientific Visualization Engine.\n- GPU rendering infrastructure.\n- Demo Studio.\n- Existing animation and video-production infrastructure.\n- Existing camera controls and cinematic camera paths.\n\nProduce a brief capability audit before choosing the final physical scenario.\n\n**Do not assume that a capability described in a roadmap prompt has already been implemented.**\n\nSelect the most impressive scenario that can be supported by the actual current implementation.\n\nPreferred physical scenario:\n\nA time-dependent wave propagating through a three-dimensional engineered material whose internal geometry and spatially varying material properties transform the propagation.\n\nIf a validated elastic-wave implementation supports this, use it.\n\nIf acoustic propagation offers greater numerical fidelity and a more complete animated result, use acoustic physics.\n\nIf neither supports a fully transient three-dimensional simulation, use the strongest validated existing model and make the fidelity limitation explicit.\n\nDo not invent missing physics to satisfy the visual concept.\n\n# 2. The flagship physical experiment\n\nCreate a parameterized reference experiment called:\n\n**LWE-1 \u2014 Living Wave Engine**\n\nThe experiment should contain:\n\n1. A defined wave source.\n2. A physically modeled propagation region.\n3. An engineered material structure.\n4. Spatially varying material properties where supported.\n5. Interfaces and boundaries.\n6. A target region.\n7. A receiver or observation region.\n8. A time-dependent simulation.\n9. A quantitative analysis of the resulting field.\n\nThe physical object should be designed to produce a visibly interesting transformation of the incoming wave.\n\nPotential designs include:\n\n- A graded acoustic or elastic lens.\n- A structured material with spatially varying stiffness or density.\n- A layered wave-guiding structure.\n- A periodic structure with resonant inclusions.\n- A curved or graded propagation region.\n- A structure with spatially varying anisotropy, if supported by the selected solver.\n\nChoose one coherent design rather than trying to demonstrate every capability at once.\n\nThe design should produce a meaningful transformation such as:\n\n- Wavefront bending.\n- Focusing.\n- Interference.\n- Reflection and transmission.\n- Standing-wave formation.\n- Energy concentration.\n- Frequency-selective propagation.\n- Wave redirection.\n\nThe demonstration must calculate its own physical outcome.\n\nDo not hardcode a desired focal point or draw an artificial wavefront that merely looks like it is focusing.\n\n# 3. The animation: make the physics come alive\n\nThis is the most important part of the assignment.\n\nImplement a genuinely animated simulation presentation.\n\nThe wave field should evolve over time, with the viewer able to watch the propagation process.\n\nAt minimum, show:\n\n**Wave generation**\n- A source begins emitting a wave.\n- The wavefront develops and propagates.\n- The source frequency and amplitude are displayed.\n- The emitted field is calculated by the actual physical model.\n\n**Material interaction**\n- The wave reaches the engineered material.\n- Its propagation changes as dictated by the material properties and geometry.\n- Reflection, transmission, refraction, scattering, and interference appear where physically supported.\n- The viewer can see how the material changes the wave field.\n\n**Wave transformation**\n- The wave exits or propagates through the structure.\n- The transformed field develops.\n- Any focusing, redirection, attenuation, or concentration is calculated.\n- The resulting field is displayed in a way that makes the physical transformation obvious.\n\n**Final state**\n- The animation reaches a meaningful observation point.\n- Quantitative metrics appear.\n- The user can pause and inspect the field.\n- The simulation can be restarted.\n\nDo not simply animate a traveling sine wave over a static material image.\n\nThe field must evolve from simulation data.\n\n## 3.1 Animation fidelity\n\nUse actual time-dependent solver snapshots whenever available.\n\nIf the solver produces snapshots at discrete time intervals, use physically valid temporal interpolation only where appropriate.\n\nDo not interpolate between unrelated frequency-domain solutions and present the result as a transient physical simulation.\n\nIf the underlying solver is frequency-domain only, create a defensible time-harmonic visualization with correct phase evolution, clearly labeled as a reconstructed harmonic field rather than a transient simulation.\n\nDistinguish:\n- Physical simulation time.\n- Animation playback time.\n- Wall-clock execution time.\n\nAllow playback speed to change without altering the underlying physical results.\n\nThe animation must remain scientifically meaningful at different playback speeds.\n\n# 4. Make the material itself visible\n\nThe viewer should understand that the material is an engineered physical object, not a decorative background.\n\nCreate a visually compelling three-dimensional representation of the material.\n\nShow:\n- Outer geometry.\n- Internal layers or regions.\n- Material boundaries.\n- Graded properties.\n- Structural inclusions or periodic features, where applicable.\n- Coordinate axes.\n- Source and observation locations.\n\nUse the actual geometry and material data from the reference model.\n\nIf the material contains spatially varying stiffness, density, anisotropy, or other supported fields, make those variations visually apparent.\n\nProvide an option to display the material without the wave field so the viewer can inspect the structure itself.\n\nProvide another option to make the material partially transparent so the wave field can be seen inside it.\n\nThe viewer should be able to understand both the structure and its physical response simultaneously.\n\n# 5. Visualization: deliver a genuinely impressive result\n\nUse the Universal Scientific Visualization Engine wherever implemented.\n\nThe visual presentation should prioritize clarity, depth, and physical meaning.\n\nImplement the strongest applicable techniques:\n\n- Three-dimensional volumetric field rendering.\n- Animated wavefront surfaces.\n- Amplitude-based brightness.\n- Phase-based color mapping.\n- Transparent material geometry.\n- Isosurfaces.\n- Cross-sectional slices.\n- Field probes.\n- Particle or energy-flow representations only where physically justified.\n- Dynamic focal-region highlighting.\n- Time-dependent field contours.\n\nFor acoustic fields, provide a clear distinction between pressure amplitude, instantaneous pressure, and intensity.\n\nFor elastic fields, distinguish displacement, velocity, strain, stress, and energy density.\n\nNever label one physical quantity as another merely because it looks more attractive.\n\n## 5.1 Visual presentation modes\n\nProvide at least three coordinated visual modes.\n\n**Mode A \u2014 Cinematic**\n\nA visually striking three-dimensional presentation.\n\n- Dark, uncluttered environment.\n- Carefully chosen scientific color mapping.\n- Transparent engineered material.\n- Clearly visible propagating wave field.\n- Smooth camera movement.\n- Controlled lighting and depth.\n- Minimal but readable annotations.\n\nThis is the default presentation mode.\n\n**Mode B \u2014 Engineering**\n\nEmphasize physical interpretation.\n\n- Geometry and material boundaries.\n- Axes and dimensions.\n- Quantitative field scales.\n- Source and receiver.\n- Measurement locations.\n- Material properties.\n- Boundary conditions.\n\n**Mode C \u2014 Analytical**\n\nEmphasize scientific inspection.\n\n- Cross-sectional field views.\n- Time-series plots.\n- Field probes.\n- Frequency response.\n- Quantitative comparisons.\n- Conservation and residual information.\n\nAll three modes must use the same underlying simulation results.\n\nChanging presentation mode must not change the physics.\n\n# 6. Cinematic camera choreography\n\nUse the existing Demo Studio camera infrastructure.\n\nCreate a deliberate camera sequence.\n\nSuggested sequence:\n\n1. **Establishing shot:** reveal the entire engineered material in three dimensions.\n2. **Source approach:** move toward the wave source.\n3. **Wave generation:** hold a clear view as the wave begins propagating.\n4. **Material approach:** follow the wave toward the engineered structure.\n5. **Material penetration:** move to a transparent or cutaway view.\n6. **Internal propagation:** track the wave as it interacts with the internal structure.\n7. **Transformation:** reveal the changing wavefront geometry.\n8. **Focusing or redirection:** move toward the resulting focal or target region.\n9. **Wide view:** show the complete transformed field.\n10. **Scientific inspection:** transition to analytical views and quantitative results.\n\nCamera movement must be smooth, intentional, and synchronized with simulation time.\n\nAvoid constant camera motion. Give important physical events time to be understood.\n\nProvide a user-accessible option to disable camera choreography and control the view manually.\n\n# 7. On-screen information\n\nThe demonstration should not overwhelm the viewer with numbers.\n\nPresent a compact scientific instrument panel with:\n\n- Simulation time.\n- Playback speed.\n- Source frequency.\n- Source amplitude.\n- Material configuration.\n- Current field quantity.\n- Peak field value.\n- Target-region measurement.\n- Energy balance or conservation residual where available.\n- Solver status.\n\nAs the wave reaches important stages, show short annotations.\n\nExamples:\n\n- \"Wave generation\"\n- \"Interaction with graded material\"\n- \"Wavefront transformation\"\n- \"Interference region\"\n- \"Energy concentration\"\n- \"Final field measurement\"\n\nAnnotations must correspond to actual simulation events or measured conditions.\n\nDo not show fabricated progress percentages or unsupported physical metrics.\n\n# 8. Interactive controls\n\nAlthough the default experience should be cinematic, the viewer must be able to take control.\n\nProvide:\n\n- Play.\n- Pause.\n- Restart.\n- Step forward.\n- Step backward where snapshots permit.\n- Playback speed.\n- Camera mode.\n- Visualization mode.\n- Cross-section toggle.\n- Material transparency.\n- Field quantity selector.\n- Probe placement.\n- Measurement display.\n\nWhere computationally reasonable, allow the user to modify:\n\n- Source frequency.\n- Source amplitude.\n- Material configuration.\n- Selected material field parameters.\n- Target location.\n\nChanging a physical parameter must invalidate or update the affected simulation results.\n\nNever allow the user to change a parameter while continuing to display stale results as if they represented the new configuration.\n\nIf recalculation is required, display the simulation status and retain the last valid result separately until the new result is ready.\n\n# 9. The dramatic reveal: compare two materials\n\nThe demonstration should include a particularly compelling comparison.\n\nCreate two configurations using the same source, environment, and comparable simulation conditions:\n\n**Configuration A \u2014 Reference material**\n\nA conventional or uniform material configuration.\n\n**Configuration B \u2014 Engineered material**\n\nThe graded or structured material used in LWE-1.\n\nRun both configurations using equivalent physical assumptions and numerical conditions.\n\nProvide synchronized playback and a side-by-side comparison.\n\nShow how the wave field changes between the two cases.\n\nMeasure:\n- Peak target-region field.\n- Target-region average field.\n- Spatial concentration.\n- Focal-region dimensions where applicable.\n- Sidelobe levels.\n- Reflected energy.\n- Transmitted energy.\n- Dissipated energy.\n- Conservation residual.\n\nDo not assume the engineered material wins.\n\nIf it produces a different result rather than a better result, report that honestly.\n\nThe comparison should make the effect of engineered material properties immediately understandable.\n\n# 10. Performance and rendering architecture\n\nThis demonstration must be responsive and practical to run.\n\nAudit the existing rendering and simulation architecture before making performance changes.\n\nRequirements:\n\n- Reuse existing GPU rendering infrastructure.\n- Avoid unnecessary CPU-to-GPU transfers.\n- Avoid unnecessary copying of volumetric fields.\n- Support progressive rendering where appropriate.\n- Use level of detail for complex geometry.\n- Separate simulation execution from presentation.\n- Do not block the UI thread with long simulation calculations.\n- Preserve the ability to pause and inspect the simulation.\n- Provide graceful fallback behavior when advanced GPU rendering is unavailable.\n\nDo not compromise physical solver accuracy simply to improve frame rate.\n\nThe renderer may reduce visual resolution independently of simulation resolution, provided the distinction is clear.\n\nReport:\n- Solver time.\n- Rendering time.\n- Playback frame rate.\n- Simulation resolution.\n- Visualization resolution.\n- Memory consumption where practical.\n\nIf the complete transient simulation is too expensive to run interactively, precompute the scientifically valid simulation and animate its stored snapshots.\n\nThat is acceptable.\n\nA precomputed real simulation is far better than a real-time fake.\n\n# 11. Demo Studio integration\n\nCreate:\n\n**Demo V \u2014 The Living Wave Engine**\n\nIntegrate it into the existing Demo Studio.\n\nDo not create a second demonstration or presentation framework.\n\nThe demo must:\n- Load a reproducible reference experiment.\n- Initialize the physical model.\n- Run or load the validated simulation.\n- Present the animated sequence.\n- Support pause and restart.\n- Support manual inspection.\n- Produce an exportable presentation.\n- Generate a reproducibility manifest.\n- Record simulation configuration and model fidelity.\n- Capture screenshots and video through existing infrastructure.\n\nIf the existing Demo Studio already has a suitable demo identifier or registration convention, follow it rather than assuming the letter V is available.\n\nThe demo should be accessible from the normal application interface without requiring a terminal command.\n\nIt should also remain runnable through the existing CLI demo mechanism.\n\n## 11.1 Launch experience\n\nMake the demonstration exceptionally easy to discover and launch.\n\nAdd a prominent, clearly named entry in the existing Demo Studio interface:\n\n**THE LIVING WAVE ENGINE**\n\nSubtitle:\n\n*Watch energy move through an engineered material.*\n\nThe launch action should:\n1. Load the LWE-1 reference study.\n2. Verify that its required simulation results are available.\n3. Initialize the visualization.\n4. Present the cinematic establishing shot.\n5. Begin the animation when the user starts the demo.\n\nDo not silently start a lengthy computation without informing the user.\n\nIf precomputation is necessary, provide a clear preparation screen with the ability to cancel.\n\n# 12. Video export\n\nUse the existing Demo Studio video infrastructure.\n\nCreate a polished presentation export.\n\nTarget:\n- 1920\u00d71080 minimum.\n- 30 FPS minimum.\n- 60 FPS where practical.\n- MP4/H.264 if supported by the existing pipeline.\n- Smooth camera choreography.\n- Synchronized simulation time.\n- Readable annotations.\n- No visible UI artifacts unless intentionally included.\n\nThe exported animation must represent the same physical simulation as the interactive demo.\n\nDo not generate a separate fake animation for the video.\n\nInclude a clean presentation version without the application interface and an optional engineering version with measurements and annotations.\n\n# 13. Validation\n\nThe visual quality must not come at the expense of scientific validity.\n\nImplement or reuse tests for:\n\n- Simulation reproducibility.\n- Time-step consistency.\n- Wave propagation.\n- Material interaction.\n- Boundary behavior.\n- Field snapshot correctness.\n- Temporal playback ordering.\n- Comparison consistency.\n- Measurement accuracy.\n- Energy accounting.\n- Visualization quantity labeling.\n- Camera timeline determinism.\n- Demo restart.\n- Export consistency.\n\nWhere an analytical reference solution exists, compare against it.\n\nVerify that the uniform-material baseline behaves as expected.\n\nVerify that changes in material parameters produce physically consistent changes in the calculated field.\n\nDocument all approximations and limitations.\n\n# 14. Documentation and completion records\n\nUpdate:\n- `IMPLEMENTATION_STATUS.md`\n- `DEMO_CATALOG.md`\n- Demo Studio documentation.\n- Scientific Visualization documentation.\n- LWE-1 reference study documentation.\n- Numerical validation report.\n- Relevant test coverage reports.\n\nCreate the required ADR, WORK, and VER records according to project conventions.\n\nUse the existing request intake and allocation process.\n\nDo not invent request identifiers.\n\n# 15. Implementation strategy\n\nWork in this order:\n\n**Stage 1 \u2014 Audit and selection**\n- Identify the strongest existing physics and visualization capabilities.\n- Select the most defensible animated scenario.\n- Document model fidelity and missing capabilities.\n\n**Stage 2 \u2014 Physical reference experiment**\n- Construct LWE-1.\n- Configure the source, material, environment, and observation region.\n- Validate the simulation.\n- Generate reproducible field data.\n\n**Stage 3 \u2014 Animated field visualization**\n- Connect simulation snapshots to the visualization pipeline.\n- Implement the animated wave field.\n- Implement transparent material rendering.\n- Implement field and measurement displays.\n\n**Stage 4 \u2014 Cinematic presentation**\n- Build the camera sequence.\n- Add scientific annotations.\n- Add visualization modes.\n- Implement interactive playback controls.\n\n**Stage 5 \u2014 Comparative experiment**\n- Build the uniform-material baseline.\n- Run the engineered-material comparison.\n- Calculate and display quantitative differences.\n\n**Stage 6 \u2014 Demo Studio integration**\n- Register Demo V.\n- Add the launch experience.\n- Implement reproducibility and export.\n\n**Stage 7 \u2014 Validation and delivery**\n- Run core and GUI tests.\n- Run CMake and CTest validation.\n- Run relevant audits.\n- Complete the full T2 completion gate.\n- Update records and documentation.\n- Commit and push according to repository conventions.\n\nIf any validation stage fails, report it accurately. Do not weaken tests or conceal resource-related failures.\n\n# 16. Definition of done\n\nThis request is complete only when:\n\n1. A real, reproducible physical reference experiment exists.\n2. Its simulation results drive the animation.\n3. The wave field visibly evolves over time.\n4. The engineered material is visible and inspectable.\n5. The material's effect on propagation is physically calculated.\n6. A baseline comparison exists.\n7. Quantitative measurements are displayed.\n8. The cinematic camera sequence works.\n9. Interactive playback works.\n10. The presentation is integrated into the existing Demo Studio.\n11. The user can launch it from the application interface.\n12. Video export works if supported by the existing infrastructure.\n13. Numerical validity and limitations are documented.\n14. Relevant tests pass.\n15. The full T2 completion gate passes.\n16. Documentation and evidence records are complete.\n17. The work is committed and pushed.\n\nMost importantly:\n\n**Do not declare this request complete merely because the demo code builds. Actually launch the application and run the demonstration.**\n\nVerify the result on screen.\n\nCapture evidence of the running animation and its important stages.\n\nIf the environment permits, leave the application displaying the completed demonstration after verification, so the first thing visible is the result rather than a build log or development console.\n\n---\n\n# Final direction\n\nI do not want another engineering dashboard that happens to contain a wave plot.\n\nI want to see the physics.\n\nI want to see a three-dimensional engineered object, a wave entering it, and the field transforming as it interacts with the material.\n\nI want to be able to rotate the camera, look inside the structure, pause the wave, inspect a cross-section, and compare what happens when the material changes.\n\nI want the experience to communicate, immediately and visually, why RESONANT is different.\n\n**Build something that makes the underlying science impossible to ignore.**\n\nMake it beautiful. Make it animated. Make it technically honest. Make it run.\n\nAnd when it is finished, show me.",
+  "file": "requests/inbox/2026-11-28-prompt-39-the-living-wave-engi-req-chat-20261128-182.md",
+  "attachments": [],
+  "context": "The owner: 'add this ticket and perform it in sequence'. Prompt 39: a flagship animated demonstration (LWE-1, The Living Wave Engine) in Demo Studio, processed after the requests already queued.",
+  "text_sha256": "20d851b4d160df4ac6499578ed7f618cd3f0e0ee0d83bad1f0a57e860b5d3e00",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Build a , Build the , I want, objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Build the ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build the most visually impressive, scientifically defensible animated demonstration RESONANT can currently produce."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The immediate objective is simple:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "I want",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**When this work is finished, I want to launch RESONANT, start the demonstration, and watch an extraordinary animated physical simulation unfold on my screen.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a genuine animated scientific experience using RESONANT's existing simulation engines, visualization infrastructure, and Demo Studio."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should show",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration should show a wave entering an engineered material, propagating through its internal structure, interacting with spatially varying physical properties, and emerging as a dramatically"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "evolving",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The material should be visually understandable as an engineered object, while the wave field should be visible as a dynamic, evolving physical phenomenon."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Before implementation, inspect the current repository and identify the strongest existing capabilities that can support this demonstration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Field-programmable constitutive material capabilities, if implemented."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a brief capability audit before choosing the final physical scenario."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a brief capability audit before choosing the final physical scenario."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Do not assume that a capability described in a roadmap prompt has already been implemented.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "roadmap",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Do not assume that a capability described in a roadmap prompt has already been implemented.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a parameterized reference experiment called:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Choose one coherent design rather than trying to demonstrate every capability at once."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a genuinely animated simulation presentation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "evolve",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The wave field should evolve over time, with the viewer able to watch the propagation process."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "user can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user can pause and inspect the field."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "evolve",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The field must evolve from simulation data."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If the underlying solver is frequency-domain only, create a defensible time-harmonic visualization with correct phase evolution, clearly labeled as a reconstructed harmonic field rather than a transie"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow playback speed to change without altering the underlying physical results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a visually compelling three-dimensional representation of the material."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Structural inclusions or periodic features, where applicable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an option to display the material without the wave field so the viewer can inspect the structure itself."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "option to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an option to display the material without the wave field so the viewer can inspect the structure itself."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide another option to make the material partially transparent so the wave field can be seen inside it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "option to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide another option to make the material partially transparent so the wave field can be seen inside it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The viewer should be able to understand both the structure and its physical response simultaneously."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the strongest applicable techniques:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For acoustic fields, provide a clear distinction between pressure amplitude, instantaneous pressure, and intensity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide at least three coordinated visual modes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "All three modes must use the same underlying simulation results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a deliberate camera sequence."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a user-accessible option to disable camera choreography and control the view manually."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "option to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a user-accessible option to disable camera choreography and control the view manually."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Although the default experience should be cinematic, the viewer must be able to take control."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where computationally reasonable, allow the user to modify:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Never allow the user to change a parameter while continuing to display stale results as if they represented the new configuration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration should include a particularly compelling comparison."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create two configurations using the same source, environment, and comparable simulation conditions:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 4,
+        "body": 81
+      },
+      "BUG": {
+        "head": 2,
+        "body": 5
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 4
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 6
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 22
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 19
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 4
+      }
+    },
+    "evidence_total": 149,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000045"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "599ee6f93aea20dde723eccc9cff723a5820280e",
+      "at": "2026-11-29T05:38:59.942168+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "demos/manifest.json",
+        "demos/presenter_notes/demo-v-living-wave-engine.md",
+        "demos/profiles/demo-v-living-wave-engine.json",
+        "demos/sequences/demo-v-living-wave-engine.json",
+        "docs/README.md",
+        "docs/decisions/ADR-000245-the-living-wave-engine.md",
+        "docs/decisions/decisions.txt",
+        "docs/demos/DEMO_CATALOG.md",
+        "docs/demos/DEMO_SEQUENCE_FORMAT.md",
+        "docs/demos/LIVING_WAVE_ENGINE.md",
+        "docs/demos/VIDEO_PRODUCTION_GUIDE.md",
+        "docs/requirements/full_wave_acoustics.md",
+        "docs/requirements/living_wave_engine.md",
+        "docs/requirements/requirements.txt",
+        "docs/verification/REFERENCE_RESULTS.md",
+        "examples/README.md",
+        "examples/living_wave_engine/lwe-1.resonant",
+        "help/src/acoustics/living-wave-engine.md",
+        "src/app/DemoController.cpp",
+        "src/app/DemoController.h",
+        "src/app/MainWindow.cpp",
+        "src/app/MainWindow.h",
+        "src/app/ViewportWidget.cpp",
+        "src/app/ViewportWidget.h",
+        "src/app/WaveAnimationController.cpp",
+        "src/app/WaveAnimationController.h",
+        "src/app/WaveAnimationPanel.cpp",
+        "src/app/WaveAnimationPanel.h",
+        "src/app/forms/WaveAnimationPanel.ui",
+        "src/core/demo/Demo.cpp",
+        "src/core/fdtd/FdtdRun.cpp",
+        "src/core/fdtd/FdtdRun.h",
+        "src/core/fdtd/FdtdSetup.cpp",
+        "src/core/fdtd/FdtdSetup.h",
+        "src/core/fdtd/TransientMetrics.cpp",
+        "src/core/fdtd/TransientMetrics.h",
+        "src/core/fdtd/WaveExperiment.cpp",
+        "src/core/fdtd/WaveExperiment.h",
+        "src/main/main.cpp",
+        "src/render/CameraPath.cpp",
+        "src/render/CameraPath.h",
+        "src/render/Renderer.cpp",
+        "src/render/Renderer.h",
+        "src/render/VolumeLayer.cpp",
+        "src/render/VolumeLayer.h",
+        "tests/app/test_living_wave_engine_ui.cpp",
+        "tests/core/test_living_wave_engine.cpp",
+        "work/active/WORK-000045-the-living-wave-engine-lwe-1-the-animate.md",
+        "work/work.txt"
+      ]
+    },
+    {
+      "sha": "9265970cc3473960486bcb9c473d6c4ceecb7c5b",
+      "at": "2026-11-29T06:40:30.917999+00:00",
+      "paths": [
+        "demos/manifest.json",
+        "demos/profiles/demo-v-living-wave-engine.json",
+        "docs/demos/LIVING_WAVE_ENGINE.md",
+        "src/app/WaveAnimationController.cpp",
+        "tests/core/test_living_wave_engine.cpp"
+      ]
+    },
+    {
+      "sha": "77464da6b2e0cc1362b43bc04a4c747cff2d4825",
+      "at": "2026-11-29T06:42:22.330035+00:00",
+      "paths": [
+        "tests/app/test_demo_studio.cpp",
+        "tests/core/test_demo.cpp"
+      ]
+    },
+    {
+      "sha": "5cce0fd6efc71920087dfa02b24ef4fcd93089d3",
+      "at": "2026-11-29T07:17:19.041744+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/decisions/ADR-000245-the-living-wave-engine.md",
+        "docs/demos/LIVING_WAVE_ENGINE.md",
+        "docs/requirements/living_wave_engine.md",
+        "docs/verification/REFERENCE_RESULTS.md",
+        "tests/app/test_living_wave_engine_ui.cpp",
+        "tests/core/test_living_wave_engine.cpp"
+      ]
+    },
+    {
+      "sha": "2ebad01f76c75ec5faf2d607ad029338f1e79dbf",
+      "at": "2026-11-29T08:28:03.173109+00:00",
+      "paths": [
+        "docs/help/DOCUMENTATION_COVERAGE.md"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T09:37:48.716659+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000045",
+        "at": "2026-11-29T09:37:44.173307+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "644ebc4fcf0b9f2605376e264b389b9f2416b717c55294111acc555067b45de6",
+        "test_runs": [
+          "20261129T042651-1414021"
+        ]
+      }
+    ]
+  }
+}

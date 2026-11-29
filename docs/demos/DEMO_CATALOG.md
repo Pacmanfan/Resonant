@@ -21,6 +21,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
+| V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 35 | 5 |
 
 ## A. Resonant overview
 
@@ -103,3 +104,13 @@ The Python console changes the open project, runs a simulation with the API, exp
 - **Assumptions:** Python 3 with NumPy and the resonant package; scripts are not sandboxed (they run with your permissions).
 - **Measured in a run:** the console adds a target, focuses, calculates and exports `python-field.csv`, and applies the change (undoable).
 - **Steps:** open → layout → explain-console → script → field-panel → field → camera → explain-undo
+
+## V. The Living Wave Engine
+
+The flagship: a computed ultrasonic burst crosses a graded sphere and a uniform one of the same mass, animated in three dimensions from the solver's recorded time steps, compared side by side and measured. Started from Tools, *THE LIVING WAVE ENGINE*, as well as from Demo Studio. Details, numbers and limitations: `docs/demos/LIVING_WAVE_ENGINE.md`.
+
+- **Problem:** Show, not tell, that a material's internal structure decides where a wave's energy goes.
+- **Calculated:** Two transient three-dimensional full-wave (FDTD) runs on one grid of about ten million cells, with every cell's peak pressure and exposure, the probes' recordings and the energy trace.
+- **Assumptions:** Linear acoustics; the layers are idealized lossless effective fluids (no microstructure, nothing measured); the sphere in steps of one cell; the design target is the paraxial geometric image.
+- **Measured in a run:** the peak pressure and where it is, the target region's pressure and exposure, the spot's width, sidelobes and the energy's residual for both configurations, with their ratios, in `lwe-1-report.json`; four captured views.
+- **Steps:** open → layout → prepare → stage → material → establish → open-up → inside → close-up → source → generation → approach → cut-for-entry → penetration → close-again → focusing → shot-focus → wide → peak-map → peak-orbit → compare → comparison → compare-peak → comparison-peak → shot-compare → engineering → engineering-hold → shot-engineering → analytical → analytical-hold → shot-analytical → check → export → final → panel

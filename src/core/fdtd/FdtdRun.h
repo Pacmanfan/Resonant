@@ -9,6 +9,7 @@
 #include "foundation/Types.h"
 #include "simulation/Job.h"
 
+#include <array>
 #include <complex>
 
 namespace resonant::fdtd {
@@ -30,6 +31,14 @@ struct Recording {
     double harmonicPeriods = 8.0;
     // Energy is sampled this many times over the run.
     int energySamples = 200;
+    // Snapshots keep every `snapshotStride`-th cell in each direction (cells
+    // 0, s, 2s, ...): a picture of the field for display at a fraction of the
+    // memory. 1 = every cell. Probes, energy and field statistics always use
+    // every cell; the calculation itself never changes.
+    int snapshotStride = 1;
+    // Per-cell statistics over the whole run, at full resolution: the largest
+    // |p| each cell saw and the integral of p^2 dt (see RunOutput).
+    bool fieldStatistics = false;
 };
 
 struct Problem {
@@ -52,7 +61,12 @@ struct RunOutput {
     long steps = 0;
     std::vector<ProbeTrace> probes;
     std::vector<double> snapshotTimes;         // s
-    std::vector<std::vector<float>> snapshots; // each nx*ny*nz, Pa
+    std::vector<std::vector<float>> snapshots; // each snapshotCells[0]*[1]*[2], Pa
+    int snapshotStride = 1;                    // sample (a, b, c) of a snapshot is cell (a, b, c) * snapshotStride
+    std::array<int, 3> snapshotCells{0, 0, 1}; // samples of a snapshot along x, y, z
+    // Field statistics (Recording::fieldStatistics), nx*ny*nz each, every time step counted:
+    std::vector<float> peakMap;       // Pa, the largest |p| of the cell during the run
+    std::vector<float> exposure;               // Pa^2 s, the integral of p^2 dt of the cell over the run
     // Harmonic field, complex peak amplitude with the e^{+jwt} convention:
     // p(t) = Re{ P e^{jwt} } during the analysis window.
     std::vector<std::complex<double>> harmonic;

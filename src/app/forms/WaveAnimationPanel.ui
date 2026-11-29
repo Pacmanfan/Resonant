@@ -1,0 +1,741 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>WaveAnimationPanel</class>
+ <widget class="QWidget" name="WaveAnimationPanel">
+  <property name="windowTitle">
+   <string>Living Wave Engine</string>
+  </property>
+  <layout class="QVBoxLayout" name="outerLayout">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QScrollArea" name="scrollArea">
+     <property name="widgetResizable">
+      <bool>true</bool>
+     </property>
+     <property name="frameShape">
+      <enum>QFrame::NoFrame</enum>
+     </property>
+     <widget class="QWidget" name="scrollContents">
+      <layout class="QVBoxLayout" name="contentsLayout">
+       <item>
+        <widget class="QLabel" name="titleLabel">
+         <property name="text">
+          <string>&lt;b&gt;THE LIVING WAVE ENGINE&lt;/b&gt;&lt;br/&gt;&lt;i&gt;Watch energy move through an engineered material.&lt;/i&gt;</string>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="summaryLabel">
+         <property name="text">
+          <string/>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="launchButton">
+         <property name="text">
+          <string>Start the demonstration</string>
+         </property>
+         <property name="toolTip">
+          <string>Runs the Demo Studio sequence: calculation, the animated presentation with its camera moves, the comparison and the exports.</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="calculationGroup">
+         <property name="title">
+          <string>Calculation</string>
+         </property>
+         <layout class="QVBoxLayout" name="calculationLayout">
+          <item>
+           <widget class="QLabel" name="statusLabel">
+            <property name="text">
+             <string/>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QProgressBar" name="progressBar">
+            <property name="maximum">
+             <number>1000</number>
+            </property>
+            <property name="value">
+             <number>0</number>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="calculationButtons">
+            <item>
+             <widget class="QPushButton" name="prepareButton">
+              <property name="text">
+               <string>Calculate</string>
+              </property>
+              <property name="toolTip">
+               <string>Runs every configuration without a current result through the full-wave solver, in the background.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="cancelButton">
+              <property name="text">
+               <string>Cancel</string>
+              </property>
+              <property name="toolTip">
+               <string>Stops the calculation; the last valid results are kept.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="resolutionCombo">
+              <property name="toolTip">
+               <string>Preview halves every frequency: the same geometry, half as many wavelengths across, a sixteenth of the work. A different physical case, recorded as such.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>Full resolution</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>Preview (half frequency)</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+         <widget class="QComboBox" name="backendCombo">
+          <property name="toolTip">
+           <string>Where the calculation runs. "Fastest available" uses a CUDA device when one can hold the problem, the CPU otherwise; the backend that ran is shown and recorded.</string>
+          </property>
+          <item><property name="text"><string>Backend: as the project's solver settings</string></property></item>
+          <item><property name="text"><string>Backend: CPU</string></property></item>
+          <item><property name="text"><string>Backend: CUDA</string></property></item>
+          <item><property name="text"><string>Backend: fastest available</string></property></item>
+         </widget>
+        </item>
+        <item>
+           <widget class="QLabel" name="planLabel">
+            <property name="text">
+             <string/>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="playbackGroup">
+         <property name="title">
+          <string>Playback</string>
+         </property>
+         <layout class="QVBoxLayout" name="playbackLayout">
+          <item>
+           <layout class="QHBoxLayout" name="transportLayout">
+            <item>
+             <widget class="QPushButton" name="showButton">
+              <property name="text">
+               <string>Show</string>
+              </property>
+              <property name="toolTip">
+               <string>Shows the animated presentation in the viewport (the scene itself is not changed).</string>
+              </property>
+              <property name="checkable">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="playButton">
+              <property name="text">
+               <string>Play</string>
+              </property>
+              <property name="toolTip">
+               <string>Plays the recorded time steps.</string>
+              </property>
+              <property name="checkable">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="restartButton">
+              <property name="text">
+               <string>Restart</string>
+              </property>
+              <property name="toolTip">
+               <string>Back to the start of the simulated time.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="stepBackButton">
+              <property name="text">
+               <string>&lt;</string>
+              </property>
+              <property name="toolTip">
+               <string>The previous recorded instant.</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="stepForwardButton">
+              <property name="text">
+               <string>&gt;</string>
+              </property>
+              <property name="toolTip">
+               <string>The next recorded instant.</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QSlider" name="timeSlider">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="maximum">
+             <number>1000</number>
+            </property>
+            <property name="toolTip">
+             <string>Simulated time.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLabel" name="timeLabel">
+            <property name="text">
+             <string/>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QFormLayout" name="playbackForm">
+            <item row="0" column="0">
+             <widget class="QLabel" name="playbackFormLabel0">
+              <property name="text">
+               <string>Speed</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QComboBox" name="speedCombo">
+              <property name="toolTip">
+               <string>Playback speed: changes how fast the recorded time steps are shown, never a result.</string>
+              </property>
+              <item>
+               <property name="text">
+                <string>0.25 ×</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>0.5 ×</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>1 ×</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>2 ×</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>4 ×</string>
+               </property>
+              </item>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="viewGroup">
+         <property name="title">
+          <string>View</string>
+         </property>
+         <layout class="QFormLayout" name="viewForm">
+          <item row="0" column="0">
+           <widget class="QLabel" name="viewFormLabel0">
+            <property name="text">
+             <string>Mode</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QComboBox" name="modeCombo">
+            <property name="toolTip">
+             <string>Three ways of looking at the same results.</string>
+            </property>
+            <item>
+             <property name="text">
+              <string>Cinematic</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Engineering</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Analytical</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="viewFormLabel1">
+            <property name="text">
+             <string>Quantity</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QComboBox" name="quantityCombo">
+            <property name="toolTip">
+             <string>What the colours show.</string>
+            </property>
+            <item>
+             <property name="text">
+              <string>Instantaneous pressure</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Peak pressure of the run</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Exposure (integral of p² dt)</string>
+             </property>
+            </item>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="viewFormLabel2">
+            <property name="text">
+             <string>Configuration</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QComboBox" name="configurationCombo">
+            <property name="toolTip">
+             <string>The configuration shown.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0">
+           <widget class="QLabel" name="viewFormLabel3">
+            <property name="text">
+             <string>Compare</string>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="1">
+           <widget class="QCheckBox" name="sideBySideCheck">
+            <property name="text">
+             <string>Reference and engineered side by side</string>
+            </property>
+            <property name="toolTip">
+             <string>Both configurations, at the same simulated time and on one colour scale.</string>
+            </property>
+            <property name="checked">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0">
+           <widget class="QLabel" name="viewFormLabel4">
+            <property name="text">
+             <string>Material</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="1">
+           <widget class="QSlider" name="materialSlider">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="maximum">
+             <number>100</number>
+            </property>
+            <property name="value">
+             <number>35</number>
+            </property>
+            <property name="toolTip">
+             <string>Opacity of the material (the solver's own material map). 0 hides it.</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="0">
+           <widget class="QLabel" name="viewFormLabel5">
+            <property name="text">
+             <string>Field</string>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="1">
+           <widget class="QCheckBox" name="fieldCheck">
+            <property name="text">
+             <string>Show the wave field</string>
+            </property>
+            <property name="toolTip">
+             <string>Off: the material alone.</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="0">
+           <widget class="QLabel" name="viewFormLabel6">
+            <property name="text">
+             <string>Inside</string>
+            </property>
+           </widget>
+          </item>
+          <item row="6" column="1">
+           <widget class="QCheckBox" name="cutAwayCheck">
+            <property name="text">
+             <string>Cut away the near half</string>
+            </property>
+            <property name="toolTip">
+             <string>Removes half of the volume to look inside the structure.</string>
+            </property>
+            <property name="checked">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="0">
+           <widget class="QLabel" name="viewFormLabel7">
+            <property name="text">
+             <string>Section</string>
+            </property>
+           </widget>
+          </item>
+          <item row="7" column="1">
+           <widget class="QCheckBox" name="crossSectionCheck">
+            <property name="text">
+             <string>Cross-section through the axis</string>
+            </property>
+            <property name="toolTip">
+             <string>A slice of the field and the material in the plane of the axis.</string>
+            </property>
+            <property name="checked">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="0">
+           <widget class="QLabel" name="viewFormLabel8">
+            <property name="text">
+             <string>Camera</string>
+            </property>
+           </widget>
+          </item>
+          <item row="8" column="1">
+           <widget class="QCheckBox" name="choreographyCheck">
+            <property name="text">
+             <string>Follow the demonstration's camera moves</string>
+            </property>
+            <property name="toolTip">
+             <string>Off: the view stays under manual control during a demonstration.</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="parameterGroup">
+         <property name="title">
+          <string>Physical parameters (changing one makes the results stale)</string>
+         </property>
+         <layout class="QFormLayout" name="parameterForm">
+          <item row="0" column="0">
+           <widget class="QLabel" name="parameterFormLabel0">
+            <property name="text">
+             <string>Source frequency</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="1">
+           <widget class="QDoubleSpinBox" name="frequencySpin">
+            <property name="minimum">
+             <double>1.0</double>
+            </property>
+            <property name="maximum">
+             <double>200.0</double>
+            </property>
+            <property name="decimals">
+             <number>2</number>
+            </property>
+            <property name="singleStep">
+             <double>1.0</double>
+            </property>
+            <property name="suffix">
+             <string> kHz</string>
+            </property>
+            <property name="toolTip">
+             <string>Frequency of the source. The grid follows it (cells per wavelength are kept).</string>
+            </property>
+            <property name="keyboardTracking">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QLabel" name="parameterFormLabel1">
+            <property name="text">
+             <string>Source amplitude</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="1">
+           <widget class="QDoubleSpinBox" name="amplitudeSpin">
+            <property name="minimum">
+             <double>0.001</double>
+            </property>
+            <property name="maximum">
+             <double>1000.0</double>
+            </property>
+            <property name="decimals">
+             <number>3</number>
+            </property>
+            <property name="singleStep">
+             <double>0.1</double>
+            </property>
+            <property name="suffix">
+             <string> Pa at 1 m</string>
+            </property>
+            <property name="toolTip">
+             <string>Peak pressure amplitude of the source at 1 m in free field.</string>
+            </property>
+            <property name="keyboardTracking">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="parameterFormLabel2">
+            <property name="text">
+             <string>Target position x</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QDoubleSpinBox" name="targetSpin">
+            <property name="minimum">
+             <double>-1000.0</double>
+            </property>
+            <property name="maximum">
+             <double>1000.0</double>
+            </property>
+            <property name="decimals">
+             <number>2</number>
+            </property>
+            <property name="singleStep">
+             <double>1.0</double>
+            </property>
+            <property name="suffix">
+             <string> mm</string>
+            </property>
+            <property name="toolTip">
+             <string>Where the target region is measured, along the axis.</string>
+            </property>
+            <property name="keyboardTracking">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="inspectGroup">
+         <property name="title">
+          <string>Probe the field</string>
+         </property>
+         <layout class="QVBoxLayout" name="inspectLayout">
+          <item>
+           <widget class="QCheckBox" name="inspectCheck">
+            <property name="text">
+             <string>Show an inspection point</string>
+            </property>
+            <property name="toolTip">
+             <string>Reads the pressure of the shown time step at a point of your choice.</string>
+            </property>
+            <property name="checked">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="inspectSpins">
+            <item>
+             <widget class="QDoubleSpinBox" name="inspectXSpin">
+              <property name="minimum">
+               <double>-1000.0</double>
+              </property>
+              <property name="maximum">
+               <double>1000.0</double>
+              </property>
+              <property name="decimals">
+               <number>2</number>
+              </property>
+              <property name="singleStep">
+               <double>1.0</double>
+              </property>
+              <property name="suffix">
+               <string> mm</string>
+              </property>
+              <property name="toolTip">
+               <string>x</string>
+              </property>
+              <property name="keyboardTracking">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QDoubleSpinBox" name="inspectYSpin">
+              <property name="minimum">
+               <double>-1000.0</double>
+              </property>
+              <property name="maximum">
+               <double>1000.0</double>
+              </property>
+              <property name="decimals">
+               <number>2</number>
+              </property>
+              <property name="singleStep">
+               <double>1.0</double>
+              </property>
+              <property name="suffix">
+               <string> mm</string>
+              </property>
+              <property name="toolTip">
+               <string>y</string>
+              </property>
+              <property name="keyboardTracking">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QDoubleSpinBox" name="inspectZSpin">
+              <property name="minimum">
+               <double>-1000.0</double>
+              </property>
+              <property name="maximum">
+               <double>1000.0</double>
+              </property>
+              <property name="decimals">
+               <number>2</number>
+              </property>
+              <property name="singleStep">
+               <double>1.0</double>
+              </property>
+              <property name="suffix">
+               <string> mm</string>
+              </property>
+              <property name="toolTip">
+               <string>z</string>
+              </property>
+              <property name="keyboardTracking">
+               <bool>false</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="inspectLabel">
+            <property name="text">
+             <string/>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="metricsGroup">
+         <property name="title">
+          <string>Measured</string>
+         </property>
+         <layout class="QVBoxLayout" name="metricsLayout">
+          <item>
+           <widget class="QPlainTextEdit" name="metricsText">
+            <property name="readOnly">
+             <bool>true</bool>
+            </property>
+            <property name="toolTip">
+             <string>Read from the runs' records: nothing here is assumed.</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="exportButton">
+            <property name="text">
+             <string>Export the report…</string>
+            </property>
+            <property name="toolTip">
+             <string>Writes the experiment, its numerical conditions, the metrics and the comparison as JSON.</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
