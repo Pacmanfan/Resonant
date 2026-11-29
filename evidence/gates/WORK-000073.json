@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000073",
+ "runs": [
+  {
+   "at": "2026-11-29T20:17:08.101418+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000073",
+   "request": "2026-11-28-10-adaptive-resonant-energy-ha-req-chat-20261128-129.md",
+   "request_id": "REQ-CHAT-20261128-129",
+   "request_fingerprint": "0f7c18fa312f44a0b25dfdd5b47d758dcc6d37e628345bcd354ad8d068ca2863",
+   "request_code_paths": [
+    "src/core/coupling/AdaptiveHarvester.cpp",
+    "src/core/coupling/AdaptiveHarvester.h",
+    "src/core/coupling/AdaptiveHarvesterStudies.cpp",
+    "src/core/coupling/AdaptiveStudies.cpp",
+    "src/core/coupling/AdaptiveStudySupport.h",
+    "tests/core/test_adaptive_harvester.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T150547-2221536"
+   ],
+   "evidence": [
+    "VER-000081"
+   ],
+   "head": "8499a90770722cb183f1e4b62a3126106df845c7",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "18 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

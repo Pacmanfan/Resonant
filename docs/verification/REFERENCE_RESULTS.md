@@ -105,6 +105,7 @@ so they need no reference.
 | adaptive | `linear-analysis` | closed-form | `LinearSystem.TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriumIsTheAnalyticJacobian` | A = [[0, 1], [-(k + 3 alpha x0^2)/m, -c/m]] (REQ-CHAT-20261128-127) |
 | adaptive | `adaptive-resonator` | closed-form | `TunableNetwork.ChangingTheStiffnessUnderLoadDoesParametricWorkAndTheLedgerCloses` | adiabatic invariance E / omega of a slowly tuned oscillator; the steady harmonic solution of the harvester (REQ-CHAT-20261128-128) |
 | adaptive | `tunable-bandgap` | closed-form | `AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness` | the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain (REQ-CHAT-20261128-128) |
+| adaptive | `adaptive-harvester` | independent-implementation | `AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution` | the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for the fixed mode (REQ-CHAT-20261128-129) |
 
 ## Gaps
 
