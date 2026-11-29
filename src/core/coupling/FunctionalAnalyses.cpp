@@ -1,5 +1,7 @@
 #include "coupling/FunctionalAnalyses.h"
 
+#include "coupling/EngineeredStructureAnalyses.h"
+
 #include "coupling/CoupledRun.h"
 #include "coupling/MaterialStateAnalyses.h"
 #include "coupling/MetamaterialAnalyses.h"
@@ -1029,6 +1031,7 @@ void registerFunctionalAnalyses(AnalysisRegistry& registry)
     }
     registerResonanceAnalyses(registry);
     registerMetamaterialAnalyses(registry);
+    registerEngineeredStructureAnalyses(registry);
     registerMaterialStateAnalyses(registry);
     // Every evaluation turns exceptions (an invalid setting) into a failure.
     for (const AnalysisKind& k : registry.kinds()) {

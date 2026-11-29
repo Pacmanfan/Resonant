@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-079",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:03-05:00",
+  "created_utc": "2026-11-28T16:39:03+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 4.2 Dispersion curves\n\nCalculate frequency versus wavevector.\n\nSupport:\n\n- One-dimensional dispersion.\n- Two-dimensional reciprocal-space paths.\n- Selected three-dimensional paths where feasible.\n\nProvide common high-symmetry paths for supported lattice types.\n\nAllow custom reciprocal-space paths.\n\n## 4.3 Band gaps\n\nIdentify frequency intervals with no propagating modes in the modeled periodic system.\n\nDisplay:\n\n- Lower band edge.\n- Upper band edge.\n- Band-gap width.\n- Relative band-gap width.\n- Mode information near the gap.\n- Relevant eigenvalue convergence.\n\nDistinguish complete band gaps from directional or partial gaps.\n\n## 4.4 Band visualization\n\nProvide:\n\n- Dispersion diagrams.\n- Band diagrams.\n- Mode shapes.\n- Eigenfrequency lists.\n- Mode classification.\n- Band-gap highlighting.\n\nAllow selection of a point on the dispersion curve to inspect the corresponding mode.\n\n## 4.5 Mode analysis\n\nWhere supported, identify:\n\n- Extended modes.\n- Localized modes.\n- Resonant modes.\n- Symmetry-related modes.\n- Modes near band edges.\n\nDo not overstate automated classification when the evidence is ambiguous.\n\n## 4.6 Numerical validation\n\nValidate dispersion calculations against suitable analytical cases.\n\nExamples include:\n\n- Homogeneous periodic media.\n- Simple layered acoustic media.\n- One-dimensional periodic mass-spring systems.\n- Known resonant inclusion models.\n\nTest mesh and eigenvalue convergence.",
+  "file": "requests/inbox/2026-11-28-4-2-dispersion-curves-calculat-req-chat-20261128-079.md",
+  "attachments": [],
+  "context": "Step 6 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Dispersion and band-structure analysis. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "32879d2f0f0696788f98f44938887ec322ad33871c25ee894ceb0ef21556080b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Allow, Provide, Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide common high-symmetry paths for supported lattice types."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow custom reciprocal-space paths."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow selection of a point on the dispersion curve to inspect the corresponding mode."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000055"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T09:16:30.904334+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000055",
+        "at": "2026-11-29T09:16:30.680822+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b04cad2a965b6a98c79250f1dc35fcc45edda870bba615c4499db60fb1e7cfcb",
+        "test_runs": [
+          "20261129T040727-1251415"
+        ]
+      }
+    ]
+  }
+}

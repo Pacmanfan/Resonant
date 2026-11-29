@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-078",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:03-05:00",
+  "created_utc": "2026-11-28T16:39:03+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART IV \u2014 DISPERSION AND BAND-STRUCTURE ANALYSIS\n\nThis is a foundational capability.\n\nImplement dispersion analysis for periodic structures.\n\n## 4.1 Bloch-Floquet formulation\n\nSupport Bloch-periodic boundary conditions where the chosen discretization and solver permit.\n\nFor a periodic field:\n\n\\[\nu(\\mathbf{x}+\\mathbf{a})\n=\nu(\\mathbf{x})e^{i\\mathbf{k}\\cdot\\mathbf{a}}\n\\]\n\nWhere:\n\n- \\(\\mathbf{a}\\) is a lattice translation.\n- \\(\\mathbf{k}\\) is the Bloch wavevector.\n\nImplement the appropriate formulation for the selected physical domain.\n\nDo not use a periodic-boundary approximation without documenting its assumptions.",
+  "file": "requests/inbox/2026-11-28-part-iv-dispersion-and-band-st-req-chat-20261128-078.md",
+  "attachments": [],
+  "context": "Step 5 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Bloch-Floquet analysis. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "c280b803fc47e5bd6cfc4db5efa4a4df473fa0e3b2fd963ea7b14d8e9adfd168",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: capability",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is a foundational capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement dispersion analysis for periodic structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support Bloch-periodic boundary conditions where the chosen discretization and solver permit."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the appropriate formulation for the selected physical domain."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000052"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T07:51:14.634635+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000052",
+        "at": "2026-11-29T07:51:14.458779+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "073ef2bd69e01fb08a2c4f6ef32966fcb4e135f454d048c08ef372fcc1309f97",
+        "test_runs": [
+          "20261129T023539-549172"
+        ]
+      }
+    ]
+  }
+}

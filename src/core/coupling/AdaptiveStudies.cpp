@@ -173,6 +173,8 @@ std::vector<AdaptiveStudyKind> buildKinds()
                      },
                      runTransient});
     registerResponseStudyKinds(kinds);
+    registerCouplingStudyKinds(kinds);
+    registerTrackingStudyKinds(kinds);
     return kinds;
 }
 

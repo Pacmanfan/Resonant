@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000055",
+ "runs": [
+  {
+   "at": "2026-11-29T09:16:30.680822+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000055",
+   "request": "2026-11-28-4-2-dispersion-curves-calculat-req-chat-20261128-079.md",
+   "request_id": "REQ-CHAT-20261128-079",
+   "request_fingerprint": "b04cad2a965b6a98c79250f1dc35fcc45edda870bba615c4499db60fb1e7cfcb",
+   "request_code_paths": [
+    "src/core/acoustics/BlochModes.cpp",
+    "src/core/acoustics/BlochModes.h",
+    "src/core/coupling/EngineeredStructureAnalyses.cpp",
+    "src/core/coupling/EngineeredStructureAnalyses.h",
+    "src/core/coupling/FunctionalAnalyses.cpp",
+    "tests/core/test_periodic_bands_analysis.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T040727-1251415"
+   ],
+   "evidence": [
+    "VER-000055"
+   ],
+   "head": "45506ca161424ae14a4e9f330a440b52832391ee",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

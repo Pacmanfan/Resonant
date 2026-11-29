@@ -84,5 +84,7 @@ Result<TransientSetup> parseTransientSetup(const nlohmann::json& study, const ch
 
 // The groups of kinds, each registered by the file that implements it.
 void registerResponseStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveResponseStudies.cpp
+void registerCouplingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveCouplingStudies.cpp
+void registerTrackingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveTrackingStudies.cpp
 
 }  // namespace resonant::coupling::adaptive
