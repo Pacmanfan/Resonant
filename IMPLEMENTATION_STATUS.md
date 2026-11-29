@@ -486,6 +486,14 @@ milestones below.)
 | Effective materials saved into the library (provenance `homogenized`, undoable, stale results refused) and used by the coupled engine | Tested | `CreateEffectiveMaterial`; Python, MCP, the panel's Save effective material |
 | 2D/3D Bloch of continua, full-wave split rings, anisotropic (tensor) library materials, architected and graded lattices, nonlinear or time-varying metamaterials | Missing | planned |
 
+## Engineered wave structures (Prompt 31) — `docs/requirements/metamaterials.md` (RES-META-013 and later), `docs/architecture/ENGINEERED_WAVE_STRUCTURE_AUDIT.md`
+
+Each capability is reported as fully implemented, implemented with limitations, partially implemented, prepared for future work or not implemented (RES-META-014).
+
+| Capability | State | Notes |
+|---|---|---|
+| Architecture audit; ownership of the shared periodic and dispersion interfaces (ADR-000241) | Tested | a document checked by the documentation audits; fully implemented |
+
 ## Multiscale material modeling — `docs/requirements/multiscale.md`, `docs/materials/MULTISCALE_ARCHITECTURE.md`
 
 | Capability | State | Notes |
@@ -621,3 +629,11 @@ milestones below.)
 | An independent reference for every solver, analysis, model and coupling | Tested | 71 entries checked against the live catalogs (`ReferenceResults.*`, `docs/verification/REFERENCE_RESULTS.md`); seven added by the audit; one experimental coupling a stated gap |
 | Dimensional consistency of every declared unit; conservation of every energy converter | Tested | `DimensionalConsistency.*`, `Conservation.*`; found and fixed the split-ring resistance's "Ohm" (`docs/verification/TEST_COVERAGE.md`) |
 
+
+## Architected-material engineering (milestone 32) — `docs/requirements/architected_matter.md`, `docs/materials/ARCHITECTED_MATERIAL_ENGINEERING_AUDIT.md`
+
+Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), with its category (1 to 5).
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit: what exists, what is missing, the dependencies and the request for each gap (RES-FAM-028, -029, ADR-000243) | 1 | a document; it adds no capability |

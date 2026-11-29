@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-074",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:03-05:00",
+  "created_utc": "2026-11-28T16:39:03+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 31 \u2014 ENERGY-FOCUSING METAMATERIALS AND GEOMETRIC WAVE-FIELD ENGINEERING\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n# MISSION\n\nImplement a comprehensive metamaterial and engineered-wave-structure design capability in RESONANT.\n\nThis milestone advances Resonant from analyzing waves interacting with ordinary structures to designing structures whose internal geometry, periodicity, topology, material distribution, and resonant behavior deliberately control wave propagation.\n\nThe central engineering objective is:\n\n**Design the structure to control the wave.**\n\nRESONANT must allow an engineer to create, analyze, optimize, and visualize engineered structures that can:\n\n- Focus wave energy.\n- Redirect wave propagation.\n- Suppress selected frequency bands.\n- Create localized resonances.\n- Control dispersion.\n- Manipulate interference.\n- Guide waves through selected regions.\n- Concentrate energy in specified locations.\n- Reduce transmission into protected regions.\n- Transform the spatial distribution of wave energy.\n\nThe first flagship application will be an energy-focusing acoustic metamaterial.\n\nHowever, the architecture must be reusable for elastic and other wave domains as the underlying physics becomes available.\n\nThis is not simply a geometry-generation project.\n\nIt is a physical modeling, numerical analysis, optimization, and scientific visualization capability.\n\nAll claimed metamaterial behavior must emerge from the implemented physical model. Do not assign extraordinary effective properties to a structure merely because its geometry looks unusual.\n\n---\n\n# PART I \u2014 ARCHITECTURAL AUDIT\n\nBefore implementation:\n\n1. Read AGENTS.md and all applicable project instructions.\n2. Inspect the existing geometry system.\n3. Inspect the geometry-driven energy transformation work from Milestone 19.\n4. Inspect the visualization engine from Milestone 28.\n5. Inspect the Demo Studio architecture from Milestone 29.\n6. Inspect the Electric Bell and energy-conversion architecture from Milestone 30.\n7. Inspect the acoustic solver and boundary-condition infrastructure.\n8. Inspect the mechanical and elastic solvers.\n9. Inspect the material and functionally architected matter systems.\n10. Inspect the optimization framework.\n11. Inspect the existing meshing, discretization, and geometry export capabilities.\n12. Review all existing physical benchmarks and validation tests.\n\nProduce an architecture report identifying:\n\n- Available wave-equation solvers.\n- Existing acoustic propagation models.\n- Existing elastic wave models.\n- Available geometry representations.\n- Existing periodic geometry support.\n- Existing material-property representations.\n- Existing boundary-condition types.\n- Existing frequency-domain capabilities.\n- Existing transient capabilities.\n- Available eigenvalue solvers.\n- Existing optimization capabilities.\n- Existing field visualization interfaces.\n\nReuse existing infrastructure.\n\nDo not introduce a separate geometry engine, material database, optimization engine, or visualization framework.\n\nIf a prerequisite capability is missing, implement the smallest reusable foundation necessary and document the dependency.\n\n---\n\n# PART II \u2014 METAMATERIAL DESIGN MODEL\n\nIntroduce a reusable engineered-wave-structure representation.\n\nThe model must describe both the physical structure and the intended wave behavior.\n\n## 2.1 Structure definition\n\nSupport:\n\n- Unit cells.\n- Periodic arrays.\n- Finite periodic structures.\n- Non-periodic engineered structures.\n- Layered structures.\n- Graded structures.\n- Resonant inclusions.\n- Embedded resonators.\n- Cavities.\n- Channels.\n- Lattices.\n- Perforated structures.\n- Composite material arrangements.\n\nA structure must be representable as a combination of geometry, material regions, interfaces, and physical boundary conditions.\n\n## 2.2 Unit-cell representation\n\nImplement a first-class unit-cell model.\n\nSupport:\n\n- Unit-cell dimensions.\n- Lattice vectors.\n- Cell topology.\n- Material regions.\n- Internal voids.\n- Embedded resonators.\n- Interfaces.\n- Periodic boundary relationships.\n- Orientation.\n- Symmetry information.\n\nSupport common lattice types where appropriate:\n\n- Square.\n- Rectangular.\n- Triangular.\n- Hexagonal.\n- Custom.\n\nDo not assume that a unit cell is always rectangular.\n\n## 2.3 Periodic structures\n\nAllow unit cells to be assembled into finite structures.\n\nSupport:\n\n- One-dimensional periodic arrangements.\n- Two-dimensional periodic arrangements.\n- Three-dimensional periodic arrangements where the geometry and solver support them.\n- Variable cell counts.\n- Defects.\n- Missing cells.\n- Modified cells.\n- Graded periodicity.\n- Spatially varying cell dimensions.\n\nPreserve the distinction between an infinite periodic approximation and a finite physical structure.\n\n## 2.4 Geometry parameters\n\nExpose geometry as editable design parameters.\n\nExamples:\n\n- Lattice spacing.\n- Inclusion diameter.\n- Cavity dimensions.\n- Neck width.\n- Channel width.\n- Resonator mass.\n- Resonator stiffness.\n- Membrane thickness.\n- Structural thickness.\n- Void fraction.\n- Material-region dimensions.\n\nAllow parameter constraints and manufacturing bounds.\n\n## 2.5 Material assignment\n\nSupport material assignment at:\n\n- Cell level.\n- Region level.\n- Inclusion level.\n- Layer level.\n- Interface level.\n\nSupport anisotropic and frequency-dependent properties where the underlying solver supports them.\n\nPreserve material provenance and uncertainty.\n\n---\n\n# PART III \u2014 PHYSICAL WAVE MODELS\n\nThe first implementation target is acoustic metamaterials.\n\nThe architecture must not prevent future extension to elastic waves.\n\n## 3.1 Acoustic wave equation\n\nImplement or extend an appropriate acoustic propagation formulation.\n\nFor a simple homogeneous lossless medium, use the appropriate wave equation, such as:\n\n\\[\n\\nabla^2 p -\n\\frac{1}{c^2}\n\\frac{\\partial^2 p}{\\partial t^2}\n= 0\n\\]\n\nFor frequency-domain analysis, support the corresponding Helmholtz formulation where appropriate:\n\n\\[\n\\nabla^2 p + k^2p = 0\n\\]\n\nThe actual formulation must account for the physical assumptions of the selected medium and model.\n\nSupport:\n\n- Homogeneous media.\n- Piecewise material regions.\n- Appropriate interface conditions.\n- Material-dependent wave speed.\n- Acoustic impedance.\n- Damping and attenuation where modeled.\n- Excitation sources.\n- Radiation boundaries where available.\n\nDo not apply the homogeneous equation unchanged to every material configuration.\n\n## 3.2 Heterogeneous media\n\nSupport spatially varying acoustic properties.\n\nAllow:\n\n- Density fields.\n- Bulk modulus fields.\n- Sound-speed fields.\n- Acoustic impedance fields.\n- Damping fields.\n\nSupport graded material distributions.\n\nEnsure that interface conditions are physically consistent.\n\n## 3.3 Local resonators\n\nImplement resonant inclusions where appropriate.\n\nExamples:\n\n- Mass-spring resonators.\n- Membrane resonators.\n- Helmholtz-type cavities.\n- Side-branch resonators.\n- Embedded mechanical resonators.\n\nAllow coupling between the acoustic field and the resonator.\n\nCalculate resonant response from the physical model.\n\nDo not simply insert an attenuation notch into the frequency response.\n\n## 3.4 Elastic wave foundation\n\nWhere the existing mechanical solver permits, establish a reusable elastic-wave analysis interface.\n\nSupport the appropriate elastic constitutive and dynamic equations.\n\nPotential future applications include:\n\n- Flexural wave control.\n- Elastic band gaps.\n- Mechanical waveguides.\n- Elastic localization.\n- Vibration isolation.\n\nDo not claim a full elastic metamaterial solver if only a simplified mechanical model is available.\n\n## 3.5 Model fidelity\n\nEvery result must state whether it uses:\n\n- Analytical unit-cell model.\n- Reduced-order model.\n- Modal model.\n- Frequency-domain spatial model.\n- Transient spatial model.\n- Fully coupled multiphysics model.\n\nIdentify the assumptions and limitations of each.\n\n---\n\n# PART IV \u2014 DISPERSION AND BAND-STRUCTURE ANALYSIS\n\nThis is a foundational capability.\n\nImplement dispersion analysis for periodic structures.\n\n## 4.1 Bloch-Floquet formulation\n\nSupport Bloch-periodic boundary conditions where the chosen discretization and solver permit.\n\nFor a periodic field:\n\n\\[\nu(\\mathbf{x}+\\mathbf{a})\n=\nu(\\mathbf{x})e^{i\\mathbf{k}\\cdot\\mathbf{a}}\n\\]\n\nWhere:\n\n- \\(\\mathbf{a}\\) is a lattice translation.\n- \\(\\mathbf{k}\\) is the Bloch wavevector.\n\nImplement the appropriate formulation for the selected physical domain.\n\nDo not use a periodic-boundary approximation without documenting its assumptions.\n\n## 4.2 Dispersion curves\n\nCalculate frequency versus wavevector.\n\nSupport:\n\n- One-dimensional dispersion.\n- Two-dimensional reciprocal-space paths.\n- Selected three-dimensional paths where feasible.\n\nProvide common high-symmetry paths for supported lattice types.\n\nAllow custom reciprocal-space paths.\n\n## 4.3 Band gaps\n\nIdentify frequency intervals with no propagating modes in the modeled periodic system.\n\nDisplay:\n\n- Lower band edge.\n- Upper band edge.\n- Band-gap width.\n- Relative band-gap width.\n- Mode information near the gap.\n- Relevant eigenvalue convergence.\n\nDistinguish complete band gaps from directional or partial gaps.\n\n## 4.4 Band visualization\n\nProvide:\n\n- Dispersion diagrams.\n- Band diagrams.\n- Mode shapes.\n- Eigenfrequency lists.\n- Mode classification.\n- Band-gap highlighting.\n\nAllow selection of a point on the dispersion curve to inspect the corresponding mode.\n\n## 4.5 Mode analysis\n\nWhere supported, identify:\n\n- Extended modes.\n- Localized modes.\n- Resonant modes.\n- Symmetry-related modes.\n- Modes near band edges.\n\nDo not overstate automated classification when the evidence is ambiguous.\n\n## 4.6 Numerical validation\n\nValidate dispersion calculations against suitable analytical cases.\n\nExamples include:\n\n- Homogeneous periodic media.\n- Simple layered acoustic media.\n- One-dimensional periodic mass-spring systems.\n- Known resonant inclusion models.\n\nTest mesh and eigenvalue convergence.\n\n---\n\n# PART V \u2014 WAVE PROPAGATION AND ENERGY CONTROL\n\nThe software must be able to demonstrate how engineered structures change the propagation of actual waves.\n\n## 5.1 Finite-structure propagation\n\nSimulate waves through finite metamaterial structures.\n\nSupport:\n\n- Incident waves.\n- Reflected waves.\n- Transmitted waves.\n- Scattered waves.\n- Localized responses.\n- Interference.\n- Resonant amplification.\n- Attenuation.\n\nWhere possible, distinguish reflected, transmitted, absorbed, and stored energy.\n\n## 5.2 Focusing\n\nImplement physically based wave-focusing structures.\n\nSupport:\n\n- Geometric focusing.\n- Phase-gradient focusing.\n- Graded-index focusing.\n- Resonant focusing where justified.\n- Engineered scattering structures.\n\nAllow the engineer to specify:\n\n- Source location.\n- Target location.\n- Operating frequency.\n- Target region.\n- Desired focus size.\n- Working distance.\n\nCalculate the resulting field rather than assuming that the target receives the desired energy.\n\n## 5.3 Energy concentration\n\nProvide quantitative measures of focusing.\n\nExamples:\n\n- Peak energy density.\n- Average energy density in the target region.\n- Integrated target-region energy.\n- Background energy density.\n- Concentration ratio.\n- Focal spot dimensions.\n- Spatial distribution.\n- Frequency sensitivity.\n\nDefine every metric mathematically.\n\nFor example, a concentration metric may compare the average energy density within a specified target region to the average energy density in a reference region.\n\nThe user must be able to inspect the regions and measurement definitions.\n\n## 5.4 Wave redirection\n\nSupport structures that redirect wave propagation.\n\nCalculate:\n\n- Incident direction.\n- Reflected direction.\n- Transmitted direction.\n- Local energy flow.\n- Angular distribution.\n\nDistinguish wavefront direction from energy-flow direction when the physics requires it.\n\n## 5.5 Waveguiding\n\nSupport engineered structures that confine or guide waves along selected paths.\n\nWhere supported, analyze:\n\n- Guided modes.\n- Leakage.\n- Propagation loss.\n- Dispersion.\n- Coupling between adjacent guides.\n\n## 5.6 Localization\n\nSupport physically justified localization analysis.\n\nExamples:\n\n- Defect states.\n- Local resonances.\n- Standing-wave localization.\n- Spatially concentrated modal energy.\n\nQuantify the localization region.\n\n---\n\n# PART VI \u2014 EFFECTIVE MATERIAL PROPERTIES\n\nIntroduce an effective-property analysis framework.\n\nThis must be scientifically careful.\n\n## 6.1 Effective medium analysis\n\nWhere a homogenized description is valid, calculate effective properties from the underlying structure.\n\nFor acoustic applications, investigate appropriate effective parameters such as:\n\n- Effective density.\n- Effective bulk modulus.\n- Effective impedance.\n- Effective sound speed.\n\n## 6.2 Homogenization\n\nSupport appropriate homogenization methods.\n\nDocument:\n\n- Scale separation assumptions.\n- Unit-cell requirements.\n- Frequency validity range.\n- Directional dependence.\n- Anisotropy.\n- Resonance limitations.\n\nDo not assume that every periodic structure can be represented by a local homogeneous effective medium.\n\n## 6.3 Frequency-dependent properties\n\nAllow effective properties to vary with frequency.\n\nDisplay:\n\n- Real component.\n- Imaginary component.\n- Magnitude.\n- Phase.\n- Uncertainty where available.\n\n## 6.4 Negative effective properties\n\nIf the physical model supports them, identify frequency intervals with negative effective parameters.\n\nFor example:\n\n- Negative effective density.\n- Negative effective bulk modulus.\n\nThese claims must be based on a defensible retrieval or homogenization procedure.\n\nDistinguish:\n\n- Negative retrieved effective properties.\n- Negative local constitutive properties.\n- Anomalous dispersion.\n- Resonant scattering.\n\nDo not infer negative material properties merely from a negative slope in a dispersion curve.\n\n## 6.5 Validity reporting\n\nEvery effective-property result must include:\n\n- Retrieval method.\n- Frequency interval.\n- Validity assumptions.\n- Applicable geometry.\n- Uncertainty.\n- Known limitations.\n\n---\n\n# PART VII \u2014 DESIGN AND INVERSE DESIGN\n\nMake metamaterial engineering a first-class design activity.\n\n## 7.1 Design objectives\n\nAllow the user to define goals such as:\n\n- Focus at a target location.\n- Maximize target-region energy density.\n- Minimize transmission through a protected region.\n- Create a band gap.\n- Shift a resonant frequency.\n- Increase bandwidth.\n- Redirect a wave.\n- Minimize structural mass.\n- Reduce material usage.\n- Maximize a specified concentration metric.\n\n## 7.2 Design variables\n\nSupport optimization of:\n\n- Unit-cell dimensions.\n- Lattice spacing.\n- Inclusion geometry.\n- Resonator dimensions.\n- Material assignment.\n- Grading profiles.\n- Layer thickness.\n- Defect placement.\n- Cell orientation.\n\n## 7.3 Objective functions\n\nProvide reusable objective functions.\n\nExamples:\n\n- Band-gap width.\n- Focal concentration ratio.\n- Target-region integrated energy.\n- Transmission coefficient.\n- Reflection coefficient.\n- Attenuation.\n- Frequency response.\n- Mass.\n- Stress constraints.\n\nEnsure objective functions use clearly defined physical quantities.\n\n## 7.4 Multi-objective optimization\n\nSupport trade-offs between:\n\n- Focusing performance.\n- Bandwidth.\n- Mass.\n- Manufacturing complexity.\n- Mechanical strength.\n- Material usage.\n- Frequency robustness.\n\nPreserve non-dominated design alternatives.\n\n## 7.5 Inverse design\n\nAllow users to specify desired wave behavior and optimize the structure toward it.\n\nFor example:\n\n- Desired focal position.\n- Desired operating frequency.\n- Desired band gap.\n- Desired transmission attenuation.\n- Desired spatial energy distribution.\n\nUse the existing optimization architecture.\n\nDo not introduce a separate optimization engine.\n\n## 7.6 Sensitivity and uncertainty\n\nAnalyze sensitivity to:\n\n- Geometry tolerances.\n- Material uncertainty.\n- Frequency variation.\n- Boundary conditions.\n- Damping.\n- Manufacturing variation.\n\nWhere possible, display robust-performance ranges rather than a single ideal result.\n\n---\n\n# PART VIII \u2014 VISUALIZATION\n\nIntegrate deeply with the Milestone 28 visualization engine.\n\nThe objective is to make metamaterial behavior visually understandable without sacrificing scientific accuracy.\n\n## 8.1 Geometry visualization\n\nShow:\n\n- Unit-cell boundaries.\n- Material regions.\n- Resonant inclusions.\n- Voids and channels.\n- Periodic arrangements.\n- Defects.\n- Graded structures.\n- Interfaces.\n\nAllow the user to inspect individual cells and the full assembly.\n\n## 8.2 Acoustic field visualization\n\nSupport:\n\n- Volumetric pressure.\n- Pressure magnitude.\n- Pressure phase.\n- Wavefronts.\n- Isosurfaces.\n- Cross-sectional maps.\n- Acoustic intensity vectors.\n- Energy density.\n- Animated propagation.\n\n## 8.3 Dispersion visualization\n\nProvide:\n\n- Band diagrams.\n- Band-gap regions.\n- Selected mode shapes.\n- Frequency markers.\n- Wavevector path indicators.\n- Interactive mode inspection.\n\n## 8.4 Particle visualization\n\nUse particle tracers only when their interpretation is scientifically appropriate.\n\nFor example, acoustic particle velocity tracers may illustrate the modeled oscillatory motion of fluid particles.\n\nDo not present arbitrary moving particles as literal representations of acoustic energy.\n\nProvide legends explaining what the particles represent.\n\n## 8.5 Energy visualization\n\nShow:\n\n- Incident energy.\n- Reflected energy.\n- Transmitted energy.\n- Absorbed energy.\n- Localized energy.\n- Target-region concentration.\n\nWhere supported, visualize acoustic intensity vectors and energy flow.\n\n## 8.6 Focal-region inspection\n\nAllow interactive placement of a target region.\n\nDisplay:\n\n- Peak field value.\n- Average field value.\n- Integrated energy.\n- Concentration ratio.\n- Focal position.\n- Focal dimensions.\n- Frequency response.\n\nUpdate these values from actual simulation data.\n\n## 8.7 Comparison mode\n\nSupport synchronized comparisons between:\n\n- Reference material.\n- Engineered material.\n- Different unit cells.\n- Different frequencies.\n- Different geometry revisions.\n- Optimized and unoptimized designs.\n\nProvide difference maps and quantitative comparison.\n\n---\n\n# PART IX \u2014 METAMATERIAL DESIGN WORKSPACE\n\nIntegrate the new capability into the existing Resonant application.\n\nProvide a coherent workspace with:\n\n1. Geometry editor.\n2. Unit-cell editor.\n3. Material assignment.\n4. Periodic assembly controls.\n5. Wave source configuration.\n6. Boundary conditions.\n7. Solver configuration.\n8. Dispersion analysis.\n9. Wave propagation analysis.\n10. Effective-property analysis.\n11. Optimization.\n12. Visualization.\n13. Results and validation.\n\nDo not duplicate existing geometry, material, optimization, or visualization interfaces.\n\nReuse the existing project and revision model.\n\n## 9.1 Guided workflow\n\nProvide a guided workflow:\n\n1. Select a wave domain.\n2. Create or import geometry.\n3. Define the unit cell.\n4. Assign materials.\n5. Configure periodicity.\n6. Define excitation.\n7. Select analysis type.\n8. Run simulation.\n9. Inspect results.\n10. Evaluate energy behavior.\n11. Optimize geometry.\n12. Compare design revisions.\n\n## 9.2 Example library\n\nProvide a set of scientifically meaningful starter structures:\n\n- Simple periodic acoustic medium.\n- Layered acoustic structure.\n- Helmholtz-resonator array.\n- Membrane-resonator array.\n- Graded acoustic structure.\n- Defect-containing periodic structure.\n- Acoustic focusing structure.\n- Waveguide structure.\n\nEach example must identify:\n\n- Physical principle.\n- Model fidelity.\n- Applicable frequency range.\n- Assumptions.\n- Expected behavior.\n- Validation reference.\n\nDo not label an example a metamaterial if it does not demonstrate a defensible engineered-wave phenomenon.\n\n---\n\n# PART X \u2014 FLAGSHIP DEMONSTRATION J: ENERGY-FOCUSING METAMATERIAL\n\nImplement a complete demonstration through the existing Demo Studio.\n\n## 10.1 Demonstration identity\n\nName: **Energy-Focusing Metamaterial**\n\nCategory: Engineered Wave Propagation.\n\nScientific objective:\n\nShow how a deliberately engineered structure changes acoustic propagation and concentrates energy in a specified region.\n\n## 10.2 Demonstration sequence\n\n### Scene 1 \u2014 The problem\n\nShow a conventional acoustic source and a reference structure.\n\nDisplay the initial wave field.\n\nIdentify the target region.\n\n### Scene 2 \u2014 Introducing the engineered structure\n\nReveal the metamaterial geometry.\n\nShow the unit-cell architecture.\n\nHighlight resonant inclusions and material regions.\n\n### Scene 3 \u2014 The incoming wave\n\nIntroduce the acoustic excitation.\n\nDisplay wave propagation through the structure.\n\nUse volumetric pressure visualization and wavefronts.\n\n### Scene 4 \u2014 Wave interaction\n\nShow reflection, transmission, scattering, and interference.\n\nReveal relevant local resonances where modeled.\n\n### Scene 5 \u2014 Energy focusing\n\nMove the camera toward the target region.\n\nShow the actual computed field concentration.\n\nDisplay focal position, peak energy density, average target-region energy density, and concentration ratio.\n\n### Scene 6 \u2014 Reference comparison\n\nCompare the engineered structure with the reference structure.\n\nUse synchronized views and difference maps.\n\nShow numerical performance differences.\n\n### Scene 7 \u2014 Frequency exploration\n\nChange excitation frequency.\n\nShow how focusing behavior changes.\n\nIdentify operating range and frequency sensitivity.\n\n### Scene 8 \u2014 Engineering optimization\n\nShow the effect of modifying a geometry parameter.\n\nDisplay the resulting change in physical performance.\n\n### Scene 9 \u2014 Conclusion\n\nPresent:\n\n- Structure geometry.\n- Operating frequency.\n- Focal position.\n- Concentration metric.\n- Bandwidth or operating range.\n- Energy accounting.\n- Numerical validation.\n- Model limitations.\n\nThe demonstration must be driven by actual solver results.\n\n---\n\n# PART XI \u2014 SCIENTIFIC VALIDATION\n\nValidation is a major acceptance requirement.\n\n## 11.1 Analytical benchmarks\n\nImplement suitable reference cases.\n\nExamples:\n\n- Homogeneous acoustic propagation.\n- Plane-wave propagation.\n- Reflection at an impedance interface.\n- Transmission through layered media.\n- One-dimensional periodic acoustic systems.\n- Simple resonant inclusion models.\n- Analytical band structures where available.\n\n## 11.2 Numerical convergence\n\nTest:\n\n- Mesh refinement.\n- Spatial resolution.\n- Frequency sampling.\n- Eigenvalue convergence.\n- Boundary-condition sensitivity.\n- Time-step refinement for transient simulations.\n\n## 11.3 Energy verification\n\nFor finite structures, calculate energy flow and the relevant reflected, transmitted, absorbed, and stored terms.\n\nVerify the energy balance for the selected physical model.\n\nDo not assume that all apparent attenuation is absorption. It may represent reflection, scattering, or energy outside the measurement boundary.\n\n## 11.4 Dispersion verification\n\nCompare computed dispersion results against suitable analytical or independently implemented reference calculations.\n\n## 11.5 Focusing verification\n\nVerify:\n\n- Focal location.\n- Focal dimensions.\n- Peak field.\n- Integrated target-region energy.\n- Concentration ratio.\n- Sensitivity to frequency.\n- Sensitivity to geometry.\n\n## 11.6 Independent verification\n\nWhere possible, compare selected cases against a separate formulation or established reference.\n\nDo not call two executions of the same algorithm independent validation.\n\n## 11.7 Failure reporting\n\nReport failed convergence, invalid boundary conditions, inadequate discretization, and unsupported physical assumptions.\n\nNever silently substitute an approximate result for a failed calculation.\n\n---\n\n# PART XII \u2014 FUTURE-PROOF DOMAIN ARCHITECTURE\n\nThe initial implementation should focus on acoustics.\n\nHowever, the design should establish reusable domain interfaces for future wave engineering.\n\nPotential extensions include:\n\n- Elastic metamaterials.\n- Flexural-wave structures.\n- Electromagnetic metamaterials.\n- Photonic crystals.\n- Thermal wave control.\n- Coupled acoustic-elastic structures.\n\nDo not attempt to implement all these domains in this milestone.\n\nInstead, define the interfaces needed to share:\n\n- Periodic geometry.\n- Unit-cell definitions.\n- Bloch-wave analysis.\n- Dispersion visualization.\n- Eigenmode inspection.\n- Optimization.\n- Uncertainty analysis.\n- Demonstration authoring.\n\nEach domain must supply its own correct physical equations and constitutive relationships.\n\nDo not force unrelated physical systems into an inappropriate common solver.\n\n---\n\n# PART XIII \u2014 TESTING\n\nCreate comprehensive automated tests.\n\n## 13.1 Geometry tests\n\nTest:\n\n- Unit-cell construction.\n- Periodic assembly.\n- Lattice orientation.\n- Material regions.\n- Defect placement.\n- Graded geometry.\n- Geometry validity.\n\n## 13.2 Physics tests\n\nTest:\n\n- Acoustic propagation.\n- Interface conditions.\n- Resonant inclusion behavior.\n- Reflection and transmission.\n- Dispersion.\n- Band-gap identification.\n- Focusing.\n- Energy flow.\n\n## 13.3 Optimization tests\n\nTest:\n\n- Objective calculations.\n- Parameter bounds.\n- Constraint enforcement.\n- Multi-objective results.\n- Design revision preservation.\n\n## 13.4 Visualization tests\n\nVerify:\n\n- Field values.\n- Phase.\n- Wavefronts.\n- Volumetric rendering.\n- Energy vectors.\n- Dispersion diagrams.\n- Interactive target measurements.\n- Comparison views.\n\n## 13.5 Demonstration tests\n\nRun Energy-Focusing Metamaterial through Demo Studio.\n\nVerify:\n\n- All presentation steps.\n- Camera choreography.\n- Visualization transitions.\n- Synchronized numerical results.\n- Comparison mode.\n- Screenshot generation.\n- Video recording.\n- Reproduction manifest.\n\n## 13.6 Regression\n\nRun relevant existing tests.\n\nPreserve the Electric Bell, acoustic focusing, passive acoustic focusing, and all other existing demonstrations.\n\n---\n\n# PART XIV \u2014 IMPLEMENTATION ORDER\n\nUse the established request-management framework.\n\nBreak this milestone into independently verifiable implementation requests.\n\nRecommended order:\n\n1. Architecture audit and physical requirements.\n2. Unit-cell and periodic geometry model.\n3. Acoustic metamaterial material representation.\n4. Periodic boundary-condition foundation.\n5. Bloch-Floquet analysis.\n6. Dispersion and band-structure analysis.\n7. Resonant inclusion models.\n8. Finite periodic acoustic structures.\n9. Wave propagation through engineered structures.\n10. Energy-flow and transmission analysis.\n11. Focusing and localization metrics.\n12. Effective-property analysis.\n13. Metamaterial optimization integration.\n14. Uncertainty and sensitivity analysis.\n15. Visualization integration.\n16. Metamaterial design workspace.\n17. Starter structure library.\n18. Energy-Focusing Metamaterial demonstration.\n19. Video production.\n20. Validation, documentation, and final audits.\n\nParallelize independent tasks where appropriate.\n\nEstablish clear ownership of shared geometry, solver, and data interfaces.\n\nIntegrate continuously.\n\nDo not allow separate agents to independently create competing periodic geometry or dispersion architectures.\n\n---\n\n# PART XV \u2014 ENGINEERING GOVERNANCE\n\nFollow established project conventions.\n\nEvery completed request must pass the applicable T2 verification tier:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Completion gate.\n\nPreserve all existing tests.\n\nCommit and push completed requests according to project policy.\n\nCreate the appropriate:\n\n- ADR records.\n- WORK records.\n- VER evidence.\n\nUpdate:\n\n- IMPLEMENTATION_STATUS.md.\n- Architecture documentation.\n- Physics documentation.\n- Material documentation.\n- User documentation.\n- DEMO_CATALOG.md.\n- Demonstration coverage report.\n\nDocument all physical assumptions, solver limitations, and external dependencies.\n\nDo not mark a feature complete merely because its interface exists.\n\n---\n\n# FINAL ACCEPTANCE CRITERIA\n\nMilestone 31 is complete when:\n\n1. A reusable engineered-wave-structure data model exists.\n2. Unit-cell geometry is supported.\n3. Periodic structures can be assembled and analyzed.\n4. The acoustic metamaterial solver is operational.\n5. Resonant inclusions are physically modeled.\n6. Bloch-Floquet analysis is implemented for supported configurations.\n7. Dispersion curves and band structures are calculated.\n8. Band gaps are identified and characterized.\n9. Finite-structure wave propagation is supported.\n10. Reflection and transmission are quantified.\n11. Energy focusing is physically calculated.\n12. Focusing metrics are quantitatively defined.\n13. Effective properties are retrieved where justified.\n14. Homogenization validity is reported.\n15. Geometry can be optimized using the existing optimization framework.\n16. Uncertainty and sensitivity can be examined.\n17. The visualization engine displays actual metamaterial behavior.\n18. The design workspace is integrated into Resonant.\n19. The Energy-Focusing Metamaterial demonstration runs through Demo Studio.\n20. A professional video can be produced.\n21. Analytical and numerical validation tests pass.\n22. Energy-accounting residuals are reported.\n23. Existing demonstrations remain functional.\n24. Documentation and verification evidence are complete.\n\nFor each major capability, explicitly identify whether it is:\n\n- Fully implemented.\n- Implemented with limitations.\n- Partially implemented.\n- Prepared for future work.\n- Not implemented.\n\n---\n\n# THE BIGGER VISION\n\nThis milestone establishes a fundamental engineering capability.\n\nOrdinary engineering asks:\n\n**How does a wave interact with this structure?**\n\nMetamaterial engineering asks:\n\n**What structure should we create so that the wave behaves the way we want?**\n\nRESONANT must support both questions.\n\nAn engineer should be able to specify a desired physical outcome, construct a candidate architecture, analyze its wave behavior, inspect the energy distribution, optimize the geometry, and validate the result.\n\nThe geometry becomes a mechanism for controlling physical behavior.\n\nThe material becomes an engineered wave-processing system.\n\nThe simulation becomes a design instrument.\n\n**We are building the ability to engineer the propagation of energy through deliberately designed matter.**",
+  "file": "requests/inbox/2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.md",
+  "attachments": [],
+  "context": "User: 'add this ticket - process in order' (sent while REQ-CHAT-20261128-002 was in progress, after Prompts 28-30 were queued). Queued after Prompt 30 (REQ-CHAT-20261128-057..073). Processed as the prompt's 20 implementation steps, each its own request; this one carries the full statement and step 1 (Part I audit and the physical requirements). Builds on the existing metamaterial work (REQ-CHAT-20261126-019), Prompt 27's fields, Prompt 28's visualization, Prompt 29's Demo Studio (demonstration J, REQ-CHAT-20261128-049) and Prompt 30's conversion architecture; one periodic-geometry and dispersion architecture only.",
+  "text_sha256": "0ecfa72c58138ffd2bbd30bfb514172fd602b43dd04efbf39b84aaf37ef41bde",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Create, Implement, capability, create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a comprehensive metamaterial and engineered-wave-structure design capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a comprehensive metamaterial and engineered-wave-structure design capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone advances Resonant from analyzing waves interacting with ordinary structures to designing structures whose internal geometry, periodicity, topology, material distribution, and resonant b"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The central engineering objective is:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must allow an engineer to create, analyze, optimize, and visualize engineered structures that can:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must allow an engineer to create, analyze, optimize, and visualize engineered structures that can:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must allow an engineer to create, analyze, optimize, and visualize engineered structures that can:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create localized resonances."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "However, the architecture must be reusable for elastic and other wave domains as the underlying physics becomes available."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "It is a physical modeling, numerical analysis, optimization, and scientific visualization capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is a physical modeling, numerical analysis, optimization, and scientific visualization capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the geometry-driven energy transformation work from Milestone 19."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the visualization engine from Milestone 28."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the Demo Studio architecture from Milestone 29."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the Electric Bell and energy-conversion architecture from Milestone 30."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Inspect the optimization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the optimization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the existing meshing, discretization, and geometry export capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture report identifying:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Existing frequency-domain capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Existing transient capabilities."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Existing optimization capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Existing optimization capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing infrastructure."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Do not introduce a separate geometry engine, material database, optimization engine, or visualization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce a separate geometry engine, material database, optimization engine, or visualization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce a separate geometry engine, material database, optimization engine, or visualization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If a prerequisite capability is missing, implement the smallest reusable foundation necessary and document the dependency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If a prerequisite capability is missing, implement the smallest reusable foundation necessary and document the dependency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If a prerequisite capability is missing, implement the smallest reusable foundation necessary and document the dependency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable engineered-wave-structure representation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable engineered-wave-structure representation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a first-class unit-cell model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a first-class unit-cell model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support common lattice types where appropriate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow unit cells to be assembled into finite structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose geometry as editable design parameters."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 8,
+        "body": 125
+      },
+      "BUG": {
+        "head": 1,
+        "body": 8
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 16
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 14
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 18
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 21
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 4
+      }
+    },
+    "evidence_total": 219,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000038"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T02:37:27.848089+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000038",
+        "at": "2026-11-29T02:37:27.645618+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261128T213237-1747985"
+        ]
+      }
+    ]
+  }
+}

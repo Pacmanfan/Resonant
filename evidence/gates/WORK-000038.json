@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000038",
+ "runs": [
+  {
+   "at": "2026-11-29T02:37:27.645618+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000038",
+   "request": "2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.md",
+   "request_id": "REQ-CHAT-20261128-074",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261128T213237-1747985"
+   ],
+   "evidence": [
+    "VER-000040"
+   ],
+   "head": "cb02b4c3a45deb6e529321e64dfb222184f7e582",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "333 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

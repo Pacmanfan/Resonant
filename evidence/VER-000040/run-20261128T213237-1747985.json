@@ -1,0 +1,258 @@
+{
+ "run_id": "20261128T213237-1747985",
+ "runner_version": 2,
+ "started_at": "2026-11-29T02:37:03.095674+00:00",
+ "wall_seconds": 265.5,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/architecture/ENGINEERED_WAVE_STRUCTURE_AUDIT.md",
+  "docs/architecture/README.md",
+  "docs/decisions/ADR-000241-engineered-wave-structures.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/metamaterials.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.json",
+  "requests/inbox/2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.md",
+  "requests/processing/2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.json",
+  "requests/processing/2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.md",
+  "work/active/WORK-000038-engineered-wave-structures-architecture.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "cb02b4c3a45deb6e529321e64dfb222184f7e582",
+ "describe": "cb02b4c",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 10,
+  "diff_sha256": "804bd6bee03d0a97f726430a715853048faa71ba377ffcecf73ec8845983a95f",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "3e9782a716e07d5cfe9aab5bab9c80e70ee0322c0f96f3b8b2d34904b0fae55d",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant/build/debug",
+ "jobs": 4,
+ "host": "dev",
+ "request": "2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.md",
+ "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "request_code_paths": [],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11479496187530458,
+   "wall": 0.11479496187530458,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3666788679547608,
+   "wall": 0.3666788679547608,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000038"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.2151696179062128,
+   "wall": 0.2151696179062128,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000038"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.06587318796664476,
+   "wall": 0.06587318796664476,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000038"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261128T210206-1523474 (2026-11-29T02:09:20)"
+   ],
+   "reasons": [
+    "requested by WORK-000038"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "cmake",
+   "group": "build_and_ctest",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 265.1659201781731,
+   "wall": 265.1659201781731,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000038"
+   ],
+   "command": "bash tools/verify_cmake_build.sh",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.16405708296224475,
+   "wall": 0.16405708296224475,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/37-1747985/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 0.37,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/37-1747985/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.22,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/37-1747985/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.07,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/37-1747985/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261128T210206-1523474 (2026-11-29T02:09:20)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "cmake/build_and_ctest",
+   "status": "PASS",
+   "seconds": 265.17,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/37-1747985/006/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.16,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/37-1747985/005/output.log",
+   "cases": []
+  }
+ ]
+}

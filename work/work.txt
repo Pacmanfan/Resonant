@@ -39,3 +39,4 @@ WORK-000034 | completed | Three-dimensional material visualization, CAD export (
 WORK-000035 | completed | Laboratory measurements in every domain and energy by domain | completed/WORK-000035-laboratory-measurements-in-every-domain.md | RES-LAB-019, RES-LAB-020 | VER-000037
 WORK-000036 | completed | The Linux ZIP refreshed and verified on clean machines with the essential operations | completed/WORK-000036-the-linux-zip-refreshed-and-verified-on.md | RES-DIST-016, RES-DIST-012, RES-DIST-013 | VER-000038
 WORK-000037 | completed | Independent references, dimensional and conservation checks, flagship scenarios and recording | completed/WORK-000037-independent-references-dimensional-and-c.md | RES-REL-006, RES-REL-007, RES-DEMO-011, RES-DEMO-012 | VER-000039
+WORK-000038 | completed | Engineered wave structures: architecture audit and physical requirements | completed/WORK-000038-engineered-wave-structures-architecture.md | RES-META-013, RES-META-014 | VER-000040

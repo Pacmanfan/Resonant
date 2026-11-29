@@ -1,9 +1,9 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..012`
-**Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties")
+**Owner of:** `RES-META-001..014`
+**Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
-**Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220)
+**Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
 **Documents:** `docs/materials/METAMATERIAL_ARCHITECTURE.md`, `docs/materials/EFFECTIVE_PROPERTIES.md`, `docs/physics/HOMOGENIZATION_AND_VALIDITY.md`, `docs/physics/METAMATERIAL_VALIDATION.md`, `docs/materials/METAMATERIALS_AND_ENGINEERED_STRUCTURES.md` (updated)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -103,3 +103,40 @@ layered anisotropic medium, the split-ring array and the layered thermal
 medium; the analyses through `FunctionalStructureService`; effective
 materials saved through the services, Python and MCP; the panel offers it.
 *Verification:* `MetamaterialExamples.*`, `MetamaterialServices.*`, `python/tests/test_metamaterial_api.py`, `FunctionalPanel.*`.
+
+## Engineered wave structures (Prompt 31)
+
+The requirements below extend this document for structures designed to control
+a wave: unit cells, finite periodic and graded assemblies, their dispersion,
+the propagation of waves through them and the energy they concentrate. The
+audit that precedes them is `docs/architecture/ENGINEERED_WAVE_STRUCTURE_AUDIT.md`.
+
+### RES-META-013 — Audit and reuse before engineered wave structures
+
+The work on engineered wave structures starts from a recorded audit of the
+wave solvers, the acoustic and elastic models, the geometry and material
+representations, periodic support, boundary conditions, frequency-domain,
+transient and eigenvalue capabilities, the optimization framework and the
+field display, each with what is reused and what is missing. No second
+geometry engine, material database, optimization engine or visualization
+framework is introduced; a missing prerequisite is added as the smallest
+reusable foundation, in the module that owns it, and the dependency is
+recorded.
+*Verification:* `docs/architecture/ENGINEERED_WAVE_STRUCTURE_AUDIT.md`; `tools/check_layering.py`; `scripts/doc_integrity.py`.
+
+### RES-META-014 — One periodic-structure description, physics by domain, stated fidelity
+
+There is one description of unit cells, lattices and finite assemblies and one
+description of reciprocal paths, band structures and gaps, shared by every
+wave domain; it contains no physics. Each domain supplies its own equations
+and constitutive relations for it (acoustics first; an elastic or
+electromagnetic domain later implements the same interfaces and is not forced
+into the acoustic solver). Every result names its fidelity as one of:
+analytical unit-cell model, reduced-order model, modal model,
+frequency-domain spatial model, transient spatial model, fully coupled
+multiphysics model, with its assumptions and limits. Each capability of the
+milestone is reported as fully implemented, implemented with limitations,
+partially implemented, prepared for future work or not implemented; a
+capability whose interface exists without its physics is never reported as
+implemented.
+*Verification:* `tools/check_layering.py` (the shared description includes no physics domain); `IMPLEMENTATION_STATUS.md` ("Engineered wave structures"); `docs/architecture/ENGINEERED_WAVE_STRUCTURE_AUDIT.md` (ownership table).
