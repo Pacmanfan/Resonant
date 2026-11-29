@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-b-acoustic-focusing",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "B. Acoustic focusing",
  "steps": [
   {
@@ -15,7 +15,8 @@
    "expect": {
     "object": "ex-b-array"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Acoustic focusing. This is a linear array of sixteen ultrasound emitters. We drive the same hardware in two ways and compare the sound fields."
   },
   {
    "id": "layout",
@@ -52,7 +53,12 @@
     "region": "ex-b-region"
    },
    "timeoutSeconds": 120,
-   "notes": "A broad beam straight ahead: no focus."
+   "notes": "A broad beam straight ahead: no focus.",
+   "narration": "First, every element is driven in phase, and Resonant calculates the pressure field in front of the array.",
+   "caption": {
+    "text": "Field calculated in this run, all elements in phase: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "decibels",
@@ -72,7 +78,12 @@
     "text": "In phase, the array makes a beam, not a spot."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "In phase, the array makes a broad beam straight ahead. A beam, not a spot.",
+   "caption": {
+    "text": "Calculated field, all elements in phase: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "target",
@@ -94,7 +105,8 @@
    "expect": {
     "object": "demo-b-focus"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Now we add a focus target, a few centimetres in front of the array."
   },
   {
    "id": "focus",
@@ -112,7 +124,12 @@
     "undoAvailable": true
    },
    "notes": "Each element gets the phase that makes its wave arrive in step with the others at the target.",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The focusing command calculates, for each element, the phase that makes its wave arrive at the target in step with all the others.",
+   "caption": {
+    "text": "Element phases calculated for the target, at one frequency",
+    "provenance": "computed"
+   }
   },
   {
    "id": "focused",
@@ -122,7 +139,12 @@
     "what": "acoustics.field",
     "region": "ex-b-region"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 120,
+   "narration": "With the new phases, the field is calculated again.",
+   "caption": {
+    "text": "Field calculated in this run, focused by phase: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "inspect",
@@ -131,7 +153,12 @@
    "params": {
     "panel": "analysis"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The field analysis lists the peak pressure and the size of the focus for both results, side by side.",
+   "caption": {
+    "text": "Field Analysis of the two calculated fields",
+    "provenance": "computed"
+   }
   },
   {
    "id": "explain-focus",
@@ -141,7 +168,12 @@
     "text": "Now the energy is concentrated at the target: a focus several times stronger than the beam."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The energy is now concentrated at the target: a focus several times stronger than the beam, from the same array.",
+   "caption": {
+    "text": "Calculated field, focused by phase: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   }
  ]
 }

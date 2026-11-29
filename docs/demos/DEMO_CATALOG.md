@@ -7,6 +7,10 @@ Every demonstration was run unattended from a clean application state by
 `tests/app/test_demo_studio.cpp` (and `resonant --run-demo <id>`): all complete,
 with the results listed below calculated by Resonant in the run.
 
+Every demonstration is narrated and follows `DEMO_STANDARD.md`: it is walked
+live step by step, recorded with `--run-demo <id> --demo-video`, and is a stop
+of the tour `standard-tour` (`--run-tour standard-tour`).
+
 | Demonstration | Status | Domain | Project | Steps | Minutes |
 |---|---|---|---|---|---|
 | A. Resonant overview (`demo-a-overview`) | available | cross-domain | `examples/acoustics/c-focused-planar-array.resonant` | 13 | 5 |

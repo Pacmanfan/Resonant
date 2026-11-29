@@ -14,6 +14,7 @@
 #pragma once
 
 #include "demo/Demo.h"
+#include "demo/Narration.h"
 #include "foundation/Id.h"
 
 #include <QObject>
@@ -26,6 +27,8 @@
 #include <optional>
 
 class MainWindow;
+class NarrationVoice;
+class QProcess;
 
 class DemoController : public QObject {
     Q_OBJECT
@@ -67,6 +70,44 @@ public:
     // The caption the running step shows (with its provenance), empty between steps.
     QString currentCaption() const { return caption_; }
 
+    // --- The demonstration standard (RES-DEMO-013..016, ADR-000246) ---------------------------
+    // What sets the pace of a narrated step. None: as before. WaitForNext: in an attended run
+    // every narrated step waits for next(). FollowNarration: every narrated step holds for the
+    // duration of its narration (the clip, or a reading time), attended or not.
+    enum class Pacing { None, WaitForNext, FollowNarration };
+    void setPacing(Pacing pacing) { pacing_ = pacing; }
+    Pacing pacing() const { return pacing_; }
+    // Voice for the next runs: each narration's clip comes from the step's recording, else the
+    // synthesizer, else there is none (stated in the manifest). A live run speaks the clips.
+    void setVoice(bool on) { voice_ = on; }
+    bool voice() const { return voice_; }
+    resonant::demo::VoiceTools voiceTools() const;
+    void setVoiceTools(const resonant::demo::VoiceTools& tools);
+    // Where the lines a configured voice engine has spoken are kept (by engine and text), so a
+    // line is synthesized once: the user's cache folder, or RESONANT_NARRATION_CACHE.
+    QString narrationCache() const { return narrationCache_; }
+    void setNarrationCache(const QString& folder) { narrationCache_ = folder; }
+    // A video of the next runs, assembled from the frames and the narration clips by ffmpeg
+    // before the run is reported finished (frames at 30 per second when no rate is set).
+    void setVideo(bool on) { video_ = on; }
+    bool video() const { return video_; }
+    QString videoPath() const { return videoPath_; }
+    QString runDirectory() const { return runDirectory_; }
+    // The narration on screen (empty: none) and its provenance.
+    QString currentNarration() const { return narration_; }
+    // Back: shows the previous narrated step again. Its view actions run again; a calculation
+    // is not repeated and nothing is un-computed. Possible while a step waits or the run is paused.
+    bool canGoBack() const;
+    void back();
+    bool isHolding() const { return wait_ == Wait::Narration; }
+    bool isAssembling() const { return wait_ == Wait::Video || tourJoin_ != nullptr; }
+    // A tour: its demonstrations one after the other, each an ordinary run (with its manifest
+    // and, when recording, its video) in the tour's folder; tourFinished ends it.
+    bool startTour(const QString& id, bool attended = false);
+    bool tourActive() const { return tourActive_; }
+    QString tourManifestPath() const { return tourManifestPath_; }
+    const nlohmann::json& lastTour() const { return tourRecord_; }
+
     // Where a project path of a step resolves (relative to the resource root).
     QString resolve(const QString& path) const;
 
@@ -77,9 +118,41 @@ signals:
     void waitingForPresenter(int index, const QString& text);
     void runFinished(const QString& status, const QString& message);
     void stateChanged();
+    void libraryReloaded();
+    void narrationChanged(int index, const QString& text, const QString& provenance);
+    void tourFinished(const QString& status, const QString& message);
 
 private:
-    enum class Wait { None, Jobs, Python, Presenter };
+    enum class Wait { None, Jobs, Python, Presenter, Narration, Video };
+    struct StepVoice {
+        QString text;
+        resonant::demo::VoiceSource source = resonant::demo::VoiceSource::None;
+        QString file;    // in the run folder (relative)
+        double seconds = 0.0;
+        QString reason;
+        QString engine;  // which engine synthesized it
+        bool cached = false;
+    };
+    struct Pending {
+        QString text;
+        nlohmann::json result;
+    };
+    void prepareNarration();
+    void showNarration(int index);
+    void hideNarration();
+    void updateOverlay();
+    bool hasNarration(int index) const;
+    int previousNarrated(int index) const;
+    void replayStep();
+    void recordStep(bool ok, const QString& message, nlohmann::json result);
+    void completeStep(bool ok, const QString& message, nlohmann::json result);
+    void endHold();
+    void concludeRun();
+    bool beginVideo();
+    void videoFinished(int exitCode, bool crashed, const QString& errors);
+    void advanceTour();
+    void finishTour(const QString& status, const QString& message);
+    void concludeTour(const QString& status, const QString& message);
     void scheduleStep();
     void runStep();
     void finishStep(bool ok, const QString& message, nlohmann::json result = nlohmann::json::object());
@@ -138,4 +211,35 @@ private:
     nlohmann::json frameIndex_ = nlohmann::json::array();
     QSize frameSize_;  // every frame has the window's size at the start of the run
     QString caption_;
+
+    Pacing pacing_ = Pacing::None;
+    bool voice_ = false;
+    bool video_ = false;
+    bool frameRateFromVideo_ = false;
+    int scheduleToken_ = 0;
+    NarrationVoice* voicePlayer_ = nullptr;
+    std::vector<StepVoice> voices_;  // one per step of the running sequence
+    QString narration_;
+    QString voiceNote_;
+    QString narrationCache_;
+    QTimer holdTimer_;
+    std::optional<Pending> pending_;  // a step whose action is done and whose narration still holds it
+    bool replayWait_ = false;         // the wait belongs to a step shown again
+    int replayUntil_ = -1;            // steps up to here have run (Back shows them again)
+    QProcess* encoder_ = nullptr;
+    QString videoPath_;
+    nlohmann::json videoPlan_ = nlohmann::json::object();
+    // The tour being walked.
+    bool tourActive_ = false;
+    bool tourAttended_ = false;
+    resonant::demo::DemoTour tour_;
+    std::vector<resonant::demo::TourStop> tourStops_;
+    int tourAt_ = -1;
+    QString tourDirectory_, tourSavedOutput_, tourManifestPath_;
+    QStringList tourVideos_;
+    bool tourVideosHaveAudio_ = true;
+    QSize tourFrameSize_;
+    nlohmann::json tourRecord_ = nlohmann::json::object();
+    nlohmann::json tourInfo_ = nlohmann::json::object();  // the next run's `tour` entry
+    QProcess* tourJoin_ = nullptr;
 };

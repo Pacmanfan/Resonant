@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-g-experimental-correlation",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "G. Experimental correlation",
  "steps": [
   {
@@ -13,7 +13,8 @@
     "path": "examples/experiments/rf_experiments.resonant",
     "copyToRunDirectory": true
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Comparing a model with data. This demonstration is partial, and its data file is synthetic: generated example data, not a measurement."
   },
   {
    "id": "layout",
@@ -48,7 +49,8 @@
    "expect": {
     "object": "demo-g-dipole"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "We add the dipole antenna whose model the data will be compared with."
   },
   {
    "id": "import",
@@ -60,7 +62,12 @@
     "file": "examples/experiments/rlc_antenna_and_line.s2p"
    },
    "notes": "Say it plainly: this file is synthetic example data, labelled as such in its header.",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "A file of reflection data is imported. It is a synthetic example file, and it is labelled as such in its header.",
+   "caption": {
+    "text": "Synthetic example data generated from a circuit model, not a measurement",
+    "provenance": "synthetic"
+   }
   },
   {
    "id": "explain-import",
@@ -70,7 +77,12 @@
     "text": "The imported S11 is stored as a measurement record of the experiment."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The imported reflection data is stored as a record of the experiment, together with where it came from.",
+   "caption": {
+    "text": "Synthetic example data, not a measurement",
+    "provenance": "synthetic"
+   }
   },
   {
    "id": "compare",
@@ -80,7 +92,12 @@
     "op": "compare",
     "experiment": "ex-exp-s11"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Resonant calculates the reflection of the dipole model and compares it with the imported data.",
+   "caption": {
+    "text": "Calculated dipole reflection compared with synthetic example data, not a measurement",
+    "provenance": "synthetic"
+   }
   },
   {
    "id": "explain-compare",
@@ -90,7 +107,12 @@
     "text": "The metrics show how far the model is from the data, frequency by frequency."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The metrics show how far the model is from the data, frequency by frequency. With real measurements, the same steps compare a model with reality.",
+   "caption": {
+    "text": "Comparison with synthetic example data, not a measurement",
+    "provenance": "synthetic"
+   }
   }
  ]
 }

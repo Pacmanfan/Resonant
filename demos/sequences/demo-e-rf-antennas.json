@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-e-rf-antennas",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "E. RF antenna engineering",
  "steps": [
   {
@@ -15,7 +15,8 @@
    "expect": {
     "object": "ex-ea-dipole"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Radio antennas. We start with the simplest one: a half-wave dipole."
   },
   {
    "id": "layout",
@@ -39,7 +40,12 @@
     "what": "em.analyse",
     "object": "ex-ea-dipole"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Resonant calculates the dipole's input impedance and its directivity.",
+   "caption": {
+    "text": "Calculated in this run: thin-wire dipole with a sinusoidal current",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "pattern",
@@ -49,7 +55,12 @@
     "what": "em.pattern",
     "object": "ex-ea-dipole"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 120,
+   "narration": "And its radiation pattern, in three dimensions.",
+   "caption": {
+    "text": "Far-field pattern calculated in this run: thin-wire dipole",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "camera",
@@ -70,7 +81,12 @@
     "text": "A doughnut: no radiation along the wire, most broadside."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The pattern is a doughnut: no radiation along the wire, and the most at right angles to it.",
+   "caption": {
+    "text": "Calculated far-field pattern: thin-wire dipole",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "open-array",
@@ -82,7 +98,8 @@
    "expect": {
     "object": "ex-ed-array"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Next, a phased array: eight by eight identical antennas."
   },
   {
    "id": "array-pattern",
@@ -92,7 +109,12 @@
     "what": "em.pattern",
     "object": "ex-ed-array"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 120,
+   "narration": "Its pattern is calculated with the beam steered off to one side, as the project was saved.",
+   "caption": {
+    "text": "Pattern calculated in this run: array factor of identical elements, no mutual coupling",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "steer",
@@ -109,7 +131,12 @@
    "expect": {
     "undoAvailable": true
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "One command sets new element phases, to steer the beam straight ahead.",
+   "caption": {
+    "text": "Element phases calculated for the new direction",
+    "provenance": "computed"
+   }
   },
   {
    "id": "broadside",
@@ -119,7 +146,12 @@
     "what": "em.pattern",
     "object": "ex-ed-array"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 120,
+   "narration": "The pattern is calculated again.",
+   "caption": {
+    "text": "Pattern calculated in this run: array factor of identical elements, no mutual coupling",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "camera-array",
@@ -140,7 +172,12 @@
     "text": "Same array, new phases: the beam moved. Steering widens it a little."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Same array, new phases: the beam has moved, and nothing mechanical turned. Coupling between the elements is not part of this model.",
+   "caption": {
+    "text": "Calculated pattern: array factor of identical elements, no mutual coupling",
+    "provenance": "idealized"
+   }
   }
  ]
 }

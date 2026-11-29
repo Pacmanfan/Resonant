@@ -35,11 +35,21 @@ public:
     QString stepText(int row) const;
     QString statusText() const;
     bool run(bool attended, bool presenter);
+    // The demonstration standard (RES-DEMO-013..016): the pace of narrated steps (0 step by step,
+    // 1 follow the narration, 2 presenter pauses only), voice, recording, and tours.
+    void setPace(int pace);
+    int pace() const;
+    void setVoice(bool on);
+    void setRecording(bool on);
+    QStringList tourIds() const;
+    bool selectTour(const QString& id);
+    bool runTour(bool attended, bool presenter);
 
 private:
     void showProfile();
     void updateButtons();
     void markStep(int index, const QString& state);
+    void applyOptions();
 
     std::unique_ptr<Ui::DemoStudioPanel> ui_;
     DemoController* controller_ = nullptr;

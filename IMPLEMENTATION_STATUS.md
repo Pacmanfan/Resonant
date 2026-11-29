@@ -357,7 +357,9 @@ milestones below.)
 | Demonstrations A-F and H run by the tests from a clean state | Tested | |
 | Demonstration G (experimental correlation) | Partial | imports labelled synthetic S11 data and compares it with a dipole model; no calibration step; no live acquisition (every bundled experiment drives outputs, which a demonstration never authorizes) |
 | RF_IQ_Analyst reference audit | Done | `docs/reference/ANALYST_REFERENCE_AUDIT.md`; the reference was not modified |
-| Video recording, narration audio | Missing | by design: Resonant prepares fixed-size, scripted, reproducible runs for external recording |
+| The demonstration standard: narration per step shown in an overlay; live walk-through with Next, Back and Pause, step by step or following the narration; tours of several demonstrations with optional stops; every bundled demonstration narrated (RES-DEMO-013, RES-DEMO-016) | Tested | Back shows a step again and does not undo; the loader checks only that explanatory narration holds no number |
+| Voice of a narration: a recording per step, else a configured voice command (any local engine; lines cached by engine and text), else `espeak-ng`, else none; stated per step and per run (RES-DEMO-014) | Tested | tested with a stand-in command; no voice engine, model or generated speech is in the repository; a live voice needs an installed audio player; no volume, fades or subtitles yet (REQ-CHAT-20261128-043) |
+| Voiced video from one command (`--demo-video`, `--run-tour`): frames of the window with the narration in them, clips at their steps' times, assembled by `ffmpeg` (RES-DEMO-015) | Tested | needs `ffmpeg` (reported when missing); frame timing follows the wall clock, no controlled frame scheduler (REQ-CHAT-20261128-041); the video has the window's size, no recording profiles or diagnostics (REQ-CHAT-20261128-042); validated on this machine at the window's default size only |
 
 ## Automation API — `docs/requirements/automation_api.md`, `docs/architecture/AUTOMATION_ARCHITECTURE.md`, `docs/reference/`
 

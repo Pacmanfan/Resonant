@@ -1,6 +1,6 @@
 # Python API, Scripting, Automation, Plugins, In-App Help and Demonstrations
 
-**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..012`
+**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..016`
 **Source:** REQ-CHAT-20261126-010 (Prompt 14, "Python API, scripting, automation, extensibility, comprehensive HTML help and demonstrations")
 **Refines:** `product.md` (scripting and automation), `optimization.md` RES-OPT-024 (JSON / CSV exchange for Python, kept)
 **Decisions:** ADR-000215
@@ -342,3 +342,76 @@ available. (REQ-CHAT-20261128-011, ADR-000240)
   application output.
 *Verification:* `DemoStudioTest.CaptionsExportsAndFramesAreRecordedWithTheRun`, `Demo.CaptionsStateTheirProvenanceAndExportsStayInTheRunFolder`;
 `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
+
+### RES-DEMO-013 — The demonstration standard: a live narrated walk-through
+
+Every demonstration can be walked step by step in the running application:
+- **Narration.** A step's `narration` is one text. It is the single source of
+  what is shown on screen and of what is spoken.
+- **On screen.** The narration is shown in an overlay over the main window
+  (not only in the status bar), with the demonstration, the step, the
+  provenance of the statement and which voice is in use.
+- **Control.** Next, Back and Pause. Step by step, every narrated step waits
+  for Next; following the narration, every narrated step holds for the
+  narration's duration. Back shows an earlier step again: its view actions
+  run again, a calculation is not repeated and nothing is un-computed; the
+  manifest records the navigation.
+- **Honesty.** The provenance caption stays visible. A narrated step without
+  a caption is explanatory, and explanatory narration holds no number.
+- **Not required.** A demonstration without narration, or run without
+  pacing, behaves as before. (REQ-CHAT-20261128-183, ADR-000246)
+*Verification:* `DemoNarration.*`; `DemoWalkthroughTest.TheNarrationIsShownOnScreenAndEveryNarratedStepWaitsForNext`, `BackShowsAnEarlierStepAgainWithoutRepeatingACalculation`, `FollowingTheNarrationHoldsEachStepForItsDuration`, `ABundledDemonstrationIsWalkedStepByStepFromDemoStudio`; `docs/demos/DEMO_STANDARD.md`.
+
+### RES-DEMO-014 — Voice: a pluggable narration source, stated plainly
+
+The voice of a narration comes from the first source that applies:
+1. a recorded audio file supplied with the step (a human voice-over, WAV);
+2. the configured voice command: any local speech engine the user has set up
+   (`RESONANT_NARRATION_COMMAND`, named by `RESONANT_NARRATION_ENGINE`);
+3. speech synthesized by `espeak-ng` when it is installed;
+4. no audio: the narration is shown on screen only.
+
+- **Voice command.** A command line with `{text}` and `{out}`, or `{batch}`
+  for a list of lines, run without a shell. The engine, its model and what it
+  speaks stay outside the repository.
+- **Cache.** A line a configured engine has spoken is kept by engine and text
+  in the user's cache folder and is not synthesized again.
+- **Manifest.** Each step states the source, the engine's name (never a path),
+  the file, the duration, whether it came from the cache and, for "none" or a
+  fallback, the reason. The run states which sources and engines were used,
+  that synthesized speech is generated narration, not a measurement and not a
+  live recording, and that a recorded file is supplied material.
+- **Failure.** A missing or failing tool is reported with the step and the
+  next source is used; it is never silently skipped.
+- **Not required.** No voice is required for a demonstration to run.
+  (REQ-CHAT-20261128-183, ADR-000246)
+*Verification:* `DemoNarration.TheVoiceComesFromARecordingThenTheSynthesizerThenNone`, `TheVoiceCommandIsATemplateRunWithoutAShell`, `ARecordedNarrationIsAReadableWavInsideTheResources`, `TheRunStatesWhichVoiceWasUsedAndWhatItIs`; `DemoWalkthroughTest.ARecordedVoiceOverIsUsedBeforeTheSynthesizer`, `AConfiguredVoiceCommandSpeaksEachLineOnceAndIsNamedInTheManifest`, `WithoutASynthesizerTheNarrationIsShownOnlyAndTheManifestSaysSo`.
+
+### RES-DEMO-015 — A voiced, narrated video from one command
+
+`--run-demo <id> --demo-video` writes a video of the demonstration into its
+run folder:
+- **Picture.** The application's own window, frame by frame, with the
+  narration overlay and the provenance caption in it.
+- **Sound.** Each step's narration clip at the time its step began.
+- **Pacing.** A narrated step holds for the duration of its narration, so
+  voice and picture stay in step.
+- **Assembly.** The application runs `ffmpeg`. When it is not installed or
+  fails, the manifest and the command say so, the command fails, and the
+  frames and clips stay in the run folder.
+- **Manifest.** The video's file, duration, size, SHA-256 and the command that
+  assembled it. (REQ-CHAT-20261128-183, ADR-000246)
+*Verification:* `DemoRecording.*`; `DemoWalkthroughTest.OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen`, `AMissingEncoderIsReportedAndTheFramesAreKept`; `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
+
+### RES-DEMO-016 — Tours, and narration for every bundled demonstration
+
+- **Tours.** A tour (`demos/tours/*.json`) names demonstrations in order. It
+  is walked live from Demo Studio or run with `--run-tour <id>`; with
+  `--demo-video` it also writes one video of the whole tour. Each stop is a
+  normal run with its own manifest; the tour's manifest lists them.
+- **Optional stops.** A stop marked optional whose demonstration does not
+  exist yet, or is planned, is skipped and the manifest says why. A missing
+  stop that is not optional is an error.
+- **Bundled demonstrations.** Each of the demonstrations A–H narrates its
+  steps and is a stop of the standard tour. (REQ-CHAT-20261128-183, ADR-000246)
+*Verification:* `DemoTours.*`; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`; `DemoWalkthroughTest.ATourWalksSeveralDemonstrationsAndRecordsEachStop`.

@@ -1,0 +1,51 @@
+{
+ "format": "resonant.demo-tour",
+ "version": 1,
+ "id": "standard-tour",
+ "name": "The Resonant tour",
+ "description": "Every bundled demonstration, one after the other: the overview, focusing sound with an array and with a reflector, mechanical resonance, antennas, inverse design, comparing a model with data, and automation. Demonstrations that are still being written are optional stops: they join the tour when they exist.",
+ "demos": [
+  {
+   "demo": "demo-a-overview",
+   "narration": "Welcome to the Resonant tour. Everything you will see and hear is calculated by the application while you watch. We begin with an overview."
+  },
+  {
+   "demo": "demo-b-acoustic-focusing",
+   "narration": "Next: focusing sound with an array, by choosing the phase of each element."
+  },
+  {
+   "demo": "demo-c-passive-focusing",
+   "narration": "Next: focusing sound with a shaped surface instead of electronics."
+  },
+  {
+   "demo": "demo-d-mechanical-resonance",
+   "narration": "Next: mechanical resonance, in a vibrating beam."
+  },
+  {
+   "demo": "demo-e-rf-antennas",
+   "narration": "Next: radio antennas, from a single dipole to a steered array."
+  },
+  {
+   "demo": "demo-f-inverse-design",
+   "narration": "Next: inverse design, where the application searches for the design."
+  },
+  {
+   "demo": "demo-g-experimental-correlation",
+   "narration": "Next: comparing a model with data. The data in this demonstration is synthetic, and says so."
+  },
+  {
+   "demo": "demo-h-python-automation",
+   "narration": "Next: automation from Python."
+  },
+  {
+   "demo": "demo-v-living-wave-engine",
+   "optional": true,
+   "narration": "Next: the living wave engine."
+  },
+  {
+   "demo": "demo-i-electric-bell",
+   "optional": true,
+   "narration": "Finally: the electric bell."
+  }
+ ]
+}

@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-f-inverse-design",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "F. Inverse design",
  "steps": [
   {
@@ -16,7 +16,8 @@
    "expect": {
     "object": "ex-opt-a-array"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Inverse design. Instead of choosing a design and looking at its result, we state the result we want and let Resonant search for the design."
   },
   {
    "id": "layout",
@@ -39,7 +40,8 @@
     "text": "The problem: element phases as variables, the focal pressure as objective."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The variables are the phases of the array's elements. The objective is the pressure at the focal point."
   },
   {
    "id": "run",
@@ -52,6 +54,11 @@
    "timeoutSeconds": 600,
    "expect": {
     "minCandidates": 2
+   },
+   "narration": "The optimization runs. Every candidate it tries is evaluated by a field calculation.",
+   "caption": {
+    "text": "Optimization run now: candidates evaluated with the analytical free-field model",
+    "provenance": "computed"
    }
   },
   {
@@ -72,7 +79,12 @@
     "text": "Each row is a design that was evaluated; the best is marked."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Each row is a design that was evaluated, with its objective value. The best one is marked.",
+   "caption": {
+    "text": "Candidates evaluated in this run: analytical free-field model",
+    "provenance": "computed"
+   }
   },
   {
    "id": "promote",
@@ -84,7 +96,12 @@
    "expect": {
     "revisions": 1
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The best candidate is promoted into the design.",
+   "caption": {
+    "text": "The best evaluated candidate, written into the project",
+    "provenance": "computed"
+   }
   },
   {
    "id": "layout-field",
@@ -104,7 +121,12 @@
     "what": "acoustics.field",
     "region": "ex-opt-a-region"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 120,
+   "narration": "And the field of the promoted design is calculated in the acoustics panel, to look at what the search found.",
+   "caption": {
+    "text": "Field of the promoted design, calculated in this run: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "camera",
