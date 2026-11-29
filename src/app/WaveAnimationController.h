@@ -13,7 +13,15 @@
 //
 // Three times are kept apart: simulated time (seconds of the physical
 // experiment), playback time (seconds of presentation; the rate between the
-// two is a display choice) and the wall-clock time the solver took.
+// two is a display choice) and the wall-clock time the solver took. While a
+// demonstration is recorded, playback time is the video's time: each captured
+// frame advances the presentation by the time since the previous one.
+//
+// Calculations run ahead of the presentation (the configuration shown first is
+// calculated first, a demonstration can start them and wait later), and a
+// completed result is kept in a cache of the session keyed by everything it
+// depends on. Every result says where it comes from: computed in this run, or
+// loaded from a cached computation of the same configuration.
 #pragma once
 
 #include "fdtd/WaveExperiment.h"
@@ -52,6 +60,15 @@ public:
         double time = 0.0;      // s, simulated
     };
 
+    // Where a slot's result comes from (shown with it, in the report and in a demonstration's manifest).
+    struct Origin {
+        bool cached = false;        // loaded from the session's cache instead of calculated now
+        std::string key;            // the cache key (SHA-256 of what the result depends on, hex)
+        std::string computedAtUtc;  // when the solver produced it
+        double solverSeconds = 0.0;
+        std::string backend;
+    };
+
     struct Slot {
         resonant::fdtd::WaveConfiguration configuration;
         std::shared_ptr<const resonant::fdtd::FdtdResult> result;  // the last valid result; null before the first run
@@ -62,8 +79,10 @@ public:
         double frequencyHz = 0.0, amplitudePa = 0.0;
         std::vector<resonant::fdtd::CellMaterial> materials;
         std::shared_ptr<const std::vector<std::uint8_t>> levels;  // the material map as display levels
+        double levelContrast = 0.0;  // the largest contrast the levels were scaled to
         std::vector<Event> events;
         int targetProbe = -1;
+        Origin origin;
     };
 
     // One piece of a presentation: `seconds` of playback during which the
@@ -94,8 +113,11 @@ public:
     QString backend() const { return backend_; }
     void setBackend(const QString& backend);
     // Starts the calculation of every configuration without a current result,
-    // one after the other, as background jobs. False (with statusText) when
-    // nothing could be started; true also when everything is current already.
+    // one after the other, as background jobs, the configuration shown first
+    // ahead of the others. A configuration whose exact key is in the session's
+    // cache is adopted from it at once (unless the cache is off). False (with
+    // statusText) when nothing could be started; true also when everything is
+    // current already.
     bool prepare();
     void cancel();
     bool isPreparing() const { return pending_ != nullptr || !queue_.empty(); }
@@ -106,6 +128,23 @@ public:
     QString statusText() const { return status_; }
     // The plan of the first configuration that would run (cells, steps, memory, time), for the preparation screen.
     QString planText() const;
+    // Whether a slot has a result calculated from the project as it is now.
+    bool isReady(int slot) const;
+    // "computed in this run, <when>, in <s> s on <backend>" or "loaded from a cached computation of the same configuration
+    // (key ...), computed <when> ..."; brief: without when, how long and where. Empty without a result.
+    QString originText(int slot, bool brief = false) const;
+    // Every configuration's origin, by configuration id (for a demonstration step's record).
+    nlohmann::json origins() const;
+
+    // --- the session's result cache -------------------------------------------------
+    // What a result of a configuration depends on, as a key: the project with the configuration applied (without its
+    // name and modification time), the frequency scale, the requested backend, the application's version and build.
+    std::string cacheKey(const resonant::fdtd::WaveConfiguration& configuration) const;
+    bool cacheEnabled() const { return cacheEnabled_; }
+    void setCacheEnabled(bool on) { cacheEnabled_ = on; }
+    int cachedResultCount() const { return static_cast<int>(cache_.size()); }
+    void clearResultCache() { cache_.clear(); }
+    static constexpr int kCacheCapacity = 4;
 
     // Undoable changes of the experiment's physical parameters; results become stale.
     resonant::Status setSourceFrequency(double hertz);
@@ -159,17 +198,26 @@ public:
     void step(int snapshots);                      // +1 / -1: to the next / previous recorded instant
     // Simulated seconds per second of playback at speed 1 (the whole run in about twenty seconds).
     double nominalRate() const;
+    // The simulated seconds one second of playback shows at this moment: a segment's span over its playback
+    // duration (the tempo included), in free play the nominal rate times the speed; 0 while the simulated time
+    // stands still (paused, or only the camera moves). Negative when a segment plays backwards.
+    double playbackRate() const;
+    // The overlay's playback line: the true rate, with the slow-motion factor against real time.
+    QString playbackText() const;
     double speed() const { return speed_; }
     void setSpeed(double factor);
     void playSegment(const Segment& segment);
     bool segmentActive() const { return segment_.has_value(); }
-    // While frame-locked the clock does not follow the wall clock: advance()
-    // moves it by exactly the playback time given (one recorded frame).
+    // While frame-locked (a recording) the clock does not run by itself: it moves
+    // only when told, with advance() by the playback time given, or with
+    // advanceToFrame() by the wall-clock time since the previous frame (or since
+    // the segment began), which is how long the video holds that frame.
     void setFrameLocked(bool locked);
     bool frameLocked() const { return frameLocked_; }
     void advance(double playbackSeconds);
-    // Plays the segments of a demonstration this many times faster (1 = as written). A way of getting
-    // through a presentation quickly (tests, rehearsals): it changes no result and no simulated time shown.
+    void advanceToFrame();
+    // Plays the segments of a demonstration this many times faster (1 = as written): the demonstration's
+    // tempo. It changes no result and no simulated time shown; the playback line states the rate it gives.
     double segmentTimeScale() const { return segmentTimeScale_; }
     void setSegmentTimeScale(double scale) { segmentTimeScale_ = scale > 0.0 ? scale : 1.0; }
 
@@ -192,6 +240,7 @@ signals:
     void statusChanged();
     void preparationFinished(bool ok);
     void segmentFinished();
+    void awaitFinished(bool ok);    // the configurations a demonstration's `await` named have results (or the calculation ended without them)
 
 private:
     void reload();
@@ -200,6 +249,12 @@ private:
     void startNext();
     void onJobChanged(const resonant::JobInfo& info);
     void adopt(int slot, const WaveRunJob& job);
+    bool adoptCached(int slot);
+    void remember(int slot);
+    void relevel();
+    void checkAwait(bool calculationEnded, bool ok);
+    std::vector<int> awaitedSlots(const nlohmann::json& configurations, std::string& unknown) const;
+    nlohmann::json originJson(int slot) const;
     void tick();
     void applyFrame();
     void applyPresentation();
@@ -225,6 +280,15 @@ private:
     double progress_ = 0.0;
     QString status_;
     bool cancelling_ = false;
+    bool cacheEnabled_ = true;
+    // The session's results: newest last, at most kCacheCapacity.
+    struct CacheEntry {
+        std::string key;
+        Slot slot;  // the result with everything derived from it, and its origin
+    };
+    std::vector<CacheEntry> cache_;
+    std::vector<int> awaited_;  // the slots a demonstration's `await` waits for (empty: none)
+    bool awaiting_ = false;
 
     bool active_ = false;
     Mode mode_ = Mode::Cinematic;

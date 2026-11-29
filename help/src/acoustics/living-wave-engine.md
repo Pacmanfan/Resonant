@@ -21,13 +21,21 @@ material map. No wavefront is drawn and no focus is placed.
 ## What happens when you start it
 
 1. The reference study opens (`examples/living_wave_engine/lwe-1.resonant`).
-2. The **Living Wave Engine** panel shows what will be calculated (cells, time
-   steps, memory, an estimate of the time), the progress, and **Cancel**.
-   Two runs of about ten million cells each take a minute or two.
-3. When both are in, the presentation plays: the material, the source, the
-   wave entering the lens, the focus, the largest pressure of the whole run,
-   the comparison, and the engineering and analytical views.
+2. Both calculations start in the background, the graded lens first: two runs
+   of about ten million cells each, a quarter of a minute each with CUDA (about
+   a minute each on the processor). Meanwhile the camera glides over the
+   set-up. You do not wait for a progress bar; if a result is not ready when it
+   is needed, the demonstration waits for it and says so.
+3. The presentation plays: the material, the source, the wave entering the
+   lens, the focus, the largest pressure of the whole run, the comparison, and
+   the engineering and analytical views. The narration runs while the wave
+   and the camera move; the whole demonstration takes about three minutes.
 4. It ends with the focus on screen and the panel open, for you to take over.
+
+Run it again in the same session and it starts at once: the results are taken
+from the session's cache of calculations with exactly the same configuration,
+and the picture says *loaded from a cached computation of the same
+configuration*. A first run says *computed in this run*.
 
 ## The panel
 
@@ -43,9 +51,12 @@ material map. No wavefront is drawn and no focus is placed.
 ## Three kinds of time
 
 The overlay shows the **simulated time** (microseconds of the physical
-experiment) and how much of it one second of **playback** shows. The time the
-solver took is a third thing, shown in the engineering mode. A frame is always
-one recorded instant: instants are never blended.
+experiment) and how much of it one second of **playback** shows at that
+moment, with the slow-motion factor: the true rate, whatever the speed, the
+demonstration's tempo or a recording. When only the camera moves it says that
+simulated time stands still. The time the solver took is a third thing, shown
+in the engineering mode. A frame is always one recorded instant: instants are
+never blended. In a recorded video one second is one second of playback.
 
 ## Stale results
 

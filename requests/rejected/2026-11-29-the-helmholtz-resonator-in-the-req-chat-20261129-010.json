@@ -1,0 +1,90 @@
+{
+  "request_id": "REQ-CHAT-20261129-010",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-11-29T15:06:45-05:00",
+  "created_utc": "2026-11-29T20:06:45+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "rejected",
+  "original_text": "The Helmholtz resonator in the struck hand bell's chain (REQ-CHAT-20261129-009, commit 23c8ea9) creates energy: with the reference bell the cantilever receives about 843 nJ while the bell's sound delivers only about 117 nJ at the resonator's mouth. The cavity drives the beam one-way; near their common 793 Hz resonance the beam loads the cavity strongly, so the coupling must be two-way, and a junction energy check is needed.",
+  "file": "requests/inbox/2026-11-29-the-helmholtz-resonator-in-the-req-chat-20261129-010.md",
+  "attachments": [],
+  "context": "Found by the bell demo track (Pine) while integrating 009 (reference bell, 2 partials, 8 mm cells, 0.3 s): mouthWork 117 nJ (re-radiated 47 + viscous 67 + stored 2 + residual 0.1), chain work on the cantilever 843 nJ, load 401 nJ. Each stage's own ledger closes, so per-stage closure did not catch it. 009 published at 20:06:02 UTC, seconds before the lead's hold reached its track. Required: two-way cavity-beam coupling (cavity pressure from the neck's volume flow minus the beam's swept volume velocity; the beam driven by the cavity pressure; the neck driven by mouth minus cavity pressure with its radiation and viscous losses); a test that energy entering each stage equals what leaves the previous one; corrected gain, load numbers and docs. Demonstration I (REQ-CHAT-20261128-048) may not land on the uncorrected numbers.",
+  "text_sha256": "371d882cca0f813598f989baff6e96418233306038769aff70773272431cb888",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "FEATURE",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override BUG accepted (text alone suggests FEATURE: request statement is framed as feature: creates)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "creates",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The Helmholtz resonator in the struck hand bell's chain (REQ-CHAT-20261129-009, commit 23c8ea9) creates energy: with the reference bell the cantilever receives about 843 nJ while the bell's sound deli"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "rejected",
+    "at": "2026-11-29T20:08:25.356578+00:00",
+    "by": "agent-dev-20261129150825-a4cc1f",
+    "reason": "Duplicate of REQ-CHAT-20261129-011: the lead (010) and the bell track (011) filed the same Helmholtz junction defect within seconds; Willow claimed and implements 011."
+  }
+}

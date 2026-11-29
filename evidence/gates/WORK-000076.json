@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000076",
+ "runs": [
+  {
+   "at": "2026-11-29T17:45:54.429868+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000076",
+   "request": "2026-11-28-part-vi-parameter-exploration--req-chat-20261128-066.md",
+   "request_id": "REQ-CHAT-20261128-066",
+   "request_fingerprint": "e2b2beaeb0973bb5d56942f85ade75cfd3ba209dc8d1c181f87e2681b6f7baf9",
+   "request_code_paths": [
+    "src/core/coupling/ElectricBellStudies.cpp",
+    "src/core/coupling/ElectricBellStudies.h",
+    "src/core/coupling/ElectricBellWorkspace.cpp",
+    "src/core/coupling/ElectricBellWorkspace.h",
+    "tests/core/test_bell_studies.cpp"
+   ],
+   "test_runs": [
+    "20261129T123438-901831"
+   ],
+   "evidence": [
+    "VER-000071"
+   ],
+   "head": "2333c02ccd73ce3b82af63daf25d79e0bf41fa45",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

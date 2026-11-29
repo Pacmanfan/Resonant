@@ -234,6 +234,7 @@ void WaveAnimationPanel::refresh()
         }
         if (slot.stale)
             text += QStringLiteral("  LAST VALID RESULT - the project changed since\n");
+        text += QStringLiteral("  ") + c->originText(static_cast<int>(&slot - c->entries().data())) + QStringLiteral("\n");
         const auto& m = slot.metrics;
         if (!m.valid) {
             text += QStringLiteral("  ") + QString::fromStdString(m.problem) + QStringLiteral("\n\n");

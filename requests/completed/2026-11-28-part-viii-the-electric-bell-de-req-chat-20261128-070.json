@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-070",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:22-05:00",
+  "created_utc": "2026-11-28T16:37:22+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VIII \u2014 THE ELECTRIC BELL DEMONSTRATION\n\nCreate a flagship demonstration profile using the existing Demo Studio.\n\nUse the cinematic recording architecture from Milestone 29.\n\n## 8.1 Demonstration identity\n\nName: **The Electric Bell**\n\nCategory: Multiphysics Energy Conversion.\n\nScientific objective:\n\nDemonstrate the conversion of acoustic energy into mechanical energy and then electrical energy using a piezoelectric transducer.\n\n## 8.2 Presentation sequence\n\n### Scene 1 \u2014 Introduction\n\nOpen with a detailed view of the complete system.\n\nShow the geometry, acoustic source, mechanical resonator, piezoelectric element, and electrical load.\n\nDisplay the system's model fidelity.\n\n### Scene 2 \u2014 Acoustic excitation\n\nIntroduce the acoustic source.\n\nAnimate the excitation.\n\nReveal the pressure field using volumetric rendering.\n\nShow wave propagation and the interaction with the resonator.\n\n### Scene 3 \u2014 Mechanical response\n\nTransition the camera toward the mechanical structure.\n\nDisplay its displacement.\n\nReveal the relevant resonant mode.\n\nAnimate the response.\n\nDisplay natural frequency and excitation frequency.\n\n### Scene 4 \u2014 Piezoelectric conversion\n\nFocus on the transducer.\n\nReveal its mechanical deformation.\n\nShow the generated electric field and potential distribution.\n\nDisplay the piezoelectric coupling response.\n\n### Scene 5 \u2014 Electrical output\n\nMove the camera toward the electrical connections and load.\n\nShow voltage and current.\n\nDisplay instantaneous and average electrical power.\n\n### Scene 6 \u2014 Energy accounting\n\nTransition to the complete system.\n\nDisplay the energy ledger.\n\nAnimate the energy transfer through the physical domains.\n\nReveal stored energy, useful output, and dissipative pathways.\n\n### Scene 7 \u2014 Parameter exploration\n\nDemonstrate the effect of changing excitation frequency or electrical load.\n\nCompare at least two operating conditions.\n\nShow the actual numerical differences.\n\n### Scene 8 \u2014 Engineering conclusion\n\nPresent:\n\n- Input energy.\n- Useful electrical energy.\n- Conversion efficiency.\n- Resonant frequency.\n- Output power.\n- Energy-balance residual.\n- Model fidelity.\n- Important limitations.\n\nDo not invent results to make the ending more impressive.",
+  "file": "requests/inbox/2026-11-28-part-viii-the-electric-bell-de-req-chat-20261128-070.md",
+  "attachments": [],
+  "context": "Step 14 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Demo Studio presentation sequence. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "6a9360edb2521cdcbba42127ce265e6b04656148365446eb29322c0bee96fefe",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a flagship demonstration profile using the existing Demo Studio."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the cinematic recording architecture from Milestone 29."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the acoustic source."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000075"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T18:00:04.487902+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000075",
+        "at": "2026-11-29T17:59:52.838534+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "14badce8332bedf6eddbfddfbd713df44636fbc331a93e80c33ac691b4aa9ced",
+        "test_runs": [
+          "20261129T124546-1005247"
+        ]
+      }
+    ]
+  }
+}

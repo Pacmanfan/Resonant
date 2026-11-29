@@ -34,8 +34,8 @@ Result<MdResult> runNve(const Crystal& c, const ForceField& f, const MdSettings&
         return R::failure("only orthorhombic cells are supported (diagonal lattice vectors)");
     if (const auto missing = incompatibleSpecies(f, c); !missing.empty())
         return R::failure("the force field '" + f.id + "' does not cover the species '" + missing.front() + "'");
-    if (!(s.timeStep > 0.0) || s.steps < 1 || s.sampleEvery < 1 || !(s.temperature >= 0.0))
-        return R::failure("a positive time step, steps and sampling interval, and a non-negative temperature");
+    if (!(s.timeStep > 0.0) || s.steps < 1 || s.sampleEvery < 1 || !(s.temperature >= 0.0) || s.trajectoryEvery < 0)
+        return R::failure("a positive time step, steps and sampling interval, a non-negative temperature and trajectory interval");
     const Eigen::Vector3d box(L(0, 0), L(1, 1), L(2, 2));
     const double rc = s.cutoffSigma * f.maxSigma();
     if (box.minCoeff() < 2.0 * rc)
@@ -97,6 +97,14 @@ Result<MdResult> runNve(const Crystal& c, const ForceField& f, const MdSettings&
     };
     MdResult out;
     out.atoms = n;
+    out.mass = m;
+    out.cell = box;
+    for (const Atom& atom : c.atoms)
+        out.species.push_back(atom.species);
+    const auto record = [&](int step) {
+        if (s.trajectoryEvery > 0 && step % s.trajectoryEvery == 0)
+            out.trajectory.push_back({step * s.timeStep, x, v});
+    };
     std::vector<Eigen::Vector3d> unwrapped = x, origin = x;
     double pot = 0.0;
     forces(pot);
@@ -115,6 +123,7 @@ Result<MdResult> runNve(const Crystal& c, const ForceField& f, const MdSettings&
         out.msd.push_back(msd / n);
     };
     sample(0);
+    record(0);
     for (int step = 1; step <= s.steps; ++step) {
         if (cancelled && step % 100 == 0 && cancelled())
             return R::failure("cancelled");
@@ -131,6 +140,7 @@ Result<MdResult> runNve(const Crystal& c, const ForceField& f, const MdSettings&
             v[static_cast<size_t>(i)] += 0.5 * s.timeStep * a[static_cast<size_t>(i)];
         if (step % s.sampleEvery == 0)
             sample(step);
+        record(step);
     }
     double meanK = 0.0, meanT = 0.0;
     for (size_t i = 0; i < out.kinetic.size(); ++i) {

@@ -59,9 +59,11 @@ class AutomationServerDialog;
 class WorkflowsDialog;
 class DemoController;
 class WaveAnimationController;
+class BellPresentationController;
 class WaveAnimationPanel;
 class QDockWidget;
 class DemoStudioPanel;
+class AnnotationOverlay;
 class NarrationOverlay;
 class PresenterOverlay;
 class QActionGroup;
@@ -152,7 +154,13 @@ public:
     WaveAnimationPanel& waveAnimationPanel() { return *waveAnimationPanel_; }
     // Starts the Living Wave Engine demonstration from the interface (asks before discarding unsaved changes).
     bool startLivingWaveEngine();
+    // The Electric Bell's presentation (REQ-CHAT-20261128-070) and its demonstration from the interface.
+    BellPresentationController& bellPresentation() { return *bellPresentation_; }
+    bool startElectricBell();
     PresenterOverlay& presenterOverlay();
+    AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
+    // The presenter bar can be left out of the clean layout (a recording's presentation composition).
+    void setPresenterBarVisible(bool visible);
     NarrationOverlay& narrationOverlay() { return *narrationOverlay_; }  // what a demonstration step says, over the window (RES-DEMO-013)
     void setPresenterMode(bool on);
     bool presenterMode() const { return presenter_; }
@@ -199,6 +207,7 @@ private:
     void connectHelp();
     void connectDemos();
     void connectWaveAnimation();
+    void connectBellPresentation();
     void fillExtensionsMenu();
     void callExtension(const QString& pluginId, const QString& extensionId, const QString& kind);
     void updateDocumentState();
@@ -240,9 +249,11 @@ private:
     QJsonArray pythonExtensions_;
     DemoController* demos_ = nullptr;
     NarrationOverlay* narrationOverlay_ = nullptr;
+    AnnotationOverlay* annotationOverlay_ = nullptr;
     WaveAnimationController* waveAnimation_ = nullptr;
     WaveAnimationPanel* waveAnimationPanel_ = nullptr;
     QDockWidget* waveAnimationDock_ = nullptr;
+    BellPresentationController* bellPresentation_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;

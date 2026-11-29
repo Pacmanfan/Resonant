@@ -389,3 +389,56 @@ TEST(ElectricBellResponse, ACompliantSupportNeedsTheModalSolution)
     // At the clamped beam's resonance the soft-mounted one is far off its own: much less power.
     EXPECT_LT(solveBellHarmonic(soft, 221.0, modal).value().loadPower, 0.05 * solved.value().loadPower);
 }
+
+// A pressure given in time drives the same chain (REQ-CHAT-20261129-006): a plane wave at normal
+// incidence is uniform over the face, so its blocked pressure, handed over as samples, gives the
+// response the prescribed source gives; the energy ledger closes, and what belongs to the
+// prescribed source (its power, the incident sound, the capture ratio) is not claimed.
+TEST(ElectricBellResponse, AGivenPressureDrivesTheChainAsTheSourceWould)
+{
+    ElectricBellSystem s = ElectricBellSystem::reference();
+    s.source.model = "plane-wave";
+    s.source.direction = Vec3(0, 0, -1);
+    s.source.position = Vec3(0.0, 0.0, 0.1);
+    s.source.amplitude = 1.0;
+    BellTransientOptions o;
+    o.duration = 0.1;
+    o.stepsPerPeriod = 100;
+    o.samples = 2000000;  // every step, so that the handed-over samples are the solver's own
+    auto direct = solveBellTransient(s, o);
+    ASSERT_TRUE(direct.ok()) << direct.message();
+    BellPressureInput blocked;
+    blocked.origin = "the plane wave's blocked pressure, sampled";
+    for (const auto& p : direct.value().samples) {
+        blocked.time.push_back(p.time);
+        blocked.pressure.push_back(2.0 * p.pressure);  // a rigid baffle doubles the incident pressure
+    }
+    auto driven = solveBellTransient(s, o, blocked);
+    ASSERT_TRUE(driven.ok()) << driven.message();
+    const auto& a = direct.value();
+    const auto& b = driven.value();
+    ASSERT_EQ(a.samples.size(), b.samples.size());
+    double largest = 0.0, difference = 0.0;
+    for (size_t i = 0; i < a.samples.size(); ++i) {
+        largest = std::max(largest, std::abs(a.samples[i].voltage));
+        difference = std::max(difference, std::abs(a.samples[i].voltage - b.samples[i].voltage));
+    }
+    EXPECT_LT(difference, 1e-3 * largest);
+    EXPECT_NEAR(b.useful, a.useful, 2e-3 * a.useful);
+    EXPECT_TRUE(b.balanced) << b.relativeResidual;
+    EXPECT_TRUE(b.verified);
+    for (const auto& r : b.ratios)
+        EXPECT_TRUE(r.id != "capture-ratio" && r.id != "source-fraction") << r.id;
+    for (const auto& p : b.pathways)
+        if (p.id == "source" || p.id == "incident")
+            EXPECT_FALSE(p.represented) << p.id;
+    bool stated = false;
+    for (const auto& x : b.assumptions)
+        stated = stated || x.find("given in time") != std::string::npos;
+    EXPECT_TRUE(stated);
+    // Refused: samples that do not advance.
+    BellPressureInput bad;
+    bad.time = {0.0, 0.0};
+    bad.pressure = {1.0, 1.0};
+    EXPECT_FALSE(solveBellTransient(s, o, bad).ok());
+}

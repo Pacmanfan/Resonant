@@ -576,6 +576,212 @@ absorber collects from an area of the order of λ², far larger than its face.
 A result outside its tolerance has `verified = false` and a warning. Its
 numbers are those computed; nothing is renormalized.
 
+## The spatially resolved model
+
+**Requirements:** RES-BELL-018, -019 (REQ-CHAT-20261128-065)
+**Code:** `src/core/coupling/ElectricBellSpatial.{h,cpp}`, on `mechanics/PiezoelectricSolid` (its element fields) and `acoustics/FieldGrid`
+**Tests:** `tests/core/test_bell_spatial.cpp`
+
+| Resolved in space | How |
+|---|---|
+| displacement in every layer | 20-node elements, harmonic, two-way with the load |
+| electric potential, electrodes, terminals | the same coupled elements; equipotential faces |
+| strain and stress in every layer | S = B u and T = c^E S − eᵀE at each element's centre |
+| electric field, electric displacement, polarization | E = −∇φ, D = e S + ε^S E, P = D − ε₀E in the transducer layer |
+| the same fields, static | a static solution with open electrodes under the pressure amplitude |
+| the source's pressure in front of the mounting | the source and its baffle image on a grid |
+
+The fields are amplitudes in the resonator's frame (x along the axis from
+the root, y across, z along the exposed face's normal from the shielded
+back face). The result carries the frame, which places them in the scene
+with the source. Checks that the fields and the terminals agree: the mean
+E_z times the transducer's thickness is −V to 1e-6; the electric
+displacement over the electrode is the terminal's charge to the midpoint
+rule's accuracy (5 % with twelve elements along the beam); with open
+electrodes its net flux vanishes to the same accuracy.
+
+| Not resolved | Consequence |
+|---|---|
+| the air around the structure | the field is the prescribed source's, not a scattered one |
+| the face's radiation | left out of this solution |
+| the pressure's variation over the face | a uniform blocked pressure; refused above 10 % non-uniformity |
+
+### What the comparison with the beam models shows
+
+The reference strip is 25 times wider than it is thick. It bends partly like
+a plate, which the narrow-beam models do not represent:
+
+| Quantity | Narrow beam (modal) | Finite elements | Plate bound |
+|---|---|---|---|
+| first resonance, short circuit | 221.0 Hz | 235.0 Hz (+6.3 %) | +6.7 % (1/√(1 − ν²)) |
+| device coupling k² of the first mode | 0.038 | 0.049 (+29 %) | +108 % ((1 + ν)/(1 − ν)) |
+
+The finite-element values lie between the narrow-beam values and the plate
+bounds. This is the size of the reduced models' narrow-beam error for this
+geometry: about 6 % in frequency and 30 % in coupling. At the same place
+between its own short- and open-circuit resonances each model delivers the
+same power within 40 %, and the same voltage within 30 %.
+
+A reduced model with a plane-strain (wide-beam) section would lie closer; it
+is not implemented.
+
+### Limits
+
+- A uniform pressure on the face; no radiation; no air.
+- One transducer layer with a tabulated tensor; a resistor, open or short.
+- A clamped root, no tip mass.
+- The element fields are evaluated at the elements' centres; a quantity
+  summed over them (the electrode's flux) carries the midpoint rule's error.
+- The finite-element damping is a loss factor of 2ζ in every layer, which
+  equals the modal damping at resonance only.
+
+## Parameter exploration
+
+**Requirements:** RES-BELL-020..022 (REQ-CHAT-20261128-066)
+**Code:** `src/core/coupling/ElectricBellStudies.{h,cpp}`, `src/core/coupling/ElectricBellWorkspace.{h,cpp}`
+**Tests:** `tests/core/test_bell_studies.cpp`
+
+A study evaluates designs with the coupled solution; it has no model of its
+own.
+
+| Study | Gives |
+|---|---|
+| metrics | one design's figures of merit at one drive frequency |
+| frequency response | curves, displacement and power resonance, half-power bandwidth, Q |
+| resonance exploration | the response open, shorted and loaded |
+| sweep | the metrics over a parameter's values, fixed drive or re-tuned |
+| material sweep | the metrics per tabulated ceramic |
+| revision and comparison | two designs with their settings, results and differences |
+
+**Fixed drive or re-tuned.** At a fixed drive a design that detunes itself
+loses power, which is what would happen. Re-tuned, each design works at its
+own power resonance. The reference at 224 Hz with a 27 mm beam instead of
+30 mm delivers under 5 % of the power; re-tuned it works at its own
+resonance near 277 Hz.
+
+**Power and efficiency.** Over the load resistance the power has an interior
+maximum. Re-tuned, the best load reaches the limit |F|² / 8(c + R_rad), half
+of what the force can deliver into the structure's own damping. The most
+efficient load is a different one.
+
+**The reference's response (no radiation, for the textbook comparison).**
+The shorted beam's half-power bandwidth is 2ζf = 4.5 Hz (Q = 50). The loaded
+response is wider, and its power resonance lies between the short- and
+open-circuit resonances, 5.1 Hz apart.
+
+## Optimization
+
+**Requirements:** RES-BELL-023 (REQ-CHAT-20261128-067)
+**Code:** `src/core/coupling/ElectricBellOptimization.{h,cpp}`, registered in `src/core/coupling/OptimizationRegistry.cpp`
+**Tests:** `tests/core/test_bell_optimization.cpp`
+
+The adapter `conversion.electric-bell` offers the system's design parameters
+as variables (binding `bell/<parameter path>`; the transducer's material as
+`bell/material`) and its figures of merit as quantities. The existing
+engines do the rest: sweeps, simplex and gradient methods, differential
+evolution, NSGA-II, robust runs.
+
+| Question | Result for the reference |
+|---|---|
+| the load of most power at the fixed drive | found by the engine; equal to a direct sweep |
+| the load of best efficiency at the fixed drive | a different load |
+| more power for more mass (length and load, re-tuned) | a Pareto front: power rises with mass |
+| less piezoelectric material | not in conflict with power at a fixed damping ratio: a thinner, lighter beam loses less |
+
+Stated limits (minimum layer thickness, maximum length, strain, mass) become
+a constraint every problem must hold. A design that violates them is kept in
+the run and marked infeasible. An optimized design is a prediction of the
+reduced-order or modal model.
+
+## The struck hand bell
+
+**Requirements:** RES-BELL-024..027 (REQ-CHAT-20261129-006)
+**Code:** `src/core/coupling/HandBell.{h,cpp}` (the bell, its modes, the strike, the ringing), `src/core/coupling/SurfaceRadiation.{h,cpp}` (a vibrating surface's sound by the full-wave solver), `src/core/coupling/ElectricBellResponse.{h,cpp}` (the chain driven by a given pressure)
+**Tests:** `tests/core/test_hand_bell.cpp`, `tests/core/test_surface_radiation.cpp`, `tests/core/test_bell_response.cpp`
+
+Owner's decisions: the bell is a hand bell struck by its clapper, and its
+computed ringing is heard.
+
+| Stage | Model | Check |
+|---|---|---|
+| the bell | a bronze shell of revolution, 20-node elements, clamped at the crown by the handle | a thin ring's closed form; refinement |
+| its modes | the finite-element eigenproblem; kind, n, m, degenerate pairs | classification of the lip's motion |
+| the strike | Hertz contact of a steel ball on the lip, through the bell's lowest 24 modes | the rigid-wall contact time; the energy balance |
+| the ringing | free decay of every mode with the stated damping | |
+| its sound | the full-wave solver with the bell rigid and its surface velocity injected; one harmonic run per kept partial | a pulsating and an oscillating sphere; a monopole on a wall; box flux against surface work |
+| the chain | the existing transient driven by the face's pressure; the cantilever retuned to the prime | the same chain driven by a plane wave's sampled pressure |
+
+The reference bell's partials (illustrative profile, typical constants):
+
+| Mode | n, m | Frequency |
+|---|---|---|
+| rocking pair | 1, 0 | 325 Hz (depends on the handle's clamp, idealized as rigid) |
+| prime pair | 2, 0 | 793 Hz |
+| breathing | 0, 0 | 2125 Hz |
+| pair | 3, 0 | 2179 Hz |
+| pair | 4, 0 | 4091 Hz |
+
+The clapper (steel, 6 mm radius, 7 g, 1 m/s) is in contact for about 45 µs;
+of its 3.5 mJ about 2.6 mJ stay in the bell, the rest is its rebound.
+
+**Where the bell hangs.** A bell's partials with n > 0 radiate nothing straight
+down its axis: their pressure is antisymmetric about it. A face right under the
+mouth hears only the n = 0 modes. The bell therefore hangs beside the face, its
+lip above the wall's plane, struck on the side towards the face.
+
+**How sure the sound is.** The bending modes radiate like multipoles, whose
+front and back nearly cancel: the full-wave grid's staircase of the bell makes
+a first-order error in the cell size, about 10 % at three cells across the
+radius and 5 % at six (Rowan's sphere and dipole checks,
+`docs/verification/REFERENCE_RESULTS.md`). The grid resolves the bell's radius
+by at least six cells (6 mm cells: 8.3), and every partial is run again on a
+grid 1.4 times coarser. The change between the two is stated with every
+radiated number. For the reference (six partials, the bell 0.12 m above the
+wall and beside the face): the face's pressure 21 % (RMS of the change), the
+listener's 14 %, the radiated energy 21 %.
+
+**What is a modal sum.** Each partial radiates at its own frequency, through
+a transfer computed by a harmonic run; seconds of ringing are the sum of the
+partials' decaying oscillations, each from the end of the contact and the
+travel time. This holds for lightly damped, separated modes; the transient of
+the strike itself is not resolved in the sound.
+
+### The Helmholtz resonator
+
+**Requirement:** RES-BELL-028 (REQ-CHAT-20261129-009)
+
+Owner's decision: a Helmholtz resonator between the bell and the cantilever.
+Its mouth is flush in the wall where the face was; the cantilever forms part
+of its cavity's back wall. The lumped model (`manipulators/Helmholtz`) is
+integrated in time from the bell's blocked pressure at the mouth:
+
+M dU/dt + (R_rad + R_visc) U + q / C = p_mouth(t),   p_cavity = q / C
+
+| | Reference |
+|---|---|
+| neck | 5 mm radius, 10 mm long |
+| cavity | 15 mm radius, 31.5 mm long (tuned to the 793 Hz prime) |
+| quality | 38 (re-radiation and the neck's viscous loss) |
+| gain over the incident at the prime | 76 (the cavity's pressure is 38 times the mouth's blocked pressure) |
+| the cantilever's static volume compliance | 0.8 % of the cavity's |
+
+With the resonator the struck bell's prime delivers about 1400 times more
+energy to the load than with the cantilever's face open to the air (the
+reference, the bell 0.12 m above the wall and beside the face). The
+cantilever's face radiates into the cavity, not into the air, so the chain's
+acoustic stage has no radiation term and is not marked verified, though its
+balance closes. The coupling is one-way: near its own resonance the
+cantilever's motion would load the cavity, and the drive is then overstated.
+
+**Limits.**
+- The profile and the constants are illustrative; no measured bell exists.
+- The damping ratio is assumed (3e-4); the radiation's share of it is
+  computed per partial and is far smaller.
+- The coupling is one-way: the air does not load the bell, the resonator
+  does not take its absorption from the bell's sound.
+- The bell's wall is at least one grid cell thick in the full-wave run; a
+  wall thinner than a cell is thickened, and the run says so.
+
 ## State of the chain
 
 | Step | State |
@@ -587,3 +793,9 @@ numbers are those computed; nothing is renormalized.
 | The electrical load: linear networks and the rectifier with storage | tested (REQ-CHAT-20261128-061) |
 | The coupled response in the frequency domain and in time, reduced-order and modal | tested (REQ-CHAT-20261128-062) |
 | The ledger through the accounting studies, time-dependent terms, diagnostics | tested (REQ-CHAT-20261128-063) |
+| Validation on any design: analytical references, convergence, independent formulations, conservation | tested (REQ-CHAT-20261128-064) |
+| The resonator resolved in space and the source's field on a grid | tested (REQ-CHAT-20261128-065) |
+| Parameter sweeps, resonance exploration and design revisions | tested (REQ-CHAT-20261128-066) |
+| Optimization with the existing framework | tested (REQ-CHAT-20261128-067) |
+| The struck hand bell: its modes, the strike, its sound from its surface, the chain it drives | tested (REQ-CHAT-20261129-006) |
+| The Helmholtz resonator between the struck bell and the cantilever | tested (REQ-CHAT-20261129-009) |

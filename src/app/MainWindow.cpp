@@ -44,6 +44,7 @@
 #include "ViewportWidget.h"
 #include "DemoController.h"
 #include "WaveAnimationController.h"
+#include "BellPresentationController.h"
 #include "WaveAnimationPanel.h"
 #include "DemoStudioPanel.h"
 #include "HelpTopics.h"
@@ -51,6 +52,7 @@
 #include "PluginsDialog.h"
 #include "AutomationServer.h"
 #include "AutomationServerDialog.h"
+#include "AnnotationOverlay.h"
 #include "NarrationOverlay.h"
 #include "PresenterOverlay.h"
 #include "PythonConsole.h"
@@ -176,6 +178,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectHelp();
     connectDemos();
     connectWaveAnimation();
+    connectBellPresentation();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -1355,12 +1358,44 @@ bool MainWindow::startLivingWaveEngine()
     return true;
 }
 
+// --- the Electric Bell's presentation (REQ-CHAT-20261128-070) --------------------
+
+void MainWindow::connectBellPresentation()
+{
+    bellPresentation_ = new BellPresentationController(controller_, ui_->viewport, this);
+    // The launch entry, next to Demo Studio in its menu.
+    auto* launch = new QAction(QStringLiteral("THE &ELECTRIC BELL"), this);
+    launch->setObjectName(QStringLiteral("actionElectricBell"));
+    launch->setToolTip(QStringLiteral("Follow a sound into electricity: acoustic field, resonator, piezoelectric layer, load."));
+    launch->setStatusTip(launch->toolTip());
+    for (QObject* owner : ui_->actionShowDemoStudio->associatedObjects())
+        if (auto* menu = qobject_cast<QMenu*>(owner)) {
+            menu->insertAction(ui_->actionShowDemoStudio, launch);
+            break;
+        }
+    connect(launch, &QAction::triggered, this, [this] { startElectricBell(); });
+}
+
+bool MainWindow::startElectricBell()
+{
+    if (demos_->isRunning())
+        return false;
+    if (!confirmDiscardChanges())
+        return false;
+    if (!demos_->startProfile(QStringLiteral("demo-i-electric-bell"), false)) {
+        showFailure(QStringLiteral("The Electric Bell demonstration could not be started (see the log)."));
+        return false;
+    }
+    return true;
+}
+
 // --- Demo Studio and presenter mode -------------------------------------------
 
 void MainWindow::connectDemos()
 {
     // The narration overlay lies over the window, so the audience reads it and a recording shows it.
-    narrationOverlay_ = new NarrationOverlay(this);
+    annotationOverlay_ = new AnnotationOverlay(this, &viewport());
+    narrationOverlay_ = new NarrationOverlay(this);  // above the callouts
     demos_ = new DemoController(*this, this);
     connect(narrationOverlay_, &NarrationOverlay::nextRequested, demos_, &DemoController::next);
     connect(narrationOverlay_, &NarrationOverlay::backRequested, demos_, &DemoController::back);
@@ -1406,6 +1441,12 @@ void MainWindow::connectDemos()
     });
     connect(demos_, &DemoController::stateChanged, this, [this, overlay] { overlay->setPaused(demos_->isPaused()); });
     connect(demos_, &DemoController::runFinished, this, [overlay](const QString& status, const QString& message) { overlay->setFinished(status, message); });
+}
+
+void MainWindow::setPresenterBarVisible(bool visible)
+{
+    if (presenter_)
+        ui_->presenterDock->setVisible(visible);
 }
 
 void MainWindow::setPresenterMode(bool on)

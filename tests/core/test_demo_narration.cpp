@@ -486,6 +486,29 @@ TEST(DemoNarration, PresenterNotesKeepTheirTextAndMayComeInParts)
     EXPECT_FALSE(sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"notes", {{"narrationSeconds", -3}}}}})).ok());
 }
 
+// Presentation annotations (REQ-CHAT-20261128-040, RES-DEMO-018): callouts a step shows.
+TEST(DemoNarration, AStepMayPointAtThingsWithCallouts)
+{
+    auto s = sequenceFromJson(sequenceJson({{{"id", "point"}, {"action", "presenter"},
+                                             {"annotations", {{{"x", 0.5}, {"y", 0.25}, {"text", "the focus"}, {"anchor", "viewport"}}, {{"x", 0.9}, {"y", 0.9}, {"text", "the caption"}}}}}}));
+    ASSERT_TRUE(s.ok()) << s.message();
+    const auto& a = s.value().steps[0].annotations;
+    ASSERT_EQ(a.size(), 2u);
+    EXPECT_EQ(a[0].anchor, "viewport");
+    EXPECT_EQ(a[1].anchor, "window");  // the default
+    EXPECT_DOUBLE_EQ(a[0].y, 0.25);
+    auto again = sequenceFromJson(toJson(s.value()));
+    ASSERT_TRUE(again.ok()) << again.message();
+    EXPECT_EQ(again.value().steps[0].annotations[1].text, "the caption");
+    const auto refused = [](const json& annotation) {
+        auto r = sequenceFromJson(sequenceJson(json::array({json{{"id", "x"}, {"action", "presenter"}, {"annotations", json::array({annotation})}}})));
+        return r.ok() ? std::string("accepted") : r.message();
+    };
+    EXPECT_NE(refused({{"x", 1.5}, {"y", 0.5}, {"text", "outside"}}).find("inside its anchor"), std::string::npos);
+    EXPECT_NE(refused({{"x", 0.5}, {"y", 0.5}, {"text", "where"}, {"anchor", "screen"}}).find("window or to the viewport"), std::string::npos);
+    EXPECT_NE(refused({{"x", 0.5}, {"y", 0.5}}).find("says what it points at"), std::string::npos);
+}
+
 // --- the video ------------------------------------------------------------------------------
 
 TEST(DemoRecording, FramesArePlacedAtTheirTimesAndClipsWhereTheirStepsBegan)

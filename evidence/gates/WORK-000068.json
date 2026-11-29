@@ -1,0 +1,54 @@
+{
+ "work": "WORK-000068",
+ "runs": [
+  {
+   "at": "2026-11-29T18:23:26.989916+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000068",
+   "request": "2026-11-28-prompt-28-universal-scientific-req-chat-20261128-012.md",
+   "request_id": "REQ-CHAT-20261128-012",
+   "request_fingerprint": "c69ddb4022ffe8e55693ea9a50a4efa0621f169875145a32124735e3596cb03e",
+   "request_code_paths": [
+    "src/core/atomistic/MolecularDynamics.cpp",
+    "src/core/atomistic/MolecularDynamics.h",
+    "src/core/coupling/VisualizationAdapters.cpp",
+    "src/core/coupling/VisualizationAdapters.h",
+    "src/core/visualization/DataGeometry.cpp",
+    "src/core/visualization/DataGeometry.h",
+    "src/core/visualization/DataMetadata.cpp",
+    "src/core/visualization/DataMetadata.h",
+    "src/core/visualization/DatasetJson.cpp",
+    "src/core/visualization/DatasetJson.h",
+    "src/core/visualization/DerivedQuantities.cpp",
+    "src/core/visualization/DerivedQuantities.h",
+    "src/core/visualization/FieldDataset.cpp",
+    "src/core/visualization/FieldDataset.h",
+    "src/core/visualization/FieldSampling.cpp",
+    "src/core/visualization/FieldSampling.h",
+    "src/core/visualization/FrameTransform.cpp",
+    "src/core/visualization/FrameTransform.h",
+    "src/core/visualization/ParticleDataset.cpp",
+    "src/core/visualization/ParticleDataset.h",
+    "src/core/visualization/ValueBuffer.cpp",
+    "src/core/visualization/ValueBuffer.h",
+    "tests/core/test_visualization_adapters.cpp",
+    "tests/core/test_visualization_model.cpp",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261129T125943-1129563"
+   ],
+   "evidence": [
+    "VER-000073"
+   ],
+   "head": "4f9dbfcd1c62cd3ffbea4656344b58453e9d8083",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "40 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
