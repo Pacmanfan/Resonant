@@ -1,0 +1,58 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-v-living-wave-engine",
+ "name": "V. The Living Wave Engine",
+ "description": "Watch energy move through an engineered material: a computed ultrasonic burst crosses a graded sphere and a uniform one, animated in three dimensions and measured.",
+ "audience": "everyone: the flagship demonstration",
+ "domain": "acoustic",
+ "status": "available",
+ "project": "examples/living_wave_engine/lwe-1.resonant",
+ "workspace": "viewport",
+ "requires": [],
+ "data": [],
+ "sequence": "demos/sequences/demo-v-living-wave-engine.json",
+ "expected": [
+  "two full-wave results on one grid (reference and engineered), comparable cell by cell",
+  "the animated field of each, from the solver's recorded time steps",
+  "the measured comparison and lwe-1-report.json in the run folder",
+  "four captured views: the focus, the comparison, the engineering and the analytical mode"
+ ],
+ "camera": {},
+ "visualization": {
+  "wave": "cinematic"
+ },
+ "screenshots": [
+  "lwe-1-focus.png",
+  "lwe-1-comparison.png",
+  "lwe-1-engineering.png",
+  "lwe-1-analytical.png"
+ ],
+ "notes": "demos/presenter_notes/demo-v-living-wave-engine.md",
+ "durationMinutes": 5,
+ "completion": [
+  "every step done",
+  "both configurations calculated and comparable",
+  "the energy of both passive runs never grows",
+  "the report exported"
+ ],
+ "limitations": [
+  "linear acoustics of fluids at rest in three dimensions (staggered-grid FDTD); no shear waves, no structural vibration, no viscous or thermal losses",
+  "the layers are idealized lossless effective fluids (density n² times that of air, the bulk modulus of air); the microstructure that would realize them is not modelled and nothing was measured",
+  "the sphere is represented in steps of one cell; the source is a monopole in one cell",
+  "the field is shown at every third cell of the simulation grid and one recorded time step per frame; time steps are never blended",
+  "fluence and plane energy are plane-wave estimates; reflected and transmitted energy are not separated",
+  "the volume display is blended over the frame and is not hidden by scene objects in front of it",
+  "video is assembled from the captured frames outside the application (docs/demos/VIDEO_PRODUCTION_GUIDE.md)"
+ ],
+ "remaining": [],
+ "story": {
+  "problem": "Show, not tell, that a material's internal structure decides where a wave's energy goes.",
+  "configure": "A point source, a 50 mm sphere in air, a target region behind it. The sphere is either ten graded layers (a Luneburg profile) or one uniform material of the same mass.",
+  "calculate": "The transient pressure field of both, by the three-dimensional acoustic FDTD solver on one grid, with every cell's peak pressure and exposure and the probes' recordings.",
+  "meaning": "The graded sphere turns a spreading wave into a converging one; the uniform sphere of the same mass does not. Where the focus lies and how strong it is are results, not inputs.",
+  "inspect": "Play, pause and step through the recorded time steps; cut the sphere open; switch between instantaneous pressure, peak pressure and exposure; read the target's pressure and the measured comparison.",
+  "value": "The same solver, material map and measurements apply to any structure a user builds: the demonstration is an ordinary project.",
+  "assumptions": "Idealized lossless effective fluids, linear acoustics, a staircase sphere on a uniform grid; the design target is the paraxial geometric image, which the wave field need not honour."
+ }
+}

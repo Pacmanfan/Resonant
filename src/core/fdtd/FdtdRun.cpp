@@ -18,10 +18,26 @@ public:
     virtual bool accumulateHarmonic(std::complex<double> kernel, std::string& error) = 0;
     virtual bool harmonic(std::vector<std::complex<double>>& out, std::string& error) = 0;
     virtual bool pressureField(std::vector<float>& out, std::string& error) = 0;
+    // Updates each cell's largest |p| and adds p^2 dt to its exposure, from the current field.
+    virtual bool accumulateStatistics(std::vector<float>& peak, std::vector<double>& exposure, double dt, std::string& error)
+    {
+        if (!pressureField(scratch_, error))
+            return false;
+        for (size_t c = 0; c < scratch_.size(); ++c) {
+            const float a = std::abs(scratch_[c]);
+            if (a > peak[c])
+                peak[c] = a;
+            exposure[c] += static_cast<double>(a) * static_cast<double>(a) * dt;
+        }
+        return true;
+    }
     virtual bool energy(double& value, std::string& error) = 0;
     virtual bool maxAbsPressure(double& value, std::string& error) = 0;
     virtual bool finite() = 0;
     virtual std::string backend() const = 0;
+
+private:
+    std::vector<float> scratch_;
 };
 
 class CpuStepper final : public Stepper {
@@ -64,6 +80,21 @@ public:
         forRows([&](int j, int k, size_t first) {
             for (int i = 0; i < g.nx; ++i)
                 out[first + static_cast<size_t>(i)] = static_cast<float>(solver_->pressure(i, j, k));
+        });
+        return true;
+    }
+    bool accumulateStatistics(std::vector<float>& peak, std::vector<double>& exposure, double dt, std::string&) override
+    {
+        const GridSpec& g = solver_->spec();
+        forRows([&](int j, int k, size_t first) {
+            for (int i = 0; i < g.nx; ++i) {
+                const double p = solver_->pressure(i, j, k);
+                const size_t c = first + static_cast<size_t>(i);
+                const float a = static_cast<float>(std::abs(p));
+                if (a > peak[c])
+                    peak[c] = a;
+                exposure[c] += p * p * dt;
+            }
         });
         return true;
     }
@@ -141,6 +172,21 @@ public:
         return true;
     }
     bool pressureField(std::vector<float>& out, std::string& error) override { return fdtdCudaPressureField(state_, out, error); }
+    bool accumulateStatistics(std::vector<float>& peak, std::vector<double>& exposure, double dt, std::string& error) override
+    {
+        // The field comes back from the device once per step; the per-cell work is shared among the CPU threads.
+        if (!fdtdCudaPressureField(state_, field_, error))
+            return false;
+        solver_->pool().run(field_.size(), [&](size_t begin, size_t end) {
+            for (size_t c = begin; c < end; ++c) {
+                const float a = std::abs(field_[c]);
+                if (a > peak[c])
+                    peak[c] = a;
+                exposure[c] += static_cast<double>(a) * static_cast<double>(a) * dt;
+            }
+        });
+        return true;
+    }
     bool energy(double& value, std::string& error) override { return fdtdCudaEnergy(state_, value, error); }
     bool maxAbsPressure(double& value, std::string& error) override { return fdtdCudaMaxAbsPressure(state_, value, error); }
     bool finite() override { return true; }  // a non-finite field makes the energy non-finite, which run() checks
@@ -151,6 +197,7 @@ private:
     FdtdCudaState* state_;
     std::vector<size_t> probeCells_;
     std::vector<double> increments_;
+    std::vector<float> field_;
     bool accumulating_ = false;
 };
 
@@ -201,6 +248,17 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     out.backend = stepper->backend();
 
     const Recording& rec = problem.recording;
+    if (rec.snapshotStride < 1 || rec.snapshotStride > 16)
+        return {RunEnd::Kind::Invalid, "the snapshot stride must be between 1 and 16"};
+    const int stride = rec.snapshotStride;
+    out.snapshotStride = stride;
+    out.snapshotCells = {(grid.nx - 1) / stride + 1, (grid.ny - 1) / stride + 1, (grid.nz - 1) / stride + 1};
+    std::vector<float> full;      // the pressure of every cell, when a step needs it
+    std::vector<double> exposure; // accumulated in double: thousands of small terms per cell
+    if (rec.fieldStatistics) {
+        out.peakMap.assign(grid.interiorCells(), 0.0f);
+        exposure.assign(grid.interiorCells(), 0.0);
+    }
     // Snapshot k of N is taken after step round(k * steps / N): evenly spaced, the last one at the end.
     const long snapshotTotal = std::min<long>(rec.snapshotCount, problem.steps);
     long snapshotsTaken = 0;
@@ -248,12 +306,26 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
                 return failed(n);
         }
 
-        if (snapshotsTaken < snapshotTotal && n >= snapshotStep(snapshotsTaken + 1)) {
+        const bool snapshotDue = snapshotsTaken < snapshotTotal && n >= snapshotStep(snapshotsTaken + 1);
+        // p is known at the integer steps: the rectangle rule over them is the
+        // trapezoidal rule, the field being zero at the start.
+        if (rec.fieldStatistics && !stepper->accumulateStatistics(out.peakMap, exposure, grid.dt, error))
+            return failed(n);
+        if (snapshotDue && !stepper->pressureField(full, error))
+            return failed(n);
+        if (snapshotDue) {
             ++snapshotsTaken;
-            std::vector<float> snapshot;
-            if (!stepper->pressureField(snapshot, error))
-                return failed(n);
-            out.snapshots.push_back(std::move(snapshot));
+            if (stride == 1) {
+                out.snapshots.push_back(full);
+            } else {
+                std::vector<float> snapshot;
+                snapshot.reserve(static_cast<size_t>(out.snapshotCells[0]) * out.snapshotCells[1] * out.snapshotCells[2]);
+                for (int k = 0; k < grid.nz; k += stride)
+                    for (int j = 0; j < grid.ny; j += stride)
+                        for (int i = 0; i < grid.nx; i += stride)
+                            snapshot.push_back(full[grid.interiorIndex(i, j, k)]);
+                out.snapshots.push_back(std::move(snapshot));
+            }
             out.snapshotTimes.push_back(t);
         }
 
@@ -283,6 +355,7 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     }
     if (harmonicCount > 0 && !stepper->harmonic(out.harmonic, error))
         return failed(problem.steps);
+    out.exposure.assign(exposure.begin(), exposure.end());
     out.steps = problem.steps;
     out.elapsedSeconds = elapsed();
     out.cellUpdatesPerSecond = out.elapsedSeconds > 0.0 ? cellsPerStep * static_cast<double>(problem.steps) / out.elapsedSeconds : 0.0;

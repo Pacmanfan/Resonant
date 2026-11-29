@@ -36,6 +36,14 @@ Renderer::Renderer()
     layers_.push_back(std::move(meshes));
     layers_.push_back(std::move(scalarMesh));
     layers_.push_back(std::move(lines));
+    for (VolumeLayer*& volume : volumes_) {
+        auto layer = std::make_unique<VolumeLayer>();
+        volume = layer.get();
+        layers_.push_back(std::move(layer));
+    }
+    auto overlayLines = std::make_unique<LineLayer>();
+    overlayLines_ = overlayLines.get();
+    layers_.push_back(std::move(overlayLines));
 }
 
 Renderer::~Renderer() = default;
@@ -109,6 +117,13 @@ void Renderer::render(const Camera& camera)
     if (!gl_)
         return;
     gl_->glViewport(0, 0, width_, height_);
+    // Every frame sets the state it relies on: something else may have drawn
+    // into this context since the last one (a QPainter overlay, for example).
+    gl_->glDisable(GL_SCISSOR_TEST);
+    gl_->glDisable(GL_STENCIL_TEST);
+    gl_->glDisable(GL_BLEND);
+    gl_->glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    gl_->glDepthMask(GL_TRUE);
     gl_->glClearColor(background.x(), background.y(), background.z(), 1.0f);
     gl_->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     gl_->glEnable(GL_DEPTH_TEST);

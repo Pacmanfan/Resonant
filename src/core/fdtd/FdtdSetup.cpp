@@ -147,6 +147,8 @@ Status FdtdSettings::validate() const
         return Status::failure("the resolution must be between 4 and 200 cells per wavelength");
     if (!(std::isfinite(courantFraction) && courantFraction > 0.0 && courantFraction <= 1.0))
         return Status::failure("the time step must be a fraction of the stability limit between 0 (exclusive) and 1");
+    if (!(std::isfinite(cellSize) && cellSize >= 0.0))
+        return Status::failure("the fixed cell size must be zero (from the cells per wavelength) or positive");
     if (Status status = waveform.validate(); !status)
         return status;
     if (!(std::isfinite(duration) && duration >= 0.0))
@@ -157,6 +159,8 @@ Status FdtdSettings::validate() const
         return Status::failure("an absorbing layer must be between 4 and 200 cells thick");
     if (snapshotCount < 0 || snapshotCount > 2000)
         return Status::failure("the number of snapshots must be between 0 and 2000");
+    if (snapshotStride < 1 || snapshotStride > 16)
+        return Status::failure("snapshots keep every Nth cell with N between 1 and 16");
     if (!(std::isfinite(harmonicPeriods) && harmonicPeriods >= 1.0 && harmonicPeriods <= 1000.0))
         return Status::failure("the analysis window must be between 1 and 1000 periods");
     if (memoryLimitBytes < 1024 * 1024)
@@ -169,7 +173,7 @@ nlohmann::json toJson(const FdtdSettings& s)
     nlohmann::json boundary = nlohmann::json::array();
     for (const BoundaryKind kind : s.boundary)
         boundary.push_back(std::string(toString(kind)));
-    return {{"pointsPerWavelength", s.pointsPerWavelength},
+    nlohmann::json j = {{"pointsPerWavelength", s.pointsPerWavelength},
             {"courantFraction", s.courantFraction},
             {"waveform", toJson(s.waveform)},
             {"duration", s.duration},
@@ -180,6 +184,14 @@ nlohmann::json toJson(const FdtdSettings& s)
             {"harmonicPeriods", s.harmonicPeriods},
             {"memoryLimitBytes", s.memoryLimitBytes},
             {"compute", compute::toJson(s.compute)}};
+    // Written only when used, so projects that do not use them read and write as before.
+    if (s.cellSize > 0.0)
+        j["cellSize"] = s.cellSize;
+    if (s.snapshotStride != 1)
+        j["snapshotStride"] = s.snapshotStride;
+    if (s.fieldStatistics)
+        j["fieldStatistics"] = true;
+    return j;
 }
 
 Result<FdtdSettings> fdtdSettingsFromJson(const nlohmann::json& value)
@@ -189,6 +201,7 @@ Result<FdtdSettings> fdtdSettingsFromJson(const nlohmann::json& value)
     FdtdSettings s;
     try {
         s.pointsPerWavelength = value.value("pointsPerWavelength", s.pointsPerWavelength);
+        s.cellSize = value.value("cellSize", s.cellSize);
         s.courantFraction = value.value("courantFraction", s.courantFraction);
         if (value.contains("waveform")) {
             auto waveform = waveformFromJson(value["waveform"]);
@@ -211,6 +224,8 @@ Result<FdtdSettings> fdtdSettingsFromJson(const nlohmann::json& value)
         s.boundaryImpedance = value.value("boundaryImpedance", s.boundaryImpedance);
         s.absorbingCells = value.value("absorbingCells", s.absorbingCells);
         s.snapshotCount = value.value("snapshotCount", s.snapshotCount);
+        s.snapshotStride = value.value("snapshotStride", s.snapshotStride);
+        s.fieldStatistics = value.value("fieldStatistics", s.fieldStatistics);
         s.harmonicPeriods = value.value("harmonicPeriods", s.harmonicPeriods);
         s.memoryLimitBytes = value.value("memoryLimitBytes", s.memoryLimitBytes);
         if (value.contains("compute")) {
@@ -326,14 +341,23 @@ Prepared prepare(const Project& project, const Id& regionId, const acoustics::Me
     plan.fastestSpeed = fastest;
     plan.shortestWavelength = slowest / highest;
     plan.dx = plan.shortestWavelength / settings.pointsPerWavelength;
+    double pointsPerWavelength = settings.pointsPerWavelength;
+    if (settings.cellSize > 0.0) {
+        plan.dx = settings.cellSize;
+        pointsPerWavelength = plan.shortestWavelength / plan.dx;
+        if (pointsPerWavelength < 4.0)
+            return refuse(format("The fixed cell size of %.4g mm gives %.3g cells per wavelength at %.6g Hz in the slowest medium "
+                                 "(%.6g m/s); at least 4 are needed. Reduce the cell size.",
+                                 plan.dx * 1e3, pointsPerWavelength, highest, slowest));
+    }
     plan.nx = std::max(2, static_cast<int>(std::lround(domain.extent.x() / plan.dx)));
     plan.ny = std::max(2, static_cast<int>(std::lround(domain.extent.y() / plan.dx)));
     plan.nz = domain.volume ? std::max(3, static_cast<int>(std::lround(domain.extent.z() / plan.dx))) : 1;
-    plan.pointsPerWavelength = settings.pointsPerWavelength;
+    plan.pointsPerWavelength = pointsPerWavelength;
     plan.stabilityLimit = stabilityLimit(plan.dx, fastest, plan.dimensions);
     plan.dt = settings.courantFraction * plan.stabilityLimit;
     plan.courantNumber = fastest * plan.dt / plan.dx;
-    plan.phaseVelocityError = 1.0 - axialPhaseVelocityRatio(settings.pointsPerWavelength, slowest * plan.dt / plan.dx);
+    plan.phaseVelocityError = 1.0 - axialPhaseVelocityRatio(pointsPerWavelength, slowest * plan.dt / plan.dx);
 
     GridSpec grid;
     grid.nx = plan.nx;
@@ -399,14 +423,16 @@ Prepared prepare(const Project& project, const Id& regionId, const acoustics::Me
     plan.stateBytes = grid.stateBytes();
     plan.cellUpdates = static_cast<double>(plan.cellCount) * static_cast<double>(plan.steps);
     plan.estimatedSeconds = plan.cellUpdates / kAssumedUpdateRate;
-    plan.recordingBytes = static_cast<size_t>(settings.snapshotCount) * interior * sizeof(float)
-                          + (continuous ? interior * (2 * sizeof(double) + 2 * sizeof(float)) : 0) + interior;
+    const auto kept = [&](int n) { return static_cast<size_t>((n - 1) / settings.snapshotStride + 1); };
+    plan.recordingBytes = static_cast<size_t>(settings.snapshotCount) * kept(plan.nx) * kept(plan.ny) * kept(plan.nz) * sizeof(float)
+                          + (continuous ? interior * (2 * sizeof(double) + 2 * sizeof(float)) : 0) + interior
+                          + (settings.fieldStatistics ? interior * (sizeof(double) + 3 * sizeof(float)) : 0);
 
     // --- warnings that do not depend on the grid contents ---
-    if (settings.pointsPerWavelength < 10.0)
+    if (pointsPerWavelength < 10.0)
         plan.warnings.push_back(format("%.3g cells per wavelength is coarse: the numerical phase velocity is up to %.2g %% low, which "
                                        "shifts interference patterns and resonances. 10 to 20 cells per wavelength are usual.",
-                                       settings.pointsPerWavelength, 100.0 * plan.phaseVelocityError));
+                                       pointsPerWavelength, 100.0 * plan.phaseVelocityError));
     if (plan.duration < longestDelay + crossing)
         plan.warnings.push_back(format("The simulated time (%.4g ms) is shorter than one crossing of the domain (%.4g ms): parts of the "
                                        "domain are not reached by the wave.", plan.duration * 1e3, (longestDelay + crossing) * 1e3));
@@ -597,6 +623,8 @@ Prepared prepare(const Project& project, const Id& regionId, const acoustics::Me
     problem.grid = std::move(grid);
     problem.steps = plan.steps;
     problem.recording.snapshotCount = settings.snapshotCount;
+    problem.recording.snapshotStride = settings.snapshotStride;
+    problem.recording.fieldStatistics = settings.fieldStatistics;
     problem.recording.harmonicFrequencyHz = plan.analysisFrequency;
     problem.recording.harmonicPeriods = settings.harmonicPeriods;
     if (Status status = problem.grid.validate(); !status)
@@ -638,6 +666,24 @@ solvers::ProblemTraits traitsOf(const Project& project, const Id& regionId, cons
 
 // --- result ---------------------------------------------------------------------------------
 
+acoustics::GridFrame FdtdResult::snapshotFrame() const
+{
+    acoustics::GridFrame frame = plan.frame;
+    const int s = std::max(1, output.snapshotStride);
+    if (s == 1 || output.snapshotCells[0] < 1)
+        return frame;
+    // Sample a of n lies at cell a * s: the frame spans (n - 1) * s cells of the region's (N - 1).
+    const auto shrink = [s](Vec3& axis, int& count, int samples) {
+        if (count > 1)
+            axis *= static_cast<double>((samples - 1) * s) / static_cast<double>(count - 1);
+        count = samples;
+    };
+    shrink(frame.axisU, frame.nu, output.snapshotCells[0]);
+    shrink(frame.axisV, frame.nv, output.snapshotCells[1]);
+    shrink(frame.axisW, frame.nw, output.snapshotCells[2]);
+    return frame;
+}
+
 std::shared_ptr<const acoustics::FieldResult> FdtdResult::snapshotField(size_t index) const
 {
     if (index >= output.snapshots.size())
@@ -646,7 +692,7 @@ std::shared_ptr<const acoustics::FieldResult> FdtdResult::snapshotField(size_t i
     field->id = Id::generate();
     field->name = name + format(" @ t = %.4g ms", output.snapshotTimes[index] * 1e3);
     field->metadata = metadata;
-    field->frame = plan.frame;
+    field->frame = snapshotFrame();
     field->frequencyHz = plan.analysisFrequency > 0.0 ? plan.analysisFrequency : settings.waveform.frequencyHz;
     field->medium = medium;
     const std::vector<float>& snapshot = output.snapshots[index];
@@ -659,10 +705,10 @@ std::shared_ptr<const acoustics::FieldResult> FdtdResult::snapshotField(size_t i
         sum += magnitude;
         if (magnitude > field->statistics.maxMagnitude) {
             field->statistics.maxMagnitude = magnitude;
-            const int i = static_cast<int>(c % static_cast<size_t>(plan.nx));
-            const int j = static_cast<int>((c / static_cast<size_t>(plan.nx)) % static_cast<size_t>(plan.ny));
-            const int k = static_cast<int>(c / (static_cast<size_t>(plan.nx) * static_cast<size_t>(plan.ny)));
-            field->statistics.maxPoint = plan.frame.point(i, j, k);
+            const int i = static_cast<int>(c % static_cast<size_t>(field->frame.nu));
+            const int j = static_cast<int>((c / static_cast<size_t>(field->frame.nu)) % static_cast<size_t>(field->frame.nv));
+            const int k = static_cast<int>(c / (static_cast<size_t>(field->frame.nu) * static_cast<size_t>(field->frame.nv)));
+            field->statistics.maxPoint = field->frame.point(i, j, k);
         }
     }
     field->statistics.meanMagnitude = snapshot.empty() ? 0.0 : sum / static_cast<double>(snapshot.size());

@@ -34,6 +34,11 @@ struct FdtdSettings {
     // Cells per wavelength of the highest frequency of the signal in the
     // slowest medium of the domain.
     double pointsPerWavelength = 12.0;
+    // A fixed cell size, m; 0 = from pointsPerWavelength. For runs that must
+    // share one grid although their materials differ (a comparison): the plan
+    // then reports the cells per wavelength this size gives, and refuses a
+    // size coarser than the solver's lower limit of 4.
+    double cellSize = 0.0;
     // Time step as a fraction of the stability limit, 0 < fraction <= 1.
     double courantFraction = 0.95;
     // The signal every emitter radiates. For the continuous, tone-burst and
@@ -48,6 +53,11 @@ struct FdtdSettings {
     double boundaryImpedance = 415.0;  // Pa s/m, for impedance faces
     int absorbingCells = 12;
     int snapshotCount = 40;        // 0 = none
+    // Snapshots keep every Nth cell in each direction (display resolution);
+    // the calculation, the probes and the statistics use every cell.
+    int snapshotStride = 1;
+    // Record each cell's largest |p| and its integral of p^2 dt over the run.
+    bool fieldStatistics = false;
     double harmonicPeriods = 8.0;  // length of the steady-state analysis window (continuous signals)
     size_t memoryLimitBytes = 1024ull * 1024ull * 1024ull;
     // Where it runs (CPU threads by default; CUDA only when chosen).
@@ -135,6 +145,9 @@ public:
     // continuous signals; null otherwise.
     std::shared_ptr<const acoustics::FieldResult> harmonicField;
 
+    // The frame of a snapshot's samples: the region's cell centres, every
+    // output.snapshotStride-th one.
+    acoustics::GridFrame snapshotFrame() const;
     // Snapshot `index` as a field whose real part is the instantaneous
     // pressure at that time (the imaginary part is zero).
     std::shared_ptr<const acoustics::FieldResult> snapshotField(size_t index) const;

@@ -79,7 +79,7 @@ signals:
     void stateChanged();
 
 private:
-    enum class Wait { None, Jobs, Python, Presenter };
+    enum class Wait { None, Jobs, Python, Presenter, Animation };
     void scheduleStep();
     void runStep();
     void finishStep(bool ok, const QString& message, nlohmann::json result = nlohmann::json::object());
@@ -105,6 +105,8 @@ private:
     bool beginWorkflow(const nlohmann::json& p, QString& error);
     bool beginPython(const nlohmann::json& p, QString& error);
     resonant::Status checkExpect(const nlohmann::json& expect, nlohmann::json& result);
+    // The `animate` action: the project's wave experiment (WaveAnimationController). False with `error` when it could not start.
+    bool beginAnimate(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
     QString root_;

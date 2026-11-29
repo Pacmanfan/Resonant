@@ -58,6 +58,9 @@ class AutomationServer;
 class AutomationServerDialog;
 class WorkflowsDialog;
 class DemoController;
+class WaveAnimationController;
+class WaveAnimationPanel;
+class QDockWidget;
 class DemoStudioPanel;
 class PresenterOverlay;
 class QActionGroup;
@@ -143,6 +146,11 @@ public:
     // Demo Studio and presenter mode.
     DemoController& demos() { return *demos_; }
     DemoStudioPanel& demoStudioPanel();
+    // The animated wave experiment (the Living Wave Engine): its controller, panel and dock.
+    WaveAnimationController& waveAnimation() { return *waveAnimation_; }
+    WaveAnimationPanel& waveAnimationPanel() { return *waveAnimationPanel_; }
+    // Starts the Living Wave Engine demonstration from the interface (asks before discarding unsaved changes).
+    bool startLivingWaveEngine();
     PresenterOverlay& presenterOverlay();
     void setPresenterMode(bool on);
     bool presenterMode() const { return presenter_; }
@@ -188,6 +196,7 @@ private:
     void connectAutomation();
     void connectHelp();
     void connectDemos();
+    void connectWaveAnimation();
     void fillExtensionsMenu();
     void callExtension(const QString& pluginId, const QString& extensionId, const QString& kind);
     void updateDocumentState();
@@ -228,6 +237,9 @@ private:
     std::unique_ptr<resonant::plugins::PluginManager> plugins_;
     QJsonArray pythonExtensions_;
     DemoController* demos_ = nullptr;
+    WaveAnimationController* waveAnimation_ = nullptr;
+    WaveAnimationPanel* waveAnimationPanel_ = nullptr;
+    QDockWidget* waveAnimationDock_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;

@@ -7,6 +7,7 @@
 #include "FieldLayer.h"
 #include "ScalarMeshLayer.h"
 #include "Layers.h"
+#include "VolumeLayer.h"
 
 #include <QOpenGLContext>
 
@@ -42,6 +43,14 @@ public:
     FieldLayer& field() { return *field_; }
     ScalarMeshLayer& scalarMesh() { return *scalarMesh_; }
     const ScalarMeshLayer& scalarMesh() const { return *scalarMesh_; }
+    // Real scalar fields in a box, as a volume and as slices, each with the
+    // material it travels through. Two of them, so two results can be shown
+    // side by side; drawn after everything else (the volume is blended over
+    // the frame and is not hidden by scene objects in front of it).
+    static constexpr int kVolumeCount = 2;
+    VolumeLayer& volume(int index = 0) { return *volumes_[index == 1 ? 1 : 0]; }
+    // Lines drawn after the volumes (markers and outlines that belong to what a volume shows).
+    LineLayer& overlayLines() { return *overlayLines_; }
 
     // Adds a layer drawn after the built-in ones. If the renderer is
     // already initialized the layer is initialized at once (the context
@@ -56,6 +65,8 @@ private:
     LineLayer* lines_ = nullptr;
     FieldLayer* field_ = nullptr;
     ScalarMeshLayer* scalarMesh_ = nullptr;
+    VolumeLayer* volumes_[kVolumeCount] = {nullptr, nullptr};
+    LineLayer* overlayLines_ = nullptr;
     std::vector<std::unique_ptr<RenderLayer>> layers_;
     int width_ = 1;
     int height_ = 1;

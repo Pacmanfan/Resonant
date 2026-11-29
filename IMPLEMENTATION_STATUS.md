@@ -171,7 +171,8 @@ milestones below.)
 | Solver registry: declared capabilities and limitations of the three acoustic solvers | Tested | |
 | Assessment of what each solver would leave out; no automatic selection | Tested | shown in the Full-Wave Solver panel |
 | FDTD, 2D | Tested | staggered grid, second order; validated against closed forms |
-| FDTD, 3D | Partial | implemented; validated for a point source in open space (amplitude, spreading, phase) and by a 3D example. Boundaries, materials and objects are tested in 2D only |
+| FDTD, 3D | Partial | implemented; validated for a point source in open space (amplitude, spreading, phase), by a 3D example and, with layered fluid materials, against the exact series of a monopole behind a layered sphere (within 2.6 % at ten cells per wavelength, RES-LWE-013). Rigid and pressure-release bodies and the reflecting boundary kinds are tested in 2D only |
+| Snapshot stride, per-cell field statistics (peak pressure, exposure), a fixed cell size (RES-FULLWAVE-019) | Tested | off by default; older projects are written unchanged |
 | Courant stability check before execution; failed run on a non-finite field | Tested | |
 | Cells per wavelength and time-step fraction as settings; never lowered automatically | Tested | |
 | Preflight: grid, time step, duration, resolution, dispersion error, memory, work, time estimate, objects, warnings | Tested | the time estimate is rough |
@@ -637,3 +638,19 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), 
 | Capability | Category | Notes |
 |---|---|---|
 | The audit: what exists, what is missing, the dependencies and the request for each gap (RES-FAM-028, -029, ADR-000243) | 1 | a document; it adds no capability |
+
+## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
+
+| Capability | State | Notes |
+|---|---|---|
+| A wave experiment as project data: region, source, target region, observation region, configurations (RES-LWE-002) | Tested | no result and no expected value is stored |
+| LWE-1: a monopole, a ten-layer Luneburg sphere and a uniform sphere of the same mass (RES-LWE-003) | Tested | idealized lossless effective fluids, labelled theoretical; no microstructure, nothing measured |
+| Comparable runs on one grid; frequency scaling; an explicit backend request (RES-LWE-004) | Tested | reproducible bit for bit on the CPU; CPU and CUDA agree to rounding only |
+| Measurements of a transient run: peak and its place, target region, spot width, concentration, sidelobes, energy residual; the comparison (RES-LWE-005) | Tested | fluence and plane energy are plane-wave estimates; reflected and transmitted energy are not separated |
+| Volume display of a real scalar field with the solver's material map, cut-away and slices (RES-LWE-006, -008) | Tested | blended over the frame: not hidden by scene objects in front of it; no isosurfaces |
+| Playback of recorded time steps: play, pause, restart, step, speed, time; frame-exact while recording (RES-LWE-007) | Tested | one recorded snapshot per frame, never blended in time; display data at every third cell |
+| Cinematic, engineering and analytical modes on the same results (RES-LWE-009) | Tested | |
+| Eased, deterministic camera moves that can be switched off (RES-LWE-010) | Tested | a pose per demonstration step; no free-form path editor |
+| Stale results marked, the last valid ones kept; source frequency, amplitude and target position editable (RES-LWE-011) | Tested | other parameters are edited with the application's own tools and make results stale the same way |
+| Demo V, started from the Tools menu, the panel or the command line (RES-LWE-012) | Tested | at a fifth of the frequency in the test suites; the full-resolution run is evidence |
+| Elastic waves, losses, a manufacturable microstructure, intensity vectors, video encoding in the application | Not implemented | stated in the document's limitations |
