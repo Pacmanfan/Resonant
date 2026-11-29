@@ -62,6 +62,7 @@ class WaveAnimationController;
 class WaveAnimationPanel;
 class QDockWidget;
 class DemoStudioPanel;
+class NarrationOverlay;
 class PresenterOverlay;
 class QActionGroup;
 class QDialog;
@@ -152,6 +153,7 @@ public:
     // Starts the Living Wave Engine demonstration from the interface (asks before discarding unsaved changes).
     bool startLivingWaveEngine();
     PresenterOverlay& presenterOverlay();
+    NarrationOverlay& narrationOverlay() { return *narrationOverlay_; }  // what a demonstration step says, over the window (RES-DEMO-013)
     void setPresenterMode(bool on);
     bool presenterMode() const { return presenter_; }
 
@@ -237,6 +239,7 @@ private:
     std::unique_ptr<resonant::plugins::PluginManager> plugins_;
     QJsonArray pythonExtensions_;
     DemoController* demos_ = nullptr;
+    NarrationOverlay* narrationOverlay_ = nullptr;
     WaveAnimationController* waveAnimation_ = nullptr;
     WaveAnimationPanel* waveAnimationPanel_ = nullptr;
     QDockWidget* waveAnimationDock_ = nullptr;

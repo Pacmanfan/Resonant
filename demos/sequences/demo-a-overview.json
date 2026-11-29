@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-a-overview",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "A. Resonant overview",
  "steps": [
   {
@@ -15,7 +15,8 @@
    "expect": {
     "object": "ex-c-array"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "This is Resonant: one application for designing with waves. We open an example project, a planar array of ultrasound emitters focused at a point."
   },
   {
    "id": "layout",
@@ -51,7 +52,8 @@
     "object": "ex-c-array"
    },
    "notes": "Point at the element table: 8 x 8 elements, 4.3 mm apart, each with its own phase.",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Selecting the array shows its properties on the right: the grid of elements, their spacing, and a phase for every element."
   },
   {
    "id": "explain-scene",
@@ -61,7 +63,8 @@
     "text": "The scene tree holds every object: the array, the focus target and the field plane."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The scene tree holds every object of the project: the array, the focus target, and the plane where the field will be calculated."
   },
   {
    "id": "field",
@@ -74,6 +77,11 @@
    "timeoutSeconds": 120,
    "expect": {
     "acousticResults": 1
+   },
+   "narration": "Now Resonant calculates the pressure field of the whole array on that plane. This is not a stored picture: the result is computed in this run.",
+   "caption": {
+    "text": "Pressure field calculated in this run: free field, ideal point-source elements",
+    "provenance": "idealized"
    }
   },
   {
@@ -84,7 +92,12 @@
     "domain": "acoustics",
     "quantity": "decibels"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "In decibels, the strong main lobe and the weaker side lobes are both visible.",
+   "caption": {
+    "text": "The calculated field in decibels: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "view-field",
@@ -105,7 +118,12 @@
     "text": "The bright spot is the focus: every element's wave arrives there in phase."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The bright spot is the focus. Every element's wave arrives there in phase, so the pressures add up.",
+   "caption": {
+    "text": "The focus in the calculated field: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "mechanics",
@@ -115,7 +133,8 @@
     "panel": "mechanics",
     "tab": "modesTab"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The same project also hosts mechanical studies, of vibration and resonance,"
   },
   {
    "id": "em",
@@ -125,7 +144,8 @@
     "panel": "em",
     "tab": "patternTab"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "and electromagnetic ones: antennas, arrays and transmission lines."
   },
   {
    "id": "save",
@@ -137,7 +157,8 @@
      "path": "overview-copy.resonant"
     }
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The project, with its scene and its settings, is saved as a file."
   },
   {
    "id": "help",
@@ -146,7 +167,8 @@
    "params": {
     "topic": "gs.introduction"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Every panel has its own help page, one key press away. That was the overview; the demonstrations that follow go deeper."
   }
  ]
 }

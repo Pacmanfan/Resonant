@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000049",
+ "runs": [
+  {
+   "at": "2026-11-29T06:39:58.593784+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000049",
+   "request": "2026-11-28-part-iii-physical-wave-models--req-chat-20261128-077.md",
+   "request_id": "REQ-CHAT-20261128-077",
+   "request_fingerprint": "24473b6188e1b9f672e537c11bb33d9420620e51f30ab94af8f300849e572ca3",
+   "request_code_paths": [
+    "src/core/acoustics/LayeredAcoustics.cpp",
+    "src/core/acoustics/LayeredAcoustics.h",
+    "src/core/fdtd/StructureGrid.cpp",
+    "src/core/fdtd/StructureGrid.h",
+    "src/core/metastructure/Fidelity.cpp",
+    "src/core/metastructure/Fidelity.h",
+    "tests/core/test_structure_acoustics.cpp"
+   ],
+   "test_runs": [
+    "20261129T010554-4037333"
+   ],
+   "evidence": [
+    "VER-000048"
+   ],
+   "head": "1b8a771a5a189d965350cf7849fd492732fd863a",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

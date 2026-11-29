@@ -64,10 +64,10 @@ multirate coupling is planned.
 
 | | |
 |---|---|
-| Models | `mechanics.structure-to-acoustic.rayleigh` (**external**: implemented and validated in the mechanics panel, `coupling/StructuralRadiation`, not yet a participant pair), `acoustic.pressure-to-structure` (planned) |
+| Models | `mechanics.structure-to-acoustic.rayleigh` (**external**: implemented and validated in the mechanics panel, `coupling/StructuralRadiation`, not yet a participant pair), `acoustic.pressure-to-structure` (**external**: implemented and validated in `coupling/AcousticLoading` for a prescribed source and a flat shielded face, REQ-CHAT-20261128-058; not yet a participant pair) |
 | Equations | Rayleigh integral p(x) = (jωρ/2π) Σ v_e A_e e^{−jkR}/R (baffled); traction t = −p n, two-way with added mass and radiation damping |
 | Benchmarks | the existing structural-radiation tests (REQ-CHAT-20261126-006); planned: a baffled piston, a plate in water |
-| Limitations | one-way only; infinite rigid baffle |
+| Limitations | radiation one-way; the pressure load with the face's radiation resistance, without the fluid's added mass; infinite rigid baffle or small sealed housing |
 
 ## Electromagnetic ↔ mechanical
 

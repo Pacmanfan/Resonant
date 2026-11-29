@@ -1,0 +1,152 @@
+# The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
+
+**Owner of:** `RES-BELL-001..006`
+**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
+**Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
+**Decisions:** ADR-000242
+**Documents:** `docs/physics/ELECTRIC_BELL.md`
+**Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
+
+The Electric Bell follows energy along one path:
+
+acoustic source → acoustic field → mechanical resonator → piezoelectric
+transducer → electrical circuit → useful electrical output.
+
+It extends the existing conversion stages, ledger, piezoelectric models and
+coupling catalog. It adds no second ledger and no separate multiphysics
+framework.
+
+### RES-BELL-001 — The audit before the model
+
+Before anything is implemented, an architecture report states, from the code:
+- the physical models, couplings, geometry representations, material
+  properties, accounting interfaces and visualization data sources that
+  exist and are reused;
+- the models and couplings that are missing;
+- the numerical limitations of what exists;
+- the prerequisite milestones that are incomplete, and the compatible
+  foundation each later step may add.
+
+The report is `docs/physics/ELECTRIC_BELL.md`, "Audit". A later step that
+finds the report wrong corrects it.
+*Verification:* review; `DemoScenarios.*` keeps the scenario's readiness in
+step with the catalogs.
+
+### RES-BELL-002 — A parameterized system
+
+The system is one definition holding every part in SI units:
+1. the acoustic source: model (monopole, dipole, plane wave), waveform
+   (harmonic, tone burst, sweep), frequency, amplitude, phase, duration,
+   position and direction;
+2. the propagation region: the fluid's density, speed of sound, attenuation
+   and ambient pressure, with air as the reference;
+3. the mechanical resonator: a layered cantilever with its dimensions, each
+   layer's thickness, modulus, Poisson ratio, density and loss factor, a tip
+   mass and a damping ratio;
+4. its mounting: a rigid baffle or a small sealed housing, which decides the
+   pressure its face meets;
+5. the piezoelectric transducer layers: d31, permittivity and poling;
+6. their electrodes: the span along the length;
+7. the connection of two layers: series or parallel;
+8. the load: open, short, resistive, capacitive, resistive-capacitive;
+9. optionally a rectifier with a storage capacitor.
+
+The definition has one JSON form that it survives unchanged. Every numeric
+parameter is read and changed by its path, and a change returns a new
+definition: geometry and physical parameters change without rewriting the
+model.
+
+What the models cannot represent is refused with the reason:
+- a source whose own dynamics would be modelled (the source is prescribed,
+  and the definition says so);
+- a resonator open to the sound on both faces;
+- a source behind the shielded face or nearer than the resonator is long;
+- a beam too thick for bending theory;
+- incomplete circuits and unknown models.
+*Verification:* `ElectricBell.TheReferenceSystemIsValidAndSurvivesItsJsonForm`, `-ParametersAreReadAndChangedByPath`, `-WhatTheModelsCannotRepresentIsRefused`.
+
+### RES-BELL-003 — A reference configuration and its fidelity label
+
+A reference configuration exists that is simple enough to check by hand:
+a monopole in air, half a metre in front of a baffled brass / PZT-5A
+unimorph cantilever driving a resistor. Its drive frequency is the
+unimorph's short-circuit resonance and its load is matched to the
+transducer's capacitance; both follow from the definition.
+
+From the definition alone the system reports the resonator's lumped
+properties (mass, stiffness, damping, coupling, capacitance, short- and
+open-circuit frequencies), its areas, the acoustic geometry, its
+assumptions and the pathways outside its accounting boundary.
+
+Every result names its model fidelity: reduced-order, modal, spatially
+resolved, or fully coupled spatial multiphysics. Each of the first three
+states what it does not solve. The last is used only when every domain and
+every coupling is resolved in space.
+*Verification:* `ElectricBell.TheReferenceResonatorMatchesTheBeamClosedForm`, `-TheFidelityLabelsAreDistinctAndOnlyTheLastClaimsEverything`.
+
+### RES-BELL-004 — Prescribed acoustic excitation
+
+The source is a monopole, a dipole or a plane wave. Its strength is the
+free-field pressure amplitude at 1 m (for the plane wave, its amplitude). It
+has a frequency, a phase, a position and a direction, and one of three
+waveforms:
+- **harmonic:** switched on at t = 0 and left on;
+- **tone burst:** the same, switched off after its duration;
+- **sweep:** a linear frequency sweep over its duration.
+
+In the frequency domain the pressure and the particle velocity are exact for
+all three models, with the medium's attenuation as a complex wavenumber. In
+time the pressure is the waveform delayed by the travel time; a dipole adds
+its near-field term. A transient in an attenuating medium is refused, because
+an attenuation has no single delay.
+
+The source is prescribed, and every result says so: its own dynamics are not
+modelled and the structure does not act back on it.
+*Verification:* `AcousticExcitation.AMonopoleSpreadsSphericallyAndCarriesItsPower`, `-ADipoleRadiatesAThirdOfTheMonopolesPowerThroughEverySphere`, `-TheParticleVelocityIsTheGradientOfThePressure`, `-WaveformsAreHarmonicBurstsAndSweeps`, `-ATransientArrivesAfterItsTravelTimeAndSettlesToTheHarmonicField`.
+
+### RES-BELL-005 — The acoustic environment
+
+The medium has a density, a speed of sound, an attenuation and an ambient
+pressure, and its characteristic impedance follows. Air at 20 °C is the
+reference; water and the acoustic module's media convert with a stated
+ambient pressure.
+
+The boundary conditions are those of the mounting:
+- a rigid baffle, on which the blocked pressure is twice the incident one;
+- a small sealed housing, on which it is the incident pressure;
+- a free field in front of the face.
+
+The ambient pressure bounds the linear model: a blocked pressure above 1 %
+of it is reported as doubtful.
+*Verification:* `ElectricBell.TheSourceModelMediumAndMountingChangeTheLoadAsTheyShould`.
+
+### RES-BELL-006 — Sound pressure loads the structure, and the structure radiates
+
+The coupling `acoustic.pressure-to-structure` is implemented for a flat
+rectangular face whose back is shielded.
+- **Load:** the traction is −p n with the blocked pressure. The generalized
+  force of a mode is the pressure integrated over the face with the mode's
+  shape, in amplitude and phase. The integration converges and is tested
+  against closed forms.
+- **Declared approximation:** the uniform-pressure force is reported beside
+  the integrated one, with the field's non-uniformity over the face. It is
+  never used in place of the integral.
+- **Radiation:** a face short against the wavelength radiates as a simple
+  source. Its radiation resistance is added to the structure's damping, so
+  the coupling is two-way in the energy it carries.
+- **Reciprocity:** load and radiation together give a matched resonator the
+  largest absorption cross-section of a simple source, λ²/2π in a baffle and
+  λ²/4π in free space.
+- **In time:** the generalized force follows the waveform's arrival at each
+  point of the face.
+
+Refused or reported:
+- a face open on both sides, a source behind the face;
+- the radiation of a face that is not short against the wavelength
+  (k L > 1), which is then reported as unknown;
+- the fluid's added mass, which is estimated and not applied.
+
+The coupling is listed in the catalog as implemented outside the engine
+("external"): the coupled engine has no acoustic participant and still
+refuses a system that names it.
+*Verification:* `AcousticLoading.AUniformPressureGivesTheClosedFormGeneralizedForce`, `-AnObliqueWaveIsIntegratedWithItsPhaseAlongTheFace`, `-APointSourceLoadsTheFaceUnevenlyWhenNearAndLikeAPlaneWaveWhenFar`, `-AMatchedResonatorAbsorbsTheLargestCrossSectionOfASimpleSource`, `-TheTransientForceSettlesToTheHarmonicOne`, `ElectricBell.TheReferenceSourceLoadsTheFaceAsCalculatedByHand`, `-ThePressureLoadCouplingIsInTheCatalogAsImplementedOutsideTheEngine`.

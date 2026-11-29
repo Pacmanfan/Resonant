@@ -10,6 +10,8 @@
 #include "matter/Manufacturing.h"
 #include "matter/MatterArchitecture.h"
 #include "matter/ArchitectureElements.h"
+#include "matter/Families.h"
+#include "matter/Hierarchy.h"
 #include "matter/Mixing.h"
 #include "matter/PropertyField.h"
 #include "project/ProjectSerializer.h"
@@ -215,6 +217,16 @@ Outcome<Mutation> MatterService::deleteArchitecture(const CallContext& c, const 
 {
     if (auto a = find(s_.project(), id); !a)
         return a.error();
+    // An architecture that others refer to is not deleted under them (RES-FAM-033).
+    if (auto w = workspace(s_.project()); w) {
+        const auto users = fam::usedBy(w.value(), id);
+        if (!users.empty()) {
+            std::string names;
+            for (const auto& u : users)
+                names += (names.empty() ? "" : ", ") + u;
+            return invalid("the architecture '" + id + "' is referred to by " + names + ": remove those references first", "architecture");
+        }
+    }
     return change(c, "MatterService.DeleteArchitecture", "Delete architecture " + id, [id](Project& p) -> Outcome<bool> {
         auto w = workspace(p);
         if (!w)
@@ -306,6 +318,11 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
         featureKinds.push_back({{"id", k.id}, {"title", k.title}, {"needsMaterial", k.needsMaterial}, {"shapes", k.shapes}, {"description", k.description}});
     for (const auto& sh : fam::featureShapes())
         featureShapes.push_back({{"id", sh.id}, {"title", sh.title}, {"dimensions", sh.dimensions}, {"volume", sh.volume}});
+    json familyList = json::array(), functionKindList = json::array();
+    for (const auto& family : fam::families())
+        familyList.push_back(family.toJson());
+    for (const auto& k : fam::functionKinds())
+        functionKindList.push_back({{"id", k.id}, {"title", k.title}, {"quantity", k.quantity}, {"metrics", k.metrics}});
     json viewFields = json::array();
     for (const auto& f : coupling::matterViewFields())
         viewFields.push_back({{"key", f.key}, {"label", f.label}, {"unit", f.unit}, {"sampling", f.sampling}, {"needs", f.needs}, {"available", f.available}});
@@ -322,6 +339,11 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
                 {"featureKinds", featureKinds},
                 {"featureShapes", featureShapes},
                 {"revisionReasons", fam::revisionReasons()},
+                {"families", familyList},
+                {"functionKinds", functionKindList},
+                {"hierarchyLevels", fam::hierarchyLevels()},
+                {"referenceKinds", fam::referenceKinds()},
+                {"constructionKinds", fam::constructionKinds()},
                 {"evaluations", evaluations()}};
 }
 
@@ -707,12 +729,78 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
     auto a = find(s_.project(), architectureId);
     if (!a)
         return a.error();
-    (void)options;
     json out;
     if (operation == "elements") {
         out = fam::elementsReport(a.value());
     } else if (operation == "origins") {
         out = fam::propertyOrigins(a.value());
+    } else if (operation == "functions") {
+        json rows = json::array();
+        for (const auto& fs : fam::functionSupport(a.value()))
+            rows.push_back({{"function", fs.function}, {"kind", fs.kind}, {"status", fs.status}, {"metrics", fs.metrics}, {"message", fs.message}});
+        out = {{"architecture", architectureId},
+               {"functions", rows},
+               {"note", "measurable: a target and an analysis that measures it; stated: a target no analysis here measures; intent: a documented intent; "
+                        "label: neither, and no performance is inferred from it."}};
+    } else if (operation == "families") {
+        // Each feature that names a family: its relative density from the family, against what it states.
+        json rows = json::array();
+        for (const auto& f : a.value().features) {
+            if (f.family.empty())
+                continue;
+            json row{{"feature", f.id}, {"family", f.family}, {"region", f.region}};
+            const fam::Family* family = fam::findFamily(f.family);
+            auto density = fam::familyDensityOf(f);
+            if (!family || !density) {
+                row["error"] = density.message();
+                rows.push_back(row);
+                continue;
+            }
+            row["relativeDensity"] = density.value().value;
+            row["method"] = density.value().method;
+            row["error"] = density.value().error;
+            row["behaviour"] = family->behaviour;
+            auto parameters = fam::familyParametersOf(f);
+            if (auto closed = fam::closedFormDensity(*family, parameters.value()); closed)
+                row["closedForm"] = {{"value", closed.value().value}, {"exact", closed.value().exact}, {"expression", closed.value().expression},
+                                     {"validity", closed.value().validity}};
+            if (f.volumeFraction) {
+                row["stated"] = f.volumeFraction->value;
+                row["statedAgrees"] = std::abs(f.volumeFraction->value - density.value().value) <=
+                                      std::max({f.volumeFraction->uncertainty.value_or(0.0), 3.0 * density.value().error, 0.02 * density.value().value});
+            }
+            json laws = json::array();
+            for (const auto& law : family->laws) {
+                json l = law.toJson();
+                l["value"] = law.at(density.value().value);
+                laws.push_back(l);
+            }
+            row["relations"] = laws;
+            rows.push_back(row);
+        }
+        out = {{"architecture", architectureId},
+               {"features", rows},
+               {"note", "A relation is a relative value (of the solid's own property) in the stated direction, within its stated validity; "
+                        "it belongs to its family and is not a computed property of this architecture."}};
+    } else if (operation == "lamina") {
+        const std::string regionId = options.value("region", std::string());
+        const fam::FunctionalRegion* region = a.value().region(regionId);
+        if (!region)
+            return invalid("the architecture has no region '" + regionId + "'", "region");
+        auto lamina = fam::laminaOfRegion(*region, options.value("fibre", std::string()), options.value("aspectRatio", 0.0), s_.project().materials);
+        if (!lamina)
+            return invalid(lamina.message(), "region");
+        const fam::AnisotropicSet set = fam::elasticSetOf(lamina.value());
+        json values = json::object();
+        for (const auto& [key, v] : set.values)
+            values[key] = v.toJson();
+        out = {{"architecture", architectureId}, {"region", regionId}, {"lamina", lamina.value().toJson()}, {"elasticSet", {{"values", values}}},
+               {"note", "An estimate, not a measurement. The 1 axis is the fibre direction; the layer's in-plane angle places it in the stack."}};
+    } else if (operation == "hierarchy") {
+        auto w = workspace(s_.project());
+        if (!w)
+            return w.error();
+        out = fam::hierarchyOf(w.value(), &s_.project(), architectureId);
     } else if (operation == "history") {
         json records = json::array();
         for (const auto& r : a.value().history)
@@ -735,7 +823,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina"};
     return ops;
 }
 

@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-183",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-11-28T23:05:59-05:00",
+  "created_utc": "2026-11-29T04:05:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "We need a live walk-through in-program, as well as pre-recorded voiced walkthrough demonstrations of multiple features, voiced and narrated on screen. This should be the standard for demos. We should be able to walk through multiple demos such as the electric bell.",
+  "file": "requests/inbox/2026-11-28-we-need-a-live-walk-through-in-req-chat-20261128-183.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "e47e500b5360e6f748f4f8ff3041cecafe79b160999846f71d5210966d8a94b3",
+  "classification": {
+    "proposed_type": null,
+    "proposed_source": "heuristic",
+    "normalized_type": null,
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: features, need a, should be able to",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "need a",
+        "strength": "strong",
+        "note": "",
+        "sentence": "We need a live walk-through in-program, as well as pre-recorded voiced walkthrough demonstrations of multiple features, voiced and narrated on screen."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "We need a live walk-through in-program, as well as pre-recorded voiced walkthrough demonstrations of multiple features, voiced and narrated on screen."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "We should be able to walk through multiple demos such as the electric bell."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000044"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T09:27:16.055335+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000044",
+        "at": "2026-11-29T09:27:11.579003+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "f9cb5a53be0783d383d713ed206ae9f34976a399812e3be06e7e6d4247758816",
+        "test_runs": [
+          "20261129T041623-1328252"
+        ]
+      }
+    ]
+  }
+}

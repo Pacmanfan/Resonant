@@ -1,6 +1,8 @@
 #include "matter/MatterArchitecture.h"
 
 #include "matter/ArchitectureElements.h"
+#include "matter/Families.h"
+#include "matter/Hierarchy.h"
 
 #include "laboratory/Sha256.h"
 #include "materials/Material.h"
@@ -423,7 +425,10 @@ json Architecture::toJson() const
         json st = json::array();
         for (const auto& s : f.stages)
             st.push_back({{"id", s.id}, {"from", s.from}, {"to", s.to}, {"mechanism", s.mechanism}, {"regions", listOf(s.regions)}, {"settings", s.settings}});
-        fns.push_back({{"id", f.id}, {"name", f.name}, {"kind", f.kind}, {"regions", listOf(f.regions)}, {"stages", st}, {"targets", f.targets}, {"note", f.note}});
+        json fn{{"id", f.id}, {"name", f.name}, {"kind", f.kind}, {"regions", listOf(f.regions)}, {"stages", st}, {"targets", f.targets}, {"note", f.note}};
+        if (!f.intent.empty())
+            fn["intent"] = f.intent;
+        fns.push_back(fn);
     }
     j["functions"] = fns;
     json states = json::array();
@@ -460,6 +465,14 @@ json Architecture::toJson() const
         for (const auto& f : features)
             list.push_back(featureJson(f));
         j["features"] = list;
+    }
+    if (!level.empty())
+        j["level"] = level;
+    if (!references.empty()) {
+        json refs = json::array();
+        for (const auto& r : references)
+            refs.push_back(referenceJson(r));
+        j["references"] = refs;
     }
     if (!history.empty()) {
         json hs = json::array();
@@ -645,6 +658,7 @@ Result<Architecture> Architecture::fromJson(const json& j)
         f.kind = fj.value("kind", std::string());
         f.regions = strings(fj, "regions");
         f.targets = objectOr(fj, "targets");
+        f.intent = fj.value("intent", std::string());
         f.note = fj.value("note", std::string());
         const json stages = fj.value("stages", json::array());
         for (const json& st : stages)
@@ -691,6 +705,14 @@ Result<Architecture> Architecture::fromJson(const json& j)
         if (!f)
             return R::failure(f.message());
         a.features.push_back(f.value());
+    }
+    a.level = j.value("level", std::string());
+    const json references = j.value("references", json::array());
+    for (const json& rj : references) {
+        auto r = referenceFrom(rj);
+        if (!r)
+            return R::failure(r.message());
+        a.references.push_back(r.value());
     }
     const json history = j.value("history", json::array());
     for (const json& h : history)
@@ -922,6 +944,15 @@ std::vector<Issue> validate(const Architecture& a, const Project* project)
             error("unknown-process", rec.id, "the record '" + rec.id + "' names the process '" + rec.process + "', which the architecture does not define");
     }
     validateFeatures(a, project, out);
+    validateHierarchy(a, project, out);
+    // A function that states neither a measurable target nor an intent is a label (RES-FAM-038).
+    for (const auto& support : functionSupport(a))
+        if (support.status == "label")
+            warning("function-is-a-label", support.function, "the function '" + support.function + "' (" + support.kind + ") states " + support.message);
+    // A feature that names a family names one that exists.
+    for (const auto& f : a.features)
+        if (!f.family.empty() && !findFamily(f.family))
+            error("unknown-family", f.id, "the feature '" + f.id + "' names the family '" + f.family + "', which does not exist");
     return out;
 }
 

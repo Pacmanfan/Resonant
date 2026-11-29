@@ -3,6 +3,8 @@
 #include "DemoController.h"
 #include "ui_DemoStudioPanel.h"
 
+#include "demo/Narration.h"
+
 #include <QFileDialog>
 #include <QFileInfo>
 
@@ -43,6 +45,11 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
         else
             controller_->pause();
     });
+    connect(ui_->backButton, &QPushButton::clicked, this, [this] {
+        if (controller_)
+            controller_->back();
+    });
+    connect(ui_->runTourButton, &QPushButton::clicked, this, [this] { runTour(ui_->attendedCheck->isChecked(), ui_->presenterCheck->isChecked()); });
     connect(ui_->stopButton, &QPushButton::clicked, this, [this] {
         if (controller_)
             controller_->stop();
@@ -68,6 +75,7 @@ void DemoStudioPanel::setController(DemoController* controller)
 {
     controller_ = controller;
     connect(controller_, &DemoController::stateChanged, this, &DemoStudioPanel::updateButtons);
+    connect(controller_, &DemoController::libraryReloaded, this, &DemoStudioPanel::refresh);
     connect(controller_, &DemoController::runStarted, this, [this] {
         showProfile();
         ui_->statusLabel->setText(tr("Running..."));
@@ -85,8 +93,25 @@ void DemoStudioPanel::setController(DemoController* controller)
         ui_->statusLabel->setText(tr("Waiting for Next: %1").arg(text));
     });
     connect(controller_, &DemoController::runFinished, this, [this](const QString& status, const QString& message) {
-        ui_->statusLabel->setText(message.isEmpty() ? tr("Finished: %1. Manifest: %2").arg(status, QFileInfo(controller_->manifestPath()).fileName())
-                                                    : tr("Finished: %1 (%2)").arg(status, message));
+        QString text = message.isEmpty() ? tr("Finished: %1. Manifest: %2").arg(status, QFileInfo(controller_->manifestPath()).fileName())
+                                         : tr("Finished: %1 (%2)").arg(status, message);
+        // A video that was asked for is reported either way: written, or why not.
+        const nlohmann::json& video = controller_->lastRun().video;
+        if (video.value("status", std::string()) == "written")
+            text += tr(" Video: %1.").arg(QFileInfo(controller_->videoPath()).fileName());
+        else if (!video.empty())
+            text += tr(" No video: %1.").arg(QString::fromStdString(video.value("reason", std::string())));
+        ui_->statusLabel->setText(text);
+    });
+    connect(controller_, &DemoController::tourFinished, this, [this](const QString& status, const QString& message) {
+        QString text = message.isEmpty() ? tr("Tour finished: %1. Manifest: %2").arg(status, QFileInfo(controller_->tourManifestPath()).fileName())
+                                         : tr("Tour finished: %1 (%2)").arg(status, message);
+        const nlohmann::json video = controller_->lastTour().value("video", nlohmann::json::object());
+        if (video.value("status", std::string()) == "written")
+            text += tr(" Video: %1.").arg(QString::fromStdString(video.value("file", std::string())));
+        else if (!video.empty())
+            text += tr(" No tour video: %1.").arg(QString::fromStdString(video.value("reason", std::string())));
+        ui_->statusLabel->setText(text);
     });
     refresh();
 }
@@ -106,6 +131,20 @@ void DemoStudioPanel::refresh()
         item->setToolTip(qs(d.profile.description));
         ui_->profileList->addItem(item);
     }
+    const QString tour = ui_->tourCombo->currentData().toString();
+    ui_->tourCombo->clear();
+    for (const DemoTour& t : controller_->library().tours) {
+        ui_->tourCombo->addItem(tr("%1 (%2 demonstrations)").arg(qs(t.name)).arg(t.entries.size()), qs(t.id));
+        ui_->tourCombo->setItemData(ui_->tourCombo->count() - 1, qs(t.description), Qt::ToolTipRole);
+    }
+    selectTour(tour);
+    // Which voice a run would get, said before it starts.
+    const VoiceTools tools = controller_->voiceTools();
+    ui_->voiceCheck->setText(!tools.voiceCommand.empty() ? tr("Speak the narration (recorded voice-over, else the voice engine '%1')").arg(qs(tools.voiceEngine))
+                             : tools.synthesizer.empty() ? tr("Speak the narration (recorded voice-overs only: no voice engine is configured or installed)")
+                                                         : tr("Speak the narration (recorded voice-over, else synthesized by espeak-ng)"));
+    ui_->recordCheck->setText(tools.encoder.empty() ? tr("Record a narrated video of the run (ffmpeg is not installed: frames and clips only)")
+                                                    : tr("Record a narrated video of the run"));
     if (!controller_->library().errors.empty()) {
         QStringList errors;
         for (const auto& e : controller_->library().errors)
@@ -214,6 +253,7 @@ bool DemoStudioPanel::run(bool attended, bool presenter)
     if (confirm_ && !confirm_())
         return false;
     showProfile();
+    applyOptions();
     if (presenter && presenter_)
         presenter_(true);
     const bool started = controller_->startProfile(selectedProfile(), attended);
@@ -225,11 +265,79 @@ bool DemoStudioPanel::run(bool attended, bool presenter)
     return started;
 }
 
+void DemoStudioPanel::applyOptions()
+{
+    const int p = ui_->paceCombo->currentIndex();
+    controller_->setPacing(p == 0 ? DemoController::Pacing::WaitForNext : p == 1 ? DemoController::Pacing::FollowNarration : DemoController::Pacing::None);
+    controller_->setVoice(ui_->voiceCheck->isChecked());
+    controller_->setVideo(ui_->recordCheck->isChecked());
+}
+
+void DemoStudioPanel::setPace(int pace)
+{
+    ui_->paceCombo->setCurrentIndex(pace);
+}
+
+int DemoStudioPanel::pace() const
+{
+    return ui_->paceCombo->currentIndex();
+}
+
+void DemoStudioPanel::setVoice(bool on)
+{
+    ui_->voiceCheck->setChecked(on);
+}
+
+void DemoStudioPanel::setRecording(bool on)
+{
+    ui_->recordCheck->setChecked(on);
+}
+
+QStringList DemoStudioPanel::tourIds() const
+{
+    QStringList out;
+    for (int k = 0; k < ui_->tourCombo->count(); ++k)
+        out.append(ui_->tourCombo->itemData(k).toString());
+    return out;
+}
+
+bool DemoStudioPanel::selectTour(const QString& id)
+{
+    const int k = ui_->tourCombo->findData(id);
+    if (k < 0)
+        return false;
+    ui_->tourCombo->setCurrentIndex(k);
+    return true;
+}
+
+bool DemoStudioPanel::runTour(bool attended, bool presenter)
+{
+    if (!controller_ || controller_->isRunning() || controller_->tourActive() || ui_->tourCombo->currentIndex() < 0)
+        return false;
+    if (confirm_ && !confirm_())
+        return false;
+    applyOptions();
+    if (presenter && presenter_)
+        presenter_(true);
+    const bool started = controller_->startTour(ui_->tourCombo->currentData().toString(), attended);
+    if (!started) {
+        ui_->statusLabel->setText(tr("The tour could not start (see the Console)."));
+        if (presenter && presenter_)
+            presenter_(false);
+    }
+    return started;
+}
+
 void DemoStudioPanel::updateButtons()
 {
     const bool running = controller_ && controller_->isRunning();
-    ui_->runButton->setEnabled(!running && !selectedProfile().isEmpty());
-    ui_->nextButton->setEnabled(running && (controller_->isWaitingForPresenter() || controller_->isPaused()));
+    const bool tour = controller_ && controller_->tourActive();
+    ui_->runButton->setEnabled(!running && !tour && !selectedProfile().isEmpty());
+    ui_->runTourButton->setEnabled(!running && !tour && ui_->tourCombo->count() > 0);
+    ui_->backButton->setEnabled(controller_ && controller_->canGoBack());
+    if (controller_ && controller_->isAssembling())
+        ui_->statusLabel->setText(tr("Assembling the video..."));
+    ui_->nextButton->setEnabled(running && (controller_->isWaitingForPresenter() || controller_->isHolding() || controller_->isPaused()));
     ui_->pauseButton->setEnabled(running);
     ui_->pauseButton->setText(controller_ && controller_->isPaused() ? tr("Resume") : tr("Pause"));
     ui_->stopButton->setEnabled(running);

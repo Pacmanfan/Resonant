@@ -46,6 +46,33 @@ const std::vector<std::string>& captionProvenances()
     return p;
 }
 
+std::string narrationText(const DemoStep& step)
+{
+    if (!step.narration.text.empty())
+        return step.narration.text;
+    if (step.action == "pause") {
+        const auto text = step.params.find("text");
+        return text != step.params.end() && text->is_string() ? text->get<std::string>() : step.description;
+    }
+    return {};
+}
+
+std::string narrationProvenance(const DemoStep& step)
+{
+    return step.caption.empty() || step.provenance.empty() ? std::string("explanatory") : step.provenance;
+}
+
+std::string narrationProblem(const DemoStep& step)
+{
+    const std::string text = narrationText(step);
+    if (text.empty() || narrationProvenance(step) != "explanatory")
+        return {};
+    if (std::any_of(text.begin(), text.end(), [](unsigned char c) { return c >= '0' && c <= '9'; }))
+        return "explanatory narration holds no number: give the step a caption that states where the number comes from "
+               "(computed, idealized, synthetic or measured), or say it in words";
+    return {};
+}
+
 namespace {
 template <class T>
 std::vector<T> listOf(const json& j, const char* key)
@@ -91,6 +118,18 @@ Status DemoSequence::validate() const
             const auto& provenances = captionProvenances();
             if (std::find(provenances.begin(), provenances.end(), s.provenance) == provenances.end())
                 return Status::failure(id + "/" + s.id + ": a caption states its provenance (computed, idealized, synthetic, measured or explanatory)");
+        }
+        if (!s.narration.text.empty()) {
+            // Checked for a written narration; a pause text of an older sequence is left as it was.
+            if (const std::string problem = narrationProblem(s); !problem.empty())
+                return Status::failure(id + "/" + s.id + ": " + problem);
+        }
+        if (!s.narration.audio.empty()) {
+            const std::string& file = s.narration.audio;
+            if (s.narration.text.empty())
+                return Status::failure(id + "/" + s.id + ": a narration recording needs the narration's text (it is what is shown)");
+            if (file.front() == '/' || file.find("..") != std::string::npos || file.size() < 5 || file.substr(file.size() - 4) != ".wav")
+                return Status::failure(id + "/" + s.id + ": a narration recording is a .wav file inside the resources (a relative path)");
         }
         if (s.action == "workspace")
             if (Status st = need("panel"); !st)
@@ -171,6 +210,18 @@ Result<DemoSequence> sequenceFromJson(const json& j)
                 d.caption = c.is_string() ? c.get<std::string>() : c.value("text", std::string());
                 d.provenance = c.is_object() ? c.value("provenance", std::string()) : std::string();
             }
+            if (step.contains("narration")) {
+                const json& n = step["narration"];
+                if (n.is_string())
+                    d.narration.text = n.get<std::string>();
+                else if (n.is_object()) {
+                    d.narration.text = n.value("text", std::string());
+                    d.narration.audio = n.value("audio", std::string());
+                } else
+                    return R::failure(s.id + "/" + d.id + ": a narration is a text or {text, audio}");
+                if (d.narration.text.empty())
+                    return R::failure(s.id + "/" + d.id + ": a narration needs its text");
+            }
             s.steps.push_back(std::move(d));
         }
         if (Status st = s.validate(); !st)
@@ -195,6 +246,12 @@ json toJson(const DemoSequence& s)
             step["screenshot"] = d.screenshot;
         if (!d.caption.empty())
             step["caption"] = {{"text", d.caption}, {"provenance", d.provenance}};
+        if (!d.narration.text.empty()) {
+            if (d.narration.audio.empty())
+                step["narration"] = d.narration.text;
+            else
+                step["narration"] = {{"text", d.narration.text}, {"audio", d.narration.audio}};
+        }
         steps.push_back(step);
     }
     return {{"format", kSequenceFormat}, {"version", kFormatVersion}, {"id", s.id}, {"sequenceVersion", s.version}, {"name", s.name}, {"steps", steps}};
@@ -298,6 +355,8 @@ const LoadedDemo* DemoLibrary::find(const std::string& id) const
     return nullptr;
 }
 
+void loadTours(const std::filesystem::path& root, DemoLibrary& library);  // Tour.cpp
+
 DemoLibrary loadDemoLibrary(const std::filesystem::path& root)
 {
     DemoLibrary library;
@@ -324,12 +383,22 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& root)
                     continue;
                 }
                 d.sequence = s.take();
+                // A recording a step names must be there: a missing voice-over is reported, not skipped.
+                bool missing = false;
+                for (const DemoStep& step : d.sequence.steps)
+                    if (!step.narration.audio.empty() && !std::filesystem::exists(root / step.narration.audio)) {
+                        library.errors.push_back(d.profile.id + "/" + step.id + ": the narration recording " + step.narration.audio + " does not exist");
+                        missing = true;
+                    }
+                if (missing)
+                    continue;
             }
             library.demos.push_back(std::move(d));
         } catch (const std::exception& e) {
             library.errors.push_back(file.filename().string() + ": " + e.what());
         }
     }
+    loadTours(root, library);
     return library;
 }
 
@@ -353,12 +422,14 @@ json toJson(const DemoRun& r)
                   {"startedUtc", s.startedUtc}, {"seconds", s.seconds}, {"result", s.result}};
         if (!s.caption.empty())
             step["caption"] = {{"text", s.caption}, {"provenance", s.provenance}};
+        if (!s.narration.empty())
+            step["narration"] = s.narration;
         steps.push_back(step);
     }
     json exports = json::array();
     for (const RunExport& e : r.exports)
         exports.push_back({{"step", e.step}, {"file", e.file}, {"method", e.method}, {"sha256", e.sha256}, {"bytes", e.bytes}});
-    return {{"format", kRunFormat},
+    json out = {{"format", kRunFormat},
             {"version", kFormatVersion},
             {"profile", r.profileId},
             {"sequence", r.sequenceId},
@@ -377,8 +448,19 @@ json toJson(const DemoRun& r)
             {"frames", r.frames},
             // What this folder holds (REQ-CHAT-20261128-011): only application output. Graphics,
             // titles or music added in post-production are not in it and are not application output.
-            {"applicationOutput", "everything in this run folder - the manifest, screenshots and their annotated copies, exports and frames - "
-                                  "was produced by the application during this run; post-production additions are not in it"}};
+            {"applicationOutput", "everything in this run folder - the manifest, screenshots and their annotated copies, exports, frames, "
+                                  "synthesized narration clips and the video assembled from them - was produced by the application during "
+                                  "this run; a recorded voice-over is supplied material, copied here and named as recorded; "
+                                  "post-production additions are not in it"}};
+    if (!r.narration.empty())
+        out["narration"] = r.narration;
+    if (!r.video.empty())
+        out["video"] = r.video;
+    if (!r.navigation.empty())
+        out["navigation"] = r.navigation;
+    if (!r.tour.empty())
+        out["tour"] = r.tour;
+    return out;
 }
 
 // --- SHA-256 (FIPS 180-4), for the project version recorded in a run manifest.
@@ -398,7 +480,12 @@ std::string sha256OfFile(const std::filesystem::path& file)
     std::ifstream in(file, std::ios::binary);
     if (!in)
         return {};
-    std::string data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    return sha256OfText(std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>()));
+}
+
+std::string sha256OfText(const std::string& text)
+{
+    std::string data = text;
     const uint64_t bits = static_cast<uint64_t>(data.size()) * 8;
     data.push_back(static_cast<char>(0x80));
     while (data.size() % 64 != 56)

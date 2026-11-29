@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-096",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:55-05:00",
+  "created_utc": "2026-11-28T16:51:55+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.2 Hierarchical architecture\n\nSupport hierarchical organization:\n\n- Constituent scale.\n- Microstructure scale.\n- Unit-cell scale.\n- Mesostructure scale.\n- Component scale.\n- Assembly scale.\n\nA higher-level structure must be able to reference lower-level architecture without duplicating its complete definition.\n\n## 3.5 User-defined architecture\n\nAllow users to define custom architectures using existing geometry tools.\n\nSupport:\n\n- Imported geometry.\n- Procedural geometry.\n- Parametric geometry.\n- Unit-cell assembly.\n- Boolean construction.\n- Spatial material assignment.\n\nPreserve references to source geometry and revisions.",
+  "file": "requests/inbox/2026-11-28-2-2-hierarchical-architecture--req-chat-20261128-096.md",
+  "attachments": [],
+  "context": "Step 3 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Hierarchical geometry and material organization. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "e968f66346b3d3a46657607ebec1bbc7f1a639d86fa6e82f4a1f496e9012bff0",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support hierarchical organization:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A higher-level structure must be able to reference lower-level architecture without duplicating its complete definition."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to define custom architectures using existing geometry tools."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000048"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T06:06:00.757559+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000048",
+        "at": "2026-11-29T06:05:58.024554+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "52e230d831abb06d8a66a85518499b62bb1c55804ba44142d98cbdc3fbd3328d",
+        "test_runs": [
+          "20261129T005301-3934881"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+ "work": "WORK-000041",
+ "runs": [
+  {
+   "at": "2026-11-29T07:08:45.591868+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000041",
+   "request": "2026-11-28-prompt-30-the-electric-bell-co-req-chat-20261128-057.md",
+   "request_id": "REQ-CHAT-20261128-057",
+   "request_fingerprint": "71a21bfb61410be46b80fd73f67d7483bf48eab8747e677e4a4e0ac1e6cd35fc",
+   "request_code_paths": [
+    "demos/scenarios/electric-bell.json",
+    "src/core/coupling/ElectricBell.cpp",
+    "src/core/coupling/ElectricBell.h",
+    "tests/core/test_electric_bell.cpp"
+   ],
+   "test_runs": [
+    "20261129T015841-250604"
+   ],
+   "evidence": [
+    "VER-000049"
+   ],
+   "head": "b0de421b21de59494d8eaaf52d9734aba1c047d6",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

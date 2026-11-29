@@ -51,6 +51,7 @@
 #include "PluginsDialog.h"
 #include "AutomationServer.h"
 #include "AutomationServerDialog.h"
+#include "NarrationOverlay.h"
 #include "PresenterOverlay.h"
 #include "PythonConsole.h"
 #include "PythonSession.h"
@@ -1358,7 +1359,17 @@ bool MainWindow::startLivingWaveEngine()
 
 void MainWindow::connectDemos()
 {
+    // The narration overlay lies over the window, so the audience reads it and a recording shows it.
+    narrationOverlay_ = new NarrationOverlay(this);
     demos_ = new DemoController(*this, this);
+    connect(narrationOverlay_, &NarrationOverlay::nextRequested, demos_, &DemoController::next);
+    connect(narrationOverlay_, &NarrationOverlay::backRequested, demos_, &DemoController::back);
+    connect(narrationOverlay_, &NarrationOverlay::pauseToggled, this, [this](bool pause) {
+        if (pause)
+            demos_->pause();
+        else
+            demos_->resume();
+    });
     demos_->setResourceRoot(ResourcePaths::locate().resourceRoot);
     ui_->demoStudioPanel->setController(demos_);
     ui_->demoStudioPanel->setConfirmation([this] { return confirmDiscardChanges(); });
@@ -1427,6 +1438,8 @@ void MainWindow::setPresenterMode(bool on)
         statusBar()->show();
         logInfo("demo", "presenter mode off");
     }
+    if (narrationOverlay_)
+        narrationOverlay_->setNextShortcutEnabled(!on);  // the presenter bar owns Page Down
     const QSignalBlocker block(ui_->actionPresenterMode);
     ui_->actionPresenterMode->setChecked(on);
     // The F11 / presenter actions still work without the menu bar.

@@ -148,6 +148,191 @@ An unknown reference, a material without acoustic density and sound speed,
 and a region with neither a material nor a treatment are refused, with the
 place where they are used.
 
+## Acoustic models (`src/core/acoustics`, `src/core/fdtd`)
+
+The acoustic domain is the first to apply its equations to the description.
+The models start from the equations of a heterogeneous medium; the
+homogeneous wave equation is not applied to a structure.
+
+### In time and space: the full-wave solver (`fdtd/StructureGrid.h`)
+
+The solver steps
+
+    rho dv/dt = -grad p
+    dp/dt     = -K div v - gamma p + K q,      K = rho c^2
+
+on a staggered grid with one material per cell. A face uses the mean density
+of its two cells, which keeps the pressure and the normal velocity continuous
+across an interface. Nothing is added to the equations for a structure:
+
+- `rasterizeStructure` writes an assembly into the grid. A cell takes the
+  material at its centre; regions with treatment `rigid` or
+  `pressure-release` become the solver's own cell kinds. The report gives the
+  cells per material, the number of cells across the smallest feature (with a
+  warning below about four) and what the grid does not hold.
+- `applyMediumField` sets a box of cells from a property field (density,
+  speed of sound, attenuation as functions of position): exactly when the
+  field has few distinct values, otherwise in a stated number of levels. A
+  level takes the mean density and the mean compressibility of its cells, and
+  the largest deviation of a cell from its field value is reported.
+
+Fidelity: transient spatial model. Limits: stepped geometry; at most 255
+materials in a grid; solids as fluids (no shear waves); embedded lumped
+resonators and interface conditions other than continuity are not written
+into the grid by these functions and are listed as not represented;
+validated in two dimensions.
+
+### In frequency: layered fluids (`acoustics/LayeredAcoustics.h`)
+
+Each layer obeys the Helmholtz equation with its own wavenumber
+`k = w/c - j alpha`; at an interface the pressure and the normal particle
+velocity are continuous. The state `(p, v)` is carried through a layer of
+thickness `d` by
+
+    | cos(kx d)         j Z sin(kx d) |
+    | j sin(kx d) / Z   cos(kx d)     |,     Z = rho w / kx,
+
+with `kx = sqrt(k^2 - ky^2)` at oblique incidence. From the product of the
+layers' matrices follow the reflection and transmission between two
+half-spaces, the reflected, transmitted and absorbed power fractions, the
+Bloch wavenumber of the repeated cell, `cos(q a) = (M11 + M22) / 2`, and its
+stop bands.
+
+Fidelity: analytical unit-cell model. Limits: plane waves; ideal fluids with
+the stated attenuation; a solid layer is a fluid with its longitudinal speed,
+which is exact at normal incidence only.
+
+### Bloch waves of a periodic fluid (`acoustics/BlochAcoustics.h`, `metastructure/Dispersion.h`)
+
+For a cell repeated without end, a wave of the linear equations can be
+written as `p(x + a) = p(x) exp(i k.a)` for every lattice translation `a`
+(Bloch-Floquet), with the Bloch wavevector `k`. The equation is that of a
+heterogeneous fluid,
+
+    div( (1/rho) grad p ) + (w^2 / K) p = 0,
+
+with the density inside the divergence: this is what keeps the pressure and
+the normal velocity continuous at an interface. Writing
+`p = sum_G p_G exp(i (k+G).x)` over the reciprocal lattice gives, for each
+`k`, the Hermitian generalized eigenproblem
+
+    sum_G' s(G - G') (k+G).(k+G') p_G' = w^2 sum_G' e(G - G') p_G',
+
+with `s` and `e` the Fourier coefficients of `1/rho` and `1/K` over the cell,
+truncated to `N` harmonics per translation.
+
+What the truncation does, and how the error is measured:
+
+- **Two and three dimensions:** the Galerkin method on plane waves. Every
+  frequency is an upper bound that falls toward the exact value as `N`
+  grows; for discontinuous properties the error falls as `1/N`. It is small
+  for heavy inclusions in a light fluid (rods in air) and largest for light
+  inclusions in a heavy fluid (bubbles in water), where a warning is given.
+- **One dimension:** the inverse rule (the inverse of the coefficient matrix
+  of `rho`), which converges far faster for layers.
+- **Convergence:** each band structure carries the largest relative change
+  of its frequencies at the path's nodes against a coarser truncation.
+
+Assumptions, stated with every result: the infinite periodic cell; fluids
+without loss or flow; properties independent of frequency; solids as fluids.
+Refused, not approximated: rigid and pressure-release regions, embedded
+lumped resonators, interface conditions other than continuity. Attenuation
+is ignored, and the result says so. Fidelity: modal model.
+
+**Paths.** `highSymmetryPath` gives the usual path of each lattice kind:
+
+| Lattice | Path |
+|---|---|
+| chain | G - X |
+| square | G - X - M - G |
+| rectangular | G - X - S - Y - G |
+| triangular, hexagonal | G - M - K - G, with `K = (2 b1 + b2) / 3` |
+| cubic | G - X - M - G - R - X |
+| custom | G - A - C - B - G: a path, not known to bound the irreducible zone |
+
+A custom path is a list of labelled nodes in reduced coordinates.
+
+**Gaps.** `findBandGaps` reports the intervals without a mode at any sampled
+wavevector of the path: lower and upper edge, where they lie, width, and
+width relative to the centre. `findDirectionalGaps` does the same along one
+segment, and `partialGaps` lists the directional gaps that are not gaps of
+the whole path. A gap seen along one direction only is never reported as
+complete. `pathBoundsIrreducibleZone` says whether the path is the usual
+boundary of the lattice kind's irreducible zone, and `zoneGrid` gives
+wavevectors over the whole zone for a direct check.
+
+A band gap is a property of the infinite periodic cell. In a finite
+structure it appears as a band of low transmission whose depth grows with
+the number of cells.
+
+### Dispersion curves and modes as an analysis (`coupling/EngineeredStructureAnalyses.h`, `acoustics/BlochModes.h`)
+
+The analysis `acoustic.periodic-bands` computes the band structure of a
+functional structure whose settings hold the description:
+
+| Setting | Meaning |
+|---|---|
+| `cell` or `structure` | a unit cell, or an assembly (its base cell is analysed) |
+| `parameters` | `{ "<structure key>": <number or parameter id> }`: design parameters of the functional structure that drive the geometry, e.g. `"region/inclusion/radius": "r"` |
+| `harmonics`, `bands`, `pointsPerSegment` | the truncation, the number of bands, the path sampling |
+| `path` | a custom reciprocal path (nodes with labels and reduced coordinates); default: the lattice's high-symmetry path |
+| `mode` | `{ "point": <node label or point index>, "band": <n>, "gridSize": <n> }`: the mode to inspect |
+| `materialFrequencyHz` | where frequency-dependent material values are read |
+
+Models: `acoustic.bloch.plane-wave` (modal) and, for one-dimensional cells of
+layers, `acoustic.bloch.layered-transfer-matrix` (analytical: the roots of
+`cos(q a) = (M11 + M22) / 2`). The two are compared in the tests.
+
+The result holds one curve per band over the distance along the path, the
+gaps of the whole path (`details.gaps`), the directional gaps that are not
+gaps of the whole path (`details.directionalGaps`), whether the path bounds
+the irreducible zone, the eigenfrequencies at the chosen point (`modes`), the
+long-wave speed along the first translation, and the convergence. A Bloch
+analysis is of the cell repeated without end: gradings, defects and placed
+cells of an assembly are not in it, and a warning says so.
+
+**Mode inspection.** For the chosen point and band the report gives the
+complex pressure on a grid of the cell (largest magnitude one), and:
+
+- the share of `|p|^2` and of the potential energy `|p|^2 / K` in the
+  background and in each region, next to the share of the cell they cover;
+- the participation ratio `(mean |p|^2)^2 / mean |p|^4` (1 for a uniform
+  magnitude, small for a concentrated mode) and the point of largest `|p|`;
+- the group velocity along the wavevector, by a centred difference of the
+  band, and its ratio to the long-wave speed;
+- the parity under the mirror that keeps the wavevector, when the cell has
+  that mirror. An antisymmetric mode cannot be excited by a plane wave
+  travelling along the wavevector (a "deaf" band): it appears in the band
+  structure and not in a normal-incidence transmission.
+
+The classification states only what these numbers support: `extended`
+(participation above 0.5), `concentrated` or `concentrated in <region>`
+(participation below 0.25, or a region holding more than 60 % of `|p|^2` and
+more than twice its share of the cell), `flat band` (group velocity below
+5 % of the long-wave speed away from the zone centre), `antisymmetric
+(deaf)`. Otherwise the mode is `unclassified`. The evidence is listed with
+every statement.
+
+### Elastic waves
+
+Not implemented for engineered structures. The mechanical domain has
+structural elements (beams, plates, membranes, solids) and the Bloch bands of
+a one-dimensional periodic rod. There is no elastodynamic field solver for
+two- or three-dimensional phononic structures, and no result of this work
+claims one. The description (`src/core/metastructure`) and the dispersion
+data are domain independent, so an elastic solver can use them unchanged.
+
+### Fidelity classes (`metastructure/Fidelity.h`)
+
+| Class | Used by |
+|---|---|
+| analytical unit-cell model | layered transfer matrices; the resonator-loaded duct; the mass-in-mass lattice |
+| reduced-order model | lumped resonators; the split-ring circuit |
+| modal model | Bloch eigenproblems; structural modes |
+| frequency-domain spatial model | the steady field of a full-wave run at one frequency |
+| transient spatial model | the full-wave solver |
+| fully coupled multiphysics model | the Coupled Energy-Matter Engine |
+
 ## Where a structure lives in a project
 
 A structure is a functional structure of the project (ADR-000221): its

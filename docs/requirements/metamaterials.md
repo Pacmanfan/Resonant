@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..017`
+**Owner of:** `RES-META-001..021`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -200,3 +200,103 @@ materials are listed for traceability; the solvers apply continuity). An
 unknown reference, a material without acoustic properties and a region
 without material or treatment are refused, naming where they are used.
 *Verification:* `StructureMaterials.*` (`tests/core/test_metastructure_materials.cpp`).
+
+### RES-META-018 — Acoustic models of engineered structures, with stated fidelity
+
+The acoustic models of an engineered structure start from the equations of
+the medium they are applied to, not from the homogeneous wave equation:
+
+* **Heterogeneous fluids.** Density, bulk modulus (or speed of sound),
+  impedance and attenuation vary in space. In the time domain the full-wave
+  solver steps `rho dv/dt = -grad p`, `dp/dt = -K div v - gamma p` with one
+  material per cell, the mean density on a face keeping pressure and normal
+  velocity continuous at interfaces; a structure (an assembly of unit cells)
+  is written into its grid, and a continuous property field is represented
+  exactly or in a stated number of levels with the largest deviation
+  reported.
+* **Layered fluids in the frequency domain.** Each layer obeys the Helmholtz
+  equation with its own wavenumber; pressure and normal particle velocity are
+  continuous at interfaces. Reflection, transmission and absorbed power of a
+  stack between two half-spaces at normal and oblique incidence (including
+  beyond the critical angle), and the Bloch wavenumber and stop bands of a
+  repeated cell.
+* **Sources and boundaries** are those of the full-wave solver: volume
+  velocity sources, rigid, pressure-release, impedance and absorbing faces.
+* **Limits, stated with every result:** a structure is stepped at the cell
+  size, and the number of cells across its smallest feature is reported; a
+  solid is a fluid with its density and longitudinal speed (no shear waves:
+  there is no elastic metamaterial field solver, and none is claimed);
+  embedded lumped resonators and interface conditions other than continuity
+  are listed as not represented where a model does not hold them.
+* **Fidelity.** Every result names one of the six classes of RES-META-014
+  with the assumptions of that class.
+
+The two formulations are checked against each other on the same structure:
+the transmission of a periodic stack from the full-wave solver against the
+transfer matrices, in pass bands and inside the stop band.
+*Verification:* `LayeredAcoustics.*`, `StructureGrid.*`, `Fidelity.*` (`tests/core/test_structure_acoustics.cpp`); `ReferenceResults.*`.
+
+### RES-META-019 — Bloch–Floquet analysis of periodic fluids
+
+For a unit cell repeated without end, the Bloch waves
+`p(x + a) = p(x) exp(i k.a)` of the heterogeneous acoustic equation
+`div((1/rho) grad p) + (w^2/K) p = 0` are computed for any lattice in one,
+two or three dimensions by a plane-wave expansion over the reciprocal
+lattice, a Hermitian generalized eigenproblem at each wavevector. The
+formulation and its assumptions are stated with every result: the infinite
+periodic cell (a finite structure approaches it away from its ends), fluids
+without loss or flow, properties independent of frequency, solids as fluids.
+The discretization is stated and its error measured: in two and three
+dimensions the Galerkin form, whose frequencies are upper bounds that fall as
+the basis grows; in one dimension the inverse rule for the density; the
+largest relative change of the reported frequencies against a coarser
+truncation is part of the result, with a warning when it is large (light
+inclusions in a heavy fluid converge slowly). Rigid and pressure-release
+regions, embedded lumped resonators and interface conditions other than
+continuity are refused, not approximated; attenuation is ignored and the
+result says so. Reciprocal paths and band structures are data shared by every
+wave domain (`src/core/metastructure/Dispersion.h`), with the usual
+high-symmetry path of each lattice kind and custom paths.
+Validated against: a homogeneous cell (the empty lattice, exact); the layered
+dispersion relation (closed form); the quasi-static mixing rule for long
+waves; reference frequencies computed by another program with analytical
+Fourier coefficients; mass-spring chains' closed forms through the shared
+band-structure data.
+*Verification:* `Dispersion.*`, `AcousticBloch.*` (`tests/core/test_acoustic_bloch.cpp`).
+
+### RES-META-020 — Band gaps, complete and directional
+
+Gaps are found from a band structure as frequency intervals without a
+propagating mode at any sampled wavevector, each with its lower and upper
+edge, where on the path the edges lie, its width and its width relative to
+its centre. A gap is reported as complete on the path, or as directional with
+the segment it holds on; a gap seen along one direction only is never
+reported as complete. Whether the path bounds the irreducible zone of the
+lattice is stated, and a gap can be checked over the whole Brillouin zone.
+The eigenvalue convergence of the band structure accompanies the gaps.
+*Verification:* `Dispersion.GapsOfLumpedLatticesFollowTheirClosedForms`, `AcousticBloch.LayeredCellFollowsTheClosedFormDispersionRelation`, `AcousticBloch.CompleteAndDirectionalGapsAreToldApartAndHoldOverTheWholeZone`.
+
+### RES-META-021 — Dispersion curves, band display data and mode inspection
+
+Frequency against wavevector is available as an analysis of a functional
+structure (`acoustic.periodic-bands`): one-dimensional dispersion and
+two-dimensional reciprocal-space paths, the usual high-symmetry path of the
+lattice kind or a custom path, with two models that are compared on layered
+cells - the plane-wave expansion (modal) and the closed-form layered
+relation (analytical). The result carries what a band diagram needs: one
+curve per band over the path's distance, the node positions and labels, the
+gaps of the whole path and the directional gaps with their extent, the
+eigenfrequencies at a chosen point of the path, the long-wave speed, the
+convergence, and the statement whether the path bounds the irreducible zone.
+The structure's description is stored in the analysis settings, so design
+parameters of the functional structure drive the cell, and studies,
+optimization, services, Python and MCP apply unchanged. A point of a curve
+can be chosen and its mode inspected: the complex pressure on the cell, the
+share of the pressure and of the potential energy in the background and in
+each region next to their share of the cell, the participation ratio, the
+group velocity, the parity under the mirror that keeps the wavevector, and a
+classification - extended, concentrated (in a region), flat band,
+antisymmetric (deaf) - that is given only where these numbers support it and
+is "unclassified" otherwise, always with its evidence. An assembly's
+gradings and defects are not part of a Bloch analysis, and the result says so.
+*Verification:* `PeriodicBandsAnalysis.*`, `BlochModes.*` (`tests/core/test_periodic_bands_analysis.cpp`); `ReferenceResults.*`.

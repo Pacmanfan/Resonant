@@ -551,3 +551,130 @@ content revision. Deriving a revision is refused when:
 An architecture that another one derives from is not replaced in place: a
 change to it is refused with the revisions that depend on it.
 *Verification:* `MatterElements.ARevisionNamesItsSourceAndNeverOverwritesIt`; `MatterServices.ARevisionIsDerivedAndItsSourceIsProtected`; `MatterApiTests.test_elements_origins_and_a_derived_revision`.
+
+### RES-FAM-033 — Levels, and references that are never copies
+
+An architecture may state the level it describes: constituent, microstructure,
+unit cell, mesostructure, component or assembly. It may refer to the
+lower-level descriptions it is built from. A reference holds the id of its
+target and, optionally, the revision it was made against. It never holds a
+copy: a unit cell is defined once, however many regions and components use it.
+
+What can be referred to:
+- another architecture of the project;
+- a multiscale representation (a crystal, an RVE, an effective material);
+- a unit cell of a wave structure (named; resolved by the wave-structure
+  analyses, RES-META-015);
+- a library material, which is the constituent level;
+- a scene object's engineering geometry, or an imported file.
+
+The validation refuses:
+- a reference to nothing, or to something that does not exist;
+- a reference that does not go to a lower level, when both levels are stated;
+- a cycle, and a reference of an architecture to itself;
+- a region the architecture does not define.
+
+It warns about a reference pinned to a revision its target has left (stale).
+The hierarchy of an architecture is reported as a tree: each reference
+resolved to its target, with the level, the pinned and the current revision,
+and the target's own references. Its deep revision changes when anything
+below changes; its own content revision does not. Where a description is used
+is reported too, and an architecture that others refer to is not deleted
+under them. Architectures without a level or references are stored as before.
+*Verification:* `MatterHierarchy.ALowerLevelIsReferencedAndNeverCopied`, `MatterHierarchy.AReferencePinnedToARevisionTheTargetHasLeftIsStale`, `MatterHierarchy.WhatDoesNotDescendIsRefused`, `MatterHierarchy.ArchitecturesWithoutAHierarchyAreUnchanged`; `MatterServices.AComponentRefersToItsUnitCellAndTheCellIsNotDeletedUnderIt`.
+
+### RES-FAM-034 — User-defined architecture from the existing geometry tools
+
+A reference says how the geometry it stands for is constructed, and keeps the
+source and its revision:
+- **parametric:** a scene object's engineering geometry. Its revision is the
+  content key of the geometry's kind and parameters, so a changed parameter
+  makes the reference stale.
+- **imported:** a file, with its checksum as the recorded revision. A missing
+  source is refused; a missing checksum is a warning.
+- **procedural:** a generated representation (a seeded RVE) or a unit cell.
+- **unit-cell assembly:** a lower-level cell with the number of cells in
+  three directions.
+- **spatial assignment:** regions with their own extent and material
+  (RES-FAM-005).
+- **Boolean construction:** recorded with its operation and operands.
+  Resonant has no solid Boolean operations: the validation says that the
+  resulting solid is not computed.
+
+Users are not restricted to the architectural families.
+*Verification:* `MatterHierarchy.ConstituentsGeometryAndTheConstructionsOfUserDefinedArchitecture`.
+
+### RES-FAM-035 — Architectural families are geometry with their own parameters
+
+A family is a reusable starting point for the internal geometry of a material.
+It is not a restriction: user-defined geometry stays available (RES-FAM-034).
+The families are:
+- **strut lattices:** cubic, octet-truss and tetrahedral (the connectivity of
+  diamond), with a cell size and a strut diameter;
+- **sheet lattices:** gyroid, diamond and primitive, about a triply periodic
+  level set, with a cell size and a wall thickness;
+- **closed cells:** cubic cells with walls on their faces;
+- **custom implicit surfaces:** solid where a sampled scalar field is below a
+  level.
+
+Each family defines which points of its cell are solid. From that follow:
+- the relative density, by a closed form where one exists (stated as exact or
+  as first order in the slenderness) and by a count on the cell otherwise, with
+  the count's own error;
+- the cell on a voxel grid, and as a voxel RVE of the multiscale model
+  (RES-MSC-005);
+- the union of several families in one cell (a hybrid lattice);
+- the parameter value that reaches a relative density, refused when the
+  family's description cannot reach it;
+- the relative density of each cell of a graded lattice.
+
+Parameters are checked: a missing or non-positive one, and struts or walls
+too stout for the description, are refused with the limit.
+*Verification:* `MatterFamilies.EveryFamilyOfTheRequestIsThereWithItsOwnParametersAndRelations`, `MatterFamilies.TheCubicLatticeMatchesItsExactClosedForm`, `MatterFamilies.StrutAndSheetLatticesApproachTheirFirstOrderFormsWhenSlender`, `MatterFamilies.TheCellSizeScalesTheGeometryAndADensityIsReachedThroughItsParameter`, `MatterFamilies.HybridsCustomSurfacesAndTheCellAsAnRve`.
+
+### RES-FAM-036 — Families do not share one behaviour
+
+Each family lists its own relations between the relative density and a
+relative property, each with its direction, its validity and its source. A
+relation is never borrowed from another family, and a family without a
+defensible relation for a property has none: the tetrahedral lattice states no
+stiffness relation. Whether a family is stretch- or bending-dominated, or
+depends on the direction, is part of its description.
+
+A feature that names a family takes its volume fraction from the family's
+geometry (basis `family`). A stated fraction that disagrees with the geometry
+is reported. A family whose shape or parameters do not fit the feature is
+refused.
+*Verification:* `MatterFamilies.ConductionThroughTheCellsFollowsEachFamilysOwnRelation` (the voxelized cells solved by the potential homogenization, independent of the relations), `MatterFamilies.AFeatureOfAFamilyTakesItsRelativeDensityFromIt`; `MatterServices.FamiliesFunctionsAndTheLaminaOfAComposition`.
+
+### RES-FAM-037 — Composites keep the reinforcement's direction
+
+A unidirectional lamina of aligned fibres in a matrix is estimated by:
+- the rule of mixtures for E1 and nu12 of continuous fibres;
+- Halpin–Tsai for E2 (shape factor 2) and G12 (shape factor 1), and for E1 of
+  discontinuous fibres (shape factor twice the aspect ratio).
+
+The estimate is given with its method, its validity and its assumptions. The
+constituents' moduli come from the library; a missing one is refused, never
+substituted. The lamina becomes a region's in-plane orthotropic set, with the
+provenance `estimated`. Its 1 axis is the fibre direction: the region's
+orientation and the layer's in-plane angle place it, and lamination theory
+turns it (RES-FAM-011). Particle composites use the estimators with bounds of
+RES-FAM-008, and laminates and multilayers are the stacks of RES-FAM-006.
+*Verification:* `MatterFamilies.FibreCompositesKeepTheFibreDirectionAndReduceToTheirLimits`.
+
+### RES-FAM-038 — A declared function has a measurable objective or a documented intent
+
+Every kind of function names the physical quantity that measures it, and the
+analyses' metrics that give it (none, where no analysis here measures it). A
+declared function is reported as:
+- **measurable:** it states a target, and an analysis gives a metric for it;
+- **stated:** it states a target that no analysis here measures;
+- **intent:** it states no target, only a documented design intent;
+- **label:** neither. The validation warns, and no performance is inferred.
+
+The kinds cover stiffness, flexibility, vibration isolation, acoustic
+absorption, wave redirection, thermal insulation and conduction, electrical
+conduction and insulation, energy storage, energy conversion and structural
+health monitoring, beside the kinds of RES-FAM-012.
+*Verification:* `MatterFamilies.ADeclaredFunctionIsAMeasurableObjectiveAnIntentOrOnlyALabel` (every named metric exists in the analyses' catalogue).

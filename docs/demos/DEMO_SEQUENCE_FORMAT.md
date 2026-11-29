@@ -12,7 +12,18 @@
 Every step: a stable `id`, a `description` (shown to the presenter), an
 `action`, `params`, optional `expect`, `timeoutSeconds` (default 60; a bound
 for failure, never a reason for success), `onFailure` (`stop` or `continue`),
-optional `notes` and `screenshot`, and an optional `caption`.
+optional `notes` and `screenshot`, an optional `caption` and an optional
+`narration`.
+
+**Narration** (REQ-CHAT-20261128-183, `DEMO_STANDARD.md`) is what the step
+says: `"narration": "One or two sentences."`, or with a recorded voice-over
+`"narration": {"text": "...", "audio": "demos/audio/<demo>/<step>.wav"}`.
+- The text is shown in the narration overlay and spoken.
+- Its provenance is the caption's; without a caption it is `explanatory`, and
+  explanatory narration holds no number.
+- The recording is a `.wav` file inside the resources that must exist.
+- A `pause` step without `narration` is narrated by its `text`.
+- Narration is optional: a sequence without it runs as before.
 
 **Captions** (REQ-CHAT-20261128-011) tell the viewer what the step shows and
 where its numbers come from: `"caption": {"text": "...", "provenance": "..."}`.
@@ -47,7 +58,7 @@ with the step in the run manifest.
 | `python` | `code` (`${runDirectory}` is replaced), `label`, `sendProject` | runs code in the console's worker |
 | `help` | `topic` | opens a help topic |
 | `capture` | `name`, `target`, `size`, `open`, `annotations`, `directory`, `page` | writes a screenshot (and an annotated copy) |
-| `pause` | `text` | narration: waits for Next |
+| `pause` | `text` | narration without an action: waits for Next (or holds for the narration's duration when the run follows the narration) |
 | `presenter` | `on` | presenter mode on or off |
 | `expect` | the checks | checks the state |
 | `export` | `method` (a read-only method of the automation contract, `Service/Method`), `request` (its JSON), `file` (a plain name in the run folder) | writes the response as JSON into the run folder; the manifest lists the file with its SHA-256. A method that changes the project is refused |
@@ -61,3 +72,12 @@ with the step in the run manifest.
 Validation refuses unknown actions, duplicate step ids, missing required
 parameters, non-positive time limits and screenshot names that are not plain
 `.png` file names.
+
+## Tours (resonant.demo-tour, version 1)
+
+`demos/tours/<id>.json` names demonstrations to be walked one after the other:
+`{"format": "resonant.demo-tour", "version": 1, "id", "name", "description",
+"demos": [...]}`. A stop is a demonstration id, or `{"demo", "optional",
+"narration"}`. The introduction is explanatory (no number). A demonstration
+named twice, an empty tour, or a missing stop that is not optional is refused.
+See `DEMO_STANDARD.md`.
