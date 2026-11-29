@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-123",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:59-05:00",
+  "created_utc": "2026-11-28T16:51:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 34 \u2014 ADAPTIVE RESONANT SYSTEMS\n## Nonlinear Dynamics, Intelligent Resonance Tracking, Feedback Control, and Adaptive Energy Capture\n\n**Project:** RESONANT \u2014 Wave Field Engineering Studio  \n**Milestone:** 34  \n**Type:** Major physics, dynamics, and control-system capability  \n**Priority:** Foundational engineering expansion\n\n---\n\n# 1. Mission\n\nImplement a general-purpose **Nonlinear Dynamics and Adaptive Resonant Systems** capability in RESONANT.\n\nThe objective is to extend the application from analyzing structures and systems with fixed properties into engineering systems whose dynamic behavior can change in response to excitation, operating conditions, sensor measurements, and control inputs.\n\nReal physical systems do not always behave linearly.\n\nTheir resonant frequencies can depend on amplitude. Their stiffness can change with deformation. Their damping can depend on velocity, temperature, or material state. Multiple resonators can interact. Their response can exhibit hysteresis, bifurcations, mode coupling, and complex transient behavior.\n\nFurthermore, an engineered system may need to change its operating state dynamically to maintain performance as its environment changes.\n\nRESONANT must gain the ability to model, analyze, control, and optimize these behaviors.\n\nThis milestone establishes five integrated capabilities:\n\n1. Nonlinear physical dynamics.\n2. Resonance tracking and adaptive tuning.\n3. Feedback control and state estimation.\n4. Adaptive multi-resonator systems.\n5. Joint physical and control-system optimization.\n\nThe initial flagship application will be an adaptive resonant energy harvester building on Milestone 33.\n\nHowever, the architecture must be domain-independent and reusable across mechanical, acoustic, electrical, and other supported physical systems.\n\n**The goal is not to make a system appear intelligent. The goal is to calculate and demonstrate how a physical system responds to changing conditions, what control action it takes, whether that action is stable, and whether it produces a measurable improvement.**\n\n---\n\n# 2. Architectural reconnaissance\n\nBefore implementation, audit the existing application.\n\nInspect:\n\n- Mechanical dynamics and structural solvers.\n- Modal analysis and forced response.\n- Electric Bell and coupled energy-conversion infrastructure.\n- Resonant Energy Harvester from Milestone 33.\n- Acoustic propagation and metamaterial systems.\n- Architected matter and dynamic material state.\n- Existing transient and frequency-domain solvers.\n- Optimization and inverse-design infrastructure.\n- Experimental Laboratory.\n- Measurement acquisition and signal-processing infrastructure.\n- Automation and scripting systems.\n- Universal Scientific Visualization Engine.\n- Demo Studio.\n- Project serialization and revision management.\n\nIdentify existing capabilities that can be reused.\n\nIn particular, determine whether the application already contains:\n\n- Time-domain integration.\n- Nonlinear constitutive models.\n- State-space representations.\n- Differential-equation solvers.\n- Parameter sweeps.\n- Eigenvalue analysis.\n- Signal filtering.\n- Feedback or automation primitives.\n- Sensitivity analysis.\n- Uncertainty propagation.\n\nDo not duplicate existing functionality.\n\nCreate an architecture map and capability matrix identifying:\n\n- Implemented and reusable.\n- Implemented but requiring extension.\n- Missing and required.\n- Deferred to future milestones.\n\nVerify implementation through source inspection and tests. Do not infer capability from class names or documentation alone.\n\n---\n\n# 3. General nonlinear dynamics framework\n\nEstablish reusable infrastructure for nonlinear dynamic systems.\n\nA nonlinear system should be representable through a general state evolution model:\n\n\\[\n\\dot{x}=f(x,u,p,t)\n\\]\n\n\\[\ny=g(x,u,p,t)\n\\]\n\nwhere:\n\n- \\(x\\) is the system state.\n- \\(u\\) is the external input or control input.\n- \\(p\\) is the parameter set.\n- \\(t\\) is time.\n- \\(y\\) is the observable output.\n\nFor second-order mechanical systems, support an appropriate formulation such as:\n\n\\[\nM(q)\\ddot q+C(q,\\dot q)\\dot q+K(q)=F(q,\\dot q,u,t)\n\\]\n\nThe framework must accommodate nonlinear forces, nonlinear damping, nonlinear stiffness, coupled states, and time-varying parameters where supported.\n\nThe model must distinguish between:\n\n- Physical state variables.\n- Model parameters.\n- External excitation.\n- Control inputs.\n- Measured outputs.\n- Derived observables.\n\nPreserve units and dimensional consistency throughout.\n\n## 3.1 Nonlinear model components\n\nCreate reusable nonlinear model components rather than hardcoding nonlinear behavior into individual applications.\n\nPrioritize:\n\n- Polynomial stiffness.\n- Amplitude-dependent stiffness.\n- Nonlinear damping.\n- Velocity-dependent drag.\n- Nonlinear restoring forces.\n- Piecewise constitutive behavior.\n- Saturation.\n- Dead zones.\n- Hysteresis models where supported.\n- State-dependent parameters.\n- Coupled nonlinear forces.\n\nEach model component must expose its mathematical definition, parameters, units, applicable range, and known limitations.\n\nDo not permit arbitrary nonlinear expressions to bypass dimensional or numerical validation.\n\n## 3.2 Nonlinear oscillator foundation\n\nImplement a validated nonlinear oscillator reference model.\n\nStart with the Duffing oscillator:\n\n\\[\nm\\ddot{x}+c\\dot{x}+kx+\\alpha x^3=F\\cos(\\omega t)\n\\]\n\nwhere:\n\n- \\(m\\) is mass.\n- \\(c\\) is damping.\n- \\(k\\) is linear stiffness.\n- \\(\\alpha\\) is the cubic stiffness coefficient.\n- \\(F\\) is forcing amplitude.\n- \\(\\omega\\) is forcing angular frequency.\n\nSupport:\n\n- Hardening behavior.\n- Softening behavior.\n- Linear behavior as a limiting case.\n- Free response.\n- Forced response.\n- Transient response.\n- Steady-state response.\n\nThe model must demonstrate amplitude-dependent resonance and distinguish hardening from softening behavior.\n\nUse analytical or independently established numerical reference cases to validate the implementation.\n\n---\n\n# 4. Nonlinear resonance analysis\n\nExtend resonance analysis beyond linear frequency-response curves.\n\nImplement a nonlinear resonance analysis framework capable of identifying changes in response as excitation amplitude and frequency vary.\n\nSupport:\n\n- Frequency sweeps.\n- Amplitude sweeps.\n- Upward and downward frequency sweeps.\n- Transient response analysis.\n- Steady-state response detection.\n- Amplitude-dependent resonance.\n- Hysteresis.\n- Multiple stable response branches where supported.\n- Jump phenomena.\n- Nonlinear mode interaction where supported.\n\n## 4.1 Frequency-response analysis\n\nA conventional linear frequency-response curve is insufficient for nonlinear systems.\n\nProvide nonlinear response diagrams showing response amplitude as a function of excitation frequency and amplitude.\n\nAllow the user to compare:\n\n- Linear prediction.\n- Nonlinear steady-state response.\n- Transient response.\n- Up-sweep behavior.\n- Down-sweep behavior.\n\nDo not assume that the steady-state solution is unique.\n\nWhere multiple response branches exist, show the branches and their stability status when that status has been established.\n\n## 4.2 Bifurcation analysis\n\nImplement a staged bifurcation-analysis capability.\n\nPrioritize:\n\n- Saddle-node bifurcations.\n- Period-doubling behavior.\n- Limit cycles.\n- Hopf bifurcations where the underlying model supports their identification.\n- Parameter-dependent stability changes.\n\nProvide parameter continuation where feasible.\n\nUse established numerical methods and validation cases.\n\nDo not label a change in a plotted curve as a bifurcation without evidence from the appropriate mathematical analysis.\n\n## 4.3 Stability analysis\n\nFor equilibrium states and periodic responses, provide stability analysis appropriate to the system.\n\nPotential techniques include:\n\n- Linearization around equilibrium.\n- Eigenvalue analysis of the linearized system.\n- Jacobian analysis.\n- Floquet multipliers for periodic solutions.\n- Lyapunov-based methods where supported.\n\nClearly distinguish local stability from global stability.\n\nDo not imply that a locally stable equilibrium guarantees stability under arbitrary disturbances.\n\n---\n\n# 5. Nonlinear coupling and interacting resonators\n\nExtend the dynamics framework to systems containing multiple interacting resonators.\n\nSupport:\n\n- Mechanically coupled oscillators.\n- Coupled resonant beams.\n- Coupled membranes.\n- Resonator arrays.\n- Nonlinear coupling terms.\n- Amplitude-dependent coupling where supported.\n- Shared support structures.\n- Coupled resonator and transducer models.\n\nInvestigate:\n\n- Mode splitting.\n- Energy transfer between resonators.\n- Internal resonance.\n- Nonlinear synchronization.\n- Energy localization.\n- Beating.\n- Mode interaction.\n- Energy exchange between coupled modes.\n\nUse appropriate mathematical models for each effect.\n\nFor example, coupled Duffing oscillators may be represented as:\n\n\\[\nm_1\\ddot{x}_1+c_1\\dot{x}_1+k_1x_1+\n\\alpha_1x_1^3+\nk_c(x_1-x_2)=F_1(t)\n\\]\n\n\\[\nm_2\\ddot{x}_2+c_2\\dot{x}_2+k_2x_2+\n\\alpha_2x_2^3+\nk_c(x_2-x_1)=F_2(t)\n\\]\n\nExtend the model only as required by the actual physical configuration.\n\nDo not treat independently simulated resonators as a physically coupled array.\n\n## 5.1 Energy transfer visualization\n\nUse the existing visualization engine to show energy exchange between resonators.\n\nDisplay:\n\n- Individual resonator energy.\n- Total system energy.\n- Coupling energy where defined.\n- Dissipation.\n- External work.\n- Energy transfer over time.\n\nThe visualization must reflect actual calculated state variables.\n\n---\n\n# 6. Adaptive physical systems\n\nIntroduce a general adaptive-system architecture.\n\nAn adaptive system must be capable of changing one or more physical or operational parameters in response to a defined objective, measurement, or control policy.\n\nExamples include:\n\n- Adjustable stiffness.\n- Adjustable damping.\n- Variable effective mass.\n- Tunable resonant boundary conditions.\n- Adjustable transducer loading.\n- Switchable resonant elements.\n- Configurable coupling.\n- Variable geometry where an actual actuator model exists.\n- Material-state adjustment where supported.\n\nDistinguish between three categories:\n\n**Passive adaptation**\n\nThe system changes its response through inherent physical nonlinearities or passive mechanisms.\n\n**Active adaptation**\n\nAn external actuator or control system changes a physical parameter.\n\n**Computational adaptation**\n\nThe controller changes a target, operating mode, or signal-processing strategy without changing the physical structure.\n\nDo not conflate these categories.\n\n## 6.1 Tunable resonator models\n\nImplement configurable tunable resonators with explicit physical parameters.\n\nFor example, a tunable stiffness model may be expressed as:\n\n\\[\nk=k(u)\n\\]\n\nwhere \\(u\\) is a control input.\n\nThe model must define:\n\n- Available tuning range.\n- Actuator dynamics.\n- Response time.\n- Physical limits.\n- Power consumption.\n- Hysteresis or backlash where applicable.\n- Rate limits.\n- Failure or saturation behavior.\n\nIf the physical actuator is not modeled, label the parameter change as an idealized control input rather than a physically realized mechanism.\n\n## 6.2 Tuning mechanisms\n\nProvide an extensible mechanism architecture.\n\nPotential mechanisms include:\n\n- Variable preload.\n- Adjustable mechanical boundary conditions.\n- Tunable electrical impedance.\n- Switchable resonator coupling.\n- Variable tension.\n- Adjustable effective stiffness.\n- Mechanically repositioned masses.\n- Controlled material-state changes where supported.\n\nOnly implement mechanisms with defensible physical models.\n\nDo not represent a parameter changing instantaneously if the real mechanism requires finite time or energy.\n\n---\n\n# 7. Resonance tracking\n\nImplement a reusable resonance-tracking service.\n\nIts purpose is to estimate the operating resonance from measurements or simulated signals and determine whether the current system should be retuned.\n\nSupport methods appropriate to the signal and system, such as:\n\n- Peak tracking.\n- Sliding-window spectral estimation.\n- FFT-based frequency estimation.\n- Phase-based tracking.\n- Frequency-response fitting.\n- Adaptive filtering where supported.\n- State estimation using a physical model.\n\nThe service must expose:\n\n- Estimated resonant frequency.\n- Confidence or uncertainty.\n- Tracking latency.\n- Update rate.\n- Signal quality.\n- Frequency drift.\n- Tracking error.\n- Loss-of-lock or invalid-estimate state.\n\nA resonance estimate must not be treated as exact when the signal-to-noise ratio, observation interval, or excitation spectrum does not support that precision.\n\n## 7.1 Tracking under changing excitation\n\nTest the tracker against:\n\n- Frequency drift.\n- Amplitude variation.\n- Broadband excitation.\n- Multiple nearby frequency components.\n- Intermittent excitation.\n- Noise.\n- Abrupt changes.\n- Slowly varying resonance.\n\nDistinguish changes in excitation frequency from changes in the system's natural or effective resonant frequency.\n\nThese are not the same phenomenon.\n\n## 7.2 Tracking and retuning\n\nProvide a clear control loop:\n\n1. Acquire or simulate measurements.\n2. Estimate current resonance.\n3. Compare against the desired operating condition.\n4. Determine whether adjustment is necessary.\n5. Generate a control command.\n6. Apply actuator constraints.\n7. Observe the resulting system response.\n8. Verify whether the objective improved.\n\nThe system must not assume that a successful frequency estimate guarantees successful retuning.\n\n---\n\n# 8. Feedback control architecture\n\nEstablish a general-purpose control-system architecture.\n\nThe architecture should separate:\n\n- Plant model.\n- Sensors.\n- State estimator.\n- Controller.\n- Actuator.\n- Control constraints.\n- Operating objective.\n- Safety limits.\n- Performance monitoring.\n\nSupport continuous-time and discrete-time models where appropriate.\n\n## 8.1 Initial controllers\n\nImplement and validate:\n\n**PID control**\n\n- Proportional action.\n- Integral action.\n- Derivative action.\n- Output limits.\n- Anti-windup.\n- Setpoint changes.\n- Controller tuning.\n\n**State-space control**\n\n- State-space representation.\n- Controllability analysis.\n- Observability analysis.\n- Feedback gain.\n- Pole placement where supported.\n\n**Feedforward control**\n\nAllow known excitation or operating-condition information to contribute to control decisions.\n\nDo not use feedforward to conceal poor feedback performance.\n\n**Supervisory control**\n\nImplement higher-level logic for selecting operating modes, tuning objectives, and safety states.\n\nEach controller must have a documented mathematical formulation and supported operating range.\n\n## 8.2 Controller performance\n\nCalculate:\n\n- Tracking error.\n- Settling time.\n- Overshoot.\n- Steady-state error.\n- Control effort.\n- Saturation time.\n- Disturbance rejection.\n- Stability margins where applicable.\n- Energy consumed by control.\n\nAllow users to compare controller configurations using reproducible test cases.\n\n## 8.3 Control stability\n\nProvide appropriate stability checks.\n\nWhere possible, evaluate:\n\n- Closed-loop eigenvalues.\n- Gain and phase margins for suitable linearized systems.\n- Stability of the controlled operating point.\n- Sensitivity to parameter uncertainty.\n- Actuator saturation effects.\n- Delay effects.\n\nClearly identify when an analysis applies only to a linearized approximation.\n\nDo not claim a nonlinear closed-loop system is globally stable because its linearization is stable.\n\n---\n\n# 9. Sensors, measurements, and state estimation\n\nIntegrate the controller with the Experimental Laboratory and existing measurement architecture.\n\nSupport modeled sensor channels for quantities such as:\n\n- Displacement.\n- Velocity.\n- Acceleration.\n- Strain.\n- Acoustic pressure.\n- Voltage.\n- Current.\n- Temperature where supported.\n- Resonant frequency estimates.\n\nEach sensor must have an explicit measurement model.\n\nWhere appropriate, include:\n\n- Measurement noise.\n- Bias.\n- Scale error.\n- Quantization.\n- Sampling rate.\n- Latency.\n- Calibration.\n- Sensor location.\n- Measurement uncertainty.\n\n## 9.1 State estimation\n\nImplement a staged state-estimation framework.\n\nPrioritize:\n\n- Direct state reconstruction where measurements permit.\n- Observer-based estimation for linear systems.\n- Kalman filtering for suitable linear stochastic models.\n- Extended Kalman filtering where its assumptions are appropriate.\n- Unscented Kalman filtering where justified.\n\nClearly distinguish estimated state from directly measured state.\n\nDo not apply a filter simply because it is available. Document its assumptions and applicability.\n\n## 9.2 Sensor fusion\n\nAllow multiple measurement channels to contribute to a state estimate.\n\nFor example, an adaptive mechanical resonator could combine:\n\n- Accelerometer data.\n- Displacement measurements.\n- Electrical output.\n- Environmental temperature.\n\nThe system must account for differing sample rates, timestamps, uncertainty, and latency.\n\nPreserve the provenance of all measurement streams.\n\n---\n\n# 10. Adaptive resonant energy harvester\n\nIntegrate the new dynamics and control capabilities into the REH-1 design from Milestone 33.\n\nCreate a new configuration:\n\n**REH-1A \u2014 Adaptive Resonant Energy Harvester**\n\nThe device must build on the existing acoustic-to-mechanical-to-piezoelectric-to-electrical energy pathway.\n\nIts additional capability is to adapt its resonant operating condition when the environment changes.\n\n## 10.1 Operating modes\n\nSupport the following modes where the required physics and controls are implemented.\n\n**Fixed resonance**\n\nA conventional fixed-parameter baseline.\n\n**Passive nonlinear resonance**\n\nA resonator whose response changes naturally with excitation amplitude.\n\n**Actively tuned resonance**\n\nA controller adjusts a physical parameter to track a target operating frequency.\n\n**Multi-resonator operation**\n\nMultiple resonators operate across different frequency ranges.\n\n**Adaptive multi-resonator operation**\n\nA supervisory controller coordinates resonator tuning or electrical loading.\n\nEach mode must use the appropriate underlying physical model.\n\n## 10.2 Net useful energy\n\nThis is a mandatory requirement.\n\nActive tuning consumes energy.\n\nThe application must account for:\n\n- Useful electrical energy generated.\n- Energy consumed by sensors.\n- Energy consumed by control electronics.\n- Actuator energy.\n- Energy consumed during retuning.\n- Energy consumed in standby.\n- Any modeled conversion or conditioning losses.\n\nDefine:\n\n\\[\nE_{\\mathrm{net}} =\nE_{\\mathrm{useful\\ output}}-\nE_{\\mathrm{control\\ consumption}}\n\\]\n\nThe exact boundary must be configurable and documented.\n\nAlso calculate net average power over a defined operating interval.\n\nAn adaptive harvester must not be declared better than a passive design merely because it generates more gross electrical power.\n\nIts control overhead must be included.\n\nCompare:\n\n- Fixed passive design.\n- Passive nonlinear design.\n- Actively tuned design.\n- Multi-resonator design.\n\nUse equivalent environmental conditions and consistent measurement boundaries.\n\n## 10.3 Changing environmental conditions\n\nDemonstrate adaptation under realistic changes, such as:\n\n- Gradual excitation-frequency drift.\n- Abrupt frequency changes.\n- Varying excitation amplitude.\n- Multiple frequency components.\n- Changing damping.\n- Material-property drift.\n- Environmental variation where supported.\n\nThe system should report whether adaptation improves net energy capture, operating bandwidth, or another explicitly selected objective.\n\nIf adaptation does not improve the selected objective, report that result honestly.\n\n---\n\n# 11. Adaptive metamaterials and structures\n\nExtend the adaptive architecture to metamaterial and architected-matter systems.\n\nThe long-term objective is to enable structures whose effective dynamic behavior can be controlled.\n\nPotential future mechanisms include:\n\n- Switchable resonant inclusions.\n- Tunable unit-cell stiffness.\n- Adjustable internal resonator mass.\n- Variable inter-unit coupling.\n- Reconfigurable boundary conditions.\n- Adaptive structural damping.\n- Mechanically reconfigurable geometry.\n\nImplement only those for which an appropriate physical model exists.\n\nWhere supported, investigate:\n\n- Tunable bandgap position.\n- Tunable dispersion.\n- Frequency-dependent transmission.\n- Adaptive waveguiding.\n- Controlled localization.\n- Adjustable effective dynamic properties.\n\nDo not claim that a material has a dynamically tunable bandgap merely because a parameter can be changed in a configuration file.\n\nThe model must calculate the resulting dispersion or finite-structure response.\n\nClearly distinguish:\n\n- Static parameter variation.\n- Time-varying parameter variation.\n- Physical reconfiguration.\n- Idealized mathematical control.\n\n---\n\n# 12. Joint physical and control optimization\n\nExtend the optimization infrastructure to include both physical design and control strategy.\n\nThe optimizer should be able to evaluate a complete controlled physical system.\n\n## 12.1 Design variables\n\nPotential physical design variables:\n\n- Mass.\n- Stiffness.\n- Damping.\n- Resonator geometry.\n- Material architecture.\n- Transducer placement.\n- Coupling coefficients.\n- Tuning range.\n- Actuator configuration.\n\nPotential control variables:\n\n- PID gains.\n- State-feedback gains.\n- Tracking parameters.\n- Update interval.\n- Setpoint strategy.\n- Retuning thresholds.\n- Supervisory operating modes.\n\nOnly expose variables that the selected model actually supports.\n\n## 12.2 Objective functions\n\nSupport:\n\n- Maximum net useful energy.\n- Maximum net average power.\n- Maximum operating bandwidth.\n- Minimum response error.\n- Minimum control energy.\n- Minimum actuator activity.\n- Minimum peak stress.\n- Minimum settling time.\n- Maximum robustness.\n- Multiobjective tradeoffs.\n\n## 12.3 Constraints\n\nSupport constraints such as:\n\n- Maximum displacement.\n- Maximum stress.\n- Maximum strain.\n- Maximum actuator force.\n- Maximum tuning rate.\n- Maximum control voltage.\n- Maximum electrical current.\n- Minimum stability margin.\n- Maximum energy consumption.\n- Manufacturing constraints.\n\nThe optimizer must evaluate constraints against actual model outputs.\n\nDo not optimize a simplified objective and then present the result as an optimum of the full coupled system.\n\n## 12.4 Robust adaptive design\n\nEvaluate performance over a set of environmental scenarios.\n\nInclude:\n\n- Nominal conditions.\n- Frequency drift.\n- Material variation.\n- Measurement noise.\n- Actuator uncertainty.\n- Damping variation.\n- Excitation variability.\n\nWhere probabilistic analysis is implemented, document the probability distributions and assumptions.\n\nDistinguish worst-case optimization, scenario optimization, and probabilistic optimization.\n\n---\n\n# 13. Simulation and numerical methods\n\nNonlinear dynamics and feedback control introduce numerical challenges that must be treated as first-class engineering concerns.\n\nAudit the existing numerical infrastructure and select appropriate integration methods.\n\nPotential methods include:\n\n- Explicit Runge-Kutta methods.\n- Adaptive-step integration.\n- Implicit methods for stiff systems.\n- Newmark-family methods for structural dynamics.\n- Generalized-alpha methods where appropriate.\n- Symplectic methods for suitable conservative systems.\n\nDo not implement every method indiscriminately.\n\nSelect methods based on the equations, stiffness, stability requirements, and existing solver architecture.\n\n## 13.1 Numerical diagnostics\n\nExpose:\n\n- Integration method.\n- Time-step size.\n- Adaptive-step tolerances.\n- Convergence information.\n- Solver failures.\n- State discontinuities.\n- Energy residual.\n- Stability warnings.\n- Runtime.\n\n## 13.2 Numerical convergence\n\nProvide time-step convergence studies for representative nonlinear models.\n\nVerify that important quantities such as:\n\n- Resonant frequency.\n- Peak amplitude.\n- Settling time.\n- Average power.\n- Energy balance.\n- Stability classification.\n\ndo not depend materially on an arbitrarily selected time step.\n\nWhere the system is chaotic or highly sensitive, explain the limitations of long-term trajectory comparisons and use suitable statistical or qualitative validation methods.\n\n---\n\n# 14. Scientific visualization\n\nIntegrate with the Universal Scientific Visualization Engine.\n\nDo not introduce a separate renderer.\n\nProvide synchronized visualization for:\n\n**Physical dynamics**\n- Position.\n- Velocity.\n- Acceleration.\n- Displacement.\n- Stress.\n- Strain.\n- Mode shapes.\n- Nonlinear deformation.\n\n**Nonlinear response**\n- Amplitude-frequency curves.\n- Hysteresis loops.\n- Phase portraits.\n- Poincar\u00e9 sections.\n- Bifurcation diagrams.\n- Stability regions.\n- Energy exchange.\n\n**Control systems**\n- Setpoint.\n- Measured output.\n- Estimated state.\n- Controller output.\n- Actuator state.\n- Tracking error.\n- Control effort.\n- Saturation.\n\n**Adaptive operation**\n- Resonance estimate over time.\n- Tuning parameter over time.\n- Environmental frequency.\n- Retuning events.\n- Useful output.\n- Control consumption.\n- Net energy.\n\n## 14.1 Phase-space visualization\n\nProvide phase portraits for supported dynamical systems.\n\nFor a second-order oscillator:\n\n\\[\n(x,\\dot{x})\n\\]\n\nDisplay:\n\n- Trajectories.\n- Equilibrium points.\n- Limit cycles where calculated.\n- Transient behavior.\n- Periodic responses.\n- Poincar\u00e9 sampling where appropriate.\n\nDo not draw stability boundaries or attractors based on illustrative graphics. They must be derived from the model.\n\n## 14.2 Synchronized playback\n\nAllow users to inspect a common simulation timeline across:\n\n- Physical geometry.\n- Resonator state.\n- Sensor measurements.\n- Controller outputs.\n- Energy accounting.\n- Environmental conditions.\n\nThe playback must use actual simulation time and preserve synchronization.\n\n---\n\n# 15. Adaptive Systems workspace\n\nCreate a dedicated workspace for building and analyzing adaptive systems.\n\nSuggested sections:\n\n1. **Plant** \u2014 define the physical system.\n2. **Nonlinear Dynamics** \u2014 configure nonlinear constitutive and force models.\n3. **Sensors** \u2014 configure measurement channels and sensor models.\n4. **State Estimation** \u2014 configure observers and filters.\n5. **Controller** \u2014 define control architecture and parameters.\n6. **Actuators** \u2014 define physical tuning mechanisms and limits.\n7. **Simulation** \u2014 configure transient and parameter studies.\n8. **Analysis** \u2014 inspect resonance, stability, bifurcations, and phase space.\n9. **Optimization** \u2014 optimize physical and control parameters.\n10. **Energy Accounting** \u2014 calculate gross and net energy.\n11. **Validation** \u2014 compare with experimental observations.\n\nFollow existing RESONANT UI conventions.\n\nDo not create a sprawling interface that duplicates functionality in existing panels.\n\nThe workspace should support a coherent workflow:\n\n1. Define a physical system.\n2. Add nonlinear behavior.\n3. Add sensors.\n4. Define a tuning mechanism.\n5. Add a controller.\n6. Simulate changing conditions.\n7. Analyze stability and performance.\n8. Optimize the design.\n9. Validate against measurements.\n\n---\n\n# 16. Automation and reproducibility\n\nExpose the new functionality through the existing service and automation architecture.\n\nProvide appropriate API and MCP capabilities for:\n\n- Creating nonlinear dynamic models.\n- Configuring nonlinear parameters.\n- Running transient simulations.\n- Running nonlinear frequency sweeps.\n- Analyzing stability.\n- Configuring resonance tracking.\n- Creating controllers.\n- Connecting sensors and actuators.\n- Running closed-loop simulations.\n- Performing adaptive energy studies.\n- Optimizing physical and control parameters.\n- Exporting results.\n\nUse existing naming, error handling, versioning, and request-management conventions.\n\nAutomation must not silently bypass safety limits or model validation.\n\nAll simulation and control results must preserve:\n\n- Model revision.\n- Parameter configuration.\n- Solver configuration.\n- Initial conditions.\n- Excitation.\n- Controller configuration.\n- Sensor configuration.\n- Random seed where applicable.\n- Environmental conditions.\n- Output metrics.\n\nA user must be able to reproduce a result from its saved configuration.\n\n---\n\n# 17. Experimental validation\n\nExtend the Experimental Laboratory to support nonlinear and adaptive-system validation.\n\nPotential measurements include:\n\n- Frequency-response sweeps at multiple amplitudes.\n- Transient response.\n- Resonance drift.\n- Hysteresis loops.\n- Displacement and acceleration.\n- Actuator response.\n- Controller output.\n- Sensor noise.\n- Electrical output.\n- Energy consumption.\n\nSupport comparison between:\n\n- Measured physical response.\n- Predicted linear response.\n- Predicted nonlinear response.\n- Open-loop behavior.\n- Closed-loop behavior.\n\nMaintain separate calibration and independent validation datasets.\n\nFor adaptive systems, preserve the time relationship between:\n\n- Input excitation.\n- Sensor measurements.\n- Estimated state.\n- Control command.\n- Actuator response.\n- Physical output.\n\nAccount for measurement latency and synchronization uncertainty.\n\nDo not claim a controller has been experimentally validated based solely on simulated measurements.\n\nWhere real hardware is unavailable, clearly label the workflow as simulation-based.\n\n---\n\n# 18. Safety and operating constraints\n\nAlthough RESONANT is a simulation and engineering environment, the control architecture must be designed with physical operating constraints in mind.\n\nImplement a general constraint and safety layer.\n\nSupport:\n\n- Actuator limits.\n- Rate limits.\n- Parameter bounds.\n- Output saturation.\n- Safe operating envelopes.\n- Fault states.\n- Sensor-invalid states.\n- Controller-disabled states.\n- Loss-of-measurement behavior.\n- Emergency shutdown behavior in the simulated plant.\n\nThe system must distinguish between:\n\n- Simulation safety.\n- Model-level operating constraints.\n- Hardware safety requirements.\n\nDo not imply that a simulated safety mechanism is sufficient for deployment on physical equipment.\n\nNo hardware control or actuation should be enabled merely because a simulation controller exists.\n\nAny future hardware integration must require an explicit, separately validated interface and safety review.\n\n---\n\n# 19. Flagship engineering study\n\nCreate a reproducible reference study:\n\n**ARS-1 \u2014 Adaptive Resonance Under Variable Excitation**\n\nThe study should use the REH-1A adaptive energy harvester where supported.\n\nDefine a changing excitation environment with documented frequency and amplitude variation.\n\nCompare:\n\n**Case A \u2014 Fixed linear resonator**\n\nA conventional fixed-parameter baseline.\n\n**Case B \u2014 Passive nonlinear resonator**\n\nA resonator with amplitude-dependent behavior.\n\n**Case C \u2014 Actively tuned resonator**\n\nA resonator with a physical tuning parameter and feedback controller.\n\n**Case D \u2014 Adaptive resonator array**\n\nMultiple resonators with coordinated operation, where coupling is actually modeled.\n\nFor each case, calculate and compare:\n\n- Frequency tracking error.\n- Mechanical response.\n- Electrical output.\n- Useful energy.\n- Control energy.\n- Net energy.\n- Operating bandwidth.\n- Stability.\n- Peak stress.\n- Sensitivity to uncertainty.\n\nThe study must answer:\n\n1. Does nonlinear behavior improve performance?\n2. Does active tuning improve performance?\n3. What is the energy cost of adaptation?\n4. Does the controller remain stable under changing conditions?\n5. How quickly can the system follow frequency drift?\n6. Is the adaptive design actually better than the passive baseline?\n7. Under what environmental conditions does adaptation cease to be worthwhile?\n\nThe results must come from the actual application.\n\nDo not hardcode results into the study.\n\n---\n\n# 20. Demo Studio integration\n\nCreate a flagship demonstration:\n\n**Demo P \u2014 The Adaptive Resonator**\n\nThe demonstration should communicate the progression from fixed physical behavior to intelligent adaptation.\n\nSuggested sequence:\n\n**Scene 1 \u2014 The fixed resonator**\n\nIntroduce a conventional resonator and its frequency response.\n\n**Scene 2 \u2014 Nonlinear behavior**\n\nIncrease excitation amplitude and show the resulting nonlinear response.\n\nDemonstrate hardening or softening behavior using actual calculated data.\n\n**Scene 3 \u2014 Hysteresis**\n\nPerform upward and downward frequency sweeps and show the resulting response branches where present.\n\n**Scene 4 \u2014 Changing environment**\n\nIntroduce a changing excitation frequency.\n\nShow the fixed resonator moving away from its optimal operating condition.\n\n**Scene 5 \u2014 Resonance tracking**\n\nIntroduce the sensor and resonance-tracking system.\n\nShow its estimated frequency and confidence.\n\n**Scene 6 \u2014 Feedback control**\n\nActivate the controller and show its control output.\n\n**Scene 7 \u2014 Physical adaptation**\n\nShow the modeled tuning mechanism changing the resonator's physical operating condition.\n\n**Scene 8 \u2014 Adaptive performance**\n\nShow the system following the changing environment.\n\n**Scene 9 \u2014 Energy accounting**\n\nCompare gross electrical output, control energy consumption, and net useful energy.\n\n**Scene 10 \u2014 Engineering conclusion**\n\nCompare fixed, passive nonlinear, and actively adaptive designs.\n\nExplain the conditions under which adaptation helps and where it does not.\n\nThe demonstration must use actual simulation data.\n\nIntegrate with the existing Demo Studio timeline, cinematic camera system, visualization sequencing, and video export.\n\nClearly label simulated data.\n\nInclude a reproducibility manifest and documented limitations.\n\n---\n\n# 21. Testing and verification\n\nAdd rigorous automated tests.\n\n## 21.1 Nonlinear dynamics\n\nTest:\n\n- Linear limit of the Duffing model.\n- Hardening behavior.\n- Softening behavior.\n- Free response.\n- Forced response.\n- Damping behavior.\n- Energy behavior.\n- Sensitivity to integration step.\n- Agreement with reference solutions.\n\n## 21.2 Nonlinear resonance\n\nTest:\n\n- Frequency sweeps.\n- Amplitude dependence.\n- Hysteresis.\n- Multiple response branches where applicable.\n- Stability classification.\n- Bifurcation detection against reference cases.\n\n## 21.3 Coupled systems\n\nTest:\n\n- Two-resonator coupling.\n- Energy transfer.\n- Mode splitting.\n- Uncoupled limit.\n- Parameter sensitivity.\n- Conservation and dissipation.\n\n## 21.4 Resonance tracking\n\nTest:\n\n- Stationary sinusoidal input.\n- Frequency drift.\n- Amplitude changes.\n- Noise.\n- Broadband excitation.\n- Multiple tones.\n- Abrupt frequency changes.\n- Invalid signal conditions.\n\nVerify tracking error, latency, and confidence behavior.\n\n## 21.5 Feedback control\n\nTest:\n\n- PID tracking.\n- Saturation.\n- Anti-windup.\n- Disturbance rejection.\n- State-space control.\n- Observability and controllability checks.\n- Stability diagnostics.\n- Actuator limits.\n- Sensor loss.\n\n## 21.6 Adaptive energy harvester\n\nTest:\n\n- Fixed baseline.\n- Passive nonlinear configuration.\n- Active tuning.\n- Control energy accounting.\n- Net energy calculation.\n- Frequency drift response.\n- Stability under environmental variation.\n- Comparison with independent reference calculations.\n\n## 21.7 GUI and automation\n\nTest:\n\n- Model creation.\n- Parameter editing.\n- Controller configuration.\n- Sensor configuration.\n- Simulation execution.\n- Visualization synchronization.\n- Project persistence.\n- API and MCP workflows.\n- Optimization.\n- Laboratory integration.\n- Demo P execution.\n\nTests must verify numerical correctness, not merely successful execution.\n\n---\n\n# 22. Documentation and governance\n\nCreate or update:\n\n- Nonlinear dynamics architecture.\n- Nonlinear constitutive model documentation.\n- Duffing oscillator reference documentation.\n- Nonlinear resonance analysis guide.\n- Bifurcation and stability documentation.\n- Resonance-tracking documentation.\n- Control-system architecture.\n- Controller mathematical references.\n- Sensor and state-estimation documentation.\n- Adaptive energy-harvesting documentation.\n- Safety and operating constraints.\n- ARS-1 reference study.\n- Demo P documentation.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n- `IMPLEMENTATION_STATUS.md`.\n\nCreate the appropriate ADR, WORK item, and VER evidence record using established project conventions.\n\nMaintain the project's existing licensing, packaging, and release governance.\n\n---\n\n# 23. Implementation sequence\n\nImplement the milestone in the following order.\n\n**Stage 1 \u2014 Nonlinear dynamics foundation**\n\n- Audit existing numerical infrastructure.\n- Implement reusable nonlinear model components.\n- Implement the Duffing reference model.\n- Verify analytical and numerical behavior.\n\n**Stage 2 \u2014 Nonlinear resonance analysis**\n\n- Implement nonlinear frequency sweeps.\n- Add amplitude dependence.\n- Add hysteresis analysis.\n- Add stability analysis.\n- Implement staged bifurcation capabilities.\n\n**Stage 3 \u2014 Coupled nonlinear systems**\n\n- Extend to coupled resonators.\n- Implement energy-transfer analysis.\n- Verify coupled and uncoupled limiting cases.\n\n**Stage 4 \u2014 Resonance tracking**\n\n- Implement signal-based resonance estimation.\n- Add confidence and quality diagnostics.\n- Verify tracking under changing excitation.\n\n**Stage 5 \u2014 Control infrastructure**\n\n- Implement controller abstractions.\n- Add PID.\n- Add state-space control where supported.\n- Add sensor and actuator interfaces.\n- Implement safety constraints.\n\n**Stage 6 \u2014 Adaptive systems**\n\n- Implement tunable physical models.\n- Integrate tracking and feedback.\n- Account for actuator dynamics and energy consumption.\n- Verify closed-loop stability.\n\n**Stage 7 \u2014 Adaptive energy harvester**\n\n- Integrate with REH-1.\n- Implement REH-1A.\n- Compare fixed, passive nonlinear, and active designs.\n- Calculate net useful energy.\n\n**Stage 8 \u2014 Optimization and validation**\n\n- Add joint physical/control optimization.\n- Integrate Laboratory workflows.\n- Add sensitivity and robustness studies.\n\n**Stage 9 \u2014 Workspace and visualization**\n\n- Build the Adaptive Systems workspace.\n- Integrate scientific visualization.\n- Synchronize physical and control-system playback.\n\n**Stage 10 \u2014 Demonstration and completion**\n\n- Create ARS-1.\n- Create Demo P.\n- Complete documentation.\n- Run the full test and audit suite.\n- Pass the T2 completion gate.\n\nIf a particular advanced analysis is too extensive for this milestone, implement the validated foundation first and document the deferred capability. Do not use placeholder calculations to claim completion.\n\n---\n\n# 24. Completion criteria\n\nThis milestone is complete only when:\n\n1. A reusable nonlinear dynamics framework exists.\n2. The Duffing oscillator is implemented and validated.\n3. Hardening and softening behavior are demonstrated.\n4. Nonlinear frequency-response analysis is available.\n5. Hysteresis is demonstrated where applicable.\n6. Stability analysis is available for supported systems.\n7. Coupled nonlinear resonators can be modeled.\n8. Resonance tracking operates on actual signals.\n9. Tracking confidence and error are reported.\n10. A reusable controller architecture exists.\n11. PID control is implemented and tested.\n12. State-space control is implemented if supported by the selected scope.\n13. Sensors and actuators have explicit models.\n14. Adaptive physical parameters are modeled with realistic constraints.\n15. The adaptive energy harvester is integrated with REH-1.\n16. Gross output and control energy are accounted for separately.\n17. Net useful energy is calculated correctly.\n18. Fixed and adaptive designs can be compared under equivalent conditions.\n19. Joint physical and control optimization is available.\n20. Experimental validation workflows are integrated.\n21. Visualization uses actual calculated data.\n22. ARS-1 is reproducible.\n23. Demo P executes from a clean state.\n24. Core, GUI, CMake build, CTest, and relevant audits pass.\n25. The formal T2 completion gate passes.\n26. ADR, WORK, VER, and project documentation are complete.\n27. The work is committed and pushed according to project conventions.\n\nDo not declare the milestone complete while mandatory criteria remain unfulfilled.\n\nClearly report partial implementations and deferred capabilities.\n\n---\n\n# 25. Final engineering objective\n\nThis milestone should establish a fundamental new capability in RESONANT.\n\nUntil now, we have primarily engineered physical structures and studied how they respond to excitation.\n\nWith this milestone, we begin engineering systems that can actively change their response.\n\nA resonator can recognize that its operating environment has changed.\n\nA measurement system can estimate its current state.\n\nA controller can determine whether adjustment is necessary.\n\nA physical tuning mechanism can change the system's properties.\n\nThe resulting behavior can be measured, analyzed, and optimized.\n\nBut every adjustment has a cost, every controller has stability limits, every sensor has uncertainty, and every physical model has a domain of validity.\n\nRESONANT must account for all of them.\n\nThe larger vision is an engineering environment capable of designing physical systems that are not only optimized for a particular operating condition, but can maintain useful behavior as conditions evolve.\n\n**We are moving from engineering static resonances to engineering adaptive physical systems.**\n",
+  "file": "requests/inbox/2026-11-28-prompt-34-adaptive-resonant-sy-req-chat-20261128-123.md",
+  "attachments": [],
+  "context": "User: 'add this ticket and process in order. work to completion' (sent while REQ-CHAT-20261128-002 was in progress). Queued after Prompt 33 (REQ-CHAT-20261128-114 and its stages). Processed as the prompt's 10 implementation stages (section 23), each its own request; this one carries the full statement and stage 1 (reconnaissance, reusable nonlinear model components, the Duffing reference model, numerical methods). Builds on the lumped networks and transient integration (REQ-CHAT-20261126-018), Prompt 33's REH-1 (REH-1A), the laboratory and the optimizers; Demo P. Simulation only: no hardware control or actuation is enabled by a simulated controller.",
+  "text_sha256": "40c57c941750da4257d4bc65fc72de84ee13df20cf0dae567031c8e2a8c34005",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: ability to, capabilities, extend, milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wave Field Engineering Studio **Milestone:** 34 **Type:** Major physics, dynamics, and control-system capability **Priority:** Foundational engineering expansion"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wave Field Engineering Studio **Milestone:** 34 **Type:** Major physics, dynamics, and control-system capability **Priority:** Foundational engineering expansion"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general-purpose **Nonlinear Dynamics and Adaptive Resonant Systems** capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general-purpose **Nonlinear Dynamics and Adaptive Resonant Systems** capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to extend the application from analyzing structures and systems with fixed properties into engineering systems whose dynamic behavior can change in response to excitation, operating c"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to extend the application from analyzing structures and systems with fixed properties into engineering systems whose dynamic behavior can change in response to excitation, operating c"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "need to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Furthermore, an engineered system may need to change its operating state dynamically to maintain performance as its environment changes."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimize",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "RESONANT must gain the ability to model, analyze, control, and optimize these behaviors."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must gain the ability to model, analyze, control, and optimize these behaviors."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone establishes five integrated capabilities:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone establishes five integrated capabilities:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Joint physical and control-system optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The initial flagship application will be an adaptive resonant energy harvester building on Milestone 33."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "However, the architecture must be domain-independent and reusable across mechanical, acoustic, electrical, and other supported physical systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Resonant Energy Harvester from Milestone 33."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization and inverse-design infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify existing capabilities that can be reused."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Time-domain integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an architecture map and capability matrix identifying:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an architecture map and capability matrix identifying:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implemented and reusable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestones",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Deferred to future milestones."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not infer capability from class names or documentation alone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish reusable infrastructure for nonlinear dynamic systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The framework must accommodate nonlinear forces, nonlinear damping, nonlinear stiffness, coupled states, and time-varying parameters where supported."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create reusable nonlinear model components rather than hardcoding nonlinear behavior into individual applications."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create reusable nonlinear model components rather than hardcoding nonlinear behavior into individual applications."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each model component must expose its mathematical definition, parameters, units, applicable range, and known limitations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a validated nonlinear oscillator reference model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend resonance analysis beyond linear frequency-response curves."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a nonlinear resonance analysis framework capable of identifying changes in response as excitation amplitude and frequency vary."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a nonlinear resonance analysis framework capable of identifying changes in response as excitation amplitude and frequency vary."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide nonlinear response diagrams showing response amplitude as a function of excitation frequency and amplitude."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to compare:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged bifurcation-analysis capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged bifurcation-analysis capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide parameter continuation where feasible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For equilibrium states and periodic responses, provide stability analysis appropriate to the system."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 6,
+        "body": 171
+      },
+      "BUG": {
+        "head": 1,
+        "body": 28
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 17
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 5
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 20
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 41
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 4
+      }
+    },
+    "evidence_total": 296,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000040"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T05:22:01.225634+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000040",
+        "at": "2026-11-29T05:21:56.252844+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "981c5ea9490a86f0e8d5c9d9d810d6e459e8d4b22d66a96e423e3bcf63542810",
+        "test_runs": [
+          "20261128T235923-3324862"
+        ]
+      }
+    ]
+  }
+}

@@ -194,6 +194,8 @@ TOOLS: Dict[str, ToolSpec] = {
     "generate_architecture_report": ToolSpec("MatterService.GenerateArchitectureReport", "read"),
     "export_layer_table": ToolSpec("MatterService.ExportLayerTable", "read"),
     "identify_resonances": ToolSpec("ResonanceService.IdentifyResonances", "read"),
+    "describe_adaptive_systems": ToolSpec("AdaptiveSystemsService.DescribeAdaptiveSystems", "read"),
+    "run_adaptive_study": ToolSpec("AdaptiveSystemsService.RunAdaptiveStudy", "read"),
     "create_primitive": ToolSpec("GeometryService.CreatePrimitive", "modify"),
     "update_geometry_parameters": ToolSpec("GeometryService.UpdateGeometryParameters", "modify"),
     "update_object": ToolSpec("SceneService.UpdateObject", "modify"),

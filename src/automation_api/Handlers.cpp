@@ -24,6 +24,7 @@
 #include "resonant/v1/materialstate/material_state_service.pb.h"
 #include "resonant/v1/multiscale/multiscale_service.pb.h"
 #include "resonant/v1/resonance/resonance_service.pb.h"
+#include "resonant/v1/adaptive/adaptive_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
 #include "resonant/v1/results/results_service.pb.h"
@@ -2743,6 +2744,24 @@ void Dispatcher::registerAutomation()
                     return f;
             }
             return std::nullopt;
+        });
+
+    // Adaptive-system studies (REQ-CHAT-20261128-123, RES-ADS-006).
+    unary<v1::DescribeAdaptiveSystemsRequest, v1::DescribeAdaptiveSystemsResponse>(
+        "AdaptiveSystemsService", "DescribeAdaptiveSystems", Permission::Read, false, true,
+        [this](const v1::DescribeAdaptiveSystemsRequest&, v1::DescribeAdaptiveSystemsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.describe(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::RunAdaptiveStudyRequest, v1::RunAdaptiveStudyResponse>(
+        "AdaptiveSystemsService", "RunAdaptiveStudy", Permission::Read, false, true,
+        [this](const v1::RunAdaptiveStudyRequest& in, v1::RunAdaptiveStudyResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.run(c, jsonOf(in.study()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
         });
 }
 
