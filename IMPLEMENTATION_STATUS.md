@@ -618,6 +618,7 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | One calculation of everything the demonstration shows, in the background when the project opens (`coupling/BellDemonstration`; RES-BELLDEMO-002) | Tested | readings of the chain only; best loads located on the sweep's grid |
 | Strain, field and generated charge along the beam reconstructed from the lumped or modal state (RES-BELLDEMO-003) | Tested | a reconstruction with the bending-layer constants; its charge equals the model's theta q |
 | Narrated numbers checked against the run (`says`; RES-BELLDEMO-004) | Tested | only the numbers a step lists are checked; the prose around them is reviewed |
+| Presentation quality: framed camera moves, fading panels and field, one slow-motion rate with continuous phase, a key-number callout per scene, diverging scales with units, segments timed to the voice; the recording (RES-BELLDEMO-007) | Tested | the recorder captures the window on the wall clock (about 8 distinct frames per second at 1920 x 1184 on the development machine) |
 
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`

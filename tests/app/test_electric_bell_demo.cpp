@@ -183,3 +183,37 @@ TEST_F(ElectricBellDemo, ThePresentationDrawsTheCalculatedState)
     EXPECT_FALSE(bell().quantity("no.such.key").has_value());
     bell().setActive(false);
 }
+
+TEST_F(ElectricBellDemo, EachSceneShowsItsKeyNumberLargeEnoughToRead)
+{
+    // RES-BELLDEMO-007: a scene's key number is drawn as a large callout in the lower left (in the
+    // accent colour), and the overview, which has none, leaves that place empty.
+    ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/electric-bell.resonant"))));
+    QSignalSpy done(&bell(), &BellPresentationController::preparationFinished);
+    ASSERT_TRUE(bell().prepare());
+    ASSERT_TRUE(bell().hasResult() || waitUntil([&] { return done.count() >= 1; }));
+    bell().setActive(true);
+    const auto accentInCallout = [&]() {
+        QTest::qWait(50);
+        const QImage image = window_->viewport().grabFramebuffer();
+        const double k = std::clamp(image.height() / 900.0 / window_->viewport().devicePixelRatioF(), 0.6, 2.2);
+        const QRect region(int(26 * k), image.height() - int(350 * k), int(300 * k), int(70 * k));
+        int count = 0;
+        for (int y = region.top(); y <= region.bottom(); ++y)
+            for (int x = region.left(); x <= region.right(); ++x) {
+                const QColor c = image.pixelColor(x, y);
+                if (c.red() > 200 && c.green() > 150 && c.green() < 230 && c.blue() < 120)
+                    ++count;
+            }
+        return count;
+    };
+    bell().setScene(BellPresentationController::Scene::Overview);
+    EXPECT_EQ(accentInCallout(), 0);
+    for (const auto scene : {BellPresentationController::Scene::Excitation, BellPresentationController::Scene::Mechanics,
+                             BellPresentationController::Scene::Transducer, BellPresentationController::Scene::Electrical,
+                             BellPresentationController::Scene::Energy, BellPresentationController::Scene::Exploration}) {
+        bell().setScene(scene);
+        EXPECT_GT(accentInCallout(), 50) << BellPresentationController::sceneName(scene);
+    }
+    bell().setActive(false);
+}

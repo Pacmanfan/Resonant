@@ -144,6 +144,7 @@ private:
     void paintLabels(QPainter& p) const;
     void paintColourBar(QPainter& p, const QSize& size) const;
     void paintSceneBody(QPainter& p, const QSize& size) const;
+    void paintHeadline(QPainter& p, const QSize& size) const;
 
     DocumentController* document_;
     ViewportWidget* viewport_;

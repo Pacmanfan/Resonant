@@ -224,16 +224,6 @@
    }
   },
   {
-   "id": "shot-field",
-   "action": "capture",
-   "description": "Capture the field",
-   "params": {
-    "name": "electric-bell-field.png",
-    "target": "viewport"
-   },
-   "timeoutSeconds": 60
-  },
-  {
    "id": "mechanics-show",
    "action": "bell",
    "description": "The mechanical response",
@@ -425,13 +415,13 @@
     "clock": "cycle",
     "seconds": 10.5,
     "camera": {
-     "yaw": -145,
-     "pitch": 18,
-     "distance": 0.034,
+     "yaw": -100,
+     "pitch": 10,
+     "distance": 0.05,
      "target": [
-      0.007,
+      0.011,
       0.0,
-      -0.0002
+      0.001
      ]
     },
     "says": [
@@ -470,13 +460,13 @@
     "clock": "cycle",
     "seconds": 9.5,
     "camera": {
-     "yaw": -172,
-     "pitch": 22,
-     "distance": 0.038,
+     "yaw": -72,
+     "pitch": 14,
+     "distance": 0.055,
      "target": [
-      0.009,
+      0.013,
       0.0,
-      -0.0002
+      0.001
      ]
     },
     "says": [
@@ -643,16 +633,6 @@
     "text": "Conversion efficiency: load power over the work of the blocked pressure on the face, steady state, boundary: resonator, transducer and circuit",
     "provenance": "computed"
    }
-  },
-  {
-   "id": "shot-energy",
-   "action": "capture",
-   "description": "Capture the energy flow",
-   "params": {
-    "name": "electric-bell-energy.png",
-    "target": "viewport"
-   },
-   "timeoutSeconds": 60
   },
   {
    "id": "ledger-show",
