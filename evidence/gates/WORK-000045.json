@@ -1,0 +1,68 @@
+{
+ "work": "WORK-000045",
+ "runs": [
+  {
+   "at": "2026-11-29T09:37:44.173307+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000045",
+   "request": "2026-11-28-prompt-39-the-living-wave-engi-req-chat-20261128-182.md",
+   "request_id": "REQ-CHAT-20261128-182",
+   "request_fingerprint": "644ebc4fcf0b9f2605376e264b389b9f2416b717c55294111acc555067b45de6",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-v-living-wave-engine.json",
+    "demos/sequences/demo-v-living-wave-engine.json",
+    "examples/living_wave_engine/lwe-1.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/FdtdController.cpp",
+    "src/app/FdtdController.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/ViewportWidget.cpp",
+    "src/app/ViewportWidget.h",
+    "src/app/WaveAnimationController.cpp",
+    "src/app/WaveAnimationController.h",
+    "src/app/WaveAnimationPanel.cpp",
+    "src/app/WaveAnimationPanel.h",
+    "src/app/forms/WaveAnimationPanel.ui",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/fdtd/FdtdRun.cpp",
+    "src/core/fdtd/FdtdRun.h",
+    "src/core/fdtd/FdtdSetup.cpp",
+    "src/core/fdtd/FdtdSetup.h",
+    "src/core/fdtd/TransientMetrics.cpp",
+    "src/core/fdtd/TransientMetrics.h",
+    "src/core/fdtd/WaveExperiment.cpp",
+    "src/core/fdtd/WaveExperiment.h",
+    "src/main/main.cpp",
+    "src/render/CameraPath.cpp",
+    "src/render/CameraPath.h",
+    "src/render/Renderer.cpp",
+    "src/render/Renderer.h",
+    "src/render/VolumeLayer.cpp",
+    "src/render/VolumeLayer.h",
+    "tests/app/test_demo_studio.cpp",
+    "tests/app/test_living_wave_engine_ui.cpp",
+    "tests/core/test_demo.cpp",
+    "tests/core/test_living_wave_engine.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T042651-1414021"
+   ],
+   "evidence": [
+    "VER-000057"
+   ],
+   "head": "2ebad01f76c75ec5faf2d607ad029338f1e79dbf",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "9 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

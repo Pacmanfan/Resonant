@@ -1,11 +1,13 @@
 # WORK-000045: The Living Wave Engine: LWE-1, the animated wave experiment and Demo V
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-28-prompt-39-the-living-wave-engi-req-chat-20261128-182.md
 **Requirements:** RES-LWE-001, RES-LWE-002, RES-LWE-003, RES-LWE-004, RES-LWE-005, RES-LWE-006, RES-LWE-007, RES-LWE-008, RES-LWE-009, RES-LWE-010, RES-LWE-011, RES-LWE-012, RES-LWE-013, RES-FULLWAVE-019
 **Decision:** ADR-000245
-**Evidence:** pending
+**Evidence:** VER-000057
+**Test-Suites:** core, gui, cmake, audits
+**Test-Run:** 20261129T042651-1414021
 
 ## Scope
 
@@ -89,3 +91,4 @@ REQ-CHAT-20261128-182 -> RES-LWE-001, RES-LWE-002, RES-LWE-003, RES-LWE-004, RES
 ## Transitions
 
 - 2026-11-29T05:06:32.373961+00:00 created in active by agent-dev-20261128230417-d19bcd
+- 2026-11-29T09:37:48.628066+00:00 active -> completed by agent-dev-20261128230417-d19bcd

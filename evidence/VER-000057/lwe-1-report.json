@@ -1,0 +1,474 @@
+{
+  "comparison": {
+    "comparable": true,
+    "engineered": {
+      "concentration": 0.4078270523768962,
+      "energyFinalFraction": 5.687220327157859e-05,
+      "energyFinalJ": 6.220033503390393e-11,
+      "energyGrowth": 0.0,
+      "energyGrowthAfterS": 0.00015,
+      "energyGrowthEvaluated": true,
+      "energyPeakJ": 1.0936860444263468e-06,
+      "focalWidthM": [
+        0.0,
+        0.008327507333280287,
+        0.008327507333280287
+      ],
+      "hasSidelobe": true,
+      "peakPa": 132.3509521484375,
+      "peakPointM": [
+        0.03448518588641762,
+        2.174950128130959e-05,
+        2.174950128130959e-05
+      ],
+      "peakToTargetM": 0.015514844603173665,
+      "planeAxis": 0,
+      "planeEnergyEstimateJ": 6.900273686914812e-08,
+      "planeExposurePa2SM2": 2.8518272990831563e-05,
+      "sidelobeLevelDb": -27.81190588438286,
+      "sidelobeRadiusM": 0.032329870833424826,
+      "targetAreaShare": 0.00993223134569185,
+      "targetCells": 3506,
+      "targetFluenceEstimateJPerM2": 0.0005235231918679002,
+      "targetMeanExposurePa2S": 0.21636790046505566,
+      "targetMeanPeakPa": 86.09670736091992,
+      "targetPeakPa": 109.4988784790039,
+      "valid": true
+    },
+    "note": "Ratios are engineered / reference. Fluence and plane energy are plane-wave estimates from the integral of p^2 dt; reflected and transmitted energy are not separated by this solver, and the materials are lossless, so no energy is dissipated in them: energy leaves only through the absorbing boundaries.",
+    "peakSeparationM": 0.010928407042284441,
+    "ratios": {
+      "concentration": 23.904010962478605,
+      "peak": 1.7778400879967868,
+      "planeEnergyEstimate": 0.9189422328525187,
+      "targetMeanExposure": 18.789814186649615,
+      "targetMeanPeak": 4.384972419793092,
+      "targetPeak": 3.6299142025825155
+    },
+    "reference": {
+      "concentration": 0.017061030176778694,
+      "energyFinalFraction": 0.000482752715846804,
+      "energyFinalJ": 5.27979908230566e-10,
+      "energyGrowth": 0.0,
+      "energyGrowthAfterS": 0.00015,
+      "energyGrowthEvaluated": true,
+      "energyPeakJ": 1.0936860444263443e-06,
+      "focalWidthM": [
+        0.021373535650266524,
+        0.003704807384492055,
+        0.003704807384492055
+      ],
+      "hasSidelobe": true,
+      "peakPa": 74.4448013305664,
+      "peakPointM": [
+        0.02355677884413318,
+        2.174950128130959e-05,
+        2.174950128130959e-05
+      ],
+      "peakToTargetM": 0.026443239044785998,
+      "planeAxis": 0,
+      "planeEnergyEstimateJ": 7.508930855746445e-08,
+      "planeExposurePa2SM2": 3.103380383585925e-05,
+      "sidelobeLevelDb": -7.609872067200597,
+      "sidelobeRadiusM": 0.005008853227713705,
+      "targetAreaShare": 0.00993223134569185,
+      "targetCells": 3506,
+      "targetFluenceEstimateJPerM2": 2.7862073923001833e-05,
+      "targetMeanExposurePa2S": 0.011515169778463674,
+      "targetMeanPeakPa": 19.634492333929536,
+      "targetPeakPa": 30.165693283081055,
+      "valid": true
+    }
+  },
+  "configurations": [
+    {
+      "assumptions": [
+        "Full-wave solution of the linear acoustic equations for a fluid at rest (no flow, no nonlinearity, no thermoviscous boundary layers).",
+        "Finite-difference time-domain method on a uniform staggered grid, second-order accurate; curved and inclined surfaces are represented in steps of one cell.",
+        "Emitters are point (monopole) volume-velocity sources placed in the nearest cell, up to 0.396 mm from their position.",
+        "Solid materials are treated as fluids with their density and speed of sound: no shear waves, no structural vibration."
+      ],
+      "calculated": true,
+      "description": "One material, n = 1.183: the same mass and mean n^2 as the graded lens, without the grading.",
+      "events": [
+        {
+          "key": "arrival:lwe-probe-entry",
+          "label": "The wave reaches 'Probe in front of the lens'",
+          "probe": "Probe in front of the lens",
+          "timeS": 8.004119079983644e-05
+        },
+        {
+          "key": "arrival:lwe-probe-centre",
+          "label": "The wave reaches 'Probe at the lens centre'",
+          "probe": "Probe at the lens centre",
+          "timeS": 0.0001811841500832661
+        },
+        {
+          "key": "arrival:lwe-probe-exit",
+          "label": "The wave reaches 'Probe behind the lens'",
+          "probe": "Probe behind the lens",
+          "timeS": 0.0002968800531484842
+        },
+        {
+          "key": "arrival:lwe-target",
+          "label": "The wave reaches 'Design target (geometric image)'",
+          "probe": "Design target (geometric image)",
+          "timeS": 0.0003718277136246947
+        },
+        {
+          "key": "target-peak",
+          "label": "Largest pressure at the target",
+          "probe": "Design target (geometric image)",
+          "timeS": 0.00041912478091550717
+        }
+      ],
+      "id": "reference",
+      "materials": [
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 1.2041183163746156,
+          "name": "Air",
+          "rigid": false,
+          "soundSpeedMPerS": 343.23197767690584
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 1.6857656429244618,
+          "name": "LWE-1 uniform reference (n = 1.183)",
+          "rigid": false,
+          "soundSpeedMPerS": 290.0839662925202
+        }
+      ],
+      "metrics": {
+        "concentration": 0.017061030176778694,
+        "energyFinalFraction": 0.000482752715846804,
+        "energyFinalJ": 5.27979908230566e-10,
+        "energyGrowth": 0.0,
+        "energyGrowthAfterS": 0.00015,
+        "energyGrowthEvaluated": true,
+        "energyPeakJ": 1.0936860444263443e-06,
+        "focalWidthM": [
+          0.021373535650266524,
+          0.003704807384492055,
+          0.003704807384492055
+        ],
+        "hasSidelobe": true,
+        "peakPa": 74.4448013305664,
+        "peakPointM": [
+          0.02355677884413318,
+          2.174950128130959e-05,
+          2.174950128130959e-05
+        ],
+        "peakToTargetM": 0.026443239044785998,
+        "planeAxis": 0,
+        "planeEnergyEstimateJ": 7.508930855746445e-08,
+        "planeExposurePa2SM2": 3.103380383585925e-05,
+        "sidelobeLevelDb": -7.609872067200597,
+        "sidelobeRadiusM": 0.005008853227713705,
+        "targetAreaShare": 0.00993223134569185,
+        "targetCells": 3506,
+        "targetFluenceEstimateJPerM2": 2.7862073923001833e-05,
+        "targetMeanExposurePa2S": 0.011515169778463674,
+        "targetMeanPeakPa": 19.634492333929536,
+        "targetPeakPa": 30.165693283081055,
+        "valid": true
+      },
+      "name": "Reference: uniform sphere",
+      "numerics": {
+        "backend": "CUDA on NVIDIA GeForce RTX 5070 Laptop GPU, double precision",
+        "cellSizeM": 0.00045535029342851866,
+        "cells": [
+          264,
+          167,
+          167
+        ],
+        "cellsPerWavelength": 11.94481357864456,
+        "courantNumber": 0.5484827557301445,
+        "materialCells": 693194,
+        "phaseVelocityError": 0.00925133785459653,
+        "simulatedTimeS": 0.0005602883355988551,
+        "snapshotStride": 3,
+        "snapshots": 320,
+        "steps": 770,
+        "timeStepS": 7.276471890894221e-07,
+        "totalCells": 9931196,
+        "visualizationCells": [
+          88,
+          56,
+          56
+        ]
+      },
+      "objects": [
+        "'Layer 10, r <= 25.0 mm, n = 1.048' is hidden and was left out",
+        "'Layer 9, r <= 22.5 mm, n = 1.130' is hidden and was left out",
+        "'Layer 8, r <= 20.0 mm, n = 1.199' is hidden and was left out",
+        "'Layer 7, r <= 17.5 mm, n = 1.256' is hidden and was left out",
+        "'Layer 6, r <= 15.0 mm, n = 1.303' is hidden and was left out",
+        "'Layer 5, r <= 12.5 mm, n = 1.341' is hidden and was left out",
+        "'Layer 4, r <= 10.0 mm, n = 1.370' is hidden and was left out",
+        "'Layer 3, r <= 7.5 mm, n = 1.392' is hidden and was left out",
+        "'Layer 2, r <= 5.0 mm, n = 1.406' is hidden and was left out",
+        "'Layer 1, r <= 2.5 mm, n = 1.413' is hidden and was left out",
+        "'Uniform sphere (reference material)': material 'LWE-1 uniform reference (n = 1.183)' as a fluid: density 1.68577 kg/m^3, speed of sound 290.084 m/s (no shear waves)"
+      ],
+      "performance": {
+        "cellUpdatesPerSecond": 440117825.9224367,
+        "recordingBytes": 507880296,
+        "solverSeconds": 17.374940231,
+        "stateBytes": 566078172
+      },
+      "role": "reference",
+      "source": {
+        "amplitudeAt1mPa": 1.0,
+        "frequencyHz": 40000.0,
+        "frequencyScale": 1.0,
+        "signal": "tone burst of 6 cycles at 40000 Hz (Hann envelope)"
+      },
+      "stale": false,
+      "warnings": []
+    },
+    {
+      "assumptions": [
+        "Full-wave solution of the linear acoustic equations for a fluid at rest (no flow, no nonlinearity, no thermoviscous boundary layers).",
+        "Finite-difference time-domain method on a uniform staggered grid, second-order accurate; curved and inclined surfaces are represented in steps of one cell.",
+        "Emitters are point (monopole) volume-velocity sources placed in the nearest cell, up to 0.396 mm from their position.",
+        "Solid materials are treated as fluids with their density and speed of sound: no shear waves, no structural vibration."
+      ],
+      "calculated": true,
+      "description": "Ten layers, n from 1.412 at the centre to 1.050 at the surface.",
+      "events": [
+        {
+          "key": "arrival:lwe-probe-entry",
+          "label": "The wave reaches 'Probe in front of the lens'",
+          "probe": "Probe in front of the lens",
+          "timeS": 8.004119079983644e-05
+        },
+        {
+          "key": "arrival:lwe-probe-centre",
+          "label": "The wave reaches 'Probe at the lens centre'",
+          "probe": "Probe at the lens centre",
+          "timeS": 0.00018918826916324976
+        },
+        {
+          "key": "arrival:lwe-probe-exit",
+          "label": "The wave reaches 'Probe behind the lens'",
+          "probe": "Probe behind the lens",
+          "timeS": 0.00030051828909393135
+        },
+        {
+          "key": "arrival:lwe-target",
+          "label": "The wave reaches 'Design target (geometric image)'",
+          "probe": "Design target (geometric image)",
+          "timeS": 0.0003521812395192803
+        },
+        {
+          "key": "target-peak",
+          "label": "Largest pressure at the target",
+          "probe": "Design target (geometric image)",
+          "timeS": 0.0004147588977809706
+        }
+      ],
+      "id": "engineered",
+      "materials": [
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 1.2041183163746156,
+          "name": "Air",
+          "rigid": false,
+          "soundSpeedMPerS": 343.23197767690584
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 1.3215198522211407,
+          "name": "LWE-1 layer 10 (n = 1.048)",
+          "rigid": false,
+          "soundSpeedMPerS": 327.63137030262857
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 1.5382611491685718,
+          "name": "LWE-1 layer 9 (n = 1.130)",
+          "rigid": false,
+          "soundSpeedMPerS": 303.67377503471647
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 1.7309200797885096,
+          "name": "LWE-1 layer 8 (n = 1.199)",
+          "rigid": false,
+          "soundSpeedMPerS": 286.27525884380395
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 1.8994966440809562,
+          "name": "LWE-1 layer 7 (n = 1.256)",
+          "rigid": false,
+          "soundSpeedMPerS": 273.276985739787
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 2.0439908420459103,
+          "name": "LWE-1 layer 6 (n = 1.303)",
+          "rigid": false,
+          "soundSpeedMPerS": 263.4406875869569
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 2.1644026736833717,
+          "name": "LWE-1 layer 5 (n = 1.341)",
+          "rigid": false,
+          "soundSpeedMPerS": 256.0078563858802
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 2.260732138993341,
+          "name": "LWE-1 layer 4 (n = 1.370)",
+          "rigid": false,
+          "soundSpeedMPerS": 250.49425496600122
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 2.3329792379758176,
+          "name": "LWE-1 layer 3 (n = 1.392)",
+          "rigid": false,
+          "soundSpeedMPerS": 246.58513206363176
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 2.3811439706308026,
+          "name": "LWE-1 layer 2 (n = 1.406)",
+          "rigid": false,
+          "soundSpeedMPerS": 244.0784836782838
+        },
+        {
+          "attenuationNpPerM": 0.0,
+          "densityKgPerM3": 2.4052263369582945,
+          "name": "LWE-1 layer 1 (n = 1.413)",
+          "rigid": false,
+          "soundSpeedMPerS": 242.85348982854327
+        }
+      ],
+      "metrics": {
+        "concentration": 0.4078270523768962,
+        "energyFinalFraction": 5.687220327157859e-05,
+        "energyFinalJ": 6.220033503390393e-11,
+        "energyGrowth": 0.0,
+        "energyGrowthAfterS": 0.00015,
+        "energyGrowthEvaluated": true,
+        "energyPeakJ": 1.0936860444263468e-06,
+        "focalWidthM": [
+          0.0,
+          0.008327507333280287,
+          0.008327507333280287
+        ],
+        "hasSidelobe": true,
+        "peakPa": 132.3509521484375,
+        "peakPointM": [
+          0.03448518588641762,
+          2.174950128130959e-05,
+          2.174950128130959e-05
+        ],
+        "peakToTargetM": 0.015514844603173665,
+        "planeAxis": 0,
+        "planeEnergyEstimateJ": 6.900273686914812e-08,
+        "planeExposurePa2SM2": 2.8518272990831563e-05,
+        "sidelobeLevelDb": -27.81190588438286,
+        "sidelobeRadiusM": 0.032329870833424826,
+        "targetAreaShare": 0.00993223134569185,
+        "targetCells": 3506,
+        "targetFluenceEstimateJPerM2": 0.0005235231918679002,
+        "targetMeanExposurePa2S": 0.21636790046505566,
+        "targetMeanPeakPa": 86.09670736091992,
+        "targetPeakPa": 109.4988784790039,
+        "valid": true
+      },
+      "name": "Engineered: graded lens",
+      "numerics": {
+        "backend": "CUDA on NVIDIA GeForce RTX 5070 Laptop GPU, double precision",
+        "cellSizeM": 0.00045535029342851866,
+        "cells": [
+          264,
+          167,
+          167
+        ],
+        "cellsPerWavelength": 10.0,
+        "courantNumber": 0.5484827557301445,
+        "materialCells": 693194,
+        "phaseVelocityError": 0.01440813213201153,
+        "simulatedTimeS": 0.0005602883355988551,
+        "snapshotStride": 3,
+        "snapshots": 320,
+        "steps": 770,
+        "timeStepS": 7.276471890894221e-07,
+        "totalCells": 9931196,
+        "visualizationCells": [
+          88,
+          56,
+          56
+        ]
+      },
+      "objects": [
+        "'Uniform sphere (reference material)' is hidden and was left out",
+        "'Layer 10, r <= 25.0 mm, n = 1.048': material 'LWE-1 layer 10 (n = 1.048)' as a fluid: density 1.32152 kg/m^3, speed of sound 327.631 m/s (no shear waves)",
+        "'Layer 9, r <= 22.5 mm, n = 1.130': material 'LWE-1 layer 9 (n = 1.130)' as a fluid: density 1.53826 kg/m^3, speed of sound 303.674 m/s (no shear waves)",
+        "'Layer 8, r <= 20.0 mm, n = 1.199': material 'LWE-1 layer 8 (n = 1.199)' as a fluid: density 1.73092 kg/m^3, speed of sound 286.275 m/s (no shear waves)",
+        "'Layer 7, r <= 17.5 mm, n = 1.256': material 'LWE-1 layer 7 (n = 1.256)' as a fluid: density 1.8995 kg/m^3, speed of sound 273.277 m/s (no shear waves)",
+        "'Layer 6, r <= 15.0 mm, n = 1.303': material 'LWE-1 layer 6 (n = 1.303)' as a fluid: density 2.04399 kg/m^3, speed of sound 263.441 m/s (no shear waves)",
+        "'Layer 5, r <= 12.5 mm, n = 1.341': material 'LWE-1 layer 5 (n = 1.341)' as a fluid: density 2.1644 kg/m^3, speed of sound 256.008 m/s (no shear waves)",
+        "'Layer 4, r <= 10.0 mm, n = 1.370': material 'LWE-1 layer 4 (n = 1.370)' as a fluid: density 2.26073 kg/m^3, speed of sound 250.494 m/s (no shear waves)",
+        "'Layer 3, r <= 7.5 mm, n = 1.392': material 'LWE-1 layer 3 (n = 1.392)' as a fluid: density 2.33298 kg/m^3, speed of sound 246.585 m/s (no shear waves)",
+        "'Layer 2, r <= 5.0 mm, n = 1.406': material 'LWE-1 layer 2 (n = 1.406)' as a fluid: density 2.38114 kg/m^3, speed of sound 244.078 m/s (no shear waves)",
+        "'Layer 1, r <= 2.5 mm, n = 1.413': material 'LWE-1 layer 1 (n = 1.413)' as a fluid: density 2.40523 kg/m^3, speed of sound 242.853 m/s (no shear waves)"
+      ],
+      "performance": {
+        "cellUpdatesPerSecond": 477388218.1240205,
+        "recordingBytes": 507880296,
+        "solverSeconds": 16.018453388,
+        "stateBytes": 566078172
+      },
+      "role": "engineered",
+      "source": {
+        "amplitudeAt1mPa": 1.0,
+        "frequencyHz": 40000.0,
+        "frequencyScale": 1.0,
+        "signal": "tone burst of 6 cycles at 40000 Hz (Hann envelope)"
+      },
+      "stale": false,
+      "warnings": [
+        "The simulated time (0.56 ms) is shorter than one crossing of the domain (0.6642 ms): parts of the domain are not reached by the wave."
+      ]
+    }
+  ],
+  "display": {
+    "colourScale": 132.3509521484375,
+    "colourScaleUnit": "Pa",
+    "lastFrameMilliseconds": 6.054101999999999,
+    "mode": "analytical",
+    "nominalRateSimulatedSecondsPerSecond": 2.8014416779942752e-05,
+    "playbackFramesPerSecond": 0.0,
+    "quantity": "peak pressure (largest |p| of the run)",
+    "speed": 1.0,
+    "temporalInterpolation": "none: every frame is one recorded snapshot"
+  },
+  "experiment": {
+    "design": {
+      "profile": "n(r) = sqrt(2 - (r/R)^2), ten layers sampled at their mid radii",
+      "targetBasis": "paraxial geometric image of the source: 1/s + 1/s' = 1/R with s = 2R gives s' = 2R behind the centre"
+    },
+    "fidelity": [
+      "Linear acoustics of fluids at rest, solved in three dimensions by the staggered-grid FDTD solver.",
+      "The layers are idealized lossless effective fluids; the microstructure that would realize them is not modelled.",
+      "The sphere is represented in steps of one cell (0.45 mm).",
+      "Solids as fluids: no shear waves, no structural vibration, no viscous or thermal losses."
+    ],
+    "id": "LWE-1",
+    "sourceExclusionM": 0.02,
+    "summary": "A six-cycle 40 kHz burst from a point source crosses a 50 mm sphere in air. Engineered: ten concentric layers following a Luneburg index profile. Reference: the same sphere of one uniform material with the same mass. Both are computed by the acoustic FDTD solver on one grid.",
+    "targetRadiusM": 0.00429,
+    "title": "The Living Wave Engine"
+  },
+  "format": "resonant.wave-experiment-report",
+  "frequencyScale": 1.0,
+  "provenance": "computed",
+  "version": 1
+}
