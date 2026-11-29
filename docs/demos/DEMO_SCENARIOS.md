@@ -29,7 +29,7 @@ The tests check:
 |---|---|---|---|
 | Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | not ready | the bell's geometry as a project; radiation from a curved vibrating body; the computed field driving the resonator and the cantilever (`acoustic.pressure-to-structure` is planned) |
 | Energy-focusing metamaterial | geometry → wave interaction → focusing → energy redistribution | partly ready | a periodic or graded metamaterial in the full-wave solver, validated where shown; a ledger for full-wave fields |
-| Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | partly ready | a pendulum element (gravity's restoring torque, nonlinear in the angle), which until then is a stated small-angle linearization; animation of the motion with its plots |
+| Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | partly ready | animation of the motion with its plots (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123) |
 
 The electric bell's available stages are:
 - the Helmholtz resonance: `acoustic.helmholtz`, `acoustic.helmholtz-gain` and

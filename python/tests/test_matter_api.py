@@ -122,6 +122,40 @@ class MatterApiTests(unittest.TestCase):
         with self.assertRaises(ApiError):
             matter.ExportArchitectureCad(architecture_id="arch-bonded", stack_id="st-beam", format="iges")
 
+    def test_elements_origins_and_a_derived_revision(self):
+        """REQ-CHAT-20261128-095: features, the origin of every value, and a revision that leaves its source alone."""
+        from google.protobuf import json_format
+        from resonant_api import ApiError
+
+        matter = self.api.MatterService
+        caps = json_format.MessageToDict(matter.GetMatterCapabilities().capabilities)
+        self.assertIn("void", [k["id"] for k in caps["featureKinds"]])
+        self.assertIn("origins", caps["evaluations"])
+        source = json_format.MessageToDict(matter.GetArchitecture(architecture_id="arch-film").architecture)
+        origins = json_format.MessageToDict(matter.EvaluateArchitecture(architecture_id="arch-film", operation="origins").result)
+        self.assertGreater(len(origins["values"]), 0)
+        self.assertIn("byProvenance", origins)
+        with self.assertRaises(ApiError):
+            matter.EvaluateArchitecture(architecture_id="arch-film", operation="magic")
+        # A calibrated revision needs its basis; with one it is a new record beside its source.
+        changed = {k: v for k, v in source.items() if k not in ("revision", "issues")}
+        changed["description"] = "calibrated against the modal test"
+        with self.assertRaises(ApiError):
+            matter.DeriveArchitectureRevision(architecture_id="arch-film", architecture=changed, new_id="arch-film-cal", reason="calibrated")
+        derived = json_format.MessageToDict(matter.DeriveArchitectureRevision(
+            architecture_id="arch-film", architecture=changed, new_id="arch-film-cal", reason="calibrated", basis="calibration cal-1",
+            evidence=["dataset ds-1"]).result)
+        self.assertEqual(derived["record"]["from"], "arch-film@" + source["revision"])
+        self.assertEqual(derived["record"]["changes"], ["description changed"])
+        again = json_format.MessageToDict(matter.GetArchitecture(architecture_id="arch-film").architecture)
+        self.assertEqual(again["revision"], source["revision"])
+        history = json_format.MessageToDict(matter.EvaluateArchitecture(architecture_id="arch-film", operation="history").result)
+        self.assertEqual(history["derived"], ["arch-film-cal"])
+        # The source cannot be replaced in place any more.
+        with self.assertRaises(ApiError) as e:
+            matter.SetArchitecture(architecture=changed)
+        self.assertIn("new revision", e.exception.message)
+
     def test_mcp_tools_have_their_levels(self):
         from resonant_api.mcp import TOOLS
 

@@ -1,0 +1,42 @@
+{
+ "work": "WORK-000043",
+ "runs": [
+  {
+   "at": "2026-11-29T05:22:45.542391+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000043",
+   "request": "2026-11-28-2-1-material-architecture-supp-req-chat-20261128-095.md",
+   "request_id": "REQ-CHAT-20261128-095",
+   "request_fingerprint": "b40f6acb4080f2a97fbed219743ff03f05fdd44d81b6e9f5462650dd7b6f0ea4",
+   "request_code_paths": [
+    "proto/resonant/v1/matter/matter_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_matter_api.py",
+    "src/automation_api/Handlers.cpp",
+    "src/core/matter/ArchitectureElements.cpp",
+    "src/core/matter/ArchitectureElements.h",
+    "src/core/matter/MatterArchitecture.cpp",
+    "src/core/matter/MatterArchitecture.h",
+    "src/core/matter/SolverCapability.cpp",
+    "src/core/services/MatterServices.cpp",
+    "src/core/services/Services.h",
+    "tests/core/test_matter_elements.cpp",
+    "tests/core/test_matter_services.cpp"
+   ],
+   "test_runs": [
+    "20261128T235206-3189821"
+   ],
+   "evidence": [
+    "VER-000044"
+   ],
+   "head": "b0de421b21de59494d8eaaf52d9734aba1c047d6",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "23 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

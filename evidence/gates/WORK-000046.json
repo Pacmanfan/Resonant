@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000046",
+ "runs": [
+  {
+   "at": "2026-11-29T05:33:22.077830+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000046",
+   "request": "2026-11-28-2-5-material-assignment-suppor-req-chat-20261128-076.md",
+   "request_id": "REQ-CHAT-20261128-076",
+   "request_fingerprint": "1048acbf3dd1a54634d8956eadba075eb069eeabfbd07e4b4cdc0e1b3987baf7",
+   "request_code_paths": [
+    "src/core/acoustics/StructureMaterials.cpp",
+    "src/core/acoustics/StructureMaterials.h",
+    "src/core/metastructure/CellAssembly.cpp",
+    "src/core/metastructure/CellAssembly.h",
+    "src/core/metastructure/UnitCell.cpp",
+    "tests/core/test_metastructure_materials.cpp"
+   ],
+   "test_runs": [
+    "20261129T002201-3659787"
+   ],
+   "evidence": [
+    "VER-000045"
+   ],
+   "head": "fb52cab7855b0defeb3bf3a81615f62e43187ce0",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
