@@ -1,9 +1,9 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..010`
+**Owner of:** `RES-BELL-001..013`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
-**Decisions:** ADR-000242
+**Decisions:** ADR-000242, ADR-000247
 **Documents:** `docs/physics/ELECTRIC_BELL.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -226,3 +226,56 @@ Every load reports the energy the source delivered against the resistor,
 the diodes and the stored energy. An inductive load, diode capacitance and
 lead resistance are not modelled.
 *Verification:* `LoadCircuit.LinearLoadsFollowTheirAdmittance`, `-AStepChargesTheCapacitanceExponentially`, `-ARectifierSettlesAtTheClassicalVoltage`.
+
+### RES-BELL-011 — A reusable transduction system
+
+The coupling between a resonant structure and a circuit is one set of
+equations, solved for any mechanism that fits it:
+
+M q̈ + D q̇ + K q + G e = f(t),  E ė + A e = Gᵀ q̇.
+
+A piezoelectric transducer has the terminal voltage as its electrical state;
+a moving-coil generator has the coil current. Both are built and solved by
+the same code, and a further mechanism needs only its matrices. The damping
+is split into the structure's own and the radiation into the medium, the
+electrical loss into the useful load and other loss, so that every solution
+reports its energy by pathway.
+
+The coupling is two-way: the electrical state acts on the structure through
+the same coefficient that drives the circuit. The load therefore changes
+the resonance and the damping, which a one-way model cannot show.
+*Verification:* `Transduction.ASingleModeMatchesItsClosedFormAndBalancesItsPowers`, `-TheElectricalLoadActsBackOnTheStructure`, `-AMovingCoilGeneratorIsTheSameSystemWithACurrentState`.
+
+### RES-BELL-012 — The coupled response of the chain
+
+The chain is solved from the source's field to the load:
+- **frequency domain:** the generalized forces from the pressure on the
+  face, the modes, the coupling and a linear load, in one solve;
+- **time domain:** the same system integrated from rest for a harmonic,
+  burst or swept source, with a linear load or the rectifier.
+
+Two fidelities exist and every result names its own: reduced-order (the
+lumped mode) and modal (several modes). A spatially resolved or fully
+coupled spatial solution of the whole chain is refused as not existing.
+
+The result gives the pressure on the face, the forces, the tip motion, the
+largest bending strain, voltage, current and charge, the powers and stored
+energies, with its assumptions, warnings and what lies outside its boundary.
+*Verification:* `ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand`, `-OpenAndShortCircuitDifferAndBoundTheLoadedResponse`, `-PowerPeaksInLoadAndFrequencyAndTheBestEfficiencyIsElsewhere`, `-TheModalSolutionAddsHigherResonancesAndConvergesWithItsModes`, `-TheTransientRingsUpToTheHarmonicSolutionWithAClosedLedger`, `-ABurstRingsDownAndASweepFindsTheResonance`.
+
+### RES-BELL-013 — Numerical stability and convergence
+
+- **Time step:** a step that does not resolve the fastest mode or the
+  fastest electrical time constant is refused with the limit.
+- **Solver convergence:** the harmonic solve reports its relative residual
+  and is refused above its tolerance; a singular system is refused.
+- **Coupling convergence:** a partitioned iteration between the structure
+  and the circuit is a second formulation of the same problem. Where it
+  converges it reproduces the direct solve; where the coupling is strong
+  against the damping it diverges, the divergence is detected and the
+  result refused, and relaxation recovers the solution.
+- **Energy-balance monitoring:** every transient carries its work, losses
+  and stored energy as separately integrated quantities. A balance outside
+  its tolerance marks the result as not verified; the numbers are not
+  adjusted.
+*Verification:* `Transduction.TheTransientSettlesToTheHarmonicSolutionAndItsBalanceConvergesWithTheStep`, `-AFreeDecayFollowsTheDampedOscillator`, `-ARectifierChargesItsStorageFromTheCoupledSystem`, `-APartitionedIterationAgreesWhenItConvergesAndIsRefusedWhenItDoesNot`, `ElectricBellResponse.ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`.

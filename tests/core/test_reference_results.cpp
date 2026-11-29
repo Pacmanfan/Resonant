@@ -96,6 +96,8 @@ const std::vector<Reference>& registry()
     {"coupling", "thermal.uniform-expansion", "CavityHeating.FeedbackConvergesToTheLumpedFixedPoint", "independent-implementation", "", "a scalar fixed point with the cavity re-analysed by bisection"},
     {"coupling", "acoustic.pressure-to-structure", "AcousticLoading.AMatchedResonatorAbsorbsTheLargestCrossSectionOfASimpleSource", "closed-form", "", "the largest absorption cross-section of a simple source, lambda^2/(2 pi) in a baffle and lambda^2/(4 pi) in free space, from the separately computed load and radiation resistance"},
     {"conversion", "conversion.load-circuit", "LoadCircuit.ARectifierSettlesAtTheClassicalVoltage", "closed-form", "", "the classical rectified voltage (I0 - 2 w Cp Vd) R / (w Cp R + pi/2); the RC charging curve; the admittances"},
+    {"conversion", "conversion.transduction", "Transduction.ASingleModeMatchesItsClosedFormAndBalancesItsPowers", "closed-form", "", "the scalar closed form of one mode with a resistor; the moving-coil generator's electrical damping (Bl)^2/(Rc+Rl); a partitioned iteration as a second formulation"},
+    {"conversion", "conversion.electric-bell", "ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand", "closed-form", "", "the chain written out by hand: A/r doubled by the baffle on 3/8 b L, the single-mode closed form with the radiation resistance, |V|^2/2R"},
     {"coupling", "mechanics.structure-to-acoustic.rayleigh", "MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis", "closed-form", "", "baffled piston far field rho omega^2 w A/(2 pi r)"},
     {"material-state", "mechanics.j2.point", "Plasticity.ElasticThenHardeningAgainstTheBilinearLaw", "closed-form", "", "the bilinear law written in the test; tangent E H/(E+H)"},
     {"material-state", "mechanics.j2.bar", "Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress", "closed-form", "", "the analytic two-segment bar P(u), first yield and residual displacement"},
@@ -185,7 +187,7 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
         offered["simulation"].insert(s.id);
     for (const auto& k : coupling::adaptiveStudyKinds())
         offered["adaptive"].insert(k.id);
-    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit"};
+    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell"};
 
     const std::set<std::string> tests = testsInThisBinary();
     std::map<std::string, const Reference*> byKey;
