@@ -7,7 +7,7 @@
 **Decision:** ADR-000245
 **Evidence:** VER-000057
 **Test-Suites:** core, gui, cmake, audits
-**Test-Run:** 20261129T042651-1414021
+**Test-Run:** 20261129T042651-1414021, 20261129T051435-1801295
 
 ## Scope
 
