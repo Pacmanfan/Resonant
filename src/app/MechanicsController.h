@@ -68,6 +68,12 @@ public:
     void setAnimating(bool animating);
     bool isAnimating() const { return timer_.isActive(); }
     void setPhase(double radians);
+    // While frame-locked (a recording on the frame clock, RES-DEMO-019) the animation does not follow
+    // its timer: it starts from phase zero and advanceAnimation() moves it by exactly the playback
+    // time given, one recorded frame at a time.
+    void setFrameLocked(bool locked);
+    bool frameLocked() const { return frameLocked_; }
+    void advanceAnimation(double playbackSeconds);
     QString displayDescription() const;
     std::shared_ptr<const resonant::render::ScalarMesh> displayMesh() const { return mesh_; }
     std::vector<resonant::render::LineItem> displayLines() const { return lines_; }
@@ -105,6 +111,7 @@ private:
     bool automaticScale_ = true;
     double manualScale_ = 1.0, scale_ = 1.0, phase_ = 0.0;
     QTimer timer_;
+    bool frameLocked_ = false;
     std::shared_ptr<const resonant::render::ScalarMesh> mesh_;
     std::vector<resonant::render::LineItem> lines_;
 };

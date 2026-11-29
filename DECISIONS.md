@@ -53,6 +53,7 @@ development-control system, not the application.
 | [ADR-000245](docs/decisions/ADR-000245-the-living-wave-engine.md) | The Living Wave Engine: LWE-1 as an acoustic, three-dimensional, layered experiment on the existing FDTD solver; the experiment as project data with configurations run on one grid; snapshot stride, per-cell statistics and a fixed cell size in the recording; measurements read from the run; one render layer for volume, material and slices; one controller with playback, overlay and stale marking; one Demo Studio action; the solver referenced in 3D against the exact layered-sphere series |
 | [ADR-000249](docs/decisions/ADR-000249-test-group-time-limits-for-parallel-tracks.md) | Explicit time limits for the core and GUI test groups (process change) | ACCEPTED |
 | [ADR-000250](docs/decisions/ADR-000250-the-wave-presentation-follows-the-video-clock.md) | The wave presentation follows the video's clock (a recording advances it by the time between captured frames; the playback line states the true rate); calculations run ahead in the background with await; a result cache of the session with the origin of every result shown; Demo V re-paced (amends ADR-000245 decision 7) |
+| [ADR-000252](docs/decisions/ADR-000252-deterministic-recording-the-frame-clock.md) | Deterministic recording: the frame clock (frame k at k / fps, every frame rendered, calculations taking no clock time), frame-locked animations, the reproduction record and the comparison of two runs | ACCEPTED |
 
 ## Deviations from requests
 

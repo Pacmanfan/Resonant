@@ -7,7 +7,11 @@
 
 #include "foundation/Result.h"
 
+#include <nlohmann/json.hpp>
+
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace resonant::demo {
@@ -55,5 +59,58 @@ std::string toSrt(std::vector<Subtitle> cues);
 // The arguments that join videos of the same size and rate into one (a tour).
 std::vector<std::string> joinArguments(const std::string& listFile, const std::string& output, bool audio);
 std::string joinList(const std::vector<std::string>& files);
+
+// --- Deterministic recording (RES-DEMO-019, REQ-CHAT-20261128-041) ---------------------------
+
+// The clock a recording runs on.
+// Wall: a timer captures the window at the nominal rate and each frame is stamped with the time it
+//   was taken (how recordings worked before; a slow machine captures fewer frames).
+// Frames: the frame scheduler. Frame k is at k / fps on the run's clock. The next frame is taken
+//   only when the previous one has been drawn and saved, a calculation takes no time on that
+//   clock, and holds, narration and animations are counted in frames: a machine slower than real
+//   time renders the same frames, only later (offline), and none is dropped.
+enum class RecordingClock { Wall, Frames };
+std::string_view toString(RecordingClock clock);
+std::optional<RecordingClock> recordingClockFromString(std::string_view text);
+
+// The frame scheduler's clock: whole frames counted, never floating time accumulated.
+class FrameClock {
+public:
+    explicit FrameClock(double fps = 30.0);
+    double fps() const { return fps_; }
+    long long frames() const { return frames_; }  // captured so far
+    double now() const { return timeOf(frames_); }  // the time of the next frame
+    double timeOf(long long frame) const { return static_cast<double>(frame) / fps_; }
+    void tick() { ++frames_; }  // a frame was captured
+    // The clock has reached `seconds` when the next frame would be at or after it (to a thousandth
+    // of a frame, so a hold of exactly n frames is n frames).
+    bool reached(double seconds) const { return static_cast<double>(frames_) >= seconds * fps_ - 1e-3; }
+    // The frames a span of `seconds` occupies: the first whole number of frames that covers it.
+    long long framesFor(double seconds) const;
+
+private:
+    double fps_;
+    long long frames_ = 0;
+};
+
+// Two recordings of the same demonstration compared: their run manifests and frame indexes
+// (frames/frames.json). They are reproduced when they hold the same frames at the same times, each
+// with the same step, caption, views, camera and picture (the SHA-256 of its pixels), and the same
+// configuration, versions, datasets, seeds, computed results and narration. Dates, wall-clock
+// durations, run folders and measurements of the machine's speed are not compared.
+struct RecordingComparison {
+    bool reproduced = false;
+    long long frames = 0;             // frames compared
+    long long identicalPictures = 0;  // of those, frames whose pixels are identical
+    std::vector<std::string> differences;  // what differs (at most kMaxDifferences listed)
+    long long moreDifferences = 0;         // not listed
+    std::vector<std::string> notes;        // what to know about the comparison (a wall-clock recording, ...)
+    nlohmann::json toJson() const;
+    static constexpr size_t kMaxDifferences = 40;
+};
+RecordingComparison compareRecordings(const nlohmann::json& manifestA, const nlohmann::json& framesA, const nlohmann::json& manifestB,
+                                      const nlohmann::json& framesB);
+// The keys of a step's result that measure the machine (wall time, speed), never compared.
+bool isMachineMeasurement(std::string_view key);
 
 }  // namespace resonant::demo

@@ -796,3 +796,177 @@ TEST(DemoTours, TheBundledTourWalksEveryBundledDemonstration)
     ASSERT_FALSE(broken.errors.empty());
     EXPECT_NE(broken.errors.back().find("broken.json"), std::string::npos) << broken.errors.back();
 }
+
+// --- deterministic recording (RES-DEMO-019, REQ-CHAT-20261128-041) -----------------------------
+
+TEST(DemoRecording, TheFrameClockCountsWholeFramesNotTheWallClock)
+{
+    EXPECT_EQ(recordingClockFromString("frames"), RecordingClock::Frames);
+    EXPECT_EQ(recordingClockFromString("wall"), RecordingClock::Wall);
+    EXPECT_FALSE(recordingClockFromString("real-time").has_value());
+    EXPECT_EQ(toString(RecordingClock::Frames), "frames");
+    FrameClock clock(30.0);
+    EXPECT_EQ(clock.frames(), 0);
+    EXPECT_EQ(clock.now(), 0.0);  // frame 0 is at the start
+    // A hold of one second is thirty frames: it has not ended after twenty-nine, it has after thirty.
+    for (int k = 0; k < 29; ++k)
+        clock.tick();
+    EXPECT_FALSE(clock.reached(1.0));
+    clock.tick();
+    EXPECT_TRUE(clock.reached(1.0));
+    EXPECT_EQ(clock.now(), 1.0);
+    // Whole frames are counted, so an hour of frames is an hour exactly - adding a thirtieth of a
+    // second 108 000 times would not be.
+    FrameClock hour(30.0);
+    double added = 0.0;
+    for (int k = 0; k < 108000; ++k) {
+        hour.tick();
+        added += 1.0 / 30.0;
+    }
+    EXPECT_EQ(hour.now(), 3600.0);
+    EXPECT_NE(added, 3600.0);
+    EXPECT_EQ(hour.timeOf(45), 1.5);
+    // The frames a span takes: the first whole number that covers it.
+    EXPECT_EQ(clock.framesFor(0.0), 0);
+    EXPECT_EQ(clock.framesFor(0.001), 1);
+    EXPECT_EQ(clock.framesFor(0.5), 15);
+    EXPECT_EQ(clock.framesFor(2.0 / 3.0), 20);
+    EXPECT_EQ(clock.framesFor(0.51), 16);
+    EXPECT_EQ(FrameClock(0.0).fps(), 30.0);  // a clock always has a rate
+}
+
+namespace {
+// A recording as a manifest and a frame index: three frames of two steps on the frame clock.
+std::pair<json, json> recordingOf(const std::string& clock = "frames")
+{
+    const json manifest = {
+        {"profile", "demo-x"},
+        {"sequence", "demo-x"},
+        {"sequenceVersion", "1"},
+        {"status", "completed"},
+        {"startedUtc", "2026-11-29T10:00:00Z"},
+        {"reproduction",
+         {{"clock", {{"name", clock}, {"fps", 10.0}}},
+          {"configuration", {{"sequence", {{"id", "demo-x"}, {"sha256", "aa"}}}, {"project", {{"file", "p.resonant"}, {"sha256", "bb"}}}}},
+          {"application", {{"name", "Resonant"}, {"version", "0.1.0"}}},
+          {"solvers", {{{"domain", "acoustics"}, {"solver", "acoustic.freefield.analytical"}, {"version", "1"}, {"results", 1}}}},
+          {"datasets", {{{"role", "project"}, {"file", "p.resonant"}, {"sha256", "bb"}}}},
+          {"seeds", json::array()},
+          {"camera", {{{"step", "open"}, {"camera", {{"yaw", 30.0}}}}}},
+          {"timing", {{"wallSeconds", 4.2}}}}},
+        {"steps",
+         {{{"id", "open"}, {"action", "open-project"}, {"outcome", "done"}, {"seconds", 0.3}, {"result", {{"objects", 4}}}},
+          {{"id", "field"}, {"action", "run"}, {"outcome", "done"}, {"seconds", 1.7}, {"startedUtc", "2026-11-29T10:00:01Z"},
+           {"result", {{"peakPa", 12.5}, {"elapsedSeconds", 1.6}}}, {"narration", {{"text", "The field."}, {"startSeconds", 0.1}, {"seconds", 1.0}}}}}},
+        {"frames", {{"fps", 10.0}, {"count", 3}, {"size", {640, 480}}}}};
+    const json frames = {{"fps", 10.0},
+                         {"frames",
+                          {{{"frame", "frame-000000.png"}, {"seconds", 0.0}, {"step", "start"}, {"camera", {{"yaw", 0.0}}}, {"sha256", "f0"}},
+                           {{"frame", "frame-000001.png"}, {"seconds", 0.1}, {"step", "open"}, {"camera", {{"yaw", 30.0}}}, {"sha256", "f1"}},
+                           {{"frame", "frame-000002.png"}, {"seconds", 0.2}, {"step", "field"}, {"camera", {{"yaw", 30.0}}}, {"sha256", "f2"}}}}};
+    return {manifest, frames};
+}
+bool mentions(const RecordingComparison& c, const std::string& text)
+{
+    return std::any_of(c.differences.begin(), c.differences.end(), [&](const std::string& d) { return d.find(text) != std::string::npos; });
+}
+}  // namespace
+
+TEST(DemoRecording, TwoRecordingsAreComparedFrameByFrameAndResultByResult)
+{
+    auto [manifest, frames] = recordingOf();
+    // The same recording: reproduced, every picture identical.
+    RecordingComparison same = compareRecordings(manifest, frames, manifest, frames);
+    EXPECT_TRUE(same.reproduced) << (same.differences.empty() ? "" : same.differences.front());
+    EXPECT_EQ(same.frames, 3);
+    EXPECT_EQ(same.identicalPictures, 3);
+    EXPECT_TRUE(same.notes.empty());
+    // Another run on another day, slower: dates, wall-clock durations and speeds are not compared.
+    json later = manifest;
+    later["startedUtc"] = "2026-12-01T08:00:00Z";
+    later["steps"][1]["seconds"] = 9.9;
+    later["steps"][1]["startedUtc"] = "2026-12-01T08:00:07Z";
+    later["steps"][1]["result"]["elapsedSeconds"] = 8.8;
+    later["reproduction"]["timing"]["wallSeconds"] = 40.0;
+    EXPECT_TRUE(compareRecordings(manifest, frames, later, frames).reproduced);
+    // The same for a panel's summary line that reports how long the solver took: its label says so.
+    json summary = manifest;
+    summary["steps"][1]["result"]["summary"] = {"Frequency=40000 Hz", "Solver time=0.031 s"};
+    json slower = summary;
+    slower["steps"][1]["result"]["summary"][1] = "Solver time=0.022 s";
+    EXPECT_TRUE(compareRecordings(summary, frames, slower, frames).reproduced);
+    slower["steps"][1]["result"]["summary"][0] = "Frequency=40001 Hz";  // a computed value is compared
+    EXPECT_TRUE(mentions(compareRecordings(summary, frames, slower, frames), "summary[0]"));
+
+    // A different picture, a frame at another time, another camera: each is named with its frame.
+    json other = frames;
+    other["frames"][2]["sha256"] = "ff";
+    other["frames"][1]["seconds"] = 0.15;
+    other["frames"][1]["camera"]["yaw"] = 31.0;
+    RecordingComparison c = compareRecordings(manifest, frames, manifest, other);
+    EXPECT_FALSE(c.reproduced);
+    EXPECT_EQ(c.identicalPictures, 2);
+    EXPECT_TRUE(mentions(c, "frame 2: the pictures differ"));
+    EXPECT_TRUE(mentions(c, "frame 1 seconds"));
+    EXPECT_TRUE(mentions(c, "frame 1 camera.yaw"));
+    // A frame more or fewer.
+    json shorter = frames;
+    shorter["frames"].erase(2);
+    EXPECT_TRUE(mentions(compareRecordings(manifest, frames, manifest, shorter), "frames: 3 vs 2"));
+    // A different computed result, or a different configuration, application or solver version.
+    json changed = manifest;
+    changed["steps"][1]["result"]["peakPa"] = 12.6;
+    changed["reproduction"]["configuration"]["project"]["sha256"] = "cc";
+    changed["reproduction"]["solvers"][0]["version"] = "2";
+    changed["reproduction"]["application"]["version"] = "0.2.0";
+    c = compareRecordings(manifest, frames, changed, frames);
+    EXPECT_FALSE(c.reproduced);
+    EXPECT_TRUE(mentions(c, "steps[field].result.peakPa: 12.5 vs 12.6"));
+    EXPECT_TRUE(mentions(c, "reproduction.configuration.project.sha256"));
+    EXPECT_TRUE(mentions(c, "reproduction.solvers[0].version"));
+    EXPECT_TRUE(mentions(c, "reproduction.application.version"));
+    // What was said and when: the narration is compared too.
+    json said = manifest;
+    said["steps"][1]["narration"]["startSeconds"] = 0.2;
+    EXPECT_TRUE(mentions(compareRecordings(manifest, frames, said, frames), "steps[field].narration.startSeconds"));
+}
+
+TEST(DemoRecording, WhatCannotBeComparedIsSaid)
+{
+    auto [manifest, frames] = recordingOf();
+    // Frames without the fingerprint of their pixels: the pictures were not compared, so the
+    // recordings are not shown to be the same.
+    json unhashed = frames;
+    for (json& f : unhashed["frames"])
+        f.erase("sha256");
+    RecordingComparison c = compareRecordings(manifest, unhashed, manifest, unhashed);
+    EXPECT_FALSE(c.reproduced);
+    EXPECT_TRUE(mentions(c, "3 frame(s) without the SHA-256 of their pixels"));
+    // A recording on the wall clock is compared like any other, with a note on why it rarely matches.
+    auto [wall, wallFrames] = recordingOf("wall");
+    c = compareRecordings(wall, wallFrames, wall, wallFrames);
+    EXPECT_TRUE(c.reproduced);
+    ASSERT_EQ(c.notes.size(), 1u);
+    EXPECT_NE(c.notes[0].find("wall clock"), std::string::npos);
+    EXPECT_TRUE(mentions(compareRecordings(manifest, frames, wall, wallFrames), "reproduction.clock.name"));
+    // A manifest from before deterministic recording, or no frame index at all.
+    json old = manifest;
+    old.erase("reproduction");
+    EXPECT_TRUE(mentions(compareRecordings(old, frames, manifest, frames), "no reproduction record"));
+    EXPECT_TRUE(mentions(compareRecordings(manifest, json(), manifest, frames), "no frame index"));
+    // Many differences: all counted, the first ones listed.
+    json noisy = frames;
+    for (int k = 0; k < 100; ++k)
+        noisy["frames"].push_back({{"frame", "x"}, {"seconds", 1.0 + k}, {"step", "end"}, {"sha256", "zz"}});
+    json many = frames;
+    for (int k = 0; k < 100; ++k)
+        many["frames"].push_back({{"frame", "x"}, {"seconds", 2.0 + k}, {"step", "later"}, {"sha256", "yy"}});
+    c = compareRecordings(manifest, noisy, manifest, many);
+    EXPECT_EQ(c.differences.size(), RecordingComparison::kMaxDifferences);
+    EXPECT_GT(c.moreDifferences, 200);
+    EXPECT_FALSE(c.toJson()["reproduced"].get<bool>());
+    // The machine's own measurements are never compared.
+    for (const char* key : {"elapsedSeconds", "wallSeconds", "cellUpdatesPerSecond", "startedUtc"})
+        EXPECT_TRUE(isMachineMeasurement(key)) << key;
+    EXPECT_FALSE(isMachineMeasurement("seconds"));  // a duration on the run's clock is part of the recording
+}

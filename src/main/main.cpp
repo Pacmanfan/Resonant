@@ -21,6 +21,7 @@
 #include "ResourcePaths.h"
 #include "RuntimeDiagnostics.h"
 #include "demo/Demo.h"
+#include "demo/Recording.h"
 #include "foundation/Log.h"
 #include "foundation/Version.h"
 
@@ -171,6 +172,21 @@ int main(int argc, char** argv)
                        "clean layout - the viewport, the narration, callouts and only the panels a step shows."),
         QStringLiteral("workspace|presentation"), QStringLiteral("workspace"));
     parser.addOption(demoCompositionOption);
+    const QCommandLineOption demoClockOption(
+        QStringLiteral("demo-clock"),
+        QStringLiteral("With --demo-frames or --demo-video: the clock the frames follow. 'wall' (the default): a timer takes them at the rate, "
+                       "each at the time it was taken. 'frames': the frame scheduler - frame k at k / rate on the run's clock, each taken when "
+                       "the previous one was saved, calculations taking no time on that clock and holds, narration and animations counted in "
+                       "frames: the same configuration gives the same frames on any machine, rendered offline when it is slower than real time."),
+        QStringLiteral("clock"), QStringLiteral("wall"));
+    parser.addOption(demoClockOption);
+    const QCommandLineOption compareRunsOption(
+        QStringLiteral("compare-demo-runs"),
+        QStringLiteral("Compare two recorded runs of a demonstration, given as --compare-demo-runs <first run folder> <second run folder>: the "
+                       "same frames at the same times with the same pictures, configuration, versions, datasets, seeds and results. Prints what "
+                       "differs and exits (status 0 when the second reproduces the first)."),
+        QStringLiteral("first run folder"));
+    parser.addOption(compareRunsOption);
     const QCommandLineOption presenterOption(QStringLiteral("presenter"), QStringLiteral("Start in presenter mode (with --run-demo: present it)."));
     parser.addOption(presenterOption);
     const QCommandLineOption livingWaveOption(
@@ -260,6 +276,38 @@ int main(int argc, char** argv)
         return report.failures() == 0 ? 0 : 1;
     }
 
+    // --compare-demo-runs <first> <second>: two recordings of a demonstration compared (RES-DEMO-019); no main window.
+    if (parser.isSet(compareRunsOption)) {
+        const QString first = parser.value(compareRunsOption);
+        const QString second = parser.positionalArguments().value(0);
+        if (second.isEmpty()) {
+            std::fprintf(stderr, "--compare-demo-runs needs two run folders: --compare-demo-runs <first> <second>\n");
+            return 2;
+        }
+        const auto load = [](const QString& folder, const QString& name) {
+            QFile f(QDir(folder).absoluteFilePath(name));
+            if (!f.open(QIODevice::ReadOnly))
+                return nlohmann::json();
+            return nlohmann::json::parse(f.readAll().toStdString(), nullptr, false);
+        };
+        const nlohmann::json manifestA = load(first, QStringLiteral("run-manifest.json")), manifestB = load(second, QStringLiteral("run-manifest.json"));
+        for (const auto& [folder, manifest] : {std::pair{first, manifestA}, std::pair{second, manifestB}})
+            if (!manifest.is_object()) {
+                std::fprintf(stderr, "no readable run manifest (run-manifest.json) in %s\n", qPrintable(folder));
+                return 2;
+            }
+        const resonant::demo::RecordingComparison c = resonant::demo::compareRecordings(
+            manifestA, load(first, QStringLiteral("frames/frames.json")), manifestB, load(second, QStringLiteral("frames/frames.json")));
+        std::printf("%s\n", c.reproduced ? "reproduced: the same frames at the same times, the same pictures, configuration, versions and results"
+                                         : "not reproduced:");
+        for (const std::string& d : c.differences)
+            std::printf("  %s\n", d.c_str());
+        if (c.moreDifferences > 0)
+            std::printf("  ... and %lld more\n", c.moreDifferences);
+        std::printf("frames compared: %lld, with identical pictures: %lld\n", c.frames, c.identicalPictures);
+        return c.reproduced ? 0 : 1;
+    }
+
     int result = 0;
     // --capture-screenshots: the manifest's environment (for example the plugin
     // search path that shows the test plugins) applies before the window exists.
@@ -278,7 +326,7 @@ int main(int argc, char** argv)
     }
     {
         MainWindow window;
-        const bool automated = parser.isSet(captureOption) || parser.isSet(runDemoOption);
+        const bool automated = parser.isSet(captureOption) || parser.isSet(runDemoOption) || parser.isSet(runTourOption);
         if (!automated)
             window.restoreWorkspace();  // automated runs start from the default layout, for repeatable results
         if (parser.isSet(windowSizeOption)) {
@@ -510,6 +558,13 @@ int main(int argc, char** argv)
                 demos.setComposition(composition == QLatin1String("presentation") ? DemoController::Composition::Presentation
                                                                                  : DemoController::Composition::Workspace);
             }
+            // --demo-clock: the wall clock, or the frame scheduler (RES-DEMO-019).
+            if (const auto clock = resonant::demo::recordingClockFromString(parser.value(demoClockOption).toStdString()); clock)
+                demos.setClock(*clock);
+            else {
+                std::fprintf(stderr, "--demo-clock is 'wall' or 'frames'\n");
+                return 2;
+            }
             // --demo-video: the narration sets the pace, is in the picture and is spoken (RES-DEMO-015).
             const bool video = parser.isSet(demoVideoOption);
             if (video) {
@@ -539,6 +594,12 @@ int main(int argc, char** argv)
                             qPrintable(demos.manifestPath()));
                 if (demos.lastRun().narration.contains("statement"))
                     std::printf("narration: %s\n", demos.lastRun().narration["statement"].get<std::string>().c_str());
+                // On the frame clock: how many frames, how long they last, and how long they took to render.
+                const nlohmann::json clock = demos.lastRun().reproduction.value("clock", nlohmann::json::object());
+                const nlohmann::json timing = demos.lastRun().reproduction.value("timing", nlohmann::json::object());
+                if (clock.value("name", std::string()) == "frames")
+                    std::printf("frames: %lld on the frame clock (%.2f s of picture), rendered in %.1f s\n", timing.value("frames", 0LL),
+                                timing.value("seconds", 0.0), timing.value("wallSeconds", 0.0));
                 const bool recorded = report(demos.lastRun().video, demos.videoPath());
                 // No window.close(): an automated run leaves the user's saved layout alone.
                 if (!tour)

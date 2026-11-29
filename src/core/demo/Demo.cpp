@@ -612,6 +612,8 @@ json toJson(const DemoRun& r)
         out["navigation"] = r.navigation;
     if (!r.tour.empty())
         out["tour"] = r.tour;
+    if (!r.reproduction.empty())
+        out["reproduction"] = r.reproduction;
     return out;
 }
 

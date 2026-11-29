@@ -232,6 +232,10 @@ struct DemoRun {
     nlohmann::json captions = nlohmann::json::object();    // the subtitle file of the narration (RES-DEMO-017)
     nlohmann::json navigation = nlohmann::json::array();   // Back / Next of a live walk-through
     nlohmann::json tour = nlohmann::json::object();        // {id, stop, stops} when the run is a stop of a tour
+    // What the run depends on, so it can be made again and checked (RES-DEMO-019): the clock, the
+    // configuration with its SHA-256s, the application and solver versions, the datasets, the seeds,
+    // the camera keyframes and visualization settings, and where runs can still differ.
+    nlohmann::json reproduction = nlohmann::json::object();
 };
 nlohmann::json toJson(const DemoRun& run);
 

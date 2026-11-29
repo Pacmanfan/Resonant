@@ -113,6 +113,12 @@ public:
     void setAnimating(bool animating);
     void setAnimationRate(double cyclesPerSecond);
     double animationRate() const { return animationRate_; }
+    // While frame-locked (a recording on the frame clock, RES-DEMO-019) the animation does not follow
+    // its timer: it starts from phase zero and advanceAnimation() moves it by exactly the playback
+    // time given, one recorded frame at a time.
+    void setFrameLocked(bool locked);
+    bool frameLocked() const { return frameLocked_; }
+    void advanceAnimation(double playbackSeconds);
     // "Pa (peak), absolute, scale 12.3 Pa" - what the colours mean right now.
     QString displayDescription() const;
     // The field handed to the renderer, or an empty grid.
@@ -137,4 +143,5 @@ private:
     double absoluteScale_ = 1.0;
     QTimer timer_;
     double animationRate_ = 0.5;
+    bool frameLocked_ = false;
 };

@@ -1,6 +1,6 @@
 # Python API, Scripting, Automation, Plugins, In-App Help and Demonstrations
 
-**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..018`
+**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..019`
 **Source:** REQ-CHAT-20261126-010 (Prompt 14, "Python API, scripting, automation, extensibility, comprehensive HTML help and demonstrations")
 **Refines:** `product.md` (scripting and automation), `optimization.md` RES-OPT-024 (JSON / CSV exchange for Python, kept)
 **Decisions:** ADR-000215
@@ -459,3 +459,55 @@ of capture.
   viewport draws them; this requirement adds no animation of its own.
   (REQ-CHAT-20261128-040, ADR-000246)
 *Verification:* `DemoNarration.AStepMayPointAtThingsWithCallouts`; `DemoWalkthroughTest.ARecordingShowsTheWholeWorkspaceOrACleanPresentationWithCallouts`, `OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen`.
+
+### RES-DEMO-019 — Deterministic recording: the frame clock and the reproduction record
+
+A recording can be made again from the same configuration and checked frame by
+frame.
+- **Two clocks.** `wall` (the default, as before): a timer captures the window
+  at the rate and each frame is stamped with the time it was taken. `frames`
+  (`--demo-clock frames`): the frame scheduler. Frame k is at k / fps on the
+  run's clock; the next frame is taken only when the previous one is saved.
+- **On the frame clock**, time is counted in frames, never read from the wall
+  clock:
+  - a calculation takes no time on it (the picture waits for the result);
+  - a narration's hold, its delay and pause, and an animation's playback last
+    a whole number of frames;
+  - every step is in at least one frame;
+  - the narration is not played aloud: it is in the video's sound track, at
+    its time on that clock;
+  - rendering a frame takes no time from a step's limit.
+  A machine slower than real time renders the same frames later (offline);
+  no frame and no simulated state is dropped.
+- **Deterministic playback.** The Living Wave Engine's playback and the phase
+  animation of acoustic and mechanical fields move by exactly one frame's
+  playback time per frame, from phase zero at the start of the run.
+- **Reproduction record.** The manifest's `reproduction` states what the run
+  depends on: the clock and rate; the configuration (the sequence's and the
+  profile's SHA-256, the project file and its SHA-256, composition, pacing,
+  voice, frame size); the application (version, Qt, compiler, build); the
+  solver and version of every result the run calculated, with the backend
+  where one is recorded; the datasets read (project, experiment data,
+  supplied narration and sounds, with SHA-256) and the datasets the profile
+  names; every seed in the project; the camera after each step that moved it;
+  the visualization settings each step made; the frame count, the picture's
+  duration and the wall time it took.
+- **Per frame.** On the frame clock `frames/frames.json` gives each frame its
+  camera, the SHA-256 of its pixels and, while the wave experiment is shown,
+  the simulated time.
+- **Nondeterminism is stated.** The record lists where another run can still
+  differ: the wall clock when it was used; dates, durations and the machine's
+  speed; a panel that shows a calculation's time; Python steps; live
+  experiment runs; GPU against CPU rounding of full-wave calculations; a
+  configured voice engine (a cached line is the same clip).
+- **Comparison.** `--compare-demo-runs <first> <second>` compares two run
+  folders: the same frames at the same times, each with the same step,
+  caption, views, camera, simulated time and picture, and the same
+  configuration, versions, datasets, seeds, keyframes, results and narration.
+  It prints what differs (dates, durations and speed measurements are not
+  compared) and exits 0 when the second reproduces the first. Frames without
+  the SHA-256 of their pixels are not shown to be the same.
+- **Not required.** The wall clock stays the default; a recording without
+  `--demo-clock` behaves as before. Automated runs and tours start from the
+  default layout. (REQ-CHAT-20261128-041, ADR-000252)
+*Verification:* `DemoRecording.TheFrameClockCountsWholeFramesNotTheWallClock`, `TwoRecordingsAreComparedFrameByFrameAndResultByResult`, `WhatCannotBeComparedIsSaid`; `DemoWalkthroughTest.OnTheFrameClockTheSameConfigurationGivesTheSameFramesHoweverSlowlyTheyAreRendered`; `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.

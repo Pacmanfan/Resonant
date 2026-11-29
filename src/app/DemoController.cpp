@@ -28,6 +28,7 @@
 #include "OptimizationPanel.h"
 #include "PythonConsole.h"
 #include "PythonSession.h"
+#include "ResourcePaths.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
 #include "automation/WorkflowEngine.h"
@@ -40,6 +41,9 @@
 #include "project/ProjectSerializer.h"
 
 #include <QApplication>
+#include <QCryptographicHash>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <cmath>
 #include <map>
 #include <QDir>
@@ -96,6 +100,37 @@ std::optional<Id> objectId(const Project& project, const std::string& reference)
         return o->id();
     return std::nullopt;
 }
+
+// Every result the domain controllers hold, with the solver and version that calculated it
+// (RES-DEMO-019): the run records those of the results it made.
+struct SolverUse {
+    QString result;  // its identity
+    std::string domain, solver, version, backend;
+};
+std::vector<SolverUse> solverUses(MainWindow& w)
+{
+    std::vector<SolverUse> out;
+    const auto add = [&out](const SimulationResult& r, const char* domain, std::string backend = {}) {
+        const QString identity = r.id.str().empty() ? QStringLiteral("@%1").arg(reinterpret_cast<quintptr>(&r)) : QString::fromStdString(r.id.str());
+        out.push_back({identity, domain, r.metadata.solverId, r.metadata.solverVersion, std::move(backend)});
+    };
+    for (const auto& r : w.acoustics().results())
+        if (r)
+            add(*r, "acoustics");
+    for (const auto& r : w.fullWave().results())
+        if (r)
+            add(*r, "full-wave", r->output.backend);
+    for (const auto& r : w.mechanics().results())
+        if (r)
+            add(*r, "mechanics");
+    for (const auto& r : w.electromagnetics().results())
+        if (r)
+            add(*r, "electromagnetics");
+    for (const auto& slot : w.waveAnimation().entries())
+        if (slot.result)
+            add(*slot.result, "wave experiment", slot.result->output.backend);
+    return out;
+}
 }  // namespace
 
 DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(parent), window_(window)
@@ -114,6 +149,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
     connect(&frameTimer_, &QTimer::timeout, this, [this] { captureFrame(); });
+    frameTick_.setSingleShot(true);
+    connect(&frameTick_, &QTimer::timeout, this, [this] { frameTick(); });
     voicePlayer_ = new NarrationVoice(this);
     holdTimer_.setSingleShot(true);
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
@@ -217,20 +254,52 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     }
     runStart_ = std::chrono::steady_clock::now();
     frameIndex_ = json::array();
+    frameClock_ = FrameClock(frameRate_ > 0.0 ? frameRate_ : 30.0);
+    stepStartSeconds_ = 0.0;
+    stepFirstFrame_ = 0;
+    owesFrame_ = false;
+    holdUntil_ = -1.0;
+    keyframes_ = json::array();
+    visualization_ = json::array();
+    datasets_ = json::array();
+    resultsBefore_.clear();
+    for (const SolverUse& use : solverUses(window_))
+        resultsBefore_.insert(use.result);
     if (frameRate_ > 0.0) {
         // One frame size for a run, and for every stop of a tour (its videos are joined).
         frameSize_ = tourActive_ && tourFrameSize_.isValid() ? tourFrameSize_ : window_.size();
         tourFrameSize_ = frameSize_;
         QDir().mkpath(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames")));
-        frameTimer_.setTimerType(Qt::PreciseTimer);
-        frameTimer_.start(static_cast<int>(std::lround(1000.0 / frameRate_)));
-        captureFrame();
+        if (frameClocked()) {
+            // The frame scheduler (RES-DEMO-019): the animations move with the frames, from their start.
+            window_.acoustics().setFrameLocked(true);
+            window_.mechanics().setFrameLocked(true);
+            window_.waveAnimation().setFrameLocked(true);
+            captureFrame();  // frame 0, at 0 s
+            frameTick_.start(0);
+        } else {
+            frameTimer_.setTimerType(Qt::PreciseTimer);
+            frameTimer_.start(static_cast<int>(std::lround(1000.0 / frameRate_)));
+            captureFrame();
+        }
     }
     logInfo("demo", "started " + (profile ? profile->id : sequence.id) + (attended ? " (presenter)" : " (unattended)"));
     emit runStarted();
     emit stateChanged();
     scheduleStep();
     return true;
+}
+
+void DemoController::nextAfterFrame()
+{
+    // A frame-clocked recording shows every step in at least one frame: the scheduler takes the
+    // finished step's frame first, then asks for the next step (RES-DEMO-019).
+    if (running_ && frameClocked() && frameClock_.frames() == stepFirstFrame_) {
+        owesFrame_ = true;
+        frameTick_.start(0);
+        return;
+    }
+    scheduleStep();
 }
 
 void DemoController::scheduleStep()
@@ -265,6 +334,8 @@ void DemoController::runStep()
     }
     const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
     stepStart_ = std::chrono::steady_clock::now();
+    stepStartSeconds_ = clockAt(stepStart_);
+    stepFirstFrame_ = frameClock_.frames();
     StepRun record;
     record.id = step.id;
     record.action = step.action;
@@ -279,7 +350,7 @@ void DemoController::runStep()
                             {"source", std::string(toString(v.source))},
                             {"seconds", v.seconds},
                             {"timing", v.source == VoiceSource::None ? "reading time of the text" : "duration of the clip"},
-                            {"startSeconds", std::chrono::duration<double>(stepStart_ - runStart_).count() + step.narration.delay}};
+                            {"startSeconds", stepStartSeconds_ + step.narration.delay}};
         // Its place and level in the sound, where they are not the defaults.
         const StepNarration& placed = step.narration;
         if (placed.delay != 0.0)
@@ -312,7 +383,7 @@ void DemoController::runStep()
         record.sounds = sounds_[static_cast<size_t>(index_)];
         for (json& sound : record.sounds)
             if (sound.contains("file"))
-                sound["startSeconds"] = std::chrono::duration<double>(stepStart_ - runStart_).count() + sound.value("offset", 0.0);
+                sound["startSeconds"] = stepStartSeconds_ + sound.value("offset", 0.0);
     }
     run_.steps.push_back(record);
     if (const std::string notes = notesText(step); !notes.empty())
@@ -420,12 +491,12 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
             return;  // next() completes it
         }
         if (pacing_ == Pacing::FollowNarration) {
-            const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - stepStart_).count();
+            const double elapsed = runSeconds() - stepStartSeconds_;  // on the run's clock
             const double remaining = holdSeconds(index_) - elapsed;
             if (remaining > 0.01) {
                 pending_ = Pending{text, std::move(result)};
                 wait_ = Wait::Narration;
-                holdTimer_.start(static_cast<int>(std::ceil(remaining * 1000.0)));
+                startHold(remaining);
                 emit stateChanged();
                 return;  // the end of the narration completes it
             }
@@ -442,6 +513,7 @@ void DemoController::recordStep(bool ok, const QString& text, json result)
     record.message = text.toStdString();
     record.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - stepStart_).count();
     record.result = std::move(result);
+    noteKeyframes(step);
     logInfo("demo", step.id + ": " + std::string(toString(record.outcome)) + (text.isEmpty() ? "" : " - " + text.toStdString()));
     emit stepFinished(index_, ok, text);
     emit stateChanged();
@@ -459,7 +531,7 @@ void DemoController::completeStep(bool ok, const QString& text, json result)
         finishRun(QStringLiteral("failed"), QStringLiteral("step '%1' failed: %2").arg(qs(step.id), text));
         return;
     }
-    scheduleStep();
+    nextAfterFrame();
 }
 
 void DemoController::finishRun(const QString& status, const QString& message)
@@ -467,7 +539,7 @@ void DemoController::finishRun(const QString& status, const QString& message)
     clearWait();
     if (status != QLatin1String("completed"))
         window_.waveAnimation().cancel();  // a calculation the run started in the background ends with it
-    holdTimer_.stop();
+    stopHold();
     wait_ = Wait::None;
     pending_.reset();
     replayWait_ = false;
@@ -486,6 +558,7 @@ void DemoController::finishRun(const QString& status, const QString& message)
     run_.message = message.toStdString();
     run_.finishedUtc = utcNowIso8601();
     finishFrames();
+    writeReproduction();
     if (!caption_.isEmpty())
         window_.statusBar()->clearMessage();
     caption_.clear();
@@ -508,6 +581,9 @@ void DemoController::concludeRun()
         window_.setPresenterMode(false);  // the user's layout comes back
         compositionApplied_ = false;
     }
+    // The field animations follow their own timers again (RES-DEMO-019).
+    window_.acoustics().setFrameLocked(false);
+    window_.mechanics().setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -559,7 +635,7 @@ void DemoController::next()
     if (wait_ == Wait::Presenter || wait_ == Wait::Narration) {
         // Next also cuts a narration short: the presenter decides.
         const bool presenter = wait_ == Wait::Presenter;
-        holdTimer_.stop();
+        stopHold();
         wait_ = Wait::None;
         voicePlayer_->stop();
         paused_ = false;  // Next is also the way on from a pause
@@ -626,7 +702,7 @@ void DemoController::stop()
     }
     if (replayWait_ || pending_) {
         // The step's own action is done: it stays done, and the run ends as cancelled.
-        holdTimer_.stop();
+        stopHold();
         wait_ = Wait::None;
         if (pending_) {
             Pending p = std::move(*pending_);
@@ -1023,7 +1099,8 @@ void DemoController::captureFrame(bool final)
 {
     // A recorded presentation moves by the time since the previous captured frame, which is how long the video
     // holds that frame: the presentation runs on the video's clock and its stated playback rate is the video's.
-    if (running_ && frameRate_ > 0.0 && window_.waveAnimation().frameLocked())
+    // On the frame clock the scheduler moves it by exactly 1 / fps before it asks for the frame (RES-DEMO-019).
+    if (running_ && frameRate_ > 0.0 && !frameClocked() && window_.waveAnimation().frameLocked())
         window_.waveAnimation().advanceToFrame();
     if ((!running_ && !final) || frameRate_ <= 0.0)
         return;
@@ -1041,7 +1118,8 @@ void DemoController::captureFrame(bool final)
         image = canvas;
     }
     image.save(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/") + name));
-    const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
+    const bool clocked = frameClocked();
+    const double t = clocked ? frameClock_.now() : std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
     const std::string stepId = index_ < 0 ? std::string("start") : index_ >= stepCount() || final ? std::string("end") : sequence_.steps[static_cast<size_t>(index_)].id;
     // What was in the picture: the viewport and the panels that were visible (plots, tables, numbers).
     json views = json::array();
@@ -1055,7 +1133,23 @@ void DemoController::captureFrame(bool final)
         frame["narration"] = true;
     if (const int callouts = window_.annotationOverlay().isVisible() ? window_.annotationOverlay().calloutCount() : 0; callouts > 0)
         frame["annotations"] = callouts;
+    // From where the scene was seen; on the frame clock also the picture's fingerprint and the
+    // simulated time shown, so two recordings can be compared frame by frame (RES-DEMO-019).
+    frame["camera"] = cameraPose();
+    if (clocked) {
+        const QImage pixels = image.convertToFormat(QImage::Format_RGB32);
+        QCryptographicHash hash(QCryptographicHash::Sha256);
+        for (int y = 0; y < pixels.height(); ++y)
+            hash.addData(QByteArrayView(reinterpret_cast<const char*>(pixels.constScanLine(y)), static_cast<qsizetype>(pixels.width()) * 4));
+        frame["sha256"] = hash.result().toHex().toStdString();
+        const WaveAnimationController& animation = window_.waveAnimation();
+        if (animation.hasExperiment() && animation.hasResults())
+            frame["simulationSeconds"] = animation.simulationTime();
+    }
     frameIndex_.push_back(frame);
+    if (clocked)
+        frameClock_.tick();
+    emit frameCaptured(index, t);
 }
 
 void DemoController::finishFrames()
@@ -1063,6 +1157,7 @@ void DemoController::finishFrames()
     if (!frameTimer_.isActive() && frameIndex_.empty())
         return;
     frameTimer_.stop();
+    frameTick_.stop();
     captureFrame(true);  // the final state
     const QString index = QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/frames.json"));
     QFile f(index);
@@ -1074,8 +1169,234 @@ void DemoController::finishFrames()
                                                                             : "workspace: the whole window"},
                    {"content", "each frame is the application's own window as drawn at that moment: the 3D viewport, plots, tables and "
                                "numerical panels, the narration and callouts; the index lists the views visible in each frame"},
-                   {"note", "captured at the nominal rate, each frame's actual time in the index; every frame has the window's size at the "
-                            "start (a resized window is scaled into it, centred)"}};
+                   {"clock", std::string(toString(clock_))},
+                   {"note", frameClocked() ? "taken by the frame scheduler: frame k is at k / fps on the run's clock, each one when the previous one "
+                                             "was saved; calculations take no time on that clock, holds and animations are counted in frames and "
+                                             "no frame is dropped; every frame has the window's size at the start"
+                                           : "captured at the nominal rate, each frame's actual time in the index; every frame has the window's size at the "
+                                             "start (a resized window is scaled into it, centred)"}};
+}
+
+// --- the frame scheduler (RES-DEMO-019) ----------------------------------------------------
+
+double DemoController::runSeconds() const
+{
+    return clockAt(std::chrono::steady_clock::now());
+}
+
+double DemoController::clockAt(std::chrono::steady_clock::time_point t) const
+{
+    // On the frame clock the run's time is the frames taken; otherwise the wall clock since the start.
+    return frameClocked() ? frameClock_.now() : std::chrono::duration<double>(t - runStart_).count();
+}
+
+void DemoController::startHold(double seconds)
+{
+    if (frameClocked()) {
+        holdUntil_ = frameClock_.now() + seconds;  // counted in frames by the scheduler
+        frameTick_.start(0);
+    } else
+        holdTimer_.start(static_cast<int>(std::ceil(seconds * 1000.0)));
+}
+
+void DemoController::stopHold()
+{
+    holdTimer_.stop();
+    holdUntil_ = -1.0;
+}
+
+void DemoController::frameTick()
+{
+    // One frame at a time: the next is asked for only when this one is saved. The clock runs while a
+    // step is shown for its duration (a narration's hold, an animation playing, a finished step's own
+    // frame); while a calculation runs or the presenter is awaited it stands still.
+    if (!running_ || !frameClocked())
+        return;
+    WaveAnimationController& animation = window_.waveAnimation();
+    const bool holding = wait_ == Wait::Narration && holdUntil_ >= 0.0;
+    if (holding && frameClock_.reached(holdUntil_)) {
+        holdUntil_ = -1.0;
+        endHold();
+        frameTick_.start(0);
+        return;
+    }
+    const bool playing = wait_ == Wait::Animation && animation.segmentActive();
+    if (!holding && !playing && !owesFrame_) {
+        frameTick_.start(10);  // the clock stands still: look again soon
+        return;
+    }
+    // Rendering a frame takes no time from the step's limit: the limit bounds the action, and on this
+    // clock the action moves only frame by frame.
+    const int limitLeft = timeout_.isActive() ? timeout_.remainingTime() : -1;
+    const double frame = 1.0 / frameRate_;
+    if (playing)
+        animation.advance(frame);
+    window_.acoustics().advanceAnimation(frame);
+    window_.mechanics().advanceAnimation(frame);
+    // Laid out as it is now (a step may just have shown or hidden a panel).
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    captureFrame();
+    if (limitLeft >= 0 && timeout_.isActive())
+        timeout_.start(limitLeft);
+    if (owesFrame_) {
+        owesFrame_ = false;
+        scheduleStep();
+    }
+    if (running_ && !frameTick_.isActive())
+        frameTick_.start(0);
+}
+
+json DemoController::cameraPose() const
+{
+    const render::CameraPose pose = render::CameraPose::of(window_.viewport().camera());
+    return {{"yaw", pose.yaw * 180.0 / kPi}, {"pitch", pose.pitch * 180.0 / kPi}, {"distance", pose.distance},
+            {"target", json::array({pose.target.x(), pose.target.y(), pose.target.z()})}};
+}
+
+void DemoController::noteKeyframes(const DemoStep& step)
+{
+    // The camera after each step that moved it, the visualization settings a step made, and the
+    // files the run read: what a reproduction depends on besides the sequence.
+    const json pose = cameraPose();
+    if (keyframes_.empty() || keyframes_.back()["camera"] != pose)
+        keyframes_.push_back({{"step", step.id}, {"camera", pose}});
+    if (step.action == "visualization" || step.action == "animate") {
+        json settings = step.params;
+        settings.erase("op");
+        if (!settings.empty())
+            visualization_.push_back({{"step", step.id}, {"settings", settings}});
+    }
+    const json& result = run_.steps.back().result;
+    if (step.action == "open-project" && result.contains("sha256"))
+        datasets_.push_back({{"role", "project"}, {"file", result.value("project", std::string())}, {"sha256", result.value("sha256", std::string())}});
+    if (step.action == "experiment-data" && step.params.contains("file")) {
+        const std::string file = str(step.params, "file");
+        datasets_.push_back({{"role", "experiment data"}, {"file", file}, {"sha256", sha256OfFile(resolve(qs(file)).toStdString())}});
+    }
+    if (!step.narration.audio.empty())
+        datasets_.push_back({{"role", "recorded narration (supplied)"}, {"file", step.narration.audio},
+                             {"sha256", sha256OfFile(resolve(qs(step.narration.audio)).toStdString())}});
+    for (const StepSound& sound : step.sounds)
+        datasets_.push_back({{"role", "supplied sound: " + sound.label}, {"file", sound.file}, {"sha256", sha256OfFile(resolve(qs(sound.file)).toStdString())}});
+}
+
+void DemoController::writeReproduction()
+{
+    // What the run depends on and where another run can still differ (RES-DEMO-019).
+    json& r = run_.reproduction;
+    r = json::object();
+    const bool clocked = frameClocked();
+    r["clock"] = {{"name", frameRate_ > 0.0 ? std::string(toString(clock_)) : std::string("none")},
+                  {"fps", frameRate_},
+                  {"statement", frameRate_ <= 0.0 ? "no frames were recorded"
+                                : clocked         ? "frame clock: frame k at k / fps; calculations take no time on it; holds, narration and animations "
+                                                    "are counted in frames, so the same configuration gives the same frames at the same times"
+                                                  : "wall clock: frames were taken by a timer when the machine was ready; their number and times "
+                                                    "depend on the machine and its load"}};
+    json configuration = {{"sequence", {{"id", sequence_.id}, {"version", sequence_.version}, {"sha256", sha256OfText(toJson(sequence_).dump())}}},
+                          {"composition", composition_ == Composition::Presentation ? "presentation" : "workspace"},
+                          {"pacing", pacing_ == Pacing::FollowNarration ? "follow-narration" : pacing_ == Pacing::WaitForNext ? "wait-for-next" : "none"},
+                          {"attended", attended_},
+                          {"voice", voice_},
+                          {"frameSize", json::array({frameSize_.width(), frameSize_.height()})}};
+    if (profile_)
+        configuration["profile"] = {{"id", profile_->id}, {"sha256", sha256OfText(toJson(*profile_).dump())}};
+    if (!run_.projectFile.empty())
+        configuration["project"] = {{"file", run_.projectFile}, {"sha256", run_.projectSha256}};
+    if (!run_.tour.empty())
+        configuration["tour"] = run_.tour;
+    r["configuration"] = configuration;
+    // The application as built: a bundle's build record when there is one.
+    json application = {{"name", kApplicationName}, {"version", kApplicationVersion}, {"qt", qVersion()},
+#ifdef __VERSION__
+                        {"compiler", __VERSION__},
+#endif
+                        {"build", "development build"}};
+    const QString buildRecord = ResourcePaths::locate().runtimeManifest;
+    if (QFile f(buildRecord); !buildRecord.isEmpty() && f.open(QIODevice::ReadOnly)) {
+        const QJsonObject m = QJsonDocument::fromJson(f.readAll()).object();
+        application["build"] = QStringLiteral("commit %1, %2").arg(m.value(QStringLiteral("commit")).toString(QStringLiteral("?")),
+                                                                    m.value(QStringLiteral("buildType")).toString(QStringLiteral("?"))).toStdString();
+    }
+    r["application"] = application;
+    // The solvers that calculated this run's results, with their versions.
+    std::map<std::string, json> solvers;
+    for (const SolverUse& use : solverUses(window_)) {
+        if (resultsBefore_.contains(use.result))
+            continue;
+        const std::string key = use.domain + "|" + use.solver + "|" + use.version;
+        json& entry = solvers[key];
+        if (entry.is_null())
+            entry = {{"domain", use.domain}, {"solver", use.solver.empty() ? std::string("(not named by its result)") : use.solver},
+                     {"version", use.version.empty() ? std::string("(not given)") : use.version}, {"results", 0}};
+        entry["results"] = entry["results"].get<int>() + 1;
+        if (!use.backend.empty())
+            entry["backend"] = use.backend;
+    }
+    json solverList = json::array();
+    for (auto& [key, entry] : solvers)
+        solverList.push_back(entry);
+    r["solvers"] = solverList;
+    json datasets = datasets_;
+    if (profile_)
+        for (const std::string& d : profile_->data)
+            datasets.push_back({{"role", "named by the profile"}, {"name", d}});
+    r["datasets"] = datasets;
+    // Every random choice of a solver derives from a seed in the project: the seeds as they were.
+    json seeds = json::array();
+    std::function<void(const json&, const std::string&)> walk = [&](const json& j, const std::string& at) {
+        if (seeds.size() >= 50)
+            return;
+        if (j.is_object()) {
+            for (auto it = j.begin(); it != j.end(); ++it) {
+                const std::string key = it.key();
+                const bool seed = key == "seed" || (key.size() > 4 && key.compare(key.size() - 4, 4, "Seed") == 0);
+                if (seed && it.value().is_number())
+                    seeds.push_back({{"path", at + "/" + key}, {"value", it.value()}});
+                else
+                    walk(it.value(), at + "/" + key);
+            }
+        } else if (j.is_array())
+            for (size_t k = 0; k < j.size(); ++k)
+                walk(j[k], at + "/" + std::to_string(k));
+    };
+    const json project = serializeProject(window_.controller().project());
+    walk(project, "");
+    r["seeds"] = seeds;
+    r["camera"] = keyframes_;
+    r["visualization"] = visualization_;
+    const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
+    r["timing"] = {{"frames", frameIndex_.size()},
+                   {"seconds", clocked ? frameClock_.timeOf(static_cast<long long>(frameIndex_.size()) - 1) : wall},
+                   {"wallSeconds", wall}};
+    // Where another run of the same configuration can still differ.
+    json n = json::array();
+    if (!clocked && frameRate_ > 0.0)
+        n.push_back("the frames followed the wall clock: their number and times depend on the machine and its load (the frame clock removes this)");
+    n.push_back("dates, wall-clock durations and the machine's speed are recorded but differ from run to run; they are not part of a reproduction");
+    n.push_back("a panel that shows how long a calculation took, or how far a calculation running in the background has got, shows "
+                "different numbers in each run: frames that show it differ in those pixels");
+    bool python = false, experiment = false, fullWave = false;
+    for (const DemoStep& step : sequence_.steps) {
+        python = python || step.action == "python";
+        experiment = experiment || (step.action == "run" && str(step.params, "what") == "experiment");
+        fullWave = fullWave || step.action == "animate" || (step.action == "run" && str(step.params, "what") == "full-wave");
+    }
+    if (python)
+        n.push_back("a python step runs the user's code: it is reproducible when that code is");
+    if (experiment)
+        n.push_back("an experiment run reads its hardware or its simulated source: a live measurement is never the same twice");
+    if (fullWave)
+        n.push_back("a full-wave calculation on the GPU (CUDA) rounds differently from one on the processor: the backend of each is recorded, "
+                    "and results agree to rounding, not bit for bit, between the two");
+    bool engine = false;  // a configured voice engine (espeak-ng speaks a text the same way each time)
+    if (const auto it = run_.narration.find("engines"); it != run_.narration.end() && it->is_object())
+        for (const auto& [name, count] : it->items())
+            engine = engine || (name != kEspeakEngine && count.is_number() && count.get<int>() > 0);
+    if (engine)
+        n.push_back("a configured voice engine may speak a line differently each time it synthesizes it; a line it has spoken is kept in the "
+                    "cache by engine and text, so a cached line is the same clip");
+    r["nondeterminism"] = n;
 }
 
 Status DemoController::doCapture(const json& p, const DemoStep& step, json& result)
@@ -1695,7 +2016,7 @@ void DemoController::showNarration(int index)
     const int token = ++voiceToken_;
     // A live walk-through speaks the clip; a recording puts it into the video's sound track instead.
     // (A live voice is spoken as it is: volume and fades shape the recording's sound track.)
-    if (v.source != VoiceSource::None && !video_ && (attended_ || pacing_ == Pacing::FollowNarration)) {
+    if (v.source != VoiceSource::None && !video_ && !frameClocked() && (attended_ || pacing_ == Pacing::FollowNarration)) {
         const QString clip = QDir(runDirectory_).absoluteFilePath(v.file);
         if (voicePlayer_->tools().player.empty())
             voiceNote_ += tr(" - not spoken: %1").arg(tr("no audio player (aplay, paplay, pw-play or ffplay) was found"));
@@ -1799,7 +2120,7 @@ void DemoController::back()
         return;
     const int target = previousNarrated(index_);
     const std::string from = index_ >= 0 && index_ < stepCount() ? sequence_.steps[static_cast<size_t>(index_)].id : std::string();
-    holdTimer_.stop();
+    stopHold();
     voicePlayer_->stop();
     if (wait_ != Wait::None) {
         const bool presenter = wait_ == Wait::Presenter;
@@ -1817,7 +2138,7 @@ void DemoController::back()
     run_.navigation.push_back({{"action", "back"},
                                {"from", from},
                                {"to", sequence_.steps[static_cast<size_t>(target)].id},
-                               {"seconds", std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count()},
+                               {"seconds", runSeconds()},
                                {"note", "shown again: view actions run again, calculations are not repeated and nothing is un-computed"}});
     paused_ = false;
     index_ = target - 1;
@@ -1829,6 +2150,8 @@ void DemoController::replayStep()
 {
     const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
     stepStart_ = std::chrono::steady_clock::now();
+    stepStartSeconds_ = clockAt(stepStart_);
+    stepFirstFrame_ = frameClock_.frames();
     caption_ = step.caption.empty() ? QString() : QStringLiteral("[%1] %2").arg(qs(step.provenance), qs(step.caption));
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
@@ -1859,7 +2182,7 @@ void DemoController::replayStep()
         if (pacing_ == Pacing::FollowNarration) {
             replayWait_ = true;
             wait_ = Wait::Narration;
-            holdTimer_.start(static_cast<int>(std::ceil(holdSeconds(index_) * 1000.0)));
+            startHold(holdSeconds(index_));
             emit stateChanged();
             return;
         }
@@ -1872,7 +2195,7 @@ void DemoController::replayStep()
         }
     }
     emit stateChanged();
-    scheduleStep();
+    nextAfterFrame();
 }
 
 // --- the video (RES-DEMO-015) -------------------------------------------------
