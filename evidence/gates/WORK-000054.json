@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000054",
+ "runs": [
+  {
+   "at": "2026-11-29T09:07:27.317068+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000054",
+   "request": "2026-11-28-7-resonance-tracking-implement-req-chat-20261128-126.md",
+   "request_id": "REQ-CHAT-20261128-126",
+   "request_fingerprint": "a53a318aca74cb8a5bb91cc17836edc891be7b090309bda46a778cdb87f21e14",
+   "request_code_paths": [
+    "src/core/control/ResonanceTracker.cpp",
+    "src/core/control/ResonanceTracker.h",
+    "src/core/coupling/AdaptiveStudies.cpp",
+    "src/core/coupling/AdaptiveStudySupport.h",
+    "src/core/coupling/AdaptiveTrackingStudies.cpp",
+    "tests/core/test_adaptive_tracking_studies.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_resonance_tracker.cpp"
+   ],
+   "test_runs": [
+    "20261129T035749-1170758"
+   ],
+   "evidence": [
+    "VER-000054"
+   ],
+   "head": "43da8bb6b9aaf352b006ae83c4e81849ff67adc9",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
