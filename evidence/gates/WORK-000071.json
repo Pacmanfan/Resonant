@@ -37,6 +37,44 @@
     "27 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 14
+  },
+  {
+   "at": "2026-11-29T22:59:22.086399+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000071",
+   "request": "2026-11-28-7-4-deterministic-recording-th-req-chat-20261128-041.md",
+   "request_id": "REQ-CHAT-20261128-041",
+   "request_fingerprint": "f6d3483020fa4418a93ea6b2e2efaa4cc4c1fdbd3181997e77e2b2eef75fc713",
+   "request_code_paths": [
+    "src/app/AcousticController.cpp",
+    "src/app/AcousticController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MechanicsController.cpp",
+    "src/app/MechanicsController.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/Recording.cpp",
+    "src/core/demo/Recording.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T141637-1784340",
+    "20261129T174021-3626617"
+   ],
+   "evidence": [
+    "VER-000077"
+   ],
+   "head": "f7895f0a6ce34606171041014fd5d9d3005ac7bb",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
   }
  ]
 }
