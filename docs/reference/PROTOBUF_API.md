@@ -13,7 +13,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 ## Services
 
 - [AccountingService](#accountingservice) (17 methods)
-- [AdaptiveSystemsService](#adaptivesystemsservice) (2 methods)
+- [AdaptiveSystemsService](#adaptivesystemsservice) (6 methods)
 - [ApplicationService](#applicationservice) (3 methods)
 - [ArrayService](#arrayservice) (4 methods)
 - [AuditService](#auditservice) (1 method)
@@ -64,12 +64,16 @@ Unified accounting: quantity families and units, the conservation laws and consi
 
 ## AdaptiveSystemsService
 
-Nonlinear dynamics and adaptive resonant systems: studies of lumped models. Nothing of the project is read or changed, and no study drives a hardware output. A result repeats its complete configuration, so that it can be run again from itself.
+Nonlinear dynamics and adaptive resonant systems: studies of lumped models. Running a study reads and changes nothing of the project; studies can be kept in the project (extension "adaptive"). No study drives a hardware output. A result repeats its complete configuration, so that it can be run again from itself.
 
 | Method | Request | Response | Description |
 |---|---|---|---|
+| `DeleteAdaptiveStudy` | `DeleteAdaptiveStudyRequest` | `DeleteAdaptiveStudyResponse` | Removes a stored study (one undoable step); an unknown id is refused. |
 | `DescribeAdaptiveSystems` | `DescribeAdaptiveSystemsRequest` | `DescribeAdaptiveSystemsResponse` | The catalog: study kinds, nonlinear components, integration methods, stated limits. |
+| `GetAdaptiveViews` | `GetAdaptiveViewsRequest` | `GetAdaptiveViewsResponse` | The views a result supports, as curves from its own numbers; nothing is added to them. |
+| `ListAdaptiveStudies` | `ListAdaptiveStudiesRequest` | `ListAdaptiveStudiesResponse` | The studies kept in the project. |
 | `RunAdaptiveStudy` | `RunAdaptiveStudyRequest` | `RunAdaptiveStudyResponse` | Runs one study and returns its result; an invalid study is refused with the reason. |
+| `SetAdaptiveStudy` | `SetAdaptiveStudyRequest` | `SetAdaptiveStudyResponse` | Keeps a study in the project, replacing the one with the same id (one undoable step). |
 
 ## ApplicationService
 
@@ -1203,6 +1207,20 @@ Replaces the open project with a new, empty one. Refused (FAILED_PRECONDITION) w
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeleteAdaptiveStudyRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `study_id` | `string` |  |
+
+### DeleteAdaptiveStudyResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### DeleteArchitectureRequest
 
 | Field | Type | Description |
@@ -2063,6 +2081,20 @@ Geometry of an object: a kind of the geometry registry with its parameters (SI u
 | `document` | `google.protobuf.Struct` |  |
 | `status` | `string` |  |
 
+### GetAdaptiveViewsRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `result` | `google.protobuf.Struct` | A result of RunAdaptiveStudy (format resonant.adaptive-result). |
+
+### GetAdaptiveViewsResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `views` | repeated `google.protobuf.Struct` | {"id", "title", "xLabel", "xUnit", "yLabel", "yUnit", "timeAxis", "note", "curves": [{"label", "style", "x", "y"}], "markers", "markerLabels"}: curves taken from the result's own numbers. |
+
 ### GetApplicationInfoRequest
 
 | Field | Type | Description |
@@ -2676,6 +2708,19 @@ job.updated (state or progress; progress events are throttled)
 | `header` | `RequestHeader` |  |
 
 ### ListAccountingStudiesResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `studies` | repeated `google.protobuf.Struct` |  |
+
+### ListAdaptiveStudiesRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### ListAdaptiveStudiesResponse
 
 | Field | Type | Description |
 |---|---|---|
@@ -3749,6 +3794,22 @@ session.opened / closed
 | `study` | `google.protobuf.Struct` |  |
 
 ### SetAccountingStudyResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetAdaptiveStudyRequest
+
+The study needs an "id"; it is validated as RunAdaptiveStudy validates it.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `study` | `google.protobuf.Struct` |  |
+
+### SetAdaptiveStudyResponse
 
 | Field | Type | Description |
 |---|---|---|

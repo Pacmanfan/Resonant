@@ -417,8 +417,20 @@ public:
     Outcome<nlohmann::json> describe(const CallContext& c);
     // study: see coupling/AdaptiveStudies.h; the result has the format resonant.adaptive-result.
     Outcome<nlohmann::json> run(const CallContext& c, const nlohmann::json& study);
+    // Studies kept in the project extension "adaptive" (REQ-CHAT-20261128-131, RES-ADS-029);
+    // setting and deleting one are single undoable steps. A stored study has an id.
+    Outcome<nlohmann::json> studies(const CallContext& c);
+    Outcome<Mutation> setStudy(const CallContext& c, const nlohmann::json& study);
+    Outcome<Mutation> deleteStudy(const CallContext& c, const std::string& id);
+    Outcome<nlohmann::json> runStored(const CallContext& c, const std::string& id);
+    // The plot data of a result (coupling/AdaptiveViews.h), as JSON.
+    Outcome<nlohmann::json> views(const CallContext& c, const nlohmann::json& result);
+
+    static constexpr const char* kExtension = "adaptive";
 
 private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
     Session& s_;
 };
 

@@ -78,6 +78,7 @@ struct TransientSetup {
     bool convergence = false;
     int levels = 3;
     double tolerance = 1e-3;
+    bool poincare = false;
     nlohmann::json normalized;
 };
 Result<TransientSetup> parseTransientSetup(const nlohmann::json& study, const char* kind, const char* defaultName, const std::vector<std::string>& extraKeys);

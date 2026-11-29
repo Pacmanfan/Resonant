@@ -53,9 +53,13 @@ class AdaptiveApiTests(unittest.TestCase):
         token = pathlib.Path(info["tokenFile"]).read_text().strip()
         cls.api = connect(socket_path=info["socket"], token=token, client_name="adaptive-test", contract=cls.contract,
                           permissions=["read"])
+        # Storing a study changes the project: a second session with the modify permission.
+        cls.writer = connect(socket_path=info["socket"], token=token, client_name="adaptive-writer", contract=cls.contract,
+                             permissions=["read", "modify"])
 
     @classmethod
     def tearDownClass(cls):
+        cls.writer.close()
         cls.api.close()
         cls.host.terminate()
         cls.host.wait(10)
@@ -106,10 +110,47 @@ class AdaptiveApiTests(unittest.TestCase):
         with self.assertRaises(ApiError):
             self.run_study({"kind": "perpetual-motion"})
 
+    def test_a_study_is_kept_in_the_project_and_a_result_has_views(self):
+        from google.protobuf.json_format import MessageToDict
+        from resonant_api import ApiError
+
+        service = self.api.AdaptiveSystemsService
+        catalog = MessageToDict(service.DescribeAdaptiveSystems().catalog)
+        example = next(k["example"] for k in catalog["studyKinds"] if k["id"] == "nonlinear-frequency-sweep")
+        # Reading rights do not store.
+        with self.assertRaises(ApiError) as denied:
+            service.SetAdaptiveStudy(study=dict(example, id="sweep-1"))
+        self.assertIn("PERMISSION_DENIED", str(denied.exception))
+        service = self.writer.AdaptiveSystemsService
+        # The catalog's example runs as it is, and its result offers views built from its numbers.
+        result = MessageToDict(service.RunAdaptiveStudy(study=example).result)
+        views = {v["id"]: v for v in (MessageToDict(v) for v in service.GetAdaptiveViews(result=result).views)}
+        up = next(c for c in views["response"]["curves"] if c["label"] == "sweep up")
+        self.assertEqual(up["y"], result["curves"]["up"]["amplitude"])
+        self.assertTrue(any(c["style"] == "dashed" and c["label"] == "branch (unstable)" for c in views["response"]["curves"]))
+        with self.assertRaises(ApiError):
+            service.GetAdaptiveViews(result={"kind": "nonlinear-frequency-sweep"})
+        # Kept in the project, listed, replaced by id, deleted.
+        with self.assertRaises(ApiError) as raised:
+            service.SetAdaptiveStudy(study=example)
+        self.assertIn("needs an id", raised.exception.message)
+        stored = dict(example, id="sweep-1")
+        service.SetAdaptiveStudy(study=stored)
+        service.SetAdaptiveStudy(study=dict(stored, name="Renamed"))
+        listed = [MessageToDict(s) for s in service.ListAdaptiveStudies().studies]
+        self.assertEqual([(s["id"], s["name"]) for s in listed], [("sweep-1", "Renamed")])
+        service.DeleteAdaptiveStudy(study_id="sweep-1")
+        self.assertEqual(len(service.ListAdaptiveStudies().studies), 0)
+        with self.assertRaises(ApiError):
+            service.DeleteAdaptiveStudy(study_id="sweep-1")
+
     def test_mcp_offers_the_studies_for_reading(self):
         from resonant_api.mcp import TOOLS
 
-        for tool in ("describe_adaptive_systems", "run_adaptive_study"):
+        for tool in ("set_adaptive_study", "delete_adaptive_study"):
+            self.assertEqual(TOOLS[tool].level, "modify")
+            self.contract.method(TOOLS[tool].method)
+        for tool in ("describe_adaptive_systems", "run_adaptive_study", "list_adaptive_studies", "get_adaptive_views"):
             self.assertEqual(TOOLS[tool].level, "read")
             self.contract.method(TOOLS[tool].method)
 
