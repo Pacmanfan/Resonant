@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261128-124",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:59-05:00",
+  "created_utc": "2026-11-28T16:51:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 4. Nonlinear resonance analysis\n\nExtend resonance analysis beyond linear frequency-response curves.\n\nImplement a nonlinear resonance analysis framework capable of identifying changes in response as excitation amplitude and frequency vary.\n\nSupport:\n\n- Frequency sweeps.\n- Amplitude sweeps.\n- Upward and downward frequency sweeps.\n- Transient response analysis.\n- Steady-state response detection.\n- Amplitude-dependent resonance.\n- Hysteresis.\n- Multiple stable response branches where supported.\n- Jump phenomena.\n- Nonlinear mode interaction where supported.\n\n## 4.1 Frequency-response analysis\n\nA conventional linear frequency-response curve is insufficient for nonlinear systems.\n\nProvide nonlinear response diagrams showing response amplitude as a function of excitation frequency and amplitude.\n\nAllow the user to compare:\n\n- Linear prediction.\n- Nonlinear steady-state response.\n- Transient response.\n- Up-sweep behavior.\n- Down-sweep behavior.\n\nDo not assume that the steady-state solution is unique.\n\nWhere multiple response branches exist, show the branches and their stability status when that status has been established.\n\n## 4.2 Bifurcation analysis\n\nImplement a staged bifurcation-analysis capability.\n\nPrioritize:\n\n- Saddle-node bifurcations.\n- Period-doubling behavior.\n- Limit cycles.\n- Hopf bifurcations where the underlying model supports their identification.\n- Parameter-dependent stability changes.\n\nProvide parameter continuation where feasible.\n\nUse established numerical methods and validation cases.\n\nDo not label a change in a plotted curve as a bifurcation without evidence from the appropriate mathematical analysis.\n\n## 4.3 Stability analysis\n\nFor equilibrium states and periodic responses, provide stability analysis appropriate to the system.\n\nPotential techniques include:\n\n- Linearization around equilibrium.\n- Eigenvalue analysis of the linearized system.\n- Jacobian analysis.\n- Floquet multipliers for periodic solutions.\n- Lyapunov-based methods where supported.\n\nClearly distinguish local stability from global stability.\n\nDo not imply that a locally stable equilibrium guarantees stability under arbitrary disturbances.",
+  "file": "requests/inbox/2026-11-28-4-nonlinear-resonance-analysis-req-chat-20261128-124.md",
+  "attachments": [],
+  "context": "Step 2 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Nonlinear resonance analysis. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "221956532cc079659e7911e44a3ece4393c54e5f0b782daaccbf91e4f56f5639",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend resonance analysis beyond linear frequency-response curves."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a nonlinear resonance analysis framework capable of identifying changes in response as excitation amplitude and frequency vary."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a nonlinear resonance analysis framework capable of identifying changes in response as excitation amplitude and frequency vary."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide nonlinear response diagrams showing response amplitude as a function of excitation frequency and amplitude."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to compare:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged bifurcation-analysis capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged bifurcation-analysis capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide parameter continuation where feasible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For equilibrium states and periodic responses, provide stability analysis appropriate to the system."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 13,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000047"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T05:53:19.207297+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000047",
+        "at": "2026-11-29T05:53:18.841777+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0bc93e3aaf69726a57ec40da855ff28ff2d54974ea65395851163c7fbe1dd203",
+        "test_runs": [
+          "20261129T004429-3861906"
+        ]
+      }
+    ]
+  }
+}

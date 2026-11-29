@@ -245,3 +245,54 @@ TEST(MatterServices, ARevisionIsDerivedAndItsSourceIsProtected)
     ASSERT_TRUE(f.s.project.undo(f.local()));
     EXPECT_FALSE(f.s.matter.architecture(f.local(), "arch-multi-cal"));
 }
+
+// REQ-CHAT-20261128-096 (RES-FAM-033, -034): the hierarchy through the service.
+TEST(MatterServices, AComponentRefersToItsUnitCellAndTheCellIsNotDeletedUnderIt)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    auto caps = f.s.matter.capabilities(f.local());
+    ASSERT_TRUE(caps);
+    EXPECT_EQ(caps.value()["hierarchyLevels"].size(), 6u);
+    EXPECT_EQ(caps.value()["constructionKinds"].size(), 6u);
+
+    json component = f.s.matter.architecture(f.local(), "arch-multi").value();
+    component.erase("revision");
+    component.erase("issues");
+    json cell = component;
+    cell["id"] = "cell-core";
+    cell["name"] = "Core unit cell";
+    cell["level"] = "unit-cell";
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), cell));
+    component["level"] = "component";
+    component["references"] = json::array({{{"id", "ref-core"},
+                                            {"kind", "architecture"},
+                                            {"target", "cell-core"},
+                                            {"regions", {"core"}},
+                                            {"construction", "unit-cell-assembly"},
+                                            {"placement", {{"counts", {8, 8, 2}}}}}});
+    // A reference to a level that is not lower is refused with the reason.
+    json bad = component;
+    bad["level"] = "unit-cell";
+    auto refused = f.s.matter.setArchitecture(f.local(), bad);
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.error().message.find("lower level"), std::string::npos);
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), component));
+
+    auto tree = f.s.matter.evaluate(f.local(), "arch-multi", "hierarchy", json::object());
+    ASSERT_TRUE(tree) << tree.error().message;
+    EXPECT_EQ(tree.value()["level"], "component");
+    ASSERT_EQ(tree.value()["children"].size(), 1u);
+    EXPECT_EQ(tree.value()["children"][0]["level"], "unit-cell");
+    EXPECT_EQ(tree.value()["definitions"], 1);
+    auto of = f.s.matter.evaluate(f.local(), "cell-core", "hierarchy", json::object());
+    ASSERT_TRUE(of);
+    EXPECT_EQ(of.value()["usedBy"], json::array({"arch-multi"}));
+
+    // The cell cannot be deleted while the component refers to it.
+    auto kept = f.s.matter.deleteArchitecture(f.local(), "cell-core");
+    ASSERT_FALSE(kept);
+    EXPECT_NE(kept.error().message.find("arch-multi"), std::string::npos);
+    component.erase("references");
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), component));
+    EXPECT_TRUE(f.s.matter.deleteArchitecture(f.local(), "cell-core"));
+}

@@ -1,0 +1,185 @@
+{
+  "request_id": "REQ-CHAT-20261128-075",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:03-05:00",
+  "created_utc": "2026-11-28T16:39:03+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART II \u2014 METAMATERIAL DESIGN MODEL\n\nIntroduce a reusable engineered-wave-structure representation.\n\nThe model must describe both the physical structure and the intended wave behavior.\n\n## 2.1 Structure definition\n\nSupport:\n\n- Unit cells.\n- Periodic arrays.\n- Finite periodic structures.\n- Non-periodic engineered structures.\n- Layered structures.\n- Graded structures.\n- Resonant inclusions.\n- Embedded resonators.\n- Cavities.\n- Channels.\n- Lattices.\n- Perforated structures.\n- Composite material arrangements.\n\nA structure must be representable as a combination of geometry, material regions, interfaces, and physical boundary conditions.\n\n## 2.2 Unit-cell representation\n\nImplement a first-class unit-cell model.\n\nSupport:\n\n- Unit-cell dimensions.\n- Lattice vectors.\n- Cell topology.\n- Material regions.\n- Internal voids.\n- Embedded resonators.\n- Interfaces.\n- Periodic boundary relationships.\n- Orientation.\n- Symmetry information.\n\nSupport common lattice types where appropriate:\n\n- Square.\n- Rectangular.\n- Triangular.\n- Hexagonal.\n- Custom.\n\nDo not assume that a unit cell is always rectangular.\n\n## 2.3 Periodic structures\n\nAllow unit cells to be assembled into finite structures.\n\nSupport:\n\n- One-dimensional periodic arrangements.\n- Two-dimensional periodic arrangements.\n- Three-dimensional periodic arrangements where the geometry and solver support them.\n- Variable cell counts.\n- Defects.\n- Missing cells.\n- Modified cells.\n- Graded periodicity.\n- Spatially varying cell dimensions.\n\nPreserve the distinction between an infinite periodic approximation and a finite physical structure.\n\n## 2.4 Geometry parameters\n\nExpose geometry as editable design parameters.\n\nExamples:\n\n- Lattice spacing.\n- Inclusion diameter.\n- Cavity dimensions.\n- Neck width.\n- Channel width.\n- Resonator mass.\n- Resonator stiffness.\n- Membrane thickness.\n- Structural thickness.\n- Void fraction.\n- Material-region dimensions.\n\nAllow parameter constraints and manufacturing bounds.",
+  "file": "requests/inbox/2026-11-28-part-ii-metamaterial-design-mo-req-chat-20261128-075.md",
+  "attachments": [],
+  "context": "Step 2 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Unit-cell and periodic geometry model. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "1cdab52351b3c190f18975a5b159aaec1092b3aa4641e3bfdd3c66481eb99d79",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Introduce, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable engineered-wave-structure representation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable engineered-wave-structure representation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a first-class unit-cell model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a first-class unit-cell model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support common lattice types where appropriate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow unit cells to be assembled into finite structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose geometry as editable design parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow parameter constraints and manufacturing bounds."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 14,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000042"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T05:18:14.410889+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000042",
+        "at": "2026-11-29T05:18:14.115279+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "f0fa80d8618dc600684fea9d6ca3e6fda5c97a4dd329f9b522e7588173c70d36",
+        "test_runs": [
+          "20261128T235604-3260163"
+        ]
+      }
+    ]
+  }
+}

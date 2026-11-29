@@ -551,3 +551,55 @@ content revision. Deriving a revision is refused when:
 An architecture that another one derives from is not replaced in place: a
 change to it is refused with the revisions that depend on it.
 *Verification:* `MatterElements.ARevisionNamesItsSourceAndNeverOverwritesIt`; `MatterServices.ARevisionIsDerivedAndItsSourceIsProtected`; `MatterApiTests.test_elements_origins_and_a_derived_revision`.
+
+### RES-FAM-033 — Levels, and references that are never copies
+
+An architecture may state the level it describes: constituent, microstructure,
+unit cell, mesostructure, component or assembly. It may refer to the
+lower-level descriptions it is built from. A reference holds the id of its
+target and, optionally, the revision it was made against. It never holds a
+copy: a unit cell is defined once, however many regions and components use it.
+
+What can be referred to:
+- another architecture of the project;
+- a multiscale representation (a crystal, an RVE, an effective material);
+- a unit cell of a wave structure (named; resolved by the wave-structure
+  analyses, RES-META-015);
+- a library material, which is the constituent level;
+- a scene object's engineering geometry, or an imported file.
+
+The validation refuses:
+- a reference to nothing, or to something that does not exist;
+- a reference that does not go to a lower level, when both levels are stated;
+- a cycle, and a reference of an architecture to itself;
+- a region the architecture does not define.
+
+It warns about a reference pinned to a revision its target has left (stale).
+The hierarchy of an architecture is reported as a tree: each reference
+resolved to its target, with the level, the pinned and the current revision,
+and the target's own references. Its deep revision changes when anything
+below changes; its own content revision does not. Where a description is used
+is reported too, and an architecture that others refer to is not deleted
+under them. Architectures without a level or references are stored as before.
+*Verification:* `MatterHierarchy.ALowerLevelIsReferencedAndNeverCopied`, `MatterHierarchy.AReferencePinnedToARevisionTheTargetHasLeftIsStale`, `MatterHierarchy.WhatDoesNotDescendIsRefused`, `MatterHierarchy.ArchitecturesWithoutAHierarchyAreUnchanged`; `MatterServices.AComponentRefersToItsUnitCellAndTheCellIsNotDeletedUnderIt`.
+
+### RES-FAM-034 — User-defined architecture from the existing geometry tools
+
+A reference says how the geometry it stands for is constructed, and keeps the
+source and its revision:
+- **parametric:** a scene object's engineering geometry. Its revision is the
+  content key of the geometry's kind and parameters, so a changed parameter
+  makes the reference stale.
+- **imported:** a file, with its checksum as the recorded revision. A missing
+  source is refused; a missing checksum is a warning.
+- **procedural:** a generated representation (a seeded RVE) or a unit cell.
+- **unit-cell assembly:** a lower-level cell with the number of cells in
+  three directions.
+- **spatial assignment:** regions with their own extent and material
+  (RES-FAM-005).
+- **Boolean construction:** recorded with its operation and operands.
+  Resonant has no solid Boolean operations: the validation says that the
+  resulting solid is not computed.
+
+Users are not restricted to the architectural families.
+*Verification:* `MatterHierarchy.ConstituentsGeometryAndTheConstructionsOfUserDefinedArchitecture`.

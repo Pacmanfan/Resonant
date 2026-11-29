@@ -208,6 +208,51 @@ arch-plate  (original, revision 4c1f...)
 
 Editing a design that nothing derives from stays an ordinary undoable change.
 
+## Hierarchy and user-defined architecture (REQ-CHAT-20261128-096)
+
+An architecture may state its **level** and refer to the lower-level
+descriptions it is built from (`matter/Hierarchy`, RES-FAM-033):
+
+```text
+assembly
+  '- component        arch-panel            (level: component)
+       |- ref-core   -> architecture cell-core      (unit-cell; used in region "core", 8 x 8 x 2 cells)
+       |    '- ref-al -> material mat-al6061        (constituent)
+       |- ref-skin   -> representation rve-weave    (microstructure; a multiscale RVE)
+       '- ref-frame  -> geometry ex-frame           (parametric; pinned to its content key)
+```
+
+- A reference holds an id and, optionally, the revision it was made against.
+  It is never a copy. The same unit cell can be used by several regions and
+  several components, and it is still one definition.
+- Levels descend: a component may refer to a unit cell, not the reverse.
+  Cycles are refused.
+- The `hierarchy` evaluation resolves the tree. It gives each target's
+  current revision, flags a pinned reference whose target has changed
+  (stale), counts the distinct definitions, and lists where the architecture
+  itself is used.
+- The **deep revision** changes when the architecture or anything below it
+  changes. The architecture's own content revision changes only with its own
+  content.
+- An architecture that others refer to cannot be deleted.
+
+**User-defined geometry** (RES-FAM-034). A reference records how the geometry
+it stands for is constructed, with its source and revision:
+
+| Construction | What is referred to | Revision |
+|---|---|---|
+| parametric | a scene object's engineering geometry | the content key of its kind and parameters |
+| imported | a file | the checksum the reference records |
+| procedural | a generated representation (a seeded RVE) or a unit cell | the representation's revision |
+| unit-cell assembly | a lower-level cell, with the number of cells in three directions | the cell's revision |
+| spatial assignment | regions with their own extent and material | the architecture's own |
+| Boolean construction | an operation and its operands | recorded only |
+
+Resonant has no solid Boolean operations. A Boolean construction is recorded
+with its operands, and the validation says that the resulting solid is not
+computed. A wave-structure unit cell is named, not looked up: the
+wave-structure analyses resolve it (`METAMATERIAL_ARCHITECTURE.md`).
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

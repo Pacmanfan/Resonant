@@ -315,6 +315,27 @@ struct RevisionRecord {
     std::string note;
 };
 
+// --- the hierarchy (REQ-CHAT-20261128-096, RES-FAM-033, -034) -----------------------------------
+
+// A reference to a lower-level description this architecture is built from: its id
+// (and, optionally, the revision the reference was made against), never a copy
+// (matter/Hierarchy.h has the levels, the kinds and the checks).
+struct Reference {
+    std::string id;
+    std::string kind;      // architecture, representation, unit-cell, material, geometry
+    std::string target;    // the id of what is referred to
+    std::string revision;  // the target's revision the reference was made against (empty: it follows the target)
+    std::string level;     // the level of the target, when the target does not state its own
+    std::vector<std::string> regions;  // the regions of this architecture it describes
+    std::string role;
+    std::string construction;  // imported, procedural, parametric, unit-cell-assembly, boolean, spatial-assignment
+    nlohmann::json placement = nlohmann::json::object();   // unit-cell-assembly: {"counts": [nx, ny, nz]}
+    nlohmann::json parameters = nlohmann::json::object();  // boolean: {"operation", "operands": [..]}; other parameters of the construction
+    std::string source;          // imported geometry: the file
+    std::string sourceRevision;  // imported geometry: its revision (a checksum)
+    std::string note;
+};
+
 // --- the architecture ---------------------------------------------------------------------------
 
 struct Architecture {
@@ -338,6 +359,11 @@ struct Architecture {
     // present: architectures without them are stored exactly as before.
     std::vector<Feature> features;
     std::vector<RevisionRecord> history;
+    // The level this architecture describes (constituent ... assembly; empty: not stated)
+    // and its references to lower-level descriptions (REQ-CHAT-20261128-096). Written
+    // only when present.
+    std::string level;
+    std::vector<Reference> references;
     std::string provenance = "unstated";
     std::string note;
 
