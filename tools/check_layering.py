@@ -26,7 +26,10 @@ like the others; and of ADR-000221: src/core/functional, the functional
 structures, includes no physics domain and no coupling - its analyses are
 registered in src/core/coupling; and of ADR-000222: src/core/oscillators,
 lumped oscillator networks, includes no physics domain and no coupling -
-the domains assemble their networks):
+the domains assemble their networks; and of ADR-000244: src/core/dynamics
+and src/core/control include no physics domain, no coupling and nothing of
+the experiment framework - a controller acts on a model, never on an
+instrument):
 
     src/core/optimization includes no physics domain (no acoustics, manipulators,
                       fdtd, solvers, mechanics, electromagnetics, coupling,
@@ -138,6 +141,34 @@ def violations():
                                                              "electromagnetics", "thermal", "atomistic", "coupling", "acoustic_optimization"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: {path.parent.name} must not include <{match.group(1)}> "
                              f"(a physics domain); put the physics in the domain's adapter or action")
+    # The description of engineered wave structures (ADR-000241): unit cells, lattices, assemblies,
+    # reciprocal paths and band structures hold no physics; each wave domain applies its own
+    # equations to them, and the analyses are registered in coupling.
+    for path in sorted((ROOT / "src" / "core" / "metastructure").glob("*")):
+        if path.suffix not in (".h", ".cpp"):
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = INCLUDE.match(line)
+            if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
+                                                             "electromagnetics", "thermal", "atomistic", "coupling",
+                                                             "acoustic_optimization"):
+                found.append(f"{path.relative_to(ROOT)}:{number}: metastructure must not include <{match.group(1)}> "
+                             f"(a physics domain); the domain applies its equations to the description")
+    # Dynamics and control (ADR-000244): the state model, the integrators and the control
+    # module (trackers, controllers, estimators, sensor and actuator models) hold no physics
+    # and act on models only. They include no physics domain and no coupling, and nothing of
+    # the experiment framework: no controller can reach an instrument or a hardware output.
+    for module in ("dynamics", "control"):
+        for path in sorted((ROOT / "src" / "core" / module).glob("*")):
+            if path.suffix not in (".h", ".cpp"):
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                match = INCLUDE.match(line)
+                if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
+                                                                 "electromagnetics", "thermal", "atomistic", "coupling",
+                                                                 "acoustic_optimization", "experiments", "laboratory"):
+                    found.append(f"{path.relative_to(ROOT)}:{number}: {module} must not include <{match.group(1)}> "
+                                 f"(dynamics and control act on models: no physics domain, no instrument)")
     # Domains do not include each other.
     domains = {"acoustics": "acoustic", "manipulators": "acoustic", "fdtd": "acoustic", "solvers": "acoustic",
                "acoustic_optimization": "acoustic",

@@ -484,3 +484,122 @@ A capability is reported in one of the five categories of
 `IMPLEMENTATION_STATUS.md`; an interface, a record or a panel alone is category
 3, never a working capability.
 *Verification:* `docs/materials/ARCHITECTED_MATERIAL_ENGINEERING_AUDIT.md` (the categories of every part); the requests of the milestone add the tests of each rule they implement.
+
+### RES-FAM-030 — Features: inclusions, voids, channels, lattices and the other elements of an architecture
+
+Besides regions, layers and interfaces, an architecture holds **features**
+inside a host region:
+- inclusions, voids, channels;
+- lattices and cellular zones;
+- embedded resonators, reinforcements and coatings.
+
+Each feature has a physical definition and a material assignment:
+- **Definition:** a shape with the dimensions it needs (a sphere's radius, a
+  cylinder's radius and length, a strut network's cell size and strut
+  diameter), in metres, each with its provenance; or, for a custom shape, the
+  unit cell or the source geometry (with its revision) that defines it.
+- **Assignment:** a library material or a named substance. A void is void; a
+  void with a material is refused (it is an inclusion). A channel may be empty,
+  and is then said to be empty.
+
+The volume fraction of a feature is the one it states, or is computed from
+its number of bodies, their volume and the host region's volume; otherwise it
+is unknown, and nothing is assumed. The features of a region never take more
+than the region. A porosity stated by the microstructure and by the voids,
+differently, is a warning.
+
+A feature is geometry and assignment. What it does to a property is given by
+an analysis or a derivation, never by its kind. Wave-periodic data (lattice
+vectors, reciprocal paths) stays in the wave-structure description
+(RES-META-014); a feature refers to such a unit cell by its id.
+Architectures without features are stored exactly as before.
+*Verification:* `MatterElements.AFeatureHasAPhysicalDefinitionAndAMaterialAssignment`, `MatterElements.EveryKindOfFeatureIsDescribedAndNothingIsAssumedAboutItsFraction`, `MatterElements.VoidsAreComparedWithTheStatedPorosity`, `MatterElements.ArchitecturesWithoutTheNewElementsAreUnchanged`.
+
+### RES-FAM-031 — The origin and the conditions of every value
+
+A value of an architecture states its origin: measured, manufacturer,
+literature, calibrated, computed, homogenized, estimated or assumed (and the
+library's other words). It keeps its unit and its uncertainty, and the
+conditions it holds under:
+- temperature (K) and frequency (Hz);
+- the orientation it refers to;
+- any other state, in words.
+
+The origins of an architecture are listed in one report: every value of its
+regions, microstructures, interfaces, features and fields. A value that states
+no origin is listed as unstated; it is never given one. A missing property is
+reported by the resolution (RES-FAM-008), never replaced by a default.
+*Verification:* `MatterElements.ValuesKeepTheirOriginAndConditions`; `MatterServices.TheElementsOriginsAndHistoryOfAnArchitecture`.
+
+### RES-FAM-032 — Revisions that never overwrite their source
+
+A calibrated, optimized or otherwise derived architecture is a new record. It
+names:
+- the architecture and the content revision it came from;
+- the reason (edited, alternative, calibrated, optimized, derived, as-built);
+- what it rests on (the calibration, the optimization run, the derivation),
+  required for a calibrated, optimized or derived revision;
+- the evidence (datasets, validations), and what changed, element by element.
+
+Its history starts with the original definition and grows by one record per
+revision. The history is a record about the content: it does not change the
+content revision. Deriving a revision is refused when:
+- it would take its source's id;
+- nothing differs;
+- the reason is unknown, or the basis is missing.
+
+An architecture that another one derives from is not replaced in place: a
+change to it is refused with the revisions that depend on it.
+*Verification:* `MatterElements.ARevisionNamesItsSourceAndNeverOverwritesIt`; `MatterServices.ARevisionIsDerivedAndItsSourceIsProtected`; `MatterApiTests.test_elements_origins_and_a_derived_revision`.
+
+### RES-FAM-033 — Levels, and references that are never copies
+
+An architecture may state the level it describes: constituent, microstructure,
+unit cell, mesostructure, component or assembly. It may refer to the
+lower-level descriptions it is built from. A reference holds the id of its
+target and, optionally, the revision it was made against. It never holds a
+copy: a unit cell is defined once, however many regions and components use it.
+
+What can be referred to:
+- another architecture of the project;
+- a multiscale representation (a crystal, an RVE, an effective material);
+- a unit cell of a wave structure (named; resolved by the wave-structure
+  analyses, RES-META-015);
+- a library material, which is the constituent level;
+- a scene object's engineering geometry, or an imported file.
+
+The validation refuses:
+- a reference to nothing, or to something that does not exist;
+- a reference that does not go to a lower level, when both levels are stated;
+- a cycle, and a reference of an architecture to itself;
+- a region the architecture does not define.
+
+It warns about a reference pinned to a revision its target has left (stale).
+The hierarchy of an architecture is reported as a tree: each reference
+resolved to its target, with the level, the pinned and the current revision,
+and the target's own references. Its deep revision changes when anything
+below changes; its own content revision does not. Where a description is used
+is reported too, and an architecture that others refer to is not deleted
+under them. Architectures without a level or references are stored as before.
+*Verification:* `MatterHierarchy.ALowerLevelIsReferencedAndNeverCopied`, `MatterHierarchy.AReferencePinnedToARevisionTheTargetHasLeftIsStale`, `MatterHierarchy.WhatDoesNotDescendIsRefused`, `MatterHierarchy.ArchitecturesWithoutAHierarchyAreUnchanged`; `MatterServices.AComponentRefersToItsUnitCellAndTheCellIsNotDeletedUnderIt`.
+
+### RES-FAM-034 — User-defined architecture from the existing geometry tools
+
+A reference says how the geometry it stands for is constructed, and keeps the
+source and its revision:
+- **parametric:** a scene object's engineering geometry. Its revision is the
+  content key of the geometry's kind and parameters, so a changed parameter
+  makes the reference stale.
+- **imported:** a file, with its checksum as the recorded revision. A missing
+  source is refused; a missing checksum is a warning.
+- **procedural:** a generated representation (a seeded RVE) or a unit cell.
+- **unit-cell assembly:** a lower-level cell with the number of cells in
+  three directions.
+- **spatial assignment:** regions with their own extent and material
+  (RES-FAM-005).
+- **Boolean construction:** recorded with its operation and operands.
+  Resonant has no solid Boolean operations: the validation says that the
+  resulting solid is not computed.
+
+Users are not restricted to the architectural families.
+*Verification:* `MatterHierarchy.ConstituentsGeometryAndTheConstructionsOfUserDefinedArchitecture`.

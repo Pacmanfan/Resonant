@@ -47,6 +47,7 @@ development-control system, not the application.
 | [ADR-000241](docs/decisions/ADR-000241-engineered-wave-structures.md) | Engineered wave structures: one domain-independent periodic description (`src/core/metastructure`), physics by domain with acoustics first, integration in coupling, six fidelity classes | ACCEPTED |
 | [ADR-000242](docs/decisions/ADR-000242-the-electric-bell-system-definition.md) | The Electric Bell (milestone 30) as a configuration of general stages: one parameterized definition in `src/core/coupling/ElectricBell`, a prescribed source, the mounting part of the definition, parameters by path, four fidelity labels (REQ-CHAT-20261128-057) |
 | [ADR-000243](docs/decisions/ADR-000243-architected-material-engineering-plan.md) | Architected-material engineering (milestone 32): `matter::Architecture` extended as the one record; twenty requests from an audit; resolved and homogenized results kept apart | ACCEPTED |
+| [ADR-000244](docs/decisions/ADR-000244-adaptive-resonant-systems.md) | Adaptive resonant systems (milestone 34): a dynamics module without physics (`src/core/dynamics`: state model, two explicit integrators with diagnostics, step convergence), nonlinear elements from a closed catalog on the lumped networks (`oscillators::NonlinearNetwork`) with the energy ledger by element, a control module on state models that cannot reach an instrument, and JSON studies run by `AdaptiveSystemsService` |
 
 ## Deviations from requests
 

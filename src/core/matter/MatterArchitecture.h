@@ -37,13 +37,24 @@ inline constexpr const char* kFormat = "resonant.matter";
 const std::vector<std::string>& provenanceKinds();
 bool isProvenance(const std::string& text);
 
-// A value with its unit, provenance and (standard) uncertainty.
+// The conditions a value holds under (REQ-CHAT-20261128-095, RES-FAM-031). Written
+// only when stated, so that values without conditions are stored as before.
+struct Conditions {
+    std::optional<double> temperature;  // K
+    std::optional<double> frequency;    // Hz
+    std::string orientation;            // the direction or frame the value refers to ("1 (fibre)", "through the thickness")
+    std::string state;                  // any other condition, in words (dry, poled, preloaded)
+    bool empty() const { return !temperature && !frequency && orientation.empty() && state.empty(); }
+};
+
+// A value with its unit, provenance, (standard) uncertainty and conditions.
 struct SourcedValue {
     double value = 0.0;
     std::string unit;
     std::string provenance = "unstated";
     std::string source;
     std::optional<double> uncertainty;
+    Conditions conditions;
 
     nlohmann::json toJson() const;
     // A number (provenance unstated) or {"value", "unit", "provenance", "source", "uncertainty"}.
@@ -265,6 +276,66 @@ struct ManufacturingRecord {
     std::string note;
 };
 
+// --- features and revisions (REQ-CHAT-20261128-095, RES-FAM-030, -032) --------------------------
+
+// An element inside a host region: an inclusion, a void, a channel, a lattice, a
+// cellular zone, an embedded resonator, a reinforcement or a coating
+// (matter/ArchitectureElements.h has the kinds, the shapes and the checks).
+struct Feature {
+    std::string id, name;
+    std::string kind;        // one of featureKinds()
+    std::string region;      // the host region
+    std::string materialId;  // a library material, or
+    std::string substance;   // a named substance ("void", "air", a fluid)
+    std::string shape;       // one of featureShapes()
+    std::map<std::string, SourcedValue> dimensions;  // m, the keys the shape needs
+    std::optional<SourcedValue> volumeFraction;      // of the host region, when stated
+    std::optional<double> count;                     // the number of bodies in the host region
+    std::string distribution = "unstated";           // single, periodic, random, aligned, graded
+    std::optional<Orientation> orientation;
+    nlohmann::json position = nlohmann::json::object();  // {"center": [x, y, z]} in the host object's frame
+    std::string unitCell;          // the unit cell (a wave-structure cell or a multiscale representation) that resolves it
+    std::string family;            // the architectural family it is an instance of
+    std::string geometrySource;    // imported or procedural geometry that defines it
+    std::string geometryRevision;  // the revision of that geometry
+    std::string function;          // the function it serves (a Function id), if any
+    std::string note;
+};
+
+// One step of an architecture's lineage. The history is a record about the content:
+// it is not part of the content revision.
+struct RevisionRecord {
+    std::string revision;  // the content revision the record describes
+    std::string from;      // "<architecture id>@<revision>" it came from (empty: the original)
+    std::string reason;    // original, edited, alternative, calibrated, optimized, derived, as-built
+    std::string date;      // UTC
+    std::string basis;     // the calibration, optimization run or derivation it rests on
+    std::vector<std::string> evidence;  // datasets, validations, test runs
+    std::vector<std::string> changes;   // what differs from the source, element by element
+    std::string note;
+};
+
+// --- the hierarchy (REQ-CHAT-20261128-096, RES-FAM-033, -034) -----------------------------------
+
+// A reference to a lower-level description this architecture is built from: its id
+// (and, optionally, the revision the reference was made against), never a copy
+// (matter/Hierarchy.h has the levels, the kinds and the checks).
+struct Reference {
+    std::string id;
+    std::string kind;      // architecture, representation, unit-cell, material, geometry
+    std::string target;    // the id of what is referred to
+    std::string revision;  // the target's revision the reference was made against (empty: it follows the target)
+    std::string level;     // the level of the target, when the target does not state its own
+    std::vector<std::string> regions;  // the regions of this architecture it describes
+    std::string role;
+    std::string construction;  // imported, procedural, parametric, unit-cell-assembly, boolean, spatial-assignment
+    nlohmann::json placement = nlohmann::json::object();   // unit-cell-assembly: {"counts": [nx, ny, nz]}
+    nlohmann::json parameters = nlohmann::json::object();  // boolean: {"operation", "operands": [..]}; other parameters of the construction
+    std::string source;          // imported geometry: the file
+    std::string sourceRevision;  // imported geometry: its revision (a checksum)
+    std::string note;
+};
+
 // --- the architecture ---------------------------------------------------------------------------
 
 struct Architecture {
@@ -283,9 +354,20 @@ struct Architecture {
     Adaptive adaptive;
     std::vector<Process> processes;
     std::vector<ManufacturingRecord> records;
+    // Inclusions, voids, channels, lattices and the other elements inside regions, and
+    // the lineage of this record (REQ-CHAT-20261128-095). Both are written only when
+    // present: architectures without them are stored exactly as before.
+    std::vector<Feature> features;
+    std::vector<RevisionRecord> history;
+    // The level this architecture describes (constituent ... assembly; empty: not stated)
+    // and its references to lower-level descriptions (REQ-CHAT-20261128-096). Written
+    // only when present.
+    std::string level;
+    std::vector<Reference> references;
     std::string provenance = "unstated";
     std::string note;
 
+    const Feature* feature(const std::string& id) const;
     const FunctionalRegion* region(const std::string& id) const;
     FunctionalRegion* region(const std::string& id);
     const Stack* stack(const std::string& id) const;
@@ -316,7 +398,8 @@ struct Issue {
 std::vector<Issue> validate(const Architecture& architecture, const Project* project = nullptr);
 bool hasErrors(const std::vector<Issue>& issues);
 
-// The content revision (16 hex digits of SHA-256 of the canonical JSON).
+// The content revision (16 hex digits of SHA-256 of the canonical JSON, without the
+// history: a record of where the content came from does not change the content).
 std::string revision(const Architecture& architecture);
 
 struct Workspace {
@@ -325,6 +408,8 @@ struct Workspace {
     const Architecture* find(const std::string& id) const;
     Architecture* find(const std::string& id);
 };
+// The architectures whose history names `id` as the one they came from.
+std::vector<std::string> revisionsDerivedFrom(const Workspace& workspace, const std::string& id);
 Result<Workspace> workspaceOf(const Project& project);
 void storeWorkspace(Project& project, const Workspace& workspace);
 

@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-095",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:55-05:00",
+  "created_utc": "2026-11-28T16:51:55+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.1 Material architecture\n\nSupport descriptions containing:\n\n- Base material.\n- Multiple constituent materials.\n- Material regions.\n- Layers.\n- Interfaces.\n- Inclusions.\n- Voids.\n- Channels.\n- Lattices.\n- Cellular structures.\n- Graded regions.\n- Embedded resonators.\n- Reinforcements.\n- Coatings.\n- Functional regions.\n- Spatially varying orientations.\n\nEach region must have a physical definition and a material assignment.\n\n## 2.3 Provenance\n\nEvery material property must identify its origin where available:\n\n- Measured.\n- Manufacturer-supplied.\n- Literature-derived.\n- Calibrated.\n- Computed.\n- Homogenized.\n- Estimated.\n- Assumed.\n\nPreserve units, uncertainty, temperature, frequency, orientation, and applicable conditions.\n\nDo not silently replace missing properties with arbitrary defaults.\n\n## 2.4 Material revisions\n\nSupport versioned material architecture.\n\nPreserve:\n\n- Original definition.\n- Geometry revision.\n- Constituent properties.\n- Interface properties.\n- Manufacturing assumptions.\n- Calibration history.\n- Experimental evidence.\n- Derived properties.\n\nA calibrated or optimized material must be created as a new revision.\n\nNever overwrite the source material.",
+  "file": "requests/inbox/2026-11-28-2-1-material-architecture-supp-req-chat-20261128-095.md",
+  "attachments": [],
+  "context": "Step 2 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Unified architected-material data model. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "c05036639779deb4063727a4ac566a96c9c15b811212f23ec3287917d03f3be3",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support descriptions containing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support versioned material architecture."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A calibrated or optimized material must be created as a new revision."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000043"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T05:22:46.570429+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000043",
+        "at": "2026-11-29T05:22:45.542391+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b40f6acb4080f2a97fbed219743ff03f05fdd44d81b6e9f5462650dd7b6f0ea4",
+        "test_runs": [
+          "20261128T235206-3189821"
+        ]
+      }
+    ]
+  }
+}

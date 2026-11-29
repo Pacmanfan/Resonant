@@ -9,6 +9,8 @@
 #include "foundation/Time.h"
 #include "matter/Manufacturing.h"
 #include "matter/MatterArchitecture.h"
+#include "matter/ArchitectureElements.h"
+#include "matter/Hierarchy.h"
 #include "matter/Mixing.h"
 #include "matter/PropertyField.h"
 #include "project/ProjectSerializer.h"
@@ -180,6 +182,18 @@ Outcome<MatterChange> MatterService::setArchitecture(const CallContext& c, const
     for (const auto& i : issues)
         if (i.severity == "error")
             return invalid("the architecture is not valid: " + i.message, i.element);
+    // An architecture that others were derived from is not replaced in place (RES-FAM-032).
+    if (auto w = workspace(s_.project()); w) {
+        const fam::Architecture* existing = w.value().find(a.id);
+        const auto derived = fam::revisionsDerivedFrom(w.value(), a.id);
+        if (existing && !derived.empty() && fam::revision(*existing) != fam::revision(a)) {
+            std::string names;
+            for (const auto& d : derived)
+                names += (names.empty() ? "" : ", ") + d;
+            return invalid("the architecture '" + a.id + "' is the source of " + names + ": change it as a new revision (DeriveArchitectureRevision), not in place",
+                           "architecture");
+        }
+    }
     const std::string text = description.empty() ? "Set architecture " + (a.name.empty() ? a.id : a.name) : description;
     auto m = change(c, "MatterService.SetArchitecture", text, [a](Project& p) -> Outcome<bool> {
         auto w = workspace(p);
@@ -202,6 +216,16 @@ Outcome<Mutation> MatterService::deleteArchitecture(const CallContext& c, const 
 {
     if (auto a = find(s_.project(), id); !a)
         return a.error();
+    // An architecture that others refer to is not deleted under them (RES-FAM-033).
+    if (auto w = workspace(s_.project()); w) {
+        const auto users = fam::usedBy(w.value(), id);
+        if (!users.empty()) {
+            std::string names;
+            for (const auto& u : users)
+                names += (names.empty() ? "" : ", ") + u;
+            return invalid("the architecture '" + id + "' is referred to by " + names + ": remove those references first", "architecture");
+        }
+    }
     return change(c, "MatterService.DeleteArchitecture", "Delete architecture " + id, [id](Project& p) -> Outcome<bool> {
         auto w = workspace(p);
         if (!w)
@@ -288,6 +312,11 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
         mechanisms.push_back(m.toJson());
     for (auto kind : {fam::PropertyKind::Density, fam::PropertyKind::SpecificHeat, fam::PropertyKind::Transport, fam::PropertyKind::Elastic, fam::PropertyKind::Expansion})
         mixing[std::string(fam::toString(kind))] = fam::methodsFor(kind);
+    json featureKinds = json::array(), featureShapes = json::array();
+    for (const auto& k : fam::featureKinds())
+        featureKinds.push_back({{"id", k.id}, {"title", k.title}, {"needsMaterial", k.needsMaterial}, {"shapes", k.shapes}, {"description", k.description}});
+    for (const auto& sh : fam::featureShapes())
+        featureShapes.push_back({{"id", sh.id}, {"title", sh.title}, {"dimensions", sh.dimensions}, {"volume", sh.volume}});
     json viewFields = json::array();
     for (const auto& f : coupling::matterViewFields())
         viewFields.push_back({{"key", f.key}, {"label", f.label}, {"unit", f.unit}, {"sampling", f.sampling}, {"needs", f.needs}, {"available", f.available}});
@@ -300,7 +329,14 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
                 {"mixingMethods", mixing},
                 {"fieldKinds", fam::fieldKinds()},
                 {"anisotropicKinds", fam::anisotropicKinds()},
-                {"provenance", fam::provenanceKinds()}};
+                {"provenance", fam::provenanceKinds()},
+                {"featureKinds", featureKinds},
+                {"featureShapes", featureShapes},
+                {"revisionReasons", fam::revisionReasons()},
+                {"hierarchyLevels", fam::hierarchyLevels()},
+                {"referenceKinds", fam::referenceKinds()},
+                {"constructionKinds", fam::constructionKinds()},
+                {"evaluations", evaluations()}};
 }
 
 Outcome<json> MatterService::mechanisms(const CallContext& c, const std::string& from, const std::string& to, const std::string& architectureId)
@@ -676,6 +712,98 @@ Outcome<MatterService::CadExport> MatterService::exportCad(const CallContext& c,
         out.notes.push_back("ASCII STL: one 'solid <region>' block per region; many readers keep only the first block or merge them");
     }
     return out;
+}
+
+Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& architectureId, const std::string& operation, const json& options)
+{
+    if (auto a = s_.authorize(c, Permission::Read); !a)
+        return a.error();
+    auto a = find(s_.project(), architectureId);
+    if (!a)
+        return a.error();
+    (void)options;
+    json out;
+    if (operation == "elements") {
+        out = fam::elementsReport(a.value());
+    } else if (operation == "origins") {
+        out = fam::propertyOrigins(a.value());
+    } else if (operation == "hierarchy") {
+        auto w = workspace(s_.project());
+        if (!w)
+            return w.error();
+        out = fam::hierarchyOf(w.value(), &s_.project(), architectureId);
+    } else if (operation == "history") {
+        json records = json::array();
+        for (const auto& r : a.value().history)
+            records.push_back(fam::revisionRecordJson(r));
+        json derived = json::array();
+        if (auto w = workspace(s_.project()); w)
+            for (const auto& d : fam::revisionsDerivedFrom(w.value(), architectureId))
+                derived.push_back(d);
+        out = {{"architecture", architectureId}, {"parent", a.value().parent}, {"history", records}, {"derived", derived}};
+    } else {
+        std::string known;
+        for (const auto& op : evaluations())
+            known += (known.empty() ? "" : ", ") + op;
+        return invalid("'" + operation + "' is not an evaluation of an architecture (" + known + ")", "operation");
+    }
+    out["operation"] = operation;
+    out["revision"] = fam::revision(a.value());
+    return out;
+}
+
+const std::vector<std::string>& MatterService::evaluations()
+{
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy"};
+    return ops;
+}
+
+Outcome<MatterChange> MatterService::deriveRevision(const CallContext& c, const std::string& sourceId, const json& changed, const json& request)
+{
+    auto source = find(s_.project(), sourceId);
+    if (!source)
+        return source.error();
+    fam::Architecture next = source.value();
+    if (changed.is_object() && !changed.empty()) {
+        auto parsed = fam::Architecture::fromJson(changed);
+        if (!parsed)
+            return invalid(parsed.message(), "architecture");
+        next = parsed.value();
+    }
+    fam::RevisionRequest r;
+    r.newId = request.value("newId", std::string());
+    r.name = request.value("name", std::string());
+    r.reason = request.value("reason", std::string());
+    r.basis = request.value("basis", std::string());
+    r.note = request.value("note", std::string());
+    const json evidence = request.value("evidence", json::array());
+    for (const json& e : evidence)
+        if (e.is_string())
+            r.evidence.push_back(e.get<std::string>());
+    r.date = utcNowIso8601();
+    if (auto w = workspace(s_.project()); w && w.value().find(r.newId))
+        return ServiceError::make(ErrorCode::AlreadyExists, "the architecture '" + r.newId + "' exists already");
+    auto derived = fam::deriveRevision(source.value(), next, r);
+    if (!derived)
+        return invalid(derived.message(), "revision");
+    const fam::Architecture a = derived.value();
+    const auto issues = fam::validate(a, &s_.project());
+    for (const auto& i : issues)
+        if (i.severity == "error")
+            return invalid("the revision is not valid: " + i.message, i.element);
+    auto m = change(c, "MatterService.DeriveArchitectureRevision", "Derive " + a.id + " from " + sourceId + " (" + r.reason + ")", [a](Project& p) -> Outcome<bool> {
+        auto w = workspace(p);
+        if (!w)
+            return w.error();
+        fam::Workspace ws = w.value();
+        ws.architectures.push_back(a);
+        fam::storeWorkspace(p, ws);
+        return true;
+    });
+    if (!m)
+        return m.error();
+    return MatterChange{m.value(),
+                        {{"id", a.id}, {"parent", sourceId}, {"revision", fam::revision(a)}, {"record", fam::revisionRecordJson(a.history.back())}, {"issues", issuesJson(issues)}}};
 }
 
 Outcome<std::string> MatterService::exportLayers(const CallContext& c, const std::string& architectureId, const std::string& stackId, const std::string& format)

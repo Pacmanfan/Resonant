@@ -142,3 +142,157 @@ TEST(MatterServices, ComparisonsSystemsRecordsReportsAndLayerTables)
     ASSERT_TRUE(layersJson);
     EXPECT_EQ(json::parse(layersJson.value())["layers"].size(), 6u);
 }
+
+// REQ-CHAT-20261128-095 (RES-FAM-030..032): the reports about an architecture as a whole.
+TEST(MatterServices, TheElementsOriginsAndHistoryOfAnArchitecture)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    auto caps = f.s.matter.capabilities(f.local());
+    ASSERT_TRUE(caps);
+    EXPECT_EQ(caps.value()["featureKinds"].size(), 8u);
+    EXPECT_GE(caps.value()["evaluations"].size(), 3u);
+
+    // A feature is part of the architecture document: set, validated, read back.
+    json doc = f.s.matter.architecture(f.local(), "arch-multi").value();
+    doc.erase("revision");
+    doc.erase("issues");
+    doc["features"] = json::array({{{"id", "pores"},
+                                    {"kind", "void"},
+                                    {"region", "core"},
+                                    {"shape", "sphere"},
+                                    {"dimensions", {{"radius", {{"value", 1e-3}, {"unit", "m"}, {"provenance", "measured"}, {"source", "CT scan ct-1"}}}}},
+                                    {"volumeFraction", {{"value", 0.8}, {"provenance", "measured"}, {"uncertainty", 0.02}}},
+                                    {"distribution", "random"}}});
+    json bad = doc;
+    bad["features"][0]["materialId"] = "mat-fam-al6061";
+    auto refused = f.s.matter.setArchitecture(f.local(), bad);
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.error().message.find("inclusion"), std::string::npos);
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), doc));
+    const auto after = f.s.project.get(f.local()).value().revision;
+
+    auto elements = f.s.matter.evaluate(f.local(), "arch-multi", "elements", json::object());
+    ASSERT_TRUE(elements) << elements.error().message;
+    ASSERT_EQ(elements.value()["regions"].size(), 1u);
+    EXPECT_NEAR(elements.value()["regions"][0]["hostFraction"].get<double>(), 0.2, 1e-12);
+    auto origins = f.s.matter.evaluate(f.local(), "arch-multi", "origins", json::object());
+    ASSERT_TRUE(origins) << origins.error().message;
+    EXPECT_GE(origins.value()["byProvenance"]["measured"].get<int>(), 2);
+    auto history = f.s.matter.evaluate(f.local(), "arch-multi", "history", json::object());
+    ASSERT_TRUE(history);
+    EXPECT_TRUE(history.value()["history"].empty());
+    // An unknown operation is refused with the ones there are; nothing was changed by reading.
+    auto unknown = f.s.matter.evaluate(f.local(), "arch-multi", "magic", json::object());
+    ASSERT_FALSE(unknown);
+    EXPECT_NE(unknown.error().message.find("elements"), std::string::npos);
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-none", "elements", json::object()));
+    EXPECT_TRUE(f.s.matter.evaluate(f.reader(), "arch-multi", "origins", json::object()));
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, after);
+    EXPECT_NE(after, revision);
+}
+
+TEST(MatterServices, ARevisionIsDerivedAndItsSourceIsProtected)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    const json source = f.s.matter.architecture(f.local(), "arch-multi").value();
+    json changed = source;
+    changed.erase("revision");
+    changed.erase("issues");
+    changed["regions"][0]["properties"]["mechanical.youngsModulus"] = {
+        {"value", 6.6e10}, {"unit", "Pa"}, {"provenance", "calibrated"}, {"source", "calibration cal-1"}, {"uncertainty", 1.2e9}};
+
+    // A calibrated revision names its basis; a reader cannot derive; the source's id is refused.
+    json request{{"newId", "arch-multi-cal"}, {"reason", "calibrated"}};
+    auto noBasis = f.s.matter.deriveRevision(f.local(), "arch-multi", changed, request);
+    ASSERT_FALSE(noBasis);
+    EXPECT_NE(noBasis.error().message.find("rests on"), std::string::npos);
+    request["basis"] = "calibration cal-1";
+    request["evidence"] = json::array({"dataset ds-1"});
+    EXPECT_FALSE(f.s.matter.deriveRevision(f.reader(), "arch-multi", changed, request));
+    json same = request;
+    same["newId"] = "arch-multi";
+    EXPECT_FALSE(f.s.matter.deriveRevision(f.local(), "arch-multi", changed, same));
+
+    auto derived = f.s.matter.deriveRevision(f.local(), "arch-multi", changed, request);
+    ASSERT_TRUE(derived) << derived.error().message;
+    EXPECT_EQ(derived.value().result["parent"], "arch-multi");
+    EXPECT_EQ(derived.value().result["record"]["from"], "arch-multi@" + source["revision"].get<std::string>());
+    EXPECT_FALSE(derived.value().result["record"]["date"].get<std::string>().empty());
+    // The source is unchanged, and both are in the project.
+    EXPECT_EQ(f.s.matter.architecture(f.local(), "arch-multi").value()["revision"], source["revision"]);
+    auto history = f.s.matter.evaluate(f.local(), "arch-multi-cal", "history", json::object());
+    ASSERT_TRUE(history);
+    ASSERT_EQ(history.value()["history"].size(), 2u);
+    EXPECT_EQ(history.value()["history"][1]["reason"], "calibrated");
+    auto of = f.s.matter.evaluate(f.local(), "arch-multi", "history", json::object());
+    ASSERT_TRUE(of);
+    EXPECT_EQ(of.value()["derived"], json::array({"arch-multi-cal"}));
+    EXPECT_FALSE(f.s.matter.deriveRevision(f.local(), "arch-multi", changed, request));  // the id exists
+
+    // The source of a revision is not replaced in place; setting it unchanged is allowed.
+    json overwrite = changed;
+    overwrite["description"] = "changed in place";
+    auto refused = f.s.matter.setArchitecture(f.local(), overwrite);
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.error().message.find("new revision"), std::string::npos);
+    json unchanged = source;
+    unchanged.erase("revision");
+    unchanged.erase("issues");
+    EXPECT_TRUE(f.s.matter.setArchitecture(f.local(), unchanged));
+    // One undo step removes the derived revision.
+    ASSERT_TRUE(f.s.project.undo(f.local()));
+    ASSERT_TRUE(f.s.project.undo(f.local()));
+    EXPECT_FALSE(f.s.matter.architecture(f.local(), "arch-multi-cal"));
+}
+
+// REQ-CHAT-20261128-096 (RES-FAM-033, -034): the hierarchy through the service.
+TEST(MatterServices, AComponentRefersToItsUnitCellAndTheCellIsNotDeletedUnderIt)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    auto caps = f.s.matter.capabilities(f.local());
+    ASSERT_TRUE(caps);
+    EXPECT_EQ(caps.value()["hierarchyLevels"].size(), 6u);
+    EXPECT_EQ(caps.value()["constructionKinds"].size(), 6u);
+
+    json component = f.s.matter.architecture(f.local(), "arch-multi").value();
+    component.erase("revision");
+    component.erase("issues");
+    json cell = component;
+    cell["id"] = "cell-core";
+    cell["name"] = "Core unit cell";
+    cell["level"] = "unit-cell";
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), cell));
+    component["level"] = "component";
+    component["references"] = json::array({{{"id", "ref-core"},
+                                            {"kind", "architecture"},
+                                            {"target", "cell-core"},
+                                            {"regions", {"core"}},
+                                            {"construction", "unit-cell-assembly"},
+                                            {"placement", {{"counts", {8, 8, 2}}}}}});
+    // A reference to a level that is not lower is refused with the reason.
+    json bad = component;
+    bad["level"] = "unit-cell";
+    auto refused = f.s.matter.setArchitecture(f.local(), bad);
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.error().message.find("lower level"), std::string::npos);
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), component));
+
+    auto tree = f.s.matter.evaluate(f.local(), "arch-multi", "hierarchy", json::object());
+    ASSERT_TRUE(tree) << tree.error().message;
+    EXPECT_EQ(tree.value()["level"], "component");
+    ASSERT_EQ(tree.value()["children"].size(), 1u);
+    EXPECT_EQ(tree.value()["children"][0]["level"], "unit-cell");
+    EXPECT_EQ(tree.value()["definitions"], 1);
+    auto of = f.s.matter.evaluate(f.local(), "cell-core", "hierarchy", json::object());
+    ASSERT_TRUE(of);
+    EXPECT_EQ(of.value()["usedBy"], json::array({"arch-multi"}));
+
+    // The cell cannot be deleted while the component refers to it.
+    auto kept = f.s.matter.deleteArchitecture(f.local(), "cell-core");
+    ASSERT_FALSE(kept);
+    EXPECT_NE(kept.error().message.find("arch-multi"), std::string::npos);
+    component.erase("references");
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), component));
+    EXPECT_TRUE(f.s.matter.deleteArchitecture(f.local(), "cell-core"));
+}

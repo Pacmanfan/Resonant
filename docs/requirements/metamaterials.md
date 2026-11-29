@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..014`
+**Owner of:** `RES-META-001..018`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -140,3 +140,98 @@ partially implemented, prepared for future work or not implemented; a
 capability whose interface exists without its physics is never reported as
 implemented.
 *Verification:* `tools/check_layering.py` (the shared description includes no physics domain); `IMPLEMENTATION_STATUS.md` ("Engineered wave structures"); `docs/architecture/ENGINEERED_WAVE_STRUCTURE_AUDIT.md` (ownership table).
+
+### RES-META-015 — First-class unit cells
+
+A unit cell is described by its lattice (chain, square, rectangular,
+triangular, hexagonal, cubic or custom translation vectors: a cell is not
+assumed rectangular), a background material and shaped regions (circles and
+spheres, rectangles, ellipses, polygons, layers, open or closed rings) with a
+role (inclusion, void, channel, cavity, layer, wall, resonator), a material
+reference and a treatment; lumped resonators embedded at points with the
+physical parameters of their kind; interfaces between regions with a
+condition; an orientation of its content; and manufacturing limits. The
+lattice gives its reciprocal vectors and the rotations that map it onto
+itself. Periodic boundary relationships follow from the translations: a
+point is reduced into the cell, and a region that crosses the cell's edge is
+seen through its periodic images. The cell reports its fill and void
+fractions, exposes its geometry as design parameters by key with SI units,
+states only the symmetry its description has, and its validation finds what
+cannot be built: a region wider than its cell, a wall or a feature below the
+manufacturing limits, unknown resonator kinds and missing parameters,
+interfaces naming unknown regions. It holds material references, never
+property values, and no physics.
+*Verification:* `WaveLattice.*`, `UnitCell.*` (`tests/core/test_metastructure_model.cpp`).
+
+### RES-META-016 — Finite assemblies, defects and grading
+
+Unit cells are assembled into finite structures of counted cells in one, two
+or three directions, with defects (missing, modified and replaced cells),
+parameters graded along a direction (linear, power law, per-cell table;
+optionally symmetric about the middle), cell lengths graded along their own
+translation (the cells still tile; a length graded across another translation
+and a single cell of another length are refused), and explicitly placed cells
+for structures that are not periodic. A finite assembly has ends: a point
+outside it belongs to no cell. The description says whether it stands for the
+finite structure or for the infinite periodic approximation, and the two are
+never confused. Every resolved cell is validated, and a finding names the
+cell. Counts and grading values are design parameters like the cell's own.
+Cells and assemblies round-trip through JSON without loss.
+*Verification:* `CellAssembly.*` (`tests/core/test_metastructure_model.cpp`).
+
+### RES-META-017 — Material assignment by level, with provenance and uncertainty
+
+Materials are assigned to an engineered wave structure at cell level (the
+background of a cell), region level, inclusion level, layer level and
+interface level, for every cell or for one cell; assignments are applied in
+order on top of the cell's own references, so a later one wins. A structure
+holds references to the project's material library and never copies values.
+A wave domain resolves them into its own properties: the acoustic view gives
+density, speed of sound and attenuation at a stated frequency with, for each
+value, its provenance and its standard uncertainty where the library states
+one, the least certain provenance among the values used, and uncertainties
+propagated to the impedance and the bulk modulus. Frequency-dependent values
+are read at the stated frequency, and the result says that a time-domain run
+uses that one value across its bandwidth and when a value is used outside
+its stated range or its table. What the acoustic solvers cannot represent is
+said in the result, never approximated silently: anisotropic properties (the
+acoustic properties are isotropic scalars) and interface layers (interface
+materials are listed for traceability; the solvers apply continuity). An
+unknown reference, a material without acoustic properties and a region
+without material or treatment are refused, naming where they are used.
+*Verification:* `StructureMaterials.*` (`tests/core/test_metastructure_materials.cpp`).
+
+### RES-META-018 — Acoustic models of engineered structures, with stated fidelity
+
+The acoustic models of an engineered structure start from the equations of
+the medium they are applied to, not from the homogeneous wave equation:
+
+* **Heterogeneous fluids.** Density, bulk modulus (or speed of sound),
+  impedance and attenuation vary in space. In the time domain the full-wave
+  solver steps `rho dv/dt = -grad p`, `dp/dt = -K div v - gamma p` with one
+  material per cell, the mean density on a face keeping pressure and normal
+  velocity continuous at interfaces; a structure (an assembly of unit cells)
+  is written into its grid, and a continuous property field is represented
+  exactly or in a stated number of levels with the largest deviation
+  reported.
+* **Layered fluids in the frequency domain.** Each layer obeys the Helmholtz
+  equation with its own wavenumber; pressure and normal particle velocity are
+  continuous at interfaces. Reflection, transmission and absorbed power of a
+  stack between two half-spaces at normal and oblique incidence (including
+  beyond the critical angle), and the Bloch wavenumber and stop bands of a
+  repeated cell.
+* **Sources and boundaries** are those of the full-wave solver: volume
+  velocity sources, rigid, pressure-release, impedance and absorbing faces.
+* **Limits, stated with every result:** a structure is stepped at the cell
+  size, and the number of cells across its smallest feature is reported; a
+  solid is a fluid with its density and longitudinal speed (no shear waves:
+  there is no elastic metamaterial field solver, and none is claimed);
+  embedded lumped resonators and interface conditions other than continuity
+  are listed as not represented where a model does not hold them.
+* **Fidelity.** Every result names one of the six classes of RES-META-014
+  with the assumptions of that class.
+
+The two formulations are checked against each other on the same structure:
+the transmission of a periodic stack from the full-wave solver against the
+transfer matrices, in pass bands and inside the stop band.
+*Verification:* `LayeredAcoustics.*`, `StructureGrid.*`, `Fidelity.*` (`tests/core/test_structure_acoustics.cpp`); `ReferenceResults.*`.

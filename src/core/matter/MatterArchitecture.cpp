@@ -1,5 +1,8 @@
 #include "matter/MatterArchitecture.h"
 
+#include "matter/ArchitectureElements.h"
+#include "matter/Hierarchy.h"
+
 #include "laboratory/Sha256.h"
 #include "materials/Material.h"
 #include "project/Project.h"
@@ -85,7 +88,7 @@ const std::vector<std::string>& provenanceKinds()
 {
     static const std::vector<std::string> kinds{"measured",     "manufacturer", "literature", "first-principles", "simulation", "estimated",
                                                 "assumed",      "theoretical",  "illustrative", "homogenized",   "computed",   "database",
-                                                "fitted",       "surrogate",    "unstated"};
+                                                "fitted",       "surrogate",    "calibrated",   "unstated"};
     return kinds;
 }
 
@@ -98,6 +101,8 @@ json SourcedValue::toJson() const
 {
     json j{{"value", value}, {"unit", unit}, {"provenance", provenance}, {"source", source}};
     j["uncertainty"] = uncertainty ? json(*uncertainty) : json(nullptr);
+    if (!conditions.empty())
+        j["conditions"] = conditionsJson(conditions);
     return j;
 }
 
@@ -122,6 +127,12 @@ Result<SourcedValue> SourcedValue::fromJson(const json& j)
         return Result<SourcedValue>::failure("an unknown provenance '" + v.provenance + "'");
     if (v.uncertainty && !(*v.uncertainty >= 0.0))
         return Result<SourcedValue>::failure("a negative uncertainty");
+    if (j.contains("conditions")) {
+        auto conditions = conditionsFrom(j["conditions"]);
+        if (!conditions)
+            return Result<SourcedValue>::failure(conditions.message());
+        v.conditions = conditions.value();
+    }
     return v;
 }
 
@@ -445,6 +456,26 @@ json Architecture::toJson() const
                         {"measuredProperties", r.measuredProperties},
                         {"note", r.note}});
     j["records"] = recs;
+    if (!features.empty()) {
+        json list = json::array();
+        for (const auto& f : features)
+            list.push_back(featureJson(f));
+        j["features"] = list;
+    }
+    if (!level.empty())
+        j["level"] = level;
+    if (!references.empty()) {
+        json refs = json::array();
+        for (const auto& r : references)
+            refs.push_back(referenceJson(r));
+        j["references"] = refs;
+    }
+    if (!history.empty()) {
+        json hs = json::array();
+        for (const auto& h : history)
+            hs.push_back(revisionRecordJson(h));
+        j["history"] = hs;
+    }
     return j;
 }
 
@@ -663,6 +694,24 @@ Result<Architecture> Architecture::fromJson(const json& j)
         m.note = r.value("note", std::string());
         a.records.push_back(std::move(m));
     }
+    const json features = j.value("features", json::array());
+    for (const json& fj : features) {
+        auto f = featureFrom(fj);
+        if (!f)
+            return R::failure(f.message());
+        a.features.push_back(f.value());
+    }
+    a.level = j.value("level", std::string());
+    const json references = j.value("references", json::array());
+    for (const json& rj : references) {
+        auto r = referenceFrom(rj);
+        if (!r)
+            return R::failure(r.message());
+        a.references.push_back(r.value());
+    }
+    const json history = j.value("history", json::array());
+    for (const json& h : history)
+        a.history.push_back(revisionRecordFrom(h));
     return a;
 }
 
@@ -889,12 +938,40 @@ std::vector<Issue> validate(const Architecture& a, const Project* project)
         if (!rec.process.empty() && !a.process(rec.process))
             error("unknown-process", rec.id, "the record '" + rec.id + "' names the process '" + rec.process + "', which the architecture does not define");
     }
+    validateFeatures(a, project, out);
+    validateHierarchy(a, project, out);
     return out;
 }
 
 std::string revision(const Architecture& a)
 {
-    return laboratory::sha256Hex(a.toJson().dump()).substr(0, 16);
+    json content = a.toJson();
+    content.erase("history");
+    return laboratory::sha256Hex(content.dump()).substr(0, 16);
+}
+
+const Feature* Architecture::feature(const std::string& fid) const
+{
+    for (const auto& f : features)
+        if (f.id == fid)
+            return &f;
+    return nullptr;
+}
+
+std::vector<std::string> revisionsDerivedFrom(const Workspace& workspace, const std::string& id)
+{
+    std::vector<std::string> out;
+    const std::string prefix = id + "@";
+    for (const auto& a : workspace.architectures) {
+        if (a.id == id)
+            continue;
+        for (const auto& h : a.history)
+            if (h.from.rfind(prefix, 0) == 0) {
+                out.push_back(a.id);
+                break;
+            }
+    }
+    return out;
 }
 
 const Architecture* Workspace::find(const std::string& id) const

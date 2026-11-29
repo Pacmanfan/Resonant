@@ -407,6 +407,21 @@ private:
     Session& s_;
 };
 
+// Nonlinear dynamics and adaptive resonant systems (REQ-CHAT-20261128-123, RES-ADS-006,
+// ADR-000244): the catalog (study kinds, nonlinear components, integration methods) and
+// studies of lumped models run on request. Nothing of the project is read or changed; no
+// study drives a hardware output.
+class AdaptiveSystemsService {
+public:
+    explicit AdaptiveSystemsService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> describe(const CallContext& c);
+    // study: see coupling/AdaptiveStudies.h; the result has the format resonant.adaptive-result.
+    Outcome<nlohmann::json> run(const CallContext& c, const nlohmann::json& study);
+
+private:
+    Session& s_;
+};
+
 // Multiscale material modeling (REQ-CHAT-20261126-020, RES-MSC-001..014): representations of
 // materials at their scales, their relationships, derivations of higher-scale properties
 // (jobs) assigned to library materials with lineage, local states of coupled results and
@@ -594,6 +609,17 @@ public:
     };
     Outcome<CadExport> exportCad(const CallContext& c, const std::string& architectureId, const std::string& stackId, const std::string& format,
                                  const nlohmann::json& options);
+    // Reports about an architecture as a whole, by operation (REQ-CHAT-20261128-095, RES-FAM-030..032);
+    // they change nothing. evaluations() lists the operations:
+    //   elements  the features of each region with their fractions and smallest sizes
+    //   origins   every value with its provenance, uncertainty and conditions
+    //   history   the lineage of the record and the revisions derived from it
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const std::string& architectureId, const std::string& operation, const nlohmann::json& options);
+    static const std::vector<std::string>& evaluations();
+    // A new architecture record derived from `sourceId`: `changed` is the changed document (empty:
+    // the source's content, for an alternative) and `request` is {"newId", "name", "reason", "basis",
+    // "evidence": [..], "note"}. The source is never replaced. One undo step.
+    Outcome<MatterChange> deriveRevision(const CallContext& c, const std::string& sourceId, const nlohmann::json& changed, const nlohmann::json& request);
 
 private:
     Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
@@ -728,6 +754,7 @@ public:
     AccountingService accounting;
     LaboratoryService laboratory;
     MatterService matter;
+    AdaptiveSystemsService adaptive;
     ApplicationService application;
 
 private:

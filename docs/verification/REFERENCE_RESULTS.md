@@ -91,6 +91,10 @@ so they need no reference.
 | lab | `magnetic.magnetostrictive-harvester` | independent-implementation | `ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations` | the lumped parameters from the rod's data and an RK4 integration of the coupled equations to steady state |
 | conversion | `conversion.magnetostrictive` | independent-implementation | `ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations` | the lumped parameters from the rod's data and an RK4 integration of the coupled equations |
 | coupling | `thermal.temperature-to-thermal-properties` | none | - | experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet |
+| adaptive | `nonlinear-transient` | closed-form | `NonlinearNetwork.DuffingFreePeriodMatchesTheEllipticIntegralHardeningAndSoftening` | the exact periods 4 K(m) / W of the free Duffing oscillator (cn solution) and 4 sqrt(L/g) K(sin^2(theta0/2)) of the pendulum; adaptive-system study kinds (REQ-CHAT-20261128-123) |
+| adaptive | `nonlinear-frequency-sweep` | independent-implementation | `NonlinearResponse.ContinuationFollowsTheBranchThroughItsTwoSaddleNodes` | the fold (jump) frequencies and the three amplitudes of the harmonic-balance Duffing response (REQ-CHAT-20261128-124) |
+| adaptive | `nonlinear-amplitude-sweep` | independent-implementation | `NonlinearResponse.AnAmplitudeSweepAboveResonanceIsHysteretic` | the fold forces of the harmonic-balance Duffing response (REQ-CHAT-20261128-124) |
+| adaptive | `stability` | closed-form | `Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues` | eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells (REQ-CHAT-20261128-124) |
 
 ## Gaps
 

@@ -1,0 +1,35 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/metadata.proto";
+
+message DescribeAdaptiveSystemsRequest { RequestHeader header = 1; }
+message DescribeAdaptiveSystemsResponse {
+  ResponseHeader header = 1;
+  // Study kinds with their fields and references, nonlinear components with their laws,
+  // parameters, units, ranges and limitations, integration methods, what is not implemented.
+  google.protobuf.Struct catalog = 2;
+}
+
+message RunAdaptiveStudyRequest {
+  RequestHeader header = 1;
+  // {"kind", "model", "initial", "excitation", "duration", "solver", ...}: see the catalog.
+  google.protobuf.Struct study = 2;
+}
+message RunAdaptiveStudyResponse {
+  ResponseHeader header = 1;
+  // Format resonant.adaptive-result: the complete study with every default, the series,
+  // metrics, solver diagnostics and warnings.
+  google.protobuf.Struct result = 2;
+}
+
+// Nonlinear dynamics and adaptive resonant systems: studies of lumped models. Nothing of the
+// project is read or changed, and no study drives a hardware output. A result repeats its
+// complete configuration, so that it can be run again from itself.
+service AdaptiveSystemsService {
+  // The catalog: study kinds, nonlinear components, integration methods, stated limits.
+  rpc DescribeAdaptiveSystems(DescribeAdaptiveSystemsRequest) returns (DescribeAdaptiveSystemsResponse);
+  // Runs one study and returns its result; an invalid study is refused with the reason.
+  rpc RunAdaptiveStudy(RunAdaptiveStudyRequest) returns (RunAdaptiveStudyResponse);
+}

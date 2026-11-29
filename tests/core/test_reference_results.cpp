@@ -10,6 +10,7 @@
 // The remaining tests are the references the audit found missing.
 #include "MatterFixture.h"
 
+#include "coupling/AdaptiveStudies.h"
 #include "coupling/CouplingModels.h"
 #include "coupling/FunctionalAnalyses.h"
 #include "coupling/LaboratoryModels.h"
@@ -121,6 +122,10 @@ const std::vector<Reference>& registry()
     {"lab", "matter.stack-metric", "ReferenceResults.AStackMetricPredictionIsTheSeriesResistanceClosedForm", "closed-form", "", "temperature drop q (sum t/k + R_c) of the coated wall"},
     {"lab", "magnetic.magnetostrictive-harvester", "ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations", "independent-implementation", "", "the lumped parameters from the rod's data and an RK4 integration of the coupled equations to steady state"},
     {"conversion", "conversion.magnetostrictive", "ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations", "independent-implementation", "", "the lumped parameters from the rod's data and an RK4 integration of the coupled equations"},
+    {"adaptive", "nonlinear-transient", "NonlinearNetwork.DuffingFreePeriodMatchesTheEllipticIntegralHardeningAndSoftening", "closed-form", "", "the exact periods 4 K(m) / W of the free Duffing oscillator (cn solution) and 4 sqrt(L/g) K(sin^2(theta0/2)) of the pendulum"},
+    {"adaptive", "nonlinear-frequency-sweep", "NonlinearResponse.ContinuationFollowsTheBranchThroughItsTwoSaddleNodes", "independent-implementation", "", "the fold (jump) frequencies and the three amplitudes of the harmonic-balance Duffing response"},
+    {"adaptive", "nonlinear-amplitude-sweep", "NonlinearResponse.AnAmplitudeSweepAboveResonanceIsHysteretic", "independent-implementation", "", "the fold forces of the harmonic-balance Duffing response"},
+    {"adaptive", "stability", "Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues", "closed-form", "", "eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;
@@ -171,6 +176,8 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
     ASSERT_TRUE(solvers);
     for (const auto& s : solvers.value())
         offered["simulation"].insert(s.id);
+    for (const auto& k : coupling::adaptiveStudyKinds())
+        offered["adaptive"].insert(k.id);
     offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum"};
 
     const std::set<std::string> tests = testsInThisBinary();

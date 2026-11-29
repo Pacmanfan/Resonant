@@ -24,6 +24,7 @@
 #include "resonant/v1/materialstate/material_state_service.pb.h"
 #include "resonant/v1/multiscale/multiscale_service.pb.h"
 #include "resonant/v1/resonance/resonance_service.pb.h"
+#include "resonant/v1/adaptive/adaptive_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
 #include "resonant/v1/results/results_service.pb.h"
@@ -2175,6 +2176,28 @@ void Dispatcher::registerAutomation()
                 out.add_notes(n);
             return std::nullopt;
         });
+    unary<v1::EvaluateArchitectureRequest, v1::EvaluateArchitectureResponse>(
+        "MatterService", "EvaluateArchitecture", Permission::Read, false, true,
+        [this](const v1::EvaluateArchitectureRequest& in, v1::EvaluateArchitectureResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().matter.evaluate(c, in.architecture_id(), in.operation(), jsonOf(in.options()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::DeriveArchitectureRevisionRequest, v1::DeriveArchitectureRevisionResponse>(
+        "MatterService", "DeriveArchitectureRevision", Permission::Modify, true, false,
+        [this, matterChanged](const v1::DeriveArchitectureRevisionRequest& in, v1::DeriveArchitectureRevisionResponse& out, const CallContext& c) -> Failure {
+            nlohmann::json request{{"newId", in.new_id()}, {"name", in.name()}, {"reason", in.reason()}, {"basis", in.basis()}, {"note", in.note()}};
+            nlohmann::json evidence = nlohmann::json::array();
+            for (const auto& e : in.evidence())
+                evidence.push_back(e);
+            request["evidence"] = evidence;
+            auto m = session_.services().matter.deriveRevision(c, in.architecture_id(), jsonOf(in.architecture()), request);
+            if (!m)
+                return m.error();
+            matterChanged(out.mutable_header(), out.mutable_changes(), m.value().mutation);
+            return structOf(m.value().result, out.mutable_result());
+        });
     // --- LaboratoryService (REQ-CHAT-20261126-023, RES-LAB-017) -----------------------------------
     const auto labStructs = [](const nlohmann::json& list, auto* field) -> Failure {
         for (const auto& item : list)
@@ -2721,6 +2744,24 @@ void Dispatcher::registerAutomation()
                     return f;
             }
             return std::nullopt;
+        });
+
+    // Adaptive-system studies (REQ-CHAT-20261128-123, RES-ADS-006).
+    unary<v1::DescribeAdaptiveSystemsRequest, v1::DescribeAdaptiveSystemsResponse>(
+        "AdaptiveSystemsService", "DescribeAdaptiveSystems", Permission::Read, false, true,
+        [this](const v1::DescribeAdaptiveSystemsRequest&, v1::DescribeAdaptiveSystemsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.describe(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::RunAdaptiveStudyRequest, v1::RunAdaptiveStudyResponse>(
+        "AdaptiveSystemsService", "RunAdaptiveStudy", Permission::Read, false, true,
+        [this](const v1::RunAdaptiveStudyRequest& in, v1::RunAdaptiveStudyResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.run(c, jsonOf(in.study()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
         });
 }
 
