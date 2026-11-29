@@ -260,9 +260,13 @@ std::vector<AdaptiveView> adaptiveViews(const json& r)
             add(e, "control consumption", t, numbers(s.at("controlEnergy")));
             add(e, "net", t, numbers(s.at("netEnergy")));
             keep(out, e);
-        } else if (kind == "adaptive-harvester") {
-            AdaptiveView n = view("net-energy", "Net energy by mode", "time", "s", "net energy", "J", true, "one curve per operating mode, under the same environment");
-            AdaptiveView f = view("resonance", "Excitation and resonances by mode", "time", "s", "frequency", "Hz", true);
+        } else if (kind == "adaptive-harvester" || kind == "ars-1") {
+            // The reference study has the same shape: its cases (A to D) are operating modes under one environment.
+            const bool reference = kind == "ars-1";
+            AdaptiveView n = view("net-energy", reference ? "Net energy by case" : "Net energy by mode", "time", "s", "net energy", "J", true,
+                                  reference ? "one curve per case (A fixed, B passive nonlinear, C actively tuned, D adaptive array), under the same environment"
+                                            : "one curve per operating mode, under the same environment");
+            AdaptiveView f = view("resonance", reference ? "Excitation and resonances by case" : "Excitation and resonances by mode", "time", "s", "frequency", "Hz", true);
             bool excitation = false;
             for (const auto& [mode, c] : r.at("cases").items()) {
                 const json& s = c.at("series");
@@ -275,12 +279,13 @@ std::vector<AdaptiveView> adaptiveViews(const json& r)
             }
             keep(out, n);
             keep(out, f);
-            AdaptiveView b = view("balance", "Gross, control and net energy by mode", "mode (in the order of the table)", "", "energy", "J", false,
-                                  "points over the mode's index in the result's table");
+            AdaptiveView b = view("balance", reference ? "Gross, control and net energy by case" : "Gross, control and net energy by mode",
+                                  reference ? "case (1 = A ... 4 = D)" : "mode (in the order of the table)", "", "energy", "J", false,
+                                  "points over the index in the result's table");
             std::vector<double> index, gross, control, net;
             for (const json& row : r.at("table")) {
                 index.push_back(static_cast<double>(index.size() + 1));
-                gross.push_back(row.value("grossEnergy", 0.0));
+                gross.push_back(row.value(reference ? "usefulEnergy" : "grossEnergy", 0.0));
                 control.push_back(row.value("controlEnergy", 0.0));
                 net.push_back(row.value("netEnergy", 0.0));
             }
