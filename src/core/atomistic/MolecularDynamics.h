@@ -6,11 +6,15 @@
 // Observables: kinetic, potential and total energy, temperature, the radial distribution
 // function and the mean squared displacement. Energy drift and its time-step scaling say
 // whether a run is reliable; one short run is not a converged average.
+//
+// A trajectory (positions and velocities of every atom) is recorded only when asked for
+// (trajectoryEvery > 0): it is n frames of 48 bytes per atom (REQ-CHAT-20261128-012).
 
 #include "atomistic/ForceField.h"
 
 #include <cstdint>
 #include <functional>
+#include <string>
 #include <vector>
 
 namespace resonant::atomistic {
@@ -23,6 +27,13 @@ struct MdSettings {
     int sampleEvery = 10;
     double cutoffSigma = 2.5;
     int rdfBins = 100;
+    int trajectoryEvery = 0;    // record positions and velocities at step 0 and every this many steps; 0 = none
+};
+
+struct MdFrame {
+    double time = 0.0;                        // s
+    std::vector<Eigen::Vector3d> position;    // m, wrapped into the periodic cell [0, L)
+    std::vector<Eigen::Vector3d> velocity;    // m/s
 };
 
 struct MdResult {
@@ -32,6 +43,10 @@ struct MdResult {
     double energyDrift = 0.0;     // max |E(t) - E(0)| / mean kinetic energy
     double meanTemperature = 0.0;
     int atoms = 0;
+    std::vector<std::string> species;  // per atom
+    std::vector<double> mass;          // per atom, kg (from the force field)
+    Eigen::Vector3d cell = Eigen::Vector3d::Zero();  // m, the orthorhombic box edges
+    std::vector<MdFrame> trajectory;   // empty unless MdSettings::trajectoryEvery > 0
 };
 
 Result<MdResult> runNve(const Crystal& structure, const ForceField& field, const MdSettings& settings,

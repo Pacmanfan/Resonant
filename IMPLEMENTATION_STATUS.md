@@ -614,6 +614,7 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | Parameter sweeps by path, of the drive frequency and of the material, at a fixed or re-tuned drive; refused values kept as invalid points (RES-BELL-020) | Tested | one-dimensional sweeps; reduced-order or modal; no rectifier |
 | Frequency response with resonances, half-power bandwidth and Q; open, shorted and loaded (RES-BELL-021) | Tested | |
 | Design revisions kept in the project, never overwritten, results recomputed when read; comparison of parameters, settings and results (RES-BELL-022) | Tested | |
+| The bell in the optimization framework: variables by parameter path and material, figures of merit as quantities, each design at its own power resonance or at the stated drive, Pareto trade-offs, stated limits as a required constraint, provenance into revisions (RES-BELL-023) | Tested | designs within the family of baffled layered cantilevers with a prescribed source; reduced-order or modal; an optimized design is a prediction |
 | Demonstration I, The Electric Bell: eight scenes from the system to the conclusion, narrated, at about three and a half minutes, started from Tools or Demo Studio (RES-BELLDEMO-001, -005, -006) | Tested | the chain that is solved: a prescribed tone (no bell shell), no Helmholtz resonator, the air not solved around the resonator - all stated on screen; `docs/demos/ELECTRIC_BELL_DEMO.md` |
 | One calculation of everything the demonstration shows, in the background when the project opens (`coupling/BellDemonstration`; RES-BELLDEMO-002) | Tested | readings of the chain only; best loads located on the sweep's grid |
 | Strain, field and generated charge along the beam reconstructed from the lumped or modal state (RES-BELLDEMO-003) | Tested | a reconstruction with the bending-layer constants; its charge equals the model's theta q |
@@ -746,3 +747,24 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), 
 | Calculations ahead of the presentation: the shown configuration first, prepare without waiting, await of named configurations, a camera move without results; Demo V paced to about three minutes (RES-LWE-011, -012) | Tested | without CUDA the first await waits (visibly) for the engineered configuration |
 | A result cache of the session keyed by the configured project, frequency scale, backend request and build; the origin of every result shown (RES-LWE-014) | Tested | in memory, at most four results (about 0.5 GB each at full resolution); nothing on disk, a new session calculates again |
 | Elastic waves, losses, a manufacturable microstructure, intensity vectors, video encoding in the application | Not implemented | stated in the document's limitations |
+
+## Universal scientific visualization (Prompt 28) — `docs/requirements/visualization.md`, `docs/visualization/`
+
+Each technique is recorded in one of the four states the prompt asks for:
+1 implemented and verified, 2 implemented with limitations, 3 architecturally
+prepared, 4 not implemented.
+
+| Capability | State | Notes |
+|---|---|---|
+| Visualization audit: techniques, data types, GPU and CPU work, copies, memory and precision (RES-VIS-001) | 1 | `docs/visualization/VISUALIZATION_AUDIT.md` |
+| One data model independent of rendering and physics, enforced by the layering check (RES-VIS-002) | 1 | `src/core/visualization`; the render layers do not consume it yet |
+| Metadata with units that parse, frames, time, interpolation, precision, provenance, uncertainty by source and declared unknowns (RES-VIS-003) | 1 | uncertainty is not propagated through derivations (declared, not computed) |
+| Geometry: point sets, structured grids, cell meshes (vertex to 20-node hexahedron), sampled axes, regions, features (RES-VIS-004) | 1 | no polyhedral or wedge/pyramid cells |
+| Scalar, vector, tensor and complex fields with association, frames, masks and categories; wrapped solver memory (RES-VIS-005, -006) | 1 | vectors are three-component; 2D vectors store a zero third component |
+| Particle datasets, simulated or tracers (RES-VIS-007) | 1 | no particle solver exists besides molecular dynamics; tracers are a dataset type, nothing generates them yet |
+| Derived quantities: magnitude, parts, phase (wrapped, unwrapped along a path), instantaneous value, components, von Mises, principal values and directions, trace, levels (RES-VIS-008) | 1 | no determinant or second invariant yet (Part VII) |
+| Frame transforms of positions, vectors and tensors (RES-VIS-009) | 1 | rigid transforms only (no curvilinear frames) |
+| Sampling by the stated interpolation on grids, meshes, point sets and axes (RES-VIS-010) | 2 | point location on a mesh tests every cell: for probes, not for millions of queries |
+| Validation and the versioned JSON form `resonant.vis-dataset` v1 (RES-VIS-011) | 1 | values written as JSON numbers: large datasets belong in a binary store (Part XVI) |
+| Adapters: acoustic field, full-wave snapshots, statistics, harmonic field and materials, EM fields, layered-solid displacement and stress, the material view, measurement records, structures, MD trajectories (RES-VIS-012) | 1 | structural (non-layered) results, thermal fields and the coupled engine's fields are not mapped yet; network parameters, scalar and vector records are refused |
+| Rendering through the data model, legends, colour maps, contours, isosurfaces, glyphs, streamlines, LIC, tensor glyphs, particles, layer manager, presets, probes in the GUI | 4 | the later parts of the prompt (REQ-CHAT-20261128-013..032) |
