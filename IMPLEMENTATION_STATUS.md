@@ -791,4 +791,8 @@ prepared, 4 not implemented.
 | Volume appearance presets on the data's own range (RES-VIS-023) | 1 | |
 | Volume rendering of data-model datasets through transfer functions, clipping boxes and up to six planes (RES-VIS-024) | 2 | emission-absorption without scattering or shadows; not yet chosen from the existing panels (Part XIX) |
 | Volume performance: no copy of packed volumes, stated level of detail, adaptive steps, empty-space skipping, GPU bytes reported (RES-VIS-025) | 2 | progressive refinement is not implemented |
-| Particles, streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-016..032) |
+| Particle views at recorded frames, interpolation only where the dataset allows it, reverse playback and scrubbing (RES-VIS-026) | 1 | |
+| Particle encodings: colour, size, opacity by density, direction, trails, display limit (RES-VIS-027) | 1 | density opacity counts neighbours on a uniform bin grid |
+| The instanced particle layer: sphere impostors, discs, points, streaks, trails, GPU-timed draws (RES-VIS-028) | 2 | not yet chosen from the existing panels (Part XIX); performance measured in Part XVI |
+| Particle inspection and ray picking (RES-VIS-029) | 1 | picking tests every particle of the view |
+| Streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-017..032) |

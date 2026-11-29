@@ -85,3 +85,4 @@ WORK-000086 | completed | The Helmholtz resonator and the cantilever solved toge
 WORK-000085 | completed | Joint physical and control optimization of adaptive systems | completed/WORK-000085-joint-physical-and-control-optimization.md | RES-ADS-026, RES-ADS-027 | VER-000083
 WORK-000087 | completed | The Electric Bell in the visualization engine | completed/WORK-000087-the-electric-bell-in-the-visualization-e.md | RES-BELL-029, RES-BELL-030 | VER-000084
 WORK-000084 | completed | Volumes with transfer functions, clipping and empty-space skipping in the existing volume layer | completed/WORK-000084-volumes-with-transfer-functions-clipping.md | RES-VIS-022, RES-VIS-023, RES-VIS-024, RES-VIS-025 | VER-000085
+WORK-000089 | completed | Particles: views of recorded frames, encodings by attribute and one instanced impostor layer | completed/WORK-000089-particles-views-of-recorded-frames-encod.md | RES-VIS-026, RES-VIS-027, RES-VIS-028, RES-VIS-029 | VER-000090
