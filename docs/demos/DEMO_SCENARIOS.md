@@ -27,7 +27,7 @@ The tests check:
 
 | Scenario | Chain | Readiness | Missing |
 |---|---|---|---|
-| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | not ready | the bell's geometry as a project; radiation from a curved vibrating body; the bell's shell as the source (a prescribed source drives the cantilever, and the coupled chain is solved, since REQ-CHAT-20261128-062); the bell's ledger through the accounting service |
+| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | not ready | the bell's geometry as a project; radiation from a curved vibrating body; the bell's shell as the source (a prescribed source drives the cantilever, and the coupled chain is solved, since REQ-CHAT-20261128-062, with its ledger since REQ-CHAT-20261128-063) |
 | Energy-focusing metamaterial | geometry → wave interaction → focusing → energy redistribution | partly ready | a periodic or graded metamaterial in the full-wave solver, validated where shown; a ledger for full-wave fields |
 | Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | partly ready | animation of the motion with its plots (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123) |
 
@@ -39,9 +39,10 @@ The electric bell's available stages are:
 - the electrical output into a load.
 
 Its partial stages are the bell's modes (a layered solid of revolution exists,
-no bell does), the radiated sound (Rayleigh covers baffled plates only) and the
-energy ledger across the chain. A prescribed source driving the cantilever is
-available: the coupled chain is solved (REQ-CHAT-20261128-062). These are Prompt 30's work. Prompts 28 and 29
+no bell does) and the radiated sound (Rayleigh covers baffled plates only). A
+prescribed source driving the cantilever is available: the coupled chain is
+solved (REQ-CHAT-20261128-062) and accounted for in the one ledger
+(REQ-CHAT-20261128-063). These are Prompt 30's work. Prompts 28 and 29
 (visualization and Demo Studio) provide the timeline and the animation.
 
 ## What the demonstration system supports for them

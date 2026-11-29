@@ -131,7 +131,94 @@ std::vector<BellRatio> ratios(double useful, double input, double absorbed, doub
     return r;
 }
 
+// The terms every pathway of Part V.1 is read from: powers (a steady state) or energies
+// over the run (a transient); stored energies in J either way.
+struct PathwayTerms {
+    bool rate = true;
+    double sourceReference = 0.0, incidentOnFace = 0.0;
+    double input = 0.0, radiated = 0.0, structuralLoss = 0.0, transferred = 0.0;
+    double kinetic = 0.0, elastic = 0.0;
+    double field = 0.0, loadCapacitor = 0.0, storage = 0.0;
+    double useful = 0.0, circuitLoss = 0.0;
+    bool radiationIncluded = true, loadHasCapacitor = false, hasStorage = false;
+    double attenuation = 0.0;  // Np/m
+    std::string circuit;
+};
+
+std::vector<BellPathway> pathwaysOf(const PathwayTerms& t)
+{
+    const std::string flow = t.rate ? "W" : "J";
+    const std::string held = t.rate ? "time-averaged over a period; a steady state's stored energy does not change, so it is not a term of the rate balance"
+                                    : "at the end of the run, which starts at rest: the change of the stored energy, a term of the balance";
+    std::vector<BellPathway> out;
+    auto add = [&](const char* domain, const char* id, const char* name, const char* role, bool represented, double value, const std::string& unit,
+                   const std::string& note) {
+        BellPathway p;
+        p.domain = domain;
+        p.id = id;
+        p.name = name;
+        p.role = role;
+        p.represented = represented;
+        p.value = represented ? value : 0.0;
+        p.unit = unit;
+        p.note = note;
+        out.push_back(std::move(p));
+    };
+    // Acoustic.
+    add("acoustic", "source", "Power the source radiates", "outside", true, t.sourceReference, flow,
+        "a reference: the prescribed source radiates it into a free field; the source does not belong to the boundary");
+    add("acoustic", "incident", "Incident acoustic energy", "outside", true, t.incidentOnFace, flow,
+        "a reference: the incident intensity at the face times its area" + std::string(t.rate ? "" : " and the source's on-time") +
+            "; what enters the boundary is the sound's work on the face");
+    add("acoustic", "work-on-face", "Work of the sound pressure on the moving face", "input", true, t.input, flow,
+        "the blocked pressure integrated over the face with each mode's shape, times the modal velocities: the input of the whole");
+    add("acoustic", "reflected", "Reflected acoustic energy", "outside", false, 0.0, flow,
+        "the reflection of the incident sound by the face held still is in the blocked pressure (its doubling) but does no work on the face "
+        "and is not computed; the moving face's re-radiation is the pathway 'radiated'; reflections from a room or other bodies are not modelled");
+    add("acoustic", "radiated", "Sound re-radiated by the moving face", "outgoing", t.radiationIncluded, t.radiated, flow,
+        t.radiationIncluded ? "the face's radiation resistance times its mean squared velocity: it leaves the boundary"
+                            : "not included in this solution: the acoustic stage is reported as incomplete");
+    add("acoustic", "transmitted", "Transmitted acoustic energy", "outside", false, 0.0, flow,
+        "the back of the face is shielded (a baffle or a sealed housing): no sound passes through the resonator; the sound passing beside it is outside the boundary");
+    add("acoustic", "absorption", "Acoustic absorption in the medium", "outside", false, 0.0, flow,
+        t.attenuation > 0.0 ? "the medium attenuates the sound on its way to the face (" + std::to_string(t.attenuation) +
+                                  " Np/m), which lowers the incident pressure; the medium lies outside the boundary and its heat is not computed"
+                            : "the medium is lossless in this configuration; it lies outside the boundary");
+    add("acoustic", "into-mechanical", "Acoustic energy transferred into mechanical motion", "internal", true, t.input - t.radiated, flow,
+        "the work on the face minus the re-radiated sound: what the acoustic stage passes to the resonator");
+    // Mechanical.
+    add("mechanical", "kinetic", "Kinetic energy", "stored", true, t.kinetic, "J", "of the modes, " + held);
+    add("mechanical", "elastic", "Elastic strain energy", "stored", true, t.elastic, "J", "of the modes, " + held);
+    add("mechanical", "damping", "Mechanical damping", "dissipated", true, t.structuralLoss, flow,
+        "the modal damping times the squared modal velocities: heat in the structure");
+    add("mechanical", "into-piezoelectric", "Energy transferred into the piezoelectric coupling", "internal", true, t.transferred, flow,
+        "the coupling force times the velocity (theta V v): what the resonator passes to the circuit");
+    // Electrical.
+    add("electrical", "field", "Electrical field energy of the transducer", "stored", true, t.field, "J",
+        "in the clamped capacitance of the piezoelectric layers, " + held);
+    add("electrical", "capacitive", "Capacitive storage in the load", "stored", true, t.loadCapacitor, "J",
+        t.loadHasCapacitor ? "in the load network's capacitor, " + held : "the load network (" + t.circuit + ") has no capacitor: zero");
+    add("electrical", "circuit-loss", "Resistive and diode dissipation in the circuit", "dissipated", true, t.circuitLoss, flow,
+        t.circuit == "rectifier-storage" ? "the diodes' forward drop times the bridge current; leads and electrodes are ideal"
+                                         : "no loss besides the load resistor: zero; leads and electrodes are ideal");
+    add("electrical", "load", "Load power", "useful", true, t.useful, flow, "in the load resistor: the useful output");
+    add("electrical", "storage", "Energy delivered to storage", "stored", true, t.storage, "J",
+        t.hasStorage ? "on the rectifier's storage capacitor at the end of the run"
+                     : (t.rate ? "a steady state delivers nothing more to storage over a period, and " : "") + std::string("the load network (") +
+                           t.circuit + ") has no storage capacitor: zero");
+    add("electrical", "dielectric-loss", "Dielectric and piezoelectric loss", "outside", false, 0.0, flow,
+        "not modelled: the material constants are lossless");
+    return out;
+}
+
 }  // namespace
+
+json BellPathway::toJson() const
+{
+    json j = {{"domain", domain}, {"id", id}, {"name", name}, {"role", role}, {"represented", represented}, {"unit", unit}, {"note", note}};
+    j["value"] = represented ? json(value) : json(nullptr);
+    return j;
+}
 
 json BellSolveOptions::toJson() const
 {
@@ -249,6 +336,29 @@ Result<BellHarmonicResult> solveBellHarmonic(const ElectricBellSystem& system, d
         out.assumptions.push_back(a);
     out.ratios = ratios(out.loadPower, out.inputPower, out.absorbedPower, out.incidentPowerOnFace, out.sourcePower, true,
                         "time-averaged over a period of the steady harmonic state");
+    out.capacitance = ms.capacitance;
+    out.circuit = system.circuit.kind;
+    {
+        PathwayTerms t;
+        t.rate = true;
+        t.sourceReference = out.sourcePower;
+        t.incidentOnFace = out.incidentPowerOnFace;
+        t.input = out.inputPower;
+        t.radiated = out.radiatedPower;
+        t.structuralLoss = out.structuralLoss;
+        t.transferred = out.transferredPower;
+        t.kinetic = out.kineticEnergy;
+        t.elastic = out.elasticEnergy;
+        t.field = 0.25 * ms.capacitance * std::norm(out.voltage);  // the load's capacitor separately
+        t.loadCapacitor = out.loadState.storedAverage;
+        t.useful = out.loadPower;
+        t.circuitLoss = out.terminalPower - out.loadPower;  // zero for ideal linear elements
+        t.radiationIncluded = options.radiation && !radiationMissing;
+        t.loadHasCapacitor = circuit.loadCapacitance() > 0.0;
+        t.attenuation = system.medium.attenuation;
+        t.circuit = system.circuit.kind;
+        out.pathways = pathwaysOf(t);
+    }
 
     // The chain: four stages, each balance from independently computed terms.
     using conversion::ConversionStage;
@@ -325,6 +435,9 @@ Result<BellHarmonicResult> solveBellHarmonic(const ElectricBellSystem& system, d
 
 json BellHarmonicResult::toJson() const
 {
+    json pathwaysJson = json::array();
+    for (const auto& p : pathways)
+        pathwaysJson.push_back(p.toJson());
     json forcesJson = json::array();
     for (const auto& f : forces)
         forcesJson.push_back(complexQuantity(f, "N"));
@@ -369,6 +482,7 @@ json BellHarmonicResult::toJson() const
               {"terminal", quantity(terminalPower, "W")},
               {"load", quantity(loadPower, "W")}}},
             {"ratios", ratiosJson},
+            {"pathways", pathwaysJson},
             {"solver", {{"residual", solution.residual}, {"converged", solution.converged}}},
             {"chain", report.toJson()},
             {"verified", verified},
@@ -512,6 +626,35 @@ Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system,
     out.ratios = ratios(out.useful, out.work, out.work - out.radiated, reference.incidentPower * on,
                         acoustics::excitationPower(excitation, medium) * on, false,
                         "from t = 0 to t = " + std::to_string(options.duration) + " s, starting at rest (the references over the source's on-time)");
+    out.capacitance = ms.capacitance;
+    out.loadCapacitance = circuit.linear() ? circuit.loadCapacitance() : 0.0;
+    out.storageCapacitance = circuit.linear() ? 0.0 : system.circuit.storageCapacitance;
+    out.circuit = system.circuit.kind;
+    {
+        // The electrical stored energy split by where it is held, from the end state.
+        const double v = circuit.shorted() ? 0.0 : last.voltage;
+        PathwayTerms t;
+        t.rate = false;
+        t.sourceReference = acoustics::excitationPower(excitation, medium) * on;
+        t.incidentOnFace = reference.incidentPower * on;
+        t.input = last.work;
+        t.radiated = last.radiated;
+        t.structuralLoss = last.structuralLoss;
+        t.transferred = last.transferred;
+        t.kinetic = last.kinetic;
+        t.elastic = last.elastic;
+        t.field = 0.5 * ms.capacitance * v * v;
+        t.loadCapacitor = 0.5 * out.loadCapacitance * v * v;
+        t.storage = 0.5 * out.storageCapacitance * last.storageVoltage * last.storageVoltage;
+        t.useful = last.useful;
+        t.circuitLoss = last.circuitLoss;
+        t.radiationIncluded = options.solve.radiation && !radiationMissing;
+        t.loadHasCapacitor = out.loadCapacitance > 0.0;
+        t.hasStorage = out.storageCapacitance > 0.0;
+        t.attenuation = system.medium.attenuation;
+        t.circuit = system.circuit.kind;
+        out.pathways = pathwaysOf(t);
+    }
 
     using conversion::ConversionStage;
     using conversion::EnergyForm;
@@ -571,6 +714,9 @@ json BellTransientResult::toJson(bool withSamples) const
     json ratiosJson = json::array();
     for (const auto& r : ratios)
         ratiosJson.push_back(r.toJson());
+    json pathwaysJson = json::array();
+    for (const auto& p : pathways)
+        pathwaysJson.push_back(p.toJson());
     json j = {{"fidelity", std::string(toString(fidelity))},
               {"fidelityStatement", std::string(fidelityStatement(fidelity))},
               {"modes", modes},
@@ -594,6 +740,7 @@ json BellTransientResult::toJson(bool withSamples) const
                 {"balanced", balanced}}},
               {"switches", switches},
               {"ratios", ratiosJson},
+              {"pathways", pathwaysJson},
               {"chain", report.toJson()},
               {"verified", verified},
               {"assumptions", assumptions},
@@ -626,6 +773,239 @@ json BellTransientResult::toJson(bool withSamples) const
                        {"residual", {{"unit", "J"}, {"values", res}}}};
     }
     return j;
+}
+
+// --- the ledger and its diagnostics -----------------------------------------------------------
+
+accounting::Ledger bellLedger(const BellHarmonicResult& result)
+{
+    accounting::Ledger l = conversion::chainLedger(result.chain);
+    l.sourceKind = "conversion.electric-bell";
+    l.solver = "coupling/ElectricBellResponse (" + std::string(toString(result.fidelity)) + ", harmonic)";
+    l.notes.push_back(std::string(fidelityStatement(result.fidelity)));
+    l.notes.push_back("the accounting boundary is the resonator with its transducer and circuit; the source's own power (" +
+                      std::to_string(result.sourcePower) + " W) and the sound passing the face are outside it");
+    for (const auto& o : result.outsideBoundary)
+        l.notes.push_back("outside the boundary: " + o);
+    return l;
+}
+
+accounting::Ledger bellLedger(const BellTransientResult& result)
+{
+    accounting::Ledger l = conversion::chainLedger(result.chain);
+    l.sourceKind = "conversion.electric-bell";
+    l.solver = "coupling/ElectricBellResponse (" + std::string(toString(result.fidelity)) + ", transient)";
+    l.basis = accounting::Basis::Interval;
+    l.t0 = 0.0;
+    l.t1 = result.duration;
+    for (const auto& s : result.samples)
+        l.times.push_back(s.time);
+    auto series = [&](double BellTransientSample::* field) {
+        std::vector<double> out;
+        out.reserve(result.samples.size());
+        for (const auto& s : result.samples)
+            out.push_back(s.*field);
+        return out;
+    };
+    // The cumulative terms in time, on the exchanges they belong to.
+    for (auto& x : l.exchanges) {
+        if (x.id == "in")
+            x.history = series(&BellTransientSample::work);
+        else if (x.id == "acoustic-loading.out0")
+            x.history = series(&BellTransientSample::radiated);
+        else if (x.id == "resonator.dissipation")
+            x.history = series(&BellTransientSample::structuralLoss);
+        else if (x.id == "resonator->transducer-and-circuit")
+            x.history = series(&BellTransientSample::transferred);
+        else if (x.id == "transducer-and-circuit->load")
+            x.history = series(&BellTransientSample::useful);
+        else if (x.id == "transducer-and-circuit.dissipation")
+            x.history = series(&BellTransientSample::circuitLoss);
+    }
+    for (auto& h : l.holdings) {
+        if (h.entity == "resonator") {
+            h.form = "kinetic and elastic";
+            for (const auto& s : result.samples)
+                h.history.push_back(s.kinetic + s.elastic);
+        } else if (h.entity == "transducer-and-circuit") {
+            h.form = "field.electric";
+            h.history = series(&BellTransientSample::electricalStored);
+        }
+    }
+    // The balance in time, as a check of the ledger's own.
+    accounting::Check c;
+    c.model = "energy-balance";
+    c.title = "Work of the sound against losses, load and stored energy";
+    c.system = l.id;
+    c.family = accounting::Family::Energy;
+    c.scope = "global";
+    c.unit = "J";
+    c.times = l.times;
+    c.residualHistory = series(&BellTransientSample::residual);
+    c.residual = {result.samples.empty() ? 0.0 : result.samples.back().residual, 0.0, 0.0};
+    c.input = {result.work, 0.0, 0.0};
+    c.scale = std::max(std::abs(result.work), result.storedMechanical + result.storedElectrical);
+    c.relative = result.relativeResidual;
+    c.numericalError = result.maxResidual;
+    c.status = result.balanced ? accounting::CheckStatus::Verified : accounting::CheckStatus::Exceeded;
+    c.notes.push_back("the largest imbalance over the run is " + std::to_string(result.maxResidual) + " J");
+    l.checks.push_back(c);
+    l.notes.push_back(std::string(fidelityStatement(result.fidelity)));
+    l.notes.push_back("the accounting boundary is the resonator with its transducer and circuit; the source's own power and the sound passing the face are outside it");
+    for (const auto& o : result.outsideBoundary)
+        l.notes.push_back("outside the boundary: " + o);
+    return l;
+}
+
+json BellEnergyDiagnostics::toJson() const
+{
+    const char* unit = basis == "rate" ? "W" : "J";
+    json j = {{"basis", basis},
+              {"unit", unit},
+              {"input", input},
+              {"stored", stored},
+              {"useful", useful},
+              {"dissipated", dissipated},
+              {"outgoing", outgoing},
+              {"residual", residual},
+              {"relativeResidual", relativeResidual},
+              {"maxImbalance", maxImbalance},
+              {"transferResidual", transferResidual},
+              {"tolerance", tolerance},
+              {"toleranceBasis", toleranceBasis},
+              {"withinTolerance", withinTolerance}};
+    if (!times.empty())
+        j["balance"] = {{"time", {{"unit", "s"}, {"values", times}}}, {"residual", {{"unit", "J"}, {"values", residualHistory}}}};
+    json domainsJson = json::array();
+    for (const auto& x : domains)
+        domainsJson.push_back({{"domain", x.domain},
+                               {"held", {{"value", x.held}, {"unit", "J"}}},
+                               {"received", x.received},
+                               {"stored", x.stored},
+                               {"passedOn", x.passedOn},
+                               {"dissipated", x.dissipated},
+                               {"outgoing", x.outgoing},
+                               {"residual", x.residual},
+                               {"unit", unit}});
+    j["domains"] = domainsJson;
+    json transfersJson = json::array();
+    for (const auto& l : transfers)
+        transfersJson.push_back({{"from", l.from}, {"to", l.to}, {"leaving", l.leaving}, {"entering", l.entering},
+                                 {"residual", l.leaving - l.entering}, {"joined", l.joined}, {"unit", unit}, {"note", l.note}});
+    j["transfers"] = transfersJson;
+    json pathwaysJson = json::array();
+    for (const auto& p : pathways)
+        pathwaysJson.push_back(p.toJson());
+    j["pathways"] = pathwaysJson;
+    json power = {{"average", {{"value", averagePower}, {"unit", "W"}}},
+                  {"peak", {{"value", peakPower}, {"unit", "W"}}},
+                  {"intervalEnergy", {{"value", intervalEnergy}, {"unit", "J"}}},
+                  {"interval", interval}};
+    if (!loadPowerHistory.empty())
+        power["instantaneous"] = {{"time", {{"unit", "s"}, {"values", times}}}, {"power", {{"unit", "W"}, {"values", loadPowerHistory}}}};
+    j["loadPower"] = power;
+    j["efficiency"] = efficiency.toJson();
+    return j;
+}
+
+namespace {
+
+BellRatio conversionEfficiency(const std::vector<BellRatio>& ratios)
+{
+    for (const auto& r : ratios)
+        if (r.id == "conversion-efficiency")
+            return r;
+    return {};
+}
+
+double pathwayValue(const std::vector<BellPathway>& pathways, const char* id)
+{
+    for (const auto& p : pathways)
+        if (p.id == id)
+            return p.value;
+    return 0.0;
+}
+
+}  // namespace
+
+BellEnergyDiagnostics bellEnergyDiagnostics(const BellHarmonicResult& r, double tolerance)
+{
+    BellEnergyDiagnostics d;
+    d.basis = "rate";
+    d.input = r.inputPower;
+    d.stored = 0.0;  // a steady state: the stored energy does not change over a period
+    d.useful = r.loadPower;
+    d.dissipated = r.structuralLoss;
+    d.outgoing = r.radiatedPower;
+    d.residual = d.input - d.stored - d.useful - d.dissipated - d.outgoing;
+    d.relativeResidual = d.input != 0.0 ? std::abs(d.residual) / std::abs(d.input) : 0.0;
+    d.maxImbalance = std::abs(d.residual);
+    d.transferResidual = r.transferredPower - r.loadPower;
+    d.tolerance = tolerance;
+    d.toleranceBasis = "the rounding of one scaled linear solve: far below the tolerance when the solve has converged";
+    d.withinTolerance = d.relativeResidual <= tolerance && r.verified;
+    // By domain: the sound's work passes through the structure into the circuit; a steady
+    // state stores nothing more over a period, so its holdings are not terms of the balance.
+    const double held = pathwayValue(r.pathways, "field") + pathwayValue(r.pathways, "capacitive");
+    d.domains = {{"acoustic", 0.0, r.inputPower, 0.0, r.absorbedPower, 0.0, r.radiatedPower, 0.0},
+                 {"mechanical", r.kineticEnergy + r.elasticEnergy, r.absorbedPower, 0.0, r.transferredPower, r.structuralLoss, 0.0, 0.0},
+                 {"electrical", held, r.transferredPower, 0.0, r.loadPower, r.terminalPower - r.loadPower, 0.0, 0.0}};
+    for (auto& x : d.domains)
+        x.residual = x.received - x.stored - x.passedOn - x.dissipated - x.outgoing;
+    d.transfers = r.report.links;
+    d.pathways = r.pathways;
+    d.averagePower = r.loadPower;
+    d.peakPower = r.peakLoadPower;
+    d.intervalEnergy = r.frequency > 0.0 ? r.loadPower / r.frequency : 0.0;
+    d.interval = "one period of the steady state (" + std::to_string(r.frequency > 0.0 ? 1.0 / r.frequency : 0.0) + " s)";
+    d.efficiency = conversionEfficiency(r.ratios);
+    return d;
+}
+
+BellEnergyDiagnostics bellEnergyDiagnostics(const BellTransientResult& r, double tolerance)
+{
+    BellEnergyDiagnostics d;
+    d.basis = "interval";
+    d.input = r.work;
+    d.stored = r.storedMechanical + r.storedElectrical;
+    d.useful = r.useful;
+    d.dissipated = r.structuralLoss + r.circuitLoss;
+    d.outgoing = r.radiated;
+    d.residual = d.input - d.stored - d.useful - d.dissipated - d.outgoing;
+    d.relativeResidual = r.relativeResidual;
+    d.maxImbalance = r.maxResidual;
+    d.transferResidual = r.transferResidual;
+    for (const auto& s : r.samples) {
+        d.times.push_back(s.time);
+        d.residualHistory.push_back(s.residual);
+    }
+    if (tolerance > 0.0) {
+        d.tolerance = tolerance;
+        d.toleranceBasis = "stated by the caller";
+        d.withinTolerance = d.relativeResidual <= tolerance;
+    } else {
+        d.tolerance = r.switches > 0 ? 1e-2 : 1e-6;
+        d.toleranceBasis = r.switches > 0 ? "the rectifier's switching instants are resolved to one time step"
+                                          : "the fourth-order step error of the Runge-Kutta integration at the step used";
+        d.withinTolerance = r.balanced;
+    }
+    // By domain, over the run from rest: the stored terms are the energies held at the end.
+    const double transferred = r.samples.empty() ? 0.0 : r.samples.back().transferred;
+    d.domains = {{"acoustic", 0.0, r.work, 0.0, r.work - r.radiated, 0.0, r.radiated, 0.0},
+                 {"mechanical", r.storedMechanical, r.work - r.radiated, r.storedMechanical, transferred, r.structuralLoss, 0.0, 0.0},
+                 {"electrical", r.storedElectrical, transferred, r.storedElectrical, r.useful, r.circuitLoss, 0.0, 0.0}};
+    for (auto& x : d.domains)
+        x.residual = x.received - x.stored - x.passedOn - x.dissipated - x.outgoing;
+    d.transfers = r.report.links;
+    d.pathways = r.pathways;
+    d.averagePower = r.averageLoadPower;
+    d.peakPower = r.peakLoadPower;
+    d.intervalEnergy = r.useful;
+    d.interval = "from t = 0 to t = " + std::to_string(r.duration) + " s, starting at rest";
+    for (const auto& s : r.samples)
+        d.loadPowerHistory.push_back(s.loadPower);
+    d.efficiency = conversionEfficiency(r.ratios);
+    return d;
 }
 
 }  // namespace resonant::coupling
