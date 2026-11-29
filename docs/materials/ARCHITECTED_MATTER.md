@@ -43,8 +43,14 @@ Architecture (extension "matter", format resonant.matter; revision = SHA-256 of 
  |- adaptive ........... static | passive-adaptive | externally-controlled | reconfigurable,
  |                       control input, states, reversibility (declared)
  |- processes[] ........ Process: kind, parameters, constraints (stated, with their source)
- '- records[] .......... ManufacturingRecord: batch, process, sequence, inspections,
-                         measured datasets (laboratory), measured properties
+ |- records[] .......... ManufacturingRecord: batch, process, sequence, inspections,
+ |                       measured datasets (laboratory), measured properties
+ |- features[] ......... Feature: host region, kind (inclusion | void | channel | lattice |
+ |                       cellular | resonator | reinforcement | coating), material or substance,
+ |                       shape with sourced dimensions (or the unit cell / geometry that
+ |                       defines it), volume fraction or count, distribution, orientation
+ '- history[] .......... RevisionRecord: the revision it came from, the reason, the basis,
+                         the evidence and what changed (not part of the content revision)
 ```
 
 Relationships to the rest of Resonant:
@@ -148,6 +154,60 @@ power-law material field's exponent is a design variable.
   processes. Each Apply is one described, undoable revision, and library
   materials are never changed (`MATTER_EDITOR.md`).
 
+## Features, origins and revisions (REQ-CHAT-20261128-095)
+
+**Features** are the elements inside a region (`matter/ArchitectureElements`,
+RES-FAM-030):
+
+| Kind | Shapes | Material |
+|---|---|---|
+| inclusion, embedded resonator | sphere, ellipsoid, cylinder, box, custom | required |
+| void | the same | none: a void with a material is refused |
+| channel | cylinder, box, custom | optional: an unnamed one is said to be empty |
+| lattice, cellular zone | strut network, sheet network, custom | required |
+| reinforcement | cylinder, sphere, ellipsoid, box, layer, custom | required |
+| coating | layer | required |
+
+A shape needs its dimensions, in metres, each a sourced value. A custom shape
+names the unit cell or the geometry that defines it, with its revision.
+
+A feature's volume fraction has one of three bases:
+- **stated:** the feature's own value, with its provenance;
+- **computed:** the number of bodies times one body's volume, over the host
+  region's volume (known for a sub-volume region, or for a layer of a stack
+  with a stated in-plane extent);
+- **unknown:** neither is available. Nothing is assumed: a lattice's
+  relative density is not read from its kind.
+
+The `elements` evaluation lists each region's features, their fractions with
+the basis, the smallest size and what is left for the host. It is a report of
+geometry and assignment. It is not an effective property: that comes from the
+composition's method (`matter/Mixing`), from an RVE derivation, or from an
+analysis that resolves the features.
+
+**Origins** (RES-FAM-031). A value keeps its provenance, unit, uncertainty and
+conditions (temperature, frequency, orientation, state). `calibrated` joins the
+provenance words. The `origins` evaluation lists every value of the regions,
+microstructures, interfaces, features and fields, and counts those that state
+no provenance. They are listed as unstated, never given one.
+
+**Revisions** (RES-FAM-032). `DeriveArchitectureRevision` makes a new record
+from a source and a changed document:
+
+```text
+arch-plate  (original, revision 4c1f...)
+   '- arch-plate-cal1   calibrated   from arch-plate@4c1f...   basis: calibration cal-3
+        '- arch-plate-opt1   optimized   from arch-plate-cal1@9a02...   basis: run run-7
+```
+
+- A calibrated, optimized or derived revision must name its basis.
+- The record lists what changed, element by element.
+- The history does not change the content revision.
+- The source is never replaced: `SetArchitecture` refuses to change an
+  architecture that another one was derived from.
+
+Editing a design that nothing derives from stays an ordinary undoable change.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.
@@ -172,6 +232,13 @@ These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.
 - Fields vary along one axis.
 - Anisotropy is used by lamination theory and through-thickness conduction
   only.
+
+**Features:**
+- Features are records with geometry. No stack analysis resolves them: an
+  analysis uses the host region's material or composition.
+- A network's relative density and a feature's effect on a property are not
+  derived here (the architectural families and the RVE derivations do that).
+- A feature's position and the overlap of bodies are not checked.
 
 **Not delivered:**
 - microstructure generation beyond the multiscale RVEs;

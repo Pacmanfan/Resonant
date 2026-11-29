@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-076",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:03-05:00",
+  "created_utc": "2026-11-28T16:39:03+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.5 Material assignment\n\nSupport material assignment at:\n\n- Cell level.\n- Region level.\n- Inclusion level.\n- Layer level.\n- Interface level.\n\nSupport anisotropic and frequency-dependent properties where the underlying solver supports them.\n\nPreserve material provenance and uncertainty.\n\n## 3.2 Heterogeneous media\n\nSupport spatially varying acoustic properties.\n\nAllow:\n\n- Density fields.\n- Bulk modulus fields.\n- Sound-speed fields.\n- Acoustic impedance fields.\n- Damping fields.\n\nSupport graded material distributions.\n\nEnsure that interface conditions are physically consistent.",
+  "file": "requests/inbox/2026-11-28-2-5-material-assignment-suppor-req-chat-20261128-076.md",
+  "attachments": [],
+  "context": "Step 3 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Acoustic metamaterial material representation. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "08b51cc10400cd37158f11cfc5fa5be75f49da1ea28d7035030311069f6d4afe",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support material assignment at:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support anisotropic and frequency-dependent properties where the underlying solver supports them."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support spatially varying acoustic properties."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support graded material distributions."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000046"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T05:33:23.045533+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000046",
+        "at": "2026-11-29T05:33:22.077830+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1048acbf3dd1a54634d8956eadba075eb069eeabfbd07e4b4cdc0e1b3987baf7",
+        "test_runs": [
+          "20261129T002201-3659787"
+        ]
+      }
+    ]
+  }
+}

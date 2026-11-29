@@ -1,0 +1,156 @@
+# Engineered Wave Structures
+
+**Requirements:** `docs/requirements/metamaterials.md` RES-META-013 and later.
+**Decision:** ADR-000241. **Audit:** `docs/architecture/ENGINEERED_WAVE_STRUCTURE_AUDIT.md`.
+
+An engineered wave structure is a structure whose geometry, periodicity and
+material distribution are chosen to control a wave. This document describes
+how Resonant represents one. What each part can do today, and with which
+limits, is in `IMPLEMENTATION_STATUS.md` ("Engineered wave structures").
+
+## The description (`src/core/metastructure`)
+
+The description holds structure only: no property values and no physics. A
+wave domain resolves the material references into its own properties and
+applies its own equations.
+
+### Lattice (`WaveLattice.h`)
+
+One to three translation vectors. Named kinds: chain, square, rectangular,
+triangular, hexagonal (the honeycomb: the triangular translations with two
+sites per cell), cubic; and custom vectors. A lattice gives:
+
+- the length, area or volume of its cell;
+- its reciprocal vectors, with `a_i . b_j = 2 pi delta_ij`;
+- fractional coordinates and the reduction of a point into the cell;
+- the rotations about the normal that map it onto itself.
+
+### Unit cell (`UnitCell.h`)
+
+- **Background:** the matrix material.
+- **Regions:** a shape (circle or sphere, rectangle, ellipse, polygon, layer
+  between two fractional positions, ring with an optional opening), a role
+  (inclusion, void, channel, cavity, layer, wall, resonator), a material
+  reference and a treatment (`material`, `rigid`, `pressure-release`). Where
+  regions overlap, the later one is used, and the validation says so.
+- **Periodic images:** a point is reduced into the cell first; a region that
+  crosses the cell's edge is seen through its images in the neighbouring
+  cells. This is the periodic boundary relationship of the description.
+- **Embedded resonators:** lumped resonators at points, with the physical
+  parameters of their kind (`mass-spring`: mass, stiffness; `helmholtz`:
+  cavity volume, neck area, neck length; `membrane`: mass, stiffness, area;
+  `side-branch`: length, area). They are data here; whether and how a solver
+  couples them is the solver's statement.
+- **Interfaces:** between two regions (or a region and the matrix) with a
+  condition (`continuous`, `rigid`, `impedance`, `sliding`, `spring`), its
+  parameters and an optional material.
+- **Orientation:** the content of the cell turned about the cell's centre;
+  the lattice stays, so turned cells still tile.
+- **Symmetry:** found by comparing the region map with its image under each
+  operation the lattice allows (mirrors, inversion, C3, C4, C6 about the
+  cell's centre). Only what the description has is reported.
+
+### Design parameters
+
+Every editable number has a key and an SI unit:
+
+| Key | Meaning |
+|---|---|
+| `lattice.a`, `lattice.b` | lengths of the translations; a square, triangular, hexagonal or cubic cell keeps its shape |
+| `region/<id>/radius`, `innerRadius`, `openingAngle`, `rotation`, `width`, `height`, `from`, `to`, `x`, `y`, `z` | the region's shape and position |
+| `resonator/<id>/<parameter>` | a resonator's physical parameter |
+| `interface/<id>/<parameter>` | an interface parameter |
+| `orientation`, `thickness` | of the cell |
+| `counts.1..3` | cells along each translation (assembly) |
+| `grading/<n>/start`, `end`, `exponent` | a grading's values (assembly) |
+
+Changing a lattice length keeps each region at its fractional position; a
+region's size is its own parameter.
+
+### Validity and manufacturing
+
+The validation reports errors and warnings with a code. Errors include a
+region wider than its cell (it would overlap its own image), a feature below
+`manufacturing.minimumFeature`, a wall to the region's own periodic image
+below `manufacturing.minimumWall`, unknown resonator kinds, missing
+resonator parameters, and interfaces that name unknown regions. The wall
+check does not measure the gap between two different regions.
+
+### Assembly (`CellAssembly.h`)
+
+A finite arrangement of counted cells, with:
+
+- **defects:** a missing cell (all matrix), a modified cell (parameter
+  values), a replaced cell (another cell on the same lattice);
+- **gradings:** a parameter that varies with the cell index along one
+  translation: linear, power law or a table with one value per cell,
+  optionally symmetric about the middle;
+- **graded cell lengths:** `lattice.a` graded along the first translation
+  (or `lattice.b` along the second) stretches each cell along its own
+  translation, so the cells still tile. Grading a length across another
+  translation, or changing the length of a single cell, is refused;
+- **placed cells:** cells at explicit positions, for structures that are not
+  periodic. They lie on top of the periodic arrangement.
+
+A finite assembly has ends: a point outside it belongs to no cell.
+`periodicity` states whether the description stands for the finite structure
+or for the infinite periodic approximation, in which only the cell matters.
+A Bloch analysis treats the cell as infinitely repeated and says so; a
+propagation analysis uses the finite structure.
+
+`Assembly::resolve()` works every cell out once (gradings, then defects) and
+answers "which cell, which region, which material" for a point. That is what
+solvers and displays query.
+
+## Materials (`CellAssembly.h`, `src/core/acoustics/StructureMaterials.h`)
+
+A structure refers to materials of the project's library by id (or name) and
+never copies their values. A reference can be given at five levels:
+
+| Level | Reaches |
+|---|---|
+| `cell` | the background (matrix) of the cells |
+| `region` | the region with the given id |
+| `inclusion` | the regions of role inclusion or resonator (one by id, or all) |
+| `layer` | the regions of role layer (one by id, or all) |
+| `interface` | the interface with the given id |
+
+Each assignment applies to every cell or to one cell. Assignments are applied
+in order, after gradings and defects, on top of the references the cell
+already has: a later assignment wins.
+
+The acoustic domain resolves the references
+(`acoustics::resolveStructureMaterials`). For each material it gives the
+density, the speed of sound and the attenuation at a stated frequency, and:
+
+- **provenance:** of each value, and the least certain one among them
+  (measured, manufacturer, database, literature, fitted, computed,
+  homogenized, theoretical, surrogate, illustrative, in that order);
+- **uncertainty:** the standard uncertainty of each value where the library
+  states one, propagated to the impedance `Z = rho c` and the bulk modulus
+  `K = rho c^2` as independent first-order terms;
+- **frequency dependence:** a value with a frequency table is read at the
+  stated frequency. A time-domain run uses that one value for every frequency
+  of its signal, and the result says so. A value used outside its stated
+  range or outside its table is flagged;
+- **uses:** which material is used at which level, and in how many cells.
+
+Limits, stated in every result:
+
+- acoustic properties are isotropic scalars; an anisotropic material is not
+  represented;
+- interface materials are listed for traceability; the acoustic solvers apply
+  continuity of pressure and normal velocity and model no interface layer;
+- a region with treatment `rigid` or `pressure-release` carries no material
+  properties.
+
+An unknown reference, a material without acoustic density and sound speed,
+and a region with neither a material nor a treatment are refused, with the
+place where they are used.
+
+## Where a structure lives in a project
+
+A structure is a functional structure of the project (ADR-000221): its
+description is stored with the analysis that computes its behaviour, so the
+project file, revisions, undo, studies, services, Python and MCP apply
+unchanged. There is no separate file format.

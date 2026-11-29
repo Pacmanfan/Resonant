@@ -188,6 +188,8 @@ TOOLS: Dict[str, ToolSpec] = {
     "evaluate_pathway": ToolSpec("MatterService.EvaluatePathway", "read"),
     "create_physical_system_from_stack": ToolSpec("MatterService.CreatePhysicalSystemFromStack", "modify"),
     "compare_architectures": ToolSpec("MatterService.CompareArchitectures", "modify"),
+    "evaluate_architecture": ToolSpec("MatterService.EvaluateArchitecture", "read"),
+    "derive_architecture_revision": ToolSpec("MatterService.DeriveArchitectureRevision", "modify"),
     "add_manufacturing_record": ToolSpec("MatterService.AddManufacturingRecord", "modify"),
     "generate_architecture_report": ToolSpec("MatterService.GenerateArchitectureReport", "read"),
     "export_layer_table": ToolSpec("MatterService.ExportLayerTable", "read"),

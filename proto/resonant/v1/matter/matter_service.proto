@@ -62,6 +62,26 @@ message ExportArchitectureCadResponse {
   // What the format does not carry.
   repeated string notes = 4;
 }
+// operation: one of the matter capabilities' evaluations (elements, origins, history ...).
+message EvaluateArchitectureRequest { RequestHeader header = 1; string architecture_id = 2; string operation = 3; google.protobuf.Struct options = 4; }
+message EvaluateArchitectureResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+message DeriveArchitectureRevisionRequest {
+  RequestHeader header = 1;
+  // The architecture the revision comes from; it is never replaced.
+  string architecture_id = 2;
+  // The changed architecture document (empty: the source's content, for an alternative).
+  google.protobuf.Struct architecture = 3;
+  string new_id = 4;
+  string name = 5;
+  // edited, alternative, calibrated, optimized, derived or as-built.
+  string reason = 6;
+  // What the revision rests on: the calibration, the optimization run or the derivation.
+  string basis = 7;
+  // Datasets, validations and test runs.
+  repeated string evidence = 8;
+  string note = 9;
+}
+message DeriveArchitectureRevisionResponse { ResponseHeader header = 1; ChangeSummary changes = 2; google.protobuf.Struct result = 3; }
 
 // Functionally architected matter: architectures of regions, layer stacks, interfaces and property
 // fields bound to scene objects; their validation; analyses through declared solver capabilities;
@@ -112,4 +132,10 @@ service MatterService {
   rpc GetMaterialView(GetMaterialViewRequest) returns (GetMaterialViewResponse);
   // A stack's regions as CAD solids (STEP faceted B-reps or STL), with what the format does not carry.
   rpc ExportArchitectureCad(ExportArchitectureCadRequest) returns (ExportArchitectureCadResponse);
+  // A report about an architecture as a whole, by operation: its features with their fractions, the origin of every value,
+  // its lineage. Changes nothing.
+  rpc EvaluateArchitecture(EvaluateArchitectureRequest) returns (EvaluateArchitectureResponse);
+  // Derives a new architecture record from an existing one (calibrated, optimized, edited ...), naming its source revision,
+  // its basis and what changed; the source is never replaced; one undo step.
+  rpc DeriveArchitectureRevision(DeriveArchitectureRevisionRequest) returns (DeriveArchitectureRevisionResponse);
 }
