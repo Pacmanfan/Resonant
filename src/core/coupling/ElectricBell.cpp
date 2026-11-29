@@ -2,6 +2,7 @@
 
 #include "acoustics/Conventions.h"
 #include "acoustics/FieldEvaluator.h"
+#include "mechanics/PiezoelectricMaterials.h"
 
 #include <cmath>
 #include <numbers>
@@ -842,6 +843,36 @@ Result<mechanics::ModalHarvesterModel> bellModalModel(const ElectricBellSystem& 
     if (!description.ok())
         return Result<mechanics::ModalHarvesterModel>::failure(description.message());
     return mechanics::modalHarvester(description.value().spec, modes, system.resonator.rootStiffness);
+}
+
+// --- the transducer's material ---------------------------------------------------------------
+
+Result<ElectricBellSystem> withTransducerMaterial(const ElectricBellSystem& system, int transducer, const std::string& material)
+{
+    using R = Result<ElectricBellSystem>;
+    if (transducer < 0 || transducer >= int(system.transducers.size()))
+        return R::failure("the system has no transducer " + std::to_string(transducer));
+    auto constants = mechanics::piezoelectricMaterial(material);
+    if (!constants.ok())
+        return R::failure(constants.message());
+    auto beam = mechanics::beamReduction(constants.value());
+    if (!beam.ok())
+        return R::failure(beam.message());
+    ElectricBellSystem out = system;
+    BellTransducer& t = out.transducers[size_t(transducer)];
+    if (t.layer < 0 || t.layer >= int(out.resonator.layers.size()))
+        return R::failure("the transducer names a layer the resonator does not have");
+    t.material = material;
+    t.d31 = beam.value().d31;
+    t.eps33T = beam.value().eps33T;
+    BellLayer& layer = out.resonator.layers[size_t(t.layer)];
+    layer.material = material;
+    layer.youngsModulus = beam.value().youngsModulus;
+    layer.poissonRatio = beam.value().poissonRatio;
+    layer.density = beam.value().density;
+    if (Status v = out.validate(); !v)
+        return R::failure(v.message());
+    return out;
 }
 
 }  // namespace resonant::coupling
