@@ -4,8 +4,8 @@ title: Demo Studio and presenter mode
 category: User Interface Reference
 order: 120
 status: available
-summary: Repeatable demonstrations of Resonant's capabilities run step by step with the application's own commands, a clean presenter layout, and a manifest of every run.
-keywords: [demo, demonstration, presenter, presentation, recording, video, manifest]
+summary: Repeatable, narrated demonstrations of Resonant's capabilities walked step by step with the application's own commands, recorded as voiced videos, toured one after the other, with a manifest of every run.
+keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next]
 related: [py.workflows, ui.help-window, ui.main-window, py.console]
 ---
 
@@ -37,8 +37,9 @@ assumptions), its status, duration and steps.
 ## Running one
 
 1. Select a demonstration.
-2. Choose **Wait for Next at narration pauses** (presenting) or clear it (the run
-   does not stop), and **Run in presenter mode** if you want the clean layout.
+2. Choose how the **Narration** sets the pace (below), tick **Presenter at the
+   controls** when you present (clear it and the run does not wait for you), and
+   **Run in presenter mode** if you want the clean layout.
 3. **Run**. If your project has unsaved changes you are asked first: a
    demonstration opens its own project.
 4. Steps are marked ▶ while running, ✓ done, ✗ failed. **Next** continues at a
@@ -50,6 +51,39 @@ Python worker answering, the presenter pressing Next), never for a fixed time.
 Each step also has a time limit: when it is exceeded the step fails and what it
 started is cancelled. If a simulation fails, the step fails with its message; the
 previous result is never shown in its place.
+
+## Narrated walk-through
+
+Each step of a demonstration can say something. Its narration is shown in an
+overlay along the bottom of the window, where an audience reads it:
+
+- a tag for where the statement comes from (computed by this run, an idealized
+  model, synthetic data, a measurement, or an explanation in words) and the
+  step's caption;
+- the demonstration and the step;
+- the text, and which voice speaks it;
+- **Back**, **Pause** and **Next** (Page Up, Page Down).
+
+| Narration | What happens |
+|---|---|
+| Step by step | each narrated step runs, then waits for **Next** |
+| Follow the narration | each narrated step holds as long as its narration takes, then goes on |
+| Presenter pauses only | only the pause steps wait |
+
+**Back** shows the previous narrated step again: the view returns to it, but a
+calculation is not repeated and nothing is un-computed. **Next** also cuts a
+narration short.
+
+**Speak the narration** gives it a voice: a recording supplied with the step,
+else a voice engine you have configured, else `espeak-ng` when it is installed,
+else the text is shown without a voice. The overlay says which. A synthetic
+voice is generated narration, not a measurement and not a live recording.
+
+## Tours
+
+A tour walks several demonstrations one after the other, each introduced by a
+sentence. Choose it beside **Tour** and press **Run Tour**. A demonstration that
+a tour lists as optional and that is not installed is passed.
 
 ## Presenter mode
 
@@ -70,6 +104,19 @@ with its SHA-256, the solver settings, the outcome, message, start time and
 duration of every step, what each step calculated, the screenshots and the
 presenter notes. **Export Manifest...** saves a copy. Two runs of a demonstration
 from a clean start give the same calculated values.
+
+## Recorded videos
+
+Tick **Record a narrated video of the run**, or use one command:
+
+    resonant --run-demo demo-b-acoustic-focusing --demo-video --demo-output <folder>
+    resonant --run-tour standard-tour --demo-video --demo-output <folder>
+
+The video is the application's own window, with the narration on screen and
+spoken; each narrated step lasts as long as its narration. It is assembled by
+`ffmpeg`, which must be installed; without it the frames and narration clips are
+kept and the run says that no video was written. The run manifest records which
+voice spoke each step and the video's checksum.
 
 ## For recordings
 

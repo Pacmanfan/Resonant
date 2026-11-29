@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-h-python-automation",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "H. Python automation",
  "steps": [
   {
@@ -15,7 +15,8 @@
    "expect": {
     "object": "ex-b-array"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "Automation. What was done by hand in the other demonstrations can also be done from Python."
   },
   {
    "id": "layout",
@@ -38,7 +39,8 @@
     "text": "`project` in the console is a copy of the open project."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The console runs Python in its own process. In the console, the name project is a copy of the open project."
   },
   {
    "id": "script",
@@ -52,6 +54,11 @@
    "expect": {
     "object": "demo-h-focus",
     "consoleContains": "exported python-field.csv"
+   },
+   "narration": "A script adds a target, focuses the array, calculates the field, exports it, and applies the change to the open project.",
+   "caption": {
+    "text": "Calculated by the script through the Python interface, in this run",
+    "provenance": "computed"
    }
   },
   {
@@ -72,7 +79,12 @@
     "what": "acoustics.field",
     "region": "ex-b-region"
    },
-   "timeoutSeconds": 120
+   "timeoutSeconds": 120,
+   "narration": "Then the application calculates the field of the scripted design itself.",
+   "caption": {
+    "text": "Field calculated in this run: free field, ideal point-source elements",
+    "provenance": "idealized"
+   }
   },
   {
    "id": "camera",
@@ -93,7 +105,8 @@
     "text": "Edit > Undo would remove the script's change in one step."
    },
    "notes": "",
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "narration": "The script's change arrived as a single step, so a single undo would remove it."
   }
  ]
 }

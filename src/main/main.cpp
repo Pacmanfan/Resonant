@@ -148,6 +148,23 @@ int main(int argc, char** argv)
                        "time and step in frames/frames.json (for assembling a video; no encoder is run)."),
         QStringLiteral("fps"));
     parser.addOption(demoFramesOption);
+    const QCommandLineOption demoVideoOption(
+        QStringLiteral("demo-video"),
+        QStringLiteral("With --run-demo or --run-tour: write a narrated video into the run folder. Each narrated step holds for the duration of "
+                       "its narration; the narration is in the picture and spoken (a recorded voice-over of the step, else espeak-ng, else text "
+                       "only). The video is assembled by ffmpeg; without it the frames and clips are kept and the command fails."));
+    parser.addOption(demoVideoOption);
+    const QCommandLineOption demoVoiceOption(
+        QStringLiteral("demo-voice"),
+        QStringLiteral("With --demo-video: 'auto' (the default: a recorded voice-over, else espeak-ng, else none) or 'off' (on-screen narration only)."),
+        QStringLiteral("auto|off"), QStringLiteral("auto"));
+    parser.addOption(demoVoiceOption);
+    const QCommandLineOption runTourOption(
+        QStringLiteral("run-tour"),
+        QStringLiteral("Run the demonstrations of this tour (demos/tours) one after the other, unattended, each with its run manifest, and write "
+                       "the tour's manifest; with --demo-video also one video of the whole tour."),
+        QStringLiteral("tour id"));
+    parser.addOption(runTourOption);
     const QCommandLineOption presenterOption(QStringLiteral("presenter"), QStringLiteral("Start in presenter mode (with --run-demo: present it)."));
     parser.addOption(presenterOption);
     const QCommandLineOption windowSizeOption(QStringLiteral("window-size"),
@@ -461,7 +478,7 @@ int main(int argc, char** argv)
             return ok ? 0 : 1;
         }
         // --run-demo / --run-workflow: unattended, ended by the run's own event.
-        if (parser.isSet(runDemoOption) || parser.isSet(runWorkflowOption)) {
+        if (parser.isSet(runDemoOption) || parser.isSet(runWorkflowOption) || parser.isSet(runTourOption)) {
             DemoController& demos = window.demos();
             if (parser.isSet(demoOutputOption))
                 demos.setOutputDirectory(QDir(parser.value(demoOutputOption)).absolutePath());
@@ -473,14 +490,53 @@ int main(int argc, char** argv)
                 }
                 demos.setFrameRate(fps);
             }
-            QObject::connect(&demos, &DemoController::runFinished, &window, [&window, &demos](const QString& status, const QString& message) {
+            // --demo-video: the narration sets the pace, is in the picture and is spoken (RES-DEMO-015).
+            const bool video = parser.isSet(demoVideoOption);
+            if (video) {
+                const QString voice = parser.value(demoVoiceOption);
+                if (voice != QLatin1String("auto") && voice != QLatin1String("off")) {
+                    std::fprintf(stderr, "--demo-voice is 'auto' or 'off'\n");
+                    return 2;
+                }
+                demos.setVideo(true);
+                demos.setVoice(voice == QLatin1String("auto"));
+                demos.setPacing(DemoController::Pacing::FollowNarration);
+            }
+            // What a recording says about itself: the voice that was used and the video, or why there is none.
+            const auto report = [video](const nlohmann::json& videoRecord, const QString& file) {
+                if (!video)
+                    return true;
+                const bool written = videoRecord.value("status", std::string()) == "written";
+                if (written)
+                    std::printf("video: %s\n", qPrintable(file));
+                else
+                    std::printf("video: not written - %s\n", videoRecord.value("reason", std::string("no reason recorded")).c_str());
+                return written;
+            };
+            const bool tour = parser.isSet(runTourOption);
+            QObject::connect(&demos, &DemoController::runFinished, &window, [&demos, report, tour](const QString& status, const QString& message) {
                 std::printf("demo: %s%s; manifest %s\n", qPrintable(status), message.isEmpty() ? "" : qPrintable(QStringLiteral(" (") + message + QLatin1Char(')')),
                             qPrintable(demos.manifestPath()));
+                if (demos.lastRun().narration.contains("statement"))
+                    std::printf("narration: %s\n", demos.lastRun().narration["statement"].get<std::string>().c_str());
+                const bool recorded = report(demos.lastRun().video, demos.videoPath());
                 // No window.close(): an automated run leaves the user's saved layout alone.
-                QApplication::exit(status == QLatin1String("completed") ? 0 : 1);
+                if (!tour)
+                    QApplication::exit(status == QLatin1String("completed") && recorded ? 0 : 1);
+            });
+            QObject::connect(&demos, &DemoController::tourFinished, &window, [&demos, report](const QString& status, const QString& message) {
+                std::printf("tour: %s%s; manifest %s\n", qPrintable(status), message.isEmpty() ? "" : qPrintable(QStringLiteral(" (") + message + QLatin1Char(')')),
+                            qPrintable(demos.tourManifestPath()));
+                const nlohmann::json record = demos.lastTour().value("video", nlohmann::json::object());
+                const QString file = QFileInfo(demos.tourManifestPath()).absolutePath() + QLatin1Char('/') +
+                                     QString::fromStdString(record.value("file", std::string()));
+                const bool recorded = report(record, file);
+                QApplication::exit(status == QLatin1String("completed") && recorded ? 0 : 1);
             });
             bool started = false;
-            if (parser.isSet(runDemoOption))
+            if (tour)
+                started = demos.startTour(parser.value(runTourOption), false);
+            else if (parser.isSet(runDemoOption))
                 started = demos.startProfile(parser.value(runDemoOption), false);
             else {
                 resonant::demo::DemoSequence sequence;

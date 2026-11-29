@@ -20,12 +20,23 @@ namespace resonant::demo {
 inline constexpr const char* kProfileFormat = "resonant.demo-profile";
 inline constexpr const char* kSequenceFormat = "resonant.demo-sequence";
 inline constexpr const char* kRunFormat = "resonant.demo-run";
+inline constexpr const char* kTourFormat = "resonant.demo-tour";
+inline constexpr const char* kTourRunFormat = "resonant.demo-tour-run";
 inline constexpr int kFormatVersion = 1;
 
 // The step actions (stable names; see docs/demos/DEMO_SEQUENCE_FORMAT.md).
 const std::vector<std::string>& stepActions();
 
 enum class FailureBehaviour { Stop, Continue };
+
+// What a step says (RES-DEMO-013, ADR-000246): one text, shown on screen and spoken. `audio` is a
+// recorded voice-over of exactly this text (a WAV file, relative to the resource root); without
+// it the voice is synthesized when a synthesizer is installed, else the text is shown only.
+struct StepNarration {
+    std::string text;
+    std::string audio;
+    bool empty() const { return text.empty(); }
+};
 
 struct DemoStep {
     std::string id;
@@ -42,10 +53,21 @@ struct DemoStep {
     // (generated data, never a measurement), measured (a measured file or acquisition) or
     // explanatory (words only, no number). Recorded in the manifest with the step.
     std::string caption, provenance;
+    StepNarration narration;
 };
 
 // The provenance vocabulary of a caption.
 const std::vector<std::string>& captionProvenances();
+
+// The narration a step shows and speaks: its `narration`, else the text of a `pause` step
+// (sequences written before narration existed). Empty: the step says nothing.
+std::string narrationText(const DemoStep& step);
+// Where the narration's statement comes from: the step's caption provenance; a narrated step
+// without a caption is explanatory (words only).
+std::string narrationProvenance(const DemoStep& step);
+// The honesty rule a narration can be checked against mechanically: explanatory narration holds
+// no number (a number belongs to a step whose caption says where it comes from). Empty: fine.
+std::string narrationProblem(const DemoStep& step);
 
 struct DemoSequence {
     std::string id;
@@ -92,11 +114,41 @@ struct LoadedDemo {
     DemoProfile profile;
     DemoSequence sequence;
 };
+
+// A tour (RES-DEMO-016): several demonstrations walked in sequence, live or recorded. An
+// optional entry whose demonstration does not exist yet (or is planned) is skipped, with the
+// reason; a missing entry that is not optional is an error.
+struct TourEntry {
+    std::string demo;
+    bool optional = false;
+    std::string narration;  // what introduces it (shown and spoken); default: the demonstration's name
+};
+struct DemoTour {
+    std::string id, name, description;
+    std::vector<TourEntry> entries;
+    Status validate() const;
+};
+Result<DemoTour> tourFromJson(const nlohmann::json& j);
+nlohmann::json toJson(const DemoTour& tour);
+
 struct DemoLibrary {
     std::vector<LoadedDemo> demos;
+    std::vector<DemoTour> tours;  // <root>/demos/tours/*.json
     std::vector<std::string> errors;
     const LoadedDemo* find(const std::string& id) const;
+    const DemoTour* findTour(const std::string& id) const;
 };
+
+// The stops of a tour against a library: what plays, what is skipped and why.
+struct TourStop {
+    TourEntry entry;
+    bool plays = false;
+    std::string reason;  // why it is skipped
+};
+Result<std::vector<TourStop>> resolveTour(const DemoTour& tour, const DemoLibrary& library);
+// The demonstration's sequence with the tour's introduction as its first step (a narrated pause).
+DemoSequence withTourIntroduction(const LoadedDemo& demo, const TourEntry& entry);
+inline constexpr const char* kTourIntroductionStep = "tour-introduction";
 DemoLibrary loadDemoLibrary(const std::filesystem::path& resourceRoot);
 Result<DemoSequence> loadSequence(const std::filesystem::path& file);
 
@@ -112,6 +164,9 @@ struct StepRun {
     double seconds = 0.0;
     nlohmann::json result = nlohmann::json::object();  // what the step calculated or checked
     std::string caption, provenance;
+    // The narration as it was given: {text, provenance, source (recorded|synthesized|none), file,
+    // seconds, startSeconds, reason}. Empty: the step said nothing.
+    nlohmann::json narration = nlohmann::json::object();
 };
 
 // A file a step wrote into the run folder (an `export`).
@@ -133,9 +188,14 @@ struct DemoRun {
     std::vector<StepRun> steps;
     std::vector<RunExport> exports;
     nlohmann::json frames = nlohmann::json::object();  // {fps, count, folder, index}: the frames captured at a fixed rate
+    nlohmann::json narration = nlohmann::json::object();   // which voice was used, stated plainly (RES-DEMO-014)
+    nlohmann::json video = nlohmann::json::object();       // the assembled video, or why there is none (RES-DEMO-015)
+    nlohmann::json navigation = nlohmann::json::array();   // Back / Next of a live walk-through
+    nlohmann::json tour = nlohmann::json::object();        // {id, stop, stops} when the run is a stop of a tour
 };
 nlohmann::json toJson(const DemoRun& run);
 
 std::string sha256OfFile(const std::filesystem::path& file);  // hex; empty when unreadable
+std::string sha256OfText(const std::string& text);            // hex
 
 }  // namespace resonant::demo

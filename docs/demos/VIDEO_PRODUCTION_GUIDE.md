@@ -1,8 +1,52 @@
 # Video production guide
 
-Resonant prepares the application for recording, and records frames of its own
-window at a fixed rate. It is not a video editor: the video is assembled outside
-it, and anything added afterwards is post-production, not application output.
+Resonant records its own demonstrations: one command runs a demonstration and
+writes a video with the narration on screen and spoken (`DEMO_STANDARD.md`).
+Everything in the video is application output. Anything added afterwards is
+post-production, and is not.
+
+## One command
+
+```bash
+resonant --run-demo demo-b-acoustic-focusing --demo-video --window-size 1920x1080 \
+         --demo-output ~/recordings
+resonant --run-tour standard-tour --demo-video --demo-output ~/recordings
+```
+
+| Option | Meaning |
+|---|---|
+| `--demo-video` | write `<run folder>/<demo id>.mp4`; narrated steps hold for their narration |
+| `--demo-voice auto` / `off` | the voice (recording, else the voice command, else `espeak-ng`, else none) or on-screen narration only |
+| `--demo-frames <fps>` | the frame rate (30 with `--demo-video` when not given) |
+| `--run-tour <id>` | every stop of a tour, and with `--demo-video` one joined video |
+| `--demo-output <folder>` | where run folders are written |
+
+**External programs**, used when installed and never bundled:
+
+| Program | For | Without it |
+|---|---|---|
+| `ffmpeg` (with libx264 and AAC) | assembling the video | the frames and clips are kept, the manifest says why, the command fails |
+| a voice command (`RESONANT_NARRATION_COMMAND`) | the narration's voice | `espeak-ng` is used |
+| `espeak-ng` | a fallback voice | the narration is shown on screen only |
+| `aplay`, `paplay`, `pw-play` or `ffplay` | live voice in a walk-through | the overlay says it is not spoken |
+
+`RESONANT_FFMPEG`, `RESONANT_ESPEAK_NG` and `RESONANT_AUDIO_PLAYER` name a
+program explicitly; the value `none` switches it off.
+
+**What is written** into the run folder:
+
+| File | Content |
+|---|---|
+| `<demo id>.mp4` | the video: H.264 picture, AAC sound, the size of the window |
+| `run-manifest.json` | the run, each step's narration and voice, the video and its SHA-256 |
+| `frames/` and `frames/frames.json` | every captured frame with its time, step and caption |
+| `frames/video-frames.txt` | which frame the video shows when |
+| `narration/NNN-<step>.wav` | each narrated step's clip |
+
+**Timing.** A frame is placed at the time it was captured and a clip at the
+time its step began, so voice and picture agree even when a busy step delayed
+a capture. Check a recording on the machine that made it: a loaded machine
+captures fewer distinct frames.
 
 ## Set up
 
@@ -16,10 +60,10 @@ resonant --run-demo demo-b-acoustic-focusing --presenter --window-size 1920x1080
   desktop.
 - **Layout**: automated runs start from the default layout and never save
   one; presenter mode leaves only the viewport and the presenter bar.
-- **Pacing**: `--run-demo` runs unattended (narration pauses pass). For a
-  narrated take, run from Demo Studio with **Wait for Next at narration
-  pauses**: each pause holds until **Next** (Space / Page Down), so narration
-  sets the pace, not a timer.
+- **Pacing**: `--run-demo` alone runs unattended and at once (narration is
+  shown but nothing waits). With `--demo-video`, each narrated step holds for
+  its narration. For a take paced by a presenter, run from Demo Studio step
+  by step with **Record a narrated video of the run** ticked.
 - **Camera**: camera steps set fixed yaw, pitch and framing; no free camera
   moves happen during a run.
 - **Repeatability**: the same demonstration from a clean start calculates the
@@ -45,7 +89,8 @@ at the nominal rate:
   Assemble at the nominal rate for a steady video, or from the times for an exact
   one.
 
-Assemble outside Resonant, for example with FFmpeg:
+`--demo-video` assembles them. To assemble by hand at the nominal rate
+instead:
 
 ```bash
 ffmpeg -framerate 30 -i frames/frame-%06d.png -c:v libx264 -pix_fmt yuv420p demo-b.mp4
@@ -63,10 +108,10 @@ to the run that produced it.
 
 ## Narration
 
-`demos/presenter_notes/<demo>.md` holds what to say per step and each
-demonstration's seven-part story (problem, configuration, calculation,
-meaning, inspection, value, assumptions). Say what is synthetic (demonstration
-G) and what is approximate (each profile's limitations).
+Each step's `narration` in the sequence is what is shown and spoken
+(`DEMO_STANDARD.md`). `demos/presenter_notes/<demo>.md` holds the presenter's
+own notes and each demonstration's seven-part story. Say what is synthetic
+(demonstration G) and what is approximate (each profile's limitations).
 
 ## After a take
 
@@ -76,8 +121,12 @@ application output:
 - the screenshots;
 - the exports;
 - the frames;
-- the captions with their provenance.
+- the captions with their provenance;
+- the narration clips a voice engine synthesized, and the video.
 
-Titles, music, graphics and voice-over added in editing are post-production.
+A recorded voice-over is supplied material: it is copied into the folder and
+the manifest names it as recorded.
+
+Titles, music, graphics and a voice-over added in editing are post-production.
 They are not in the folder, and must not be presented as computed. Re-capture the help's screenshots
 (`--capture-screenshots`) when the interface changed, so help and video match.

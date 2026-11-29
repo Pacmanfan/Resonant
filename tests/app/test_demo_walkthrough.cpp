@@ -1,0 +1,874 @@
+// The demonstration standard in the real main window (REQ-CHAT-20261128-183, RES-DEMO-013..016,
+// ADR-000246): a live walk-through with the narration on screen and Next / Back / Pause; pacing
+// that follows the narration; the voice from a recording, then the synthesizer, then none, stated
+// in the manifest; one run that writes a video with the narration in the picture and in the
+// sound track; a missing encoder reported; and a tour of several demonstrations.
+// The external tools (espeak-ng, ffmpeg) are used when installed; a test that needs one says
+// when it is skipped, and the behaviour without them is tested with the tools switched off.
+#include "DemoController.h"
+#include "DemoStudioPanel.h"
+#include "DocumentController.h"
+#include "MainWindow.h"
+#include "NarrationOverlay.h"
+#include "PythonSession.h"
+#include "demo/Narration.h"
+#include "simulation/Job.h"
+
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QImage>
+#include <QMessageBox>
+#include <QProcess>
+#include <QSignalSpy>
+#include <QStatusBar>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <gtest/gtest.h>
+
+#include <cmath>
+#include <cstdint>
+#include <fstream>
+#include <functional>
+#include <set>
+
+using namespace resonant::demo;
+using json = nlohmann::json;
+
+namespace {
+
+bool waitUntil(const std::function<bool()>& condition, int ms = 120000)
+{
+    QElapsedTimer t;
+    t.start();
+    while (!condition()) {
+        if (t.elapsed() > ms)
+            return false;
+        QTest::qWait(10);
+    }
+    return true;
+}
+
+// A PCM WAV file of `seconds` of a quiet tone (a stand-in for a recorded voice-over).
+void writeWav(const QString& file, double seconds)
+{
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    const std::uint32_t rate = 8000, samples = static_cast<std::uint32_t>(std::lround(seconds * rate)), bytes = samples * 2;
+    std::ofstream out(file.toStdString(), std::ios::binary);
+    const auto u32 = [&](std::uint32_t v) { out.write(reinterpret_cast<const char*>(&v), 4); };
+    const auto u16 = [&](std::uint16_t v) { out.write(reinterpret_cast<const char*>(&v), 2); };
+    out.write("RIFF", 4);
+    u32(36 + bytes);
+    out.write("WAVEfmt ", 8);
+    u32(16);
+    u16(1);
+    u16(1);
+    u32(rate);
+    u32(rate * 2);
+    u16(2);
+    u16(16);
+    out.write("data", 4);
+    u32(bytes);
+    for (std::uint32_t k = 0; k < samples; ++k)
+        u16(static_cast<std::uint16_t>(static_cast<std::int16_t>(2000.0 * std::sin(2.0 * 3.14159265358979 * 440.0 * k / rate))));
+}
+
+void writeJson(const QString& file, const json& j)
+{
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    std::ofstream(file.toStdString()) << j.dump(1);
+}
+
+json readJson(const QString& file)
+{
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly))
+        return {};
+    return json::parse(f.readAll().toStdString(), nullptr, false);
+}
+
+class DemoWalkthroughTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+        window_ = std::make_unique<MainWindow>();
+        window_->unsavedChangesPrompt = [] { return QMessageBox::Discard; };
+        window_->resize(1400, 900);
+        window_->show();
+        ASSERT_TRUE(QTest::qWaitForWindowExposed(window_.get()));
+        demos().setOutputDirectory(out_.path());
+        // Nothing is played through the machine's loudspeakers by a test, and no test speaks with a
+        // voice engine this machine may have configured: the tests bring their own stand-in.
+        tools_ = demos().voiceTools();
+        tools_.voiceCommand.clear();
+        tools_.voiceEngine.clear();
+        VoiceTools quiet = tools_;
+        quiet.player.clear();
+        demos().setVoiceTools(quiet);
+        demos().setNarrationCache(cache_.path());
+    }
+    void TearDown() override
+    {
+        if (!window_)
+            return;
+        if (demos().isRunning() || demos().tourActive())
+            demos().stop();
+        waitUntil([&] { return !demos().isRunning() && !demos().tourActive(); }, 30000);
+        window_->pythonSession().stop();
+        window_->close();
+        window_.reset();
+    }
+    DemoController& demos() { return window_->demos(); }
+    NarrationOverlay& overlay() { return window_->narrationOverlay(); }
+    DemoSequence sequenceOf(const json& steps)
+    {
+        auto s = sequenceFromJson({{"format", kSequenceFormat}, {"version", 1}, {"id", "walk"}, {"name", "A walk-through"}, {"steps", steps}});
+        EXPECT_TRUE(s.ok()) << s.message();
+        return s.take();
+    }
+    json manifest() { return readJson(demos().manifestPath()); }
+    QString runFolder() { return QFileInfo(demos().manifestPath()).absolutePath(); }
+    // A resource root of this test's own: small demonstrations that only arrange the window.
+    QString smallLibrary(bool withTour)
+    {
+        const QString root = root_.path();
+        for (const char* id : {"small-one", "small-two"}) {
+            const std::string s = id;
+            writeJson(root + QStringLiteral("/demos/profiles/%1.json").arg(id),
+                      {{"format", kProfileFormat}, {"version", 1}, {"id", s}, {"name", s == "small-one" ? "The first small one" : "The second small one"},
+                       {"sequence", "demos/sequences/" + s + ".json"}, {"story", {{"problem", "p"}, {"calculate", "c"}, {"assumptions", "a"}}}});
+            writeJson(root + QStringLiteral("/demos/sequences/%1.json").arg(id),
+                      {{"format", kSequenceFormat}, {"version", 1}, {"id", s}, {"name", s},
+                       {"steps", {{{"id", "arrange"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "The scene tree, on the left."}},
+                                  {{"id", "tidy"}, {"action", "workspace"}, {"params", {{"panel", "properties"}}}}}}});
+        }
+        if (withTour)
+            writeJson(root + QStringLiteral("/demos/tours/small-tour.json"),
+                      {{"format", kTourFormat}, {"version", 1}, {"id", "small-tour"}, {"name", "A small tour"},
+                       {"demos", {{{"demo", "small-one"}, {"narration", "First, a small one."}},
+                                  {{"demo", "not-written-yet"}, {"optional", true}},
+                                  "small-two"}}});
+        return root;
+    }
+    QTemporaryDir out_, root_, cache_;
+    std::unique_ptr<MainWindow> window_;
+    VoiceTools tools_;  // what this machine has
+};
+
+const char* kArray = "examples/acoustics/c-focused-planar-array.resonant";
+
+}  // namespace
+
+// A live walk-through: each narrated step shows its narration over the window and waits for Next.
+TEST_F(DemoWalkthroughTest, TheNarrationIsShownOnScreenAndEveryNarratedStepWaitsForNext)
+{
+    const DemoSequence s = sequenceOf(
+        {{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", kArray}}}, {"narration", "A planar array, focused at a point."}},
+         {{"id", "camera"}, {"action", "camera"}, {"params", {{"preset", "frame-all"}}}},
+         {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}},
+          {"narration", "The pressure field is calculated now."}, {"caption", {{"text", "Field calculated in this run"}, {"provenance", "computed"}}}},
+         {{"id", "say"}, {"action", "pause"}, {"params", {{"text", "The bright spot is the focus."}}}}});
+    EXPECT_FALSE(overlay().isVisible());
+    demos().setPacing(DemoController::Pacing::WaitForNext);
+    QSignalSpy waiting(&demos(), &DemoController::waitingForPresenter);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s, nullptr, true));
+
+    // Step 1: its action is done (the project is open), its narration is on screen, and it waits.
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 1; }));
+    EXPECT_TRUE(demos().isWaitingForPresenter());
+    EXPECT_EQ(demos().currentStep(), 0);
+    EXPECT_EQ(window_->controller().scene().objectCount() > 0, true);
+    ASSERT_TRUE(overlay().isVisible());
+    EXPECT_EQ(overlay().text(), QStringLiteral("A planar array, focused at a point."));
+    EXPECT_EQ(demos().currentNarration(), overlay().text());
+    EXPECT_EQ(overlay().provenance(), QStringLiteral("explanatory"));
+    EXPECT_TRUE(overlay().title().contains(QStringLiteral("A walk-through")));
+    EXPECT_TRUE(overlay().title().contains(QStringLiteral("step 1 of 4")));
+    EXPECT_EQ(overlay().voice(), QStringLiteral("text only"));
+    EXPECT_TRUE(overlay().controlsVisible());
+    EXPECT_TRUE(overlay().waiting());
+    EXPECT_FALSE(overlay().backEnabled());  // nothing before the first step
+    // An overlay over the window, not the status bar: inside the window, above the status bar, wide.
+    EXPECT_EQ(overlay().parentWidget(), window_.get());
+    EXPECT_TRUE(window_->rect().contains(overlay().geometry()));
+    EXPECT_LE(overlay().geometry().bottom(), window_->statusBar()->geometry().top());
+    EXPECT_GE(overlay().width(), window_->width() / 2);
+    QTest::qWait(150);
+    EXPECT_TRUE(demos().isWaitingForPresenter());  // it keeps waiting: the presenter sets the pace
+    EXPECT_EQ(finished.count(), 0);
+
+    // Next: the step without narration passes by itself, the narrated calculation runs and then waits.
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 2; }));
+    EXPECT_EQ(demos().currentStep(), 2);
+    EXPECT_EQ(overlay().text(), QStringLiteral("The pressure field is calculated now."));
+    EXPECT_EQ(overlay().provenance(), QStringLiteral("computed"));
+    EXPECT_EQ(overlay().caption(), QStringLiteral("Field calculated in this run"));
+    EXPECT_TRUE(overlay().backEnabled());
+    // The provenance caption stays visible: in the overlay, and in the status bar once the calculation is done.
+    EXPECT_TRUE(window_->statusBar()->currentMessage().contains(QStringLiteral("[computed] Field calculated in this run")));
+    // Next from the overlay's own button; the older pause step is narrated by its text.
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 3; }));
+    EXPECT_EQ(overlay().text(), QStringLiteral("The bright spot is the focus."));
+    emit overlay().nextRequested();
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }));
+    EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    EXPECT_FALSE(overlay().isVisible());  // the narration ends with the run
+
+    // The manifest says what was said, where the statement comes from and that there was no voice.
+    const json j = manifest();
+    ASSERT_EQ(j["steps"].size(), 4u);
+    EXPECT_EQ(j["steps"][0]["narration"]["text"], "A planar array, focused at a point.");
+    EXPECT_EQ(j["steps"][0]["narration"]["provenance"], "explanatory");
+    EXPECT_EQ(j["steps"][2]["narration"]["provenance"], "computed");
+    EXPECT_EQ(j["steps"][0]["narration"]["source"], "none");
+    EXPECT_NE(j["steps"][0]["narration"]["reason"].get<std::string>().find("no voice was asked for"), std::string::npos);
+    EXPECT_FALSE(j["steps"][1].contains("narration"));
+    EXPECT_EQ(j["narration"]["voice"], "none");
+    EXPECT_NE(j["narration"]["pacing"].get<std::string>().find("waits for the presenter's Next"), std::string::npos);
+    for (const auto& step : j["steps"])
+        EXPECT_EQ(step["outcome"], "done") << step["id"];
+
+    // Narration is never required: without pacing the same sequence runs through, as before.
+    demos().setPacing(DemoController::Pacing::None);
+    QSignalSpy again(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return again.count() == 1; }));
+    EXPECT_EQ(again.front().at(0).toString(), QStringLiteral("completed"));
+    EXPECT_EQ(waiting.count(), 3);
+}
+
+// Back shows an earlier narrated step again; a calculation is not repeated and nothing is undone.
+TEST_F(DemoWalkthroughTest, BackShowsAnEarlierStepAgainWithoutRepeatingACalculation)
+{
+    const DemoSequence s = sequenceOf(
+        {{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", kArray}}}, {"narration", "A planar array, focused at a point."}},
+         {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}},
+          {"narration", "The pressure field is calculated now."}, {"caption", {{"text", "Field calculated in this run"}, {"provenance", "computed"}}}},
+         {{"id", "decibels"}, {"action", "visualization"}, {"params", {{"domain", "acoustics"}, {"quantity", "decibels"}}},
+          {"narration", "In decibels the side lobes show."}, {"caption", {{"text", "The calculated field in decibels"}, {"provenance", "computed"}}}}});
+    demos().setPacing(DemoController::Pacing::WaitForNext);
+    QSignalSpy waiting(&demos(), &DemoController::waitingForPresenter);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s, nullptr, true));
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 1; }));
+    EXPECT_FALSE(demos().canGoBack());
+    demos().back();  // nothing to go back to: nothing happens
+    EXPECT_EQ(demos().currentStep(), 0);
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 2; }));
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 3; }));
+    EXPECT_EQ(demos().currentStep(), 2);
+    const size_t jobs = window_->controller().jobs().jobs().size();
+    const size_t objects = window_->controller().scene().objectCount();
+    ASSERT_GE(jobs, 1u);
+
+    // Back, from the overlay: the calculation step is shown again, with its narration and provenance.
+    ASSERT_TRUE(demos().canGoBack());
+    emit overlay().backRequested();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 4; }));
+    EXPECT_EQ(demos().currentStep(), 1);
+    EXPECT_EQ(overlay().text(), QStringLiteral("The pressure field is calculated now."));
+    EXPECT_EQ(overlay().provenance(), QStringLiteral("computed"));
+    // Nothing was calculated again and nothing was un-computed: the same jobs, the same project.
+    EXPECT_EQ(window_->controller().jobs().jobs().size(), jobs);
+    EXPECT_EQ(window_->controller().scene().objectCount(), objects);
+    // Back again reaches the first step; Next walks forward over what has run, without running it again.
+    demos().back();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 5; }));
+    EXPECT_EQ(demos().currentStep(), 0);
+    EXPECT_EQ(overlay().text(), QStringLiteral("A planar array, focused at a point."));
+    EXPECT_FALSE(demos().canGoBack());
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 6; }));
+    EXPECT_EQ(demos().currentStep(), 1);
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 7; }));
+    EXPECT_EQ(demos().currentStep(), 2);
+    EXPECT_EQ(window_->controller().jobs().jobs().size(), jobs);
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }));
+    EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+
+    // The manifest: each step once, done; and the two Backs, with what Back means.
+    const json j = manifest();
+    ASSERT_EQ(j["steps"].size(), 3u);
+    for (const auto& step : j["steps"])
+        EXPECT_EQ(step["outcome"], "done") << step["id"];
+    ASSERT_EQ(j["navigation"].size(), 2u);
+    EXPECT_EQ(j["navigation"][0]["action"], "back");
+    EXPECT_EQ(j["navigation"][0]["from"], "decibels");
+    EXPECT_EQ(j["navigation"][0]["to"], "field");
+    EXPECT_EQ(j["navigation"][1]["to"], "open");
+    EXPECT_NE(j["navigation"][0]["note"].get<std::string>().find("nothing is un-computed"), std::string::npos);
+}
+
+// Following the narration: each narrated step holds for its narration's duration; Next cuts a
+// narration short, Pause holds the run, Stop ends it with the finished step still done.
+TEST_F(DemoWalkthroughTest, FollowingTheNarrationHoldsEachStepForItsDuration)
+{
+    const DemoSequence s = sequenceOf({{{"id", "one"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "The scene tree."}},
+                                       {{"id", "quick"}, {"action", "workspace"}, {"params", {{"panel", "properties"}}}},
+                                       {{"id", "two"}, {"action", "pause"}, {"params", {{"text", "And the properties."}}}}});
+    demos().setPacing(DemoController::Pacing::FollowNarration);
+    const double hold = readingSeconds("The scene tree.");  // no voice: a reading time
+    EXPECT_GE(hold, 2.0);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    QSignalSpy waiting(&demos(), &DemoController::waitingForPresenter);
+    QElapsedTimer clock;
+    clock.start();
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return demos().isHolding(); }, 5000));
+    EXPECT_EQ(demos().currentStep(), 0);
+    EXPECT_EQ(overlay().text(), QStringLiteral("The scene tree."));
+    EXPECT_FALSE(overlay().controlsVisible());  // an unattended run shows the narration without controls
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 30000));
+    EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed"));
+    // Two narrated steps, each held for its narration: no sooner than both durations.
+    EXPECT_GE(clock.elapsed(), static_cast<qint64>(2 * hold * 1000));
+    EXPECT_EQ(waiting.count(), 0);  // a pause follows the narration too: nobody is waited for
+    json j = manifest();
+    EXPECT_GE(j["steps"][0]["seconds"].get<double>(), hold);
+    EXPECT_LT(j["steps"][1]["seconds"].get<double>(), 1.0);  // the step that says nothing is not held
+    EXPECT_GE(j["steps"][2]["seconds"].get<double>(), hold);
+    EXPECT_EQ(j["steps"][0]["narration"]["timing"], "reading time of the text");
+    // The second narration began after the first had been given its time.
+    EXPECT_GE(j["steps"][2]["narration"]["startSeconds"].get<double>(), j["steps"][0]["narration"]["startSeconds"].get<double>() + hold);
+    EXPECT_NE(j["narration"]["pacing"].get<std::string>().find("holds for the duration of its narration"), std::string::npos);
+
+    // Next cuts the narration short; Pause holds the run where it is; Next goes on from a pause.
+    QSignalSpy second(&demos(), &DemoController::runFinished);
+    clock.restart();
+    ASSERT_TRUE(demos().start(s, nullptr, true));
+    ASSERT_TRUE(waitUntil([&] { return demos().isHolding() && demos().currentStep() == 0; }, 5000));
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return demos().isHolding() && demos().currentStep() == 2; }, 5000));
+    EXPECT_LT(clock.elapsed(), static_cast<qint64>(hold * 1000));
+    demos().pause();
+    QTest::qWait(static_cast<int>(hold * 1000) + 900);
+    EXPECT_TRUE(demos().isRunning());  // the narration ended, the run stays paused
+    EXPECT_TRUE(demos().isPaused());
+    EXPECT_EQ(second.count(), 0);
+    demos().resume();
+    ASSERT_TRUE(waitUntil([&] { return second.count() == 1; }, 10000));
+    EXPECT_EQ(second.front().at(0).toString(), QStringLiteral("completed"));
+
+    // Stop during a narration: the run is cancelled, the step whose action was done stays done.
+    QSignalSpy third(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return demos().isHolding(); }, 5000));
+    demos().stop();
+    ASSERT_TRUE(waitUntil([&] { return third.count() == 1; }, 10000));
+    EXPECT_EQ(third.front().at(0).toString(), QStringLiteral("cancelled"));
+    j = manifest();
+    EXPECT_EQ(j["steps"][0]["outcome"], "done");
+    EXPECT_EQ(j["steps"][1]["outcome"], "skipped");
+    EXPECT_FALSE(overlay().isVisible());
+}
+
+// (a) a recorded voice-over of the step, before (b) the synthesizer.
+TEST_F(DemoWalkthroughTest, ARecordedVoiceOverIsUsedBeforeTheSynthesizer)
+{
+    const QString root = root_.path();
+    writeWav(root + QStringLiteral("/demos/audio/walk/say.wav"), 0.4);
+    demos().setResourceRoot(root);
+    const DemoSequence s = sequenceOf(
+        {{{"id", "say"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}},
+          {"narration", {{"text", "A line a person recorded."}, {"audio", "demos/audio/walk/say.wav"}}}},
+         {{"id", "plain"}, {"action", "workspace"}, {"params", {{"panel", "properties"}}}, {"narration", "A line without a recording."}}});
+    demos().setVoice(true);
+    demos().setPacing(DemoController::Pacing::FollowNarration);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    QStringList voices;
+    QObject::connect(&demos(), &DemoController::narrationChanged, window_.get(), [&] { voices.append(overlay().voice()); });
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 60000));
+    ASSERT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    const json j = manifest();
+    // The recording: used as supplied, copied into the run folder, its own duration.
+    const json recorded = j["steps"][0]["narration"];
+    EXPECT_EQ(recorded["source"], "recorded");
+    EXPECT_NEAR(recorded["seconds"].get<double>(), 0.4, 1e-3);
+    EXPECT_EQ(recorded["timing"], "duration of the clip");
+    const QString copy = runFolder() + QLatin1Char('/') + QString::fromStdString(recorded["file"].get<std::string>());
+    ASSERT_TRUE(QFile::exists(copy)) << copy.toStdString();
+    EXPECT_EQ(sha256OfFile(copy.toStdString()), sha256OfFile((root + QStringLiteral("/demos/audio/walk/say.wav")).toStdString()));
+    ASSERT_EQ(voices.size(), 2);
+    EXPECT_TRUE(voices[0].startsWith(QStringLiteral("voice: recorded"))) << voices[0].toStdString();
+    // The step without a recording: the synthesizer when this machine has one, else none - and it says which.
+    const json plain = j["steps"][1]["narration"];
+    if (!tools_.synthesizer.empty()) {
+        EXPECT_EQ(plain["source"], "synthesized");
+        EXPECT_GT(plain["seconds"].get<double>(), 0.5);
+        EXPECT_TRUE(QFile::exists(runFolder() + QLatin1Char('/') + QString::fromStdString(plain["file"].get<std::string>())));
+        EXPECT_EQ(j["narration"]["voice"], "recorded and synthesized");
+        EXPECT_NE(j["narration"]["statement"].get<std::string>().find("not a measurement"), std::string::npos);
+        EXPECT_EQ(plain["engine"], "espeak-ng");
+        EXPECT_TRUE(voices[1].startsWith(QStringLiteral("voice: synthesized (espeak-ng)"))) << voices[1].toStdString();
+    } else {
+        std::printf("[   NOTE   ] espeak-ng is not installed: the synthesized voice was not exercised\n");
+        EXPECT_EQ(plain["source"], "none");
+        EXPECT_EQ(j["narration"]["voice"], "recorded");
+    }
+    EXPECT_NE(j["narration"]["statement"].get<std::string>().find("supplied material"), std::string::npos);
+    EXPECT_NE(j["applicationOutput"].get<std::string>().find("a recorded voice-over is supplied material"), std::string::npos);
+    // A live run would speak them; this test has no player, and the overlay says so rather than staying silent about it.
+    EXPECT_TRUE(voices[0].contains(QStringLiteral("not spoken"))) << voices[0].toStdString();
+}
+
+// (c) no recording and no synthesizer: the narration is shown only, and the manifest says so.
+TEST_F(DemoWalkthroughTest, WithoutASynthesizerTheNarrationIsShownOnlyAndTheManifestSaysSo)
+{
+    demos().setVoiceTools({});  // a machine with none of the tools
+    const DemoSequence s = sequenceOf({{{"id", "say"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "Shown, not spoken."}}});
+    demos().setVoice(true);
+    demos().setPacing(DemoController::Pacing::WaitForNext);
+    QSignalSpy waiting(&demos(), &DemoController::waitingForPresenter);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s, nullptr, true));
+    ASSERT_TRUE(waitUntil([&] { return waiting.count() == 1; }));
+    EXPECT_TRUE(overlay().isVisible());
+    EXPECT_EQ(overlay().text(), QStringLiteral("Shown, not spoken."));
+    EXPECT_EQ(overlay().voice(), QStringLiteral("text only"));
+    demos().next();
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }));
+    const json j = manifest();
+    EXPECT_EQ(j["status"], "completed");  // no voice is required for a demonstration to run
+    EXPECT_EQ(j["steps"][0]["narration"]["source"], "none");
+    const std::string reason = j["steps"][0]["narration"]["reason"];
+    EXPECT_NE(reason.find("no voice command is configured and no speech synthesizer (espeak-ng) was found"), std::string::npos) << reason;
+    EXPECT_NE(reason.find("shown on screen only"), std::string::npos) << reason;
+    EXPECT_EQ(j["narration"]["voice"], "none");
+    EXPECT_EQ(j["narration"]["synthesizer"], "not found");
+    EXPECT_EQ(j["narration"]["withoutVoice"], 1);
+}
+
+// A configured voice command (any local speech engine) speaks before espeak-ng, each line once:
+// a line it has spoken is kept by engine and text and not spoken again. A stand-in command is
+// used here; no test depends on a real voice.
+TEST_F(DemoWalkthroughTest, AConfiguredVoiceCommandSpeaksEachLineOnceAndIsNamedInTheManifest)
+{
+    const QString sh = QString::fromStdString(findProgram("sh"));
+    ASSERT_FALSE(sh.isEmpty());
+    // The stand-in "engine": writes a fixed clip for every line and notes each line it was asked for.
+    const QString clip = root_.path() + QStringLiteral("/stand-in.wav"), log = root_.path() + QStringLiteral("/spoken.log");
+    writeWav(clip, 0.3);
+    const QString script = root_.path() + QStringLiteral("/engine.sh");
+    {
+        std::ofstream out(script.toStdString());
+        out << "#!/bin/sh\n"
+               "# $1 = clip, $2 = log, then either: line <text> <out>  or: batch <list>\n"
+               "clip=$1; log=$2; shift 2\n"
+               "if [ \"$1\" = line ]; then echo \"$2\" >> \"$log\"; case \"$2\" in *refuse*) exit 3;; esac; cp \"$clip\" \"$3\"; exit 0; fi\n"
+               "tab=$(printf '\\t')\n"
+               "while IFS=\"$tab\" read -r out text; do echo \"$text\" >> \"$log\"; cp \"$clip\" \"$out\"; done < \"$2\"\n";
+    }
+    const auto spoken = [&] {
+        QFile f(log);
+        return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readAll()).split(QLatin1Char('\n'), Qt::SkipEmptyParts) : QStringList();
+    };
+    const auto command = [&](const QString& tail) { return QStringLiteral("%1 '%2' '%3' '%4' %5").arg(sh, script, clip, log, tail).toStdString(); };
+    VoiceTools tools = demos().voiceTools();
+    tools.voiceEngine = "stand-in-voice";
+    tools.voiceCommand = command(QStringLiteral("line {text} {out}"));
+    demos().setVoiceTools(tools);
+    demos().setVoice(true);
+    const DemoSequence s = sequenceOf({{{"id", "one"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "It's the first line."}},
+                                       {{"id", "two"}, {"action", "workspace"}, {"params", {{"panel", "properties"}}}, {"narration", "The second line."}},
+                                       {{"id", "again"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "It's the first line."}}});
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 60000));
+    json j = manifest();
+    // Each different line was spoken once, by the configured engine, and the manifest names it.
+    EXPECT_EQ(spoken(), (QStringList{QStringLiteral("It's the first line."), QStringLiteral("The second line.")}));
+    for (int k = 0; k < 3; ++k) {
+        const json n = j["steps"][k]["narration"];
+        EXPECT_EQ(n["source"], "synthesized") << k;
+        EXPECT_EQ(n["engine"], "stand-in-voice") << k;
+        EXPECT_NEAR(n["seconds"].get<double>(), 0.3, 1e-3);
+        EXPECT_TRUE(QFile::exists(runFolder() + QLatin1Char('/') + QString::fromStdString(n["file"].get<std::string>())));
+        EXPECT_FALSE(n.contains("cached"));
+    }
+    EXPECT_EQ(j["narration"]["engines"]["stand-in-voice"], 3);
+    EXPECT_EQ(j["narration"]["voiceCommand"], "configured (stand-in-voice)");
+    EXPECT_NE(j["narration"]["statement"].get<std::string>().find("configured voice engine 'stand-in-voice'"), std::string::npos);
+    // Nothing of the command line, the cache or any other path is in the manifest.
+    const std::string text = j.dump();
+    EXPECT_EQ(text.find(root_.path().toStdString()), std::string::npos);
+    EXPECT_EQ(text.find(cache_.path().toStdString()), std::string::npos);
+    EXPECT_EQ(text.find("engine.sh"), std::string::npos);
+
+    // A second run speaks nothing again: every line comes from the cache, and says so.
+    QSignalSpy second(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return second.count() == 1; }, 60000));
+    EXPECT_EQ(spoken().size(), 2);
+    j = manifest();
+    EXPECT_EQ(j["steps"][0]["narration"]["cached"], true);
+    EXPECT_EQ(j["steps"][0]["narration"]["engine"], "stand-in-voice");
+
+    // An engine that is slow to start takes all new lines in one start ({batch}).
+    tools.voiceCommand = command(QStringLiteral("batch {batch}"));
+    demos().setVoiceTools(tools);
+    const DemoSequence more = sequenceOf({{{"id", "one"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "A third line."}},
+                                          {{"id", "two"}, {"action", "workspace"}, {"params", {{"panel", "properties"}}}, {"narration", "The second line."}},
+                                          {{"id", "three"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "A fourth line."}}});
+    QSignalSpy third(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(more));
+    ASSERT_TRUE(waitUntil([&] { return third.count() == 1; }, 60000));
+    EXPECT_EQ(spoken().mid(2), (QStringList{QStringLiteral("A third line."), QStringLiteral("A fourth line.")}));  // only the new ones
+    j = manifest();
+    for (int k = 0; k < 3; ++k)
+        EXPECT_EQ(j["steps"][k]["narration"]["engine"], "stand-in-voice") << k;
+    EXPECT_EQ(j["steps"][1]["narration"]["cached"], true);
+
+    // A line the engine does not speak: reported with the step, and the next source takes over
+    // (espeak-ng when this machine has it, else the text alone) - never silence without a reason.
+    tools.voiceCommand = command(QStringLiteral("line {text} {out}"));
+    demos().setVoiceTools(tools);
+    const DemoSequence refused = sequenceOf({{{"id", "no"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "Please refuse this line."}}});
+    QSignalSpy fourth(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(refused));
+    ASSERT_TRUE(waitUntil([&] { return fourth.count() == 1; }, 60000));
+    EXPECT_EQ(fourth.front().at(0).toString(), QStringLiteral("completed"));
+    const json n = manifest()["steps"][0]["narration"];
+    const std::string reason = n["reason"];
+    EXPECT_NE(reason.find("the configured voice engine 'stand-in-voice' did not speak this line"), std::string::npos) << reason;
+    EXPECT_NE(reason.find("exit 3"), std::string::npos) << reason;
+    if (!tools_.synthesizer.empty()) {
+        EXPECT_EQ(n["source"], "synthesized");
+        EXPECT_EQ(n["engine"], "espeak-ng");
+        EXPECT_NE(reason.find("espeak-ng was used instead"), std::string::npos) << reason;
+    } else {
+        EXPECT_EQ(n["source"], "none");
+        EXPECT_NE(reason.find("shown on screen only"), std::string::npos) << reason;
+    }
+}
+
+// One run: a video of the application's own window with the narration in the picture and spoken.
+TEST_F(DemoWalkthroughTest, OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen)
+{
+    if (tools_.encoder.empty())
+        GTEST_SKIP() << "ffmpeg is not installed: the video could not be assembled (AMissingEncoderIsReported covers that case)";
+    const DemoSequence s = sequenceOf(
+        {{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", kArray}}}, {"narration", "A planar array, focused at a point."}},
+         {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}},
+          {"narration", "The pressure field is calculated now."}, {"caption", {{"text", "Field calculated in this run"}, {"provenance", "computed"}}}}});
+    demos().setVideo(true);
+    demos().setVoice(true);
+    demos().setPacing(DemoController::Pacing::FollowNarration);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    QRect shown;
+    bool assembling = false;
+    QObject::connect(&demos(), &DemoController::stateChanged, window_.get(), [&] {
+        assembling = assembling || demos().isAssembling();
+        if (demos().currentStep() == 1 && overlay().isVisible())
+            shown = overlay().geometry();  // where the overlay lay while the calculation was narrated
+    });
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 180000));
+    ASSERT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    EXPECT_TRUE(assembling);  // the video is assembled before the run is reported finished
+    EXPECT_FALSE(demos().isAssembling());
+    const json j = manifest();
+    const json video = j["video"];
+    ASSERT_EQ(video["status"], "written") << video.dump();
+    const QString file = demos().videoPath();
+    ASSERT_TRUE(QFile::exists(file));
+    EXPECT_EQ(QFileInfo(file).fileName(), QStringLiteral("walk.mp4"));
+    EXPECT_EQ(QFileInfo(file).absolutePath(), runFolder());
+    EXPECT_EQ(video["bytes"].get<qint64>(), QFileInfo(file).size());
+    EXPECT_EQ(video["sha256"], sha256OfFile(file.toStdString()));
+    EXPECT_DOUBLE_EQ(video["fps"].get<double>(), 30.0);  // a video asked for without a frame rate gets one
+    EXPECT_NE(video["narration"].get<std::string>().find("in the picture"), std::string::npos);
+    EXPECT_DOUBLE_EQ(demos().frameRate(), 0.0);  // and the rate is the run's, not left behind
+
+    // Pacing: the second narration began only after the first had been spoken.
+    const json first = j["steps"][0]["narration"], second = j["steps"][1]["narration"];
+    const bool voiced = !tools_.synthesizer.empty();
+    EXPECT_EQ(first["source"], voiced ? "synthesized" : "none");
+    EXPECT_GE(second["startSeconds"].get<double>(), first["startSeconds"].get<double>() + first["seconds"].get<double>());
+    // And the video lasts until the last word has been said.
+    EXPECT_GE(video["seconds"].get<double>(), second["startSeconds"].get<double>() + second["seconds"].get<double>());
+    EXPECT_EQ(video["audio"], true);
+    if (voiced) {
+        // Each clip sits in the sound track at the time its step began.
+        EXPECT_EQ(video["narrationClips"], 2);
+        const std::string arguments = video["arguments"].dump();
+        const long long ms = std::llround(second["startSeconds"].get<double>() * 1000.0);
+        EXPECT_NE(arguments.find("adelay=" + std::to_string(ms) + ":all=1"), std::string::npos) << arguments;
+        EXPECT_NE(arguments.find(second["file"].get<std::string>()), std::string::npos);
+    } else
+        std::printf("[   NOTE   ] espeak-ng is not installed: the video has the narration on screen and a silent sound track\n");
+    // No private path in what the manifest records of the command.
+    EXPECT_EQ(video["arguments"].dump().find(out_.path().toStdString()), std::string::npos);
+
+    // The picture: frames of the window itself, and the narration overlay is in them.
+    const json frames = readJson(runFolder() + QStringLiteral("/frames/frames.json"));
+    ASSERT_TRUE(frames["frames"].is_array());
+    QString before, during;
+    for (const auto& f : frames["frames"]) {
+        const QString name = runFolder() + QStringLiteral("/frames/") + QString::fromStdString(f["frame"].get<std::string>());
+        if (f["step"] == "start" && before.isEmpty())
+            before = name;
+        if (f["step"] == "field")
+            during = name;  // the last frame of the narrated calculation
+    }
+    ASSERT_FALSE(before.isEmpty());
+    ASSERT_FALSE(during.isEmpty());
+    const QImage plain(before), narrated(during);
+    ASSERT_FALSE(narrated.isNull());
+    EXPECT_EQ(narrated.size(), plain.size());
+    // The overlay's panel is dark blue and most of the window wide: rows of it are in the narrated
+    // frame, and none in the frame taken before anything was said.
+    const auto panelRows = [](const QImage& image) {
+        int rows = 0;
+        for (int y = 0; y < image.height(); ++y) {
+            int blue = 0;
+            for (int x = 0; x < image.width(); x += 4) {
+                const QColor c = image.pixelColor(x, y);
+                if (c.red() < 60 && c.blue() > c.red() + 12 && c.blue() < 100)
+                    ++blue;
+            }
+            if (blue * 4 > image.width() / 2)
+                ++rows;
+        }
+        return rows;
+    };
+    EXPECT_GE(panelRows(narrated), 30) << "the narration overlay is in the frame";
+    EXPECT_EQ(panelRows(plain), 0) << "and it was not there before the narration";
+    EXPECT_TRUE(shown.isValid());
+
+    // The file itself: H.264 picture, a sound track, as long as the manifest says.
+    const QString probe = QString::fromStdString(findProgram("ffprobe"));
+    if (!probe.isEmpty()) {
+        QProcess p;
+        p.start(probe, {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"), QStringLiteral("stream=codec_name,codec_type:format=duration"),
+                        QStringLiteral("-of"), QStringLiteral("json"), file});
+        ASSERT_TRUE(p.waitForFinished(30000));
+        const json info = json::parse(p.readAllStandardOutput().toStdString(), nullptr, false);
+        ASSERT_TRUE(info.is_object());
+        std::set<std::string> codecs;
+        for (const auto& stream : info["streams"])
+            codecs.insert(stream["codec_name"].get<std::string>());
+        EXPECT_TRUE(codecs.count("h264"));
+        EXPECT_TRUE(codecs.count("aac"));
+        EXPECT_NEAR(std::stod(info["format"]["duration"].get<std::string>()), video["seconds"].get<double>(), 0.15);
+    }
+}
+
+// A missing or failing encoder is a stated result: the run is kept, the frames and clips are
+// kept, and nothing pretends there is a video.
+TEST_F(DemoWalkthroughTest, AMissingEncoderIsReportedAndTheFramesAreKept)
+{
+    const DemoSequence s = sequenceOf({{{"id", "say"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "Shown and recorded."}}});
+    VoiceTools none = demos().voiceTools();
+    none.encoder.clear();
+    demos().setVoiceTools(none);
+    demos().setVideo(true);
+    demos().setFrameRate(10.0);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 30000));
+    EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed"));
+    json j = manifest();
+    EXPECT_EQ(j["video"]["requested"], true);
+    EXPECT_EQ(j["video"]["status"], "not-assembled");
+    EXPECT_NE(j["video"]["reason"].get<std::string>().find("ffmpeg was not found"), std::string::npos);
+    EXPECT_TRUE(demos().videoPath().isEmpty());
+    EXPECT_TRUE(QDir(runFolder()).entryList({QStringLiteral("*.mp4")}).isEmpty());
+    // What a video would be made from is there.
+    EXPECT_TRUE(QFile::exists(runFolder() + QStringLiteral("/frames/frames.json")));
+    EXPECT_GE(j["frames"]["count"].get<int>(), 2);
+    EXPECT_DOUBLE_EQ(demos().frameRate(), 10.0);  // a rate that was set stays set
+
+    // An encoder that fails: reported with the status, and no half-written file is left.
+    const std::string failing = findProgram("false");
+    if (!failing.empty()) {
+        none.encoder = failing;
+        demos().setVoiceTools(none);
+        QSignalSpy second(&demos(), &DemoController::runFinished);
+        ASSERT_TRUE(demos().start(s));
+        ASSERT_TRUE(waitUntil([&] { return second.count() == 1; }, 30000));
+        EXPECT_EQ(second.front().at(0).toString(), QStringLiteral("completed"));
+        j = manifest();
+        EXPECT_EQ(j["video"]["status"], "failed");
+        EXPECT_NE(j["video"]["reason"].get<std::string>().find("ffmpeg failed"), std::string::npos);
+        EXPECT_TRUE(QDir(runFolder()).entryList({QStringLiteral("*.mp4")}).isEmpty());
+    }
+    // A run that does not complete gets no video, and says why.
+    none.encoder = tools_.encoder;
+    demos().setVoiceTools(none);
+    const DemoSequence broken = sequenceOf({{{"id", "say"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}, {"narration", "Before it fails."}},
+                                            {{"id", "fail"}, {"action", "open-project"}, {"params", {{"path", "examples/no-such-project.resonant"}}}}});
+    QSignalSpy third(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(broken));
+    ASSERT_TRUE(waitUntil([&] { return third.count() == 1; }, 30000));
+    EXPECT_EQ(third.front().at(0).toString(), QStringLiteral("failed"));
+    j = manifest();
+    EXPECT_EQ(j["video"]["status"], "not-assembled");
+    EXPECT_NE(j["video"]["reason"].get<std::string>().find("did not complete"), std::string::npos);
+}
+
+// A tour: several demonstrations one after the other, each an ordinary run; optional stops that
+// do not exist are passed with the reason; recorded, the stops' videos are joined into one.
+TEST_F(DemoWalkthroughTest, ATourWalksSeveralDemonstrationsAndRecordsEachStop)
+{
+    demos().setResourceRoot(smallLibrary(true));
+    ASSERT_TRUE(demos().library().errors.empty()) << demos().library().errors.front();
+    DemoStudioPanel& panel = window_->demoStudioPanel();
+    EXPECT_EQ(panel.tourIds(), QStringList{QStringLiteral("small-tour")});
+    EXPECT_FALSE(demos().startTour(QStringLiteral("no-such-tour")));
+
+    // Unattended and recorded.
+    const bool encoder = !tools_.encoder.empty();
+    demos().setVideo(true);
+    demos().setFrameRate(10.0);
+    demos().setPacing(DemoController::Pacing::None);  // the pacing of a recording is tested with one demonstration
+    QSignalSpy runs(&demos(), &DemoController::runFinished);
+    QSignalSpy tours(&demos(), &DemoController::tourFinished);
+    ASSERT_TRUE(demos().startTour(QStringLiteral("small-tour")));
+    EXPECT_TRUE(demos().tourActive());
+    EXPECT_FALSE(demos().startTour(QStringLiteral("small-tour")));  // one at a time
+    ASSERT_TRUE(waitUntil([&] { return tours.count() == 1; }, 180000));
+    EXPECT_EQ(tours.front().at(0).toString(), QStringLiteral("completed")) << tours.front().at(1).toString().toStdString();
+    EXPECT_FALSE(demos().tourActive());
+    EXPECT_EQ(runs.count(), 2);  // each stop is an ordinary run
+    EXPECT_EQ(demos().outputDirectory(), out_.path());  // the tour's folder was the runs' only while it lasted
+    const QString folder = QFileInfo(demos().tourManifestPath()).absolutePath();
+    EXPECT_TRUE(folder.startsWith(out_.path()));
+    const json tour = readJson(demos().tourManifestPath());
+    ASSERT_TRUE(tour.is_object());
+    EXPECT_EQ(tour["format"], kTourRunFormat);
+    EXPECT_EQ(tour["tour"], "small-tour");
+    EXPECT_EQ(tour["status"], "completed");
+    ASSERT_EQ(tour["stops"].size(), 3u);
+    EXPECT_EQ(tour["stops"][0]["demo"], "small-one");
+    EXPECT_EQ(tour["stops"][0]["status"], "completed");
+    // The optional stop that does not exist yet: passed, and the manifest says why.
+    EXPECT_EQ(tour["stops"][1]["demo"], "not-written-yet");
+    EXPECT_EQ(tour["stops"][1]["status"], "skipped");
+    EXPECT_NE(tour["stops"][1]["message"].get<std::string>().find("not in this installation"), std::string::npos);
+    EXPECT_EQ(tour["stops"][2]["demo"], "small-two");
+    EXPECT_EQ(tour["stops"][2]["status"], "completed");
+    for (int k : {0, 2}) {
+        // Each stop has its own run manifest, which knows its place in the tour and begins with the introduction.
+        const json run = readJson(folder + QLatin1Char('/') + QString::fromStdString(tour["stops"][k]["manifest"].get<std::string>()));
+        ASSERT_TRUE(run.is_object()) << k;
+        EXPECT_EQ(run["tour"]["id"], "small-tour");
+        EXPECT_EQ(run["tour"]["stops"], 3);
+        EXPECT_EQ(run["steps"][0]["id"], kTourIntroductionStep);
+        EXPECT_EQ(run["steps"][0]["narration"]["text"], k == 0 ? "First, a small one." : "The second small one");
+        EXPECT_EQ(run["steps"][1]["narration"]["text"], "The scene tree, on the left.");
+        EXPECT_EQ(run["status"], "completed");
+    }
+    if (encoder) {
+        // One video per stop, and the tour's: the stops' videos joined, nothing added.
+        EXPECT_EQ(tour["video"]["status"], "written") << tour["video"].dump();
+        ASSERT_EQ(tour["video"]["joined"].size(), 2u);
+        const QString video = folder + QStringLiteral("/small-tour.mp4");
+        ASSERT_TRUE(QFile::exists(video));
+        EXPECT_EQ(tour["video"]["sha256"], sha256OfFile(video.toStdString()));
+        for (const auto& part : tour["video"]["joined"])
+            EXPECT_TRUE(QFile::exists(folder + QLatin1Char('/') + QString::fromStdString(part.get<std::string>())));
+        const QString probe = QString::fromStdString(findProgram("ffprobe"));
+        if (!probe.isEmpty()) {
+            const auto seconds = [&](const QString& f) {
+                QProcess p;
+                p.start(probe, {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"), QStringLiteral("format=duration"),
+                                QStringLiteral("-of"), QStringLiteral("csv=p=0"), f});
+                p.waitForFinished(30000);
+                return p.readAllStandardOutput().trimmed().toDouble();
+            };
+            double parts = 0.0;
+            for (const auto& part : tour["video"]["joined"])
+                parts += seconds(folder + QLatin1Char('/') + QString::fromStdString(part.get<std::string>()));
+            EXPECT_NEAR(seconds(video), parts, 0.5);  // as long as its stops together
+        }
+    } else {
+        std::printf("[   NOTE   ] ffmpeg is not installed: the tour's video was not assembled\n");
+        EXPECT_EQ(tour["video"]["status"], "not-assembled");
+    }
+
+    // Live, from Demo Studio: each stop is introduced, and the presenter walks through all of them.
+    demos().setFrameRate(0.0);
+    panel.setRecording(false);
+    panel.setVoice(false);
+    panel.setPace(0);  // step by step
+    ASSERT_TRUE(panel.selectTour(QStringLiteral("small-tour")));
+    QSignalSpy waiting(&demos(), &DemoController::waitingForPresenter);
+    QSignalSpy live(&demos(), &DemoController::tourFinished);
+    QStringList said;
+    QObject::connect(&demos(), &DemoController::narrationChanged, window_.get(), [&](int, const QString& text) { said.append(text); });
+    ASSERT_TRUE(panel.runTour(true, false));
+    for (int expected = 1; expected <= 4; ++expected) {
+        ASSERT_TRUE(waitUntil([&] { return waiting.count() == expected; }, 30000)) << expected;
+        EXPECT_TRUE(overlay().isVisible());
+        demos().next();
+    }
+    ASSERT_TRUE(waitUntil([&] { return live.count() == 1; }, 30000));
+    EXPECT_EQ(live.front().at(0).toString(), QStringLiteral("completed"));
+    EXPECT_EQ(said, (QStringList{QStringLiteral("First, a small one."), QStringLiteral("The scene tree, on the left."), QStringLiteral("The second small one"),
+                                 QStringLiteral("The scene tree, on the left.")}));
+    EXPECT_TRUE(panel.statusText().contains(QStringLiteral("Tour finished: completed"))) << panel.statusText().toStdString();
+
+    // Stop ends a tour at the stop it is in.
+    QSignalSpy stopped(&demos(), &DemoController::tourFinished);
+    ASSERT_TRUE(panel.runTour(true, false));
+    ASSERT_TRUE(waitUntil([&] { return demos().isWaitingForPresenter(); }, 30000));
+    demos().stop();
+    ASSERT_TRUE(waitUntil([&] { return stopped.count() == 1; }, 30000));
+    EXPECT_EQ(stopped.front().at(0).toString(), QStringLiteral("cancelled"));
+    EXPECT_EQ(readJson(demos().tourManifestPath())["stops"].size(), 1u);
+}
+
+// The standard applies to the bundled demonstrations: one of them walked step by step from Demo
+// Studio, every narration shown in order; and the bundled tour is offered.
+TEST_F(DemoWalkthroughTest, ABundledDemonstrationIsWalkedStepByStepFromDemoStudio)
+{
+    DemoStudioPanel& panel = window_->demoStudioPanel();
+    EXPECT_TRUE(panel.tourIds().contains(QStringLiteral("standard-tour")));
+    EXPECT_EQ(panel.pace(), 0);  // step by step is how Demo Studio walks a demonstration
+    ASSERT_TRUE(panel.selectProfile(QStringLiteral("demo-b-acoustic-focusing")));
+    const LoadedDemo* demo = demos().library().find("demo-b-acoustic-focusing");
+    ASSERT_NE(demo, nullptr);
+    QStringList expected;
+    for (const DemoStep& step : demo->sequence.steps)
+        if (!narrationText(step).empty())
+            expected.append(QString::fromStdString(narrationText(step)));
+    ASSERT_GE(expected.size(), 5);
+    panel.setVoice(false);
+    QStringList said, provenances;
+    QObject::connect(&demos(), &DemoController::narrationChanged, window_.get(), [&](int, const QString& text, const QString& provenance) {
+        said.append(text);
+        provenances.append(provenance);
+    });
+    QSignalSpy waiting(&demos(), &DemoController::waitingForPresenter);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(panel.run(true, false));
+    int answered = 0;
+    ASSERT_TRUE(waitUntil(
+        [&] {
+            if (waiting.count() > answered) {
+                // What is on screen is the step's narration, and the audience can read it.
+                EXPECT_TRUE(overlay().isVisible());
+                EXPECT_EQ(overlay().text(), said.back());
+                answered = waiting.count();
+                demos().next();
+            }
+            return finished.count() == 1;
+        },
+        300000));
+    EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    EXPECT_EQ(said, expected);
+    EXPECT_EQ(answered, expected.size());  // every narrated step waited for Next
+    EXPECT_TRUE(provenances.contains(QStringLiteral("idealized")));  // the model's idealization is on screen with its result
+    for (const StepRun& s : demos().lastRun().steps)
+        EXPECT_EQ(s.outcome, StepOutcome::Done) << s.id << ": " << s.message;
+}

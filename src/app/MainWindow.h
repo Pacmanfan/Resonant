@@ -59,6 +59,7 @@ class AutomationServerDialog;
 class WorkflowsDialog;
 class DemoController;
 class DemoStudioPanel;
+class NarrationOverlay;
 class PresenterOverlay;
 class QActionGroup;
 class QDialog;
@@ -144,6 +145,7 @@ public:
     DemoController& demos() { return *demos_; }
     DemoStudioPanel& demoStudioPanel();
     PresenterOverlay& presenterOverlay();
+    NarrationOverlay& narrationOverlay() { return *narrationOverlay_; }  // what a demonstration step says, over the window (RES-DEMO-013)
     void setPresenterMode(bool on);
     bool presenterMode() const { return presenter_; }
 
@@ -228,6 +230,7 @@ private:
     std::unique_ptr<resonant::plugins::PluginManager> plugins_;
     QJsonArray pythonExtensions_;
     DemoController* demos_ = nullptr;
+    NarrationOverlay* narrationOverlay_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;

@@ -1,5 +1,6 @@
 #include "matter/ArchitectureElements.h"
 
+#include "matter/Families.h"
 #include "project/Project.h"
 
 #include <algorithm>
@@ -317,6 +318,18 @@ FeatureFraction featureFraction(const Architecture& a, const Feature& f)
         out.note = "the feature's own volume fraction (" + f.volumeFraction->provenance + ")";
         return out;
     }
+    // A lattice or a cellular zone of a family fills its host region with its relative density.
+    if (!f.family.empty()) {
+        auto density = familyDensityOf(f);
+        if (density) {
+            out.value = density.value().value;
+            out.basis = "family";
+            out.note = "the relative density of the " + f.family + " family, " + density.value().method;
+        } else {
+            out.note = density.message();
+        }
+        return out;
+    }
     auto body = bodyVolume(f);
     const auto host = regionVolume(a, f.region);
     if (body && f.count && host) {
@@ -387,6 +400,9 @@ void validateFeatures(const Architecture& a, const Project* project, std::vector
                     error("bad-dimension", f.id, "the struts or walls of '" + f.id + "' are not thinner than its cell");
             }
         }
+        if (!f.family.empty() && findFamily(f.family))
+            if (auto parameters = familyParametersOf(f); !parameters)
+                error("family-does-not-fit", f.id, parameters.message());
         for (const auto& [key, v] : f.dimensions) {
             if (!(v.value > 0.0))
                 error("bad-dimension", f.id, "the " + key + " of '" + f.id + "' is not positive");

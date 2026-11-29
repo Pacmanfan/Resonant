@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261128-058",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:20-05:00",
+  "created_utc": "2026-11-28T16:37:20+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.1 Acoustic source\n\nSupport an acoustic excitation source with configurable:\n\n- Frequency.\n- Amplitude.\n- Phase.\n- Waveform.\n- Source position.\n- Direction.\n- Duration.\n- Spatial distribution.\n\nSupport at least:\n\n- Harmonic excitation.\n- Transient excitation.\n- Frequency sweep.\n\nWhere supported by the acoustic engine, expose monopole, dipole, and distributed source models.\n\nClearly distinguish prescribed acoustic excitation from a source whose dynamics are themselves modeled.\n\n## 2.2 Acoustic environment\n\nSupport configurable:\n\n- Fluid density.\n- Speed of sound.\n- Acoustic impedance.\n- Damping or attenuation.\n- Boundary conditions.\n- Ambient pressure.\n\nProvide a reference air configuration.\n\nAllow alternative fluid properties where the acoustic solver supports them.\n\n## 3.1 Acoustic-to-mechanical coupling\n\nAcoustic pressure must produce the appropriate mechanical loading on the resonator.\n\nSupport the applicable pressure distribution and surface loading.\n\nWhere the mechanical model uses modal coordinates, calculate generalized forces consistently from the pressure field and mode shapes.\n\nDo not replace spatially varying loading with an arbitrary scalar force unless the approximation is explicitly declared.",
+  "file": "requests/inbox/2026-11-28-2-1-acoustic-source-support-an-req-chat-20261128-058.md",
+  "attachments": [],
+  "context": "Step 2 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Acoustic excitation and boundary coupling. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "4a003852b753d23a6a676ac02a378bb3eb92cef0e9dc6ffedea2f3444c09c39b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support, configurable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support an acoustic excitation source with configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support an acoustic excitation source with configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support at least:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where supported by the acoustic engine, expose monopole, dipole, and distributed source models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a reference air configuration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow alternative fluid properties where the acoustic solver supports them."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the applicable pressure distribution and surface loading."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000053"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T08:50:46.869938+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000053",
+        "at": "2026-11-29T08:50:46.611286+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5e2e5c61013646c41e59b50e6356cc1cd28edbdccf4ae6c64d4e1070bc197e39",
+        "test_runs": [
+          "20261129T033708-996249"
+        ]
+      }
+    ]
+  }
+}

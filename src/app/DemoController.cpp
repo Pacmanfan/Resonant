@@ -21,12 +21,15 @@
 #include "MainWindow.h"
 #include "MechanicsController.h"
 #include "MechanicsPanel.h"
+#include "NarrationOverlay.h"
+#include "NarrationVoice.h"
 #include "OptimizationController.h"
 #include "OptimizationPanel.h"
 #include "PythonConsole.h"
 #include "PythonSession.h"
 #include "ViewportWidget.h"
 #include "automation/WorkflowEngine.h"
+#include "demo/Recording.h"
 #include "coupling/WorkflowActions.h"
 #include "foundation/Log.h"
 #include "foundation/Time.h"
@@ -36,12 +39,14 @@
 
 #include <QApplication>
 #include <cmath>
+#include <map>
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
 #include <QPainter>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QStatusBar>
 
@@ -51,6 +56,7 @@ using json = nlohmann::json;
 
 namespace {
 constexpr double kPi = 3.14159265358979323846;
+constexpr double kNarrationGap = 0.6;  // a breath between two narrations, in seconds
 
 QString qs(const std::string& s)
 {
@@ -94,7 +100,7 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
 {
     timeout_.setSingleShot(true);
     connect(&timeout_, &QTimer::timeout, this, [this] {
-        if (!running_ || wait_ == Wait::None || wait_ == Wait::Presenter)
+        if (!running_ || wait_ == Wait::None || wait_ == Wait::Presenter || wait_ == Wait::Narration || wait_ == Wait::Video)
             return;
         for (const Id& id : jobs_)
             window_.controller().cancelJob(id);
@@ -104,12 +110,25 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
     connect(&frameTimer_, &QTimer::timeout, this, [this] { captureFrame(); });
+    voicePlayer_ = new NarrationVoice(this);
+    holdTimer_.setSingleShot(true);
+    connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
+    connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
+    // Lines a voice engine has spoken are kept with the user's cached data, never with the project.
+    const QByteArray cache = qgetenv("RESONANT_NARRATION_CACHE");
+    narrationCache_ = cache.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/narration") : QString::fromLocal8Bit(cache);
 }
 
 DemoController::~DemoController()
 {
     clearWait();
+    for (QProcess* process : {encoder_, tourJoin_})
+        if (process) {
+            process->disconnect(this);
+            process->kill();
+            process->waitForFinished(2000);
+        }
 }
 
 void DemoController::setResourceRoot(const QString& root)
@@ -120,9 +139,10 @@ void DemoController::setResourceRoot(const QString& root)
 
 void DemoController::reloadLibrary()
 {
-    library_ = root_.isEmpty() ? DemoLibrary{{}, {"no resource root: the demonstrations were not found"}} : loadDemoLibrary(root_.toStdString());
+    library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}} : loadDemoLibrary(root_.toStdString());
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
+    emit libraryReloaded();
     emit stateChanged();
 }
 
@@ -166,14 +186,28 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     run_.sequenceVersion = sequence.version;
     run_.applicationVersion = kApplicationVersion;
     run_.startedUtc = utcNowIso8601();
+    run_.tour = tourInfo_;
+    tourInfo_ = json::object();
+    pending_.reset();
+    replayWait_ = false;
+    replayUntil_ = -1;
+    videoPath_.clear();
     const QString stamp = QString::fromStdString(run_.startedUtc).remove(QLatin1Char(':')).remove(QLatin1Char('-'));
     runDirectory_ = QDir(outputDirectory_).absoluteFilePath(qs(profile ? profile->id : sequence.id) + QLatin1Char('-') + stamp);
     QDir().mkpath(runDirectory_);
     manifestPath_.clear();
+    // The narration clips are ready before the run's clock starts: preparing them is not part of the picture.
+    prepareNarration();
+    if (video_ && frameRate_ <= 0.0) {
+        frameRate_ = 30.0;  // a video needs frames
+        frameRateFromVideo_ = true;
+    }
     runStart_ = std::chrono::steady_clock::now();
     frameIndex_ = json::array();
     if (frameRate_ > 0.0) {
-        frameSize_ = window_.size();
+        // One frame size for a run, and for every stop of a tour (its videos are joined).
+        frameSize_ = tourActive_ && tourFrameSize_.isValid() ? tourFrameSize_ : window_.size();
+        tourFrameSize_ = frameSize_;
         QDir().mkpath(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames")));
         frameTimer_.setTimerType(Qt::PreciseTimer);
         frameTimer_.start(static_cast<int>(std::lround(1000.0 / frameRate_)));
@@ -190,8 +224,10 @@ void DemoController::scheduleStep()
 {
     // The next step runs from the event loop, so the interface stays live and
     // every event of the previous step has been delivered.
-    QTimer::singleShot(0, this, [this] {
-        if (!running_)
+    // Only the newest request counts: Back or Next may ask again before an earlier one ran.
+    const int token = ++scheduleToken_;
+    QTimer::singleShot(0, this, [this, token] {
+        if (!running_ || token != scheduleToken_)
             return;
         if (stopRequested_) {
             finishRun(QStringLiteral("cancelled"), QStringLiteral("stopped by the user"));
@@ -210,6 +246,10 @@ void DemoController::scheduleStep()
 
 void DemoController::runStep()
 {
+    if (index_ <= replayUntil_) {
+        replayStep();  // Back was used: the step has run and is shown again
+        return;
+    }
     const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
     stepStart_ = std::chrono::steady_clock::now();
     StepRun record;
@@ -218,6 +258,25 @@ void DemoController::runStep()
     record.startedUtc = utcNowIso8601();
     record.caption = step.caption;
     record.provenance = step.provenance;
+    if (hasNarration(index_)) {
+        // The narration as it is given: what is said, where the statement comes from, and which voice says it.
+        const StepVoice& v = voices_[static_cast<size_t>(index_)];
+        record.narration = {{"text", v.text.toStdString()},
+                            {"provenance", narrationProvenance(step)},
+                            {"source", std::string(toString(v.source))},
+                            {"seconds", v.seconds},
+                            {"timing", v.source == VoiceSource::None ? "reading time of the text" : "duration of the clip"},
+                            {"startSeconds", std::chrono::duration<double>(stepStart_ - runStart_).count()}};
+        if (!v.file.isEmpty())
+            record.narration["file"] = v.file.toStdString();
+        if (!v.engine.isEmpty()) {
+            record.narration["engine"] = v.engine.toStdString();  // a name, never a path
+            if (v.cached)
+                record.narration["cached"] = true;  // spoken by the engine in an earlier run: the same text, the same clip
+        }
+        if (!v.reason.isEmpty())
+            record.narration["reason"] = v.reason.toStdString();
+    }
     run_.steps.push_back(record);
     if (!step.notes.empty())
         run_.notes.push_back(step.id + ": " + step.notes);
@@ -225,6 +284,7 @@ void DemoController::runStep()
     caption_ = step.caption.empty() ? QString() : QStringLiteral("[%1] %2").arg(qs(step.provenance), qs(step.caption));
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
+    showNarration(index_);
     emit stepStarted(index_);
     emit stateChanged();
     const json& p = step.params;
@@ -263,7 +323,7 @@ void DemoController::runStep()
         status = checkExpect(p, result);
     else if (a == "pause") {
         const QString text = qs(str(p, "text", step.description));
-        if (attended_) {
+        if (attended_ && pacing_ != Pacing::FollowNarration) {
             wait_ = Wait::Presenter;
             emit waitingForPresenter(index_, text);
             emit stateChanged();
@@ -305,6 +365,36 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
             text = qs(s.message());
         }
     }
+    // The caption is on show again once the action is done (a calculation writes its own status meanwhile).
+    if (!caption_.isEmpty())
+        window_.statusBar()->showMessage(caption_);
+    // The narration sets the pace of a narrated step whose action is done (RES-DEMO-013).
+    if (ok && !stopRequested_ && hasNarration(index_)) {
+        if (pacing_ == Pacing::WaitForNext && attended_ && step.action != "pause") {
+            pending_ = Pending{text, std::move(result)};
+            wait_ = Wait::Presenter;
+            emit waitingForPresenter(index_, narration_);
+            emit stateChanged();
+            return;  // next() completes it
+        }
+        if (pacing_ == Pacing::FollowNarration) {
+            const double elapsed = std::chrono::duration<double>(std::chrono::steady_clock::now() - stepStart_).count();
+            const double remaining = voices_[static_cast<size_t>(index_)].seconds + kNarrationGap - elapsed;
+            if (remaining > 0.01) {
+                pending_ = Pending{text, std::move(result)};
+                wait_ = Wait::Narration;
+                holdTimer_.start(static_cast<int>(std::ceil(remaining * 1000.0)));
+                emit stateChanged();
+                return;  // the end of the narration completes it
+            }
+        }
+    }
+    completeStep(ok, text, std::move(result));
+}
+
+void DemoController::recordStep(bool ok, const QString& text, json result)
+{
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
     StepRun& record = run_.steps.back();
     record.outcome = ok ? StepOutcome::Done : (stopRequested_ ? StepOutcome::Cancelled : StepOutcome::Failed);
     record.message = text.toStdString();
@@ -313,6 +403,12 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
     logInfo("demo", step.id + ": " + std::string(toString(record.outcome)) + (text.isEmpty() ? "" : " - " + text.toStdString()));
     emit stepFinished(index_, ok, text);
     emit stateChanged();
+}
+
+void DemoController::completeStep(bool ok, const QString& text, json result)
+{
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    recordStep(ok, text, std::move(result));
     if (!ok && stopRequested_) {
         finishRun(QStringLiteral("cancelled"), QStringLiteral("stopped by the user"));
         return;
@@ -327,8 +423,12 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
 void DemoController::finishRun(const QString& status, const QString& message)
 {
     clearWait();
-    running_ = false;
+    holdTimer_.stop();
+    wait_ = Wait::None;
+    pending_.reset();
+    replayWait_ = false;
     paused_ = false;
+    hideNarration();
     // Steps never reached are recorded as skipped (a failed run shows where it stopped).
     for (int k = static_cast<int>(run_.steps.size()); k < stepCount(); ++k) {
         StepRun skipped;
@@ -344,11 +444,52 @@ void DemoController::finishRun(const QString& status, const QString& message)
     if (!caption_.isEmpty())
         window_.statusBar()->clearMessage();
     caption_.clear();
+    // The video is part of the run: it is assembled before the run is reported finished.
+    if (video_ && beginVideo())
+        return;
+    concludeRun();
+}
+
+void DemoController::concludeRun()
+{
+    running_ = false;
+    paused_ = false;
+    wait_ = Wait::None;
+    if (frameRateFromVideo_) {
+        frameRate_ = 0.0;
+        frameRateFromVideo_ = false;
+    }
+    const QString status = qs(run_.status), message = qs(run_.message);
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
     exportManifest(manifestPath_);
     logInfo("demo", "finished " + run_.sequenceId + ": " + run_.status + (message.isEmpty() ? "" : " - " + message.toStdString()));
     emit runFinished(status, message);
     emit stateChanged();
+    if (!tourActive_ || tourAt_ < 0 || tourAt_ >= static_cast<int>(tourStops_.size()))
+        return;
+    // A stop of a tour: recorded, then the next one (a stop that did not complete ends the tour).
+    const QDir tourFolder(tourDirectory_);
+    json stop = {{"demo", tourStops_[static_cast<size_t>(tourAt_)].entry.demo},
+                 {"status", run_.status},
+                 {"message", run_.message},
+                 {"manifest", tourFolder.relativeFilePath(manifestPath_).toStdString()},
+                 {"voice", run_.narration.value("voice", std::string("none"))}};
+    if (run_.video.value("status", std::string()) == "written") {
+        const QString video = tourFolder.relativeFilePath(videoPath_);
+        stop["video"] = video.toStdString();
+        tourVideos_.append(video);
+        tourVideosHaveAudio_ = tourVideosHaveAudio_ && run_.video.value("audio", false);
+    } else if (!run_.video.empty())
+        stop["videoMissing"] = run_.video.value("reason", std::string());
+    tourRecord_["stops"].push_back(stop);
+    if (run_.status != "completed") {
+        finishTour(status, QStringLiteral("stopped at '%1': %2").arg(qs(run_.profileId), message));
+        return;
+    }
+    QTimer::singleShot(0, this, [this] {
+        if (tourActive_ && !running_)
+            advanceTour();
+    });
 }
 
 bool DemoController::exportManifest(const QString& path) const
@@ -362,12 +503,41 @@ bool DemoController::exportManifest(const QString& path) const
 
 void DemoController::next()
 {
-    if (wait_ == Wait::Presenter) {
+    if (wait_ == Wait::Presenter || wait_ == Wait::Narration) {
+        // Next also cuts a narration short: the presenter decides.
+        const bool presenter = wait_ == Wait::Presenter;
+        holdTimer_.stop();
         wait_ = Wait::None;
-        json result = {{"presenter", "continued"}};
-        finishStep(true, QString(), result);
+        voicePlayer_->stop();
+        paused_ = false;  // Next is also the way on from a pause
+        if (replayWait_) {
+            replayWait_ = false;
+            scheduleStep();
+        } else if (pending_) {
+            Pending p = std::move(*pending_);
+            pending_.reset();
+            completeStep(true, p.text, std::move(p.result));
+        } else if (presenter) {
+            json result = {{"presenter", "continued"}};
+            finishStep(true, QString(), result);
+        }
     } else if (paused_)
         resume();
+}
+
+void DemoController::endHold()
+{
+    if (!running_ || wait_ != Wait::Narration)
+        return;
+    wait_ = Wait::None;
+    if (replayWait_) {
+        replayWait_ = false;
+        scheduleStep();
+    } else if (pending_) {
+        Pending p = std::move(*pending_);
+        pending_.reset();
+        completeStep(true, p.text, std::move(p.result));
+    }
 }
 
 void DemoController::pause()
@@ -390,9 +560,32 @@ void DemoController::resume()
 
 void DemoController::stop()
 {
-    if (!running_)
+    if (!running_) {
+        if (tourJoin_)
+            tourJoin_->kill();  // its end concludes the tour as cancelled
         return;
+    }
     stopRequested_ = true;
+    if (wait_ == Wait::Video) {
+        if (encoder_)
+            encoder_->kill();  // its end concludes the run; the partial file is removed
+        return;
+    }
+    if (replayWait_ || pending_) {
+        // The step's own action is done: it stays done, and the run ends as cancelled.
+        holdTimer_.stop();
+        wait_ = Wait::None;
+        if (pending_) {
+            Pending p = std::move(*pending_);
+            pending_.reset();
+            stopRequested_ = false;  // the step is recorded as it ended
+            recordStep(true, p.text, std::move(p.result));
+            stopRequested_ = true;
+        }
+        replayWait_ = false;
+        finishRun(QStringLiteral("cancelled"), QStringLiteral("stopped by the user"));
+        return;
+    }
     if (wait_ == Wait::Jobs) {
         for (const Id& id : jobs_)
             window_.controller().cancelJob(id);
@@ -438,7 +631,7 @@ void DemoController::clearWait()
     collect_ = nullptr;
     failureText_ = nullptr;
     pythonRequest_ = 0;
-    if (wait_ != Wait::Presenter)
+    if (wait_ != Wait::Presenter && wait_ != Wait::Narration && wait_ != Wait::Video)
         wait_ = Wait::None;
 }
 
@@ -836,6 +1029,10 @@ Status DemoController::doCapture(const json& p, const DemoStep& step, json& resu
     if (p.contains("size") && p["size"].is_array() && p["size"].size() == 2 && widget->isWindow())
         widget->resize(p["size"][0].get<int>(), p["size"][1].get<int>());
     window_.statusBar()->clearMessage();
+    // A screenshot shows the application, not the narration of the step that takes it.
+    NarrationOverlay& overlay = window_.narrationOverlay();
+    const bool narrated = overlay.isVisible();
+    overlay.hide();
     widget->show();
     widget->raise();
     // Lay out and draw everything that is pending (the viewport renders on grab).
@@ -843,6 +1040,10 @@ Status DemoController::doCapture(const json& p, const DemoStep& step, json& resu
         QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     window_.viewport().refresh();
     const QImage image = widget->grab().toImage();
+    if (narrated) {
+        overlay.show();
+        overlay.raise();
+    }
     if (temporary)
         temporary->close();
     if (image.isNull())
@@ -1209,4 +1410,526 @@ bool DemoController::beginPython(const json& p, QString& error)
         });
     }));
     return true;
+}
+
+// --- narration (RES-DEMO-013, RES-DEMO-014) -----------------------------------
+
+VoiceTools DemoController::voiceTools() const
+{
+    return voicePlayer_->tools();
+}
+
+void DemoController::setVoiceTools(const VoiceTools& tools)
+{
+    voicePlayer_->setTools(tools);
+}
+
+bool DemoController::hasNarration(int index) const
+{
+    return index >= 0 && index < static_cast<int>(voices_.size()) && !voices_[static_cast<size_t>(index)].text.isEmpty();
+}
+
+int DemoController::previousNarrated(int index) const
+{
+    for (int k = std::min(index, stepCount()) - 1; k >= 0; --k)
+        if (hasNarration(k))
+            return k;
+    return -1;
+}
+
+void DemoController::prepareNarration()
+{
+    voices_.assign(sequence_.steps.size(), StepVoice{});
+    const VoiceTools tools = voicePlayer_->tools();
+    struct Planned {
+        size_t step;
+        VoicePlan plan;
+        QString file, cached;
+    };
+    std::vector<Planned> planned;
+    for (size_t k = 0; k < sequence_.steps.size(); ++k) {
+        const DemoStep& step = sequence_.steps[k];
+        StepVoice& v = voices_[k];
+        v.text = qs(narrationText(step));
+        if (v.text.isEmpty())
+            continue;
+        Planned p{k, planVoice(step, root_.toStdString(), tools, voice_), {}, {}};
+        v.source = p.plan.source;
+        v.reason = qs(p.plan.reason);
+        v.engine = qs(p.plan.engine);
+        // A clip per narrated step in the run folder, named by its position and step.
+        QString name = qs(step.id);
+        for (QChar& c : name)
+            if (!c.isLetterOrNumber() && c != QLatin1Char('-') && c != QLatin1Char('_'))
+                c = QLatin1Char('_');
+        v.file = QStringLiteral("narration/%1-%2.wav").arg(k + 1, 3, 10, QLatin1Char('0')).arg(name);
+        p.file = QDir(runDirectory_).absoluteFilePath(v.file);
+        if (v.source != VoiceSource::None)
+            QDir().mkpath(QFileInfo(p.file).absolutePath());
+        planned.push_back(std::move(p));
+    }
+    // The configured voice engine: a line it has spoken before is taken from the cache (the same
+    // text, the same engine: the same clip); the others are spoken now, in one start of the engine
+    // when the command takes a list.
+    const QDir cache(QDir(narrationCache_).absoluteFilePath(qs(tools.voiceEngine.empty() ? std::string(kUnnamedEngine) : tools.voiceEngine)));
+    QList<QPair<QString, QString>> toSpeak;
+    for (Planned& p : planned) {
+        if (!p.plan.command)
+            continue;
+        cache.mkpath(QStringLiteral("."));
+        StepVoice& v = voices_[p.step];
+        p.cached = cache.absoluteFilePath(qs(voiceCacheName(p.plan.engine, v.text.toStdString())));
+        if (wavSeconds(p.cached.toStdString()))
+            v.cached = true;
+        else {
+            QFile::remove(p.cached);
+            bool listed = false;
+            for (const auto& line : toSpeak)
+                listed = listed || line.first == p.cached;
+            if (!listed)
+                toSpeak.append({p.cached, v.text});
+        }
+    }
+    QString commandFailure;
+    if (!toSpeak.isEmpty()) {
+        logInfo("demo", "narration: " + std::to_string(toSpeak.size()) + " line(s) to be spoken by the voice engine '" + tools.voiceEngine + "'");
+        if (voiceCommandIsBatch(tools.voiceCommand)) {
+            if (Status s = voicePlayer_->speakBatchWithCommand(toSpeak, cache.absoluteFilePath(QStringLiteral("lines-to-speak.tsv"))); !s)
+                commandFailure = qs(s.message());
+        } else
+            for (const auto& line : toSpeak)
+                if (auto seconds = voicePlayer_->speakWithCommand(line.second, line.first); !seconds) {
+                    commandFailure = qs(seconds.message());
+                    QFile::remove(line.first);
+                }
+    }
+    int recorded = 0, none = 0;
+    std::map<std::string, int> synthesized;
+    for (Planned& p : planned) {
+        const DemoStep& step = sequence_.steps[p.step];
+        StepVoice& v = voices_[p.step];
+        const auto unusable = [&](const QString& why) {
+            v.source = VoiceSource::None;
+            v.reason = why;
+            QFile::remove(p.file);
+        };
+        if (v.source == VoiceSource::Recorded) {
+            QFile::remove(p.file);
+            auto seconds = QFile::copy(qs(p.plan.file), p.file) ? wavSeconds(p.file.toStdString()) : Result<double>::failure("it could not be copied into the run folder");
+            if (seconds)
+                v.seconds = seconds.value();
+            else
+                unusable(QStringLiteral("the recording %1 cannot be used (%2): the narration is shown on screen only").arg(qs(step.narration.audio), qs(seconds.message())));
+        } else if (v.source == VoiceSource::Synthesized) {
+            bool spoken = false;
+            QString failure;
+            if (p.plan.command) {
+                QFile::remove(p.file);
+                auto seconds = QFile::copy(p.cached, p.file) ? wavSeconds(p.file.toStdString()) : Result<double>::failure("the voice command wrote no usable clip for this line");
+                if (seconds) {
+                    v.seconds = seconds.value();
+                    spoken = true;
+                } else {
+                    // The configured voice did not speak this line: said so, and the next source is used.
+                    failure = QStringLiteral("the configured voice engine '%1' did not speak this line (%2)")
+                                  .arg(v.engine, commandFailure.isEmpty() ? qs(seconds.message()) : commandFailure);
+                    logWarning("demo", step.id + ": " + failure.toStdString());
+                    v.cached = false;
+                    v.engine = tools.synthesizer.empty() ? QString() : QString::fromLatin1(kEspeakEngine);
+                }
+            }
+            if (!spoken && !tools.synthesizer.empty()) {
+                if (auto seconds = voicePlayer_->synthesize(v.text, p.file); seconds) {
+                    v.seconds = seconds.value();
+                    spoken = true;
+                    if (!failure.isEmpty())
+                        v.reason = failure + QStringLiteral("; espeak-ng was used instead");
+                } else
+                    failure = failure.isEmpty() ? qs(seconds.message()) : failure + QStringLiteral("; ") + qs(seconds.message());
+            }
+            if (!spoken)
+                unusable(QStringLiteral("%1: the narration is shown on screen only").arg(failure));
+        }
+        if (v.source == VoiceSource::None) {
+            v.file.clear();
+            v.engine.clear();
+            v.seconds = readingSeconds(v.text.toStdString());
+            ++none;
+            if (voice_)
+                logWarning("demo", step.id + ": no voice - " + v.reason.toStdString());
+        } else if (v.source == VoiceSource::Recorded)
+            ++recorded;
+        else
+            ++synthesized[v.engine.toStdString()];
+    }
+    run_.narration = voiceStatement(recorded, synthesized, none, tools, voice_);
+    run_.narration["pacing"] = pacing_ == Pacing::FollowNarration ? "each narrated step holds for the duration of its narration"
+                               : pacing_ == Pacing::WaitForNext && attended_ ? "each narrated step waits for the presenter's Next"
+                               : attended_ ? "narration pauses wait for the presenter's Next" : "none: steps follow one another at once";
+}
+
+void DemoController::showNarration(int index)
+{
+    if (!hasNarration(index))
+        return;  // what was said last stays on screen until the next narration
+    const StepVoice& v = voices_[static_cast<size_t>(index)];
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index)];
+    narration_ = v.text;
+    const QString provenance = qs(narrationProvenance(step));
+    voiceNote_ = v.source == VoiceSource::Recorded ? tr("voice: recorded") : v.source == VoiceSource::Synthesized ? tr("voice: synthesized (%1)").arg(v.engine) : tr("text only");
+    voicePlayer_->stop();
+    // A live walk-through speaks the clip; a recording puts it into the video's sound track instead.
+    if (v.source != VoiceSource::None && !video_ && (attended_ || pacing_ == Pacing::FollowNarration)) {
+        QString error;
+        if (!voicePlayer_->play(QDir(runDirectory_).absoluteFilePath(v.file), &error))
+            voiceNote_ += tr(" - not spoken: %1").arg(error);
+    }
+    const QString title = qs(profile_ ? profile_->name : sequence_.name);
+    window_.narrationOverlay().showNarration(title, index, stepCount(), narration_, provenance, qs(step.caption), voiceNote_);
+    updateOverlay();
+    emit narrationChanged(index, narration_, provenance);
+}
+
+void DemoController::hideNarration()
+{
+    voicePlayer_->stop();
+    narration_.clear();
+    window_.narrationOverlay().clearNarration();
+}
+
+void DemoController::updateOverlay()
+{
+    NarrationOverlay& overlay = window_.narrationOverlay();
+    overlay.setControlsVisible(attended_ && running_);
+    overlay.setPaused(paused_);
+    overlay.setWaiting(wait_ == Wait::Presenter);
+    overlay.setBackEnabled(canGoBack());
+    overlay.setHint(wait_ == Wait::Presenter ? tr("Next: Page Down  ·  Back: Page Up") : QString());
+}
+
+bool DemoController::canGoBack() const
+{
+    if (!running_ || wait_ == Wait::Jobs || wait_ == Wait::Python || wait_ == Wait::Video)
+        return false;
+    if (wait_ == Wait::None && !paused_)
+        return false;  // a step is about to run
+    return previousNarrated(index_) >= 0;
+}
+
+void DemoController::back()
+{
+    if (!canGoBack())
+        return;
+    const int target = previousNarrated(index_);
+    const std::string from = index_ >= 0 && index_ < stepCount() ? sequence_.steps[static_cast<size_t>(index_)].id : std::string();
+    holdTimer_.stop();
+    voicePlayer_->stop();
+    if (wait_ != Wait::None) {
+        const bool presenter = wait_ == Wait::Presenter;
+        wait_ = Wait::None;
+        if (replayWait_)
+            replayWait_ = false;
+        else if (pending_) {
+            Pending p = std::move(*pending_);
+            pending_.reset();
+            recordStep(true, p.text, std::move(p.result));  // its action is done and stays done
+        } else if (presenter)
+            recordStep(true, QString(), json{{"presenter", "went back"}});
+    }
+    replayUntil_ = std::max(replayUntil_, index_);
+    run_.navigation.push_back({{"action", "back"},
+                               {"from", from},
+                               {"to", sequence_.steps[static_cast<size_t>(target)].id},
+                               {"seconds", std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count()},
+                               {"note", "shown again: view actions run again, calculations are not repeated and nothing is un-computed"}});
+    paused_ = false;
+    index_ = target - 1;
+    emit stateChanged();
+    scheduleStep();
+}
+
+void DemoController::replayStep()
+{
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    stepStart_ = std::chrono::steady_clock::now();
+    caption_ = step.caption.empty() ? QString() : QStringLiteral("[%1] %2").arg(qs(step.provenance), qs(step.caption));
+    if (!caption_.isEmpty())
+        window_.statusBar()->showMessage(caption_);
+    showNarration(index_);
+    emit stepStarted(index_);
+    // What only changes the view is done again; what calculates or changes the project is not.
+    const std::string& a = step.action;
+    Status status = Status::success();
+    if (a == "workspace")
+        status = doWorkspace(step.params);
+    else if (a == "select")
+        status = doSelect(step.params);
+    else if (a == "camera")
+        status = doCamera(step.params);
+    else if (a == "visualization")
+        status = doVisualization(step.params);
+    else if (a == "show")
+        status = doShow(step.params);
+    else if (a == "help")
+        window_.showHelp(qs(str(step.params, "topic")));
+    else if (a == "presenter")
+        window_.setPresenterMode(step.params.value("on", true));
+    if (!status)
+        logWarning("demo", step.id + " (shown again): " + status.message());
+    emit stepFinished(index_, true, tr("shown again"));
+    if (hasNarration(index_)) {
+        if (pacing_ == Pacing::FollowNarration) {
+            replayWait_ = true;
+            wait_ = Wait::Narration;
+            holdTimer_.start(static_cast<int>(std::ceil((voices_[static_cast<size_t>(index_)].seconds + kNarrationGap) * 1000.0)));
+            emit stateChanged();
+            return;
+        }
+        if (attended_ && (pacing_ == Pacing::WaitForNext || a == "pause")) {
+            replayWait_ = true;
+            wait_ = Wait::Presenter;
+            emit waitingForPresenter(index_, narration_);
+            emit stateChanged();
+            return;
+        }
+    }
+    emit stateChanged();
+    scheduleStep();
+}
+
+// --- the video (RES-DEMO-015) -------------------------------------------------
+
+bool DemoController::beginVideo()
+{
+    run_.video = {{"requested", true}};
+    const auto refuse = [this](const std::string& reason) {
+        run_.video["status"] = "not-assembled";
+        run_.video["reason"] = reason;
+        logWarning("demo", "no video: " + reason);
+        return false;
+    };
+    if (run_.status != "completed")
+        return refuse("the run did not complete (" + run_.status + "): a video is assembled only from a completed run; the frames and narration clips are in the run folder");
+    const VoiceTools tools = voicePlayer_->tools();
+    if (tools.encoder.empty())
+        return refuse("ffmpeg was not found (on the PATH, or named by RESONANT_FFMPEG): the frames and narration clips are in the run folder");
+    VideoRequest request;
+    request.fps = frameRate_;
+    for (const json& f : frameIndex_)
+        request.frames.push_back({f.value("frame", std::string()), f.value("seconds", 0.0)});
+    for (const StepRun& s : run_.steps)
+        if (s.narration.contains("file"))
+            request.clips.push_back({s.id, s.narration.value("file", std::string()), s.narration.value("startSeconds", 0.0), s.narration.value("seconds", 0.0)});
+    const QString name = qs(run_.profileId.empty() ? run_.sequenceId : run_.profileId) + QStringLiteral(".mp4");
+    request.output = name.toStdString();
+    request.silentTrack = voice_;  // a voiced tour joins videos: each has a sound track, silent if need be
+    auto plan = planVideo(request);
+    if (!plan)
+        return refuse(plan.message());
+    QFile list(QDir(runDirectory_).absoluteFilePath(qs(request.frameList)));
+    if (!list.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return refuse("the frame list could not be written into the run folder");
+    list.write(QByteArray::fromStdString(plan.value().frameList));
+    list.close();
+    QStringList arguments;
+    for (const std::string& a : plan.value().arguments)
+        arguments.append(qs(a));
+    videoPlan_ = {{"file", request.output},
+                  {"seconds", plan.value().seconds},
+                  {"frames", plan.value().frames},
+                  {"fps", request.fps},
+                  {"size", json::array({frameSize_.width() - frameSize_.width() % 2, frameSize_.height() - frameSize_.height() % 2})},
+                  {"audio", plan.value().audio},
+                  {"narrationClips", request.clips.size()},
+                  {"encoder", "ffmpeg (H.264 video, AAC audio, MP4), run by the application"},
+                  {"arguments", plan.value().arguments},
+                  {"timing", "each captured frame at the time recorded in frames/frames.json; each narration clip at the time its step began"},
+                  {"narration", "in the picture (the overlay is part of the captured window) and, where a clip exists, in the sound track"}};
+    encoder_ = new QProcess(this);
+    encoder_->setWorkingDirectory(runDirectory_);
+    encoder_->setProcessChannelMode(QProcess::MergedChannels);
+    QProcess* process = encoder_;
+    connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus exit) {
+        videoFinished(code, exit != QProcess::NormalExit, QString::fromLocal8Bit(process->readAll()));
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart)
+            videoFinished(-1, true, process->errorString());
+    });
+    wait_ = Wait::Video;
+    logInfo("demo", "assembling the video " + request.output + " (" + std::to_string(plan.value().frames) + " frames)");
+    emit stateChanged();
+    encoder_->start(qs(tools.encoder), arguments);
+    return true;
+}
+
+void DemoController::videoFinished(int exitCode, bool crashed, const QString& errors)
+{
+    if (!encoder_)
+        return;
+    encoder_->deleteLater();
+    encoder_ = nullptr;
+    wait_ = Wait::None;
+    const QString file = QDir(runDirectory_).absoluteFilePath(qs(videoPlan_.value("file", std::string())));
+    if (stopRequested_) {
+        QFile::remove(file);  // never a half-written video
+        run_.video["status"] = "cancelled";
+        run_.video["reason"] = "stopped by the user while the video was being assembled; the frames and narration clips are in the run folder";
+    } else if (exitCode == 0 && !crashed && QFileInfo(file).size() > 0) {
+        run_.video = videoPlan_;
+        run_.video["requested"] = true;
+        run_.video["status"] = "written";
+        run_.video["bytes"] = QFileInfo(file).size();
+        run_.video["sha256"] = sha256OfFile(file.toStdString());
+        videoPath_ = file;
+    } else {
+        QFile::remove(file);
+        run_.video["status"] = "failed";
+        run_.video["reason"] = "ffmpeg failed" + (errors.trimmed().isEmpty() ? std::string() : ": " + errors.trimmed().right(400).toStdString()) +
+                               "; the frames and narration clips are in the run folder";
+        logError("demo", run_.video["reason"].get<std::string>());
+    }
+    concludeRun();
+}
+
+// --- tours (RES-DEMO-016) -----------------------------------------------------
+
+bool DemoController::startTour(const QString& id, bool attended)
+{
+    if (running_ || tourActive_)
+        return false;
+    const DemoTour* tour = library_.findTour(id.toStdString());
+    if (!tour) {
+        logError("demo", "no demonstration tour '" + id.toStdString() + "'");
+        return false;
+    }
+    auto stops = resolveTour(*tour, library_);
+    if (!stops) {
+        logError("demo", stops.message());
+        return false;
+    }
+    tour_ = *tour;
+    tourStops_ = stops.take();
+    tourAt_ = -1;
+    tourAttended_ = attended;
+    tourActive_ = true;
+    tourVideos_.clear();
+    tourVideosHaveAudio_ = true;
+    tourFrameSize_ = QSize();
+    tourManifestPath_.clear();
+    const std::string started = utcNowIso8601();
+    const QString stamp = QString::fromStdString(started).remove(QLatin1Char(':')).remove(QLatin1Char('-'));
+    tourSavedOutput_ = outputDirectory_;
+    tourDirectory_ = QDir(outputDirectory_).absoluteFilePath(QStringLiteral("tour-") + id + QLatin1Char('-') + stamp);
+    QDir().mkpath(tourDirectory_);
+    outputDirectory_ = tourDirectory_;
+    tourRecord_ = {{"format", kTourRunFormat},   {"version", kFormatVersion}, {"tour", tour_.id}, {"name", tour_.name},
+                   {"applicationVersion", kApplicationVersion}, {"startedUtc", started}, {"status", "running"}, {"stops", json::array()}};
+    logInfo("demo", "tour " + tour_.id + " started" + (attended ? " (presenter)" : " (unattended)"));
+    advanceTour();
+    return true;
+}
+
+void DemoController::advanceTour()
+{
+    const int count = static_cast<int>(tourStops_.size());
+    while (++tourAt_ < count) {
+        const TourStop& stop = tourStops_[static_cast<size_t>(tourAt_)];
+        if (!stop.plays) {
+            // An optional stop that cannot be run is passed, and the manifest says why.
+            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "skipped"}, {"message", stop.reason}});
+            logInfo("demo", "tour " + tour_.id + ": skipped - " + stop.reason);
+            continue;
+        }
+        const LoadedDemo* demo = library_.find(stop.entry.demo);
+        tourInfo_ = {{"id", tour_.id}, {"stop", tourAt_ + 1}, {"stops", count}};
+        if (!demo || !start(withTourIntroduction(*demo, stop.entry), &demo->profile, tourAttended_)) {
+            tourInfo_ = json::object();
+            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "failed"}, {"message", "the demonstration could not start"}});
+            finishTour(QStringLiteral("failed"), QStringLiteral("'%1' could not start").arg(qs(stop.entry.demo)));
+        }
+        return;
+    }
+    finishTour(QStringLiteral("completed"), QString());
+}
+
+void DemoController::finishTour(const QString& status, const QString& message)
+{
+    tourRecord_["status"] = status.toStdString();
+    tourRecord_["message"] = message.toStdString();
+    if (video_) {
+        const VoiceTools tools = voicePlayer_->tools();
+        std::string reason;
+        if (status != QLatin1String("completed"))
+            reason = "the tour did not complete: each stop's own video is in its folder";
+        else if (tourVideos_.isEmpty())
+            reason = "no stop has a video";
+        else if (tools.encoder.empty())
+            reason = "ffmpeg was not found (on the PATH, or named by RESONANT_FFMPEG)";
+        if (reason.empty()) {
+            std::vector<std::string> files;
+            for (const QString& v : tourVideos_)
+                files.push_back(v.toStdString());
+            QFile list(QDir(tourDirectory_).absoluteFilePath(QStringLiteral("tour-videos.txt")));
+            const std::string output = tour_.id + ".mp4";
+            if (list.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                list.write(QByteArray::fromStdString(joinList(files)));
+                list.close();
+                QStringList arguments;
+                for (const std::string& a : joinArguments("tour-videos.txt", output, tourVideosHaveAudio_))
+                    arguments.append(qs(a));
+                tourJoin_ = new QProcess(this);
+                tourJoin_->setWorkingDirectory(tourDirectory_);
+                tourJoin_->setProcessChannelMode(QProcess::MergedChannels);
+                QProcess* process = tourJoin_;
+                const auto done = [this, process, status, message, output, files](bool ok, const QString& errors) {
+                    if (tourJoin_ != process)
+                        return;
+                    tourJoin_->deleteLater();
+                    tourJoin_ = nullptr;
+                    const QString file = QDir(tourDirectory_).absoluteFilePath(qs(output));
+                    if (ok && QFileInfo(file).size() > 0)
+                        tourRecord_["video"] = {{"requested", true}, {"status", "written"}, {"file", output}, {"bytes", QFileInfo(file).size()},
+                                                {"sha256", sha256OfFile(file.toStdString())}, {"joined", files}, {"audio", tourVideosHaveAudio_},
+                                                {"encoder", "ffmpeg, run by the application: the stops' videos one after the other"}};
+                    else {
+                        QFile::remove(file);
+                        tourRecord_["video"] = {{"requested", true}, {"status", "failed"},
+                                                {"reason", "ffmpeg could not join the stops' videos: " + errors.trimmed().right(400).toStdString()}};
+                    }
+                    concludeTour(status, message);
+                };
+                connect(process, &QProcess::finished, this, [done, process](int code, QProcess::ExitStatus exit) {
+                    done(code == 0 && exit == QProcess::NormalExit, QString::fromLocal8Bit(process->readAll()));
+                });
+                connect(process, &QProcess::errorOccurred, this, [done, process](QProcess::ProcessError error) {
+                    if (error == QProcess::FailedToStart)
+                        done(false, process->errorString());
+                });
+                emit stateChanged();
+                tourJoin_->start(qs(tools.encoder), arguments);
+                return;
+            }
+            reason = "the list of videos could not be written";
+        }
+        tourRecord_["video"] = {{"requested", true}, {"status", "not-assembled"}, {"reason", reason}};
+        logWarning("demo", "no tour video: " + reason);
+    }
+    concludeTour(status, message);
+}
+
+void DemoController::concludeTour(const QString& status, const QString& message)
+{
+    tourActive_ = false;
+    outputDirectory_ = tourSavedOutput_;
+    tourRecord_["finishedUtc"] = utcNowIso8601();
+    tourRecord_["applicationOutput"] = "each stop is an ordinary demonstration run with its own manifest in its folder; the tour's video is the "
+                                       "stops' videos joined, nothing added";
+    tourManifestPath_ = QDir(tourDirectory_).absoluteFilePath(QStringLiteral("tour-manifest.json"));
+    QFile f(tourManifestPath_);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        f.write(QByteArray::fromStdString(tourRecord_.dump(2)));
+    logInfo("demo", "tour " + tour_.id + " finished: " + status.toStdString() + (message.isEmpty() ? "" : " - " + message.toStdString()));
+    emit tourFinished(status, message);
+    emit stateChanged();
 }

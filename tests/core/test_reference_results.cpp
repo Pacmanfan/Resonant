@@ -83,6 +83,7 @@ const std::vector<Reference>& registry()
     {"functional", "acoustic.coupled-helmholtz", "ResonanceExamples.CoupledHelmholtzResonatorsMatchTheTwoByTwoClosedForm", "closed-form", "", "roots of the 2x2 acoustic circuit"},
     {"functional", "mechanics.mass-in-mass-lattice", "MetamaterialExamples.MassInMassGapComesFromTheCoreResonance", "closed-form", "", "core resonance and gap edge f2 sqrt(1 + m2/m1)"},
     {"functional", "acoustic.resonator-duct", "ResonatorDuct.TheCellIsReciprocalAndLongWavesAreSlowed", "closed-form", "", "effective-medium speed c0/sqrt(1 + V/(S a))"},
+    {"functional", "acoustic.periodic-bands", "AcousticBloch.LayeredCellFollowsTheClosedFormDispersionRelation", "closed-form", "", "layered dispersion relation cos(q a) = cos cos - (ZA/ZB + ZB/ZA) sin sin / 2; the empty lattice; reference frequencies from analytical Fourier coefficients"},
     {"functional", "em.layered-effective-medium", "MetamaterialExamples.LayeredAnisotropyMatchesTheExplicitLayersInsideItsValidity", "closed-form", "", "Wiener bounds eps_par and eps_perp; explicit multilayer transfer matrices"},
     {"functional", "em.split-ring-array", "SplitRing.CircuitValuesFollowTheFormulas", "closed-form", "", "the ring's inductance and gap capacitance formulas (no full-wave reference)"},
     {"functional", "thermal.layered-conductivity", "MetamaterialExamples.LayeredThermalTensorMatchesFiniteVolumes", "closed-form", "", "parallel and series means; a finite-volume solve of the explicit layers"},
@@ -128,6 +129,7 @@ const std::vector<Reference>& registry()
     {"adaptive", "nonlinear-amplitude-sweep", "NonlinearResponse.AnAmplitudeSweepAboveResonanceIsHysteretic", "independent-implementation", "", "the fold forces of the harmonic-balance Duffing response"},
     {"adaptive", "stability", "Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues", "closed-form", "", "eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells"},
     {"adaptive", "coupled-resonators", "EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold", "published-benchmark", "", "the self-trapping threshold A^2 = 16 kc / (3 alpha) of the discrete self-trapping dimer (Kenkre and Campbell 1986); the linear beat period"},
+    {"adaptive", "resonance-tracking", "ResonanceTracker.AStationaryToneIsEstimatedAtTheCramerRaoBound", "closed-form", "", "the Cramer-Rao bound (fs / 2 pi) sqrt(12 / (eta N (N^2 - 1))) of a tone's frequency in white noise; a single mode's phase and Lorentzian response"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;
