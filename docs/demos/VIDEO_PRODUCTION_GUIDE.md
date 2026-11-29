@@ -19,6 +19,7 @@ resonant --run-tour standard-tour --demo-video --demo-output ~/recordings
 | `--demo-voice auto` / `off` | the voice (recording, else the voice command, else `espeak-ng`, else none) or on-screen narration only |
 | `--demo-frames <fps>` | the frame rate (30 with `--demo-video` when not given) |
 | `--run-tour <id>` | every stop of a tour, and with `--demo-video` one joined video |
+| `--demo-composition workspace` / `presentation` | the whole window, or the clean layout (viewport, narration, callouts and only the panels a step shows) |
 | `--demo-output <folder>` | where run folders are written |
 
 **External programs**, used when installed and never bundled:
@@ -44,6 +45,14 @@ program explicitly; the value `none` switches it off.
 | `narration/NNN-<step>.wav` | each narrated step's clip |
 | `sounds/NNN-<n>.wav` | a step's other sounds (supplied material, copied) |
 | `<demo id>.srt` | the narration as SubRip subtitles on the video's clock |
+
+**What is in a frame.** The window as the application drew it: the 3D
+viewport, the plots, tables and numerical panels that are on screen, the
+narration and a step's callouts. Views shown beside one another are captured
+together. `frames/frames.json` lists the views visible in each frame
+(`viewport` and the panels by name), whether the narration was on screen and
+how many callouts. Camera moves and visualization changes are captured as the
+viewport draws them, at the capture rate.
 
 **Timing.** A frame is placed at the time it was captured and a clip at the
 time its step began, so voice and picture agree even when a busy step delayed

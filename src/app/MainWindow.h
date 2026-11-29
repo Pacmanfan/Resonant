@@ -62,6 +62,7 @@ class WaveAnimationController;
 class WaveAnimationPanel;
 class QDockWidget;
 class DemoStudioPanel;
+class AnnotationOverlay;
 class NarrationOverlay;
 class PresenterOverlay;
 class QActionGroup;
@@ -153,6 +154,9 @@ public:
     // Starts the Living Wave Engine demonstration from the interface (asks before discarding unsaved changes).
     bool startLivingWaveEngine();
     PresenterOverlay& presenterOverlay();
+    AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
+    // The presenter bar can be left out of the clean layout (a recording's presentation composition).
+    void setPresenterBarVisible(bool visible);
     NarrationOverlay& narrationOverlay() { return *narrationOverlay_; }  // what a demonstration step says, over the window (RES-DEMO-013)
     void setPresenterMode(bool on);
     bool presenterMode() const { return presenter_; }
@@ -240,6 +244,7 @@ private:
     QJsonArray pythonExtensions_;
     DemoController* demos_ = nullptr;
     NarrationOverlay* narrationOverlay_ = nullptr;
+    AnnotationOverlay* annotationOverlay_ = nullptr;
     WaveAnimationController* waveAnimation_ = nullptr;
     WaveAnimationPanel* waveAnimationPanel_ = nullptr;
     QDockWidget* waveAnimationDock_ = nullptr;

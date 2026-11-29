@@ -51,6 +51,7 @@
 #include "PluginsDialog.h"
 #include "AutomationServer.h"
 #include "AutomationServerDialog.h"
+#include "AnnotationOverlay.h"
 #include "NarrationOverlay.h"
 #include "PresenterOverlay.h"
 #include "PythonConsole.h"
@@ -1360,7 +1361,8 @@ bool MainWindow::startLivingWaveEngine()
 void MainWindow::connectDemos()
 {
     // The narration overlay lies over the window, so the audience reads it and a recording shows it.
-    narrationOverlay_ = new NarrationOverlay(this);
+    annotationOverlay_ = new AnnotationOverlay(this, &viewport());
+    narrationOverlay_ = new NarrationOverlay(this);  // above the callouts
     demos_ = new DemoController(*this, this);
     connect(narrationOverlay_, &NarrationOverlay::nextRequested, demos_, &DemoController::next);
     connect(narrationOverlay_, &NarrationOverlay::backRequested, demos_, &DemoController::back);
@@ -1406,6 +1408,12 @@ void MainWindow::connectDemos()
     });
     connect(demos_, &DemoController::stateChanged, this, [this, overlay] { overlay->setPaused(demos_->isPaused()); });
     connect(demos_, &DemoController::runFinished, this, [overlay](const QString& status, const QString& message) { overlay->setFinished(status, message); });
+}
+
+void MainWindow::setPresenterBarVisible(bool visible)
+{
+    if (presenter_)
+        ui_->presenterDock->setVisible(visible);
 }
 
 void MainWindow::setPresenterMode(bool on)

@@ -103,6 +103,8 @@ so they need no reference.
 | adaptive | `resonance-tracking` | closed-form | `ResonanceTracker.AStationaryToneIsEstimatedAtTheCramerRaoBound` | the Cramer-Rao bound (fs / 2 pi) sqrt(12 / (eta N (N^2 - 1))) of a tone's frequency in white noise; a single mode's phase and Lorentzian response (REQ-CHAT-20261128-126) |
 | adaptive | `closed-loop` | independent-implementation | `ClosedLoop.APidLoopEqualsTheExactlySampledLinearLoopAndTracksAStep` | the exactly sampled linear loop; the delay and gain margins against growing and decaying simulations (REQ-CHAT-20261128-127) |
 | adaptive | `linear-analysis` | closed-form | `LinearSystem.TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriumIsTheAnalyticJacobian` | A = [[0, 1], [-(k + 3 alpha x0^2)/m, -c/m]] (REQ-CHAT-20261128-127) |
+| adaptive | `adaptive-resonator` | closed-form | `TunableNetwork.ChangingTheStiffnessUnderLoadDoesParametricWorkAndTheLedgerCloses` | adiabatic invariance E / omega of a slowly tuned oscillator; the steady harmonic solution of the harvester (REQ-CHAT-20261128-128) |
+| adaptive | `tunable-bandgap` | closed-form | `AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness` | the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain (REQ-CHAT-20261128-128) |
 
 ## Gaps
 

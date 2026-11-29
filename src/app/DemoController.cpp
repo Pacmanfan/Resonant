@@ -21,6 +21,7 @@
 #include "MainWindow.h"
 #include "MechanicsController.h"
 #include "MechanicsPanel.h"
+#include "AnnotationOverlay.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
 #include "OptimizationController.h"
@@ -201,6 +202,15 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     manifestPath_.clear();
     // The narration clips are ready before the run's clock starts: preparing them is not part of the picture.
     prepareNarration();
+    // A presentation composition: the clean layout without the presenter's own bar, for this run.
+    compositionApplied_ = false;
+    if (composition_ == Composition::Presentation && !window_.presenterMode()) {
+        window_.setPresenterMode(true);
+        window_.setPresenterBarVisible(false);
+        compositionApplied_ = true;
+        for (int k = 0; k < 3; ++k)
+            QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);  // laid out before the first frame
+    }
     if (video_ && frameRate_ <= 0.0) {
         frameRate_ = 30.0;  // a video needs frames
         frameRateFromVideo_ = true;
@@ -312,6 +322,7 @@ void DemoController::runStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
+    showAnnotations(index_);
     emit stepStarted(index_);
     emit stateChanged();
     const json& p = step.params;
@@ -460,6 +471,7 @@ void DemoController::finishRun(const QString& status, const QString& message)
     replayWait_ = false;
     paused_ = false;
     hideNarration();
+    window_.annotationOverlay().setCallouts({});
     // Steps never reached are recorded as skipped (a failed run shows where it stopped).
     for (int k = static_cast<int>(run_.steps.size()); k < stepCount(); ++k) {
         StepRun skipped;
@@ -489,6 +501,10 @@ void DemoController::concludeRun()
     if (frameRateFromVideo_) {
         frameRate_ = 0.0;
         frameRateFromVideo_ = false;
+    }
+    if (compositionApplied_) {
+        window_.setPresenterMode(false);  // the user's layout comes back
+        compositionApplied_ = false;
     }
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
@@ -722,8 +738,8 @@ Status DemoController::doWorkspace(const json& p)
         for (const auto& d : p.value("docks", json::array()))
             keep.insert(dockNames().value(qs(d.get<std::string>()), qs(d.get<std::string>())));
         keep.insert(dockNames().value(panel, panel));
-        if (window_.presenterMode())
-            keep.insert(QStringLiteral("presenterDock"));
+        if (window_.presenterMode() && !compositionApplied_)
+            keep.insert(QStringLiteral("presenterDock"));  // not in a recording's presentation composition
         for (QDockWidget* d : window_.findChildren<QDockWidget*>())
             if (d->parentWidget() == &window_ || d->isFloating())
                 d->setVisible(keep.contains(d->objectName()));
@@ -1023,7 +1039,19 @@ void DemoController::captureFrame(bool final)
     image.save(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/") + name));
     const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
     const std::string stepId = index_ < 0 ? std::string("start") : index_ >= stepCount() || final ? std::string("end") : sequence_.steps[static_cast<size_t>(index_)].id;
-    frameIndex_.push_back({{"frame", name.toStdString()}, {"seconds", t}, {"step", stepId}, {"caption", caption_.toStdString()}});
+    // What was in the picture: the viewport and the panels that were visible (plots, tables, numbers).
+    json views = json::array();
+    if (window_.viewport().isVisible())
+        views.push_back("viewport");
+    for (const QDockWidget* dock : window_.findChildren<QDockWidget*>())
+        if (dock->isVisible() && !dock->visibleRegion().isEmpty())
+            views.push_back(dock->objectName().toStdString());
+    json frame = {{"frame", name.toStdString()}, {"seconds", t}, {"step", stepId}, {"caption", caption_.toStdString()}, {"views", views}};
+    if (window_.narrationOverlay().isVisible())
+        frame["narration"] = true;
+    if (const int callouts = window_.annotationOverlay().isVisible() ? window_.annotationOverlay().calloutCount() : 0; callouts > 0)
+        frame["annotations"] = callouts;
+    frameIndex_.push_back(frame);
 }
 
 void DemoController::finishFrames()
@@ -1038,6 +1066,10 @@ void DemoController::finishFrames()
         f.write(QByteArray::fromStdString(json{{"fps", frameRate_}, {"frames", frameIndex_}}.dump(1)));
     run_.frames = {{"fps", frameRate_}, {"count", frameIndex_.size()}, {"folder", "frames"}, {"index", "frames/frames.json"},
                    {"size", json::array({frameSize_.width(), frameSize_.height()})},
+                   {"composition", composition_ == Composition::Presentation ? "presentation: the clean layout (viewport, narration, callouts and the panels a step shows)"
+                                                                            : "workspace: the whole window"},
+                   {"content", "each frame is the application's own window as drawn at that moment: the 3D viewport, plots, tables and "
+                               "numerical panels, the narration and callouts; the index lists the views visible in each frame"},
                    {"note", "captured at the nominal rate, each frame's actual time in the index; every frame has the window's size at the "
                             "start (a resized window is scaled into it, centred)"}};
 }
@@ -1079,6 +1111,8 @@ Status DemoController::doCapture(const json& p, const DemoStep& step, json& resu
     NarrationOverlay& overlay = window_.narrationOverlay();
     const bool narrated = overlay.isVisible();
     overlay.hide();
+    const bool stepCallouts = window_.annotationOverlay().isVisible();
+    window_.annotationOverlay().hide();
     widget->show();
     widget->raise();
     // Lay out and draw everything that is pending (the viewport renders on grab).
@@ -1086,6 +1120,8 @@ Status DemoController::doCapture(const json& p, const DemoStep& step, json& resu
         QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     window_.viewport().refresh();
     const QImage image = widget->grab().toImage();
+    if (stepCallouts)
+        window_.annotationOverlay().show();
     if (narrated) {
         overlay.show();
         overlay.raise();
@@ -1676,6 +1712,17 @@ void DemoController::showNarration(int index)
     emit narrationChanged(index, narration_, provenance);
 }
 
+void DemoController::showAnnotations(int index)
+{
+    // A step's callouts are shown with the step and go when the next step begins.
+    QVector<AnnotationOverlay::Callout> callouts;
+    for (const StepAnnotation& a : sequence_.steps[static_cast<size_t>(index)].annotations)
+        callouts.append({a.x, a.y, qs(a.text), a.anchor == "viewport"});
+    window_.annotationOverlay().setCallouts(callouts);
+    if (!callouts.isEmpty() && window_.narrationOverlay().isVisible())
+        window_.narrationOverlay().raise();  // the narration stays readable above them
+}
+
 double DemoController::holdSeconds(int index) const
 {
     // The narration's place in its step, its length, the pause it asks for, and a breath.
@@ -1782,6 +1829,7 @@ void DemoController::replayStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
+    showAnnotations(index_);
     emit stepStarted(index_);
     // What only changes the view is done again; what calculates or changes the project is not.
     const std::string& a = step.action;

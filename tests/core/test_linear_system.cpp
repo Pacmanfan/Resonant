@@ -45,10 +45,11 @@ TEST(LinearSystem, TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriu
     // m x'' + c x' + k x + alpha x^3 = F. Under a static force F the equilibrium is the real
     // root of k x0 + alpha x0^3 = F, and with the states (x, v):
     //   A = [[0, 1], [-(k + 3 alpha x0^2) / m, -c / m]],  B = [0, 1 / m]^T.
-    // The outputs are position, speed, acceleration a = (F - c v - k x - alpha x^3) / m and
-    // the stored energy E = m v^2 / 2 + k x^2 / 2 + alpha x^4 / 4, so
-    //   C = [[1, 0], [0, 1], [-(k + 3 alpha x0^2) / m, -c / m], [k x0 + alpha x0^3, m v0 = 0]],
-    //   D = [0, 0, 1 / m, 0]^T.
+    // The outputs are position, speed, acceleration a = (F - c v - k x - alpha x^3) / m, the
+    // stored energy E = m v^2 / 2 + k x^2 / 2 + alpha x^4 / 4 and the dissipated power
+    // P = c v^2, so
+    //   C = [[1, 0], [0, 1], [-(k + 3 alpha x0^2) / m, -c / m], [k x0 + alpha x0^3, m v0 = 0], [0, 2 c v0 = 0]],
+    //   D = [0, 0, 1 / m, 0, 0]^T.
     const double m = 2.0, c = 0.3, k = 50.0, alpha = 4000.0, force = 30.0;
     double x0 = 0.1;
     for (int i = 0; i < 50; ++i)  // Newton
@@ -71,7 +72,7 @@ TEST(LinearSystem, TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriu
     EXPECT_NEAR(s.A(1, 1), -c / m, tol);
     EXPECT_NEAR(s.B(0, 0), 0.0, tol);
     EXPECT_NEAR(s.B(1, 0), 1.0 / m, tol);
-    ASSERT_EQ(s.outputs(), 4);
+    ASSERT_EQ(s.outputs(), 5);
     EXPECT_NEAR(s.C(0, 0), 1.0, tol);
     EXPECT_NEAR(s.C(0, 1), 0.0, tol);
     EXPECT_NEAR(s.C(1, 0), 0.0, tol);
@@ -83,6 +84,10 @@ TEST(LinearSystem, TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriu
     EXPECT_NEAR(s.D(0, 0), 0.0, tol);
     EXPECT_NEAR(s.D(2, 0), 1.0 / m, tol);
     EXPECT_NEAR(s.D(3, 0), 0.0, tol);
+    EXPECT_NEAR(s.C(4, 0), 0.0, tol);  // P = c v^2 is stationary at rest: the linearized loop sees no dissipated power
+    EXPECT_NEAR(s.C(4, 1), 0.0, tol);
+    EXPECT_NEAR(s.D(4, 0), 0.0, tol);
+    EXPECT_EQ(s.outputNames[4], "dissipated-power");
     EXPECT_EQ(s.stateNames, (std::vector<std::string>{"x.displacement", "x.velocity"}));
     EXPECT_EQ(s.inputNames, (std::vector<std::string>{"x.force"}));
     EXPECT_EQ(s.outputNames[2], "x.acceleration");

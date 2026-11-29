@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261128-128",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:00-05:00",
+  "created_utc": "2026-11-28T16:52:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 6. Adaptive physical systems\n\nIntroduce a general adaptive-system architecture.\n\nAn adaptive system must be capable of changing one or more physical or operational parameters in response to a defined objective, measurement, or control policy.\n\nExamples include:\n\n- Adjustable stiffness.\n- Adjustable damping.\n- Variable effective mass.\n- Tunable resonant boundary conditions.\n- Adjustable transducer loading.\n- Switchable resonant elements.\n- Configurable coupling.\n- Variable geometry where an actual actuator model exists.\n- Material-state adjustment where supported.\n\nDistinguish between three categories:\n\n**Passive adaptation**\n\nThe system changes its response through inherent physical nonlinearities or passive mechanisms.\n\n**Active adaptation**\n\nAn external actuator or control system changes a physical parameter.\n\n**Computational adaptation**\n\nThe controller changes a target, operating mode, or signal-processing strategy without changing the physical structure.\n\nDo not conflate these categories.\n\n## 6.1 Tunable resonator models\n\nImplement configurable tunable resonators with explicit physical parameters.\n\nFor example, a tunable stiffness model may be expressed as:\n\n\\[\nk=k(u)\n\\]\n\nwhere \\(u\\) is a control input.\n\nThe model must define:\n\n- Available tuning range.\n- Actuator dynamics.\n- Response time.\n- Physical limits.\n- Power consumption.\n- Hysteresis or backlash where applicable.\n- Rate limits.\n- Failure or saturation behavior.\n\nIf the physical actuator is not modeled, label the parameter change as an idealized control input rather than a physically realized mechanism.\n\n## 6.2 Tuning mechanisms\n\nProvide an extensible mechanism architecture.\n\nPotential mechanisms include:\n\n- Variable preload.\n- Adjustable mechanical boundary conditions.\n- Tunable electrical impedance.\n- Switchable resonator coupling.\n- Variable tension.\n- Adjustable effective stiffness.\n- Mechanically repositioned masses.\n- Controlled material-state changes where supported.\n\nOnly implement mechanisms with defensible physical models.\n\nDo not represent a parameter changing instantaneously if the real mechanism requires finite time or energy.\n\n# 11. Adaptive metamaterials and structures\n\nExtend the adaptive architecture to metamaterial and architected-matter systems.\n\nThe long-term objective is to enable structures whose effective dynamic behavior can be controlled.\n\nPotential future mechanisms include:\n\n- Switchable resonant inclusions.\n- Tunable unit-cell stiffness.\n- Adjustable internal resonator mass.\n- Variable inter-unit coupling.\n- Reconfigurable boundary conditions.\n- Adaptive structural damping.\n- Mechanically reconfigurable geometry.\n\nImplement only those for which an appropriate physical model exists.\n\nWhere supported, investigate:\n\n- Tunable bandgap position.\n- Tunable dispersion.\n- Frequency-dependent transmission.\n- Adaptive waveguiding.\n- Controlled localization.\n- Adjustable effective dynamic properties.\n\nDo not claim that a material has a dynamically tunable bandgap merely because a parameter can be changed in a configuration file.\n\nThe model must calculate the resulting dispersion or finite-structure response.\n\nClearly distinguish:\n\n- Static parameter variation.\n- Time-varying parameter variation.\n- Physical reconfiguration.\n- Idealized mathematical control.",
+  "file": "requests/inbox/2026-11-28-6-adaptive-physical-systems-in-req-chat-20261128-128.md",
+  "attachments": [],
+  "context": "Step 6 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Adaptive systems and adaptive structures. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "3a215e70f4156d62f58ec12f92e796c8e7aa4ce63e96e44e31934d080addbf98",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Introduce",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a general adaptive-system architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "An adaptive system must be capable of changing one or more physical or operational parameters in response to a defined objective, measurement, or control policy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement configurable tunable resonators with explicit physical parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement configurable tunable resonators with explicit physical parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an extensible mechanism architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Only implement mechanisms with defensible physical models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the adaptive architecture to metamaterial and architected-matter systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The long-term objective is to enable structures whose effective dynamic behavior can be controlled."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "enable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The long-term objective is to enable structures whose effective dynamic behavior can be controlled."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement only those for which an appropriate physical model exists."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 14,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000061"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T16:23:35.633160+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000061",
+        "at": "2026-11-29T16:23:19.398990+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b4b1dbb5abf47ab2d607733cf49fc5df9064b160a513510525ea0203dbe40055",
+        "test_runs": [
+          "20261129T111035-90432"
+        ]
+      }
+    ]
+  }
+}
