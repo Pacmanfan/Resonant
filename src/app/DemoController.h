@@ -190,6 +190,8 @@ private:
     resonant::Status checkExpect(const nlohmann::json& expect, nlohmann::json& result);
     // The `animate` action: the project's wave experiment (WaveAnimationController). False with `error` when it could not start.
     bool beginAnimate(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    // The `bell` action: the project's Electric Bell (BellPresentationController). False with `error` when it could not start.
+    bool beginBell(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
     QString root_;

@@ -38,6 +38,8 @@ const std::vector<std::string>& stepActions()
         "animate",        // params: op (prepare | await | move | present | play | export | expect | close) of the project's wave experiment:
                           //         calculates its configurations (waiting, or in the background and awaited later), moves the camera,
                           //         shows their recorded time steps, plays a piece of simulated time with a camera move
+        "bell",           // params: op (prepare | await | show | play | export | expect | close) of the project's Electric Bell: calculates it in the
+                          //         background, shows a scene, plays a clock with a camera move; `says` checks the numbers a narration states
     };
     return actions;
 }

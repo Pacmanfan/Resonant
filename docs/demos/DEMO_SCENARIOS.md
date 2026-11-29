@@ -27,7 +27,7 @@ The tests check:
 
 | Scenario | Chain | Readiness | Missing |
 |---|---|---|---|
-| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | not ready | the bell's geometry as a project; radiation from a curved vibrating body; the bell's shell as the source (a prescribed source drives the cantilever, and the coupled chain is solved, since REQ-CHAT-20261128-062, with its ledger since REQ-CHAT-20261128-063) |
+| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | partly ready | radiation from a curved vibrating body; the bell's shell as the source (a prescribed source drives the cantilever); a Helmholtz resonator in the chain (the resonator exists alone, the chain has none). Demonstration I (`demo-i-electric-bell`, REQ-CHAT-20261128-070) presents the chain that is solved, with its ledger, and says what is missing |
 | Energy-focusing metamaterial | geometry → wave interaction → focusing → energy redistribution | partly ready | a periodic or graded metamaterial in the full-wave solver, validated where shown; a ledger for full-wave fields |
 | Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | partly ready | animation of the motion with its plots (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123) |
 
@@ -44,6 +44,15 @@ prescribed source driving the cantilever is available: the coupled chain is
 solved (REQ-CHAT-20261128-062) and accounted for in the one ledger
 (REQ-CHAT-20261128-063). These are Prompt 30's work. Prompts 28 and 29
 (visualization and Demo Studio) provide the timeline and the animation.
+
+The Helmholtz resonance is partial for this scenario: the resonator exists as a
+standalone analysis and laboratory model, but no request couples it into the
+bell's chain. Demonstration I (`docs/demos/ELECTRIC_BELL_DEMO.md`) is built on
+the stages that are available: the prescribed source's field and the blocked
+pressure on the face, the piezoelectric cantilever, the electrical output and the
+ledger, with the missing stages stated on screen. It runs about three and a half
+minutes at the pace the owner chose, longer than the scenario's planned 60 to 90
+seconds.
 
 ## What the demonstration system supports for them
 

@@ -4,7 +4,7 @@
  "id": "electric-bell",
  "title": "Electric bell",
  "chain": "Bell excitation -> acoustic field -> Helmholtz resonance -> piezoelectric cantilever -> electrical output",
- "readiness": "not ready",
+ "readiness": "partly ready",
  "durationSeconds": [
   60,
   90
@@ -47,7 +47,7 @@
   {
    "id": "helmholtz-resonance",
    "title": "A Helmholtz resonator tuned to the bell",
-   "status": "available",
+   "status": "partial",
    "capabilities": [
     {
      "kind": "functional-analysis",
@@ -62,8 +62,8 @@
      "id": "resonance/a-helmholtz-resonator.resonant"
     }
    ],
-   "needed": "",
-   "request": ""
+   "needed": "a Helmholtz resonator coupled into the bell's chain, between the field and the cantilever: the resonator exists as a standalone analysis and laboratory model, but the modelled chain (source, blocked pressure on a baffled face, cantilever, piezoelectric layer, load) has none; Demonstration I (demo-i-electric-bell) shows the chain without it and says so on screen",
+   "request": "not requested: needs an owner decision and a physics request (Prompt 30's tickets add none)"
   },
   {
    "id": "field-drives-resonator",
@@ -73,6 +73,14 @@
     {
      "kind": "coupling-model",
      "id": "acoustic.pressure-to-structure"
+    },
+    {
+     "kind": "example",
+     "id": "conversion/electric-bell.resonant"
+    },
+    {
+     "kind": "demo-action",
+     "id": "bell"
     }
    ],
    "needed": "",
@@ -94,6 +102,14 @@
     {
      "kind": "example",
      "id": "matter/b-energy-converter.resonant"
+    },
+    {
+     "kind": "example",
+     "id": "conversion/electric-bell.resonant"
+    },
+    {
+     "kind": "demo-action",
+     "id": "bell"
     }
    ],
    "needed": "",
@@ -111,6 +127,14 @@
     {
      "kind": "method",
      "id": "MatterService/AnalyzeStack"
+    },
+    {
+     "kind": "example",
+     "id": "conversion/electric-bell.resonant"
+    },
+    {
+     "kind": "demo-action",
+     "id": "bell"
     }
    ],
    "needed": "",
@@ -124,6 +148,14 @@
     {
      "kind": "method",
      "id": "AccountingService/RunAccounting"
+    },
+    {
+     "kind": "example",
+     "id": "conversion/electric-bell.resonant"
+    },
+    {
+     "kind": "demo-action",
+     "id": "bell"
     }
    ],
    "needed": "",
@@ -148,8 +180,8 @@
    "how": "run steps record their results in the manifest; export steps write them out"
   },
   "synchronized-visualization": {
-   "status": "partial",
-   "how": "fixed cameras, layouts and captions per step; no timeline that plays a transient with its plots in step"
+   "status": "available",
+   "how": "Demonstration I plays the bell's field from switch-on, the resonator, the transducer and the circuit on stated clocks with their plots in step (a cursor on each), with eased camera moves"
   },
   "simulation-measurement-comparison": {
    "status": "missing",
@@ -173,7 +205,7 @@
   },
   "video-recording": {
    "status": "available",
-   "how": "--demo-frames captures the window at a fixed rate into the run folder, each frame tied to its time and step in frames/frames.json; the video is assembled outside the application (VIDEO_PRODUCTION_GUIDE.md)"
+   "how": "--demo-video records the window at a fixed rate with each step's narration in the sound track and assembles the MP4 in the application (DEMO_STANDARD.md); Demonstration I is recorded this way"
   }
  },
  "rules": [

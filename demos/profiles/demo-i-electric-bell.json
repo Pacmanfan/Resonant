@@ -1,0 +1,54 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-i-electric-bell",
+ "name": "I. The Electric Bell",
+ "description": "Multiphysics energy conversion: follow a sound into electricity - a prescribed tone, its pressure field, a resonating piezoelectric cantilever, the voltage and power in a load, and the energy ledger of the whole chain, every number calculated in the run.",
+ "audience": "everyone: the flagship multiphysics energy-conversion demonstration",
+ "domain": "cross-domain",
+ "status": "available",
+ "project": "examples/conversion/electric-bell.resonant",
+ "workspace": "viewport",
+ "requires": [],
+ "data": [],
+ "sequence": "demos/sequences/demo-i-electric-bell.json",
+ "expected": [
+  "the chain solved at the drive: about 19.8 µm tip amplitude, 0.457 V and 2.90 µW in the 36 kΩ load, 53.6 % conversion efficiency (reduced-order)",
+  "the frequency response with the load, open and shorted; the load sweep with the most-power and best-efficiency loads",
+  "the response from rest with every energy term and its balance residual",
+  "two operating conditions compared with the reference, each solved in the run",
+  "electric-bell-report.json in the run folder and two captured views (the field, the energy flow)"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-i-electric-bell.md",
+ "durationMinutes": 3.5,
+ "completion": [
+  "every step done",
+  "every narrated number agrees with the run's calculation",
+  "every balance of the chain within tolerance",
+  "the response from rest balanced and settled onto the steady state",
+  "the report exported"
+ ],
+ "limitations": [
+  "the source is prescribed: a tone of a given level; the bell's shell (its own modes and radiation) is not modelled",
+  "no Helmholtz resonator is part of the modelled chain (source, blocked pressure on a baffled face, cantilever, piezoelectric layer, load)",
+  "the air is not solved around the resonator: the field shown is the source's with its image in the rigid infinite baffle; the face's radiation back is in the ledger, not in the picture",
+  "reduced-order: one lumped bending mode, a lumped transducer and circuit; the modal model is shown for the modes and as a check of the fidelity",
+  "strain, field and charge along the beam are reconstructed from the lumped state with the bending-layer constants of the model",
+  "linear piezoelectricity without dielectric loss; equipotential electrodes; the leads and the resistor are drawn schematically",
+  "handbook constants of an illustrative design (PZT-5A batches differ by 10-20 %); nothing was measured",
+  "the deflection is drawn larger than calculated, by the factor on screen"
+ ],
+ "remaining": [],
+ "story": {
+  "problem": "Show that the application can follow energy through a chain of physical domains - sound, structure, piezoelectric material, circuit - and account for every part of it.",
+  "configure": "A prescribed 224 Hz tone half a metre above a 30 x 10 mm brass and PZT-5A unimorph cantilever set flush in a rigid baffle, its electrodes wired to a 36 kOhm resistor.",
+  "calculate": "The source's field and the blocked pressure on the face, the coupled resonator, transducer and circuit at the drive and across frequency and load, the response from rest with every energy term, and the modal model's bending modes.",
+  "meaning": "Half of the work the sound does on the face reaches the load; the rest heats the structure. Most power and best efficiency need different loads, and the load itself moves the resonance.",
+  "inspect": "Watch the wavefront reach the wall, the cantilever resonate, the strain and field in the piezoelectric layer, the voltage and power in the load, and the ledger fill from rest; compare operating conditions.",
+  "value": "The same chain, ledger and checks apply to any design the user enters: the demonstration is an ordinary project.",
+  "assumptions": "Reduced-order, linear, prescribed source, rigid infinite baffle, free field in front of it, handbook constants; nothing measured."
+ }
+}
