@@ -29,6 +29,7 @@
 #include "PythonConsole.h"
 #include "PythonSession.h"
 #include "ViewportWidget.h"
+#include "WaveAnimationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
 #include "coupling/WorkflowActions.h"
@@ -107,6 +108,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             window_.controller().cancelJob(id);
         if (pythonRequest_ != 0)
             window_.pythonSession().interrupt();
+        if (wait_ == Wait::Animation)
+            window_.waveAnimation().cancel();
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
@@ -383,6 +386,10 @@ void DemoController::runStep()
             return;
         }
         return;
+    } else if (a == "animate") {
+        if (!beginAnimate(p, step, error))
+            finishStep(false, error);
+        return;
     }
     finishStep(status.ok(), status.ok() ? QString() : qs(status.message()), result);
 }
@@ -642,6 +649,14 @@ void DemoController::stop()
     if (wait_ == Wait::Presenter) {
         wait_ = Wait::None;
         finishStep(false, QStringLiteral("stopped by the user"));
+        return;
+    }
+    if (wait_ == Wait::Animation) {
+        window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
+        if (!window_.waveAnimation().isPreparing()) {
+            wait_ = Wait::None;
+            finishStep(false, QStringLiteral("stopped by the user"));
+        }
         return;
     }
     if (paused_) {
@@ -1003,6 +1018,9 @@ Status DemoController::doExport(const json& p, const DemoStep& step, json& resul
 
 void DemoController::captureFrame(bool final)
 {
+    // A recorded presentation moves by exactly one frame's playback time per captured frame.
+    if (running_ && frameRate_ > 0.0 && window_.waveAnimation().frameLocked())
+        window_.waveAnimation().advance(1.0 / frameRate_);
     if ((!running_ && !final) || frameRate_ <= 0.0)
         return;
     const int index = static_cast<int>(frameIndex_.size());
@@ -2105,4 +2123,52 @@ void DemoController::concludeTour(const QString& status, const QString& message)
     logInfo("demo", "tour " + tour_.id + " finished: " + status.toStdString() + (message.isEmpty() ? "" : " - " + message.toStdString()));
     emit tourFinished(status, message);
     emit stateChanged();
+}
+
+// --- the wave experiment's animation (a separate block: see WaveAnimationController) ---
+
+bool DemoController::beginAnimate(const json& p, const DemoStep& step, QString& error)
+{
+    WaveAnimationController& animation = window_.waveAnimation();
+    // While frames are captured, the presentation follows the frames, not the wall clock.
+    animation.setFrameLocked(frameRate_ > 0.0);
+    json result = json::object();
+    bool waits = false;
+    if (Status s = animation.demoStep(p, runDirectory_, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (result.value("exported", false)) {
+        RunExport e;
+        e.step = step.id;
+        e.file = result.value("file", std::string());
+        e.method = result.value("method", std::string());
+        e.sha256 = result.value("sha256", std::string());
+        e.bytes = result.value("bytes", std::uint64_t{0});
+        run_.exports.push_back(e);
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    const auto finish = [this, result](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message, result] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            json r = result;
+            r["status"] = window_.waveAnimation().statusText().toStdString();
+            finishStep(ok, message, r);
+        });
+    };
+    if (str(p, "op") == "prepare")
+        connections_.append(connect(&animation, &WaveAnimationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.waveAnimation().statusText());
+        }));
+    else
+        connections_.append(connect(&animation, &WaveAnimationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
 }

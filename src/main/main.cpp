@@ -173,6 +173,11 @@ int main(int argc, char** argv)
     parser.addOption(demoCompositionOption);
     const QCommandLineOption presenterOption(QStringLiteral("presenter"), QStringLiteral("Start in presenter mode (with --run-demo: present it)."));
     parser.addOption(presenterOption);
+    const QCommandLineOption livingWaveOption(
+        QStringLiteral("living-wave-engine"),
+        QStringLiteral("Start the Living Wave Engine demonstration when the window opens, as from Tools > THE LIVING WAVE ENGINE, and stay "
+                       "open afterwards with its result on screen."));
+    parser.addOption(livingWaveOption);
     const QCommandLineOption windowSizeOption(QStringLiteral("window-size"),
                                               QStringLiteral("Window size WIDTHxHEIGHT, e.g. 1920x1080 for recording."), QStringLiteral("size"));
     parser.addOption(windowSizeOption);
@@ -645,6 +650,9 @@ int main(int argc, char** argv)
             else
                 capture();
         }
+        // --living-wave-engine: the demonstration, started as from the interface; the application stays open.
+        if (parser.isSet(livingWaveOption))
+            QTimer::singleShot(0, &window, [&window] { window.startLivingWaveEngine(); });
         result = QApplication::exec();
     }
     resonant::logInfo("application", "shut down");

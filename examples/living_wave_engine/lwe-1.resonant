@@ -1,0 +1,1031 @@
+{
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "extensions": {
+  "acoustics": {
+   "frequencyHz": 40000.0,
+   "medium": {
+    "attenuation": 0.0,
+    "basis": "Theoretical: dry air as an ideal gas at 101 325 Pa (gamma 1.4, R 287.05 J/(kg K)). Humidity and absorption are not modelled.",
+    "density": 1.2041183163746156,
+    "name": "Air",
+    "soundSpeed": 343.23197767690584,
+    "temperatureK": 293.15
+   },
+   "memoryLimitBytes": 1073741824,
+   "model": "acoustic.freefield.analytical",
+   "propagation": {
+    "includeAttenuation": true,
+    "includeDirectivity": true,
+    "minimumDistance": 0.0001
+   },
+   "reflectorElementsPerWavelength": 6.0
+  },
+  "fdtd": {
+   "absorbingCells": 10,
+   "boundary": [
+    "absorbing",
+    "absorbing",
+    "absorbing",
+    "absorbing",
+    "absorbing",
+    "absorbing"
+   ],
+   "boundaryImpedance": 415.0,
+   "compute": {
+    "backend": "cpu",
+    "device": 0,
+    "threads": 0
+   },
+   "courantFraction": 0.95,
+   "duration": 0.00056,
+   "harmonicPeriods": 8.0,
+   "memoryLimitBytes": 2147483648,
+   "pointsPerWavelength": 10.0,
+   "snapshotCount": 320,
+   "snapshotStride": 3,
+   "fieldStatistics": true,
+   "waveform": {
+    "cycles": 6.0,
+    "duration": 0.001,
+    "endFrequencyHz": 80000.0,
+    "fractionalBandwidth": 0.5,
+    "frequencyHz": 40000.0,
+    "kind": "toneBurst",
+    "phase": 0.0,
+    "rampCycles": 4.0,
+    "repetitionPeriod": 0.0
+   }
+  },
+  "waveExperiment": {
+   "id": "LWE-1",
+   "title": "The Living Wave Engine",
+   "summary": "A six-cycle 40 kHz burst from a point source crosses a 50 mm sphere in air. Engineered: ten concentric layers following a Luneburg index profile. Reference: the same sphere of one uniform material with the same mass. Both are computed by the acoustic FDTD solver on one grid.",
+   "region": "lwe-region",
+   "source": "lwe-emitter",
+   "target": "lwe-target",
+   "targetRadius": 0.00429,
+   "sourceExclusion": 0.02,
+   "cellsPerWavelength": 10.0,
+   "travelTime": 0.00041,
+   "observation": {
+    "origin": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "normal": [
+     1.0,
+     0.0,
+     0.0
+    ],
+    "basis": "the half-space behind the centre plane of the sphere, as seen from the source"
+   },
+   "structure": {
+    "centre": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "radius": 0.025
+   },
+   "design": {
+    "profile": "n(r) = sqrt(2 - (r/R)^2), ten layers sampled at their mid radii",
+    "targetBasis": "paraxial geometric image of the source: 1/s + 1/s' = 1/R with s = 2R gives s' = 2R behind the centre"
+   },
+   "configurations": [
+    {
+     "id": "reference",
+     "name": "Reference: uniform sphere",
+     "role": "reference",
+     "show": [
+      "lwe-uniform"
+     ],
+     "hide": [
+      "lwe-graded"
+     ],
+     "description": "One material, n = 1.183: the same mass and mean n^2 as the graded lens, without the grading."
+    },
+    {
+     "id": "engineered",
+     "name": "Engineered: graded lens",
+     "role": "engineered",
+     "show": [
+      "lwe-graded"
+     ],
+     "hide": [
+      "lwe-uniform"
+     ],
+     "description": "Ten layers, n from 1.412 at the centre to 1.050 at the surface."
+    }
+   ],
+   "fidelity": [
+    "Linear acoustics of fluids at rest, solved in three dimensions by the staggered-grid FDTD solver.",
+    "The layers are idealized lossless effective fluids; the microstructure that would realize them is not modelled.",
+    "The sphere is represented in steps of one cell (0.45 mm).",
+    "Solids as fluids: no shear waves, no structural vibration, no viscous or thermal losses."
+   ]
+  }
+ },
+ "format": "resonant-project",
+ "materials": [
+  {
+   "description": "Dry air near 20 degrees C at sea-level pressure (example).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Both depend on temperature, pressure and humidity.",
+      "value": 1.204
+     },
+     "referenceTemperature": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 293.15
+     },
+     "soundSpeed": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Both depend on temperature, pressure and humidity.",
+      "value": 343.0
+     }
+    },
+    "electromagnetic": {
+     "conductivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 0.0
+     },
+     "relativePermeability": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 1.0
+     },
+     "relativePermittivity": {
+      "provenance": "illustrative",
+      "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+      "value": 1.0006
+     }
+    }
+   },
+   "id": "mat-air",
+   "name": "Air"
+  },
+  {
+   "id": "mat-lwe-shell-01",
+   "name": "LWE-1 layer 1 (n = 1.413)",
+   "description": "Idealized effective fluid, n = 1.4133 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.4133 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 1 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 2.4052263369582945
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.4133 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 1 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 242.85348982854327
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.4133 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 1 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-02",
+   "name": "LWE-1 layer 2 (n = 1.406)",
+   "description": "Idealized effective fluid, n = 1.4062 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.4062 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 2 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 2.3811439706308026
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.4062 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 2 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 244.0784836782838
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.4062 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 2 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-03",
+   "name": "LWE-1 layer 3 (n = 1.392)",
+   "description": "Idealized effective fluid, n = 1.3919 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3919 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 3 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 2.3329792379758176
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3919 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 3 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 246.58513206363176
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3919 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 3 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-04",
+   "name": "LWE-1 layer 4 (n = 1.370)",
+   "description": "Idealized effective fluid, n = 1.3702 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3702 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 4 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 2.260732138993341
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3702 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 4 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 250.49425496600122
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3702 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 4 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-05",
+   "name": "LWE-1 layer 5 (n = 1.341)",
+   "description": "Idealized effective fluid, n = 1.3407 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3407 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 5 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 2.1644026736833717
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3407 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 5 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 256.0078563858802
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3407 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 5 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-06",
+   "name": "LWE-1 layer 6 (n = 1.303)",
+   "description": "Idealized effective fluid, n = 1.3029 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3029 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 6 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 2.0439908420459103
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3029 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 6 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 263.4406875869569
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.3029 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 6 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-07",
+   "name": "LWE-1 layer 7 (n = 1.256)",
+   "description": "Idealized effective fluid, n = 1.2560 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.2560 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 7 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 1.8994966440809562
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.2560 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 7 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 273.276985739787
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.2560 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 7 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-08",
+   "name": "LWE-1 layer 8 (n = 1.199)",
+   "description": "Idealized effective fluid, n = 1.1990 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1990 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 8 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 1.7309200797885096
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1990 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 8 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 286.27525884380395
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1990 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 8 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-09",
+   "name": "LWE-1 layer 9 (n = 1.130)",
+   "description": "Idealized effective fluid, n = 1.1303 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1303 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 9 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 1.5382611491685718
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1303 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 9 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 303.67377503471647
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1303 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 9 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-shell-10",
+   "name": "LWE-1 layer 10 (n = 1.048)",
+   "description": "Idealized effective fluid, n = 1.0476 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.0476 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 10 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 1.3215198522211407
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.0476 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 10 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 327.63137030262857
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.0476 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). Layer 10 of 10 of a Luneburg profile n(r) = sqrt(2 - (r/R)^2), sampled at the layer's mid radius. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-lwe-uniform",
+   "name": "LWE-1 uniform reference (n = 1.183)",
+   "description": "Idealized effective fluid, n = 1.1832 (LWE-1).",
+   "domains": {
+    "acoustic": {
+     "density": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1832 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). The volume average of n^2 over the Luneburg sphere is 7/5: this uniform material gives the reference sphere the same mass and the same mean n^2 as the graded one. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 1.6857656429244618
+     },
+     "soundSpeed": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1832 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). The volume average of n^2 over the Luneburg sphere is 7/5: this uniform material gives the reference sphere the same mass and the same mean n^2 as the graded one. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 290.0839662925202
+     },
+     "referenceTemperature": {
+      "provenance": "theoretical",
+      "source": "Idealized effective fluid for the LWE-1 reference experiment: refractive index n = 1.1832 relative to air, modelled as a rigid-frame effective medium in the long-wavelength limit (density n^2 times that of air, the bulk modulus of air, no loss). The volume average of n^2 over the Luneburg sphere is 7/5: this uniform material gives the reference sphere the same mass and the same mean n^2 as the graded one. The microstructure that would realize it is not modelled and nothing was measured.",
+      "value": 293.15
+     }
+    }
+   }
+  }
+ ],
+ "project": {
+  "createdUtc": "2026-11-28T00:00:00Z",
+  "id": "ex-living-wave-engine-1",
+  "modifiedUtc": "2026-11-28T00:00:00Z",
+  "name": "lwe-1"
+ },
+ "scene": {
+  "objects": [
+   {
+    "id": "lwe-emitter",
+    "type": "acoustic.emitter",
+    "name": "Source",
+    "visible": true,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      -0.05,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [],
+    "component": {
+     "type": "acoustic.emitter",
+     "data": {
+      "active": true,
+      "amplitudePa": 1.0,
+      "delaySec": 0.0,
+      "directivity": {
+       "model": "omnidirectional",
+       "order": 1.0,
+       "pistonRadius": 0.005
+      },
+      "frequencyHz": 40000.0,
+      "phaseRad": 0.0,
+      "physicalTransducer": false,
+      "radius": 0.0015,
+      "transducerProfile": "",
+      "waveform": "sine"
+     }
+    }
+   },
+   {
+    "id": "lwe-graded",
+    "type": "group",
+    "name": "Graded lens (engineered material)",
+    "visible": true,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [
+     {
+      "id": "lwe-shell-10",
+      "type": "geometry",
+      "name": "Layer 10, r <= 25.0 mm, n = 1.048",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.025
+       }
+      },
+      "material": "mat-lwe-shell-10"
+     },
+     {
+      "id": "lwe-shell-09",
+      "type": "geometry",
+      "name": "Layer 9, r <= 22.5 mm, n = 1.130",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.0225
+       }
+      },
+      "material": "mat-lwe-shell-09"
+     },
+     {
+      "id": "lwe-shell-08",
+      "type": "geometry",
+      "name": "Layer 8, r <= 20.0 mm, n = 1.199",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.02
+       }
+      },
+      "material": "mat-lwe-shell-08"
+     },
+     {
+      "id": "lwe-shell-07",
+      "type": "geometry",
+      "name": "Layer 7, r <= 17.5 mm, n = 1.256",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.0175
+       }
+      },
+      "material": "mat-lwe-shell-07"
+     },
+     {
+      "id": "lwe-shell-06",
+      "type": "geometry",
+      "name": "Layer 6, r <= 15.0 mm, n = 1.303",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.015000000000000003
+       }
+      },
+      "material": "mat-lwe-shell-06"
+     },
+     {
+      "id": "lwe-shell-05",
+      "type": "geometry",
+      "name": "Layer 5, r <= 12.5 mm, n = 1.341",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.0125
+       }
+      },
+      "material": "mat-lwe-shell-05"
+     },
+     {
+      "id": "lwe-shell-04",
+      "type": "geometry",
+      "name": "Layer 4, r <= 10.0 mm, n = 1.370",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.01
+       }
+      },
+      "material": "mat-lwe-shell-04"
+     },
+     {
+      "id": "lwe-shell-03",
+      "type": "geometry",
+      "name": "Layer 3, r <= 7.5 mm, n = 1.392",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.0075000000000000015
+       }
+      },
+      "material": "mat-lwe-shell-03"
+     },
+     {
+      "id": "lwe-shell-02",
+      "type": "geometry",
+      "name": "Layer 2, r <= 5.0 mm, n = 1.406",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.005
+       }
+      },
+      "material": "mat-lwe-shell-02"
+     },
+     {
+      "id": "lwe-shell-01",
+      "type": "geometry",
+      "name": "Layer 1, r <= 2.5 mm, n = 1.413",
+      "visible": true,
+      "transform": {
+       "rotation": [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "scale": [
+        1.0,
+        1.0,
+        1.0
+       ],
+       "position": [
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "children": [],
+      "geometry": {
+       "kind": "sphere",
+       "parameters": {
+        "radius": 0.0025
+       }
+      },
+      "material": "mat-lwe-shell-01"
+     }
+    ]
+   },
+   {
+    "id": "lwe-uniform",
+    "type": "geometry",
+    "name": "Uniform sphere (reference material)",
+    "visible": false,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "sphere",
+     "parameters": {
+      "radius": 0.025
+     }
+    },
+    "material": "mat-lwe-uniform"
+   },
+   {
+    "id": "lwe-target",
+    "type": "acoustic.target",
+    "name": "Design target (geometric image)",
+    "visible": true,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      0.05,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [],
+    "component": {
+     "type": "acoustic.target",
+     "data": {
+      "desiredAmplitudePa": 1.0,
+      "desiredPhaseRad": 0.0,
+      "extent": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "kind": "point",
+      "suppress": false,
+      "weight": 1.0
+     }
+    }
+   },
+   {
+    "id": "lwe-region",
+    "type": "acoustic.region",
+    "name": "Simulation volume",
+    "visible": true,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [],
+    "component": {
+     "type": "acoustic.region",
+     "data": {
+      "countU": 41,
+      "countV": 41,
+      "countW": 41,
+      "kind": "volume",
+      "size": [
+       0.12,
+       0.076,
+       0.076
+      ]
+     }
+    }
+   },
+   {
+    "id": "lwe-probe-entry",
+    "type": "acoustic.probe",
+    "name": "Probe in front of the lens",
+    "visible": true,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      -0.030000000000000002,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [],
+    "component": {
+     "type": "acoustic.probe",
+     "data": {}
+    }
+   },
+   {
+    "id": "lwe-probe-centre",
+    "type": "acoustic.probe",
+    "name": "Probe at the lens centre",
+    "visible": true,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [],
+    "component": {
+     "type": "acoustic.probe",
+     "data": {}
+    }
+   },
+   {
+    "id": "lwe-probe-exit",
+    "type": "acoustic.probe",
+    "name": "Probe behind the lens",
+    "visible": true,
+    "transform": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "position": [
+      0.030000000000000002,
+      0.0,
+      0.0
+     ]
+    },
+    "children": [],
+    "component": {
+     "type": "acoustic.probe",
+     "data": {}
+    }
+   }
+  ]
+ },
+ "schemaVersion": 1,
+ "simulations": [],
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ }
+}

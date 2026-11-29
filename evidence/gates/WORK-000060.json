@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000060",
+ "runs": [
+  {
+   "at": "2026-11-29T10:42:42.280889+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000060",
+   "request": "2026-11-28-2-4-piezoelectric-transducer-i-req-chat-20261128-060.md",
+   "request_id": "REQ-CHAT-20261128-060",
+   "request_fingerprint": "cc3fe87fb509b0bf616497e454b61f9fe91ec26353fc56025d15f00f64c35657",
+   "request_code_paths": [
+    "src/core/coupling/ElectricBell.cpp",
+    "src/core/coupling/ElectricBell.h",
+    "src/core/mechanics/PiezoelectricMaterials.cpp",
+    "src/core/mechanics/PiezoelectricMaterials.h",
+    "tests/core/test_piezo_materials.cpp"
+   ],
+   "test_runs": [
+    "20261129T053034-1926248"
+   ],
+   "evidence": [
+    "VER-000061"
+   ],
+   "head": "56235e68f363571f8359ac5480a5925c29bd0dee",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

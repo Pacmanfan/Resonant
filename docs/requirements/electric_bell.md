@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..008`
+**Owner of:** `RES-BELL-001..009`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242
@@ -179,3 +179,30 @@ a strain node.
 The lumped model stays the reduced-order reference; a result says which of
 the two computed it.
 *Verification:* `ModalHarvester.TheFirstModeCorrectsTheLumpedModelAndHigherModesAppear`, `-AnElectrodeAcrossAStrainNodeLosesChargeToCancellation`, `ElectricBell.TheResonatorsModesFollowFromTheDefinition`.
+
+### RES-BELL-009 — The piezoelectric constitutive model and the electrodes
+
+The transducer follows the stress-charge relations T = c^E S − e^T E,
+D = e S + ε^S E, with anisotropic tensors in the material axes, the 3-axis
+being the poling axis. The strain-charge form describes the same material,
+and the two convert into each other exactly.
+
+- **Materials:** PZT-5A, PZT-5H and PZT-4 are tabulated as full tensors with
+  their provenance. They differ by more than a factor of two in d31, and
+  nothing assumes common coefficients. A transducer takes its constants, and
+  its layer the modulus, Poisson ratio and density, from the chosen material.
+- **A bending layer:** it is in uniaxial stress with the field across its
+  thickness. The reduction Y = 1/s11^E, e31* = d31/s11^E,
+  ε33* = ε33^T − d31²/s11^E follows exactly, and is not the laterally clamped
+  tensor's c11^E, e31 and ε33^S. A material that is not transversely
+  isotropic about its poling axis is refused until its cut is stated.
+- **Direct and converse effect:** one coefficient serves both. The charge per
+  newton on shorted electrodes equals the deflection per volt.
+- **Electrical boundary conditions:** open and short circuit differ. An open
+  transducer is stiffer by 1 + k² and shows a voltage; a shorted one shows a
+  charge and no voltage.
+- **Electrodes and poling:** the electrode's span sets the capacitance and
+  the coupling. Reversing the poling reverses the voltage. Two layers in
+  series or in parallel add when poled oppositely and cancel when poled
+  alike; the wiring convention is stated.
+*Verification:* `PiezoelectricMaterials.TheCatalogConvertsToThePublishedStressChargeTables`, `-TheStressChargeAndStrainChargeFormsAgree`, `-ABendingLayerUsesTheUniaxialReductionNotTheClampedTensor`, `-TheTransducerTakesItsConstantsFromTheChosenMaterial`, `-DirectAndConverseEffectsAreReciprocalAndTheElectricalBoundaryMatters`, `-PolingAndConnectionDecideWhetherTwoLayersAddOrCancel`.

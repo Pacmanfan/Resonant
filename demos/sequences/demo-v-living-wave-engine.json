@@ -1,0 +1,627 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-v-living-wave-engine",
+ "sequenceVersion": "1",
+ "name": "V. The Living Wave Engine",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the LWE-1 reference study",
+   "params": {
+    "path": "examples/living_wave_engine/lwe-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "This is the Living Wave Engine: one wave, one sphere, and two ways of building that sphere.",
+   "expect": {
+    "object": "lwe-graded"
+   }
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The viewport and the Living Wave Engine panel",
+   "params": {
+    "panel": "waveAnimationDock",
+    "docks": [
+     "waveAnimationDock"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "prepare",
+   "action": "animate",
+   "description": "Calculate both configurations with the full-wave solver",
+   "params": {
+    "op": "prepare",
+    "backend": "fastest"
+   },
+   "timeoutSeconds": 3600,
+   "caption": {
+    "text": "Two full-wave simulations on one grid: the graded lens and a uniform sphere of the same mass",
+    "provenance": "computed"
+   },
+   "narration": "Before anything moves, the solver calculates the experiment twice, on one grid: once for the graded lens and once for a uniform sphere of the same mass.",
+   "notes": "Takes a minute or two at full resolution; the panel shows the plan, the progress and Cancel. Nothing is animated until both runs are in."
+  },
+  {
+   "id": "stage",
+   "action": "workspace",
+   "description": "The viewport alone",
+   "params": {
+    "panel": "viewport",
+    "only": true,
+    "docks": []
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "material",
+   "action": "animate",
+   "description": "The engineered material on its own",
+   "params": {
+    "mode": "cinematic",
+    "configuration": "engineered",
+    "layout": "single",
+    "quantity": "pressure",
+    "field": false,
+    "materialOpacity": 0.85,
+    "cutAway": false,
+    "crossSection": false,
+    "timeMs": 0.0,
+    "camera": {
+     "yaw": -55,
+     "pitch": 24,
+     "distance": 0.33,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    },
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "establish",
+   "action": "animate",
+   "description": "Establishing shot: the whole experiment",
+   "params": {
+    "op": "play",
+    "seconds": 7,
+    "camera": {
+     "yaw": -105,
+     "pitch": 16,
+     "distance": 0.25,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "A 50 mm sphere of ten concentric layers in air; a point source on the left, the target region on the right",
+    "provenance": "idealized"
+   },
+   "narration": "The engineered object is a sphere built from concentric layers. Each layer is an idealized material in which sound travels at its own speed: slowest at the centre, almost like air at the surface."
+  },
+  {
+   "id": "open-up",
+   "action": "animate",
+   "description": "Cut the sphere open",
+   "params": {
+    "cutAway": true,
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "inside",
+   "action": "animate",
+   "description": "Look inside: the graded layers",
+   "params": {
+    "op": "play",
+    "seconds": 6,
+    "camera": {
+     "yaw": -90,
+     "pitch": 8,
+     "distance": 0.11,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Refractive index from 1.41 at the centre to 1.05 at the surface (a Luneburg profile in ten layers)",
+    "provenance": "idealized"
+   },
+   "narration": "Cut open, the grading is visible. This is the solver's own material map, cell by cell, not a drawing."
+  },
+  {
+   "id": "close-up",
+   "action": "animate",
+   "description": "Close the sphere and show the field",
+   "params": {
+    "cutAway": false,
+    "field": true,
+    "materialOpacity": 0.4,
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "source",
+   "action": "animate",
+   "description": "Move to the source",
+   "params": {
+    "op": "play",
+    "seconds": 4,
+    "camera": {
+     "yaw": -70,
+     "pitch": 14,
+     "distance": 0.11,
+     "target": [
+      -0.045,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "On the left sits a small source."
+  },
+  {
+   "id": "generation",
+   "action": "animate",
+   "description": "Wave generation",
+   "params": {
+    "op": "play",
+    "seconds": 7,
+    "fromFraction": 0.0,
+    "toFraction": 0.17
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "The source emits six cycles at 40 kHz; warm is positive pressure, cool is negative",
+    "provenance": "computed"
+   },
+   "narration": "It emits a short burst of ultrasound. Every wavefront you see is a time step the solver recorded."
+  },
+  {
+   "id": "approach",
+   "action": "animate",
+   "description": "Follow the wave to the sphere",
+   "params": {
+    "op": "play",
+    "seconds": 6,
+    "fromFraction": 0.17,
+    "toEvent": "arrival:lwe-probe-entry",
+    "camera": {
+     "yaw": -98,
+     "pitch": 18,
+     "distance": 0.17,
+     "target": [
+      -0.012,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "The spherical wavefronts reach the surface of the lens",
+    "provenance": "computed"
+   },
+   "narration": "The wavefronts spread as spheres and reach the lens."
+  },
+  {
+   "id": "cut-for-entry",
+   "action": "animate",
+   "description": "Cut away the near half",
+   "params": {
+    "cutAway": true,
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "penetration",
+   "action": "animate",
+   "description": "Inside the material",
+   "params": {
+    "op": "play",
+    "seconds": 9,
+    "fromEvent": "arrival:lwe-probe-entry",
+    "toEvent": "arrival:lwe-probe-exit",
+    "camera": {
+     "yaw": -90,
+     "pitch": 10,
+     "distance": 0.105,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Inside, the wavefronts slow down most near the centre and flatten",
+    "provenance": "computed"
+   },
+   "narration": "Inside the material the wave slows down, most of all near the centre. The fronts that arrived bulging outward are bent flat, then inward."
+  },
+  {
+   "id": "close-again",
+   "action": "animate",
+   "description": "The whole sphere again",
+   "params": {
+    "cutAway": false,
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "focusing",
+   "action": "animate",
+   "description": "The transformed wave converges",
+   "params": {
+    "op": "play",
+    "seconds": 9,
+    "fromEvent": "arrival:lwe-probe-exit",
+    "toEvent": "target-peak",
+    "camera": {
+     "yaw": -112,
+     "pitch": 16,
+     "distance": 0.13,
+     "target": [
+      0.034,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Behind the lens the wave converges; the solver finds where",
+    "provenance": "computed"
+   },
+   "narration": "Behind the lens the wave no longer spreads. It converges, and the pressure climbs to a maximum that nobody placed there: the solver found it."
+  },
+  {
+   "id": "shot-focus",
+   "action": "capture",
+   "description": "Capture the focus",
+   "params": {
+    "name": "lwe-1-focus.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "wide",
+   "action": "animate",
+   "description": "The complete transformed field",
+   "params": {
+    "op": "play",
+    "seconds": 6,
+    "fromEvent": "target-peak",
+    "toEvent": "end",
+    "camera": {
+     "yaw": -68,
+     "pitch": 26,
+     "distance": 0.27,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "The burst leaves through the absorbing boundaries",
+    "provenance": "computed"
+   },
+   "narration": "From further away: the burst passes the focus and leaves the region."
+  },
+  {
+   "id": "peak-map",
+   "action": "animate",
+   "description": "The largest pressure of the whole run",
+   "params": {
+    "quantity": "peak",
+    "timeEvent": "end",
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "peak-orbit",
+   "action": "animate",
+   "description": "Where the pressure was largest",
+   "params": {
+    "op": "play",
+    "seconds": 6,
+    "camera": {
+     "yaw": -120,
+     "pitch": 20,
+     "distance": 0.24,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Largest pressure each point saw during the run (not an instant)",
+    "provenance": "computed"
+   },
+   "narration": "This picture is not an instant. It shows the largest pressure every point saw during the whole run: the path the energy took."
+  },
+  {
+   "id": "compare",
+   "action": "animate",
+   "description": "Both configurations side by side",
+   "params": {
+    "layout": "side-by-side",
+    "quantity": "pressure",
+    "timeMs": 0.0,
+    "camera": {
+     "yaw": -90,
+     "pitch": 62,
+     "distance": 0.27,
+     "target": [
+      0,
+      0.047,
+      0
+     ]
+    },
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "comparison",
+   "action": "animate",
+   "description": "The same wave through two spheres",
+   "params": {
+    "op": "play",
+    "seconds": 16,
+    "fromFraction": 0.0,
+    "toFraction": 1.0
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Same source, same grid, same instant: uniform sphere behind, graded lens in front",
+    "provenance": "computed"
+   },
+   "narration": "Now the reveal. Behind: a sphere of one uniform material, with the same mass. In front: the graded lens. The same wave enters both, at the same instant, on the same colour scale."
+  },
+  {
+   "id": "compare-peak",
+   "action": "animate",
+   "description": "The comparison as peak pressure",
+   "params": {
+    "quantity": "peak",
+    "timeEvent": "end",
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "comparison-peak",
+   "action": "animate",
+   "description": "Where each sphere sent the energy",
+   "params": {
+    "op": "play",
+    "seconds": 6,
+    "camera": {
+     "yaw": -90,
+     "pitch": 72,
+     "distance": 0.26,
+     "target": [
+      0,
+      0.047,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Largest pressure of the run in both configurations, one colour scale",
+    "provenance": "computed"
+   },
+   "narration": "The uniform sphere smears the wave along its axis. The graded one gathers it into a spot behind the lens."
+  },
+  {
+   "id": "shot-compare",
+   "action": "capture",
+   "description": "Capture the comparison",
+   "params": {
+    "name": "lwe-1-comparison.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "engineering",
+   "action": "animate",
+   "description": "Engineering mode",
+   "params": {
+    "mode": "engineering",
+    "layout": "single",
+    "configuration": "engineered",
+    "quantity": "pressure",
+    "timeEvent": "target-peak",
+    "crossSection": true,
+    "camera": {
+     "yaw": -90,
+     "pitch": 34,
+     "distance": 0.25,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    },
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "engineering-hold",
+   "action": "animate",
+   "description": "Geometry, probes and the instrument readings",
+   "params": {
+    "op": "play",
+    "seconds": 5,
+    "camera": {
+     "yaw": -80,
+     "pitch": 30,
+     "distance": 0.24,
+     "target": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Source, probes, target region and the solver's grid, with the target's pressure over time",
+    "provenance": "computed"
+   },
+   "narration": "The same result, as an engineer reads it: where the source, the probes and the target region are, and the pressure recorded at the target."
+  },
+  {
+   "id": "shot-engineering",
+   "action": "capture",
+   "description": "Capture the engineering view",
+   "params": {
+    "name": "lwe-1-engineering.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "analytical",
+   "action": "animate",
+   "description": "Analytical mode",
+   "params": {
+    "mode": "analytical",
+    "layout": "side-by-side",
+    "quantity": "peak",
+    "camera": {
+     "yaw": -90,
+     "pitch": 78,
+     "distance": 0.3,
+     "target": [
+      0,
+      0.047,
+      0
+     ]
+    },
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "analytical-hold",
+   "action": "animate",
+   "description": "Cross-sections and the measured comparison",
+   "params": {
+    "op": "play",
+    "seconds": 6
+   },
+   "timeoutSeconds": 600,
+   "caption": {
+    "text": "Measured from the two runs: peak, target region, spot size, sidelobes, energy",
+    "provenance": "computed"
+   },
+   "narration": "And as an analyst reads it: cross-sections, and the measured comparison of the two runs."
+  },
+  {
+   "id": "shot-analytical",
+   "action": "capture",
+   "description": "Capture the analytical view",
+   "params": {
+    "name": "lwe-1-analytical.png",
+    "target": "viewport"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "check",
+   "action": "animate",
+   "description": "Check that the two runs are comparable and passive",
+   "params": {
+    "op": "expect",
+    "maxEnergyResidual": 1e-06
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "export",
+   "action": "animate",
+   "description": "Export the experiment's report",
+   "params": {
+    "op": "export",
+    "file": "lwe-1-report.json"
+   },
+   "timeoutSeconds": 60,
+   "caption": {
+    "text": "The report: numerical conditions, every metric of both runs, their ratios",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "final",
+   "action": "animate",
+   "description": "Leave the focus on screen",
+   "params": {
+    "mode": "cinematic",
+    "layout": "single",
+    "configuration": "engineered",
+    "quantity": "pressure",
+    "timeEvent": "target-peak",
+    "crossSection": false,
+    "camera": {
+     "yaw": -108,
+     "pitch": 17,
+     "distance": 0.15,
+     "target": [
+      0.02,
+      0,
+      0
+     ]
+    },
+    "op": "present"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "panel",
+   "action": "workspace",
+   "description": "The panel, for taking over by hand",
+   "params": {
+    "panel": "waveAnimationDock",
+    "docks": [
+     "waveAnimationDock"
+    ]
+   },
+   "timeoutSeconds": 60,
+   "narration": "From here it is yours: pause, step, turn the camera, cut the sphere open, or change the source and calculate again."
+  }
+ ]
+}

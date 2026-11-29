@@ -215,4 +215,12 @@ Result<BellAcousticLoad> bellAcousticLoad(const ElectricBellSystem& system, doub
 // stiffnesses, and each mode's piezoelectric coupling, with the support's compliance.
 Result<mechanics::ModalHarvesterModel> bellModalModel(const ElectricBellSystem& system, int modes);
 
+// --- the transducer's material (REQ-CHAT-20261128-060, RES-BELL-009) ---------------------
+
+// A copy in which a transducer and its layer take their constants from a tabulated
+// piezoelectric material (mechanics/PiezoelectricMaterials): d31 and eps33^T for the
+// transducer; 1 / s11^E, -s12^E / s11^E and the density for the layer. The layer's loss
+// factor and thickness are kept. Refused for an unknown material or transducer.
+Result<ElectricBellSystem> withTransducerMaterial(const ElectricBellSystem& system, int transducer, const std::string& material);
+
 }  // namespace resonant::coupling

@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261128-060",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:21-05:00",
+  "created_utc": "2026-11-28T16:37:21+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.4 Piezoelectric transducer\n\nImplement a real piezoelectric constitutive model.\n\nSupport the relevant constitutive relationships between:\n\n- Mechanical stress.\n- Mechanical strain.\n- Electric field.\n- Electric displacement.\n- Applied voltage.\n- Generated charge.\n\nUse a consistent constitutive convention.\n\nFor example, implement the stress-charge formulation where appropriate:\n\n\\[\nT = c^E S - e^T E\n\\]\n\n\\[\nD = eS + \\epsilon^S E\n\\]\n\nWhere:\n\n- \\(T\\) is stress.\n- \\(S\\) is strain.\n- \\(c^E\\) is stiffness at constant electric field.\n- \\(e\\) is the piezoelectric coupling tensor.\n- \\(E\\) is electric field.\n- \\(D\\) is electric displacement.\n- \\(\\epsilon^S\\) is permittivity at constant strain.\n\nEnsure unit consistency and correct tensor orientation.\n\nSupport appropriate piezoelectric material properties, including anisotropic behavior where represented.\n\nDo not assume that every piezoelectric material has identical coupling coefficients.\n\n## 2.5 Electrode configuration\n\nSupport:\n\n- Electrode placement.\n- Electrode area.\n- Electrode orientation.\n- Electrode connection.\n- Poling direction.\n- Electrical boundary conditions.\n\nProvide a physically meaningful distinction between open-circuit and short-circuit conditions.\n\n## 3.2 Mechanical-to-piezoelectric coupling\n\nMechanical deformation must produce electrical response through the piezoelectric constitutive model.\n\nThe electrical response must depend on:\n\n- Material coefficients.\n- Geometry.\n- Electrode configuration.\n- Mechanical strain distribution.\n- Electrical boundary conditions.\n\nImplement the converse coupling where the electrical boundary conditions influence mechanical response.\n\nDo not implement only a one-way mechanical-to-electrical calculation while describing the model as fully coupled.",
+  "file": "requests/inbox/2026-11-28-2-4-piezoelectric-transducer-i-req-chat-20261128-060.md",
+  "attachments": [],
+  "context": "Step 4 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Piezoelectric constitutive model. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "8211fde9700b41ad3fac67f1549edca05843880ccdb2819d8d7d906745561aaa",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a real piezoelectric constitutive model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the relevant constitutive relationships between:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For example, implement the stress-charge formulation where appropriate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate piezoelectric material properties, including anisotropic behavior where represented."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a physically meaningful distinction between open-circuit and short-circuit conditions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the converse coupling where the electrical boundary conditions influence mechanical response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not implement only a one-way mechanical-to-electrical calculation while describing the model as fully coupled."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 3
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000060"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T10:42:42.525105+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000060",
+        "at": "2026-11-29T10:42:42.280889+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "cc3fe87fb509b0bf616497e454b61f9fe91ec26353fc56025d15f00f64c35657",
+        "test_runs": [
+          "20261129T053034-1926248"
+        ]
+      }
+    ]
+  }
+}

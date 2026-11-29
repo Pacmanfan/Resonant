@@ -304,6 +304,64 @@ that starts at the node couples to that mode more strongly.
   translate).
 - The same modal damping ratio for every mode.
 
+## The piezoelectric transducer
+
+**Requirements:** RES-BELL-009 (REQ-CHAT-20261128-060)
+**Code:** `src/core/mechanics/PiezoelectricMaterials.{h,cpp}`, `withTransducerMaterial` in `src/core/coupling/ElectricBell`
+**Tests:** `tests/core/test_piezo_materials.cpp`
+
+### Constitutive relations
+
+Stress-charge form, Voigt order xx yy zz xy yz zx, the 3-axis the poling
+axis:
+
+T = c^E S − e^T E,  D = e S + ε^S E.
+
+The catalog is tabulated in the strain-charge form (s^E, d, ε^T) and
+converted: c^E = (s^E)⁻¹, e = d c^E, ε^S = ε^T − d c^E dᵀ. The converted
+constants agree with the separately published stress-charge tables to 2-5 %.
+
+| Material | d31 (pC/N) | 1/s11^E (GPa) | ε33^T/ε0 | k31 |
+|---|---|---|---|---|
+| PZT-4 (hard) | −123 | 81.3 | 1300 | 0.33 |
+| PZT-5A (soft) | −171 | 61.0 | 1700 | 0.34 |
+| PZT-5H (soft) | −274 | 60.6 | 3400 | 0.39 |
+
+Commonly tabulated values; batches differ by 10-20 %.
+
+### The bending layer
+
+A thin layer of a narrow beam carries T1 only, with E3 across it. Then
+
+T1 = Y S1 − e31* E3,  D3 = e31* S1 + ε33* E3,
+
+Y = 1/s11^E, e31* = d31/s11^E, ε33* = ε33^T − d31²/s11^E.
+
+The laterally clamped tensor constant c11^E is 1.7 to 2.1 times Y; using it
+in a beam would overstate the stiffness by that factor.
+
+### Electrodes, poling and wiring
+
+Each layer is wired with its upper electrode towards the positive terminal.
+In a bimorph the two layers strain oppositely, so their voltages add when
+their polings are opposite and cancel when they are alike, in series and in
+parallel. A "parallel bimorph" poled alike with a centre tap reverses one
+layer's wiring instead; that is the opposite poling sign here.
+
+| Bimorph | Capacitance | Force per volt | k² |
+|---|---|---|---|
+| series, opposite poling | C/2 | θ | same |
+| parallel, opposite poling | 2C | 2θ | same |
+| either, poled alike | — | 0 | 0 |
+
+### Limits
+
+- Linear piezoelectricity: no hysteresis, no depolarization, no ageing.
+- No dielectric or piezoelectric loss.
+- Electrodes are equipotential surfaces without thickness or stiffness.
+- A narrow beam; a wide plate-like layer would need the plane-strain
+  reduction, which is not implemented.
+
 ## State of the chain
 
 | Step | State |
@@ -311,4 +369,5 @@ that starts at the node couples to that mode more strongly.
 | The definition, its parameters and the reference configuration | tested (REQ-CHAT-20261128-057) |
 | The source's field, the load on the face and the face's radiation | tested (REQ-CHAT-20261128-058) |
 | The resonator's modes, the support's compliance and the modal transducer | tested (REQ-CHAT-20261128-059) |
+| The piezoelectric constitutive model, materials, electrodes and wiring | tested (REQ-CHAT-20261128-060) |
 | The coupled response and the ledger | REQ-CHAT-20261128-062 and later |

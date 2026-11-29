@@ -58,6 +58,9 @@ class AutomationServer;
 class AutomationServerDialog;
 class WorkflowsDialog;
 class DemoController;
+class WaveAnimationController;
+class WaveAnimationPanel;
+class QDockWidget;
 class DemoStudioPanel;
 class AnnotationOverlay;
 class NarrationOverlay;
@@ -145,6 +148,11 @@ public:
     // Demo Studio and presenter mode.
     DemoController& demos() { return *demos_; }
     DemoStudioPanel& demoStudioPanel();
+    // The animated wave experiment (the Living Wave Engine): its controller, panel and dock.
+    WaveAnimationController& waveAnimation() { return *waveAnimation_; }
+    WaveAnimationPanel& waveAnimationPanel() { return *waveAnimationPanel_; }
+    // Starts the Living Wave Engine demonstration from the interface (asks before discarding unsaved changes).
+    bool startLivingWaveEngine();
     PresenterOverlay& presenterOverlay();
     AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
     // The presenter bar can be left out of the clean layout (a recording's presentation composition).
@@ -194,6 +202,7 @@ private:
     void connectAutomation();
     void connectHelp();
     void connectDemos();
+    void connectWaveAnimation();
     void fillExtensionsMenu();
     void callExtension(const QString& pluginId, const QString& extensionId, const QString& kind);
     void updateDocumentState();
@@ -236,6 +245,9 @@ private:
     DemoController* demos_ = nullptr;
     NarrationOverlay* narrationOverlay_ = nullptr;
     AnnotationOverlay* annotationOverlay_ = nullptr;
+    WaveAnimationController* waveAnimation_ = nullptr;
+    WaveAnimationPanel* waveAnimationPanel_ = nullptr;
+    QDockWidget* waveAnimationDock_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;

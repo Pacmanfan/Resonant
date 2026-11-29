@@ -4,8 +4,12 @@
 #include "foundation/Units.h"
 
 #include <QApplication>
+#include <QElapsedTimer>
+#include <QPainter>
 #include <QMouseEvent>
 #include <QOpenGLContext>
+#include <QOpenGLFunctions>
+#include <QOpenGLPaintDevice>
 #include <QWheelEvent>
 
 using namespace resonant;
@@ -74,12 +78,17 @@ void ViewportWidget::rebuildFrame()
     if (!controller_)
         return;
     frame_ = bridge_.build(controller_->scene(), controller_->selection());
-    std::vector<render::DrawItem> items = frame_.items;
-    items.insert(items.end(), extraItems_.begin(), extraItems_.end());
+    std::vector<render::DrawItem> items;
+    std::vector<render::LineItem> lines;
+    if (sceneVisible_) {
+        items = frame_.items;
+        items.insert(items.end(), extraItems_.begin(), extraItems_.end());
+        lines = frame_.lines;
+        lines.insert(lines.end(), extraLines_.begin(), extraLines_.end());
+    }
     renderer_.meshes().setItems(items);
-    std::vector<render::LineItem> lines = frame_.lines;
-    lines.insert(lines.end(), extraLines_.begin(), extraLines_.end());
     renderer_.lines().setLines(lines);
+    renderer_.overlayLines().setLines(presentationLines_);  // over the volumes, which would otherwise tint them
     frameStale_ = false;
 }
 
@@ -120,7 +129,59 @@ void ViewportWidget::paintGL()
         return;
     if (frameStale_)
         rebuildFrame();
+    QElapsedTimer timer;
+    timer.start();
     renderer_.render(camera_);
+    if (measureFrames_) {
+        context()->functions()->glFinish();
+        lastFrameMs_ = static_cast<double>(timer.nsecsElapsed()) * 1e-6;
+    }
+    ++frameCount_;
+    if (overlay_) {
+        // Text, scales and plots over the 3D frame, painted with OpenGL into the
+        // framebuffer this frame is drawn into (also when the widget is being
+        // grabbed into an image: a painter on the widget itself would then
+        // paint somewhere else). The renderer sets its own state every frame.
+        QOpenGLPaintDevice device(size() * devicePixelRatioF());
+        device.setDevicePixelRatio(devicePixelRatioF());
+        QPainter painter(&device);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setRenderHint(QPainter::TextAntialiasing);
+        overlay_(painter, size());
+        painter.end();
+    }
+}
+
+void ViewportWidget::setSceneVisible(bool visible)
+{
+    if (sceneVisible_ == visible)
+        return;
+    sceneVisible_ = visible;
+    frameStale_ = true;
+    update();
+}
+
+void ViewportWidget::setPresentationLines(std::vector<render::LineItem> lines)
+{
+    presentationLines_ = std::move(lines);
+    frameStale_ = true;
+    update();
+}
+
+void ViewportWidget::setOverlay(std::function<void(QPainter&, const QSize&)> painter)
+{
+    overlay_ = std::move(painter);
+    update();
+}
+
+bool ViewportWidget::project(const Vec3& world, QPointF& position) const
+{
+    const double w = std::max(1, width()), h = std::max(1, height());
+    const Eigen::Vector4d clip = camera_.projectionMatrix(w / h) * camera_.viewMatrix() * Eigen::Vector4d(world.x(), world.y(), world.z(), 1.0);
+    if (clip.w() <= 1e-9)
+        return false;
+    position = QPointF((clip.x() / clip.w() * 0.5 + 0.5) * w, (0.5 - clip.y() / clip.w() * 0.5) * h);
+    return true;
 }
 
 Id ViewportWidget::objectAt(const QPoint& position)

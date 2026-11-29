@@ -131,7 +131,7 @@ signals:
     void tourFinished(const QString& status, const QString& message);
 
 private:
-    enum class Wait { None, Jobs, Python, Presenter, Narration, Video };
+    enum class Wait { None, Jobs, Python, Presenter, Narration, Video, Animation };
     struct StepVoice {
         QString text;
         resonant::demo::VoiceSource source = resonant::demo::VoiceSource::None;
@@ -188,6 +188,8 @@ private:
     bool beginWorkflow(const nlohmann::json& p, QString& error);
     bool beginPython(const nlohmann::json& p, QString& error);
     resonant::Status checkExpect(const nlohmann::json& expect, nlohmann::json& result);
+    // The `animate` action: the project's wave experiment (WaveAnimationController). False with `error` when it could not start.
+    bool beginAnimate(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
     QString root_;

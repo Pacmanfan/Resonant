@@ -122,3 +122,21 @@ Seven entries had no independent reference before REQ-CHAT-20261128-011:
 - the magnetostrictive harvester.
 
 Their tests are in `tests/core/test_reference_results.cpp`.
+
+## Added by REQ-CHAT-20261128-182
+
+The registry has one entry per solver. `acoustic.fdtd` keeps its two-dimensional
+closed-form reference and gains a second, three-dimensional one that is not a
+registry row:
+
+- `FdtdPropagation3D.AMonopoleBehindALayeredSphereMatchesTheExactSeries`
+  (closed-form): a monopole outside a sphere of three concentric fluid layers,
+  against the spherical-harmonic series with pressure and normal velocity
+  matched at every interface, implemented in the test. Steady-state amplitude
+  on the axis behind the sphere within 5 % at ten cells per wavelength (1.2 %
+  found at three quarters of a wavelength of radius, 2.6 % at one wavelength),
+  in front of it within 3 %. This is the first reference of the 3D scheme
+  with materials; it is smaller than the
+  demonstration it supports (`docs/demos/LIVING_WAVE_ENGINE.md`).
+- The measurements of a transient run (`fdtd::transientMetrics`) are checked on
+  analytic fields: `TransientMetrics.WidthConcentrationAndSidelobesOfKnownFields`.

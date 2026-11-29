@@ -43,6 +43,8 @@
 #include "SceneTreePanel.h"
 #include "ViewportWidget.h"
 #include "DemoController.h"
+#include "WaveAnimationController.h"
+#include "WaveAnimationPanel.h"
 #include "DemoStudioPanel.h"
 #include "HelpTopics.h"
 #include "HelpWindow.h"
@@ -67,6 +69,7 @@
 #include <QApplication>
 #include <QCursor>
 #include <QDockWidget>
+#include <QMenu>
 #include <QInputDialog>
 #include <QJsonDocument>
 #include <QMenuBar>
@@ -173,6 +176,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectAutomation();
     connectHelp();
     connectDemos();
+    connectWaveAnimation();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -1304,6 +1308,52 @@ void MainWindow::showContextHelp()
     if (w && helpWindow_ && (w == helpWindow_ || helpWindow_->isAncestorOf(w)))
         w = nullptr;
     showHelp(w ? HelpTopics::topicFor(w) : QString::fromLatin1(HelpTopics::kHome));
+}
+
+// --- the animated wave experiment (the Living Wave Engine) --------------------
+
+void MainWindow::connectWaveAnimation()
+{
+    waveAnimation_ = new WaveAnimationController(controller_, ui_->viewport, this);
+    waveAnimationDock_ = new QDockWidget(QStringLiteral("Living Wave Engine"), this);
+    waveAnimationDock_->setObjectName(QStringLiteral("waveAnimationDock"));
+    waveAnimationPanel_ = new WaveAnimationPanel(waveAnimationDock_);
+    waveAnimationPanel_->setController(waveAnimation_);
+    waveAnimationDock_->setWidget(waveAnimationPanel_);
+    addDockWidget(Qt::RightDockWidgetArea, waveAnimationDock_);
+    tabifyDockWidget(ui_->demoStudioDock, waveAnimationDock_);
+    waveAnimationDock_->hide();
+    ui_->menuPanels->addAction(waveAnimationDock_->toggleViewAction());
+    // The launch entry, next to Demo Studio in its menu.
+    auto* launch = new QAction(QStringLiteral("THE &LIVING WAVE ENGINE"), this);
+    launch->setObjectName(QStringLiteral("actionLivingWaveEngine"));
+    launch->setToolTip(QStringLiteral("Watch energy move through an engineered material."));
+    launch->setStatusTip(QStringLiteral("Watch energy move through an engineered material."));
+    for (QObject* owner : ui_->actionShowDemoStudio->associatedObjects())
+        if (auto* menu = qobject_cast<QMenu*>(owner)) {
+            menu->insertAction(ui_->actionShowDemoStudio, launch);
+            break;
+        }
+    connect(launch, &QAction::triggered, this, [this] { startLivingWaveEngine(); });
+    connect(waveAnimationPanel_, &WaveAnimationPanel::demonstrationRequested, this, [this] { startLivingWaveEngine(); });
+    // A recording advances the presentation frame by frame; afterwards it follows the clock again.
+    connect(demos_, &DemoController::runFinished, this, [this] { waveAnimation_->setFrameLocked(false); });
+}
+
+bool MainWindow::startLivingWaveEngine()
+{
+    if (demos_->isRunning())
+        return false;
+    if (!confirmDiscardChanges())
+        return false;
+    waveAnimationDock_->show();
+    waveAnimationDock_->raise();
+    // The panel shows what is calculated (the plan, the progress, Cancel) before anything is animated.
+    if (!demos_->startProfile(QStringLiteral("demo-v-living-wave-engine"), false)) {
+        showFailure(QStringLiteral("The Living Wave Engine demonstration could not be started (see the log)."));
+        return false;
+    }
+    return true;
 }
 
 // --- Demo Studio and presenter mode -------------------------------------------

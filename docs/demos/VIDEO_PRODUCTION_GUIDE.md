@@ -141,3 +141,11 @@ the manifest names it as recorded.
 Titles, music, graphics and a voice-over added in editing are post-production.
 They are not in the folder, and must not be presented as computed. Re-capture the help's screenshots
 (`--capture-screenshots`) when the interface changed, so help and video match.
+
+## Animated presentations (REQ-CHAT-20261128-182)
+
+A demonstration with `animate` steps (the Living Wave Engine) follows the
+frames while they are captured: each captured frame advances its playback
+clock by exactly `1 / fps`, so the simulated time and the camera in the frames
+are those of a playback at the recording rate, whatever the machine's speed.
+Assemble the frames at that rate. See `docs/demos/LIVING_WAVE_ENGINE.md`.
