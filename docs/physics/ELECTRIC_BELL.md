@@ -635,6 +635,64 @@ is not implemented.
 - The finite-element damping is a loss factor of 2ζ in every layer, which
   equals the modal damping at resonance only.
 
+## Parameter exploration
+
+**Requirements:** RES-BELL-020..022 (REQ-CHAT-20261128-066)
+**Code:** `src/core/coupling/ElectricBellStudies.{h,cpp}`, `src/core/coupling/ElectricBellWorkspace.{h,cpp}`
+**Tests:** `tests/core/test_bell_studies.cpp`
+
+A study evaluates designs with the coupled solution; it has no model of its
+own.
+
+| Study | Gives |
+|---|---|
+| metrics | one design's figures of merit at one drive frequency |
+| frequency response | curves, displacement and power resonance, half-power bandwidth, Q |
+| resonance exploration | the response open, shorted and loaded |
+| sweep | the metrics over a parameter's values, fixed drive or re-tuned |
+| material sweep | the metrics per tabulated ceramic |
+| revision and comparison | two designs with their settings, results and differences |
+
+**Fixed drive or re-tuned.** At a fixed drive a design that detunes itself
+loses power, which is what would happen. Re-tuned, each design works at its
+own power resonance. The reference at 224 Hz with a 27 mm beam instead of
+30 mm delivers under 5 % of the power; re-tuned it works at its own
+resonance near 277 Hz.
+
+**Power and efficiency.** Over the load resistance the power has an interior
+maximum. Re-tuned, the best load reaches the limit |F|² / 8(c + R_rad), half
+of what the force can deliver into the structure's own damping. The most
+efficient load is a different one.
+
+**The reference's response (no radiation, for the textbook comparison).**
+The shorted beam's half-power bandwidth is 2ζf = 4.5 Hz (Q = 50). The loaded
+response is wider, and its power resonance lies between the short- and
+open-circuit resonances, 5.1 Hz apart.
+
+## Optimization
+
+**Requirements:** RES-BELL-023 (REQ-CHAT-20261128-067)
+**Code:** `src/core/coupling/ElectricBellOptimization.{h,cpp}`, registered in `src/core/coupling/OptimizationRegistry.cpp`
+**Tests:** `tests/core/test_bell_optimization.cpp`
+
+The adapter `conversion.electric-bell` offers the system's design parameters
+as variables (binding `bell/<parameter path>`; the transducer's material as
+`bell/material`) and its figures of merit as quantities. The existing
+engines do the rest: sweeps, simplex and gradient methods, differential
+evolution, NSGA-II, robust runs.
+
+| Question | Result for the reference |
+|---|---|
+| the load of most power at the fixed drive | found by the engine; equal to a direct sweep |
+| the load of best efficiency at the fixed drive | a different load |
+| more power for more mass (length and load, re-tuned) | a Pareto front: power rises with mass |
+| less piezoelectric material | not in conflict with power at a fixed damping ratio: a thinner, lighter beam loses less |
+
+Stated limits (minimum layer thickness, maximum length, strain, mass) become
+a constraint every problem must hold. A design that violates them is kept in
+the run and marked infeasible. An optimized design is a prediction of the
+reduced-order or modal model.
+
 ## State of the chain
 
 | Step | State |
@@ -648,3 +706,5 @@ is not implemented.
 | The ledger through the accounting studies, time-dependent terms, diagnostics | tested (REQ-CHAT-20261128-063) |
 | Validation on any design: analytical references, convergence, independent formulations, conservation | tested (REQ-CHAT-20261128-064) |
 | The resonator resolved in space and the source's field on a grid | tested (REQ-CHAT-20261128-065) |
+| Parameter sweeps, resonance exploration and design revisions | tested (REQ-CHAT-20261128-066) |
+| Optimization with the existing framework | tested (REQ-CHAT-20261128-067) |

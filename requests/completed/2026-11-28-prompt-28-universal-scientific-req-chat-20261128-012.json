@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-012",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:33:40-05:00",
+  "created_utc": "2026-11-28T16:33:40+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 28 \u2014 UNIVERSAL SCIENTIFIC VISUALIZATION ENGINE\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n# MISSION\n\nImplement a comprehensive, general-purpose scientific visualization engine within RESONANT.\n\nThis is a major architectural milestone.\n\nRESONANT must evolve beyond conventional engineering plots, colored simulation surfaces, and basic three-dimensional geometry rendering.\n\nIt must become an environment in which complex physical phenomena can be explored through multiple simultaneous visualization techniques.\n\nThe objective is to make physical fields, particles, waves, energy transfer, material structures, tensor quantities, and time-dependent behavior visually understandable and scientifically explorable.\n\nThe visualization engine must serve the entire application.\n\nIt must support existing physics engines and automatically accommodate future additions, including:\n\n- Acoustic simulation.\n- Electromagnetic simulation.\n- RF and antenna engineering.\n- FDTD and Yee solvers.\n- Mechanical and structural simulation.\n- Resonance engineering.\n- Thermal simulation.\n- Piezoelectric conversion.\n- Thermoelectric conversion.\n- Magnetostrictive conversion.\n- Photovoltaic conversion.\n- Functional material architectures.\n- Multiscale materials.\n- Experimental measurements.\n- Optimization results.\n- Energy accounting.\n\nDo not implement isolated visualization features inside individual physics modules.\n\nCreate a unified visualization architecture.\n\n**The scientific data model must be independent of the rendering technique.**\n\n---\n\n# PART I \u2014 ARCHITECTURAL AUDIT\n\nBefore implementation:\n\n1. Read AGENTS.md and applicable engineering instructions.\n2. Inspect the current rendering architecture.\n3. Identify the existing graphics API and GPU capabilities.\n4. Inspect the current geometry and field representations.\n5. Inspect how simulation results are stored and accessed.\n6. Inspect existing graphing, plotting, and viewport components.\n7. Review Demo Studio and its visualization dependencies.\n8. Review recent material architecture, experimental laboratory, and coupled physics work.\n9. Identify opportunities to reuse existing infrastructure.\n\nProduce an architecture and gap report.\n\nDetermine:\n\n- Which visualization techniques already exist.\n- Which data types are currently supported.\n- Which rendering operations are GPU accelerated.\n- Which operations currently require CPU processing.\n- Where simulation data is copied unnecessarily.\n- Existing limitations involving memory, precision, and performance.\n\nDo not duplicate functioning systems unnecessarily.\n\nPreserve existing application behavior.\n\n---\n\n# PART II \u2014 UNIFIED SCIENTIFIC VISUALIZATION DATA MODEL\n\nThis is the foundation of the entire milestone.\n\nImplement a common data representation capable of describing all supported physical quantities.\n\n## 2.1 Scalar fields\n\nSupport spatial and temporal scalar fields.\n\nExamples:\n\n- Acoustic pressure.\n- Electric potential.\n- Magnetic potential.\n- Temperature.\n- Density.\n- Charge density.\n- Energy density.\n- Stress magnitude.\n- Strain magnitude.\n- Material properties.\n- Particle concentration.\n- Probability density.\n- Absorption.\n- Dissipation.\n\nSupport:\n\n- 1D.\n- 2D.\n- 3D.\n- Surface-defined fields.\n- Mesh-defined fields.\n- Time-dependent fields.\n\n## 2.2 Vector fields\n\nSupport:\n\n- Electric field.\n- Magnetic flux density.\n- Magnetic field intensity.\n- Fluid velocity.\n- Particle velocity.\n- Mechanical displacement.\n- Heat flux.\n- Energy flux.\n- Poynting vector.\n- Magnetization.\n- Polarization.\n- Wave propagation direction.\n\nPreserve coordinate systems and units.\n\n## 2.3 Tensor fields\n\nSupport tensor representations for:\n\n- Stress.\n- Strain.\n- Elastic stiffness.\n- Thermal conductivity.\n- Electrical conductivity.\n- Permittivity.\n- Permeability.\n- Diffusion.\n- Other applicable constitutive quantities.\n\nSupport:\n\n- Tensor rank.\n- Component representation.\n- Coordinate transformations.\n- Symmetry information.\n- Eigenvalues.\n- Eigenvectors.\n- Principal directions.\n\nDo not flatten tensor information into scalar values without explicitly identifying the derived quantity.\n\n## 2.4 Complex-valued fields\n\nThis is particularly important for electromagnetic and wave simulation.\n\nSupport complex-valued fields:\n\n- Real component.\n- Imaginary component.\n- Magnitude.\n- Phase.\n- Real and imaginary decomposition.\n- Complex vector fields.\n- Frequency-domain quantities.\n\nProvide visualization strategies for both phase and magnitude.\n\nEnsure phase wrapping is handled correctly.\n\n## 2.5 Particle datasets\n\nSupport independent particle populations.\n\nEach particle may contain:\n\n- Position.\n- Velocity.\n- Acceleration.\n- Mass.\n- Charge.\n- Energy.\n- Temperature.\n- Material identity.\n- Particle type.\n- Time history.\n- Optional custom attributes.\n\nDistinguish actual simulated particles from visualization tracers.\n\n## 2.6 Geometry and mesh datasets\n\nSupport:\n\n- Points.\n- Lines.\n- Triangles.\n- Surface meshes.\n- Volumetric meshes.\n- Structured grids.\n- Unstructured grids.\n- Material regions.\n- Layer boundaries.\n- Interfaces.\n- Microstructure geometry.\n\nPreserve connectivity and spatial indexing.\n\n## 2.7 Metadata and provenance\n\nEvery visualization dataset must preserve:\n\n- Source solver.\n- Source simulation.\n- Physical quantity.\n- Units.\n- Coordinate system.\n- Spatial dimensions.\n- Temporal information.\n- Sampling resolution.\n- Interpolation method.\n- Precision.\n- Data provenance.\n- Uncertainty information where available.\n\nThe visualization engine must never invent missing physical information.\n\n---\n\n# PART III \u2014 SCALAR FIELD VISUALIZATION\n\nImplement a comprehensive scalar-field visualization subsystem.\n\n## 3.1 Color-mapped surfaces\n\nSupport configurable color-mapped surfaces.\n\nInclude:\n\n- Continuous color maps.\n- Discrete color maps.\n- Sequential color maps.\n- Diverging color maps.\n- Cyclic color maps.\n- Logarithmic scaling.\n- Linear scaling.\n- Symmetric scaling around zero.\n- Automatic and fixed numerical ranges.\n\nProvide:\n\n- Color legends.\n- Units.\n- Numerical minimum and maximum.\n- Threshold controls.\n- Transparency.\n- Interpolation controls.\n\nSupport custom color-map definitions.\n\n## 3.2 Density maps\n\nImplement 2D and 3D density maps.\n\nSupport:\n\n- Spatial density.\n- Particle density.\n- Energy density.\n- Charge density.\n- Acoustic intensity.\n- Thermal distributions.\n- Material property distributions.\n\nProvide heat-map rendering and configurable density contours.\n\n## 3.3 Contour visualization\n\nSupport:\n\n- Filled contours.\n- Contour lines.\n- Multiple contour levels.\n- Automatic level selection.\n- User-defined levels.\n- Moving contour thresholds.\n- Contour labels.\n\n## 3.4 Isosurfaces\n\nImplement three-dimensional isosurface extraction.\n\nSupport:\n\n- Single isosurfaces.\n- Multiple nested surfaces.\n- Multiple independent thresholds.\n- Transparency.\n- Surface smoothing where appropriate.\n- Surface normals.\n- Time-dependent isosurfaces.\n\nUse appropriate algorithms such as Marching Cubes or equivalent methods.\n\nDo not smooth away meaningful discontinuities.\n\n---\n\n# PART IV \u2014 VOLUMETRIC CLOUD AND SMOKE VISUALIZATION\n\nThis is a major priority.\n\nImplement genuine three-dimensional volumetric rendering.\n\nThe goal is to make it possible to see the internal structure of a physical field rather than only its exterior surfaces.\n\n## 4.1 Volume rendering\n\nSupport:\n\n- Scalar volumes.\n- Density volumes.\n- Intensity volumes.\n- Temperature volumes.\n- Pressure volumes.\n- Energy-density volumes.\n- Charge-density volumes.\n- Material property volumes.\n\nUse GPU-accelerated volume rendering.\n\nInvestigate ray marching and appropriate alternatives.\n\n## 4.2 Transfer functions\n\nProvide interactive transfer-function controls.\n\nControl:\n\n- Color.\n- Opacity.\n- Brightness.\n- Density threshold.\n- Contrast.\n- Gradient response.\n- Transparency.\n- Dynamic range.\n\nSupport nonlinear transfer functions.\n\nProvide editable transfer-function curves.\n\n## 4.3 Cloud and smoke appearances\n\nProvide visualization presets:\n\n- Soft volumetric clouds.\n- Dense smoke.\n- Fine mist.\n- Luminous energy clouds.\n- Transparent field density.\n- High-contrast scientific volume.\n- Multilayer volume.\n\nThese must remain data-driven representations.\n\nDo not introduce physically misleading smoke motion or density behavior when the source dataset does not contain it.\n\n## 4.4 Volume clipping\n\nSupport:\n\n- Orthogonal clipping.\n- Arbitrarily oriented clipping planes.\n- Multiple clipping planes.\n- Clipping boxes.\n- Interactive volume cropping.\n- Region isolation.\n\n## 4.5 Volume performance\n\nImplement:\n\n- Adaptive sampling.\n- Empty-space skipping where appropriate.\n- Progressive rendering.\n- Level of detail.\n- GPU memory management.\n- Large-volume handling.\n- Frame-to-frame coherence.\n\nDo not require a full copy of a large simulation volume for each visualization.\n\n---\n\n# PART V \u2014 PARTICLE VISUALIZATION ENGINE\n\nImplement a GPU-accelerated particle renderer.\n\n## 5.1 Particle rendering\n\nSupport:\n\n- Points.\n- Spheres.\n- Billboards.\n- Instanced geometry.\n- Velocity-aligned particles.\n- Directional particles.\n- Custom glyphs.\n\nParticle properties must be independently configurable.\n\n## 5.2 Visual encoding\n\nSupport:\n\n- Color by velocity.\n- Color by energy.\n- Color by charge.\n- Color by temperature.\n- Color by particle type.\n- Size by mass.\n- Size by energy.\n- Opacity by density.\n- Direction by velocity.\n- Trail length by persistence or history.\n\nProvide user-configurable mappings.\n\n## 5.3 Particle trajectories\n\nImplement:\n\n- Trajectory lines.\n- Historical trails.\n- Animated trajectories.\n- Velocity vectors.\n- Acceleration vectors.\n- Particle selection.\n- Individual particle inspection.\n\nSupport time-dependent particle datasets.\n\n## 5.4 Particle animation\n\nSupport:\n\n- Time-controlled playback.\n- Speed controls.\n- Pause.\n- Reverse playback where data supports it.\n- Time scrubbing.\n- Trail persistence.\n- Particle emission visualization where supported by actual simulation data.\n\n## 5.5 Performance\n\nUse GPU instancing and efficient buffers.\n\nTarget support for hundreds of thousands of visible particles and investigate scaling toward millions, subject to hardware capabilities.\n\nProvide configurable limits and performance reporting.\n\nDo not create a separate GUI object for each particle.\n\n---\n\n# PART VI \u2014 VECTOR FIELD VISUALIZATION\n\nImplement a comprehensive vector-field visualization subsystem.\n\n## 6.1 Vector glyphs\n\nSupport:\n\n- Arrows.\n- Cones.\n- Lines.\n- Ribbons.\n- Oriented glyphs.\n- Hedgehog plots.\n- Magnitude-scaled glyphs.\n- Direction-only glyphs.\n\nAllow independent control of:\n\n- Density.\n- Scale.\n- Size.\n- Color.\n- Opacity.\n- Sampling.\n- Normalization.\n\n## 6.2 Vector field overlays\n\nAllow multiple vector fields to be displayed simultaneously.\n\nExamples:\n\n- Electric and magnetic fields.\n- Velocity and acceleration.\n- Stress principal directions and displacement.\n- Heat flux and temperature gradient.\n- Mechanical displacement and energy flux.\n\nEach field must have independently configurable rendering.\n\n## 6.3 Streamlines\n\nImplement vector-field streamline generation.\n\nSupport:\n\n- Forward integration.\n- Backward integration.\n- Bidirectional integration.\n- Seed points.\n- Seed grids.\n- Region-based seeding.\n- Integration tolerances.\n- Maximum path lengths.\n- Termination criteria.\n\nSupport appropriate numerical integration methods.\n\n## 6.4 Pathlines\n\nImplement time-dependent particle pathlines.\n\nKeep pathlines distinct from instantaneous streamlines.\n\n## 6.5 Streaklines\n\nSupport streakline generation when the underlying time-dependent vector data permits it.\n\n## 6.6 Animated flow\n\nSupport:\n\n- Moving particles along streamlines.\n- Directional flow indicators.\n- Animated ribbons.\n- Velocity-dependent animation.\n- Time-dependent vector evolution.\n\n## 6.7 Line Integral Convolution\n\nImplement Line Integral Convolution visualization.\n\nLIC must provide a continuous texture-based representation of vector-field direction.\n\nSupport:\n\n- 2D LIC.\n- 3D-compatible LIC strategies where appropriate.\n- Animated LIC for time-dependent fields.\n- Texture-length controls.\n- Contrast.\n- Color mapping.\n- Overlay combinations.\n\nEnsure LIC is mathematically consistent with the supplied vector field.\n\n---\n\n# PART VII \u2014 TENSOR VISUALIZATION\n\nImplement tensor-aware visualization.\n\n## 7.1 Tensor glyphs\n\nSupport:\n\n- Ellipsoids.\n- Principal-axis glyphs.\n- Tensor orientation glyphs.\n- Anisotropic glyphs.\n- Eigenvector representations.\n\n## 7.2 Principal quantities\n\nDisplay:\n\n- Principal values.\n- Principal directions.\n- Invariants.\n- Trace.\n- Determinant where applicable.\n- Von Mises stress as an explicitly derived quantity.\n- Other relevant derived tensor measures.\n\n## 7.3 Spatial tensor fields\n\nAllow tensor glyphs to be sampled throughout a structure.\n\nSupport density controls and selection of individual tensor components.\n\n## 7.4 Material anisotropy\n\nSupport visualizing directional material properties.\n\nFor example:\n\n- Directional thermal conductivity.\n- Anisotropic elasticity.\n- Dielectric anisotropy.\n- Magnetic anisotropy.\n- Diffusion tensors.\n\nThe rendering must preserve coordinate-system meaning.\n\n---\n\n# PART VIII \u2014 WAVE AND PHASE VISUALIZATION\n\nDevelop dedicated visualization techniques for wave physics.\n\n## 8.1 Wavefronts\n\nSupport:\n\n- Propagating wavefront surfaces.\n- Phase fronts.\n- Amplitude envelopes.\n- Reflected waves.\n- Refracted waves.\n- Diffracted waves.\n- Standing waves.\n\n## 8.2 Phase visualization\n\nSupport cyclic phase color maps.\n\nAllow simultaneous visualization of:\n\n- Phase by hue.\n- Magnitude by brightness.\n- Amplitude by opacity.\n\nProvide phase wrapping controls.\n\n## 8.3 Interference\n\nProvide visualization of:\n\n- Constructive interference.\n- Destructive interference.\n- Standing-wave nodes.\n- Antinodes.\n- Spatial interference patterns.\n\n## 8.4 Wave propagation animation\n\nSupport:\n\n- Time-dependent wave propagation.\n- Frequency-domain phase animation.\n- Group and phase velocity visualization.\n- Wave packet propagation where supported.\n- Multiple frequency components.\n\nDo not infer group velocity from phase velocity or vice versa.\n\n---\n\n# PART IX \u2014 STRUCTURAL AND MATERIAL VISUALIZATION\n\n## 9.1 Deformation rendering\n\nSupport actual geometry deformation.\n\nDisplay:\n\n- Displacement.\n- Deformed shape.\n- Reference shape.\n- Exaggerated deformation.\n- Time-dependent deformation.\n- Modal deformation.\n- Thermal expansion.\n- Buckling modes.\n- Elastic wave propagation.\n\nAllow user selection of deformation scale.\n\nAlways distinguish exaggerated displacement from actual physical displacement.\n\n## 9.2 Stress and strain\n\nSupport:\n\n- Stress contours.\n- Strain contours.\n- Principal stresses.\n- Principal strain directions.\n- Tensor glyphs.\n- Surface and volume rendering.\n- Cross-sectional stress maps.\n\n## 9.3 Layered materials\n\nSupport visualization of:\n\n- Material regions.\n- Layer stacks.\n- Coatings.\n- Interfaces.\n- Graded properties.\n- Directional material fields.\n- Delamination.\n- Interface failure where modeled.\n\n## 9.4 Microstructure\n\nPrepare visualization support for:\n\n- Grains.\n- Grain boundaries.\n- Defects.\n- Inclusions.\n- Porosity.\n- Phase distributions.\n- Dislocations.\n\nDistinguish actual atomistic representations from continuum-scale approximations.\n\n---\n\n# PART X \u2014 ADVANCED ANALYTICAL VISUALIZATION\n\nImplement additional visualization families.\n\n## 10.1 Phase-space plots\n\nSupport multidimensional state-space visualization.\n\nExamples:\n\n- Position versus velocity.\n- Displacement versus force.\n- Current versus voltage.\n- Energy versus phase.\n- Coupled oscillator state trajectories.\n\nSupport:\n\n- Trajectory history.\n- Direction indicators.\n- Multiple initial conditions.\n- Fixed points where mathematically appropriate.\n- Periodic orbits.\n- Poincare sections where applicable.\n\n## 10.2 Spectrograms\n\nImplement time-frequency visualization.\n\nSupport:\n\n- STFT spectrograms.\n- Configurable windows.\n- Window overlap.\n- Frequency scaling.\n- Logarithmic frequency.\n- Dynamic range.\n- Time-frequency selection.\n\n## 10.3 Wavelet visualization\n\nWhere appropriate, implement continuous wavelet analysis.\n\nSupport time-frequency or time-scale visualization.\n\n## 10.4 Modal analysis visualization\n\nSupport:\n\n- Mode shapes.\n- Modal participation.\n- Modal displacement.\n- Mode comparison.\n- Mode animation.\n- Frequency labeling.\n- Modal energy where available.\n\n## 10.5 Uncertainty visualization\n\nThis is a major requirement.\n\nSupport visualization of:\n\n- Confidence intervals.\n- Prediction envelopes.\n- Variance fields.\n- Standard deviation.\n- Uncertainty volumes.\n- Spatial confidence maps.\n- Measurement uncertainty.\n- Model uncertainty.\n- Parameter uncertainty.\n\nPossible techniques:\n\n- Transparency.\n- Color intensity.\n- Uncertainty envelopes.\n- Error bars.\n- Confidence contours.\n- Uncertainty bands.\n\nDo not conflate different sources of uncertainty.\n\n## 10.6 Sensitivity visualization\n\nSupport:\n\n- Parameter sensitivity maps.\n- Spatial sensitivity.\n- Local sensitivity.\n- Global sensitivity results where available.\n- Parameter influence rankings.\n\n## 10.7 Residual visualization\n\nSupport experimental versus predicted comparisons.\n\nDisplay:\n\n- Measurement values.\n- Predicted values.\n- Residual fields.\n- Relative error.\n- Normalized residuals.\n- Spatial disagreement.\n- Frequency-dependent disagreement.\n\nEnsure zero or near-zero denominators are handled correctly.\n\n---\n\n# PART XI \u2014 ENERGY FLOW VISUALIZATION\n\nIntegrate with the energy-accounting architecture.\n\n## 11.1 Spatial energy flow\n\nVisualize:\n\n- Energy flux.\n- Poynting vectors.\n- Heat flux.\n- Mechanical energy transfer.\n- Acoustic intensity.\n- Stored energy density.\n- Dissipation.\n\nUse appropriate vector and volume representations.\n\n## 11.2 System energy flow\n\nImplement a Sankey-style visualization.\n\nRepresent:\n\n- Input energy.\n- Conversion stages.\n- Transferred energy.\n- Stored energy.\n- Output energy.\n- Dissipation.\n- Unaccounted numerical residuals.\n\nSupport time-dependent energy flow where the underlying accounting data permits it.\n\n## 11.3 Multiphysics energy pathways\n\nAllow multiple conversion stages to be linked.\n\nExample:\n\nAcoustic \u2192 Mechanical \u2192 Piezoelectric \u2192 Electrical.\n\nEach conversion stage must display actual calculated energy quantities.\n\n## 11.4 Conservation visualization\n\nDisplay:\n\n- Initial energy.\n- Final energy.\n- Transferred energy.\n- Dissipated energy.\n- Stored energy.\n- Conservation residual.\n\nProvide numerical values and a clear accounting status.\n\n---\n\n# PART XII \u2014 INTERACTIVE SCIENTIFIC EXPLORATION\n\nThe visualization engine must be interactive.\n\n## 12.1 Field probes\n\nImplement a universal field probe.\n\nSelecting a location must display all available physical quantities at that point.\n\nInclude:\n\n- Coordinates.\n- Units.\n- Scalar values.\n- Vector components.\n- Tensor components.\n- Complex magnitude and phase.\n- Time.\n- Uncertainty.\n- Data source.\n\n## 12.2 Probe trajectories\n\nAllow users to define a path through a field.\n\nGenerate plots of physical quantities along that path.\n\nSupport:\n\n- Straight lines.\n- Arbitrary paths.\n- Polyline paths.\n- Surface paths where appropriate.\n- Time-dependent sampling.\n\n## 12.3 Linked views\n\nImplement coordinated views.\n\nExamples:\n\n- 3D viewport linked to 2D slices.\n- Field probe linked to numerical plots.\n- Geometry selection linked to material properties.\n- Simulation time linked to all visible views.\n- Frequency selection linked to field visualization.\n- Measurement selection linked to residual maps.\n\n## 12.4 Comparison\n\nSupport:\n\n- Two simulation runs.\n- Multiple simulation runs.\n- Before and after optimization.\n- Before and after calibration.\n- Simulation versus measurement.\n\nProvide overlay and difference modes.\n\n## 12.5 Time controls\n\nProvide a universal timeline.\n\nSupport:\n\n- Play.\n- Pause.\n- Stop.\n- Reverse where supported.\n- Step forward.\n- Step backward.\n- Time scrubbing.\n- Playback speed.\n- Loop.\n- Time bookmarks.\n\nAll linked visualizations must remain temporally synchronized.\n\n## 12.6 Measurement tools\n\nSupport:\n\n- Distance.\n- Angle.\n- Area.\n- Volume.\n- Coordinate measurement.\n- Field magnitude.\n- Line integral where mathematically appropriate.\n- Surface integral where mathematically appropriate.\n- Volume integral where mathematically appropriate.\n\nUse physical units.\n\n---\n\n# PART XIII \u2014 VISUALIZATION LAYER MANAGER\n\nImplement a dedicated visualization layer manager.\n\nUsers must be able to combine multiple visualization techniques in one viewport.\n\nEach layer should have:\n\n- Visibility.\n- Rendering technique.\n- Data source.\n- Physical quantity.\n- Color map.\n- Opacity.\n- Scale.\n- Sampling density.\n- Thresholds.\n- Units.\n- Time source.\n- Rendering quality.\n\nSupport layer ordering where relevant.\n\nAllow saving and restoring visualization configurations.\n\nExample configuration:\n\n- Volume rendering: acoustic pressure.\n- Isosurfaces: selected pressure thresholds.\n- Vector glyphs: particle velocity.\n- Streamlines: energy flux.\n- Geometry: physical structure.\n- Probe: selected spatial coordinate.\n- Graph: pressure versus time.\n\nAll visual layers must reference the same underlying simulation state where appropriate.\n\n---\n\n# PART XIV \u2014 VISUALIZATION PERSONALITIES AND PRESETS\n\nImplement reusable presentation styles.\n\nThese are presets built on the same rendering infrastructure, not separate rendering engines.\n\n## 14.1 Engineering\n\n- Technical meshes.\n- Dimensions.\n- Units.\n- Contours.\n- Geometry.\n- Numerical labels.\n- Boundary conditions.\n- Precise measurement overlays.\n\n## 14.2 Cinematic\n\n- Volumetric clouds.\n- Luminous field lines.\n- Animated particles.\n- Dramatic but accurate color mapping.\n- Smooth camera movement.\n- High-quality transparency.\n- Carefully controlled lighting.\n\n## 14.3 Analytical\n\n- Dense vector fields.\n- Probe values.\n- Cross-sections.\n- Linked plots.\n- Residual maps.\n- Uncertainty overlays.\n\n## 14.4 Material Science\n\n- Microstructure.\n- Layers.\n- Grains.\n- Defects.\n- Interfaces.\n- Anisotropy.\n- Material property fields.\n\n## 14.5 Custom\n\nAllow users to save their own combinations.\n\n---\n\n# PART XV \u2014 COLOR AND MULTIDIMENSIONAL VISUAL ENCODING\n\nImplement a configurable visual-encoding system.\n\nUsers must be able to map physical quantities to:\n\n- Hue.\n- Brightness.\n- Opacity.\n- Size.\n- Orientation.\n- Length.\n- Texture.\n- Animation speed.\n- Trail persistence.\n- Surface deformation.\n\nSupport multiple simultaneous encodings.\n\nExample electromagnetic visualization:\n\n- Electric field direction: vector orientation.\n- Electric field magnitude: vector length.\n- Electric field phase: hue.\n- Magnetic field: separate glyph representation.\n- Energy flux: animated streamlines.\n- Field intensity: volume rendering.\n\nEnsure legends explain every encoding.\n\nDo not use misleading color maps.\n\nProvide color-blind-friendly presets and scientifically appropriate cyclic maps for phase.\n\nColor maps must never replace access to actual numerical data.\n\n---\n\n# PART XVI \u2014 GPU PERFORMANCE AND RENDERING INFRASTRUCTURE\n\nThis is a critical engineering requirement.\n\nAudit the current graphics stack before selecting new dependencies.\n\n## 16.1 GPU acceleration\n\nPrioritize GPU acceleration for:\n\n- Volume rendering.\n- Particle rendering.\n- Vector glyph rendering.\n- Streamlines where appropriate.\n- Surface rendering.\n- Isosurface rendering.\n- LIC.\n- Transparency.\n- Large field datasets.\n\n## 16.2 Data management\n\nImplement efficient handling of large scientific datasets.\n\nSupport:\n\n- Zero-copy access where feasible.\n- GPU-resident data.\n- Efficient buffers.\n- Progressive loading.\n- Streaming.\n- Caching.\n- Data reuse.\n- Memory budgeting.\n\n## 16.3 Level of detail\n\nProvide adaptive quality controls.\n\nExamples:\n\n- Particle sampling.\n- Vector glyph decimation.\n- Volume sampling resolution.\n- Mesh simplification.\n- Adaptive rendering quality.\n\n## 16.4 Performance diagnostics\n\nExpose:\n\n- Frame rate.\n- GPU memory usage where available.\n- CPU memory usage.\n- Rendering time.\n- Data preparation time.\n- Dataset dimensions.\n- Active layer count.\n\n## 16.5 Hardware compatibility\n\nSupport graceful fallback where GPU features are unavailable.\n\nDo not silently substitute a lower-quality visualization without communicating the change.\n\n---\n\n# PART XVII \u2014 VISUALIZATION CONFIGURATION AND REPRODUCIBILITY\n\nEvery visualization configuration must be serializable.\n\nSave:\n\n- Selected dataset.\n- Selected physical quantity.\n- Rendering technique.\n- Color mapping.\n- Transfer functions.\n- Layer stack.\n- Camera position.\n- Camera orientation.\n- Probe locations.\n- Slice definitions.\n- Time position.\n- Playback settings.\n- Display options.\n- Relevant rendering parameters.\n\nA saved visualization must be reproducible.\n\nProvide import/export of visualization presets.\n\nThe configuration must be versioned and migrated appropriately.\n\n---\n\n# PART XVIII \u2014 DEMO STUDIO INTEGRATION\n\nThe existing Demo Studio is operational and tested.\n\nDo not rebuild it.\n\nExtend it to use the new visualization engine.\n\nEnsure demonstrations can:\n\n- Select visualization layers.\n- Change rendering techniques.\n- Animate fields.\n- Control camera movements.\n- Synchronize plots and 3D views.\n- Display field probes.\n- Transition between visualization configurations.\n- Save presentation states.\n- Restore previous states.\n- Capture deterministic screenshots.\n\nAudit all eight existing demos, A\u2013H.\n\nPreserve their functionality.\n\nIdentify which new visualization techniques materially improve each existing demonstration.\n\nPrepare the foundation for new demos:\n\n- Electric Bell.\n- Energy-Focusing Metamaterial.\n- Architected Matter.\n- Experimental Calibration and Validation.\n- Energy Accounting.\n- Resonant Pendulum.\n\nDo not fabricate missing physics to complete these demos.\n\n---\n\n# PART XIX \u2014 GUI INTEGRATION\n\nCreate a coherent visualization workspace.\n\nThe user should not need to open a separate application to use advanced visualization capabilities.\n\nProvide:\n\n- Visualization layer manager.\n- Rendering technique selector.\n- Physical quantity selector.\n- Color-map editor.\n- Transfer-function editor.\n- Probe tools.\n- Time controls.\n- Slice controls.\n- Camera controls.\n- Comparison controls.\n- Visualization preset browser.\n\nAvoid overcrowding the primary workspace.\n\nUse contextual panels and expandable controls.\n\nProvide useful defaults.\n\nNew visualization features must be discoverable without overwhelming existing users.\n\n---\n\n# PART XX \u2014 TESTING AND SCIENTIFIC VALIDATION\n\nEvery visualization method must be tested against known mathematical or geometric cases.\n\n## 20.1 Data model tests\n\nTest:\n\n- Scalar datasets.\n- Vector datasets.\n- Tensor datasets.\n- Complex datasets.\n- Particle datasets.\n- Mesh datasets.\n- Time-dependent datasets.\n- Uncertainty metadata.\n- Unit conversions.\n- Coordinate transformations.\n\n## 20.2 Algorithm tests\n\nTest:\n\n- Isosurface extraction.\n- Volume sampling.\n- Interpolation.\n- Streamline integration.\n- Pathline integration.\n- Tensor eigendecomposition.\n- Phase mapping.\n- LIC.\n- Contour generation.\n- Field probing.\n- Temporal interpolation.\n\n## 20.3 Rendering tests\n\nTest:\n\n- Color mapping.\n- Transparency.\n- Multiple layers.\n- Volume rendering.\n- Particle rendering.\n- Vector glyphs.\n- Deformation.\n- Camera behavior.\n- Large datasets.\n- GPU fallback.\n\n## 20.4 Scientific correctness\n\nVisualization must not alter simulation results.\n\nVerify:\n\n- Correct physical units.\n- Correct coordinate systems.\n- Correct field magnitudes.\n- Correct phase handling.\n- Correct tensor transformations.\n- Correct interpolation behavior.\n- Correct temporal alignment.\n\nExaggerated visualization must be clearly distinguished from physical scale.\n\n## 20.5 GUI testing\n\nAdd automated GUI coverage for:\n\n- Creating layers.\n- Editing layer properties.\n- Switching visualization techniques.\n- Using probes.\n- Changing time.\n- Comparing simulations.\n- Saving and restoring configurations.\n- Loading existing demos.\n\n## 20.6 Performance benchmarks\n\nCreate benchmark datasets with increasing complexity.\n\nMeasure:\n\n- Rendering time.\n- Memory usage.\n- Frame rate.\n- GPU utilization where available.\n- Dataset loading.\n- Interaction latency.\n\nDocument tested hardware and dataset dimensions.\n\nDo not claim million-particle or large-volume performance without actual benchmark evidence.\n\n---\n\n# PART XXI \u2014 DOCUMENTATION\n\nUpdate:\n\n- Architecture documentation.\n- Visualization API documentation.\n- Physics-to-visualization data contracts.\n- Visualization technique reference.\n- Color-map documentation.\n- Units and coordinate-system documentation.\n- Performance guidance.\n- GUI user documentation.\n- Demo Studio documentation.\n- Example projects.\n\nCreate a visualization catalog showing:\n\n1. Technique.\n2. Supported data types.\n3. Appropriate physical applications.\n4. Limitations.\n5. Performance characteristics.\n6. Example usage.\n\nProvide screenshots for the new visualization techniques.\n\nEnsure screenshots are generated from actual application output.\n\n---\n\n# PART XXII \u2014 IMPLEMENTATION STRATEGY\n\nThis is a substantial milestone.\n\nUse the existing request-management framework.\n\nBreak implementation into independently verifiable requests.\n\nSuggested implementation order:\n\n1. Architectural audit and unified data model.\n2. Scalar fields and color mapping.\n3. Vector fields and glyphs.\n4. Volume rendering and density clouds.\n5. Particle visualization.\n6. Streamlines, pathlines, streaklines and LIC.\n7. Isosurfaces and cross-sections.\n8. Tensor visualization.\n9. Complex fields and wavefront visualization.\n10. Structural deformation and material visualization.\n11. Phase-space and spectral visualization.\n12. Uncertainty and sensitivity visualization.\n13. Energy-flow visualization.\n14. Interactive probes and linked views.\n15. Visualization layer manager.\n16. Visualization presets and multidimensional encoding.\n17. GPU optimization and diagnostics.\n18. Serialization and reproducibility.\n19. Demo Studio integration.\n20. GUI integration.\n21. Documentation and comprehensive audit.\n\nParallelize where useful.\n\nAssign clear ownership of shared interfaces and rendering resources.\n\nDo not allow parallel agents to independently redesign the common data model.\n\nIntegrate continuously.\n\n---\n\n# COMPLETION REQUIREMENTS\n\nEvery completed request must pass the appropriate T2 verification tier.\n\nThis includes:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Completion gate.\n\nCommit and push completed work according to project conventions.\n\nDo not leave untracked implementation changes.\n\nPreserve existing application functionality.\n\nUpdate:\n\n- IMPLEMENTATION_STATUS.md.\n- Architecture documentation.\n- ADR records.\n- WORK records.\n- VER evidence.\n\nDo not describe an architectural placeholder as a functioning visualization technique.\n\nFor each technique, explicitly record whether it is:\n\n1. Implemented and verified.\n2. Implemented with limitations.\n3. Architecturally prepared.\n4. Not implemented.\n\n---\n\n# FINAL ACCEPTANCE CRITERIA\n\nThe milestone is complete when:\n\n- A unified scientific visualization data model exists.\n- Scalar, vector, tensor, complex, particle, mesh and volumetric datasets are supported.\n- Multiple visualization techniques can be combined in one viewport.\n- Volumetric cloud and smoke rendering works.\n- Particle rendering is GPU accelerated.\n- Vector glyphs and streamlines work.\n- LIC is operational.\n- Isosurfaces and cross-sections work.\n- Tensor glyphs preserve mathematical meaning.\n- Complex phase and magnitude can be visualized simultaneously.\n- Wavefronts and interference patterns can be explored.\n- Structural deformation is visualized correctly.\n- Material architectures and graded properties can be displayed.\n- Phase-space and spectral visualizations are operational.\n- Uncertainty, sensitivity and residual visualizations are supported.\n- Energy-flow visualizations integrate with the energy ledger.\n- Field probes and linked views work.\n- Visualization layers can be saved and restored.\n- Presets are operational.\n- Demo Studio uses the new visualization engine.\n- All eight existing demos continue to work.\n- New GUI workflows are tested.\n- Performance is measured and documented.\n- Documentation and evidence are complete.\n\n# THE VISION\n\nRESONANT should become an environment where the user can look inside a physical system and understand what is happening.\n\nA user should be able to see:\n\n- Waves moving through a structure.\n- Fields interacting in three dimensions.\n- Energy concentrating in particular regions.\n- Particles moving through physical fields.\n- Stress propagating through layered materials.\n- Anisotropic properties changing with direction.\n- Resonant modes emerging.\n- Energy converting between physical domains.\n- Uncertainty revealing where a model is insufficient.\n- Experimental observations compared directly against predictions.\n\nThe same scientific dataset should be explorable through multiple mathematically appropriate visual representations.\n\nA researcher should be able to use the same engine for rigorous numerical investigation that a presenter uses to communicate a remarkable physical phenomenon.\n\n**Scientific accuracy is non-negotiable. Visual quality is a first-class engineering requirement.**\n\nBuild the visualization infrastructure that will allow RESONANT to show the physical world in ways that are both scientifically meaningful and visually extraordinary.",
+  "file": "requests/inbox/2026-11-28-prompt-28-universal-scientific-req-chat-20261128-012.md",
+  "attachments": [],
+  "context": "User: 'add this as a prompt and process in order' (sent while REQ-CHAT-20261128-002, the Prompt 27 process change, was in progress). Queued after the Prompt 27 phase requests REQ-CHAT-20261128-001..011. Processed as the prompt's 21 implementation steps, each its own request; this one carries the full statement and step 1 (Part I audit, Part II unified data model). Overlap: Prompt 27's phase 7 (REQ-CHAT-20261128-008, 3D visualization) comes first in order and builds its visualization as the first slice of this unified data model, so that nothing is done twice.",
+  "text_sha256": "eabcdd46d5622d4558ab3158fbe39db79a9aa5caf484b6d0a72b02f23b6c3f3a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, evolve, milestone, must become",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a comprehensive, general-purpose scientific visualization engine within RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is a major architectural milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "evolve",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must evolve beyond conventional engineering plots, colored simulation surfaces, and basic three-dimensional geometry rendering."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must become",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It must become an environment in which complex physical phenomena can be explored through multiple simultaneous visualization techniques."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make physical fields, particles, waves, energy transfer, material structures, tensor quantities, and time-dependent behavior visually understandable and scientifically explorable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It must support existing physics engines and automatically accommodate future additions, including:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not implement isolated visualization features inside individual physics modules."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not implement isolated visualization features inside individual physics modules."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a unified visualization architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify the existing graphics API and GPU capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify opportunities to reuse existing infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture and gap report."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is the foundation of the entire milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a common data representation capable of describing all supported physical quantities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support spatial and temporal scalar fields."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support tensor representations for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support complex-valued fields:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide visualization strategies for both phase and magnitude."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support independent particle populations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a comprehensive scalar-field visualization subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable color-mapped surfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable color-mapped surfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support custom color-map definitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement 2D and 3D density maps."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide heat-map rendering and configurable density contours."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide heat-map rendering and configurable density contours."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement three-dimensional isosurface extraction."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement genuine three-dimensional volumetric rendering."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "make it possible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The goal is to make it possible to see the internal structure of a physical field rather than only its exterior surfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide interactive transfer-function controls."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 6,
+        "body": 167
+      },
+      "BUG": {
+        "head": 0,
+        "body": 7
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 9
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 3
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 16
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 16
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 228,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000068"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T18:23:39.141306+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000068",
+        "at": "2026-11-29T18:23:26.989916+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "c69ddb4022ffe8e55693ea9a50a4efa0621f169875145a32124735e3596cb03e",
+        "test_runs": [
+          "20261129T125943-1129563"
+        ]
+      }
+    ]
+  }
+}

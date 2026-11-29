@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..019`
+**Owner of:** `RES-BELL-001..023`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -445,3 +445,72 @@ field result, with the image source of a baffle. Points behind the mounting
 plane are marked as not calculated. The field is that of the source; the
 resonator does not scatter or radiate into it, and the result says so.
 *Verification:* `ElectricBellSpatial.TheSourcesFieldIsSampledInSpaceWithTheBafflesImage`.
+
+### RES-BELL-020 — Parameter sweeps
+
+Any numeric parameter of the system is swept by its path: the drive
+frequency, the resonator's dimensions, a layer's thickness, the electrode's
+span, the load resistance and capacitance, the damping, the fluid. The
+transducer's material is swept by name. Every point gives the design's
+figures of merit: tip deflection, voltage, current, load power, input power,
+conversion efficiency, capture ratio, strain and stress, resonances,
+coupling, mass and piezoelectric volume.
+
+A sweep either keeps the drive frequency fixed or re-tunes it to each
+design's power resonance, and says which. A value the definition refuses
+becomes an invalid point with its reason, and the sweep continues. The point
+of highest power and the point of highest efficiency are both marked; they
+are not assumed to coincide.
+*Verification:* `ElectricBellStudies.TheMetricsOfTheReferenceAreThoseOfItsSolution`, `-ALoadSweepHasDifferentOptimaForPowerAndEfficiency`, `-SweepsOfGeometryDampingFrequencyAndMaterial`.
+
+### RES-BELL-021 — Resonance exploration
+
+The frequency response gives the tip deflection, voltage, load power,
+efficiency and phase over a range, with the displacement resonance, the
+power resonance, the peak power, the half-power bandwidth and the quality
+factor. The exploration computes it with the terminals open, shorted and
+loaded: the two limits of the resonance and where the load puts it. A range
+that does not contain a resonance reports none.
+*Verification:* `ElectricBellStudies.TheFrequencyResponseGivesResonanceBandwidthAndPhase`.
+
+### RES-BELL-022 — Design revisions and their comparison
+
+A revision holds a design, its solver settings, its results, the revision it
+came from and its provenance (original, manual edit, sweep, optimization). A
+project keeps its bell systems and revisions through save and load. A kept
+revision is never overwritten. A revision's results are recomputed when it
+is read: a stored number is never trusted over the model.
+
+The comparison of two revisions lists the parameters that differ (numeric
+and not), the solver settings that differ, and every result of both.
+*Verification:* `ElectricBellStudies.RevisionsKeepTheOriginalAndTheComparisonListsWhatChanged`, `-AProjectKeepsItsSystemsAndRevisionsThroughSaveAndLoad`.
+
+### RES-BELL-023 — Optimization of the design
+
+The bell is a design in the existing optimization framework, through an
+adapter registered with the others.
+- **Variables:** the drive frequency, the resonator's dimensions, each
+  layer's thickness and properties, the damping, the electrode's span, the
+  load. The transducer's material is a categorical variable over tabulated
+  ceramics. The source's place and strength, the fluid and signs are not
+  design variables.
+- **Quantities:** load power, conversion efficiency, capture ratio, voltage,
+  current, tip deflection, strain and stress, drive and resonance
+  frequencies, coupling, mass, piezoelectric volume, and on request the
+  half-power bandwidth and quality factor.
+- **Operating point:** each design is evaluated at its own power resonance,
+  or at the system's stated drive frequency.
+- **Trade-offs:** several objectives give a Pareto front; nothing is folded
+  into one score. The most powerful and the most efficient load are found
+  separately and differ.
+- **Manufacturing limits:** a stated minimum layer thickness, maximum length,
+  strain and mass become a constraint every problem must hold. In report
+  mode a violating design is evaluated and flagged. Relaxing the limits
+  silently is refused.
+- **Provenance:** every candidate records the model, the adapter and the
+  design snapshot. A chosen design is written into a project and kept as a
+  revision that names the optimization it came from.
+
+An optimized design is a prediction of the model, and every evaluation says
+so.
+*Verification:* `ElectricBellOptimization.TheAdapterOffersTheDesignAndItsFiguresOfMerit`, `-TheMostPowerfulAndTheMostEfficientLoadDiffer`, `-PowerAgainstMassGivesAParetoFront`, `-StatedLimitsAreRequiredAndTheMaterialIsAChoice`.

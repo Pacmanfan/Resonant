@@ -31,6 +31,7 @@
 #include "ResourcePaths.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
+#include "BellPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
 #include "coupling/WorkflowActions.h"
@@ -143,8 +144,10 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             window_.controller().cancelJob(id);
         if (pythonRequest_ != 0)
             window_.pythonSession().interrupt();
-        if (wait_ == Wait::Animation)
+        if (wait_ == Wait::Animation) {
             window_.waveAnimation().cancel();
+            window_.bellPresentation().cancel();
+        }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
@@ -461,6 +464,10 @@ void DemoController::runStep()
         if (!beginAnimate(p, step, error))
             finishStep(false, error);
         return;
+    } else if (a == "bell") {
+        if (!beginBell(p, step, error))
+            finishStep(false, error);
+        return;
     }
     finishStep(status.ok(), status.ok() ? QString() : qs(status.message()), result);
 }
@@ -731,6 +738,7 @@ void DemoController::stop()
     }
     if (wait_ == Wait::Animation) {
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
+        window_.bellPresentation().cancel();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -2175,6 +2183,11 @@ void DemoController::replayStep()
         window_.showHelp(qs(str(step.params, "topic")));
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
+    else if (a == "bell" && str(step.params, "op") == "show") {
+        json shown;
+        bool waits = false;
+        status = window_.bellPresentation().demoStep(step.params, runDirectory_, shown, waits);
+    }
     if (!status)
         logWarning("demo", step.id + " (shown again): " + status.message());
     emit stepFinished(index_, true, tr("shown again"));
@@ -2504,5 +2517,51 @@ bool DemoController::beginAnimate(const json& p, const DemoStep& step, QString& 
         }));
     else
         connections_.append(connect(&animation, &WaveAnimationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- the Electric Bell's presentation (a separate block: see BellPresentationController) ---
+
+bool DemoController::beginBell(const json& p, const DemoStep& step, QString& error)
+{
+    BellPresentationController& bell = window_.bellPresentation();
+    json result = json::object();
+    bool waits = false;
+    if (Status s = bell.demoStep(p, runDirectory_, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (result.value("exported", false)) {
+        RunExport e;
+        e.step = step.id;
+        e.file = result.value("file", std::string());
+        e.method = result.value("method", std::string());
+        e.sha256 = result.value("sha256", std::string());
+        e.bytes = result.value("bytes", std::uint64_t{0});
+        run_.exports.push_back(e);
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    const auto finish = [this, result](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message, result] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            json r = result;
+            r["status"] = window_.bellPresentation().statusText().toStdString();
+            finishStep(ok, message, r);
+        });
+    };
+    if (str(p, "op") == "await")
+        connections_.append(connect(&bell, &BellPresentationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.bellPresentation().statusText());
+        }));
+    else
+        connections_.append(connect(&bell, &BellPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
     return true;
 }

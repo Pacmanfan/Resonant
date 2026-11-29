@@ -47,6 +47,9 @@ public:
     void setSceneVisible(bool visible);
     bool sceneVisible() const { return sceneVisible_; }
     void setPresentationLines(std::vector<resonant::render::LineItem> lines);
+    // Solids that belong to a presentation, drawn lit also while the scene is hidden (not pickable).
+    void setPresentationItems(std::vector<resonant::render::DrawItem> items);
+    size_t presentationItemCount() const { return presentationItems_.size(); }
     void setOverlay(std::function<void(QPainter&, const QSize&)> painter);
     // When set, each frame's drawing time is measured to completion on the GPU (lastFrameMilliseconds).
     void setFrameTiming(bool measure) { measureFrames_ = measure; }
@@ -104,6 +107,7 @@ private:
     std::vector<resonant::render::LineItem> extraLines_;
     std::vector<resonant::render::DrawItem> extraItems_;
     std::vector<resonant::render::LineItem> presentationLines_;
+    std::vector<resonant::render::DrawItem> presentationItems_;
     std::function<void(QPainter&, const QSize&)> overlay_;
     bool sceneVisible_ = true;
     bool measureFrames_ = false;

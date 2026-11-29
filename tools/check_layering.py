@@ -29,7 +29,9 @@ lumped oscillator networks, includes no physics domain and no coupling -
 the domains assemble their networks; and of ADR-000244: src/core/dynamics
 and src/core/control include no physics domain, no coupling and nothing of
 the experiment framework - a controller acts on a model, never on an
-instrument):
+instrument; and of ADR-000248: src/core/visualization, the scientific
+visualization data model, includes no physics domain, no coupling and nothing
+of the experiments, the laboratory or the materials):
 
     src/core/optimization includes no physics domain (no acoustics, manipulators,
                       fdtd, solvers, mechanics, electromagnetics, coupling,
@@ -169,6 +171,21 @@ def violations():
                                                                  "acoustic_optimization", "experiments", "laboratory"):
                     found.append(f"{path.relative_to(ROOT)}:{number}: {module} must not include <{match.group(1)}> "
                                  f"(dynamics and control act on models: no physics domain, no instrument)")
+    # The scientific visualization data model (ADR-000248): datasets, geometry, derived
+    # quantities, sampling and their JSON form hold no physics. They include no physics domain,
+    # no coupling and nothing of the experiment framework or the laboratory: the results of all
+    # of them are mapped onto the model by the adapters in src/core/coupling.
+    for path in sorted((ROOT / "src" / "core" / "visualization").glob("*")):
+        if path.suffix not in (".h", ".cpp"):
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = INCLUDE.match(line)
+            if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
+                                                             "electromagnetics", "thermal", "atomistic", "coupling",
+                                                             "acoustic_optimization", "experiments", "laboratory", "matter",
+                                                             "materials", "multiphysics", "conversion"):
+                found.append(f"{path.relative_to(ROOT)}:{number}: visualization must not include <{match.group(1)}> "
+                             f"(the data model knows no physics; map results onto it in src/core/coupling)")
     # Domains do not include each other.
     domains = {"acoustics": "acoustic", "manipulators": "acoustic", "fdtd": "acoustic", "solvers": "acoustic",
                "acoustic_optimization": "acoustic",
