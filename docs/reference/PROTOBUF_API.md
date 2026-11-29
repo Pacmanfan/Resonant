@@ -13,6 +13,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 ## Services
 
 - [AccountingService](#accountingservice) (17 methods)
+- [AdaptiveSystemsService](#adaptivesystemsservice) (2 methods)
 - [ApplicationService](#applicationservice) (3 methods)
 - [ArrayService](#arrayservice) (4 methods)
 - [AuditService](#auditservice) (1 method)
@@ -24,7 +25,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [LaboratoryService](#laboratoryservice) (24 methods)
 - [MaterialService](#materialservice) (6 methods)
 - [MaterialStateService](#materialstateservice) (12 methods)
-- [MatterService](#matterservice) (21 methods)
+- [MatterService](#matterservice) (23 methods)
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
@@ -60,6 +61,15 @@ Unified accounting: quantity families and units, the conservation laws and consi
 | `RunAccounting` | `RunAccountingRequest` | `RunAccountingResponse` | Runs a stored or inline study as a job; the result id is in the finished job's results. |
 | `SaveAccountingRecord` | `SaveAccountingRecordRequest` | `SaveAccountingRecordResponse` | Keeps a result in the project (histories thinned); one undo step. |
 | `SetAccountingStudy` | `SetAccountingStudyRequest` | `SetAccountingStudyResponse` | Adds a study (its source, systems and tolerances), or replaces the one with its id; one undo step. |
+
+## AdaptiveSystemsService
+
+Nonlinear dynamics and adaptive resonant systems: studies of lumped models. Nothing of the project is read or changed, and no study drives a hardware output. A result repeats its complete configuration, so that it can be run again from itself.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DescribeAdaptiveSystems` | `DescribeAdaptiveSystemsRequest` | `DescribeAdaptiveSystemsResponse` | The catalog: study kinds, nonlinear components, integration methods, stated limits. |
+| `RunAdaptiveStudy` | `RunAdaptiveStudyRequest` | `RunAdaptiveStudyResponse` | Runs one study and returns its result; an invalid study is refused with the reason. |
 
 ## ApplicationService
 
@@ -230,7 +240,9 @@ Functionally architected matter: architectures of regions, layer stacks, interfa
 | `CompareArchitectures` | `CompareArchitecturesRequest` | `CompareArchitecturesResponse` | Compares architectures side by side (no single score); kept in the project when asked (one undo step), so it needs the modify permission. |
 | `CreatePhysicalSystemFromStack` | `CreatePhysicalSystemFromStackRequest` | `CreatePhysicalSystemFromStackResponse` | Adds a stack to the project as a physical system of the coupled engine; one undo step. |
 | `DeleteArchitecture` | `DeleteArchitectureRequest` | `DeleteArchitectureResponse` | Removes an architecture; one undo step. |
+| `DeriveArchitectureRevision` | `DeriveArchitectureRevisionRequest` | `DeriveArchitectureRevisionResponse` | Derives a new architecture record from an existing one (calibrated, optimized, edited ...), naming its source revision, its basis and what changed; the source is never replaced; one undo step. |
 | `DuplicateArchitecture` | `DuplicateArchitectureRequest` | `DuplicateArchitectureResponse` | Copies an architecture as an alternative (its parent recorded); one undo step. |
+| `EvaluateArchitecture` | `EvaluateArchitectureRequest` | `EvaluateArchitectureResponse` | A report about an architecture as a whole, by operation: its features with their fractions, the origin of every value, its lineage. Changes nothing. |
 | `EvaluatePathway` | `EvaluatePathwayRequest` | `EvaluatePathwayResponse` | Evaluates a function's transformation stages with their balances; a chain efficiency only when every stage is modeled. |
 | `ExploreArchitecture` | `ExploreArchitectureRequest` | `ExploreArchitectureResponse` | What an architecture can do and what may fail: findings apart from hypotheses; changes nothing. |
 | `ExportArchitectureCad` | `ExportArchitectureCadRequest` | `ExportArchitectureCadResponse` | A stack's regions as CAD solids (STEP faceted B-reps or STL), with what the format does not carry. |
@@ -1322,6 +1334,28 @@ Deletes objects with their children, in one undoable step.
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeriveArchitectureRevisionRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `architecture_id` | `string` | The architecture the revision comes from; it is never replaced. |
+| `architecture` | `google.protobuf.Struct` | The changed architecture document (empty: the source's content, for an alternative). |
+| `new_id` | `string` |  |
+| `name` | `string` |  |
+| `reason` | `string` | edited, alternative, calibrated, optimized, derived or as-built. |
+| `basis` | `string` | What the revision rests on: the calibration, the optimization run or the derivation. |
+| `evidence` | repeated `string` | Datasets, validations and test runs. |
+| `note` | `string` |  |
+
+### DeriveArchitectureRevisionResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+| `result` | `google.protobuf.Struct` |  |
+
 ### DeriveMaterialPropertiesRequest
 
 | Field | Type | Description |
@@ -1337,6 +1371,19 @@ Deletes objects with their children, in one undoable step.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `job` | `Job` |  |
+
+### DescribeAdaptiveSystemsRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### DescribeAdaptiveSystemsResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` | Study kinds with their fields and references, nonlinear components with their laws, parameters, units, ranges and limitations, integration methods, what is not implemented. |
 
 ### Diagnostics
 
@@ -1479,6 +1526,24 @@ Rotation as Z-Y-X Euler angles in radians (about X, Y, Z of the parent frame).
 | `x_radians` | `double` |  |
 | `y_radians` | `double` |  |
 | `z_radians` | `double` |  |
+
+### EvaluateArchitectureRequest
+
+operation: one of the matter capabilities' evaluations (elements, origins, history ...).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `architecture_id` | `string` |  |
+| `operation` | `string` |  |
+| `options` | `google.protobuf.Struct` |  |
+
+### EvaluateArchitectureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
 
 ### EvaluateEnergyBalanceRequest
 
@@ -3540,6 +3605,20 @@ How a result was produced (docs/reference/PROTOBUF_API.md "Provenance").
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `job` | `Job` |  |
+
+### RunAdaptiveStudyRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `study` | `google.protobuf.Struct` | {"kind", "model", "initial", "excitation", "duration", "solver", ...}: see the catalog. |
+
+### RunAdaptiveStudyResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` | Format resonant.adaptive-result: the complete study with every default, the series, metrics, solver diagnostics and warnings. |
 
 ### RunMaterialStateStudyRequest
 

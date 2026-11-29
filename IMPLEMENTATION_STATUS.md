@@ -640,3 +640,19 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), 
 | Capability | Category | Notes |
 |---|---|---|
 | The audit: what exists, what is missing, the dependencies and the request for each gap (RES-FAM-028, -029, ADR-000243) | 1 | a document; it adds no capability |
+| Features inside regions: inclusions, voids, channels, lattices, cellular zones, embedded resonators, reinforcements, coatings, each with a shape and sourced dimensions (or the unit cell or geometry that defines it) and a material assignment; fractions stated, computed or unknown (RES-FAM-030) | 2 | records with geometry: no stack analysis resolves them (each says so); positions and overlaps are not checked; a network's relative density is not derived here |
+| The origin of every value: provenance (with `calibrated`), unit, uncertainty and conditions (temperature, frequency, orientation, state); one report over regions, microstructures, interfaces, features and fields; unstated values listed, never given an origin (RES-FAM-031) | 1 | library materials keep their own provenance per property |
+| Revisions: a calibrated, optimized or derived architecture is a new record naming its source revision, its basis, the evidence and what changed; the source is never replaced in place (RES-FAM-032); `EvaluateArchitecture`, `DeriveArchitectureRevision` | 1 | lineage inside one project; no merge of revisions |
+
+## Adaptive resonant systems (milestone 34) — `docs/requirements/adaptive_systems.md`, `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md`
+
+Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), with its category (1 to 5). Everything in this section is computed on lumped models; nothing is measured and nothing drives a hardware output.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit and capability matrix (RES-ADS-001, ADR-000244) | 1 | a document; it adds no capability |
+| State model dx/dt = f(x, u, p, t), y = g(x, u, p, t) with named variables, units and roles (`src/core/dynamics`, RES-ADS-002) | 1 | models are built by code (the lumped networks); there is no editor for arbitrary equations |
+| Time integration: Runge-Kutta 4 (fixed step) and Dormand-Prince 5(4) (adaptive), diagnostics, step-convergence study (RES-ADS-003) | 2 | explicit methods only: a stiff system is detected and reported, not integrated efficiently; no implicit, Newmark, generalized-α or symplectic method |
+| Nonlinear components on lumped networks: polynomial stiffness, pendulum, piecewise stiffness with a gap, saturating spring, quadratic drag, amplitude-dependent damping, regularized Coulomb friction; energy ledger by mechanism and element (RES-ADS-004) | 2 | lumped coordinates only; no hysteretic element with internal state, no impact with restitution, no nonlinear element in the finite-element models |
+| Duffing oscillator (hardening, softening, linear limit; free, forced, transient, steady state) and pendulum, against elliptic-integral periods, the linear closed form and harmonic balance (RES-ADS-005) | 1 | the steady state reached depends on the initial state and is not assumed unique; a softening oscillator leaving its well is reported |
+| Studies run by `AdaptiveSystemsService` (`DescribeAdaptiveSystems`, `RunAdaptiveStudy`), Python and MCP; results repeat their configuration (RES-ADS-006) | 2 | one kind so far (`nonlinear-transient`); studies run synchronously and are not stored in the project; no panel yet |

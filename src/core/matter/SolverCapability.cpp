@@ -108,6 +108,13 @@ Compatibility checkStack(const Architecture& a, const Stack& stack, const Solver
             refuse("unknown-region", l.id, "the layer '" + l.id + "' names no region");
             continue;
         }
+        // Features inside the region (inclusions, voids, lattices ...) are in no stack
+        // analysis's model: said, never silently folded into the result (RES-FAM-029, -030).
+        const auto features = std::count_if(a.features.begin(), a.features.end(), [&](const Feature& f) { return f.region == r->id; });
+        if (features > 0)
+            warn("features-not-resolved", l.id,
+                 cap.title + " does not resolve the " + std::to_string(features) + " feature(s) of '" + r->id +
+                     "': it uses the region's material or composition, and reports nothing inside or around them");
         // Tensor-valued material fields: read only by the analyses that declare them.
         for (const auto& f : a.materialFields)
             if (f.region == r->id && !cap.supports("tensor-field"))

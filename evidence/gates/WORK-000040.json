@@ -1,0 +1,54 @@
+{
+ "work": "WORK-000040",
+ "runs": [
+  {
+   "at": "2026-11-29T05:21:56.252844+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000040",
+   "request": "2026-11-28-prompt-34-adaptive-resonant-sy-req-chat-20261128-123.md",
+   "request_id": "REQ-CHAT-20261128-123",
+   "request_fingerprint": "981c5ea9490a86f0e8d5c9d9d810d6e459e8d4b22d66a96e423e3bcf63542810",
+   "request_code_paths": [
+    "demos/scenarios/resonant-pendulum.json",
+    "proto/resonant/v1/adaptive/adaptive_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_adaptive_api.py",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/AdaptiveStudies.cpp",
+    "src/core/coupling/AdaptiveStudies.h",
+    "src/core/dynamics/Excitation.cpp",
+    "src/core/dynamics/Excitation.h",
+    "src/core/dynamics/Integrators.cpp",
+    "src/core/dynamics/Integrators.h",
+    "src/core/dynamics/StateModel.cpp",
+    "src/core/dynamics/StateModel.h",
+    "src/core/dynamics/SystemModel.cpp",
+    "src/core/dynamics/SystemModel.h",
+    "src/core/oscillators/NonlinearNetwork.cpp",
+    "src/core/oscillators/NonlinearNetwork.h",
+    "src/core/services/AdaptiveServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/core/test_adaptive_studies.cpp",
+    "tests/core/test_dynamics.cpp",
+    "tests/core/test_nonlinear_network.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261128T235923-3324862"
+   ],
+   "evidence": [
+    "VER-000043"
+   ],
+   "head": "b0de421b21de59494d8eaaf52d9734aba1c047d6",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "43 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
