@@ -95,7 +95,10 @@ Duffing (cubic stiffness) oscillators: the backbone (amplitude-dependent
 frequency) by harmonic balance and its check by time integration; parametric
 excitation (Mathieu) with the first instability tongue by Floquet analysis.
 These are lumped models with stated assumptions; no nonlinear behavior is
-inferred from a linear sweep.
+inferred from a linear sweep. Nonlinear networks integrated in time, with
+their component catalog and energy ledger, are owned by
+`adaptive_systems.md` (RES-ADS-004, -005), which uses these closed forms as
+references.
 *Verification:* `NonlinearResonance.*`.
 
 ### RES-RSN-011 — Resonance through the Coupled Energy–Matter Engine

@@ -407,6 +407,21 @@ private:
     Session& s_;
 };
 
+// Nonlinear dynamics and adaptive resonant systems (REQ-CHAT-20261128-123, RES-ADS-006,
+// ADR-000244): the catalog (study kinds, nonlinear components, integration methods) and
+// studies of lumped models run on request. Nothing of the project is read or changed; no
+// study drives a hardware output.
+class AdaptiveSystemsService {
+public:
+    explicit AdaptiveSystemsService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> describe(const CallContext& c);
+    // study: see coupling/AdaptiveStudies.h; the result has the format resonant.adaptive-result.
+    Outcome<nlohmann::json> run(const CallContext& c, const nlohmann::json& study);
+
+private:
+    Session& s_;
+};
+
 // Multiscale material modeling (REQ-CHAT-20261126-020, RES-MSC-001..014): representations of
 // materials at their scales, their relationships, derivations of higher-scale properties
 // (jobs) assigned to library materials with lineage, local states of coupled results and
@@ -728,6 +743,7 @@ public:
     AccountingService accounting;
     LaboratoryService laboratory;
     MatterService matter;
+    AdaptiveSystemsService adaptive;
     ApplicationService application;
 
 private:

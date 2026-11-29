@@ -68,13 +68,13 @@ labelled 2D. The energy redistribution needs a full-wave ledger.
 
 | Stage | Exists | Needed |
 |---|---|---|
-| Coupled oscillators with transient integration and element energy flows | yes: lumped networks (REQ-CHAT-20261126-018, -022), coupled resonators and torsional flywheel examples | a pendulum element (the gravity restoring term, nonlinear in the angle) or a stated small-angle linearization |
+| Coupled oscillators with transient integration and element energy flows | yes: lumped networks (REQ-CHAT-20261126-018, -022), coupled resonators and torsional flywheel examples | - (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123: `AdaptiveSystemsService.RunAdaptiveStudy`, model `pendulum` or a network with `pendulum` elements) |
 | Resonance and energy transfer | yes: driven response, beating between coupled modes, ledgers with element flows | - |
 | Dissipation | yes: dampers in the ledger | - |
 | Synchronized motion and plots | no | animation of the scene objects from a transient, and a timeline (REQ-CHAT-20261128-008, -011) |
 
-**Nearest to ready.** The physics exists, with a small-angle linearization or a
-pendulum element to add. The visualization of the motion is missing.
+**Nearest to ready.** The physics exists, the pendulum's nonlinear gravity
+torque included. The visualization of the motion is missing.
 
 ## Rules the scenarios keep
 

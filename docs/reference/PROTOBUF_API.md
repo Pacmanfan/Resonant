@@ -13,6 +13,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 ## Services
 
 - [AccountingService](#accountingservice) (17 methods)
+- [AdaptiveSystemsService](#adaptivesystemsservice) (2 methods)
 - [ApplicationService](#applicationservice) (3 methods)
 - [ArrayService](#arrayservice) (4 methods)
 - [AuditService](#auditservice) (1 method)
@@ -60,6 +61,15 @@ Unified accounting: quantity families and units, the conservation laws and consi
 | `RunAccounting` | `RunAccountingRequest` | `RunAccountingResponse` | Runs a stored or inline study as a job; the result id is in the finished job's results. |
 | `SaveAccountingRecord` | `SaveAccountingRecordRequest` | `SaveAccountingRecordResponse` | Keeps a result in the project (histories thinned); one undo step. |
 | `SetAccountingStudy` | `SetAccountingStudyRequest` | `SetAccountingStudyResponse` | Adds a study (its source, systems and tolerances), or replaces the one with its id; one undo step. |
+
+## AdaptiveSystemsService
+
+Nonlinear dynamics and adaptive resonant systems: studies of lumped models. Nothing of the project is read or changed, and no study drives a hardware output. A result repeats its complete configuration, so that it can be run again from itself.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DescribeAdaptiveSystems` | `DescribeAdaptiveSystemsRequest` | `DescribeAdaptiveSystemsResponse` | The catalog: study kinds, nonlinear components, integration methods, stated limits. |
+| `RunAdaptiveStudy` | `RunAdaptiveStudyRequest` | `RunAdaptiveStudyResponse` | Runs one study and returns its result; an invalid study is refused with the reason. |
 
 ## ApplicationService
 
@@ -1337,6 +1347,19 @@ Deletes objects with their children, in one undoable step.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `job` | `Job` |  |
+
+### DescribeAdaptiveSystemsRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### DescribeAdaptiveSystemsResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` | Study kinds with their fields and references, nonlinear components with their laws, parameters, units, ranges and limitations, integration methods, what is not implemented. |
 
 ### Diagnostics
 
@@ -3540,6 +3563,20 @@ How a result was produced (docs/reference/PROTOBUF_API.md "Provenance").
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `job` | `Job` |  |
+
+### RunAdaptiveStudyRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `study` | `google.protobuf.Struct` | {"kind", "model", "initial", "excitation", "duration", "solver", ...}: see the catalog. |
+
+### RunAdaptiveStudyResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` | Format resonant.adaptive-result: the complete study with every default, the series, metrics, solver diagnostics and warnings. |
 
 ### RunMaterialStateStudyRequest
 

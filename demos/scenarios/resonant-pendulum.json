@@ -13,8 +13,12 @@
   {
    "id": "pendulum-dynamics",
    "title": "Coupled pendulums",
-   "status": "partial",
+   "status": "available",
    "capabilities": [
+    {
+     "kind": "method",
+     "id": "AdaptiveSystemsService/RunAdaptiveStudy"
+    },
     {
      "kind": "lab-model",
      "id": "resonator.lumped"
@@ -24,8 +28,8 @@
      "id": "accounting/d-coupled-resonators.resonant"
     }
    ],
-   "needed": "a pendulum element (gravity's restoring torque, nonlinear in the angle); today only a stated small-angle linearization as lumped oscillators",
-   "request": "Prompts 31-32"
+   "needed": "",
+   "request": ""
   },
   {
    "id": "resonance",
@@ -140,6 +144,6 @@
   "Each step's caption states its provenance: computed, idealized, synthetic, measured or explanatory.",
   "A stage that has no model is not shown as if it had one: the demonstration is built only when its stages are available.",
   "The run folder holds only application output; post-production graphics are added outside it and are not application output.",
-  "The small-angle linearization is stated on screen while no pendulum element exists."
+  "The pendulum element is a point mass on a rigid massless rod with its full gravity torque (no small-angle linearization); that idealization is stated on screen."
  ]
 }
