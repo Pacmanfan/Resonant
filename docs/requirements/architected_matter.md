@@ -447,3 +447,40 @@ changed. A changed interface value needs its source. An edit the validation
 refuses is shown, and nothing is applied.
 *Verification:* `MatterEditorTest.*`.
 
+
+### RES-FAM-028 — Architected-material engineering: the audit, the scope and one implementation per abstraction
+
+Milestone 32 (architected matter, multiscale material engineering and
+experimental validation) extends this architecture. Before any of it is built,
+an audit records, part by part:
+- what the existing material, geometry, interface, homogenization, solver,
+  manufacturing, optimization and laboratory subsystems already provide;
+- what is missing, and what each missing capability depends on;
+- which request of the milestone adds it, and to which existing module.
+
+The milestone adds no second material, geometry, multiscale, optimization or
+laboratory system. Each abstraction has one owner:
+- the architecture record, `matter::Architecture`;
+- tensor fields, `materials::MaterialField`;
+- representations and derivations, `multiscale`;
+- the laboratory's studies, calibrations and validations, `laboratory`.
+
+A capability the audit finds already satisfied is not rebuilt: the request
+that covers it names the tests and documents that show it, and adds only what
+is missing.
+*Verification:* `docs/materials/ARCHITECTED_MATERIAL_ENGINEERING_AUDIT.md`; `tools/check_layering.py`; `scripts/doc_integrity.py`.
+
+### RES-FAM-029 — Resolved architecture and homogenized descriptions are kept apart
+
+Every result on an architected material states which of the two it is:
+- **resolved:** the internal geometry is in the solved model, and the result
+  says at what resolution;
+- **homogenized:** an effective description replaces the internal geometry,
+  and the result carries the method and its validity.
+
+A homogenized result never reports a local quantity inside the architecture it
+replaced (a stress in a strut, a temperature jump at an interface of the cell).
+A capability is reported in one of the five categories of
+`IMPLEMENTATION_STATUS.md`; an interface, a record or a panel alone is category
+3, never a working capability.
+*Verification:* `docs/materials/ARCHITECTED_MATERIAL_ENGINEERING_AUDIT.md` (the categories of every part); the requests of the milestone add the tests of each rule they implement.

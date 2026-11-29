@@ -1,0 +1,197 @@
+{
+ "run_id": "20261128T215312-1952599",
+ "runner_version": 2,
+ "started_at": "2026-11-29T02:53:13.317501+00:00",
+ "wall_seconds": 0.4,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/decisions/ADR-000243-architected-material-engineering-plan.md",
+  "docs/decisions/decisions.txt",
+  "docs/materials/ARCHITECTED_MATERIAL_ENGINEERING_AUDIT.md",
+  "docs/requirements/architected_matter.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.json",
+  "requests/inbox/2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.md",
+  "requests/processing/2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.json",
+  "requests/processing/2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.md",
+  "work/active/WORK-000039-prompt-32-baseline-the-architected-mater.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "0e05bc39552a8c387f96369499efc9e4df5467c0",
+ "describe": "0e05bc3",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 20,
+  "diff_sha256": "b95efd870655f3fb16520f861025ca6eaeeafe329798cca4b3247f811b2c6b35",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "3e9782a716e07d5cfe9aab5bab9c80e70ee0322c0f96f3b8b2d34904b0fae55d",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant/build/debug",
+ "jobs": 4,
+ "host": "dev",
+ "request": "2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.md",
+ "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "request_code_paths": [],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.1147819310426712,
+   "wall": 0.1147819310426712,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.41659982199780643,
+   "wall": 0.41659982199780643,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000039"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.21517398906871676,
+   "wall": 0.21517398906871676,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000039"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.06638184003531933,
+   "wall": 0.06638184003531933,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000039"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.21599411102943122,
+   "wall": 0.21599411102943122,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000039"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/12-1952599/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 0.42,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/12-1952599/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.22,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/12-1952599/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.07,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/12-1952599/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.22,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/12-1952599/005/output.log",
+   "cases": []
+  }
+ ]
+}

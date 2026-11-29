@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-094",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:54-05:00",
+  "created_utc": "2026-11-28T16:51:54+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 32 \u2014 ARCHITECTED MATTER, MULTISCALE MATERIAL ENGINEERING AND EXPERIMENTAL VALIDATION\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n# MISSION\n\nAdvance RESONANT into a comprehensive architected-material engineering environment.\n\nImplement the ability to design materials whose physical behavior is determined not only by their chemical composition, but also by their internal geometry, topology, organization, interfaces, spatially varying properties, and manufacturing history.\n\nThe central principle:\n\n**Material architecture is an engineering design variable.**\n\nAn engineer must be able to design the internal organization of matter, predict how that organization affects physical behavior, optimize it against engineering objectives, evaluate whether it can be manufactured, and validate the resulting model against experimental measurements.\n\nThis milestone unifies and advances the existing work on:\n\n- Functionally architected matter.\n- Geometry-driven energy transformation.\n- Metamaterials.\n- Material interfaces.\n- Multiphysics coupling.\n- Experimental calibration.\n- Manufacturing constraints.\n- Inverse design.\n- Scientific visualization.\n\nDo not create a parallel material system.\n\nExtend the existing architecture.\n\nThe final system should support a progression from unit-cell architecture to an effective material description, from that description to a component-scale model, and from simulation to experimentally validated engineering results.\n\nThe system must clearly distinguish physically resolved internal architecture from homogenized approximations.\n\nNever claim that a homogenized model captures local behavior that it cannot resolve.\n\n---\n\n# PART I \u2014 ARCHITECTURAL AUDIT\n\nBefore implementation:\n\n1. Read AGENTS.md and all applicable engineering instructions.\n2. Inspect the functionally architected matter implementation from Milestone 26.\n3. Inspect the geometry-driven energy transformation architecture.\n4. Inspect the metamaterial and periodic-geometry work from Milestone 31.\n5. Inspect the existing material database and revision system.\n6. Inspect layered-structure and interface models.\n7. Inspect anisotropic and graded material representations.\n8. Inspect the geometry and meshing systems.\n9. Inspect the optimization architecture.\n10. Inspect manufacturing constraints and feasibility checks.\n11. Inspect the experimental laboratory.\n12. Inspect calibration and independent-validation workflows.\n13. Inspect the multiscale and atomistic integration foundations.\n14. Inspect the visualization engine.\n15. Review existing analytical benchmarks and regression tests.\n\nProduce an architecture report covering:\n\n- Existing material representations.\n- Existing geometry representations.\n- Available material-property tensors.\n- Existing interface models.\n- Existing homogenization methods.\n- Available structural and thermal solvers.\n- Available acoustic and electromagnetic models.\n- Existing manufacturing descriptions.\n- Existing optimization variables.\n- Existing experimental data structures.\n- Existing calibration and validation mechanisms.\n\nIdentify missing capabilities and their dependencies.\n\nPreserve working implementations.\n\nDo not duplicate material, geometry, physics, optimization, or laboratory subsystems.\n\n---\n\n# PART II \u2014 ARCHITECTED MATERIAL DATA MODEL\n\nIntroduce a unified representation of an architected material.\n\nA material must describe more than a name and a collection of scalar properties.\n\nIt must represent the organization of matter and the physical relationships between its constituent regions.\n\n## 2.1 Material architecture\n\nSupport descriptions containing:\n\n- Base material.\n- Multiple constituent materials.\n- Material regions.\n- Layers.\n- Interfaces.\n- Inclusions.\n- Voids.\n- Channels.\n- Lattices.\n- Cellular structures.\n- Graded regions.\n- Embedded resonators.\n- Reinforcements.\n- Coatings.\n- Functional regions.\n- Spatially varying orientations.\n\nEach region must have a physical definition and a material assignment.\n\n## 2.2 Hierarchical architecture\n\nSupport hierarchical organization:\n\n- Constituent scale.\n- Microstructure scale.\n- Unit-cell scale.\n- Mesostructure scale.\n- Component scale.\n- Assembly scale.\n\nA higher-level structure must be able to reference lower-level architecture without duplicating its complete definition.\n\n## 2.3 Provenance\n\nEvery material property must identify its origin where available:\n\n- Measured.\n- Manufacturer-supplied.\n- Literature-derived.\n- Calibrated.\n- Computed.\n- Homogenized.\n- Estimated.\n- Assumed.\n\nPreserve units, uncertainty, temperature, frequency, orientation, and applicable conditions.\n\nDo not silently replace missing properties with arbitrary defaults.\n\n## 2.4 Material revisions\n\nSupport versioned material architecture.\n\nPreserve:\n\n- Original definition.\n- Geometry revision.\n- Constituent properties.\n- Interface properties.\n- Manufacturing assumptions.\n- Calibration history.\n- Experimental evidence.\n- Derived properties.\n\nA calibrated or optimized material must be created as a new revision.\n\nNever overwrite the source material.\n\n---\n\n# PART III \u2014 ARCHITECTURAL FAMILIES\n\nProvide reusable architectural families.\n\nThese are starting points, not restrictions on user-defined geometry.\n\n## 3.1 Cellular materials\n\nSupport:\n\n- Open-cell structures.\n- Closed-cell structures.\n- Periodic cellular structures.\n- Stochastic cellular structures.\n- Graded cellular structures.\n\nWhere appropriate, support common cell families:\n\n- Cubic.\n- Octet-truss.\n- Tetrahedral.\n- Gyroid.\n- Diamond.\n- Primitive.\n- Custom implicit surfaces.\n\nDo not assume all cell families have identical mechanical or transport behavior.\n\n## 3.2 Lattice structures\n\nSupport:\n\n- Strut-based lattices.\n- Sheet-based lattices.\n- Periodic lattices.\n- Non-periodic lattices.\n- Graded lattices.\n- Hybrid lattices.\n\nExpose design parameters including:\n\n- Cell size.\n- Strut diameter.\n- Wall thickness.\n- Node geometry.\n- Orientation.\n- Relative density.\n- Grading profile.\n\n## 3.3 Composite structures\n\nSupport:\n\n- Fiber-reinforced composites.\n- Particle-reinforced composites.\n- Laminates.\n- Multilayer composites.\n- Hybrid composites.\n- Continuous reinforcement.\n- Discontinuous reinforcement.\n\nRepresent fiber or reinforcement orientation explicitly where relevant.\n\n## 3.4 Functional architectures\n\nSupport material structures intended to provide:\n\n- Mechanical stiffness.\n- Flexibility.\n- Vibration isolation.\n- Acoustic absorption.\n- Wave redirection.\n- Thermal insulation.\n- Thermal conduction.\n- Electrical conduction.\n- Electrical insulation.\n- Energy storage.\n- Energy conversion.\n- Structural health monitoring.\n\nA declared function must be associated with a measurable physical objective or an explicitly documented design intent.\n\nDo not infer performance from a descriptive label.\n\n## 3.5 User-defined architecture\n\nAllow users to define custom architectures using existing geometry tools.\n\nSupport:\n\n- Imported geometry.\n- Procedural geometry.\n- Parametric geometry.\n- Unit-cell assembly.\n- Boolean construction.\n- Spatial material assignment.\n\nPreserve references to source geometry and revisions.\n\n---\n\n# PART IV \u2014 MULTISCALE MATERIAL MODELING\n\nThis is one of the central capabilities of the milestone.\n\nEstablish a rigorous workflow between detailed architecture and component-scale physical behavior.\n\n## 4.1 Explicit microstructure\n\nAllow a model to resolve internal material geometry directly.\n\nSupport local physical analysis where the selected solver and mesh can resolve the relevant features.\n\nReport:\n\n- Resolved dimensions.\n- Minimum feature size.\n- Mesh resolution.\n- Material interfaces.\n- Local field quantities.\n- Computational limitations.\n\nDo not claim that a microstructure is resolved when its geometry is below the effective numerical resolution.\n\n## 4.2 Homogenized representation\n\nExtend the existing effective-material framework.\n\nSupport calculation of effective properties from detailed architectural models where the relevant physics and scale assumptions permit.\n\nPotential properties include:\n\n- Elastic stiffness.\n- Effective density.\n- Thermal conductivity.\n- Electrical conductivity.\n- Permittivity.\n- Permeability.\n- Diffusivity.\n- Acoustic impedance.\n- Effective wave speed.\n\nSupport anisotropic effective properties.\n\n## 4.3 Tensor properties\n\nRepresent appropriate effective properties as tensors.\n\nFor example, elastic stiffness may require a fourth-order tensor representation.\n\nThermal and electrical conductivity may require second-order tensors.\n\nPreserve coordinate-system orientation.\n\nDo not reduce anisotropic properties to scalar values unless the approximation is justified and documented.\n\n## 4.4 Scale separation\n\nEvery homogenized result must include a validity assessment.\n\nEvaluate:\n\n- Feature-to-wavelength ratio.\n- Cell-size-to-component-size ratio.\n- Relevant excitation frequency.\n- Material contrast.\n- Resonant behavior.\n- Boundary effects.\n- Spatial grading.\n- Anisotropy.\n\nDo not assume classical local homogenization remains valid near strong resonances or when scale separation is inadequate.\n\n## 4.5 Multiscale transfer\n\nSupport a workflow in which:\n\n1. A detailed representative architecture is defined.\n2. The relevant physical model is solved at that scale.\n3. Effective properties are derived.\n4. Validity and uncertainty are assessed.\n5. The effective description is assigned to a larger component.\n6. Component-scale analysis is performed.\n7. Selected local regions can be returned to detailed analysis.\n\nPreserve the mapping between the detailed model and its derived material properties.\n\n## 4.6 Boundary and size effects\n\nIdentify when a representative-volume or unit-cell approximation may be inadequate.\n\nAccount for or report:\n\n- Boundary layers.\n- Finite cell count.\n- Surface effects.\n- Defects.\n- Grading.\n- Non-periodicity.\n- Localized modes.\n\nDo not assume that an infinite periodic model predicts every finite manufactured structure.\n\n---\n\n# PART V \u2014 FUNCTIONALLY GRADED AND ANISOTROPIC MATERIALS\n\nAdvance the existing functionally architected material system.\n\n## 5.1 Spatially varying properties\n\nSupport continuous or piecewise-continuous spatial variation of:\n\n- Density.\n- Elastic stiffness.\n- Thermal conductivity.\n- Electrical conductivity.\n- Permittivity.\n- Permeability.\n- Damping.\n- Porosity.\n- Material orientation.\n- Constituent volume fraction.\n\n## 5.2 Grading functions\n\nSupport:\n\n- Linear grading.\n- Polynomial grading.\n- Exponential grading.\n- Radial grading.\n- Directional grading.\n- Layered grading.\n- User-defined field functions.\n- Geometry-driven grading.\n\nSupport combinations of grading functions.\n\n## 5.3 Anisotropy\n\nSupport orientation-dependent material properties.\n\nProvide:\n\n- Principal directions.\n- Orientation fields.\n- Tensor rotation.\n- Spatially varying anisotropy.\n- Material symmetry classification where supported.\n\nVisualize local principal directions.\n\n## 5.4 Physical consistency\n\nValidate:\n\n- Tensor symmetry where required.\n- Positive-definiteness or other applicable stability conditions.\n- Unit consistency.\n- Material bounds.\n- Orientation validity.\n- Spatial continuity where required.\n\nDo not silently repair invalid material tensors.\n\nReport the physical and numerical reason for rejection.\n\n---\n\n# PART VI \u2014 INTERFACES AND INTERPHASE ENGINEERING\n\nInterfaces are first-class physical objects.\n\nExtend the existing interface architecture.\n\n## 6.1 Interface definitions\n\nSupport:\n\n- Perfect bonding.\n- Finite normal stiffness.\n- Finite tangential stiffness.\n- Thermal contact resistance.\n- Electrical contact resistance.\n- Interfacial damping.\n- Slip.\n- Friction.\n- Debonding.\n- Cohesive failure where implemented.\n\n## 6.2 Interface properties\n\nAllow interface-specific properties:\n\n- Stiffness.\n- Conductance.\n- Resistance.\n- Friction coefficient.\n- Damping.\n- Strength.\n- Failure criteria.\n\nPreserve provenance and uncertainty.\n\n## 6.3 Interface physics\n\nWhere supported, calculate:\n\n- Stress transfer.\n- Displacement discontinuity.\n- Heat transfer.\n- Electrical transfer.\n- Interfacial energy.\n- Failure initiation.\n- Energy dissipation.\n\nDo not imply that a finite-stiffness interface is equivalent to perfect bonding.\n\n## 6.4 Interface visualization\n\nDisplay:\n\n- Interface location.\n- Interface type.\n- Property distribution.\n- Normal and tangential response.\n- Local stress.\n- Thermal gradients.\n- Contact or separation state.\n- Failure indicators where modeled.\n\n---\n\n# PART VII \u2014 MANUFACTURING-AWARE ARCHITECTURE\n\nConnect internal material architecture to actual manufacturing constraints.\n\nThe system should be able to distinguish an attractive numerical design from a design that can plausibly be manufactured.\n\n## 7.1 Manufacturing process descriptions\n\nSupport process metadata for relevant manufacturing methods, including:\n\n- Additive manufacturing.\n- Powder-bed fusion.\n- Material extrusion.\n- Vat photopolymerization.\n- Directed energy deposition.\n- Machining.\n- Casting.\n- Lamination.\n- Composite layup.\n- Sintering.\n- Other user-defined processes.\n\nDo not assume that every process supports every material or geometry.\n\n## 7.2 Manufacturing constraints\n\nRepresent:\n\n- Minimum feature size.\n- Minimum wall thickness.\n- Minimum strut diameter.\n- Overhang limits.\n- Build orientation.\n- Support requirements.\n- Tool access.\n- Surface finish.\n- Material compatibility.\n- Layer orientation.\n- Process-specific dimensional tolerances.\n\n## 7.3 Manufacturability analysis\n\nEvaluate:\n\n- Geometric feasibility.\n- Feature-size violations.\n- Unsupported regions.\n- Accessibility.\n- Material compatibility.\n- Orientation sensitivity.\n- Expected dimensional deviations.\n\nProvide a structured manufacturing report.\n\n## 7.4 Process-induced material state\n\nWhere supported by physical models, account for manufacturing-induced changes.\n\nPotential effects include:\n\n- Residual stress.\n- Thermal distortion.\n- Porosity.\n- Anisotropy.\n- Microstructural variation.\n- Interfacial stress.\n- Material-property variation.\n\nClearly distinguish process metadata from physically simulated process outcomes.\n\n## 7.5 Manufacturing-aware optimization\n\nIntegrate manufacturability into the existing optimization framework.\n\nAllow optimization to consider:\n\n- Physical performance.\n- Mass.\n- Material usage.\n- Feature constraints.\n- Process feasibility.\n- Manufacturing complexity.\n\nA design must not be marked manufacturing-feasible merely because its geometry is valid.\n\n---\n\n# PART VIII \u2014 MULTIPHYSICS OF ARCHITECTED MATERIALS\n\nMake architected materials usable across the physical domains supported by Resonant.\n\n## 8.1 Structural behavior\n\nSupport applicable analyses of:\n\n- Stiffness.\n- Strength.\n- Deformation.\n- Stress.\n- Strain.\n- Buckling.\n- Modal behavior.\n- Dynamic response.\n- Vibration isolation.\n\n## 8.2 Thermal behavior\n\nSupport:\n\n- Thermal conduction.\n- Temperature distribution.\n- Thermal expansion.\n- Thermal gradients.\n- Thermal stress.\n- Thermal contact resistance.\n- Thermal energy storage where modeled.\n\n## 8.3 Acoustic and wave behavior\n\nIntegrate with Milestone 31.\n\nSupport analysis of:\n\n- Acoustic propagation.\n- Elastic waves.\n- Resonant inclusions.\n- Wave localization.\n- Attenuation.\n- Dispersion.\n- Energy focusing.\n- Vibration isolation.\n\nUse the correct physical solver for each domain.\n\n## 8.4 Electrical behavior\n\nWhere supported, model:\n\n- Electrical conductivity.\n- Dielectric behavior.\n- Electrical insulation.\n- Charge distribution.\n- Electrical field concentration.\n- Piezoelectric coupling.\n\n## 8.5 Energy transformation\n\nIntegrate with the Milestone 30 energy-conversion architecture.\n\nSupport architectures designed to transform energy between domains.\n\nExamples:\n\n- Piezoelectric cellular structures.\n- Thermoelectric architectures.\n- Electromechanical composites.\n- Acoustic energy harvesters.\n\nOnly claim conversion mechanisms for which a physical model exists.\n\n## 8.6 Coupled analysis\n\nSupport coupled analyses when the relevant solvers and coupling formulations exist.\n\nExamples:\n\n- Thermomechanical response.\n- Acoustic-structural interaction.\n- Piezoelectric electromechanical response.\n- Thermal expansion with interface effects.\n\nReport which domains are coupled and which are merely analyzed independently.\n\n---\n\n# PART IX \u2014 DESIGN, OPTIMIZATION AND INVERSE ARCHITECTURE\n\nMake architecture a first-class optimization variable.\n\n## 9.1 Design variables\n\nSupport optimization of:\n\n- Unit-cell topology.\n- Cell dimensions.\n- Strut thickness.\n- Wall thickness.\n- Void fraction.\n- Material assignment.\n- Constituent proportions.\n- Orientation.\n- Grading profile.\n- Interface properties.\n- Layer thickness.\n- Resonator dimensions.\n- Defect placement.\n\n## 9.2 Engineering objectives\n\nSupport objectives including:\n\n- Stiffness.\n- Mass reduction.\n- Strength.\n- Thermal conductivity.\n- Thermal insulation.\n- Acoustic attenuation.\n- Wave focusing.\n- Vibration isolation.\n- Energy conversion.\n- Electrical properties.\n- Manufacturing cost or complexity where suitable data exists.\n\n## 9.3 Constraints\n\nSupport:\n\n- Maximum stress.\n- Minimum stiffness.\n- Maximum displacement.\n- Minimum feature size.\n- Maximum mass.\n- Manufacturing limits.\n- Material compatibility.\n- Frequency limits.\n- Thermal limits.\n\n## 9.4 Multi-objective optimization\n\nSupport trade-off analysis between competing objectives.\n\nPreserve non-dominated design alternatives.\n\nDisplay the physical meaning of each objective and constraint.\n\n## 9.5 Inverse architecture\n\nAllow the user to specify a desired material behavior and search for a suitable architecture.\n\nExamples:\n\n- A target stiffness with minimum mass.\n- A desired thermal conductivity tensor.\n- A target acoustic band gap.\n- A specified focal-energy distribution.\n- A target resonant frequency.\n- A desired vibration-isolation response.\n\nThe system should generate candidate architectures through the existing optimization infrastructure.\n\nDo not imply that an inverse design is globally optimal unless the optimization method and evidence justify that claim.\n\n## 9.6 Robust design\n\nAccount for uncertainty in:\n\n- Material properties.\n- Geometry.\n- Manufacturing tolerances.\n- Interface behavior.\n- Operating conditions.\n\nReport performance distributions or bounds where appropriate.\n\n---\n\n# PART X \u2014 ATOMISTIC AND MULTISCALE INTEGRATION\n\nAdvance the multiscale architecture established in earlier milestones.\n\nThe purpose is to connect material behavior at smaller scales with continuum-scale engineering models.\n\n## 10.1 Integration architecture\n\nInspect existing atomistic integration foundations and available engine integrations.\n\nConsider suitable external engines such as:\n\n- LAMMPS.\n- GROMACS where its physical scope is appropriate.\n- Other scientifically justified molecular or atomistic tools.\n\nDo not assume that all engines can calculate all material properties.\n\n## 10.2 Engine adapters\n\nDefine a common adapter interface for:\n\n- Input generation.\n- Material and structure definition.\n- Simulation configuration.\n- Execution.\n- Progress reporting.\n- Result retrieval.\n- Unit conversion.\n- Provenance.\n- Failure reporting.\n\nExternal tools must remain optional dependencies.\n\nDo not make the core Resonant application depend on an installed atomistic engine.\n\n## 10.3 Property extraction\n\nWhere scientifically supported, extract useful quantities such as:\n\n- Elastic response.\n- Thermal transport.\n- Diffusion.\n- Structure information.\n- Temperature-dependent behavior.\n- Relevant constitutive parameters.\n\nRecord the method used to derive each quantity.\n\n## 10.4 Scale bridging\n\nSupport a documented workflow:\n\n1. Define an atomistic or molecular model.\n2. Execute the external calculation.\n3. Validate its convergence and physical scope.\n4. Extract relevant properties.\n5. Estimate uncertainty.\n6. Convert units.\n7. Create a derived material revision.\n8. Use the result in a continuum model.\n\nDo not invent atomistic results if an external engine is unavailable.\n\nDo not treat an empirical force field as a universally valid representation of a material.\n\n## 10.5 Provenance and uncertainty\n\nPreserve:\n\n- Engine name and version.\n- Potential or force-field identifier.\n- Input files.\n- Simulation settings.\n- Boundary conditions.\n- Temperature.\n- Sampling information.\n- Convergence information.\n- Extracted-property methodology.\n- Uncertainty.\n\nClearly identify whether a property is measured, simulated, fitted, or estimated.\n\n---\n\n# PART XI \u2014 EXPERIMENTAL MATERIAL CHARACTERIZATION\n\nExtend the existing experimental laboratory into an architected-material characterization environment.\n\n## 11.1 Measurement ingestion\n\nSupport relevant measurement data, including:\n\n- Stress-strain curves.\n- Force-displacement data.\n- Dynamic mechanical response.\n- Frequency response.\n- Modal frequencies.\n- Thermal conductivity.\n- Temperature-dependent measurements.\n- Acoustic transmission.\n- Acoustic absorption.\n- Electrical response.\n- Piezoelectric response.\n- Microscopy-derived geometry where supported.\n\nReuse existing import formats and validation infrastructure.\n\nPreserve original files.\n\n## 11.2 Measurement metadata\n\nCapture:\n\n- Specimen identifier.\n- Material revision.\n- Geometry revision.\n- Manufacturing process.\n- Build orientation.\n- Measurement method.\n- Instrument information.\n- Environmental conditions.\n- Temperature.\n- Frequency.\n- Loading conditions.\n- Calibration status.\n- Measurement uncertainty.\n\n## 11.3 Simulation correlation\n\nCompare experimental data against the appropriate model.\n\nSupport:\n\n- Overlaid curves.\n- Difference plots.\n- Residual maps.\n- Frequency-dependent comparison.\n- Parameter sensitivity.\n- Uncertainty ranges.\n\nEnsure the compared quantities have matching definitions and units.\n\n## 11.4 Calibration\n\nCalibrate supported material and interface parameters.\n\nExamples:\n\n- Elastic modulus.\n- Damping.\n- Thermal conductivity.\n- Contact resistance.\n- Piezoelectric coefficients.\n- Effective material parameters.\n\nReport parameter identifiability.\n\nDo not fit parameters that cannot be identified from the available data without clearly reporting the ambiguity.\n\n## 11.5 Independent validation\n\nPreserve the laboratory's existing rule:\n\nCalibration data must not be presented as independent validation data.\n\nSupport:\n\n- Separate validation datasets.\n- Held-out measurements.\n- Repeatability analysis.\n- Residual analysis.\n- Uncertainty-aware comparisons.\n\n## 11.6 Material revision creation\n\nWhen calibration is explicitly accepted, create a new material revision.\n\nPreserve:\n\n- Original material.\n- Original properties.\n- Calibration data.\n- Fitted parameters.\n- Validation data.\n- Calibration method.\n- Revision history.\n\nNever silently modify the source material.\n\n---\n\n# PART XII \u2014 MICROSTRUCTURE AND MATERIAL VISUALIZATION\n\nIntegrate with the Milestone 28 visualization system.\n\nThe objective is to make internal architecture and its physical consequences understandable.\n\n## 12.1 Architecture visualization\n\nSupport:\n\n- Unit-cell rendering.\n- Lattice rendering.\n- Cellular structures.\n- Layer stacks.\n- Composite regions.\n- Inclusions.\n- Voids.\n- Interfaces.\n- Graded properties.\n- Material orientation.\n\nAllow hierarchical navigation from component to cell to local feature.\n\n## 12.2 Field visualization\n\nDisplay actual computed fields:\n\n- Stress.\n- Strain.\n- Displacement.\n- Temperature.\n- Heat flux.\n- Electric field.\n- Potential.\n- Acoustic pressure.\n- Energy density.\n- Relevant constitutive quantities.\n\n## 12.3 Tensor visualization\n\nUse:\n\n- Principal directions.\n- Tensor glyphs.\n- Ellipsoids.\n- Orientation fields.\n- Directional property maps.\n\nEnsure the tensor is represented in the correct coordinate system.\n\n## 12.4 Multiscale visualization\n\nAllow users to move between:\n\n- Component-scale view.\n- Representative architecture.\n- Unit-cell view.\n- Local material region.\n\nShow how the selected lower-scale architecture contributes to the higher-scale material description.\n\nClearly label homogenized fields versus explicitly resolved local fields.\n\n## 12.5 Manufacturing visualization\n\nDisplay:\n\n- Minimum feature violations.\n- Build orientation.\n- Unsupported regions.\n- Manufacturing constraints.\n- Predicted process-induced effects where modeled.\n\n## 12.6 Experimental comparison\n\nSupport synchronized visualization of:\n\n- Model prediction.\n- Measured field or geometry.\n- Residual.\n- Uncertainty.\n\nDo not display experimental values as if they were directly measured when they have been reconstructed or interpolated.\n\n---\n\n# PART XIII \u2014 ARCHITECTED MATTER WORKSPACE\n\nIntegrate the capability into the existing application.\n\nProvide a coherent workspace with:\n\n1. Material architecture.\n2. Geometry hierarchy.\n3. Constituent materials.\n4. Interfaces.\n5. Grading and orientation fields.\n6. Physical properties.\n7. Manufacturing process.\n8. Solver selection.\n9. Multiscale analysis.\n10. Optimization.\n11. Experimental data.\n12. Calibration.\n13. Validation.\n14. Visualization.\n15. Revision history.\n\nReuse existing application conventions.\n\n## 13.1 Guided workflow\n\nSupport a guided workflow:\n\n1. Select a material architecture family.\n2. Define or import geometry.\n3. Assign constituent materials.\n4. Define interfaces.\n5. Configure spatial property fields.\n6. Select manufacturing process.\n7. Evaluate manufacturability.\n8. Select physical analyses.\n9. Run multiscale calculations where appropriate.\n10. Optimize the architecture.\n11. Import experimental measurements.\n12. Calibrate supported parameters.\n13. Validate against independent measurements.\n14. Save a new material revision.\n\n## 13.2 Material comparison\n\nAllow direct comparison of material architectures.\n\nCompare:\n\n- Geometry.\n- Constituent properties.\n- Effective properties.\n- Physical response.\n- Mass.\n- Manufacturing feasibility.\n- Uncertainty.\n- Experimental agreement.\n\n---\n\n# PART XIV \u2014 FLAGSHIP DEMONSTRATION K: ARCHITECTED MATTER\n\nImplement the existing Demo Studio demonstration K.\n\n## 14.1 Demonstration identity\n\nName: **Architected Matter**\n\nCategory: Multiscale Material Engineering.\n\nScientific objective:\n\nShow how internal geometry, material organization, interfaces, and manufacturing choices affect the physical behavior of an engineered material.\n\n## 14.2 Presentation sequence\n\n### Scene 1 \u2014 The material\n\nIntroduce a complete engineered component.\n\nShow its external geometry and overall function.\n\n### Scene 2 \u2014 Reveal the internal architecture\n\nTransition into the material.\n\nReveal its cellular or lattice organization.\n\nShow the constituent regions and material assignments.\n\n### Scene 3 \u2014 Examine the unit cell\n\nZoom into a representative unit cell.\n\nIdentify:\n\n- Geometry.\n- Material regions.\n- Interfaces.\n- Orientation.\n- Relevant geometric parameters.\n\n### Scene 4 \u2014 Material behavior\n\nDisplay the appropriate computed physical fields.\n\nDepending on the selected example, show:\n\n- Stress.\n- Strain.\n- Displacement.\n- Temperature.\n- Heat flux.\n- Acoustic response.\n- Electrical response.\n\n### Scene 5 \u2014 Multiscale relationship\n\nCompare the explicitly resolved architecture with the homogenized material representation.\n\nDisplay the validity range and differences.\n\n### Scene 6 \u2014 Interface behavior\n\nHighlight interfaces.\n\nShow relevant stress, heat-transfer, or other supported interfacial effects.\n\n### Scene 7 \u2014 Manufacturing\n\nReveal the manufacturing constraints.\n\nShow geometric violations or feasibility results.\n\nCompare an unconstrained design with a manufacturable alternative where supported.\n\n### Scene 8 \u2014 Optimization\n\nDisplay the selected objective and constraints.\n\nShow the effect of changing architecture.\n\nPresent the trade-off between competing design goals.\n\n### Scene 9 \u2014 Experimental correlation\n\nDisplay a measurement dataset and model prediction where suitable data exists.\n\nShow calibration and independent validation as distinct operations.\n\n### Scene 10 \u2014 Engineering conclusion\n\nPresent:\n\n- Architecture.\n- Effective properties.\n- Physical performance.\n- Manufacturing status.\n- Experimental agreement.\n- Uncertainty.\n- Model fidelity.\n- Limitations.\n\nThe demonstration must use actual calculations and appropriately labeled datasets.\n\n---\n\n# PART XV \u2014 SCIENTIFIC VALIDATION\n\nImplement rigorous tests and benchmarks.\n\n## 15.1 Geometry validation\n\nTest:\n\n- Architecture construction.\n- Unit-cell assembly.\n- Lattice geometry.\n- Material assignment.\n- Interfaces.\n- Grading fields.\n- Orientation fields.\n- Geometry hierarchy.\n\n## 15.2 Material validation\n\nTest:\n\n- Constitutive tensor validity.\n- Tensor rotations.\n- Unit consistency.\n- Anisotropy.\n- Effective property derivation.\n- Material revision preservation.\n\n## 15.3 Multiscale validation\n\nCompare detailed and homogenized calculations for appropriate benchmark cases.\n\nEvaluate:\n\n- Effective stiffness.\n- Effective conductivity.\n- Effective thermal behavior.\n- Effective acoustic properties where applicable.\n\nReport convergence and validity limits.\n\n## 15.4 Interface validation\n\nTest:\n\n- Perfect bonding.\n- Finite stiffness.\n- Thermal resistance.\n- Electrical resistance.\n- Slip or friction where implemented.\n- Interfacial energy consistency.\n\n## 15.5 Manufacturing validation\n\nTest:\n\n- Minimum feature checks.\n- Wall thickness.\n- Strut diameter.\n- Build orientation.\n- Process constraints.\n- Manufacturability reports.\n\nUse known valid and invalid reference geometries.\n\n## 15.6 Experimental validation\n\nTest:\n\n- Data ingestion.\n- Metadata preservation.\n- Unit conversion.\n- Calibration.\n- Identifiability.\n- Independent validation.\n- Residual reporting.\n- Revision creation.\n\n## 15.7 Visualization validation\n\nVerify that all displayed fields originate from actual model data.\n\nTest coordinate transformations, tensor orientation, units, and multiscale representation.\n\n## 15.8 Regression\n\nRun relevant existing tests and preserve all existing capabilities.\n\n---\n\n# PART XVI \u2014 IMPLEMENTATION ORDER\n\nUse the established request-management framework.\n\nBreak the milestone into independently verifiable requests.\n\nRecommended order:\n\n1. Architecture audit and requirements.\n2. Unified architected-material data model.\n3. Hierarchical geometry and material organization.\n4. Architectural family support.\n5. Anisotropic and graded material fields.\n6. Interface and interphase modeling.\n7. Explicit microstructure analysis.\n8. Effective-property and homogenization extensions.\n9. Multiscale transfer and validity reporting.\n10. Manufacturing process descriptions.\n11. Manufacturability checks.\n12. Manufacturing-aware optimization.\n13. Multiphysics material integration.\n14. Atomistic adapter and property-transfer improvements.\n15. Experimental material characterization.\n16. Calibration and independent-validation integration.\n17. Multiscale visualization.\n18. Architected Matter workspace.\n19. Demonstration K.\n20. Scientific validation, documentation, and audits.\n\nParallelize independent tasks where appropriate.\n\nAssign clear ownership of the material data model and shared revision interfaces.\n\nIntegrate continuously.\n\nDo not permit competing implementations of the same material or multiscale abstractions.\n\n---\n\n# PART XVII \u2014 ENGINEERING GOVERNANCE\n\nFollow established project conventions.\n\nEvery completed request must pass the applicable T2 verification tier:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Completion gate.\n\nPreserve existing tests.\n\nCommit and push completed requests according to project conventions.\n\nCreate the appropriate:\n\n- ADR records.\n- WORK records.\n- VER evidence.\n\nUpdate:\n\n- IMPLEMENTATION_STATUS.md.\n- Material architecture documentation.\n- Multiscale modeling documentation.\n- Manufacturing documentation.\n- Experimental laboratory documentation.\n- User documentation.\n- DEMO_CATALOG.md.\n- Demonstration coverage report.\n\nDocument:\n\n- Physical assumptions.\n- Scale limitations.\n- Homogenization validity.\n- Manufacturing limitations.\n- External dependencies.\n- Numerical limitations.\n- Experimental uncertainty.\n\nDo not mark an interface complete simply because it appears in the GUI.\n\n---\n\n# FINAL ACCEPTANCE CRITERIA\n\nMilestone 32 is complete when:\n\n1. Architected materials are represented as hierarchical physical structures.\n2. Multiple architectural families are supported.\n3. Constituent materials and interfaces are represented independently.\n4. Graded and anisotropic material fields are supported.\n5. Explicit microstructure analysis is available where supported.\n6. Effective material properties can be derived from appropriate detailed models.\n7. Homogenization validity is reported.\n8. Multiscale transfer preserves provenance and uncertainty.\n9. Interface models support the implemented non-ideal behaviors.\n10. Manufacturing processes and constraints are represented.\n11. Manufacturability checks produce meaningful reports.\n12. Manufacturing constraints can participate in optimization.\n13. Architected materials integrate with the supported multiphysics solvers.\n14. Atomistic integrations use a reusable adapter architecture.\n15. External-engine results are not fabricated when engines are unavailable.\n16. Experimental characterization is integrated.\n17. Calibration preserves original material revisions.\n18. Independent validation is maintained.\n19. Multiscale visualization is operational.\n20. The Architected Matter workspace is integrated.\n21. Demonstration K executes through Demo Studio.\n22. Analytical and numerical validation tests pass.\n23. Existing application functionality remains operational.\n24. Documentation and verification evidence are complete.\n\nFor every capability, explicitly report whether it is:\n\n- Fully implemented.\n- Implemented with limitations.\n- Partially implemented.\n- Prepared for future work.\n- Not implemented.\n\n---\n\n# THE BIGGER VISION\n\nThe traditional view of a material is that it has a set of properties.\n\nRESONANT should enable a more powerful engineering approach:\n\n**Design the internal architecture of matter to create the properties and behavior that the application requires.**\n\nThe engineer should be able to move from:\n\n- Desired physical performance.\n- To internal geometry.\n- To material organization.\n- To physical modeling.\n- To multiscale prediction.\n- To manufacturing.\n- To experimental characterization.\n- To calibrated and independently validated material revisions.\n\nThe material is no longer simply selected from a catalog.\n\nIt becomes something the engineer can design.\n\n**RESONANT is becoming an environment in which geometry, material, and physical behavior are designed together.**\n",
+  "file": "requests/inbox/2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.md",
+  "attachments": [],
+  "context": "User: 'add this and process in order' (sent while REQ-CHAT-20261128-002 was in progress, after Prompts 27-31 were queued). Queued after Prompt 31 (REQ-CHAT-20261128-074..093). Processed as the prompt's 20 implementation steps (Part XVI), each its own request; this one carries the full statement and step 1 (Part I audit and requirements). Extends the functionally architected matter of REQ-CHAT-20261127-001 (ADR-000228), the laboratory (REQ-CHAT-20261126-023), Prompt 27's multiscale phase and Prompt 31's periodic geometry; demonstration K is Prompt 29's REQ-CHAT-20261128-050. No atomistic engine is installed: adapters only, never fabricated results.",
+  "text_sha256": "00b51ba9e51fe8c55055a3eb63ee6c4ac003d59e62fa3abc74382c9b13db6e02",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Advance, Extend, Implement, ability to",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Advance",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advance RESONANT into a comprehensive architected-material engineering environment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the ability to design materials whose physical behavior is determined not only by their chemical composition, but also by their internal geometry, topology, organization, interfaces, spatial"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the ability to design materials whose physical behavior is determined not only by their chemical composition, but also by their internal geometry, topology, organization, interfaces, spatial"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "An engineer must be able to design the internal organization of matter, predict how that organization affects physical behavior, optimize it against engineering objectives, evaluate whether it can be "
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "An engineer must be able to design the internal organization of matter, predict how that organization affects physical behavior, optimize it against engineering objectives, evaluate whether it can be "
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "An engineer must be able to design the internal organization of matter, predict how that organization affects physical behavior, optimize it against engineering objectives, evaluate whether it can be "
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone unifies and advances the existing work on:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a parallel material system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The final system should support a progression from unit-cell architecture to an effective material description, from that description to a component-scale model, and from simulation to experimentally "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the functionally architected matter implementation from Milestone 26."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the metamaterial and periodic-geometry work from Milestone 31."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Inspect the optimization architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the multiscale and atomistic integration foundations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture report covering:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Existing optimization variables."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify missing capabilities and their dependencies."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Do not duplicate material, geometry, physics, optimization, or laboratory subsystems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a unified representation of an architected material."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support descriptions containing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support hierarchical organization:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A higher-level structure must be able to reference lower-level architecture without duplicating its complete definition."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support versioned material architecture."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A calibrated or optimized material must be created as a new revision."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable architectural families."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable architectural families."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose design parameters including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support material structures intended to provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support material structures intended to provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A declared function must be associated with a measurable physical objective or an explicitly documented design intent."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to define custom architectures using existing geometry tools."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is one of the central capabilities of the milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is one of the central capabilities of the milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow a model to resolve internal material geometry directly."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support local physical analysis where the selected solver and mesh can resolve the relevant features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support local physical analysis where the selected solver and mesh can resolve the relevant features."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 8,
+        "body": 129
+      },
+      "BUG": {
+        "head": 0,
+        "body": 14
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 13
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 4
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 11
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 26
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 210,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000039"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T02:53:30.898829+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000039",
+        "at": "2026-11-29T02:53:23.588001+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261128T215312-1952599"
+        ]
+      }
+    ]
+  }
+}
