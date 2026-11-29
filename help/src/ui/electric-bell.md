@@ -1,49 +1,65 @@
 ---
 id: ui.electric-bell
-title: The Electric Bell: from sound to electricity
+title: The Electric Bell: from a struck bell to electricity
 category: User Interface Reference
 order: 125
 status: available
-summary: Follow a sound into an electrical circuit - the source's field, a resonating piezoelectric cantilever, the voltage and power in a load and the energy ledger, every number calculated while you watch.
-keywords: [electric bell, demonstration, energy conversion, piezoelectric, cantilever, harvester, energy ledger, efficiency, acoustic field]
+summary: Strike a hand bell and follow its sound into an electrical circuit - the clapper's blow, the bell's modes, its ringing (heard, as calculated), its sound leaving it, a Helmholtz resonator, a piezoelectric cantilever, the energy in a load and the ledger from the clapper to the load.
+keywords: [electric bell, hand bell, clapper, bell modes, demonstration, energy conversion, Helmholtz resonator, piezoelectric, cantilever, harvester, energy ledger, computed sound]
 related: [ui.demo-studio, ui.viewport]
 ---
 
-**Tools > THE ELECTRIC BELL** starts Demonstration I. A tone source half a metre
-above a rigid wall drives a 30 mm cantilever set flush into the wall; a
-piezoelectric layer on the cantilever feeds a resistor. The demonstration
-follows the energy through every stage and accounts for all of it.
+**Tools > THE ELECTRIC BELL** starts Demonstration I. A small bronze hand bell
+hangs above a wall and is struck by its clapper. In the wall, a Helmholtz
+resonator tuned to the bell's prime; in its cavity, a piezoelectric cantilever
+wired to a resistor. The demonstration follows the energy from the clapper's
+blow to the resistor and accounts for all of it.
 
-Everything you see is calculated by the application in the run, from the
-Electric Bell system stored in the project
-(`examples/conversion/electric-bell.resonant`). The numbers the narration says
-are checked against the calculation while it runs.
+Everything you see and hear is calculated by the application in the run, from
+the Electric Bell system stored in the project
+(`examples/conversion/electric-bell.resonant`) and an illustrative hand bell.
+The numbers the narration says are checked against the calculation while it
+runs.
 
 ## What happens when you start it
 
-1. The example opens. Its calculation starts in the background at once and takes
-   well under a second: nothing waits on a progress bar.
-2. The system, with the model's fidelity on screen.
-3. The source switches on: its pressure wave spreads, is reflected by the wall,
-   and doubles the pressure on the cantilever's face.
-4. The cantilever resonates. Its deflection is drawn larger than calculated, by
-   the factor on screen; its frequency response, its build-up from rest and its
-   bending modes follow.
-5. The piezoelectric layer: the strain, the potential and field across the layer,
-   the charge along the electrode, and how the circuit acts back on the resonance.
-6. The voltage, current and power in the resistor.
-7. Where the energy goes: into heat, back into sound, and into the load, in the
-   steady state and from rest.
-8. Two other operating conditions, and why the most power and the best
-   efficiency need different loads.
+1. The example opens. The bell's modes and the clapper's strike are calculated
+   in about a second; the bell's sound (a full-wave calculation of the air for
+   each partial) takes tens of seconds and runs in the background while the
+   first scenes are shown.
+2. The system, with the fidelity of every stage on screen.
+3. The strike, in slow motion: the clapper meets the lip (the bell cut away to
+   show it), the contact force, the bell's deformation drawn larger by the
+   factor on screen.
+4. The ringing: the bell's partials with their nodal diameters and circles, each
+   shape in motion, then the bell's sound at a listener, played as calculated,
+   and how each partial decays.
+5. The sound leaving the bell's surface, on a slice through the bell and the
+   resonator's mouth, with the uncertainty of the radiated numbers.
+6. The Helmholtz resonator, cut away: how it answers the bell.
+7. The cantilever in the resonator's cavity, the piezoelectric layer, the voltage
+   and the energy in the resistor.
+8. Where the clapper's energy goes, stage by stage, and the same strike fed to
+   other designs (no resonator, a cantilever not tuned to the bell, a heavier
+   load).
 9. The conclusion and the limitations.
 
-## What it does not show
+## The bell's sound
 
-- The bell itself: the source is a prescribed tone, its shell is not modelled.
-- A Helmholtz resonator: none is part of this chain.
-- The air around the cantilever: the field is the source's, with the wall's
-  reflection; the cantilever's own sound is accounted for, not drawn.
+The sound you hear is the pressure the calculation gives at a listener point,
+written in the run folder as `hand-bell-listener.wav` (normalized to its peak).
+It is not a recording: the run manifest names it a computed sound. In a live
+walk-through it is played through the audio player; in a recording it is in the
+sound track.
+
+## What it does not claim
+
+- The bell is illustrative (no particular bell is copied) and its damping is
+  assumed.
+- The air does not act back on the bell; the resonator is a lumped model and the
+  cantilever a reduced-order one.
+- The radiated numbers carry the change between two grid resolutions as their
+  uncertainty; it is on screen with each of them.
 
 Walk it step by step, with Back and Pause, or record it, from
 [Demo Studio](demo-studio.md).

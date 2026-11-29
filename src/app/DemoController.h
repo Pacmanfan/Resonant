@@ -230,11 +230,13 @@ private:
     Composition composition_ = Composition::Workspace;
     bool compositionApplied_ = false;  // this run switched the clean layout on (and switches it off)
     void showAnnotations(int index);
+    void playComputedSounds(const nlohmann::json& sounds);
     bool voice_ = false;
     bool video_ = false;
     bool frameRateFromVideo_ = false;
     int scheduleToken_ = 0;
     NarrationVoice* voicePlayer_ = nullptr;
+    NarrationVoice* soundPlayer_ = nullptr;  // a step's computed sounds in a live walk-through
     std::vector<StepVoice> voices_;  // one per step of the running sequence
     std::vector<nlohmann::json> sounds_;  // per step: its other sounds, copied into the run folder
     int voiceToken_ = 0;                  // a delayed narration speaks only if its step is still the one shown

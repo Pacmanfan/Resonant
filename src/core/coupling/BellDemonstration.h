@@ -1,7 +1,7 @@
 #pragma once
 
 // What the Electric Bell demonstration shows, calculated from the bell's own model
-// (REQ-CHAT-20261128-070, -071; RES-BELLDEMO-001..006; ADR-000251).
+// (REQ-CHAT-20261128-070, -071, -048; RES-BELLDEMO-001..010; ADR-000251, ADR-000255).
 //
 // The demonstration adds no physics. Everything here is a reading of the models the
 // bell already has (coupling/ElectricBell, coupling/ElectricBellResponse and the
@@ -25,8 +25,11 @@
 // use. Its integral over the electrode is the model's theta q: a test checks it.
 
 #include "coupling/ElectricBellResponse.h"
+#include "coupling/HandBell.h"
 
+#include <array>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -139,5 +142,119 @@ double bellGeneratedCharge(const BellDemonstration& d, BellFidelity shapes, cons
 // The modal coordinates and the voltage of a harmonic result at a phase of its cycle (omega t).
 std::vector<double> bellCoordinatesAt(const BellHarmonicResult& r, double phase);
 double bellVoltageAt(const BellHarmonicResult& r, double phase);
+
+// --- the struck hand bell (REQ-CHAT-20261128-048; RES-BELLDEMO-008..010; ADR-000255) -----------
+//
+// The demonstration's source is a hand bell struck by its clapper (coupling/HandBell,
+// REQ-CHAT-20261129-006). What its scenes show is gathered here from the bell's own
+// calculation, in two parts so that the first scenes need not wait for the radiation:
+// - the preview (seconds): the bell's modes, the clapper's strike and the bell's surface
+//   placed where coupling::ringHandBell hangs it;
+// - the ringing (tens of seconds): coupling::ringHandBell with the display's field grid,
+//   then readings of the chain it drove - the demonstration's chain readings on the system
+//   as driven, and the same face pressure fed to the given (untuned) cantilever and to the
+//   driven one with a heavier load.
+// Nothing here solves the bell: the readings are the ringing's own record (a test compares).
+
+// Where the bell hangs: its frame in the world, as coupling::ringHandBell places it (the lip's
+// centre options.height above the wall and options.offset beside the face, the axis along the
+// wall's normal, the bell's x towards the face, which is the side the clapper strikes).
+struct HandBellPlacement {
+    Vec3 origin = Vec3::Zero();                              // the lip's centre, world
+    Eigen::Matrix3d rotation = Eigen::Matrix3d::Identity();  // columns: the bell's x, y, z in the world
+    Vec3 world(const Vec3& local) const { return origin + rotation * local; }
+    Vec3 worldVector(const Vec3& local) const { return rotation * local; }
+};
+HandBellPlacement handBellPlacement(const ElectricBellSystem& system, const HandBellRingingOptions& options);
+
+// The bell's surface for drawing: every face of its 20-node mesh that no other element shares
+// (outside, inside, lip and crown), six triangles per eight-node face, on the mesh's own nodes
+// (so a displacement of the mesh deforms it).
+struct HandBellSurface {
+    std::vector<std::array<int, 3>> triangles;  // mesh node indices
+    int faces = 0;                              // eight-node boundary faces
+};
+HandBellSurface handBellSurface(const HandBellModes& modes);
+
+struct StruckBellOptions {
+    HandBellRingingOptions ringing;  // duration, kept partials, placement ...; its field is the display grid below
+    // The display grid of the sound: a slab through the bell's axis and the face's centre
+    // (cells along the face's side, up the wall's normal, and across the slab).
+    int fieldU = 40, fieldW = 30, fieldV = 2;
+    double fieldThickness = 0.02;    // m, of the slab
+    BellDemonstrationOptions readings;  // the chain's readings on the system as driven
+    double loadFactor = 10.0;        // the comparison with a heavier load
+    // The chain's response sampled finely for its waveform (the same solution as the ringing's chain,
+    // which keeps fewer samples): over this many seconds (0: the whole ringing), this many samples.
+    double detailSeconds = 0.0;
+    int detailSamples = 40000;
+    nlohmann::json toJson() const;
+};
+
+// The first part: the bell, its modes, the strike. `motion` holds only the bell, its modes and the
+// strike (no partials, no chain), so that its displacementAt(t) - the bell's free vibration after
+// the clapper leaves the lip - can be drawn before the sound is calculated.
+struct StruckBellPreview {
+    HandBellRinging motion;
+    HandBellSurface surface;
+    HandBellPlacement placement;
+    int modeCount = 0;               // as coupling::ringHandBell computes them for its options
+    // What the ringing will drive, chosen as coupling::ringHandBell chooses it, so the first scenes draw it
+    // before the sound is calculated (computeStruckBellDemonstration refuses a ringing that chose otherwise):
+    double primeFrequency = 0.0;     // Hz: the lowest struck (2, 0) partial kept in the sound (0: none)
+    ElectricBellSystem driven;       // the cantilever retuned to it (the given system when there is no prime)
+    std::optional<manipulators::HelmholtzSpec> resonator;  // the Helmholtz resonator tuned to it, when the chain has one
+    double seconds = 0.0;
+    const HandBell& bell() const { return motion.bell; }
+    const HandBellModes& modes() const { return motion.modes; }
+    const HandBellStrike& strike() const { return motion.strike; }
+    // The clapper ball's centre (world) at time t after it first touches the lip: on its way at the
+    // strike speed before (t < 0), pressed in by the indentation during the contact (drawn `scale`
+    // times larger), then leaving at its velocity after separation.
+    Vec3 clapperAt(double t, double scale = 1.0) const;
+    Vec3 strikePoint() const;        // world: the inside of the lip where the clapper strikes
+    Vec3 strikeNormal() const;       // world: into the wall there
+};
+Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options = {});
+
+struct StruckBellDemonstration {
+    StruckBellPreview preview;          // its placement is the ringing's own frame
+    ElectricBellSystem system;          // as given (its prescribed source is not used)
+    ElectricBellSystem driven;          // as the bell drove it (the ringing's chainSystem): the cantilever retuned to the partial
+    StruckBellOptions options;
+    HandBellRinging ringing;            // the bell's own calculation: its partials, the resonator, the chain
+    acoustics::GridFrame field;         // the display grid (the ringing's fieldFrame; fieldAt(t) gives the sound on it)
+    Vec3 bellCentre = Vec3::Zero();     // world: where the partials' onsets are counted from
+    BellDemonstration readings;         // the driven system's chain readings (per-pascal response, modes, load sweep)
+    // The pressure that drove the chain (the cavity's when there is a resonator, else the face's), on ringing.time.
+    std::vector<double> drivePressure;
+    BellTransientResult detail;         // the driven chain finely sampled (the same solution as ringing.chain)
+    BellTransientResult untuned;        // the given cantilever fed the same pressure
+    BellTransientResult heavierLoad;    // the driven cantilever with loadFactor times its load, the same pressure
+    BellTransientResult withoutResonator;  // the driven cantilever flush in the wall, fed the bell's sound at the mouth directly
+    // With a resonator, each chain's work is the sound's at the mouth; the cavity's pressure's work on the cantilever:
+    double detailWorkOnBeam = 0.0, untunedWorkOnBeam = 0.0, heavierWorkOnBeam = 0.0;  // J
+    // With a resonator: the cavity and the cantilever together in the steady state, per pascal of blocked pressure at
+    // the mouth, across the band of the readings (coupling::cavityChainHarmonic at each frequency), and its peaks.
+    std::vector<HandBellCavityHarmonic> coupledResponse;
+    std::vector<double> coupledPeaks;   // Hz, the local maxima of the tip's response, low to high
+    int tunedPartial = -1;              // index into ringing.partials: the partial the cantilever was tuned to
+    double blockedPerSource = 0.0;      // the readings' blocked pressure amplitude at the face (Pa) for their own source
+    // Readings of the ringing and of the chain it drove.
+    double peakFacePressure = 0.0, peakListenerPressure = 0.0;  // Pa
+    double peakTip = 0.0, peakTipTime = 0.0, peakVoltage = 0.0, peakLoadPower = 0.0;  // m, s, V, W
+    double seconds = 0.0;               // wall time of the ringing and the readings
+    nlohmann::json toJson() const;
+};
+Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options = {});
+// The same from a preview already computed (its bell and placement are used).
+Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const StruckBellPreview& preview, const StruckBellOptions& options = {});
+
+// The envelope of a kept partial's pressure at the listener at time t after the strike began
+// (Pa: the amplitude of its decaying oscillation; zero before it arrives).
+double struckBellPartialEnvelope(const StruckBellDemonstration& d, size_t partial, double t);
+// The same for every kept partial at one frequency together (a degenerate pair rings as one tone
+// at the listener: the envelope of their complex sum).
+double struckBellToneEnvelope(const StruckBellDemonstration& d, double frequency, double t);
 
 }  // namespace resonant::coupling

@@ -2,7 +2,6 @@
 
 #include "DocumentController.h"
 #include "ViewportWidget.h"
-#include "coupling/ElectricBellSpatial.h"
 #include "coupling/ElectricBellWorkspace.h"
 #include "demo/Demo.h"
 #include "foundation/Log.h"
@@ -18,6 +17,8 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <complex>
+#include <cstdlib>
 #include <functional>
 #include <map>
 
@@ -28,6 +29,7 @@ using json = nlohmann::json;
 namespace {
 
 constexpr double kPi = 3.14159265358979323846;
+constexpr double kStrobeCycle = 0.9;  // s of playback per drawn cycle of the prime on the run clock
 
 QString qs(const std::string& s)
 {
@@ -317,35 +319,164 @@ QString row(const QString& label, const QString& value, int width = 26)
     return QStringLiteral("%1%2").arg(label, -width).arg(value);
 }
 
+
+// A smooth triangle mesh of the bell's surface on given node positions (world), for drawing.
+std::shared_ptr<TriangleMesh> surfaceMesh(const HandBellSurface& surface, const std::vector<Vec3>& positions)
+{
+    auto mesh = std::make_shared<TriangleMesh>();
+    std::vector<Vec3> normals(positions.size(), Vec3::Zero());
+    for (const auto& t : surface.triangles) {
+        const Vec3 n = (positions[size_t(t[1])] - positions[size_t(t[0])]).cross(positions[size_t(t[2])] - positions[size_t(t[0])]);
+        for (int k : t)
+            normals[size_t(k)] += n;
+    }
+    std::vector<int> index(positions.size(), -1);
+    for (const auto& t : surface.triangles) {
+        std::array<std::uint32_t, 3> v{};
+        for (size_t j = 0; j < 3; ++j) {
+            const size_t k = size_t(t[j]);
+            if (index[k] < 0)
+                index[k] = int(mesh->addVertex(positions[k], normals[k].norm() > 0.0 ? Vec3(normals[k].normalized()) : Vec3::UnitZ()));
+            v[j] = std::uint32_t(index[k]);
+        }
+        mesh->addTriangle(v[0], v[1], v[2]);
+    }
+    return mesh;
+}
+
+// Half of a cylindrical shell (the half towards +e2), radius r, from z0 to z1 along n: the far half of
+// a tube cut along its axis, so its inside shows. Open surfaces are drawn from both sides.
+std::shared_ptr<TriangleMesh> halfTube(const Vec3& centre, const Vec3& e1, const Vec3& e2, const Vec3& n, double r, double z0, double z1)
+{
+    auto mesh = std::make_shared<TriangleMesh>();
+    const int segments = 32;
+    for (int k = 0; k < segments; ++k) {
+        const double a0 = kPi * k / segments, a1 = kPi * (k + 1) / segments;
+        const Vec3 d0 = std::cos(a0) * e1 + std::sin(a0) * e2, d1 = std::cos(a1) * e1 + std::sin(a1) * e2;
+        const Vec3 normal = (-(d0 + d1)).normalized();  // facing the axis: the inside is what shows
+        const auto i0 = mesh->addVertex(centre + r * d0 + z0 * n, normal), i1 = mesh->addVertex(centre + r * d1 + z0 * n, normal);
+        const auto i2 = mesh->addVertex(centre + r * d1 + z1 * n, normal), i3 = mesh->addVertex(centre + r * d0 + z1 * n, normal);
+        mesh->addTriangle(i0, i1, i2);
+        mesh->addTriangle(i0, i2, i3);
+    }
+    return mesh;
+}
+
+// Half of a flat ring (the half towards +e2) between radii r0 and r1, at height z along n.
+std::shared_ptr<TriangleMesh> halfRing(const Vec3& centre, const Vec3& e1, const Vec3& e2, const Vec3& n, double r0, double r1, double z)
+{
+    auto mesh = std::make_shared<TriangleMesh>();
+    const int segments = 32;
+    for (int k = 0; k < segments; ++k) {
+        const double a0 = kPi * k / segments, a1 = kPi * (k + 1) / segments;
+        const Vec3 d0 = std::cos(a0) * e1 + std::sin(a0) * e2, d1 = std::cos(a1) * e1 + std::sin(a1) * e2;
+        const auto i0 = mesh->addVertex(centre + r0 * d0 + z * n, n), i1 = mesh->addVertex(centre + r1 * d0 + z * n, n);
+        const auto i2 = mesh->addVertex(centre + r1 * d1 + z * n, n), i3 = mesh->addVertex(centre + r0 * d1 + z * n, n);
+        mesh->addTriangle(i0, i1, i2);
+        mesh->addTriangle(i0, i2, i3);
+    }
+    return mesh;
+}
+
+// The largest translation of a full-dof shape (3 dofs per node), m per unit coordinate.
+double largestTranslation(const Eigen::VectorXd& shape)
+{
+    double m = 0.0;
+    for (Eigen::Index i = 0; i + 2 < shape.size(); i += 3)
+        m = std::max(m, shape.segment<3>(i).norm());
+    return m;
+}
+
+// The chain's sample at or before t.
+const BellTransientSample* sampleAt(const BellTransientResult& r, double t)
+{
+    if (r.samples.empty())
+        return nullptr;
+    const auto at = std::upper_bound(r.samples.begin(), r.samples.end(), t, [](double x, const BellTransientSample& s) { return x < s.time; });
+    return &*(at == r.samples.begin() ? at : at - 1);
+}
+
+// The largest |value| of the chain's samples over [t - window, t].
+template <class F>
+double crestOf(const BellTransientResult& r, double t, double window, F value)
+{
+    double best = 0.0;
+    const auto at = std::upper_bound(r.samples.begin(), r.samples.end(), t, [](double x, const BellTransientSample& s) { return x < s.time; });
+    for (auto it = at; it != r.samples.begin();) {
+        --it;
+        if (it->time < t - window)
+            break;
+        best = std::max(best, std::abs(value(*it)));
+    }
+    return best;
+}
+
+// The session's struck-bell results, one per configuration (the system, the bell and the options):
+// opening the same configuration again in this session shows the same calculation, and says so.
+std::map<size_t, std::shared_ptr<const StruckBellDemonstration>>& sessionResults()
+{
+    static std::map<size_t, std::shared_ptr<const StruckBellDemonstration>> results;
+    return results;
+}
+
 }  // namespace
 
-// --- the calculation as a background job ---------------------------------------------------
+// --- the calculation as background jobs ------------------------------------------------------
 
-class BellDemonstrationJob final : public Job {
+class StruckBellPreviewJob final : public Job {
 public:
-    explicit BellDemonstrationJob(ElectricBellSystem system) : system_(std::move(system)) {}
-    std::string name() const override { return "The Electric Bell: the demonstration's calculation"; }
+    StruckBellPreviewJob(ElectricBellSystem system, HandBell bell, StruckBellOptions options)
+        : system_(std::move(system)), bell_(std::move(bell)), options_(std::move(options)) {}
+    std::string name() const override { return "The Electric Bell: the bell's modes and the clapper's strike"; }
     JobEnd run(JobContext& context) override
     {
-        context.reportProgress(0.05, "solving the chain, the sweeps and the response from rest");
-        auto r = computeBellDemonstration(system_);
+        context.reportProgress(0.05, "the bell's modes and the strike");
+        auto r = computeStruckBellPreview(system_, bell_, options_);
         if (!r.ok())
             return JobEnd::failed(r.message());
-        result = std::make_shared<const BellDemonstration>(r.take());
+        result = std::make_shared<const StruckBellPreview>(r.take());
         context.reportProgress(1.0, "done");
         return JobEnd::completed("calculated in " + std::to_string(result->seconds) + " s");
     }
-    std::shared_ptr<const BellDemonstration> result;
+    std::shared_ptr<const StruckBellPreview> result;
 
 private:
     ElectricBellSystem system_;
+    HandBell bell_;
+    StruckBellOptions options_;
+};
+
+class StruckBellJob final : public Job {
+public:
+    StruckBellJob(ElectricBellSystem system, HandBell bell, StruckBellOptions options)
+        : system_(std::move(system)), bell_(std::move(bell)), options_(std::move(options)) {}
+    std::string name() const override { return "The Electric Bell: the struck bell's sound, its chain and the readings"; }
+    JobEnd run(JobContext& context) override
+    {
+        context.reportProgress(0.02, "the bell's partials radiated by the full-wave solver, then the chain they drive");
+        auto r = computeStruckBellDemonstration(system_, bell_, options_);
+        if (!r.ok())
+            return JobEnd::failed(r.message());
+        result = std::make_shared<const StruckBellDemonstration>(r.take());
+        context.reportProgress(1.0, "done");
+        return JobEnd::completed("calculated in " + std::to_string(result->seconds) + " s");
+    }
+    std::shared_ptr<const StruckBellDemonstration> result;
+
+private:
+    ElectricBellSystem system_;
+    HandBell bell_;
+    StruckBellOptions options_;
 };
 
 // --- construction ----------------------------------------------------------------------------
 
 BellPresentationController::BellPresentationController(DocumentController* document, ViewportWidget* viewport, QObject* parent)
-    : QObject(parent), document_(document), viewport_(viewport), fieldSamples_(std::make_shared<std::vector<float>>())
+    : QObject(parent), document_(document), viewport_(viewport), bell_(HandBell::reference()), fieldSamples_(std::make_shared<std::vector<float>>())
 {
+    // Four seconds of ringing: the heard sound is not cut off while it is still loud (the full-wave runs are
+    // harmonic, so their cost does not depend on the duration; only the time series and the chain do).
+    options_.ringing.duration = 4.0;
     timer_.setInterval(16);
     timer_.setTimerType(Qt::PreciseTimer);
     connect(&timer_, &QTimer::timeout, this, &BellPresentationController::tick);
@@ -370,20 +501,22 @@ void BellPresentationController::setStatus(const QString& text)
 
 size_t BellPresentationController::fingerprintOf(const ElectricBellSystem& system) const
 {
-    return std::hash<std::string>{}(system.toJson().dump());
+    return std::hash<std::string>{}(system.toJson().dump() + bell_.toJson().dump() + options_.toJson().dump());
 }
 
 void BellPresentationController::reload()
 {
-    if (pending_) {
-        document_->cancelJob(pendingId_);
-        pending_.reset();
-    }
+    const bool hadSystem = system_.has_value();
+    const size_t before = hadSystem ? fingerprintOf(*system_) : 0;
     if (active_)
         setActive(false);
     system_.reset();
     problem_.clear();
     segment_.reset();
+    if (awaiting_) {
+        awaiting_.reset();
+        emit preparationFinished(false);
+    }
     auto workspace = bellWorkspaceOf(document_->project());
     if (!workspace.ok())
         problem_ = qs(workspace.message());
@@ -391,16 +524,35 @@ void BellPresentationController::reload()
         problem_ = QStringLiteral("the project holds no Electric Bell system (project extension \"electricBell\")");
     else
         system_ = workspace.value().systems.front();
-    setStatus(system_ ? QStringLiteral("%1: not calculated yet").arg(qs(system_->name)) : problem_);
-    // The calculation takes well under a second: it starts in the background as soon as a project with
-    // an Electric Bell is opened, so a presentation never waits for it (nothing is shown until asked).
+    // The same configuration opened again keeps its calculation (finished or still running); another one
+    // drops it, so nothing of a different system is ever shown.
+    const bool same = hadSystem && system_ && before == fingerprintOf(*system_);
+    if (!same) {
+        cancel();
+        previewJob_.reset();
+        ringingJob_.reset();
+        preview_.reset();
+        struck_.reset();
+        origin_.clear();
+        parts_.clear();
+    }
+    setStatus(system_ ? (isCurrent() ? origin_ : QStringLiteral("%1: not calculated yet").arg(qs(system_->name))) : problem_);
+    // The struck bell takes tens of seconds (a full-wave run per partial): it starts in the background as
+    // soon as a project with an Electric Bell is opened; the bell and its strike are ready in seconds.
     if (system_)
         prepare();
 }
 
 bool BellPresentationController::isCurrent() const
 {
-    return data_ && system_ && dataFingerprint_ == fingerprintOf(*system_);
+    return struck_ && system_ && dataFingerprint_ == fingerprintOf(*system_);
+}
+
+bool BellPresentationController::partReady(Part part) const
+{
+    if (part == Part::Preview)
+        return preview() != nullptr;
+    return isCurrent();
 }
 
 bool BellPresentationController::prepare()
@@ -409,71 +561,114 @@ bool BellPresentationController::prepare()
         setStatus(problem_);
         return false;
     }
-    if (pending_)
+    if (isCurrent())
         return true;
-    if (isCurrent()) {
-        setStatus(QStringLiteral("calculated in this run (%1 s)").arg(data_->seconds, 0, 'f', 2));
-        emit preparationFinished(true);
+    const size_t key = fingerprintOf(*system_);
+    if (auto it = sessionResults().find(key); it != sessionResults().end()) {
+        adoptResult(it->second, true);
         return true;
     }
-    pending_ = std::make_shared<BellDemonstrationJob>(*system_);
-    pendingId_ = document_->submitJob(pending_);
-    setStatus(QStringLiteral("calculating the chain, its sweeps and its response from rest ..."));
+    if (!previewJob_ && !preview_) {
+        previewJob_ = std::make_shared<StruckBellPreviewJob>(*system_, bell_, options_);
+        previewJobId_ = document_->submitJob(previewJob_);
+    }
+    if (!ringingJob_) {
+        ringingJob_ = std::make_shared<StruckBellJob>(*system_, bell_, options_);
+        ringingJobId_ = document_->submitJob(ringingJob_);
+    }
+    setStatus(QStringLiteral("calculating: the bell's modes and the strike, then its partials' sound (full-wave) and the chain ..."));
     return true;
 }
 
 void BellPresentationController::cancel()
 {
-    if (pending_)
-        document_->cancelJob(pendingId_);
+    if (previewJob_)
+        document_->cancelJob(previewJobId_);
+    if (ringingJob_)
+        document_->cancelJob(ringingJobId_);
 }
 
 void BellPresentationController::onJobChanged(const JobInfo& info)
 {
-    if (!pending_ || info.id != pendingId_ || !isFinished(info.state))
+    if (!isFinished(info.state))
         return;
-    const std::shared_ptr<BellDemonstrationJob> job = std::move(pending_);
-    pending_.reset();
-    if (info.state != JobState::Completed || !job->result) {
-        setStatus(QStringLiteral("the calculation failed: %1").arg(qs(info.message)));
-        emit preparationFinished(false);
+    if (previewJob_ && info.id == previewJobId_) {
+        const std::shared_ptr<StruckBellPreviewJob> job = std::move(previewJob_);
+        previewJob_.reset();
+        if (info.state != JobState::Completed || !job->result) {
+            setStatus(QStringLiteral("the bell's modes or the strike failed: %1").arg(qs(info.message)));
+            if (awaiting_) {
+                awaiting_.reset();
+                emit preparationFinished(false);
+            }
+            return;
+        }
+        if (!struck_)
+            adoptPreview(job->result);
         return;
     }
-    data_ = job->result;
-    dataFingerprint_ = fingerprintOf(data_->system);
-    // The deflection is drawn larger than calculated, by one factor for the whole demonstration:
-    // the reference tip amplitude shown as about a sixth of the length.
-    const double tip = std::abs(data_->drive.tipDisplacement);
-    exaggeration_ = tip > 0.0 ? niceBelow(data_->system.resonator.length / 6.0 / tip) : 1.0;
-    // The field's grid: a box in front of the mounting around the face and the source.
-    const ElectricBellSystem& s = data_->system;
-    const Vec3 n = s.resonator.normal.normalized();
-    const Vec3 axis = s.resonator.axis.normalized();
-    const Vec3 across = n.cross(axis).normalized();
-    const Vec3 centre = s.resonator.faceCentre();
-    // About one and a half wavelengths up and three across, so the wavefronts and their reflection show;
-    // the V axis points to the camera's side, so cutting it at the middle opens the box at the source's plane.
-    const double wavelength = data_->description.wavelength > 0.0 ? data_->description.wavelength : 1.0;
-    const double height = std::max(1.6 * wavelength, 2.0 * std::abs((s.source.position - centre).dot(n)));
-    const double half = 1.3 * wavelength;
-    fieldFrame_ = acoustics::GridFrame{};
-    fieldFrame_.origin = centre - half * axis + half * across + 0.002 * n;
-    fieldFrame_.axisU = 2.0 * half * axis;
-    fieldFrame_.axisV = -2.0 * half * across;
-    fieldFrame_.axisW = height * n;
-    fieldFrame_.nu = 96;
-    fieldFrame_.nv = 96;
-    fieldFrame_.nw = 64;
-    // One colour scale for the whole demonstration: the blocked pressure's amplitude at the face.
-    fieldScale_ = std::max(1e-9, std::abs(data_->acoustic.load.blockedPressure));
+    if (ringingJob_ && info.id == ringingJobId_) {
+        const std::shared_ptr<StruckBellJob> job = std::move(ringingJob_);
+        ringingJob_.reset();
+        if (info.state != JobState::Completed || !job->result) {
+            setStatus(QStringLiteral("the struck bell's calculation failed: %1").arg(qs(info.message)));
+            if (awaiting_) {
+                awaiting_.reset();
+                emit preparationFinished(false);
+            }
+            return;
+        }
+        sessionResults()[fingerprintOf(job->result->system)] = job->result;
+        adoptResult(job->result, false);
+    }
+}
+
+void BellPresentationController::adoptPreview(std::shared_ptr<const StruckBellPreview> preview)
+{
+    preview_ = std::move(preview);
+    // The bell's deformation is drawn larger than calculated, by one factor for the whole demonstration:
+    // its largest displacement in the first milliseconds after the strike shown as about 4 mm.
+    double largestDisplacement = 0.0;
+    const HandBellRinging& motion = preview_->motion;
+    for (const double t : {1e-4, 3e-4, 1e-3, 2e-3, 3e-3, 5e-3})
+        largestDisplacement = std::max(largestDisplacement, motion.displacementAt(motion.strike.contactDuration + t).cwiseAbs().maxCoeff());
+    bellExaggeration_ = largestDisplacement > 0.0 ? niceBelow(0.004 / largestDisplacement) : 1.0;
+    setStatus(QStringLiteral("the bell and its strike calculated (%1 s); its sound and the chain are being calculated ...").arg(preview_->seconds, 0, 'f', 1));
     buildParts();
-    setStatus(QStringLiteral("calculated in this run (%1 s)").arg(data_->seconds, 0, 'f', 2));
-    logInfo("bell", "the Electric Bell demonstration calculated in " + std::to_string(data_->seconds) + " s");
     if (active_) {
         applyScene();
         applyFrame();
     }
-    emit preparationFinished(true);
+    if (awaiting_ == Part::Preview) {
+        awaiting_.reset();
+        emit preparationFinished(true);
+    }
+}
+
+void BellPresentationController::adoptResult(std::shared_ptr<const StruckBellDemonstration> result, bool cached)
+{
+    struck_ = std::move(result);
+    dataFingerprint_ = fingerprintOf(struck_->system);
+    if (!preview_)
+        adoptPreview(std::make_shared<const StruckBellPreview>(struck_->preview));
+    // The beam's deflection: its largest tip deflection under the bell's sound shown as about a sixth of its length.
+    exaggeration_ = struck_->peakTip > 0.0 ? niceBelow(struck_->driven.resonator.length / 6.0 / struck_->peakTip) : 1.0;
+    fieldFrame_ = struck_->field;
+    // One colour scale for the sound: the largest pressure at the cantilever's face (nearer the bell it is louder: clipped).
+    fieldScale_ = std::max(1e-9, struck_->peakFacePressure);
+    origin_ = cached ? QStringLiteral("calculated earlier in this session from the same configuration (%1 s)").arg(struck_->seconds, 0, 'f', 1)
+                     : QStringLiteral("calculated in this run (%1 s)").arg(struck_->seconds, 0, 'f', 1);
+    buildParts();
+    setStatus(origin_);
+    logInfo("bell", "the struck hand bell " + origin_.toStdString());
+    if (active_) {
+        applyScene();
+        applyFrame();
+    }
+    if (awaiting_) {
+        awaiting_.reset();
+        emit preparationFinished(true);
+    }
 }
 
 // --- presentation ------------------------------------------------------------------------------
@@ -482,7 +677,10 @@ const char* BellPresentationController::sceneName(Scene scene)
 {
     switch (scene) {
     case Scene::Overview: return "overview";
-    case Scene::Excitation: return "excitation";
+    case Scene::Strike: return "strike";
+    case Scene::Ringing: return "ringing";
+    case Scene::Radiation: return "radiation";
+    case Scene::Resonator: return "resonator";
     case Scene::Mechanics: return "mechanics";
     case Scene::Transducer: return "transducer";
     case Scene::Electrical: return "electrical";
@@ -495,8 +693,8 @@ const char* BellPresentationController::sceneName(Scene scene)
 
 std::optional<BellPresentationController::Scene> BellPresentationController::sceneOf(const std::string& name)
 {
-    for (Scene s : {Scene::Overview, Scene::Excitation, Scene::Mechanics, Scene::Transducer, Scene::Electrical, Scene::Energy, Scene::Exploration,
-                    Scene::Conclusion})
+    for (Scene s : {Scene::Overview, Scene::Strike, Scene::Ringing, Scene::Radiation, Scene::Resonator, Scene::Mechanics, Scene::Transducer, Scene::Electrical,
+                    Scene::Energy, Scene::Exploration, Scene::Conclusion})
         if (name == sceneName(s))
             return s;
     return std::nullopt;
@@ -550,18 +748,20 @@ void BellPresentationController::setFieldOpacity(double opacity)
 void BellPresentationController::setTime(Clock clock, double seconds)
 {
     clock_ = clock;
-    time_ = std::max(0.0, seconds);
+    time_ = clock == Clock::Strike ? seconds : std::max(0.0, seconds);
     applyFrame();
 }
 
 void BellPresentationController::buildParts()
 {
     parts_.clear();
-    if (!data_)
+    partLines_.clear();
+    if (!system_)
         return;
-    const ElectricBellSystem& s = data_->system;
-    // The parts, drawn from the system's definition (not from the scene's objects), so the picture is
-    // always the configuration that was calculated.
+    // The parts, drawn from the definitions (not from the scene's objects), so the picture is always the
+    // configuration that was calculated: the wall with the cantilever's slot, the bell's handle, the load.
+    const StruckBellPreview* pv = preview();
+    const ElectricBellSystem& s = struck_ ? struck_->driven : pv ? pv->driven : *system_;
     const Vec3 n = s.resonator.normal.normalized();
     const Vec3 axis = s.resonator.axis.normalized();
     const Vec3 across = n.cross(axis).normalized();
@@ -572,138 +772,310 @@ void BellPresentationController::buildParts()
     const Vec3 root = s.resonator.position;
     const double L = s.resonator.length, b = s.resonator.width, h = s.resonator.thickness();
     std::vector<render::DrawItem> items;
-    const Eigen::Vector4f baffleColor(0.085f, 0.095f, 0.115f, 1.0f), slotColor(0.02f, 0.02f, 0.025f, 1.0f);
-    // The baffle (a rigid plane, drawn as a square with the resonator's slot) or the housing.
+    const Eigen::Vector4f wallColor(0.085f, 0.095f, 0.115f, 1.0f), slotColor(0.02f, 0.02f, 0.025f, 1.0f);
+    const Eigen::Vector4f resonatorColor(0.52f, 0.60f, 0.70f, 1.0f);
+    partLines_.clear();
     const double gap = 0.0015, plate = 0.006;
-    if (s.resonator.mounting == "baffle") {
-        const double half = 1.3 * std::max(0.5, data_->description.wavelength);
+    const double half = 0.30;
+    // The resonator as the ringing solved it, or (before the ringing is in) as the preview chose it the same way.
+    const manipulators::HelmholtzSpec* resonatorSpec = struck_ ? (struck_->ringing.helmholtz ? &struck_->ringing.helmholtz->spec : nullptr)
+                                                               : (pv && pv->resonator ? &*pv->resonator : nullptr);
+    if (resonatorSpec) {
+        // The resonator from its definition: the neck through the wall at the mouth (where the face was),
+        // the cavity behind the wall, the cantilever in the cavity's back wall. Cut away along the plane
+        // through the mouth's axis and the beam (the near half not drawn), so its inside shows.
+        const manipulators::HelmholtzSpec& spec = *resonatorSpec;
+        // The mouth where the given system's face was (as the ringing puts it); the retuned beam keeps its root.
+        const Vec3 mouth = system_->resonator.faceCentre();
+        const double t = spec.neckLength, rn = spec.neckRadius, rc = spec.cavityRadius, depth = spec.neckLength + spec.cavityLength;
+        const double xc = (mouth - root).dot(axis), cut = rc + 0.004;
+        // The wall, thick enough to hold the resonator, in the beam's frame at the root: the far half (y >= 0) whole
+        // but for the neck, the cavity and the beam's slot; the near half only away from the resonator (the cut).
+        const double T = depth + 0.006, xmax = L + 0.5 * half;
+        const double bx0 = -gap, bx1 = L + gap, by1 = 0.5 * b + gap;
+        std::vector<std::pair<Vec3, Vec3>> pieces = {
+            {{-half, rc, -T}, {xmax, half, 0.0}},                      // far half beyond the cavity
+            {{-half, 0.0, -T}, {xc - rc, rc, 0.0}},                    // beside the cavity
+            {{xc + rc, 0.0, -T}, {xmax, rc, 0.0}},
+            {{xc - rc, rn, -t}, {xc + rc, rc, 0.0}},                   // around the neck
+            {{xc - rc, 0.0, -t}, {xc - rn, rn, 0.0}},
+            {{xc + rn, 0.0, -t}, {xc + rc, rn, 0.0}},
+            {{xc - rc, by1, -T}, {xc + rc, rc, -depth}},               // the cavity's back wall, with the beam's slot
+            {{std::max(xc - rc, bx1), 0.0, -T}, {xc + rc, by1, -depth}},
+            {{bx0, 0.0, -T}, {bx1, by1, -depth - 0.004}},
+            {{-half, -half, -T}, {xc - cut, 0.0, 0.0}},                // near half, away from the cut
+            {{xc + cut, -half, -T}, {xmax, 0.0, 0.0}}};
+        if (xc - rc < bx0)
+            pieces.push_back({{xc - rc, 0.0, -T}, {bx0, by1, -depth}});
+        for (const auto& [a, c] : pieces)
+            if ((c - a).minCoeff() > 0.0)
+                items.push_back({boxMesh(a, c), placed(root, frame), wallColor, false});
+        items.push_back({halfTube(mouth, axis, across, n, rn, -t, 0.0), Eigen::Matrix4d::Identity(), resonatorColor, false});
+        items.push_back({halfTube(mouth, axis, across, n, rc, -depth, -t), Eigen::Matrix4d::Identity(), resonatorColor, false});
+        items.push_back({halfRing(mouth, axis, across, n, rn, rc, -t), Eigen::Matrix4d::Identity(), resonatorColor, false});
+        // A light outline along the cut, so the neck and the cavity read against the wall.
+        const Eigen::Vector4f edge(0.80f, 0.90f, 1.0f, 1.0f);
+        const auto arc = [&](double r, double z) {
+            for (int k = 0; k < 24; ++k) {
+                const double a0 = kPi * k / 24.0, a1 = kPi * (k + 1) / 24.0;
+                partLines_.push_back({mouth + r * (std::cos(a0) * axis + std::sin(a0) * across) + z * n, mouth + r * (std::cos(a1) * axis + std::sin(a1) * across) + z * n, edge});
+            }
+        };
+        for (const double side : {-1.0, 1.0}) {
+            partLines_.push_back({mouth + side * rn * axis, mouth + side * rn * axis - t * n, edge});
+            partLines_.push_back({mouth + side * rc * axis - t * n, mouth + side * rc * axis - depth * n, edge});
+            partLines_.push_back({mouth + side * rn * axis - t * n, mouth + side * rc * axis - t * n, edge});
+            partLines_.push_back({mouth + side * rc * axis - depth * n, mouth - depth * n + side * 0.0 * axis, edge});
+        }
+        arc(rn, 0.0);
+        arc(rn, -t);
+        arc(rc, -t);
+        arc(rc, -depth);
+        // Before the chain is calculated, the beam at rest in the cavity's back wall, its layers from the definition.
+        if (!struck_)
+            if (auto section = bellSection(s); section.ok())
+                for (size_t layer = 0; layer < section.value().bottom.size(); ++layer) {
+                    const double h0 = section.value().bottom[layer] - section.value().thickness(), h1 = section.value().top[layer] - section.value().thickness();
+                    const bool piezo = int(layer) == section.value().transducerLayer;
+                    items.push_back({boxMesh({0.0, -0.5 * b, h0}, {L, 0.5 * b, h1}), placed(root - depth * n, frame),
+                                     piezo ? Eigen::Vector4f(0.62f, 0.64f, 0.70f, 1.0f) : Eigen::Vector4f(0.74f, 0.56f, 0.24f, 1.0f), false});
+                }
+    } else if (s.resonator.mounting == "baffle") {
         const double x0 = -gap, x1 = L + gap, y0 = -0.5 * b - gap, y1 = 0.5 * b + gap;
-        const double cx = 0.5 * L;
-        const std::array<std::pair<Vec3, Vec3>, 4> pieces = {{{{cx - half, -half, -plate}, {x0, half, 0.0}},
-                                                               {{x1, -half, -plate}, {cx + half, half, 0.0}},
+        // The wall reaches further to the bell's side (towards -axis), where the bell hangs.
+        const std::array<std::pair<Vec3, Vec3>, 4> pieces = {{{{-half, -half, -plate}, {x0, half, 0.0}},
+                                                               {{x1, -half, -plate}, {L + 0.5 * half, half, 0.0}},
                                                                {{x0, -half, -plate}, {x1, y0, 0.0}},
                                                                {{x0, y1, -plate}, {x1, half, 0.0}}}};
         for (const auto& [a, c] : pieces)
-            items.push_back({boxMesh(a, c), placed(root, frame), baffleColor, false});
+            items.push_back({boxMesh(a, c), placed(root, frame), wallColor, false});
         items.push_back({boxMesh({x0, y0, -plate - 0.004}, {x1, y1, -plate}), placed(root, frame), slotColor, false});
     } else {
-        items.push_back({boxMesh({-gap, -0.5 * b - gap, -0.02}, {L + gap, 0.5 * b + gap, -h - 0.0005}), placed(root, frame), baffleColor, false});
+        items.push_back({boxMesh({-gap, -0.5 * b - gap, -0.02}, {L + gap, 0.5 * b + gap, -h - 0.0005}), placed(root, frame), wallColor, false});
     }
-    // The source: a point source, drawn as a small sphere (its size is not modelled).
-    static const auto sphere = primitive("sphere", {{"radius", 1.0}});
-    Eigen::Matrix4d sourceModel = placed(s.source.position);
-    sourceModel.block<3, 3>(0, 0) *= 0.012;
-    items.push_back({sphere, sourceModel, Eigen::Vector4f(1.0f, 0.78f, 0.35f, 1.0f), false});
-    // The load: a resistor beside the root, schematic (its size and the leads are not modelled).
+    // The handle above the crown: rigid, as in the sound's model (its size is that of the rigid body there).
+    if (pv) {
+        static const auto cylinder = primitive("cylinder", {{"radius", 1.0}, {"height", 1.0}});
+        const HandBell& bell = pv->bell();
+        const double crownZ = bell.profile.back()[1], radius = bell.profile.back()[0] + bell.crownThickness;
+        Eigen::Matrix4d handle = placed(pv->placement.world(Vec3(0.0, 0.0, crownZ + 0.025)), pv->placement.rotation);
+        handle.block<3, 3>(0, 0) = pv->placement.rotation * Eigen::DiagonalMatrix<double, 3>(radius, radius, 0.05);
+        items.push_back({cylinder, handle, Eigen::Vector4f(0.42f, 0.27f, 0.15f, 1.0f), false});
+    }
+    // The load: a resistor near the root, schematic (its size and the leads are not modelled).
     static const auto cylinder = primitive("cylinder", {{"radius", 1.0}, {"height", 1.0}});
     Eigen::Matrix3d lying;
     lying.col(0) = across;
     lying.col(1) = n;
     lying.col(2) = axis;  // the cylinder's Z along the beam axis
-    const Vec3 resistorAt = root - 0.014 * axis + 0.012 * across + 0.0016 * n;
+    const Vec3 resistorAt = resistorPosition();
     Eigen::Matrix4d resistorModel = placed(resistorAt, lying);
     resistorModel.block<3, 3>(0, 0) = lying * Eigen::DiagonalMatrix<double, 3>(0.0015, 0.0015, 0.008);
     items.push_back({cylinder, resistorModel, Eigen::Vector4f(0.80f, 0.62f, 0.38f, 1.0f), false});
     parts_ = std::move(items);
 }
 
+resonant::Vec3 BellPresentationController::resistorPosition() const
+{
+    // In the open cut below the resonator's cavity when there is one (so it is seen), else beside the root on the wall.
+    const StruckBellPreview* pv = preview();
+    const ElectricBellSystem& s = struck_ ? struck_->driven : pv ? pv->driven : *system_;
+    const Vec3 n = s.resonator.normal.normalized(), axis = s.resonator.axis.normalized(), across = n.cross(axis).normalized();
+    const manipulators::HelmholtzSpec* spec = struck_ ? (struck_->ringing.helmholtz ? &struck_->ringing.helmholtz->spec : nullptr)
+                                                      : (pv && pv->resonator ? &*pv->resonator : nullptr);
+    if (spec)
+        return s.resonator.position - (spec->neckLength + spec->cavityLength + 0.010) * n + 0.006 * axis - 0.006 * across;
+    return s.resonator.position - 0.014 * axis + 0.012 * across + 0.0016 * n;
+}
+
 void BellPresentationController::applyScene()
 {
-    if (!active_ || !data_)
+    if (!active_)
         return;
     render::Renderer& renderer = viewport_->renderer();
     viewport_->setSceneVisible(false);
     renderer.background = Eigen::Vector3f(0.012f, 0.015f, 0.024f);
     viewport_->setGridVisible(false);
     viewport_->setAxesVisible(false);
-
-    viewport_->setPresentationItems(parts_);
-
-    // The field volume.
+    // The sound: a slab through the bell's axis and the face, shown as its middle slice.
     render::VolumeLayer& volume = renderer.volume(0);
     render::VolumeDisplay d = volume.display();
     d.visible = fieldOpacity_ > 0.0;
-    d.showVolume = true;
+    d.showVolume = false;
     d.showField = true;
     d.quantity = render::VolumeQuantity::Signed;
     d.scale = fieldScale_;
-    d.fieldOpacity = 0.55 * fieldOpacity_;
-    d.opacityExponent = 1.8;
+    d.fieldOpacity = 0.75 * fieldOpacity_;
+    d.opacityExponent = 1.0;
     d.materialOpacity = 0.0;
-    // The near half is cut away and the cut is a slice through the source and the resonator: the
-    // rings of the wavefronts on it, the volume behind it for depth.
-    d.cutAxis = 1;
-    d.cutPosition = 0.5;
+    d.cutAxis = -1;
     d.showSliceU = d.showSliceW = false;
-    d.showSliceV = fieldOpacity_ >= 0.5;
+    d.showSliceV = true;
     d.sliceV = 0.5;
-    d.showVolume = volume.volumeAvailable();
-    d.steps = 200;
+    d.steps = 120;
     volume.setDisplay(d);
     volume.setMaterial({});
     renderer.volume(1).setField({});
     viewport_->update();
 }
 
+Eigen::VectorXd BellPresentationController::shownBellDisplacement() const
+{
+    const StruckBellPreview* pv = preview();
+    if (!pv)
+        return {};
+    const HandBellRinging& motion = struck_ ? struck_->ringing : pv->motion;
+    const size_t dofs = motion.modes.mesh.structure.nodes.size() * 3;
+    switch (clock_) {
+    case Clock::Strike:
+    case Clock::Ring:
+        // The bell's own free vibration after the clapper leaves the lip (zero before).
+        return motion.displacementAt(time_);
+    case Clock::Mode: {
+        // One partial's shape at its struck amplitude, through its cycle.
+        if (!struck_ || struck_->ringing.partials.empty())
+            return Eigen::VectorXd::Zero(Eigen::Index(dofs));
+        const HandBellPartial& p = struck_->ringing.partials[size_t(std::clamp(partial_, 0, int(struck_->ringing.partials.size()) - 1))];
+        return std::abs(p.amplitude) * std::cos(2.0 * kPi * time_) * struck_->ringing.modes.modes[size_t(p.mode)].shape;
+    }
+    case Clock::Run: {
+        // Stroboscopic: the tuned partial at the crest of each of its cycles (the other partials are not drawn here).
+        if (!struck_ || struck_->tunedPartial < 0)
+            return Eigen::VectorXd::Zero(Eigen::Index(dofs));
+        const HandBellPartial& p = struck_->ringing.partials[size_t(struck_->tunedPartial)];
+        const double tau = time_ - motion.strike.contactDuration;
+        if (tau < 0.0)
+            return Eigen::VectorXd::Zero(Eigen::Index(dofs));
+        // Its shape cycles slowly (one cycle in kStrobeCycle seconds of playback) at its true decaying amplitude: the
+        // motion itself is too fast to draw, and a picture that stood still would hide that the bell rings.
+        const double omega = 2.0 * kPi * p.frequency;
+        const double cycle = std::cos(2.0 * kPi * (segment_ ? segmentElapsed_ : 0.0) / kStrobeCycle);
+        return cycle * std::abs(p.amplitude) * std::exp(-p.dampingRatio * omega * tau) * struck_->ringing.modes.modes[size_t(p.mode)].shape;
+    }
+    case Clock::Cycle:
+        break;
+    }
+    return Eigen::VectorXd::Zero(Eigen::Index(dofs));
+}
+
+double BellPresentationController::shownBellFactor() const
+{
+    // A partial's shape is drawn at its own factor (its largest displacement about 5 mm); the strike and the true
+    // motion at one factor for the whole demonstration. The factor in use is always on screen.
+    if (struck_ && (clock_ == Clock::Mode || clock_ == Clock::Run)) {
+        const auto& partials = struck_->ringing.partials;
+        const int k = clock_ == Clock::Mode ? std::clamp(partial_, 0, int(partials.size()) - 1) : struck_->tunedPartial;
+        if (k >= 0) {
+            const double largest = std::abs(partials[size_t(k)].amplitude) * largestTranslation(struck_->ringing.modes.modes[size_t(partials[size_t(k)].mode)].shape);
+            return largest > 0.0 ? niceBelow(0.005 / largest) : 1.0;
+        }
+    }
+    return bellExaggeration_;
+}
+
+double BellPresentationController::shownBellScale() const
+{
+    // The colour scale: a partial's largest displacement at its struck amplitude; otherwise half the largest the bell
+    // has in its first milliseconds (2 mm drawn), so the strike's waves show (larger values are clipped).
+    if (struck_ && (clock_ == Clock::Mode || clock_ == Clock::Run)) {
+        const auto& partials = struck_->ringing.partials;
+        const int k = clock_ == Clock::Mode ? std::clamp(partial_, 0, int(partials.size()) - 1) : struck_->tunedPartial;
+        if (k >= 0)
+            return std::abs(partials[size_t(k)].amplitude) * largestTranslation(struck_->ringing.modes.modes[size_t(partials[size_t(k)].mode)].shape);
+    }
+    return 0.002 / std::max(1e-12, bellExaggeration_);
+}
+
+std::optional<Vec3> BellPresentationController::shownClapper() const
+{
+    const StruckBellPreview* pv = preview();
+    if (!pv)
+        return std::nullopt;
+    // The strike's record: on its way, pressed in, then leaving at its rebound velocity. Its later swing is not
+    // modelled, so on the ringing clock it is drawn only while it is still near the lip (a few milliseconds).
+    if (clock_ == Clock::Strike || (clock_ == Clock::Ring && time_ <= 0.012))
+        return pv->clapperAt(time_, bellExaggeration_);
+    return std::nullopt;
+}
+
+const BellTransientResult* BellPresentationController::chainRun() const
+{
+    return struck_ ? &struck_->detail : nullptr;
+}
+
 std::vector<double> BellPresentationController::shownCoordinates() const
 {
-    if (!data_)
-        return {};
-    const BellTransientResult& t = data_->transient;
-    if (clock_ == Clock::Cycle || t.samples.empty())
-        return bellCoordinatesAt(data_->drive, 2.0 * kPi * data_->system.source.frequency * time_);
-    // Along the response from rest. The Run clock is stroboscopic: the largest deflection of the
-    // cycle that ends at the clock (a picture per cycle at its crest), so a motion that is too fast
-    // to be drawn is not shown aliased.
-    const auto at = std::upper_bound(t.samples.begin(), t.samples.end(), time_, [](double x, const BellTransientSample& s) { return x < s.time; });
-    size_t i = at == t.samples.begin() ? 0 : size_t(at - t.samples.begin()) - 1;
-    if (clock_ == Clock::Run) {
-        const double period = 1.0 / data_->system.source.frequency;
-        size_t best = i;
-        for (size_t j = i; j > 0 && t.samples[j].time > time_ - period; --j)
-            if (std::abs(t.samples[j].tipDisplacement) > std::abs(t.samples[best].tipDisplacement))
-                best = j;
-        return {std::abs(t.samples[best].tipDisplacement)};
+    const BellTransientResult* t = chainRun();
+    if (!t || t->samples.empty())
+        return {0.0};
+    if (clock_ == Clock::Cycle) {
+        // The beam's harmonic shape at the tuned partial, at the largest tip deflection the bell's sound gave it.
+        const BellHarmonicResult& r = struck_->readings.drive;
+        const double scale = std::abs(r.tipDisplacement) > 0.0 ? struck_->peakTip / std::abs(r.tipDisplacement) : 0.0;
+        std::vector<double> q = bellCoordinatesAt(r, 2.0 * kPi * struck_->driven.source.frequency * time_);
+        for (double& x : q)
+            x *= scale;
+        return q;
     }
-    return {t.samples[i].tipDisplacement};
+    if (clock_ == Clock::Mode)
+        return {0.0};
+    if (clock_ == Clock::Run) {
+        // Stroboscopic: the largest deflection of the cycle that ends at the clock.
+        const double period = 1.0 / struck_->driven.source.frequency;
+        return {crestOf(*t, time_, period, [](const BellTransientSample& s) { return s.tipDisplacement; })};
+    }
+    const BellTransientSample* s = sampleAt(*t, time_);
+    return {s ? s->tipDisplacement : 0.0};
 }
 
 double BellPresentationController::shownVoltage() const
 {
-    if (!data_)
+    const BellTransientResult* t = chainRun();
+    if (!t || t->samples.empty())
         return 0.0;
-    const BellTransientResult& t = data_->transient;
-    if (clock_ == Clock::Cycle || t.samples.empty())
-        return bellVoltageAt(data_->drive, 2.0 * kPi * data_->system.source.frequency * time_);
-    const auto at = std::upper_bound(t.samples.begin(), t.samples.end(), time_, [](double x, const BellTransientSample& s) { return x < s.time; });
-    const size_t i = at == t.samples.begin() ? 0 : size_t(at - t.samples.begin()) - 1;
-    return t.samples[i].voltage;
+    if (clock_ == Clock::Cycle) {
+        const BellHarmonicResult& r = struck_->readings.drive;
+        const double scale = std::abs(r.tipDisplacement) > 0.0 ? struck_->peakTip / std::abs(r.tipDisplacement) : 0.0;
+        return scale * bellVoltageAt(r, 2.0 * kPi * struck_->driven.source.frequency * time_);
+    }
+    if (clock_ == Clock::Run) {
+        const double period = 1.0 / struck_->driven.source.frequency;
+        return crestOf(*t, time_, period, [](const BellTransientSample& s) { return s.voltage; });
+    }
+    const BellTransientSample* s = sampleAt(*t, time_);
+    return s ? s->voltage : 0.0;
 }
 
 void BellPresentationController::updateField()
 {
     render::VolumeLayer& volume = viewport_->renderer().volume(0);
-    if (!data_ || fieldOpacity_ <= 0.0) {
+    if (!struck_ || fieldOpacity_ <= 0.0) {
         volume.setField({});
         return;
     }
-    // The field at the clock: from the switch-on (the wavefront, then the steady field) on the
-    // field and run clocks; the steady state on the cycle clock (the same field once the
-    // wavefront has passed: it is drawn at the time after the switch-on that has the same phase).
-    double t = time_;
-    if (clock_ == Clock::Cycle) {
-        const double period = 1.0 / data_->system.source.frequency;
-        const double settled = std::ceil(3.0 * fieldFrame_.axisW.norm() / data_->system.medium.soundSpeed / period + 1.0) * period;
-        t = settled + std::fmod(time_, period);
-    }
-    auto snapshot = bellPressureSnapshot(data_->system, t, fieldFrame_);
-    if (!snapshot.ok()) {
+    std::vector<float> samples;
+    if (clock_ == Clock::Mode) {
+        // One partial's own radiation, through its cycle at its struck amplitude (no decay, no onset).
+        const auto& partials = struck_->ringing.partials;
+        const HandBellPartial& p = partials[size_t(std::clamp(partial_, 0, int(partials.size()) - 1))];
+        const double omega = 2.0 * kPi * p.frequency;
+        const std::complex<double> v = std::complex<double>(0.0, omega) * p.amplitude * std::polar(1.0, 2.0 * kPi * time_);
+        samples.resize(p.fieldTransfer.size());
+        for (size_t i = 0; i < samples.size(); ++i)
+            samples[i] = float(std::real(p.fieldTransfer[i] * v));
+    } else if (clock_ == Clock::Cycle) {
         volume.setField({});
         return;
+    } else {
+        samples = struck_->ringing.fieldAt(time_);
+        if (samples.size() != fieldFrame_.pointCount()) {
+            volume.setField({});
+            return;
+        }
     }
     // A new buffer each frame: the layer keeps the one it shows alive through the grid's owner.
-    auto samples = std::make_shared<std::vector<float>>(std::move(snapshot.value().pressure));
-    fieldSamples_ = samples;
+    auto buffer = std::make_shared<std::vector<float>>(std::move(samples));
+    fieldSamples_ = buffer;
     render::ScalarFieldGrid grid;
     grid.origin = fieldFrame_.origin;
     grid.axisU = fieldFrame_.axisU;
@@ -712,114 +1084,187 @@ void BellPresentationController::updateField()
     grid.nu = fieldFrame_.nu;
     grid.nv = fieldFrame_.nv;
     grid.nw = fieldFrame_.nw;
-    grid.owner = samples;
-    grid.samples = samples->data();
+    grid.owner = buffer;
+    grid.samples = buffer->data();
     volume.setField(grid);
 }
 
-void BellPresentationController::updateBeam()
+void BellPresentationController::updateMeshes()
 {
-    if (!data_) {
+    const StruckBellPreview* pv = preview();
+    if (!pv) {
         viewport_->setScalarMesh(nullptr);
+        viewport_->setPresentationItems(parts_);
+        viewport_->setPresentationLines({});
         return;
     }
-    const ElectricBellSystem& s = data_->system;
-    const BellSection& sec = data_->section;
-    const Vec3 n = s.resonator.normal.normalized();
-    const Vec3 axis = s.resonator.axis.normalized();
-    const Vec3 across = n.cross(axis).normalized();
-    const Vec3 root = s.resonator.position;
-    const double L = sec.length, b = sec.width, h = sec.thickness();
-    const std::vector<double> q = shownCoordinates();
-    const BellFidelity shapes = data_->drive.fidelity;
-    const int segments = 60;
-    const std::vector<BellBeamPoint> profile = bellBeamProfile(*data_, shapes, q, shownVoltage(), segments + 1);
-    // What the colours show: the deflection (calculated, not exaggerated), or on the transducer the
-    // bending strain through the section, -(z - z_n) w''.
-    const bool strain = scene_ == Scene::Transducer;
-    const double tipAmplitude = std::abs(data_->drive.tipDisplacement);
+    std::vector<render::DrawItem> items = parts_;
+    std::vector<render::LineItem> lines;
     auto mesh = std::make_shared<render::ScalarMesh>();
     mesh->diverging = true;
-    mesh->scale = static_cast<float>(strain ? std::max(1e-12, data_->drive.maxStrain) : std::max(1e-15, tipAmplitude));
-    const auto vertex = [&](double x, double y, double z, double w, double value, const Vec3& normal) {
-        const Vec3 p = root + x * axis + y * across + (z - h + exaggeration_ * w) * n;
-        mesh->positions.push_back(p.cast<float>());
-        mesh->normals.push_back(normal.cast<float>());
-        mesh->values.push_back(static_cast<float>(value));
-        return static_cast<std::uint32_t>(mesh->positions.size() - 1);
-    };
-    const auto value = [&](const BellBeamPoint& pt, double z) {
-        if (!strain)
-            return pt.deflection;
-        // The section's strain from the profile's strain at the transducer layer's mid-height.
-        return sec.offset != 0.0 ? pt.strain * (z - sec.neutralAxis) / sec.offset : 0.0;
-    };
-    const auto quad = [&](std::uint32_t a, std::uint32_t b2, std::uint32_t c, std::uint32_t d) {
-        for (const std::uint32_t i : {a, b2, c, a, c, d})
-            mesh->indices.push_back(i);
-    };
-    // Top (exposed face), bottom (back face) and the two sides, one strip each; the tip and the root ends.
-    for (int k = 0; k < segments; ++k) {
-        const BellBeamPoint& p0 = profile[size_t(k)];
-        const BellBeamPoint& p1 = profile[size_t(k + 1)];
-        const double x0 = p0.s * L, x1 = p1.s * L;
-        const Vec3 up = n;
-        quad(vertex(x0, -0.5 * b, h, p0.deflection, value(p0, h), up), vertex(x1, -0.5 * b, h, p1.deflection, value(p1, h), up),
-             vertex(x1, 0.5 * b, h, p1.deflection, value(p1, h), up), vertex(x0, 0.5 * b, h, p0.deflection, value(p0, h), up));
-        quad(vertex(x0, -0.5 * b, 0.0, p0.deflection, value(p0, 0.0), -up), vertex(x0, 0.5 * b, 0.0, p0.deflection, value(p0, 0.0), -up),
-             vertex(x1, 0.5 * b, 0.0, p1.deflection, value(p1, 0.0), -up), vertex(x1, -0.5 * b, 0.0, p1.deflection, value(p1, 0.0), -up));
-        for (const double y : {-0.5 * b, 0.5 * b}) {
-            const Vec3 side = y < 0.0 ? -across : across;
-            // Each layer's side as its own band, so the layers show.
-            for (size_t layer = 0; layer < sec.bottom.size(); ++layer) {
-                const double z0 = sec.bottom[layer], z1 = sec.top[layer];
-                quad(vertex(x0, y, z0, p0.deflection, value(p0, z0), side), vertex(x1, y, z0, p1.deflection, value(p1, z0), side),
-                     vertex(x1, y, z1, p1.deflection, value(p1, z1), side), vertex(x0, y, z1, p0.deflection, value(p0, z1), side));
+    mesh->scale = 1.0f;  // every part's values are given over its own scale (stated in the overlay)
+    const HandBellPlacement& place = pv->placement;
+    const auto& nodes = pv->modes().mesh.structure.nodes;
+    // The bell: coloured by its displacement along the wall's normal in the bell scenes, bronze where it rests.
+    const bool bellMoves = scene_ == Scene::Strike || scene_ == Scene::Ringing || scene_ == Scene::Radiation ||
+                           (struck_ && (clock_ == Clock::Run || clock_ == Clock::Mode) && scene_ != Scene::Overview);
+    const Eigen::VectorXd u = shownBellDisplacement();
+    const double factor = shownBellFactor();
+    std::vector<Vec3> positions(nodes.size());
+    for (size_t i = 0; i < nodes.size(); ++i) {
+        const Vec3 d = u.size() == Eigen::Index(3 * nodes.size()) ? Vec3(u.segment<3>(Eigen::Index(3 * i))) : Vec3::Zero();
+        positions[i] = place.world(nodes[i] + factor * d);
+    }
+    if (bellMoves) {
+        // The colour: the displacement's component along the outward normal of the wall's surface at each
+        // node, over the scale the colour bar states.
+        const float scale = static_cast<float>(std::max(1e-15, shownBellScale()));
+        std::vector<Vec3> normals(nodes.size(), Vec3::Zero());
+        for (const auto& t : pv->surface.triangles) {
+            const Vec3 n = (nodes[size_t(t[1])] - nodes[size_t(t[0])]).cross(nodes[size_t(t[2])] - nodes[size_t(t[0])]);
+            for (int k : t)
+                normals[size_t(k)] += n;
+        }
+        // In the strike scene the bell is cut along the plane through its axis and the strike point, and its near
+        // half (towards the camera's side, the bell's -y) is not drawn, so the clapper shows inside it.
+        const bool cut = scene_ == Scene::Strike;
+        std::vector<int> index(nodes.size(), -1);
+        for (const auto& t : pv->surface.triangles) {
+            if (cut && nodes[size_t(t[0])].y() < -1e-9 && nodes[size_t(t[1])].y() < -1e-9 && nodes[size_t(t[2])].y() < -1e-9)
+                continue;
+            if (cut && (nodes[size_t(t[0])].y() + nodes[size_t(t[1])].y() + nodes[size_t(t[2])].y()) < -1e-9)
+                continue;
+            for (int k : t) {
+                if (index[size_t(k)] >= 0)
+                    continue;
+                const Vec3 nl = normals[size_t(k)].norm() > 0.0 ? Vec3(normals[size_t(k)].normalized()) : Vec3::UnitZ();
+                const Vec3 d = u.size() == Eigen::Index(3 * nodes.size()) ? Vec3(u.segment<3>(Eigen::Index(3 * size_t(k)))) : Vec3::Zero();
+                mesh->positions.push_back(positions[size_t(k)].cast<float>());
+                mesh->normals.push_back(place.worldVector(nl).cast<float>());
+                mesh->values.push_back(static_cast<float>(d.dot(nl)) / scale);
+                index[size_t(k)] = int(mesh->positions.size() - 1);
+            }
+            for (int k : t)
+                mesh->indices.push_back(std::uint32_t(index[size_t(k)]));
+        }
+    } else {
+        items.push_back({surfaceMesh(pv->surface, positions), Eigen::Matrix4d::Identity(), Eigen::Vector4f(0.78f, 0.56f, 0.26f, 1.0f), false});
+    }
+    // The clapper: its ball as calculated (the indentation drawn larger by the bell's factor) on a rod
+    // from the crown's inside (the rod and its pivot are schematic: only the ball's strike is modelled).
+    if (const auto ball = shownClapper()) {
+        static const auto sphere = primitive("sphere", {{"radius", 1.0}});
+        Eigen::Matrix4d model = placed(*ball);
+        model.block<3, 3>(0, 0) *= pv->bell().clapperRadius;
+        items.push_back({sphere, model, Eigen::Vector4f(0.72f, 0.74f, 0.78f, 1.0f), false});
+        const Vec3 pivot = place.world(Vec3(0.0, 0.0, pv->bell().profile.back()[1] - 0.006));
+        lines.push_back({pivot, *ball, Eigen::Vector4f(0.55f, 0.58f, 0.62f, 1.0f)});
+    } else if (scene_ == Scene::Overview) {
+        // Before the strike (its rest and swing are not modelled): drawn where the strike scene's approach begins,
+        // 6 mm from the lip, so the overview shows it inside the bell.
+        static const auto sphere = primitive("sphere", {{"radius", 1.0}});
+        const Vec3 rest = pv->clapperAt(-0.006);
+        Eigen::Matrix4d model = placed(rest);
+        model.block<3, 3>(0, 0) *= pv->bell().clapperRadius;
+        items.push_back({sphere, model, Eigen::Vector4f(0.72f, 0.74f, 0.78f, 1.0f), false});
+        const Vec3 pivot = place.world(Vec3(0.0, 0.0, pv->bell().profile.back()[1] - 0.006));
+        lines.push_back({pivot, rest, Eigen::Vector4f(0.55f, 0.58f, 0.62f, 1.0f)});
+    }
+    // The beam, from the chain's state (once the chain is calculated).
+    if (struck_) {
+        const ElectricBellSystem& s = struck_->driven;
+        const BellDemonstration& data = struck_->readings;
+        const BellSection& sec = data.section;
+        const Vec3 n = s.resonator.normal.normalized();
+        const Vec3 axis = s.resonator.axis.normalized();
+        const Vec3 across = n.cross(axis).normalized();
+        // In the resonator's cavity: the beam in its back wall (drawn where the definition puts it; the coupling is lumped).
+        const auto& hz = struck_->ringing.helmholtz;
+        const Vec3 root = s.resonator.position - (hz ? hz->spec.neckLength + hz->spec.cavityLength : 0.0) * n;
+        const double L = sec.length, b = sec.width, h = sec.thickness();
+        const std::vector<double> q = shownCoordinates();
+        const BellFidelity shapes = data.drive.fidelity;
+        const int segments = 60;
+        const std::vector<BellBeamPoint> profile = bellBeamProfile(data, shapes, q, shownVoltage(), segments + 1);
+        // The colours: the deflection over the largest the bell's sound gives, or on the transducer the
+        // bending strain through the section over its largest.
+        const bool strain = scene_ == Scene::Transducer;
+        const double strainScale = std::max(1e-15, data.drive.maxStrain * (std::abs(data.drive.tipDisplacement) > 0.0 ? struck_->peakTip / std::abs(data.drive.tipDisplacement) : 0.0));
+        const double deflectionScale = std::max(1e-15, struck_->peakTip);
+        const auto vertex = [&](double x, double y, double z, double w, double value, const Vec3& normal) {
+            const Vec3 p = root + x * axis + y * across + (z - h + exaggeration_ * w) * n;
+            mesh->positions.push_back(p.cast<float>());
+            mesh->normals.push_back(normal.cast<float>());
+            mesh->values.push_back(static_cast<float>(value / (strain ? strainScale : deflectionScale)));
+            return static_cast<std::uint32_t>(mesh->positions.size() - 1);
+        };
+        const auto value = [&](const BellBeamPoint& pt, double z) {
+            if (!strain)
+                return pt.deflection;
+            return sec.offset != 0.0 ? pt.strain * (z - sec.neutralAxis) / sec.offset : 0.0;
+        };
+        const auto quad = [&](std::uint32_t a, std::uint32_t b2, std::uint32_t c, std::uint32_t d) {
+            for (const std::uint32_t i : {a, b2, c, a, c, d})
+                mesh->indices.push_back(i);
+        };
+        for (int k = 0; k < segments; ++k) {
+            const BellBeamPoint& p0 = profile[size_t(k)];
+            const BellBeamPoint& p1 = profile[size_t(k + 1)];
+            const double x0 = p0.s * L, x1 = p1.s * L;
+            const Vec3 up = n;
+            quad(vertex(x0, -0.5 * b, h, p0.deflection, value(p0, h), up), vertex(x1, -0.5 * b, h, p1.deflection, value(p1, h), up),
+                 vertex(x1, 0.5 * b, h, p1.deflection, value(p1, h), up), vertex(x0, 0.5 * b, h, p0.deflection, value(p0, h), up));
+            quad(vertex(x0, -0.5 * b, 0.0, p0.deflection, value(p0, 0.0), -up), vertex(x0, 0.5 * b, 0.0, p0.deflection, value(p0, 0.0), -up),
+                 vertex(x1, 0.5 * b, 0.0, p1.deflection, value(p1, 0.0), -up), vertex(x1, -0.5 * b, 0.0, p1.deflection, value(p1, 0.0), -up));
+            for (const double y : {-0.5 * b, 0.5 * b}) {
+                const Vec3 side = y < 0.0 ? -across : across;
+                for (size_t layer = 0; layer < sec.bottom.size(); ++layer) {
+                    const double z0 = sec.bottom[layer], z1 = sec.top[layer];
+                    quad(vertex(x0, y, z0, p0.deflection, value(p0, z0), side), vertex(x1, y, z0, p1.deflection, value(p1, z0), side),
+                         vertex(x1, y, z1, p1.deflection, value(p1, z1), side), vertex(x0, y, z1, p0.deflection, value(p0, z1), side));
+                }
             }
         }
-    }
-    const BellBeamPoint& tip = profile.back();
-    quad(vertex(L, -0.5 * b, 0.0, tip.deflection, value(tip, 0.0), axis), vertex(L, 0.5 * b, 0.0, tip.deflection, value(tip, 0.0), axis),
-         vertex(L, 0.5 * b, h, tip.deflection, value(tip, h), axis), vertex(L, -0.5 * b, h, tip.deflection, value(tip, h), axis));
-    // The undeformed outline, and the electrode edges.
-    std::vector<render::LineItem> lines;
-    const Eigen::Vector4f outline(0.42f, 0.50f, 0.60f, 1.0f);
-    const auto at = [&](double x, double y, double z) { return Vec3(root + x * axis + y * across + (z - h) * n); };
-    if (scene_ == Scene::Mechanics || scene_ == Scene::Transducer || scene_ == Scene::Exploration) {
-        for (const double y : {-0.5 * b, 0.5 * b}) {
-            lines.push_back({at(0, y, h), at(L, y, h), outline});
-            lines.push_back({at(0, y, 0), at(L, y, 0), outline});
+        const BellBeamPoint& tip = profile.back();
+        quad(vertex(L, -0.5 * b, 0.0, tip.deflection, value(tip, 0.0), axis), vertex(L, 0.5 * b, 0.0, tip.deflection, value(tip, 0.0), axis),
+             vertex(L, 0.5 * b, h, tip.deflection, value(tip, h), axis), vertex(L, -0.5 * b, h, tip.deflection, value(tip, h), axis));
+        const Eigen::Vector4f outline(0.42f, 0.50f, 0.60f, 1.0f);
+        const auto at = [&](double x, double y, double z) { return Vec3(root + x * axis + y * across + (z - h) * n); };
+        if (scene_ == Scene::Mechanics || scene_ == Scene::Transducer || scene_ == Scene::Exploration) {
+            for (const double y : {-0.5 * b, 0.5 * b}) {
+                lines.push_back({at(0, y, h), at(L, y, h), outline});
+                lines.push_back({at(0, y, 0), at(L, y, 0), outline});
+            }
+            lines.push_back({at(L, -0.5 * b, h), at(L, 0.5 * b, h), outline});
         }
-        lines.push_back({at(L, -0.5 * b, h), at(L, 0.5 * b, h), outline});
+        // The leads from the electrodes at the root to the load (schematic: their length and resistance are not modelled).
+        if (sec.transducerLayer >= 0) {
+            const double top = sec.top[size_t(sec.transducerLayer)], bottom = sec.bottom[size_t(sec.transducerLayer)];
+            const Vec3 resistorAt = resistorPosition();
+            const Vec3 endA = resistorAt + 0.004 * axis, endB = resistorAt - 0.004 * axis;
+            const double v = shownVoltage();
+            const double vmax = std::max(1e-12, struck_->peakVoltage);
+            const float glow = static_cast<float>(0.35 + 0.65 * std::min(1.0, std::abs(v) / vmax));
+            const Eigen::Vector4f lead(1.0f * glow, 0.85f * glow, 0.35f * glow, 1.0f), ground(0.55f, 0.65f, 0.75f, 1.0f);
+            const Vec3 a = at(0.0008, 0.25 * b, top), c = at(0.0008, -0.25 * b, bottom);
+            lines.push_back({a, Vec3(a + (endA - a).dot(n) * n), lead});
+            lines.push_back({Vec3(a + (endA - a).dot(n) * n), endA, lead});
+            lines.push_back({c, Vec3(c + (endB - c).dot(n) * n), ground});
+            lines.push_back({Vec3(c + (endB - c).dot(n) * n), endB, ground});
+        }
     }
-    // The leads from the electrodes at the root to the load (schematic: their length and resistance are not modelled).
-    if (sec.transducerLayer >= 0) {
-        const double top = sec.top[size_t(sec.transducerLayer)], bottom = sec.bottom[size_t(sec.transducerLayer)];
-        const Vec3 resistorAt = root - 0.014 * axis + 0.012 * across + 0.0016 * n;
-        const Vec3 endA = resistorAt + 0.004 * axis, endB = resistorAt - 0.004 * axis;
-        const double v = shownVoltage();
-        const double vmax = std::max(1e-12, std::abs(data_->drive.voltage));
-        const float glow = static_cast<float>(0.35 + 0.65 * std::min(1.0, std::abs(v) / vmax));
-        const Eigen::Vector4f lead(1.0f * glow, 0.85f * glow, 0.35f * glow, 1.0f), ground(0.55f, 0.65f, 0.75f, 1.0f);
-        const Vec3 a = at(0.0008, 0.25 * b, top), c = at(0.0008, -0.25 * b, bottom);
-        const Vec3 bend1 = a + 0.003 * n + (-0.006) * axis, bend2 = c - 0.002 * n - 0.007 * axis;
-        lines.push_back({a, bend1, lead});
-        lines.push_back({bend1, endA + 0.0015 * n, lead});
-        lines.push_back({endA + 0.0015 * n, endA, lead});
-        lines.push_back({c, bend2, ground});
-        lines.push_back({bend2, endB - 0.0016 * n + 0.004 * across, ground});
-        lines.push_back({endB - 0.0016 * n + 0.004 * across, endB, ground});
-    }
-    viewport_->setScalarMesh(mesh, {});
+    lines.insert(lines.end(), partLines_.begin(), partLines_.end());
+    viewport_->setPresentationItems(std::move(items));
+    viewport_->setScalarMesh(mesh->empty() ? nullptr : mesh, {});
     viewport_->setPresentationLines(std::move(lines));
 }
 
 void BellPresentationController::applyFrame()
 {
-    if (!active_ || !data_)
+    if (!active_)
         return;
     updateField();
-    updateBeam();
+    updateMeshes();
     viewport_->update();
     emit frameChanged();
 }
@@ -834,7 +1279,7 @@ void BellPresentationController::playSegment(const Segment& segment)
     segmentStart_ = render::CameraPose::of(viewport_->camera());
     segmentFieldStart_ = fieldOpacity_;
     clock_ = segment.clock;
-    time_ = std::max(0.0, segment.from);
+    time_ = clock_ == Clock::Strike ? segment.from : std::max(0.0, segment.from);
     clockTimer_.restart();
     applyFrame();
     timer_.start();
@@ -883,139 +1328,183 @@ void BellPresentationController::advance(double playbackSeconds)
 
 std::vector<std::string> BellPresentationController::quantityKeys()
 {
-    return {"frequency.drive", "frequency.shortCircuit", "frequency.openCircuit", "frequency.modal.1", "frequency.modal.2", "frequency.modal.3",
-            "frequency.responsePeak", "pressure.incident", "pressure.blocked", "level.incident", "time.arrival", "wavelength", "distance",
-            "tip.amplitude", "strain.max", "exaggeration", "voltage.amplitude", "current.amplitude", "field.electric", "power.input",
-            "power.radiated", "power.structural", "power.transferred", "power.load", "power.peak", "efficiency", "capacitance", "coupling",
-            "resistance", "resistance.bestPower", "resistance.bestEfficiency", "power.bestLoad", "efficiency.bestLoad", "source.power",
-            "ratio.capture", "ratio.source", "modal.power.load", "modal.efficiency", "modal.tip.amplitude", "run.duration", "run.work",
-            "run.useful", "run.structural", "run.radiated", "run.stored", "run.efficiency", "run.residual.relative", "run.residual.max",
-            "steady.residual.relative",
-            "condition.<id>.frequency", "condition.<id>.resistance", "condition.<id>.power.load", "condition.<id>.voltage.amplitude",
-            "condition.<id>.tip.amplitude", "condition.<id>.efficiency", "calculation.seconds"};
+    return {"bell.diameter", "bell.height", "bell.modulus", "bell.density", "bell.damping", "clapper.diameter", "clapper.mass", "clapper.speed",
+            "clapper.rebound", "strike.contact", "strike.force.peak", "strike.indentation.peak", "strike.energy.in", "strike.energy.bell",
+            "strike.energy.clapper", "strike.residual", "strike.share.bell", "modes.count", "partials.count", "partial.<k>.frequency", "partial.<k>.n",
+            "partial.<k>.m", "partial.<k>.amplitude", "partial.<k>.decay", "prime.frequency", "prime.n", "prime.m", "prime.decay", "bell.exaggeration",
+            "exaggeration", "pressure.mouth.peak", "pressure.listener.peak", "pressure.cavity.peak", "uncertainty.face", "uncertainty.listener",
+            "uncertainty.power", "grid.cell", "grid.cellsAcrossRadius", "time.arrival.mouth", "energy.strike", "energy.bell", "energy.radiated",
+            "energy.damped", "energy.mouth", "energy.face", "energy.load", "helmholtz.frequency", "helmholtz.quality", "helmholtz.gain",
+            "helmholtz.neck.radius", "helmholtz.neck.length", "helmholtz.cavity.radius", "helmholtz.cavity.length", "helmholtz.volume",
+            "helmholtz.reradiated", "helmholtz.viscous", "helmholtz.compliance", "helmholtz.coupledGain", "energy.beam", "coupled.peak.1",
+            "coupled.peak.2", "efficiency.strikeToLoad", "efficiency.beamToLoad", "efficiency.mouthToLoad", "cantilever.length", "cantilever.givenLength", "frequency.tuned", "frequency.shortCircuit", "frequency.openCircuit",
+            "tip.peak", "tip.peak.time", "voltage.peak", "power.peak", "run.duration", "run.residual.relative", "run.structural", "run.radiated",
+            "untuned.energy.load", "untuned.ratio", "heavier.energy.load", "heavier.ratio", "noResonator.energy.load", "noResonator.ratio", "loadFactor",
+            "resistance", "resistance.bestPower", "resistance.bestEfficiency", "efficiency.bestLoad", "listener.distance", "sound.duration",
+            "calculation.seconds"};
 }
 
 std::optional<double> BellPresentationController::quantity(const std::string& key) const
 {
-    if (!data_)
+    const StruckBellPreview* pv = preview();
+    if (!pv)
         return std::nullopt;
-    const BellDemonstration& d = *data_;
-    const BellHarmonicResult& r = d.drive;
-    const auto ratio = [](const std::vector<BellRatio>& ratios, const char* id) -> std::optional<double> {
-        for (const BellRatio& x : ratios)
-            if (x.id == id)
-                return x.value;
+    const HandBell& b = pv->bell();
+    const HandBellStrike& st = pv->strike();
+    // The preview's quantities: the bell, the clapper, the strike.
+    if (key == "bell.diameter") return 2.0 * b.profile.front()[0];
+    if (key == "bell.height") return b.profile.back()[1] - b.profile.front()[1];
+    if (key == "bell.modulus") return b.material.youngsModulus;
+    if (key == "bell.density") return b.material.density;
+    if (key == "bell.damping") return b.dampingRatio;
+    if (key == "clapper.diameter") return 2.0 * b.clapperRadius;
+    if (key == "clapper.mass") return b.clapperMass;
+    if (key == "clapper.speed") return b.strikeSpeed;
+    if (key == "clapper.rebound") return st.clapperVelocityOut;
+    if (key == "strike.contact") return st.contactDuration;
+    if (key == "strike.force.peak") return st.peakForce;
+    if (key == "strike.indentation.peak") return st.indentation.empty() ? 0.0 : *std::max_element(st.indentation.begin(), st.indentation.end());
+    if (key == "strike.energy.in") return st.clapperEnergyIn;
+    if (key == "strike.energy.bell") return st.bellEnergy;
+    if (key == "strike.energy.clapper") return st.clapperEnergyOut;
+    if (key == "strike.residual") return st.residual;
+    if (key == "strike.share.bell") return st.clapperEnergyIn > 0.0 ? st.bellEnergy / st.clapperEnergyIn : 0.0;
+    if (key == "modes.count") return double(pv->modes().modes.size());
+    if (key == "bell.exaggeration") return bellExaggeration_;
+    if (!struck_)
+        return std::nullopt;
+    // The ringing and the chain.
+    const StruckBellDemonstration& d = *struck_;
+    const HandBellRinging& r = d.ringing;
+    const auto partialValue = [&](size_t k, const std::string& what) -> std::optional<double> {
+        if (k >= r.partials.size())
+            return std::nullopt;
+        const HandBellPartial& p = r.partials[k];
+        const HandBellMode& m = r.modes.modes[size_t(p.mode)];
+        if (what == "frequency") return p.frequency;
+        if (what == "n") return double(m.nodalDiameters);
+        if (what == "m") return double(m.nodalCircles);
+        if (what == "amplitude") return std::abs(p.amplitude);
+        if (what == "decay") return p.dampingRatio > 0.0 ? 1.0 / (p.dampingRatio * 2.0 * kPi * p.frequency) : 0.0;
         return std::nullopt;
     };
-    const auto modal = [&](size_t i) -> std::optional<double> {
-        return i < d.modal.shortCircuitHz.size() ? std::optional<double>(d.modal.shortCircuitHz[i]) : std::nullopt;
+    if (key.rfind("partial.", 0) == 0) {
+        const size_t dot = key.find('.', 8);
+        if (dot == std::string::npos)
+            return std::nullopt;
+        const int k = std::atoi(key.substr(8, dot - 8).c_str()) - 1;  // narrated partials count from 1
+        return k >= 0 ? partialValue(size_t(k), key.substr(dot + 1)) : std::nullopt;
+    }
+    if (key.rfind("prime.", 0) == 0)
+        return d.tunedPartial >= 0 ? partialValue(size_t(d.tunedPartial), key.substr(6)) : std::nullopt;
+    const auto& h = r.helmholtz;
+    const auto peakOf = [](const std::vector<double>& v) {
+        double m = 0.0;
+        for (double x : v)
+            m = std::max(m, std::abs(x));
+        return m;
     };
+    const BellTransientResult& c = d.detail;
     const auto bestLoad = [&]() -> const BellLoadPoint* {
-        for (const BellLoadPoint& p : d.loads)
-            if (p.resistance == d.bestPowerResistance)
+        for (const BellLoadPoint& p : d.readings.loads)
+            if (p.resistance == d.readings.bestEfficiencyResistance)
                 return &p;
         return nullptr;
     };
-    if (key.rfind("condition.", 0) == 0) {
-        const size_t dot = key.find('.', 10);
-        if (dot == std::string::npos)
+    if (key == "partials.count") return double(r.partials.size());
+    if (key == "exaggeration") return exaggeration_;
+    if (key == "pressure.mouth.peak") return d.peakFacePressure;
+    if (key == "pressure.listener.peak") return d.peakListenerPressure;
+    if (key == "pressure.cavity.peak") return h ? std::optional<double>(peakOf(h->cavityPressure)) : std::nullopt;
+    if (key == "uncertainty.face") return r.faceUncertainty;
+    if (key == "uncertainty.listener") return r.listenerUncertainty;
+    if (key == "uncertainty.power") return r.powerUncertainty;
+    if (key == "grid.cell") return r.cellSize;
+    if (key == "grid.cellsAcrossRadius") return r.cellsAcrossRadius;
+    if (key == "time.arrival.mouth")
+        return st.contactDuration + (d.system.resonator.faceCentre() - d.bellCentre).norm() / d.system.medium.soundSpeed;
+    if (key == "energy.strike") return r.strikeEnergy;
+    if (key == "energy.bell") return r.bellEnergy;
+    if (key == "energy.radiated") return r.radiatedEnergy;
+    if (key == "energy.damped") return r.dampedEnergy;
+    if (key == "energy.mouth") return h ? std::optional<double>(h->mouthWork) : std::nullopt;
+    if (key == "energy.face") return r.faceWork;
+    if (key == "energy.load") return r.loadEnergy;
+    if (key.rfind("helmholtz.", 0) == 0) {
+        if (!h)
             return std::nullopt;
-        const std::string id = key.substr(10, dot - 10), what = key.substr(dot + 1);
-        for (const BellOperatingCondition& c : d.conditions) {
-            if (c.id != id)
-                continue;
-            if (what == "frequency")
-                return c.frequency;
-            if (what == "resistance")
-                return c.resistance;
-            if (what == "power.load")
-                return c.result.loadPower;
-            if (what == "voltage.amplitude")
-                return std::abs(c.result.voltage);
-            if (what == "tip.amplitude")
-                return std::abs(c.result.tipDisplacement);
-            if (what == "efficiency")
-                return c.result.inputPower > 0.0 ? c.result.loadPower / c.result.inputPower : 0.0;
-        }
+        if (key == "helmholtz.frequency") return h->analysis.frequencyHz;
+        if (key == "helmholtz.quality") return h->analysis.quality;
+        if (key == "helmholtz.gain") return h->gainAtPartial;
+        if (key == "helmholtz.neck.radius") return h->spec.neckRadius;
+        if (key == "helmholtz.neck.length") return h->spec.neckLength;
+        if (key == "helmholtz.cavity.radius") return h->spec.cavityRadius;
+        if (key == "helmholtz.cavity.length") return h->spec.cavityLength;
+        if (key == "helmholtz.volume") return h->analysis.volume;
+        if (key == "helmholtz.reradiated") return h->reradiated;
+        if (key == "helmholtz.viscous") return h->viscousLoss;
+        if (key == "helmholtz.compliance") return h->complianceRatio;
+        if (key == "helmholtz.coupledGain") return h->coupledGain;
         return std::nullopt;
     }
-    const BellTransientResult& t = d.transient;
-    const int layer = d.section.transducerLayer;
-    const double hp = layer >= 0 ? d.section.top[size_t(layer)] - d.section.bottom[size_t(layer)] : 0.0;
-    static const std::map<std::string, int> index = [] {
-        std::map<std::string, int> m;
-        int i = 0;
-        for (const std::string& k : quantityKeys())
-            m[k] = i++;
-        return m;
-    }();
-    if (!index.count(key))
-        return std::nullopt;
-    if (key == "frequency.drive") return d.system.source.frequency;
-    if (key == "frequency.shortCircuit") return d.description.model.shortCircuitHz;
-    if (key == "frequency.openCircuit") return d.description.model.openCircuitHz;
-    if (key == "frequency.modal.1") return modal(0);
-    if (key == "frequency.modal.2") return modal(1);
-    if (key == "frequency.modal.3") return modal(2);
-    if (key == "frequency.responsePeak") return d.responsePeak;
-    if (key == "pressure.incident") return std::abs(d.acoustic.load.centrePressure);
-    if (key == "pressure.blocked") return std::abs(d.acoustic.load.blockedPressure);
-    if (key == "level.incident") return d.acoustic.soundPressureLevel;
-    if (key == "time.arrival") return t.arrival;
-    if (key == "wavelength") return d.description.wavelength;
-    if (key == "distance") return d.description.distance;
-    if (key == "tip.amplitude") return std::abs(r.tipDisplacement);
-    if (key == "strain.max") return r.maxStrain;
-    if (key == "exaggeration") return exaggeration_;
-    if (key == "voltage.amplitude") return std::abs(r.voltage);
-    if (key == "current.amplitude") return std::abs(r.current);
-    if (key == "field.electric") return hp > 0.0 ? std::abs(r.voltage) / hp : 0.0;
-    if (key == "power.input") return r.inputPower;
-    if (key == "power.radiated") return r.radiatedPower;
-    if (key == "power.structural") return r.structuralLoss;
-    if (key == "power.transferred") return r.transferredPower;
-    if (key == "power.load") return r.loadPower;
-    if (key == "power.peak") return r.peakLoadPower;
-    if (key == "efficiency") return r.inputPower > 0.0 ? r.loadPower / r.inputPower : 0.0;
-    if (key == "capacitance") return d.description.model.capacitance;
-    if (key == "coupling") return d.description.model.couplingSquared;
-    if (key == "resistance") return d.system.circuit.resistance;
-    if (key == "resistance.bestPower") return d.bestPowerResistance;
-    if (key == "resistance.bestEfficiency") return d.bestEfficiencyResistance;
-    if (key == "power.bestLoad") return bestLoad() ? std::optional<double>(bestLoad()->loadPower) : std::nullopt;
+    if (key == "efficiency.strikeToLoad") return r.strikeEnergy > 0.0 ? r.loadEnergy / r.strikeEnergy : 0.0;
+    if (key == "energy.beam") return h ? h->workOnBeam : r.faceWork;
+    if (key == "efficiency.beamToLoad") {
+        const double beam = h ? h->workOnBeam : r.faceWork;
+        return beam > 0.0 ? r.loadEnergy / beam : 0.0;
+    }
+    if (key == "coupled.peak.1") return d.coupledPeaks.size() > 0 ? std::optional<double>(d.coupledPeaks[0]) : std::nullopt;
+    if (key == "coupled.peak.2") return d.coupledPeaks.size() > 1 ? std::optional<double>(d.coupledPeaks[1]) : std::nullopt;
+    if (key == "efficiency.mouthToLoad") return h && h->mouthWork > 0.0 ? std::optional<double>(r.loadEnergy / h->mouthWork) : std::nullopt;
+    if (key == "cantilever.length") return d.driven.resonator.length;
+    if (key == "cantilever.givenLength") return d.system.resonator.length;
+    if (key == "frequency.tuned") return d.driven.source.frequency;
+    if (key == "frequency.shortCircuit") return d.readings.description.model.shortCircuitHz;
+    if (key == "frequency.openCircuit") return d.readings.description.model.openCircuitHz;
+    if (key == "tip.peak") return d.peakTip;
+    if (key == "tip.peak.time") return d.peakTipTime;
+    if (key == "voltage.peak") return d.peakVoltage;
+    if (key == "power.peak") return d.peakLoadPower;
+    if (key == "run.duration") return c.duration;
+    if (key == "run.residual.relative") return c.relativeResidual;
+    if (key == "run.structural") return c.structuralLoss;
+    if (key == "run.radiated") return c.radiated;
+    if (key == "untuned.energy.load") return d.untuned.useful;
+    if (key == "untuned.ratio") return d.untuned.useful > 0.0 ? r.loadEnergy / d.untuned.useful : 0.0;
+    if (key == "heavier.energy.load") return d.heavierLoad.useful;
+    if (key == "heavier.ratio") return d.heavierLoad.useful > 0.0 ? r.loadEnergy / d.heavierLoad.useful : 0.0;
+    if (key == "noResonator.energy.load") return d.withoutResonator.useful;
+    if (key == "noResonator.ratio") return d.withoutResonator.useful > 0.0 ? r.loadEnergy / d.withoutResonator.useful : 0.0;
+    if (key == "loadFactor") return d.options.loadFactor;
+    if (key == "resistance") return d.driven.circuit.resistance;
+    if (key == "resistance.bestPower") return d.readings.bestPowerResistance;
+    if (key == "resistance.bestEfficiency") return d.readings.bestEfficiencyResistance;
     if (key == "efficiency.bestLoad") return bestLoad() ? std::optional<double>(bestLoad()->efficiency) : std::nullopt;
-    if (key == "source.power") return d.acoustic.sourcePower;
-    if (key == "ratio.capture") return ratio(r.ratios, "capture-ratio");
-    if (key == "ratio.source") return ratio(r.ratios, "source-fraction");
-    if (key == "modal.power.load") return d.modalDrive.loadPower;
-    if (key == "modal.efficiency") return d.modalDrive.inputPower > 0.0 ? d.modalDrive.loadPower / d.modalDrive.inputPower : 0.0;
-    if (key == "modal.tip.amplitude") return std::abs(d.modalDrive.tipDisplacement);
-    if (key == "run.duration") return t.duration;
-    if (key == "run.work") return t.work;
-    if (key == "run.useful") return t.useful;
-    if (key == "run.structural") return t.structuralLoss;
-    if (key == "run.radiated") return t.radiated;
-    if (key == "run.stored") return t.storedMechanical + t.storedElectrical;
-    if (key == "run.efficiency") return t.work > 0.0 ? t.useful / t.work : 0.0;
-    if (key == "run.residual.relative") return t.relativeResidual;
-    if (key == "run.residual.max") return t.maxResidual;
-    if (key == "steady.residual.relative") return d.steadyEnergy.relativeResidual;
+    if (key == "listener.distance") return (d.options.ringing.listener - d.bellCentre).norm();
+    if (key == "sound.duration") return r.time.empty() ? 0.0 : r.time.back();
     if (key == "calculation.seconds") return d.seconds;
     return std::nullopt;
 }
 
 namespace {
 
-// The factor of a stated unit to SI: "uW" -> 1e-6 (W), "%" -> 0.01, "kohm" -> 1e3.
+// The factor of a stated unit to SI: "uW" -> 1e-6 (W), "%" -> 0.01, "kohm" -> 1e3, "g" -> 1e-3 (kg).
 std::optional<double> unitFactor(const std::string& unit)
 {
-    static const std::vector<std::string> bases = {"Hz", "Pa", "dB", "m", "s", "V/m", "V", "A", "W", "J", "ohm", "F", ""};
+    static const std::vector<std::string> bases = {"Hz", "Pa", "dB", "m/s", "m", "s", "V/m", "V", "A", "W", "J", "N", "ohm", "F", ""};
     if (unit == "%")
         return 0.01;
+    if (unit == "ppm")
+        return 1e-6;
+    if (unit == "kg")
+        return 1.0;
+    if (unit == "g")
+        return 1e-3;
     for (const std::string& base : bases)
         if (unit == base)
             return 1.0;
-    static const std::map<std::string, double> prefixes = {{"p", 1e-12}, {"n", 1e-9}, {"u", 1e-6}, {"µ", 1e-6}, {"m", 1e-3}, {"k", 1e3}, {"M", 1e6}};
+    static const std::map<std::string, double> prefixes = {{"p", 1e-12}, {"n", 1e-9}, {"u", 1e-6}, {"µ", 1e-6}, {"m", 1e-3},
+                                                           {"k", 1e3},   {"M", 1e6},  {"G", 1e9}};
     for (const auto& [prefix, factor] : prefixes)
         if (unit.size() > prefix.size() && unit.compare(0, prefix.size(), prefix) == 0) {
             const std::string rest = unit.substr(prefix.size());
@@ -1059,17 +1548,19 @@ resonant::Status BellPresentationController::checkSays(const json& says, json& c
 
 json BellPresentationController::report() const
 {
-    json r = data_ ? data_->toJson() : json::object();
-    r["display"] = {{"exaggeration", exaggeration_},
-                    {"exaggerationNote", "the deflection is drawn this many times larger than calculated; every number is the calculated one"},
-                    {"fieldScale", {{"value", fieldScale_}, {"unit", "Pa"}, {"note", "the end of the pressure colour scale: the blocked pressure at the face"}}},
-                    {"fieldGrid", {{"samples", json::array({fieldFrame_.nu, fieldFrame_.nv, fieldFrame_.nw})},
-                                   {"size", json::array({fieldFrame_.axisU.norm(), fieldFrame_.axisV.norm(), fieldFrame_.axisW.norm()})},
-                                   {"source", "coupling::bellPressureSnapshot: the prescribed source and its image in the baffle; not a solution of the air "
-                                              "around the resonator"}}},
-                    {"reconstruction", "strain, field and charge along the beam are reconstructed from the lumped or modal state with the bending-layer "
-                                       "constants of the models (coupling::bellBeamProfile)"},
-                    {"schematic", "the leads and the resistor are drawn as a schematic: their size and resistance are not modelled"}};
+    json r = struck_ ? struck_->toJson() : json::object();
+    if (!struck_ && preview())
+        r["preview"] = {{"modes", preview()->modes().toJson()}, {"strike", preview()->strike().toJson()}};
+    r["origin"] = origin_.toStdString();
+    r["display"] = {{"bellExaggeration", bellExaggeration_},
+                    {"exaggeration", exaggeration_},
+                    {"exaggerationNote", "the bell's deformation and the clapper's indentation are drawn bellExaggeration times larger, the beam's deflection "
+                                         "exaggeration times larger than calculated; every number is the calculated one"},
+                    {"fieldScale", {{"value", fieldScale_}, {"unit", "Pa"}, {"note", "the end of the pressure colour scale: the largest pressure at the mouth"}}},
+                    {"schematic", "the clapper's rod and pivot, the handle's look, the leads and the resistor are drawn as a schematic; the resonator's "
+                                  "cavity and the cantilever in its back wall are drawn from the resonator's definition (the coupling is lumped)"},
+                    {"reconstruction", "strain, field and charge along the beam are reconstructed from the chain's state with the bending-layer constants "
+                                       "of the models (coupling::bellBeamProfile)"}};
     return r;
 }
 
@@ -1081,10 +1572,10 @@ void BellPresentationController::paintOverlay(QPainter& painter, const QSize& si
         return;
     const Look l = lookFor(painter.font(), size);
     paintHeader(painter, size);
-    if (!data_) {
+    if (!preview()) {
         painter.setFont(l.normal);
         painter.setPen(isPreparing() ? l.accent : l.warn);
-        painter.drawText(l.margin, l.margin + l.px(110), isPreparing() ? status_ : QStringLiteral("Not calculated yet: nothing is shown. ") + status_);
+        painter.drawText(l.margin, l.margin + l.px(130), isPreparing() ? status_ : QStringLiteral("Not calculated yet: nothing is shown. ") + status_);
         return;
     }
     // A changed scene's panels fade in over half a second (a display transition; nothing else changes).
@@ -1092,10 +1583,17 @@ void BellPresentationController::paintOverlay(QPainter& painter, const QSize& si
     painter.setOpacity(fade);
     paintLabels(painter);
     paintInstruments(painter, size);
-    paintSceneBody(painter, size);
+    paintBellBody(painter, size);
+    if (struck_)
+        paintChainBody(painter, size);
     paintColourBar(painter, size);
     paintHeadline(painter, size);
     painter.setOpacity(1.0);
+    if (!struck_ && scene_ != Scene::Overview) {
+        painter.setFont(l.small);
+        painter.setPen(l.accent);
+        painter.drawText(QPointF(l.margin, l.margin + l.px(178)), status_);
+    }
     if (fade < 1.0)
         QTimer::singleShot(30, viewport_, [v = viewport_] { v->update(); });
 }
@@ -1108,21 +1606,27 @@ void BellPresentationController::paintHeader(QPainter& p, const QSize& size) con
     p.drawText(l.margin, l.margin + l.px(28), QStringLiteral("THE ELECTRIC BELL"));
     p.setFont(l.normal);
     p.setPen(l.dim);
-    p.drawText(l.margin, l.margin + l.px(52), QStringLiteral("Multiphysics energy conversion: sound → motion → electricity"));
+    p.drawText(l.margin, l.margin + l.px(52), QStringLiteral("A struck hand bell: its sound → a resonator → electricity"));
     // The chain, with this scene's stages lit.
-    static const char* stages[] = {"sound source", "air", "resonator", "piezoelectric layer", "load"};
-    std::array<bool, 5> lit{};
+    static const char* stages[] = {"hand bell", "air", "Helmholtz resonator", "cantilever", "piezoelectric layer", "load"};
+    std::array<bool, 6> lit{};
     switch (scene_) {
-    case Scene::Excitation: lit = {true, true, false, false, false}; break;
-    case Scene::Mechanics: lit = {false, false, true, false, false}; break;
-    case Scene::Transducer: lit = {false, false, true, true, false}; break;
-    case Scene::Electrical: lit = {false, false, false, true, true}; break;
-    default: lit = {true, true, true, true, true}; break;
+    case Scene::Strike:
+    case Scene::Ringing: lit = {true, false, false, false, false, false}; break;
+    case Scene::Radiation: lit = {true, true, false, false, false, false}; break;
+    case Scene::Resonator: lit = {false, true, true, false, false, false}; break;
+    case Scene::Mechanics: lit = {false, false, true, true, false, false}; break;
+    case Scene::Transducer: lit = {false, false, false, true, true, false}; break;
+    case Scene::Electrical: lit = {false, false, false, false, true, true}; break;
+    default: lit = {true, true, true, true, true, true}; break;
     }
+    const bool resonator = struck_ && struck_->ringing.helmholtz.has_value();
     p.setFont(l.small);
     double x = l.margin;
     const double y = l.margin + l.px(70);
-    for (int i = 0; i < 5; ++i) {
+    for (int i = 0; i < 6; ++i) {
+        if (i == 2 && struck_ && !resonator)
+            continue;  // the chain as calculated: without a resonator when it has none
         const QString name = QString::fromUtf8(stages[i]);
         const double w = p.fontMetrics().horizontalAdvance(name) + l.px(18);
         const QRectF box(x, y, w, l.px(24));
@@ -1132,31 +1636,39 @@ void BellPresentationController::paintHeader(QPainter& p, const QSize& size) con
         p.setPen(lit[size_t(i)] ? l.accent : l.dim);
         p.drawText(box, Qt::AlignCenter, name);
         x += w;
-        if (i < 4) {
+        if (i < 5) {
             p.setPen(l.dim);
             p.drawText(QRectF(x, y, l.px(22), l.px(24)), Qt::AlignCenter, QStringLiteral("→"));
             x += l.px(22);
         }
     }
     // The model's fidelity and limits, always on screen.
-    if (data_) {
-        p.setFont(l.small);
-        p.setPen(l.dim);
-        p.drawText(QPointF(l.margin, y + l.px(44)), QStringLiteral("MODEL  %1 · a prescribed tone (the bell's shell is not modelled)")
-                                                        .arg(qs(std::string(toString(data_->drive.fidelity))).toUpper()));
-        p.drawText(QPointF(l.margin, y + l.px(62)), QStringLiteral("air not solved around the resonator · no Helmholtz resonator in this chain · computed in this run (%1 s)")
-                                                        .arg(data_->seconds, 0, 'f', 2));
+    p.setFont(l.small);
+    p.setPen(l.dim);
+    if (const StruckBellPreview* pv = preview()) {
+        const QString line1 = QStringLiteral("MODEL  bell: %1 shell modes (20-node elements), an illustrative bronze profile, Hertz strike, damping assumed")
+                                  .arg(pv->modes().modes.size());
+        QString line2 = QStringLiteral("sound: being calculated (a full-wave run per partial) ...");
+        QString line3;
+        if (struck_) {
+            const HandBellRinging& r = struck_->ringing;
+            line2 = QStringLiteral("sound: a full-wave run per partial; grid uncertainty ±%1 at the mouth, ±%2 at the listener")
+                        .arg(percent(r.faceUncertainty, 0), percent(r.listenerUncertainty, 0));
+            line3 = QStringLiteral("%1 · cantilever: %2 · %3")
+                        .arg(resonator ? QStringLiteral("resonator: lumped Helmholtz") : QStringLiteral("no Helmholtz resonator in this chain"),
+                             qs(std::string(toString(r.chain.fidelity))), origin_);
+        }
+        p.drawText(QPointF(l.margin, y + l.px(44)), line1);
+        p.drawText(QPointF(l.margin, y + l.px(62)), line2);
+        if (!line3.isEmpty())
+            p.drawText(QPointF(l.margin, y + l.px(80)), line3);
     }
 }
 
 void BellPresentationController::paintLabels(QPainter& p) const
 {
     const Look l = lookFor(p.font(), QSize(viewport_->width(), viewport_->height()));
-    const ElectricBellSystem& s = data_->system;
-    const Vec3 n = s.resonator.normal.normalized();
-    const Vec3 axis = s.resonator.axis.normalized();
-    const Vec3 across = n.cross(axis).normalized();
-    const Vec3 root = s.resonator.position;
+    const StruckBellPreview* pv = preview();
     const auto label = [&](const Vec3& world, const QString& title, const QString& detail, const QColor& color, const QPointF& offset) {
         QPointF at;
         if (!viewport_->project(world, at))
@@ -1178,114 +1690,187 @@ void BellPresentationController::paintLabels(QPainter& p) const
             p.drawText(QPointF(box.left() + l.px(8), box.top() + l.px(37)), detail);
         }
     };
-    const bool wide = viewport_->camera().distance > 0.3;
-    const BellLayer& piezo = s.resonator.layers[size_t(std::max(0, data_->section.transducerLayer))];
-    if (scene_ == Scene::Overview || scene_ == Scene::Excitation) {
-        label(s.source.position, QStringLiteral("Sound source"),
-              QStringLiteral("prescribed %1 · %2 · %3 at 1 m").arg(qs(s.source.model), si(s.source.frequency, QStringLiteral("Hz"), 3), si(s.source.amplitude, QStringLiteral("Pa"), 2)),
-              l.accent, QPointF(-l.px(60), -l.px(40)));
-        if (wide) {
-            label(s.resonator.faceCentre(), QStringLiteral("Resonator"),
-                  QStringLiteral("%1 × %2 mm cantilever, flush in the baffle").arg(s.resonator.length * 1e3, 0, 'g', 3).arg(s.resonator.width * 1e3, 0, 'g', 3),
-                  l.ink, QPointF(l.px(90), l.px(70)));
-            label(root + 0.38 * axis - 0.30 * across, s.resonator.mounting == "baffle" ? QStringLiteral("Rigid baffle") : QStringLiteral("Sealed housing"),
-                  s.resonator.mounting == "baffle" ? QStringLiteral("an infinite rigid plane: it reflects the sound") : QString(), l.dim,
-                  QPointF(-l.px(60), l.px(50)));
-        }
+    const HandBell& b = pv->bell();
+    const HandBellPlacement& place = pv->placement;
+    const double crown = b.profile.back()[1];
+    const ElectricBellSystem& s = struck_ ? struck_->driven : pv->driven;
+    const Vec3 n = s.resonator.normal.normalized();
+    const Vec3 axis = s.resonator.axis.normalized();
+    const Vec3 across = n.cross(axis).normalized();
+    const Vec3 root = s.resonator.position;
+    const bool hasResonator = struck_ ? struck_->ringing.helmholtz.has_value() : pv->resonator.has_value();
+    if (scene_ == Scene::Overview) {
+        label(place.world(Vec3(-b.profile.front()[0], 0.0, 0.5 * crown)), QStringLiteral("Hand bell (illustrative profile)"),
+              QStringLiteral("bronze, %1 across the lip; held by its handle").arg(si(2.0 * b.profile.front()[0], QStringLiteral("m"), 3)), QColor(235, 190, 140),
+              QPointF(-l.px(70), -l.px(60)));
+        label(pv->strikePoint(), QStringLiteral("Clapper"),
+              QStringLiteral("steel ball %1, %2 · strikes at %3").arg(si(2.0 * b.clapperRadius, QStringLiteral("m"), 2), si(b.clapperMass * 1e3, QStringLiteral("g"), 2),
+                                                                      QStringLiteral("%1 m/s").arg(b.strikeSpeed, 0, 'f', 2)),
+              l.ink, QPointF(-l.px(160), l.px(150)));
+        label(system_->resonator.faceCentre(), hasResonator ? QStringLiteral("Helmholtz resonator → cantilever") : QStringLiteral("Cantilever"),
+              QStringLiteral("%1 brass / PZT-5A beam, tuned to the bell").arg(si(s.resonator.length, QStringLiteral("m"), 3)), l.cool,
+              QPointF(l.px(140), -l.px(150)));
+        label(resistorPosition(), QStringLiteral("Load"), si(s.circuit.resistance, QStringLiteral("Ω"), 2) + QStringLiteral(" resistor (schematic)"),
+              QColor(240, 185, 140), QPointF(l.px(170), -l.px(30)));
     }
-    if (scene_ == Scene::Overview && !wide) {
-        label(root + 0.75 * s.resonator.length * axis, QStringLiteral("Resonator: %1 / %2").arg(qs(s.resonator.layers.front().material), qs(piezo.material)),
-              QStringLiteral("%1 + %2 mm, clamped at the root").arg(s.resonator.layers.front().thickness * 1e3, 0, 'g', 2).arg(piezo.thickness * 1e3, 0, 'g', 2),
-              l.ink, QPointF(l.px(70), -l.px(60)));
-        label(root - 0.014 * axis + 0.012 * across, QStringLiteral("Load"), si(s.circuit.resistance, QStringLiteral("Ω"), 2) + QStringLiteral(" resistor (schematic)"),
-              QColor(240, 180, 110), QPointF(-l.px(40), -l.px(70)));
+    if (scene_ == Scene::Strike)
+        label(pv->strikePoint(), QStringLiteral("clapper strikes the lip"),
+              QStringLiteral("bell cut away to show it · deformation and indentation ×%1 · rod schematic").arg(bellExaggeration_, 0, 'g', 4), l.warn,
+              QPointF(-l.px(330), -l.px(170)));
+    if (scene_ == Scene::Ringing && clock_ == Clock::Mode && struck_) {
+        const HandBellPartial& q = struck_->ringing.partials[size_t(std::clamp(partial_, 0, int(struck_->ringing.partials.size()) - 1))];
+        const HandBellMode& m = struck_->ringing.modes.modes[size_t(q.mode)];
+        label(place.world(Vec3(b.profile.front()[0], 0.0, 0.3 * crown)), QStringLiteral("n = %1, m = %2 · %3").arg(m.nodalDiameters).arg(m.nodalCircles).arg(si(q.frequency, QStringLiteral("Hz"), 4)),
+              QStringLiteral("%1 nodal meridians, %2 nodal circle%3 · drawn ×%4").arg(2 * m.nodalDiameters).arg(m.nodalCircles).arg(m.nodalCircles == 1 ? QString() : QStringLiteral("s")).arg(shownBellFactor(), 0, 'g', 4),
+              l.accent, QPointF(-l.px(420), -l.px(160)));
     }
-    if (scene_ == Scene::Electrical) {
-        label(root - 0.014 * axis + 0.012 * across + 0.002 * n, QStringLiteral("Load resistor"),
-              si(s.circuit.resistance, QStringLiteral("Ω"), 2) + QStringLiteral(" · leads and resistor drawn schematically"), QColor(240, 180, 110),
-              QPointF(-l.px(90), l.px(110)));
-        label(root + 0.002 * axis, QStringLiteral("Electrodes"), QStringLiteral("upper face of %1 to +, the brass to −").arg(qs(piezo.material)), l.green,
-              QPointF(l.px(60), l.px(170)));
+    if (scene_ == Scene::Resonator && struck_ && struck_->ringing.helmholtz) {
+        const auto& h = *struck_->ringing.helmholtz;
+        label(struck_->system.resonator.faceCentre(), QStringLiteral("mouth: neck %1 × %2").arg(si(2.0 * h.spec.neckRadius, QStringLiteral("m"), 2), si(h.spec.neckLength, QStringLiteral("m"), 2)),
+              QStringLiteral("flush in the wall where the sound arrives"), l.cool, QPointF(-l.px(80), -l.px(80)));
+        label(struck_->system.resonator.faceCentre() - (h.spec.neckLength + 0.5 * h.spec.cavityLength) * n + h.spec.cavityRadius * across,
+              QStringLiteral("cavity %1 across, %2 deep").arg(si(2.0 * h.spec.cavityRadius, QStringLiteral("m"), 2), si(h.spec.cavityLength, QStringLiteral("m"), 3)),
+              QStringLiteral("the cantilever in its back wall (cut away to show it)"), l.ink, QPointF(-l.px(260), -l.px(60)));
     }
-    if (scene_ == Scene::Mechanics || scene_ == Scene::Transducer || scene_ == Scene::Exploration) {
+    if ((scene_ == Scene::Mechanics || scene_ == Scene::Transducer || scene_ == Scene::Exploration) && struck_) {
         label(root + 0.35 * s.resonator.length * axis, QStringLiteral("deflection drawn ×%1").arg(exaggeration_, 0, 'g', 4),
-              QStringLiteral("true tip amplitude %1").arg(si(std::abs(data_->drive.tipDisplacement), QStringLiteral("m"), 3)), l.warn,
-              QPointF(-l.px(150), -l.px(120)));
+              QStringLiteral("true largest tip deflection %1").arg(si(struck_->peakTip, QStringLiteral("m"), 3)), l.warn, QPointF(-l.px(150), -l.px(120)));
     }
+    if (scene_ == Scene::Electrical && struck_)
+        label(resistorPosition(), QStringLiteral("Load resistor"),
+              si(s.circuit.resistance, QStringLiteral("Ω"), 2) + QStringLiteral(" · leads and resistor drawn schematically"), QColor(240, 185, 140),
+              QPointF(-l.px(90), l.px(110)));
 }
 
 void BellPresentationController::paintInstruments(QPainter& p, const QSize& size) const
 {
     const Look l = lookFor(p.font(), size);
-    const BellDemonstration& d = *data_;
-    const ElectricBellSystem& s = d.system;
-    const BellHarmonicResult& r = d.drive;
+    const StruckBellPreview& pv = *preview();
+    const HandBell& b = pv.bell();
+    const HandBellStrike& st = pv.strike();
     QStringList rows;
-    const double f = s.source.frequency;
-    const auto clockRow = [&]() {
-        if (clock_ == Clock::Field)
-            rows << row(QStringLiteral("time after switch-on"), si(time_, QStringLiteral("s"), 3));
-        else if (clock_ == Clock::Run)
-            rows << row(QStringLiteral("time from rest"), si(time_, QStringLiteral("s"), 3));
-        else
-            rows << row(QStringLiteral("steady state, phase"), QStringLiteral("%1°").arg(std::fmod(360.0 * f * time_, 360.0), 0, 'f', 0));
+    const auto rate = [&]() {
+        return segment_ && segment_->seconds > 0.0 ? (segment_->to - segment_->from) / segment_->seconds : 0.0;
     };
     switch (scene_) {
     case Scene::Overview:
-        rows << row(QStringLiteral("medium"), qs(s.medium.name));
-        rows << row(QStringLiteral("source to face"), si(d.description.distance, QStringLiteral("m"), 3));
-        rows << row(QStringLiteral("drive frequency"), si(f, QStringLiteral("Hz"), 4));
-        rows << row(QStringLiteral("wavelength"), si(d.description.wavelength, QStringLiteral("m"), 3));
-        rows << row(QStringLiteral("resonator / wavelength"), QStringLiteral("k L = %1").arg(d.description.compactness, 0, 'f', 3));
-        rows << row(QStringLiteral("load"), si(s.circuit.resistance, QStringLiteral("Ω"), 2));
+        rows << row(QStringLiteral("bell, across the lip"), si(2.0 * b.profile.front()[0], QStringLiteral("m"), 3));
+        rows << row(QStringLiteral("bell metal (typical)"), QStringLiteral("E %1, ρ %2 kg/m³").arg(si(b.material.youngsModulus, QStringLiteral("Pa"), 3)).arg(b.material.density, 0, 'f', 0));
+        rows << row(QStringLiteral("damping (assumed)"), QStringLiteral("ζ = %1").arg(b.dampingRatio, 0, 'g', 2));
+        rows << row(QStringLiteral("clapper"), QStringLiteral("%1 steel, %2 at %3 m/s").arg(si(2.0 * b.clapperRadius, QStringLiteral("m"), 2), si(b.clapperMass * 1e3, QStringLiteral("g"), 2)).arg(b.strikeSpeed, 0, 'f', 2));
+        rows << row(QStringLiteral("bell's lip above the wall"), si(options_.ringing.height, QStringLiteral("m"), 3));
+        rows << row(QStringLiteral("axis beside the mouth"), si(options_.ringing.offset, QStringLiteral("m"), 3));
+        if (pv.primeFrequency > 0.0) {
+            if (pv.resonator)
+                rows << row(QStringLiteral("Helmholtz resonator"), QStringLiteral("tuned to the prime, %1").arg(si(pv.primeFrequency, QStringLiteral("Hz"), 4)));
+            rows << row(QStringLiteral("cantilever"), QStringLiteral("%1 (retuned from %2)").arg(si(pv.driven.resonator.length, QStringLiteral("m"), 3), si(system_->resonator.length, QStringLiteral("m"), 3)));
+        }
+        rows << row(QStringLiteral("load"), si(pv.driven.circuit.resistance, QStringLiteral("Ω"), 2));
         break;
-    case Scene::Excitation:
-        clockRow();
-        rows << row(QStringLiteral("slow motion"), QStringLiteral("1 s shows %1").arg(si(segment_ ? (segment_->to - segment_->from) / segment_->seconds : 1e-3, QStringLiteral("s"), 3)));
-        rows << row(QStringLiteral("arrival at the face"), si(d.transient.arrival, QStringLiteral("s"), 4));
-        rows << row(QStringLiteral("incident at the face"), si(std::abs(d.acoustic.load.centrePressure), QStringLiteral("Pa"), 3) +
-                                                                 QStringLiteral(" (%1 dB)").arg(d.acoustic.soundPressureLevel, 0, 'f', 1));
-        rows << row(QStringLiteral("blocked (with baffle)"), si(std::abs(d.acoustic.load.blockedPressure), QStringLiteral("Pa"), 3));
-        rows << row(QStringLiteral("source power"), si(d.acoustic.sourcePower, QStringLiteral("W"), 3));
+    case Scene::Strike:
+        rows << row(QStringLiteral("time from first touch"), si(time_, QStringLiteral("s"), 3));
+        rows << row(QStringLiteral("slow motion"), QStringLiteral("1 s shows %1").arg(si(rate(), QStringLiteral("s"), 3)));
+        rows << row(QStringLiteral("contact lasts"), si(st.contactDuration, QStringLiteral("s"), 3));
+        rows << row(QStringLiteral("largest force"), si(st.peakForce, QStringLiteral("N"), 3));
+        rows << row(QStringLiteral("clapper brings"), si(st.clapperEnergyIn, QStringLiteral("J"), 3));
+        rows << row(QStringLiteral("  into the bell"), si(st.bellEnergy, QStringLiteral("J"), 3) + QStringLiteral(" (") + percent(st.bellEnergy / st.clapperEnergyIn, 0) + QStringLiteral(")"));
+        rows << row(QStringLiteral("  kept by the clapper"), si(st.clapperEnergyOut, QStringLiteral("J"), 3) + QStringLiteral(" (rebounds at %1 m/s)").arg(std::abs(st.clapperVelocityOut), 0, 'f', 2));
+        rows << row(QStringLiteral("  balance residual"), si(st.residual, QStringLiteral("J"), 2));
+        break;
+    case Scene::Ringing:
+        if (struck_ && clock_ == Clock::Mode) {
+            const HandBellPartial& q = struck_->ringing.partials[size_t(std::clamp(partial_, 0, int(struck_->ringing.partials.size()) - 1))];
+            const HandBellMode& m = struck_->ringing.modes.modes[size_t(q.mode)];
+            rows << row(QStringLiteral("partial"), QStringLiteral("%1 of %2").arg(partial_ + 1).arg(struck_->ringing.partials.size()));
+            rows << row(QStringLiteral("frequency"), si(q.frequency, QStringLiteral("Hz"), 4));
+            rows << row(QStringLiteral("nodal diameters, circles"), QStringLiteral("n = %1, m = %2").arg(m.nodalDiameters).arg(m.nodalCircles));
+            rows << row(QStringLiteral("struck amplitude"), si(std::abs(q.amplitude), QStringLiteral("m"), 3) + QStringLiteral(" (modal)"));
+            rows << row(QStringLiteral("decay time 1/(ζω)"), si(1.0 / (q.dampingRatio * 2.0 * kPi * q.frequency), QStringLiteral("s"), 3));
+            rows << row(QStringLiteral("shape drawn"), QStringLiteral("×%1").arg(shownBellFactor(), 0, 'g', 4));
+        } else {
+            rows << row(QStringLiteral("time after the strike"), si(time_, QStringLiteral("s"), 3));
+            rows << row(QStringLiteral("modes of the bell"), QString::number(pv.modes().modes.size()));
+            if (struck_)
+                rows << row(QStringLiteral("partials in the sound"), QString::number(struck_->ringing.partials.size()));
+        }
+        break;
+    case Scene::Radiation:
+        rows << row(QStringLiteral("time after the strike"), si(time_, QStringLiteral("s"), 3));
+        rows << row(QStringLiteral("slow motion"), QStringLiteral("1 s shows %1").arg(si(rate(), QStringLiteral("s"), 3)));
+        if (struck_) {
+            const HandBellRinging& r = struck_->ringing;
+            rows << row(QStringLiteral("peak at the mouth"), si(struck_->peakFacePressure, QStringLiteral("Pa"), 3) + QStringLiteral(" ± ") + percent(r.faceUncertainty, 0));
+            rows << row(QStringLiteral("peak at the listener"), si(struck_->peakListenerPressure, QStringLiteral("Pa"), 3) + QStringLiteral(" ± ") + percent(r.listenerUncertainty, 0));
+            rows << row(QStringLiteral("sound radiated (%1)").arg(si(r.time.empty() ? 0.0 : r.time.back(), QStringLiteral("s"), 2)), si(r.radiatedEnergy, QStringLiteral("J"), 3) + QStringLiteral(" ± ") + percent(r.powerUncertainty, 0));
+            rows << row(QStringLiteral("grid"), QStringLiteral("%1 cells, %2 across the radius").arg(si(r.cellSize, QStringLiteral("m"), 2)).arg(r.cellsAcrossRadius, 0, 'f', 1));
+            rows << row(QStringLiteral("  checked against"), QStringLiteral("a grid %1 × coarser").arg(options_.ringing.resolutionCheck, 0, 'g', 3));
+        }
+        break;
+    case Scene::Resonator:
+        if (struck_ && struck_->ringing.helmholtz) {
+            const auto& h = *struck_->ringing.helmholtz;
+            rows << row(QStringLiteral("time after the strike"), si(time_, QStringLiteral("s"), 3));
+            rows << row(QStringLiteral("tuned to"), si(h.analysis.frequencyHz, QStringLiteral("Hz"), 4) + QStringLiteral(" (the prime ") + si(h.tunedTo, QStringLiteral("Hz"), 4) + QStringLiteral(")"));
+            rows << row(QStringLiteral("quality factor (empty)"), QStringLiteral("%1").arg(h.analysis.quality, 0, 'f', 1));
+            rows << row(QStringLiteral("gain, empty / loaded"), QStringLiteral("%1 / %2").arg(h.gainAtPartial, 0, 'f', 0).arg(h.coupledGain, 0, 'f', 1));
+            rows << row(QStringLiteral("neck"), QStringLiteral("%1 × %2").arg(si(2.0 * h.spec.neckRadius, QStringLiteral("m"), 2), si(h.spec.neckLength, QStringLiteral("m"), 2)));
+            rows << row(QStringLiteral("cavity"), QStringLiteral("%1 across, %2 deep").arg(si(2.0 * h.spec.cavityRadius, QStringLiteral("m"), 2), si(h.spec.cavityLength, QStringLiteral("m"), 3)));
+            rows << row(QStringLiteral("sound's work at the mouth"), si(h.mouthWork, QStringLiteral("J"), 3));
+            rows << row(QStringLiteral("  re-radiated, viscous"), si(h.reradiated, QStringLiteral("J"), 3) + QStringLiteral(", ") + si(h.viscousLoss, QStringLiteral("J"), 3));
+            rows << row(QStringLiteral("  work on the cantilever"), si(h.workOnBeam, QStringLiteral("J"), 3));
+        }
         break;
     case Scene::Mechanics:
-        clockRow();
-        rows << row(QStringLiteral("excitation"), si(f, QStringLiteral("Hz"), 4));
-        rows << row(QStringLiteral("natural, short circuit"), si(d.description.model.shortCircuitHz, QStringLiteral("Hz"), 4));
-        rows << row(QStringLiteral("natural, open circuit"), si(d.description.model.openCircuitHz, QStringLiteral("Hz"), 4));
-        rows << row(QStringLiteral("tip amplitude"), si(std::abs(r.tipDisplacement), QStringLiteral("m"), 3));
-        rows << row(QStringLiteral("largest strain"), QStringLiteral("%1").arg(r.maxStrain, 0, 'e', 2));
-        rows << row(QStringLiteral("quality factor"), QStringLiteral("%1 (ζ = %2)").arg(1.0 / (2.0 * d.description.model.dampingRatio), 0, 'f', 0).arg(d.description.model.dampingRatio));
+        if (struck_) {
+            const BellDemonstration& d = struck_->readings;
+            rows << row(QStringLiteral("time after the strike"), si(time_, QStringLiteral("s"), 3));
+            rows << row(QStringLiteral("tuned to the prime"), si(struck_->driven.source.frequency, QStringLiteral("Hz"), 4));
+            rows << row(QStringLiteral("natural, short / open"), si(d.description.model.shortCircuitHz, QStringLiteral("Hz"), 4) + QStringLiteral(" / ") + si(d.description.model.openCircuitHz, QStringLiteral("Hz"), 4));
+            if (struck_->coupledPeaks.size() >= 2)
+                rows << row(QStringLiteral("with the resonator"), si(struck_->coupledPeaks[0], QStringLiteral("Hz"), 3) + QStringLiteral(" and ") + si(struck_->coupledPeaks[1], QStringLiteral("Hz"), 3));
+            rows << row(QStringLiteral("length"), QStringLiteral("%1 (retuned from %2)").arg(si(struck_->driven.resonator.length, QStringLiteral("m"), 3), si(struck_->system.resonator.length, QStringLiteral("m"), 3)));
+            rows << row(QStringLiteral("largest tip deflection"), si(struck_->peakTip, QStringLiteral("m"), 3) + QStringLiteral(" at ") + si(struck_->peakTipTime, QStringLiteral("s"), 3));
+            if (struck_->ringing.helmholtz && !struck_->ringing.time.empty()) {
+                // The pressure driving it: the cavity's, at the crest of the cycle that ends at the clock.
+                const auto& t = struck_->ringing.time;
+                const auto& pc = struck_->ringing.helmholtz->cavityPressure;
+                const double period = 1.0 / struck_->driven.source.frequency;
+                double crest = 0.0, largestCavity = 0.0;
+                for (size_t i = 0; i < t.size() && i < pc.size(); ++i) {
+                    largestCavity = std::max(largestCavity, std::abs(pc[i]));
+                    if (t[i] <= time_ && t[i] > time_ - period)
+                        crest = std::max(crest, std::abs(pc[i]));
+                }
+                rows << row(QStringLiteral("cavity pressure now"), si(crest, QStringLiteral("Pa"), 3) + QStringLiteral(" (largest ") + si(largestCavity, QStringLiteral("Pa"), 3) + QStringLiteral(")"));
+            }
+            rows << row(QStringLiteral("quality factor"), QStringLiteral("%1 (ζ = %2)").arg(1.0 / (2.0 * d.description.model.dampingRatio), 0, 'f', 0).arg(d.description.model.dampingRatio));
+        }
         break;
-    case Scene::Transducer: {
-        clockRow();
-        const int layer = d.section.transducerLayer;
-        const double hp = d.section.top[size_t(layer)] - d.section.bottom[size_t(layer)];
-        rows << row(QStringLiteral("voltage amplitude"), si(std::abs(r.voltage), QStringLiteral("V"), 3));
-        rows << row(QStringLiteral("field in the layer"), si(std::abs(r.voltage) / hp, QStringLiteral("V/m"), 3));
-        rows << row(QStringLiteral("e31 (bending layer)"), QStringLiteral("%1 C/m²").arg(d.section.e31, 0, 'f', 2));
-        rows << row(QStringLiteral("capacitance"), si(d.description.model.capacitance, QStringLiteral("F"), 3));
-        rows << row(QStringLiteral("coupling k²"), QStringLiteral("%1").arg(d.description.model.couplingSquared, 0, 'f', 4));
-        rows << row(QStringLiteral("force factor θ"), QStringLiteral("%1 N/V").arg(d.description.model.theta, 0, 'e', 3));
+    case Scene::Transducer:
+        if (struck_) {
+            const BellDemonstration& d = struck_->readings;
+            const int layer = d.section.transducerLayer;
+            const double hp = d.section.top[size_t(layer)] - d.section.bottom[size_t(layer)];
+            rows << row(QStringLiteral("time after the strike"), si(time_, QStringLiteral("s"), 3));
+            rows << row(QStringLiteral("largest voltage"), si(struck_->peakVoltage, QStringLiteral("V"), 3));
+            rows << row(QStringLiteral("largest field (layer)"), si(struck_->peakVoltage / hp, QStringLiteral("V/m"), 3));
+            rows << row(QStringLiteral("e31 (bending layer)"), QStringLiteral("%1 C/m²").arg(d.section.e31, 0, 'f', 2));
+            rows << row(QStringLiteral("capacitance"), si(d.description.model.capacitance, QStringLiteral("F"), 3));
+            rows << row(QStringLiteral("coupling k²"), QStringLiteral("%1").arg(d.description.model.couplingSquared, 0, 'f', 4));
+        }
         break;
-    }
     case Scene::Electrical:
-        clockRow();
-        rows << row(QStringLiteral("voltage amplitude"), si(std::abs(r.voltage), QStringLiteral("V"), 3));
-        rows << row(QStringLiteral("current amplitude"), si(std::abs(r.current), QStringLiteral("A"), 3));
-        rows << row(QStringLiteral("average power"), si(r.loadPower, QStringLiteral("W"), 3));
-        rows << row(QStringLiteral("peak power"), si(r.peakLoadPower, QStringLiteral("W"), 3));
-        rows << row(QStringLiteral("now"), QStringLiteral("v %1, p %2").arg(si(shownVoltage(), QStringLiteral("V"), 3), si(shownVoltage() * shownVoltage() / s.circuit.resistance, QStringLiteral("W"), 3)));
+        if (struck_) {
+            const BellTransientSample* now = sampleAt(struck_->detail, time_);
+            rows << row(QStringLiteral("time after the strike"), si(time_, QStringLiteral("s"), 3));
+            rows << row(QStringLiteral("largest voltage"), si(struck_->peakVoltage, QStringLiteral("V"), 3));
+            rows << row(QStringLiteral("largest power"), si(struck_->peakLoadPower, QStringLiteral("W"), 3));
+            rows << row(QStringLiteral("energy into the load"), si(struck_->ringing.loadEnergy, QStringLiteral("J"), 3) + QStringLiteral(" in ") + si(struck_->detail.duration, QStringLiteral("s"), 2));
+            if (now)
+                rows << row(QStringLiteral("so far"), si(now->useful, QStringLiteral("J"), 3));
+        }
         break;
     case Scene::Energy:
-        if (focus_ == QLatin1String("time"))
-            clockRow();
-        rows << row(QStringLiteral("sound's work on the face"), si(r.inputPower, QStringLiteral("W"), 3));
-        rows << row(QStringLiteral("  structural loss (heat)"), si(r.structuralLoss, QStringLiteral("W"), 3));
-        rows << row(QStringLiteral("  radiated back (sound)"), si(r.radiatedPower, QStringLiteral("W"), 3));
-        rows << row(QStringLiteral("  into the load (useful)"), si(r.loadPower, QStringLiteral("W"), 3));
-        rows << row(QStringLiteral("residual"), si(r.inputPower - r.structuralLoss - r.radiatedPower - r.loadPower - r.solution.energy.otherLoss, QStringLiteral("W"), 2));
-        break;
     case Scene::Exploration:
     case Scene::Conclusion:
         break;
@@ -1299,37 +1884,64 @@ void BellPresentationController::paintHeadline(QPainter& p, const QSize& size) c
 {
     // The scene's key number, large enough to read in a recording, with what it is.
     const Look l = lookFor(p.font(), size);
-    const BellDemonstration& d = *data_;
-    const BellHarmonicResult& r = d.drive;
+    const StruckBellPreview& pv = *preview();
     QString value, label;
     switch (scene_) {
-    case Scene::Excitation:
-        value = si(std::abs(d.acoustic.load.blockedPressure), QStringLiteral("Pa"), 3);
-        label = QStringLiteral("on the cantilever's face: twice the incident %1").arg(si(std::abs(d.acoustic.load.centrePressure), QStringLiteral("Pa"), 3));
+    case Scene::Strike:
+        value = si(pv.strike().peakForce, QStringLiteral("N"), 3);
+        label = QStringLiteral("the clapper's blow, over %1").arg(si(pv.strike().contactDuration, QStringLiteral("s"), 3));
+        break;
+    case Scene::Ringing:
+        if (struck_ && struck_->tunedPartial >= 0) {
+            const HandBellPartial& q = struck_->ringing.partials[size_t(struck_->tunedPartial)];
+            const HandBellMode& m = struck_->ringing.modes.modes[size_t(q.mode)];
+            value = si(q.frequency, QStringLiteral("Hz"), 3);
+            label = QStringLiteral("the prime (n = %1, m = %2): the partial the chain is tuned to").arg(m.nodalDiameters).arg(m.nodalCircles);
+        }
+        break;
+    case Scene::Radiation:
+        if (struck_) {
+            value = si(struck_->peakFacePressure, QStringLiteral("Pa"), 3) + QStringLiteral(" ± ") + percent(struck_->ringing.faceUncertainty, 0);
+            label = QStringLiteral("largest sound pressure at the resonator's mouth (full-wave, grid uncertainty)");
+        }
+        break;
+    case Scene::Resonator:
+        if (struck_ && struck_->ringing.helmholtz) {
+            value = QStringLiteral("× %1").arg(struck_->ringing.helmholtz->coupledGain, 0, 'f', 1);
+            label = QStringLiteral("cavity over mouth pressure at %1, the cantilever acting back").arg(si(struck_->ringing.helmholtz->tunedTo, QStringLiteral("Hz"), 3));
+        }
         break;
     case Scene::Mechanics:
-        value = si(std::abs(r.tipDisplacement), QStringLiteral("m"), 3);
-        label = QStringLiteral("tip amplitude at %1").arg(si(d.system.source.frequency, QStringLiteral("Hz"), 3));
+        if (struck_) {
+            value = si(struck_->peakTip, QStringLiteral("m"), 3);
+            label = QStringLiteral("largest tip deflection, %1 after the strike").arg(si(struck_->peakTipTime, QStringLiteral("s"), 3));
+        }
         break;
     case Scene::Transducer:
-        value = si(std::abs(r.voltage), QStringLiteral("V"), 3);
-        label = QStringLiteral("amplitude across the piezoelectric layer");
+        if (struck_) {
+            value = si(struck_->peakVoltage, QStringLiteral("V"), 3);
+            label = QStringLiteral("largest voltage across the piezoelectric layer");
+        }
         break;
     case Scene::Electrical:
-        value = si(r.loadPower, QStringLiteral("W"), 3);
-        label = QStringLiteral("average power in the %1 load").arg(si(d.system.circuit.resistance, QStringLiteral("Ω"), 2));
+        if (struck_) {
+            value = si(struck_->ringing.loadEnergy, QStringLiteral("J"), 3);
+            label = QStringLiteral("into the %1 load from one strike").arg(si(struck_->driven.circuit.resistance, QStringLiteral("Ω"), 2));
+        }
         break;
     case Scene::Energy:
-        value = percent(r.inputPower > 0.0 ? r.loadPower / r.inputPower : 0.0);
-        label = QStringLiteral("of the sound's work on the face reaches the load");
+        if (struck_ && struck_->ringing.strikeEnergy > 0.0) {
+            value = QStringLiteral("%1 %").arg(100.0 * struck_->ringing.loadEnergy / struck_->ringing.strikeEnergy, 0, 'g', 2);
+            label = QStringLiteral("of the clapper's energy reaches the load");
+        }
         break;
     case Scene::Exploration:
-        if (focus_ == QLatin1String("load")) {
-            value = si(d.bestPowerResistance, QStringLiteral("Ω"), 3) + QStringLiteral("  ≠  ") + si(d.bestEfficiencyResistance, QStringLiteral("Ω"), 3);
-            label = QStringLiteral("the load for the most power is not the load for the best efficiency");
-        } else if (d.conditions.size() > 1 && r.loadPower > 0.0) {
-            value = QStringLiteral("%1 %").arg(100.0 * (d.conditions[1].result.loadPower - r.loadPower) / r.loadPower, 0, 'f', 0);
-            label = QStringLiteral("load power, %1").arg(qs(d.conditions[1].label));
+        if (struck_ && focus_ != QLatin1String("load") && struck_->withoutResonator.useful > 0.0) {
+            value = QStringLiteral("× %1").arg(struck_->ringing.loadEnergy / struck_->withoutResonator.useful, 0, 'f', 0);
+            label = QStringLiteral("energy in the load with the resonator, against without it");
+        } else if (struck_ && focus_ == QLatin1String("load")) {
+            value = si(struck_->readings.bestPowerResistance, QStringLiteral("Ω"), 3) + QStringLiteral("  ≠  ") + si(struck_->readings.bestEfficiencyResistance, QStringLiteral("Ω"), 3);
+            label = QStringLiteral("at the prime: the load for the most power is not the load for the best efficiency");
         }
         break;
     default:
@@ -1354,9 +1966,10 @@ void BellPresentationController::paintHeadline(QPainter& p, const QSize& size) c
 void BellPresentationController::paintColourBar(QPainter& p, const QSize& size) const
 {
     const Look l = lookFor(p.font(), size);
-    const bool field = fieldOpacity_ > 0.0 && (scene_ == Scene::Overview || scene_ == Scene::Excitation || scene_ == Scene::Energy);
-    const bool beam = scene_ == Scene::Mechanics || scene_ == Scene::Transducer || scene_ == Scene::Exploration;
-    if (!field && !beam)
+    const bool field = fieldOpacity_ > 0.0 && struck_ && clock_ != Clock::Cycle;
+    const bool bell = !field && (scene_ == Scene::Strike || scene_ == Scene::Ringing);
+    const bool beam = !field && struck_ && (scene_ == Scene::Mechanics || scene_ == Scene::Transducer || scene_ == Scene::Exploration);
+    if (!field && !bell && !beam)
         return;
     const int barWidth = l.px(280), barHeight = l.px(12);
     const QRect bar(l.margin, size.height() - l.px(190), barWidth, barHeight);
@@ -1383,18 +1996,24 @@ void BellPresentationController::paintColourBar(QPainter& p, const QSize& size) 
     p.setPen(l.ink);
     QString title, lo, hi;
     if (field) {
-        title = QStringLiteral("sound pressure, Pa (clipped beyond the scale; the source's own near field is brighter)");
-        lo = QStringLiteral("−%1").arg(fieldScale_, 0, 'g', 3);
-        hi = QStringLiteral("+%1").arg(fieldScale_, 0, 'g', 3);
-    } else if (scene_ == Scene::Transducer) {
-        title = QStringLiteral("bending strain (compression − / tension +), reconstructed from the chain's state");
-        lo = QStringLiteral("−%1").arg(data_->drive.maxStrain, 0, 'e', 1);
-        hi = QStringLiteral("+%1").arg(data_->drive.maxStrain, 0, 'e', 1);
-    } else {
-        title = QStringLiteral("deflection, calculated (the shape is drawn ×%1)").arg(exaggeration_, 0, 'g', 4);
-        const double a = std::abs(data_->drive.tipDisplacement);
+        title = QStringLiteral("sound pressure on the slice through the bell and the mouth (full-wave; clipped beyond: the bell's near field is louder)");
+        lo = QStringLiteral("−") + si(fieldScale_, QStringLiteral("Pa"), 3);
+        hi = QStringLiteral("+") + si(fieldScale_, QStringLiteral("Pa"), 3);
+    } else if (bell) {
+        const double a = shownBellScale();
+        title = QStringLiteral("the bell's displacement along its wall's normal, calculated (the shape drawn ×%1; clipped beyond)").arg(shownBellFactor(), 0, 'g', 4);
         lo = QStringLiteral("−") + si(a, QStringLiteral("m"), 3);
         hi = QStringLiteral("+") + si(a, QStringLiteral("m"), 3);
+    } else if (scene_ == Scene::Transducer) {
+        const BellDemonstration& d = struck_->readings;
+        const double strain = d.drive.maxStrain * (std::abs(d.drive.tipDisplacement) > 0.0 ? struck_->peakTip / std::abs(d.drive.tipDisplacement) : 0.0);
+        title = QStringLiteral("bending strain (compression − / tension +), reconstructed from the chain's state");
+        lo = QStringLiteral("−%1").arg(strain, 0, 'e', 1);
+        hi = QStringLiteral("+%1").arg(strain, 0, 'e', 1);
+    } else {
+        title = QStringLiteral("deflection, calculated (the shape is drawn ×%1)").arg(exaggeration_, 0, 'g', 4);
+        lo = QStringLiteral("−") + si(struck_->peakTip, QStringLiteral("m"), 3);
+        hi = QStringLiteral("+") + si(struck_->peakTip, QStringLiteral("m"), 3);
     }
     p.drawText(bar.left(), bar.top() - l.px(7), title);
     p.drawText(bar.left(), bar.bottom() + l.px(17), lo);
@@ -1402,46 +2021,198 @@ void BellPresentationController::paintColourBar(QPainter& p, const QSize& size) 
     p.drawText(bar.center().x() - l.px(3), bar.bottom() + l.px(17), QStringLiteral("0"));
 }
 
-void BellPresentationController::paintSceneBody(QPainter& p, const QSize& size) const
+void BellPresentationController::paintBellBody(QPainter& p, const QSize& size) const
 {
     const Look l = lookFor(p.font(), size);
-    const BellDemonstration& d = *data_;
-    const ElectricBellSystem& s = d.system;
-    const BellHarmonicResult& r = d.drive;
-    const double f = s.source.frequency;
-    const double W = size.width(), H = size.height();
-    // The plots sit on the right, under the instruments, above the narration.
-    const QRectF right(W - l.margin - l.px(560), l.px(225), l.px(560), l.px(280));
-    const auto hz = [](double x) { return QString::number(x, 'f', 0); };
-
-    if (scene_ == Scene::Excitation) {
-        // The incident pressure at the middle of the face against time: the chain's own input.
-        std::vector<QPointF> pts;
-        const double t1 = segment_ ? std::max(segment_->to, 1e-3) : std::max(time_, 0.01);
-        for (const BellTransientSample& x : d.transient.samples) {
-            if (x.time > t1)
-                break;
-            pts.push_back({x.time * 1e3, x.pressure});
+    const StruckBellPreview& pv = *preview();
+    const double W = size.width();
+    const QRectF right(W - l.margin - l.px(560), l.px(300), l.px(560), l.px(260));
+    if (scene_ == Scene::Strike) {
+        // The contact force in time: the Hertz contact of the ball on the lip.
+        const HandBellStrike& st = pv.strike();
+        std::vector<QPointF> force;
+        for (size_t i = 0; i < st.time.size(); ++i)
+            force.push_back({st.time[i] * 1e6, st.force[i]});
+        const double t1 = st.contactDuration * 1e6 * 1.15;
+        plot(p, l, right, QStringLiteral("contact force between the clapper and the lip (Hertz)"), QStringLiteral("µs"), QStringLiteral("N"), 0.0, t1, 0.0, st.peakForce * 1.15,
+             {{force, l.accent, QStringLiteral("F(t) = K d^3/2"), 2.0, false}}, {{st.contactDuration * 1e6, QStringLiteral("separation"), l.cool}},
+             std::clamp(time_ * 1e6, 0.0, t1));
+        footnote(p, l, right, QStringLiteral("Elastic contact, no contact loss; the bell's response through its %1 lowest modes during the contact.").arg(pv.modes().modes.size()));
+        return;
+    }
+    if (!struck_)
+        return;
+    const HandBellRinging& r = struck_->ringing;
+    if (scene_ == Scene::Ringing) {
+        if (clock_ == Clock::Mode || focus_ == QLatin1String("modes")) {
+            QStringList rows;
+            rows << QStringLiteral("%1%2%3%4").arg(QStringLiteral("  "), -4).arg(QStringLiteral("frequency"), -14).arg(QStringLiteral("n, m"), -10).arg(QStringLiteral("decay 1/(ζω)"));
+            for (size_t k = 0; k < r.partials.size(); ++k) {
+                const HandBellPartial& q = r.partials[k];
+                const HandBellMode& m = r.modes.modes[size_t(q.mode)];
+                const QString mark = int(k) == partial_ && clock_ == Clock::Mode ? QStringLiteral("▶ ") : int(k) == struck_->tunedPartial ? QStringLiteral("● ") : QStringLiteral("  ");
+                rows << QStringLiteral("%1%2%3%4").arg(mark, -4).arg(si(q.frequency, QStringLiteral("Hz"), 4), -14).arg(QStringLiteral("%1, %2").arg(m.nodalDiameters).arg(m.nodalCircles), -10)
+                            .arg(si(1.0 / (q.dampingRatio * 2.0 * kPi * q.frequency), QStringLiteral("s"), 3));
+            }
+            const QRectF box = table(p, l, QPointF(0, l.px(300)), rows, QStringLiteral("the bell's partials in its sound (● the prime)"), true, W - l.margin);
+            footnote(p, l, box, QStringLiteral("n: nodal diameters (2n nodal meridians); m: nodal circles. Degenerate pairs ring at the same frequency, turned by 90/n degrees."));
+        } else {
+            // The decay: each tone's level at the listener (a degenerate pair rings as one tone), in decibels so that
+            // every decay is a straight line; what is heard is their sum.
+            std::vector<Series> series;
+            const QColor colours[] = {l.cool, l.accent, l.violet, l.green, l.warn, l.ink};
+            const double t1 = r.time.empty() ? 1.0 : r.time.back();
+            std::vector<double> tones;
+            for (const HandBellPartial& q : r.partials)
+                if (std::none_of(tones.begin(), tones.end(), [&](double f) { return std::abs(f - q.frequency) <= 1e-9 * f; }))
+                    tones.push_back(q.frequency);
+            double top = -1e9;
+            const double tunedFrequency = struck_->tunedPartial >= 0 ? r.partials[size_t(struck_->tunedPartial)].frequency : 0.0;
+            for (size_t k = 0; k < tones.size(); ++k) {
+                Series s;
+                for (int i = 1; i <= 200; ++i) {
+                    const double t = t1 * i / 200.0;
+                    const double e = struckBellToneEnvelope(*struck_, tones[k], t);
+                    if (e <= 0.0)
+                        continue;
+                    const double level = 20.0 * std::log10(e / 20e-6);
+                    top = std::max(top, level);
+                    s.points.push_back({t, level});
+                }
+                const HandBellMode* m = nullptr;
+                for (const HandBellPartial& q : r.partials)
+                    if (std::abs(q.frequency - tones[k]) <= 1e-9 * tones[k])
+                        m = &r.modes.modes[size_t(q.mode)];
+                s.color = colours[k % 6];
+                s.name = si(tones[k], QStringLiteral("Hz"), 3) + (m ? QStringLiteral(" (%1, %2)").arg(m->nodalDiameters).arg(m->nodalCircles) : QString());
+                s.width = std::abs(tones[k] - tunedFrequency) <= 1e-9 * tunedFrequency ? 2.4 : 1.4;
+                series.push_back(s);
+            }
+            const double ceiling = 10.0 * std::ceil(top / 10.0 + 0.05);
+            plot(p, l, right.adjusted(0, 0, 0, l.px(40)), QStringLiteral("each tone's level at the listener (dB re 20 µPa): the ringing decays"), QStringLiteral("s"), QStringLiteral("dB"),
+                 0.0, t1, ceiling - 60.0, ceiling, series, {}, time_);
+            footnote(p, l, right.adjusted(0, 0, 0, l.px(40)),
+                     QStringLiteral("Heard: the listener's pressure, computed in this run (%1 away), normalized to its peak of %2 ± %3. The bell: its prime's shape cycling slowly at its true decaying amplitude.")
+                         .arg(si((struck_->options.ringing.listener - struck_->bellCentre).norm(), QStringLiteral("m"), 2), si(struck_->peakListenerPressure, QStringLiteral("Pa"), 3),
+                              percent(r.listenerUncertainty, 0)));
         }
-        const double a = std::abs(d.acoustic.load.centrePressure) * 1.25;
-        plot(p, l, right, QStringLiteral("incident pressure at the face's middle: the chain's input"), QStringLiteral("ms"), QStringLiteral("Pa"), 0.0, t1 * 1e3, -a, a,
-             {{pts, l.accent, QStringLiteral("p(t), from the source's model"), 1.6, false}},
-             {{d.transient.arrival * 1e3, QStringLiteral("arrival"), l.cool}}, time_ * 1e3);
-    } else if (scene_ == Scene::Mechanics) {
-        if (focus_ == QLatin1String("time")) {
-            std::vector<QPointF> pts;
-            for (const BellTransientSample& x : d.transient.samples)
-                pts.push_back({x.time, x.tipDisplacement * 1e6});
-            const double a = std::abs(r.tipDisplacement) * 1e6 * 1.15;
-            plot(p, l, right, QStringLiteral("tip deflection from rest (the response in time)"), QStringLiteral("s"), QStringLiteral("µm"), 0.0, d.transient.duration, -a, a,
-                 {{pts, l.cool, QStringLiteral("w(L, t)"), 1.0, false}}, {}, time_);
-            footnote(p, l, right, QStringLiteral("The beam is drawn stroboscopically: the largest deflection of each cycle (the motion itself is too fast to draw)."));
+        return;
+    }
+    if (scene_ == Scene::Radiation) {
+        // The pressure at the mouth in time: the sound arriving.
+        std::vector<QPointF> pts;
+        const double t1 = std::max(0.005, segment_ ? std::max(segment_->to, 0.005) : time_);
+        for (size_t i = 0; i < r.time.size() && r.time[i] <= t1; ++i)
+            pts.push_back({r.time[i] * 1e3, r.facePressure[i]});
+        const double a = struck_->peakFacePressure * 1.2;
+        const double arrival = (r.strike.contactDuration + (struck_->system.resonator.faceCentre() - struck_->bellCentre).norm() / struck_->system.medium.soundSpeed) * 1e3;
+        plot(p, l, right, QStringLiteral("the bell's sound at the resonator's mouth (blocked pressure)"), QStringLiteral("ms"), QStringLiteral("Pa"), 0.0, t1 * 1e3, -a, a,
+             {{pts, l.accent, QStringLiteral("p(t): the kept partials' sum"), 1.6, false}}, {{arrival, QStringLiteral("arrives"), l.cool}}, time_ * 1e3);
+        footnote(p, l, right, QStringLiteral("Each partial radiated by its own full-wave run from the bell's vibrating surface; ± %1 is the change on a grid %2 × coarser.")
+                                  .arg(percent(r.faceUncertainty, 0)).arg(options_.ringing.resolutionCheck, 0, 'g', 3));
+        return;
+    }
+    if (scene_ == Scene::Resonator) {
+        if (!r.helmholtz) {
+            const QStringList rows = {QStringLiteral("This chain has no Helmholtz resonator: the bell's sound acts on the cantilever's face directly.")};
+            table(p, l, QPointF(0, l.px(300)), rows, QStringLiteral("the resonator"), true, W - l.margin);
+            return;
+        }
+        const auto& h = *r.helmholtz;
+        std::vector<QPointF> mouth, cavity;
+        const double t1 = 0.05;
+        double top = 0.0;
+        for (size_t i = 0; i < r.time.size() && r.time[i] <= t1; i += 4) {
+            mouth.push_back({r.time[i] * 1e3, h.mouthPressure[i]});
+            cavity.push_back({r.time[i] * 1e3, h.cavityPressure[i]});
+            top = std::max(top, std::abs(h.cavityPressure[i]));
+        }
+        plot(p, l, right, QStringLiteral("pressure at the mouth and in the cavity: the resonator rings up"), QStringLiteral("ms"), QStringLiteral("Pa"), 0.0, t1 * 1e3, -top * 1.15,
+             top * 1.15, {{cavity, l.cool, QStringLiteral("in the cavity"), 1.4, false}, {mouth, l.accent, QStringLiteral("at the mouth (blocked)"), 1.8, false}}, {},
+             std::clamp(time_ * 1e3, 0.0, t1 * 1e3));
+        footnote(p, l, right, QStringLiteral("Lumped Helmholtz model (neck ka %1), solved together with the cantilever: its swept volume loads the cavity (two-way).")
+                                  .arg(h.analysis.neckKa, 0, 'f', 3));
+    }
+}
+
+
+void BellPresentationController::paintChainBody(QPainter& p, const QSize& size) const
+{
+    const Look l = lookFor(p.font(), size);
+    const StruckBellDemonstration& sd = *struck_;
+    const BellDemonstration& d = sd.readings;
+    const ElectricBellSystem& s = sd.driven;
+    const BellTransientResult& t = sd.detail;
+    const HandBellRinging& rg = sd.ringing;
+    const double W = size.width(), H = size.height();
+    const QRectF right(W - l.margin - l.px(560), l.px(300), l.px(560), l.px(260));
+    const auto hz = [](double x) { return QString::number(x, 'f', 0); };
+    // A series of the chain's samples, thinned to about `points`.
+    const auto series = [&](double scale, const std::function<double(const BellTransientSample&)>& value, size_t points = 1600) {
+        std::vector<QPointF> out;
+        const size_t step = std::max<size_t>(1, t.samples.size() / points);
+        for (size_t i = 0; i < t.samples.size(); i += step) {
+            // The crest of each thinned interval, so a fast oscillation shows as its envelope, not aliased.
+            double best = 0.0;
+            for (size_t j = i; j < std::min(t.samples.size(), i + step); ++j)
+                if (std::abs(value(t.samples[j])) > std::abs(best))
+                    best = value(t.samples[j]);
+            out.push_back({t.samples[i].time, best * scale});
+        }
+        return out;
+    };
+    const QString drive = rg.helmholtz ? QStringLiteral("the cavity's pressure") : QStringLiteral("the bell's sound on its face");
+
+    if (scene_ == Scene::Mechanics) {
+        if (focus_ == QLatin1String("response")) {
+            // The cantilever's response per pascal on its face, with the bell's partials marked: why the prime is the one that counts.
+            std::vector<QPointF> load, open, shorted;
+            const double perPa = sd.blockedPerSource > 0.0 ? 1.0 / sd.blockedPerSource : 0.0;
+            for (const auto& x : d.response)
+                load.push_back({x.frequency, x.tipAmplitude * perPa * 1e6});
+            for (const auto& x : d.openResponse)
+                open.push_back({x.frequency, x.tipAmplitude * perPa * 1e6});
+            for (const auto& x : d.shortResponse)
+                shorted.push_back({x.frequency, x.tipAmplitude * perPa * 1e6});
+            const double top = std::max({largest(d.response, [](const BellFrequencyPoint& x) { return x.tipAmplitude; }),
+                                         largest(d.openResponse, [](const BellFrequencyPoint& x) { return x.tipAmplitude; }),
+                                         largest(d.shortResponse, [](const BellFrequencyPoint& x) { return x.tipAmplitude; })}) * perPa * 1e6 * 1.1;
+            std::vector<Marker> marks;
+            for (const HandBellPartial& q : rg.partials)
+                if (q.frequency >= d.response.front().frequency && q.frequency <= d.response.back().frequency &&
+                    std::none_of(marks.begin(), marks.end(), [&](const Marker& m) { return std::abs(m.x - q.frequency) <= 1e-9 * q.frequency; }))
+                    marks.push_back({q.frequency, QStringLiteral("bell ") + si(q.frequency, QStringLiteral("Hz"), 3), l.accent});
+            if (!sd.coupledResponse.empty()) {
+                // With the resonator: the cavity and the cantilever together, per pascal at the mouth; the beam alone dashed.
+                std::vector<QPointF> coupled;
+                double coupledTop = 0.0;
+                for (const auto& x : sd.coupledResponse) {
+                    coupled.push_back({x.frequency, x.tipPerPascal * 1e6});
+                    coupledTop = std::max(coupledTop, x.tipPerPascal * 1e6);
+                }
+                std::vector<Marker> peaks = marks;
+                for (double f : sd.coupledPeaks)
+                    peaks.push_back({f, si(f, QStringLiteral("Hz"), 3), l.cool});
+                plot(p, l, right, QStringLiteral("tip per pascal at the mouth: resonator and cantilever together"), QStringLiteral("Hz"), QStringLiteral("µm/Pa"),
+                     d.response.front().frequency, d.response.back().frequency, 0.0, std::max(top, coupledTop * 1.1),
+                     {{load, l.dim, QStringLiteral("the beam alone, per Pa on its face"), 1.2, true},
+                      {coupled, l.cool, QStringLiteral("with the resonator"), 2.2, false}},
+                     peaks, std::nullopt, false, hz);
+                footnote(p, l, right, QStringLiteral("Coupled, the resonator and the cantilever ring together at two frequencies either side of the prime. The bell's other partials lie outside this band."));
+            } else {
+                plot(p, l, right, QStringLiteral("tip deflection per pascal on the face, against frequency"), QStringLiteral("Hz"), QStringLiteral("µm/Pa"),
+                     d.response.front().frequency, d.response.back().frequency, 0.0, top,
+                     {{shorted, l.cool, QStringLiteral("short circuit"), 1.2, true}, {open, l.violet, QStringLiteral("open circuit"), 1.2, true},
+                      {load, l.ink, si(s.circuit.resistance, QStringLiteral("Ω"), 2) + QStringLiteral(" load"), 2.0, false}},
+                     marks, std::nullopt, false, hz);
+                footnote(p, l, right, QStringLiteral("The chain solved at each frequency (linear: per pascal of the face's pressure). The bell's other partials lie outside this band."));
+            }
         } else if (focus_ == QLatin1String("modes")) {
             const QRectF box(right.left(), right.top(), right.width() + l.px(20), l.px(250));
             panelBox(p, l, box);
             p.setFont(l.small);
             p.setPen(l.ink);
-            p.drawText(QPointF(box.left() + l.px(12), box.top() + l.px(22)), QStringLiteral("bending modes of the modal model (Rayleigh-Ritz), tip-normalized"));
+            p.drawText(QPointF(box.left() + l.px(12), box.top() + l.px(22)), QStringLiteral("bending modes of the cantilever's modal model (Rayleigh-Ritz), tip-normalized"));
             const QRectF area = box.adjusted(l.px(20), l.px(40), -l.px(20), -l.px(60));
             const QColor colours[] = {l.accent, l.cool, l.violet};
             for (size_t m = 0; m < d.modal.shapes.size() && m < 3; ++m) {
@@ -1460,267 +2231,196 @@ void BellPresentationController::paintSceneBody(QPainter& p, const QSize& size) 
             p.setPen(QPen(l.dim, 1, Qt::DotLine));
             p.drawLine(QPointF(area.left(), area.center().y()), QPointF(area.right(), area.center().y()));
         } else {
-            std::vector<QPointF> load, open, shorted;
-            for (const auto& x : d.response)
-                load.push_back({x.frequency, x.tipAmplitude * 1e6});
-            for (const auto& x : d.openResponse)
-                open.push_back({x.frequency, x.tipAmplitude * 1e6});
-            for (const auto& x : d.shortResponse)
-                shorted.push_back({x.frequency, x.tipAmplitude * 1e6});
-            const double top = std::max({largest(d.response, [](const BellFrequencyPoint& x) { return x.tipAmplitude; }),
-                                         largest(d.openResponse, [](const BellFrequencyPoint& x) { return x.tipAmplitude; }),
-                                         largest(d.shortResponse, [](const BellFrequencyPoint& x) { return x.tipAmplitude; })}) * 1e6 * 1.1;
-            plot(p, l, right, QStringLiteral("tip amplitude against frequency: the chain solved at each"), QStringLiteral("Hz"), QStringLiteral("µm"),
-                 d.response.front().frequency, d.response.back().frequency, 0.0, top,
-                 {{shorted, l.cool, QStringLiteral("short circuit"), 1.2, true}, {open, l.violet, QStringLiteral("open circuit"), 1.2, true},
-                  {load, l.accent, si(s.circuit.resistance, QStringLiteral("Ω"), 2) + QStringLiteral(" load"), 2.0, false}},
-                 {{f, QStringLiteral("drive"), l.ink}}, std::nullopt, false, hz);
+            const auto pts = series(1e6, [](const BellTransientSample& x) { return x.tipDisplacement; });
+            const double a = sd.peakTip * 1e6 * 1.15;
+            plot(p, l, right, QStringLiteral("tip deflection after the strike, driven by ") + drive, QStringLiteral("s"), QStringLiteral("µm"), 0.0, t.duration, -a, a,
+                 {{pts, l.cool, QStringLiteral("w(L, t)"), 1.0, false}}, {{sd.peakTipTime, QStringLiteral("largest"), l.accent}}, time_);
+            footnote(p, l, right, QStringLiteral("The beam is drawn at the crest of each cycle (the motion itself is too fast to draw); the bell at the crest of its prime."));
         }
-    } else if (scene_ == Scene::Transducer) {
+        return;
+    }
+    if (scene_ == Scene::Transducer) {
         if (focus_ == QLatin1String("coupling")) {
-            std::vector<QPointF> load, open, shorted;
+            std::vector<QPointF> load, open;
+            const double perPa = sd.blockedPerSource > 0.0 ? 1.0 / sd.blockedPerSource : 0.0;
             for (const auto& x : d.response)
-                load.push_back({x.frequency, x.voltageAmplitude});
+                load.push_back({x.frequency, x.voltageAmplitude * perPa});
             for (const auto& x : d.openResponse)
-                open.push_back({x.frequency, x.voltageAmplitude});
+                open.push_back({x.frequency, x.voltageAmplitude * perPa});
             const double top = std::max(largest(d.response, [](const BellFrequencyPoint& x) { return x.voltageAmplitude; }),
-                                        largest(d.openResponse, [](const BellFrequencyPoint& x) { return x.voltageAmplitude; })) * 1.1;
-            plot(p, l, right, QStringLiteral("terminal voltage: the load acts back on the resonance"), QStringLiteral("Hz"), QStringLiteral("V"),
+                                        largest(d.openResponse, [](const BellFrequencyPoint& x) { return x.voltageAmplitude; })) * perPa * 1.1;
+            plot(p, l, right, QStringLiteral("terminal voltage per pascal: the load acts back on the resonance"), QStringLiteral("Hz"), QStringLiteral("V/Pa"),
                  d.response.front().frequency, d.response.back().frequency, 0.0, top,
                  {{open, l.violet, QStringLiteral("open circuit"), 1.4, true}, {load, l.accent, si(s.circuit.resistance, QStringLiteral("Ω"), 2), 2.0, false}},
                  {{d.description.model.shortCircuitHz, QStringLiteral("short circuit ") + si(d.description.model.shortCircuitHz, QStringLiteral("Hz"), 4), l.cool},
                   {d.description.model.openCircuitHz, QStringLiteral("open ") + si(d.description.model.openCircuitHz, QStringLiteral("Hz"), 4), l.violet}},
                  std::nullopt, false, hz);
-        } else {
-            // The section: layers, the neutral axis, the strain through the thickness, the field across
-            // the transducer layer and the charge along the electrode - from the shown state.
-            const QRectF box(right.left(), right.top(), right.width(), l.px(390));
-            panelBox(p, l, box);
-            p.setFont(l.small);
+            return;
+        }
+        // The section at the root: the layers, the strain through the thickness, the potential and field
+        // across the transducer layer, the charge along the electrode - from the shown state.
+        const QRectF box(right.left(), right.top(), right.width(), l.px(390));
+        panelBox(p, l, box);
+        p.setFont(l.small);
+        p.setPen(l.ink);
+        p.drawText(QPointF(box.left() + l.px(12), box.top() + l.px(22)), QStringLiteral("through the thickness at the root (section, not to scale)"));
+        const BellSection& sec = d.section;
+        const double h = sec.thickness();
+        const QRectF sectionArea(box.left() + l.px(30), box.top() + l.px(44), l.px(170), l.px(150));
+        const auto Z = [&](double z) { return sectionArea.bottom() - sectionArea.height() * z / h; };
+        const std::vector<double> q = shownCoordinates();
+        const double v = shownVoltage();
+        const BellFidelity fidelity = d.drive.fidelity;
+        const auto profile = bellBeamProfile(d, fidelity, q, v, 2);
+        const double strainRoot = profile.front().strain;
+        const double vmax = std::max(1e-12, sd.peakVoltage);
+        for (size_t layer = 0; layer < sec.bottom.size(); ++layer) {
+            const QRectF band(sectionArea.left(), Z(sec.top[layer]), sectionArea.width(), Z(sec.bottom[layer]) - Z(sec.top[layer]));
+            const bool piezo = int(layer) == sec.transducerLayer;
+            p.setPen(Qt::NoPen);
+            if (piezo) {
+                const float top = static_cast<float>(std::clamp(v / vmax, -1.0, 1.0));
+                const auto shade = [](float x) {
+                    const float a = std::abs(x);
+                    return x < 0 ? QColor::fromRgbF(0.30f - 0.1f * a, 0.38f + 0.1f * a, 0.50f + 0.45f * a) : QColor::fromRgbF(0.30f + 0.6f * a, 0.38f + 0.12f * a, 0.50f - 0.3f * a);
+                };
+                QLinearGradient g(band.bottomLeft(), band.topLeft());
+                g.setColorAt(0.0, shade(0.0f));
+                g.setColorAt(1.0, shade(top));
+                p.setBrush(g);
+            } else {
+                p.setBrush(QColor(150, 120, 60));
+            }
+            p.drawRect(band);
             p.setPen(l.ink);
-            p.drawText(QPointF(box.left() + l.px(12), box.top() + l.px(22)), QStringLiteral("through the thickness at the root (section, not to scale)"));
-            const BellSection& sec = d.section;
-            const double h = sec.thickness();
-            const QRectF sectionArea(box.left() + l.px(30), box.top() + l.px(44), l.px(170), l.px(150));
-            const auto Z = [&](double z) { return sectionArea.bottom() - sectionArea.height() * z / h; };
-            const std::vector<double> q = shownCoordinates();
-            const double v = shownVoltage();
-            const auto profile = bellBeamProfile(d, r.fidelity, q, v, 2);
-            const double strainRoot = profile.front().strain;
-            for (size_t layer = 0; layer < sec.bottom.size(); ++layer) {
-                const QRectF band(sectionArea.left(), Z(sec.top[layer]), sectionArea.width(), Z(sec.bottom[layer]) - Z(sec.top[layer]));
-                const bool piezo = int(layer) == sec.transducerLayer;
-                p.setPen(Qt::NoPen);
-                if (piezo) {
-                    // The potential through the layer: linear between the electrodes, 0 below and the terminal
-                    // voltage above (equipotential electrodes), on the diverging scale of the voltage amplitude.
-                    const double vmax = std::max(1e-12, std::abs(r.voltage));
-                    const float top = static_cast<float>(std::clamp(v / vmax, -1.0, 1.0));
-                    const auto shade = [](float x) {
-                        const float a = std::abs(x);
-                        return x < 0 ? QColor::fromRgbF(0.30f - 0.1f * a, 0.38f + 0.1f * a, 0.50f + 0.45f * a) : QColor::fromRgbF(0.30f + 0.6f * a, 0.38f + 0.12f * a, 0.50f - 0.3f * a);
-                    };
-                    QLinearGradient g(band.bottomLeft(), band.topLeft());
-                    g.setColorAt(0.0, shade(0.0f));
-                    g.setColorAt(1.0, shade(top));
-                    p.setBrush(g);
-                } else {
-                    p.setBrush(QColor(150, 120, 60));
-                }
-                p.drawRect(band);
-                p.setPen(l.ink);
-                p.drawText(QPointF(band.left() + l.px(6), band.center().y() + l.px(5)), qs(sec.materials[layer]));
-            }
-            // Electrodes and their potentials.
-            if (sec.transducerLayer >= 0) {
-                const double zt = sec.top[size_t(sec.transducerLayer)], zb = sec.bottom[size_t(sec.transducerLayer)];
-                p.setPen(QPen(l.green, 3 * l.k));
-                p.drawLine(QPointF(sectionArea.left(), Z(zt)), QPointF(sectionArea.right(), Z(zt)));
-                p.drawLine(QPointF(sectionArea.left(), Z(zb)), QPointF(sectionArea.right(), Z(zb)));
-                p.setFont(l.monoSmall);
-                p.setPen(l.green);
-                p.drawText(QPointF(sectionArea.right() + l.px(6), Z(zt) + l.px(4)), QStringLiteral("φ = %1").arg(si(v, QStringLiteral("V"), 3)));
-                p.drawText(QPointF(sectionArea.right() + l.px(6), Z(zb) + l.px(4)), QStringLiteral("φ = 0"));
-                // The field across the layer: arrows, their direction from the voltage's sign.
-                const double e = profile.front().electricField;
-                const double vmax = std::max(1e-12, std::abs(r.voltage));
-                const double lengthPx = (Z(zb) - Z(zt)) * 0.7 * std::min(1.0, std::abs(v) / vmax);
-                p.setPen(QPen(l.accent, 1.5 * l.k));
-                for (int k = 1; k <= 5; ++k) {
-                    const double x = sectionArea.left() + sectionArea.width() * k / 6.0;
-                    const double mid = 0.5 * (Z(zt) + Z(zb));
-                    const double dir = e > 0 ? -1.0 : 1.0;  // up the page is +z
-                    const QPointF a(x, mid - dir * 0.5 * lengthPx), c(x, mid + dir * 0.5 * lengthPx);
-                    if (lengthPx > 2) {
-                        p.drawLine(a, c);
-                        p.drawLine(c, c + QPointF(-l.px(3), -dir * l.px(4)));
-                        p.drawLine(c, c + QPointF(l.px(3), -dir * l.px(4)));
-                    }
-                }
-                p.setFont(l.small);
-                p.setPen(l.accent);
-                p.drawText(QPointF(sectionArea.left(), sectionArea.bottom() + l.px(22)), QStringLiteral("E = %1 now").arg(si(std::abs(e), QStringLiteral("V/m"), 3)));
-            }
-            // The neutral axis and the strain profile beside the section.
-            p.setPen(QPen(l.dim, 1, Qt::DashLine));
-            p.drawLine(QPointF(sectionArea.left() - l.px(10), Z(sec.neutralAxis)), QPointF(sectionArea.right() + l.px(10), Z(sec.neutralAxis)));
-            const QRectF strainArea(sectionArea.right() + l.px(110), sectionArea.top(), l.px(170), sectionArea.height());
-            p.setPen(QPen(l.dim, 1));
-            p.drawLine(QPointF(strainArea.center().x(), strainArea.top()), QPointF(strainArea.center().x(), strainArea.bottom()));
-            const double smax = std::max(1e-12, d.drive.maxStrain);
-            const auto S = [&](double strain) { return strainArea.center().x() + 0.5 * strainArea.width() * std::clamp(strain / smax, -1.0, 1.0); };
-            const double atBottom = sec.offset != 0.0 ? strainRoot * (0.0 - sec.neutralAxis) / sec.offset : 0.0;
-            const double atTop = sec.offset != 0.0 ? strainRoot * (h - sec.neutralAxis) / sec.offset : 0.0;
-            QPolygonF wedge;
-            wedge << QPointF(strainArea.center().x(), Z(0.0)) << QPointF(S(atBottom), Z(0.0)) << QPointF(S(atTop), Z(h)) << QPointF(strainArea.center().x(), Z(h));
-            p.setPen(QPen(l.cool, 1.5 * l.k));
-            p.setBrush(QColor(110, 190, 255, 60));
-            p.drawPolygon(wedge);
-            p.setFont(l.small);
-            p.setPen(l.cool);
-            p.drawText(QPointF(strainArea.left(), sectionArea.bottom() + l.px(22)), QStringLiteral("strain, ±%1 full scale").arg(smax, 0, 'e', 1));
-            // The charge the strain generates along the electrode, root to tip, at this instant.
-            const QRectF strip(box.left() + l.px(30), sectionArea.bottom() + l.px(52), box.width() - l.px(60), l.px(70));
-            const auto along = bellBeamProfile(d, r.fidelity, q, v, 61);
-            double cmax = 1e-30;
-            for (const auto& x : bellBeamProfile(d, r.fidelity, bellCoordinatesAt(r, 0.0), 0.0, 61))
-                cmax = std::max(cmax, std::abs(x.chargeDensity));
-            for (const auto& x : bellBeamProfile(d, r.fidelity, bellCoordinatesAt(r, 0.5 * kPi), 0.0, 61))
-                cmax = std::max(cmax, std::abs(x.chargeDensity));
-            p.setPen(QPen(l.dim, 1));
-            p.drawLine(QPointF(strip.left(), strip.center().y()), QPointF(strip.right(), strip.center().y()));
-            QPainterPath charge;
-            charge.moveTo(strip.left(), strip.center().y());
-            for (const auto& x : along)
-                charge.lineTo(strip.left() + strip.width() * x.s, strip.center().y() - 0.5 * strip.height() * std::clamp(x.chargeDensity / cmax, -1.0, 1.0));
-            charge.lineTo(strip.right(), strip.center().y());
-            charge.closeSubpath();
-            p.setPen(QPen(l.green, 1.4 * l.k));
-            p.setBrush(QColor(140, 230, 160, 70));
-            p.drawPath(charge);
-            p.setFont(l.small);
+            p.drawText(QPointF(band.left() + l.px(6), band.center().y() + l.px(5)), qs(sec.materials[layer]));
+        }
+        if (sec.transducerLayer >= 0) {
+            const double zt = sec.top[size_t(sec.transducerLayer)], zb = sec.bottom[size_t(sec.transducerLayer)];
+            p.setPen(QPen(l.green, 3 * l.k));
+            p.drawLine(QPointF(sectionArea.left(), Z(zt)), QPointF(sectionArea.right(), Z(zt)));
+            p.drawLine(QPointF(sectionArea.left(), Z(zb)), QPointF(sectionArea.right(), Z(zb)));
+            p.setFont(l.monoSmall);
             p.setPen(l.green);
-            p.drawText(QPointF(strip.left(), strip.top() - l.px(6)),
-                       QStringLiteral("charge generated along the electrode, root → tip (±%1)").arg(si(cmax, QStringLiteral("C/m²"), 2)));
-            footnote(p, l, box.adjusted(0, 0, 0, -l.px(2)),
-                     QStringLiteral("Reconstructed from the %1 state with the layer's constants e31 = d31/s11 and ε33 = ε33T − d31²/s11.").arg(qs(std::string(toString(r.fidelity)))));
-        }
-    } else if (scene_ == Scene::Electrical) {
-        if (focus_ == QLatin1String("time")) {
-            std::vector<QPointF> pts;
-            for (const BellTransientSample& x : d.transient.samples)
-                pts.push_back({x.time, x.voltage});
-            const double a = std::abs(r.voltage) * 1.15;
-            plot(p, l, right, QStringLiteral("terminal voltage from rest (the response in time)"), QStringLiteral("s"), QStringLiteral("V"), 0.0, d.transient.duration, -a, a,
-                 {{pts, l.green, QStringLiteral("v(t)"), 1.0, false}}, {}, time_);
-        } else {
-            // Two periods of the steady state: voltage, current and instantaneous power with their average.
-            const double period = 1.0 / f, R = s.circuit.resistance;
-            std::vector<QPointF> v, i, pw;
-            for (int k = 0; k <= 240; ++k) {
-                const double t = 2.0 * period * k / 240.0;
-                const double ph = 2.0 * kPi * f * t;
-                const double vv = bellVoltageAt(r, ph);
-                v.push_back({t * 1e3, vv / std::abs(r.voltage)});
-                i.push_back({t * 1e3, (r.current * std::polar(1.0, ph)).real() / std::abs(r.current)});
-                pw.push_back({t * 1e3, vv * vv / R * 1e6});
+            p.drawText(QPointF(sectionArea.right() + l.px(6), Z(zt) + l.px(4)), QStringLiteral("φ = %1").arg(si(v, QStringLiteral("V"), 3)));
+            p.drawText(QPointF(sectionArea.right() + l.px(6), Z(zb) + l.px(4)), QStringLiteral("φ = 0"));
+            const double e = profile.front().electricField;
+            const double lengthPx = (Z(zb) - Z(zt)) * 0.7 * std::min(1.0, std::abs(v) / vmax);
+            p.setPen(QPen(l.accent, 1.5 * l.k));
+            for (int k = 1; k <= 5; ++k) {
+                const double x = sectionArea.left() + sectionArea.width() * k / 6.0;
+                const double mid = 0.5 * (Z(zt) + Z(zb));
+                const double dir = e > 0 ? -1.0 : 1.0;  // up the page is +z
+                const QPointF a(x, mid - dir * 0.5 * lengthPx), c(x, mid + dir * 0.5 * lengthPx);
+                if (lengthPx > 2) {
+                    p.drawLine(a, c);
+                    p.drawLine(c, c + QPointF(-l.px(3), -dir * l.px(4)));
+                    p.drawLine(c, c + QPointF(l.px(3), -dir * l.px(4)));
+                }
             }
-            const QRectF upper(right.left(), right.top(), right.width(), l.px(200));
-            const QRectF lower(right.left(), right.top() + l.px(212), right.width(), l.px(200));
-            const double cursor = std::fmod(time_, 2.0 * period) * 1e3;
-            plot(p, l, upper, QStringLiteral("voltage and current (each over its amplitude)"), QStringLiteral("ms"), QString(), 0.0, 2e3 * period, -1.2, 1.2,
-                 {{v, l.green, QStringLiteral("v / ") + si(std::abs(r.voltage), QStringLiteral("V"), 3), 1.8, false},
-                  {i, l.cool, QStringLiteral("i / ") + si(std::abs(r.current), QStringLiteral("A"), 3), 1.4, true}},
-                 {}, cursor);
-            const double pmax = r.peakLoadPower * 1e6 * 1.15;
-            plot(p, l, lower, QStringLiteral("power in the resistor"), QStringLiteral("ms"), QStringLiteral("µW"), 0.0, 2e3 * period, 0.0, pmax,
-                 {{pw, l.accent, QStringLiteral("instantaneous"), 1.8, false},
-                  {{{0.0, r.loadPower * 1e6}, {2e3 * period, r.loadPower * 1e6}}, l.ink, QStringLiteral("average ") + si(r.loadPower, QStringLiteral("W"), 3), 1.2, true}},
-                 {}, cursor);
+            p.setFont(l.small);
+            p.setPen(l.accent);
+            p.drawText(QPointF(sectionArea.left(), sectionArea.bottom() + l.px(22)), QStringLiteral("E = %1 now").arg(si(std::abs(e), QStringLiteral("V/m"), 3)));
         }
-    } else if (scene_ == Scene::Energy) {
+        p.setPen(QPen(l.dim, 1, Qt::DashLine));
+        p.drawLine(QPointF(sectionArea.left() - l.px(10), Z(sec.neutralAxis)), QPointF(sectionArea.right() + l.px(10), Z(sec.neutralAxis)));
+        const QRectF strainArea(sectionArea.right() + l.px(110), sectionArea.top(), l.px(170), sectionArea.height());
+        p.setPen(QPen(l.dim, 1));
+        p.drawLine(QPointF(strainArea.center().x(), strainArea.top()), QPointF(strainArea.center().x(), strainArea.bottom()));
+        const double smax = std::max(1e-15, d.drive.maxStrain * (std::abs(d.drive.tipDisplacement) > 0.0 ? sd.peakTip / std::abs(d.drive.tipDisplacement) : 0.0));
+        const auto S = [&](double strain) { return strainArea.center().x() + 0.5 * strainArea.width() * std::clamp(strain / smax, -1.0, 1.0); };
+        const double atBottom = sec.offset != 0.0 ? strainRoot * (0.0 - sec.neutralAxis) / sec.offset : 0.0;
+        const double atTop = sec.offset != 0.0 ? strainRoot * (h - sec.neutralAxis) / sec.offset : 0.0;
+        QPolygonF wedge;
+        wedge << QPointF(strainArea.center().x(), Z(0.0)) << QPointF(S(atBottom), Z(0.0)) << QPointF(S(atTop), Z(h)) << QPointF(strainArea.center().x(), Z(h));
+        p.setPen(QPen(l.cool, 1.5 * l.k));
+        p.setBrush(QColor(110, 190, 255, 60));
+        p.drawPolygon(wedge);
+        p.setFont(l.small);
+        p.setPen(l.cool);
+        p.drawText(QPointF(strainArea.left(), sectionArea.bottom() + l.px(22)), QStringLiteral("strain, ±%1 full scale").arg(smax, 0, 'e', 1));
+        const QRectF strip(box.left() + l.px(30), sectionArea.bottom() + l.px(52), box.width() - l.px(60), l.px(70));
+        const auto along = bellBeamProfile(d, fidelity, q, v, 61);
+        double cmax = 1e-30;
+        for (const auto& x : bellBeamProfile(d, fidelity, {sd.peakTip}, 0.0, 61))
+            cmax = std::max(cmax, std::abs(x.chargeDensity));
+        p.setPen(QPen(l.dim, 1));
+        p.drawLine(QPointF(strip.left(), strip.center().y()), QPointF(strip.right(), strip.center().y()));
+        QPainterPath charge;
+        charge.moveTo(strip.left(), strip.center().y());
+        for (const auto& x : along)
+            charge.lineTo(strip.left() + strip.width() * x.s, strip.center().y() - 0.5 * strip.height() * std::clamp(x.chargeDensity / cmax, -1.0, 1.0));
+        charge.lineTo(strip.right(), strip.center().y());
+        charge.closeSubpath();
+        p.setPen(QPen(l.green, 1.4 * l.k));
+        p.setBrush(QColor(140, 230, 160, 70));
+        p.drawPath(charge);
+        p.setFont(l.small);
+        p.setPen(l.green);
+        p.drawText(QPointF(strip.left(), strip.top() - l.px(6)), QStringLiteral("charge generated along the electrode, root → tip (±%1)").arg(si(cmax, QStringLiteral("C/m²"), 2)));
+        footnote(p, l, box.adjusted(0, 0, 0, -l.px(2)),
+                 QStringLiteral("Reconstructed from the %1 state with the layer's constants e31 = d31/s11 and ε33 = ε33T − d31²/s11.").arg(qs(std::string(toString(fidelity)))));
+        return;
+    }
+    if (scene_ == Scene::Electrical) {
+        const QRectF upper(right.left(), right.top(), right.width(), l.px(200));
+        const QRectF lower(right.left(), right.top() + l.px(212), right.width(), l.px(200));
+        const auto v = series(1e3, [](const BellTransientSample& x) { return x.voltage; });
+        const bool nano = sd.peakLoadPower < 1e-6;  // the unit that keeps the numbers readable
+        const double powerScale = nano ? 1e9 : 1e6;
+        const auto pw = series(powerScale, [](const BellTransientSample& x) { return x.loadPower; });
+        plot(p, l, upper, QStringLiteral("terminal voltage after the strike"), QStringLiteral("s"), QStringLiteral("mV"), 0.0, t.duration, -sd.peakVoltage * 1e3 * 1.15,
+             sd.peakVoltage * 1e3 * 1.15, {{v, l.green, QStringLiteral("v(t)"), 1.0, false}}, {}, time_);
+        plot(p, l, lower, QStringLiteral("power in the resistor"), QStringLiteral("s"), nano ? QStringLiteral("nW") : QStringLiteral("µW"), 0.0, t.duration, 0.0,
+             sd.peakLoadPower * powerScale * 1.15,
+             {{pw, l.accent, QStringLiteral("instantaneous (crest of each interval)"), 1.0, false}}, {}, time_);
+        return;
+    }
+    if (scene_ == Scene::Energy) {
         if (focus_ == QLatin1String("time")) {
-            std::vector<QPointF> work, stored, heat, useful, radiated, residual;
-            for (const BellTransientSample& x : d.transient.samples) {
-                work.push_back({x.time, x.work * 1e6});
-                stored.push_back({x.time, (x.kinetic + x.elastic + x.electricalStored) * 1e6});
-                heat.push_back({x.time, x.structuralLoss * 1e6});
-                useful.push_back({x.time, x.useful * 1e6});
-                radiated.push_back({x.time, x.radiated * 1e6});
-            }
-            const double top = d.transient.work * 1e6 * 1.08;
+            const double scale = 1e9;
+            std::vector<QPointF> work = series(scale, [](const BellTransientSample& x) { return x.work; }, 400);
+            std::vector<QPointF> useful = series(scale, [](const BellTransientSample& x) { return x.useful; }, 400);
+            std::vector<QPointF> heat = series(scale, [](const BellTransientSample& x) { return x.structuralLoss; }, 400);
+            std::vector<QPointF> stored = series(scale, [](const BellTransientSample& x) { return x.kinetic + x.elastic + x.electricalStored; }, 400);
             const QRectF big(right.left() - l.px(60), right.top(), right.width() + l.px(60), l.px(330));
-            plot(p, l, big, QStringLiteral("the ledger in time, from rest (cumulative energies)"), QStringLiteral("s"), QStringLiteral("µJ"), 0.0, d.transient.duration,
-                 0.0, top,
-                 {{work, l.ink, QStringLiteral("work of the sound"), 2.0, false}, {useful, l.accent, QStringLiteral("useful (load)"), 1.8, false},
-                  {heat, l.warn, QStringLiteral("heat"), 1.6, false}, {stored, l.cool, QStringLiteral("stored"), 1.6, false},
-                  {radiated, l.violet, QStringLiteral("radiated"), 1.2, true}},
+            plot(p, l, big, QStringLiteral("the chain's ledger after the strike (cumulative energies)"), QStringLiteral("s"), QStringLiteral("nJ"), 0.0, t.duration, 0.0,
+                 t.work * scale * 1.08,
+                 {{work, l.ink, rg.helmholtz ? QStringLiteral("sound's work at the mouth") : QStringLiteral("work of ") + drive, 2.0, false}, {useful, l.accent, QStringLiteral("useful (load)"), 1.8, false},
+                  {heat, l.warn, QStringLiteral("heat"), 1.6, false}, {stored, l.cool, QStringLiteral("stored"), 1.6, false}},
                  {}, time_);
             footnote(p, l, big, QStringLiteral("Balance residual: largest %1, relative %2 (fourth-order Runge-Kutta; the energy integrals by the same rule).")
-                                    .arg(si(d.transient.maxResidual, QStringLiteral("J"), 2))
-                                    .arg(d.transient.relativeResidual, 0, 'e', 1));
-        } else {
-            // The flow: the sound's work into the resonator, out as heat, sound and through the transducer
-            // into the load; band widths in proportion to the time-averaged powers.
-            const QRectF area(W * 0.30, H * 0.30, W * 0.62, H * 0.40);
-            panelBox(p, l, area.adjusted(-l.px(16), -l.px(40), l.px(16), l.px(30)));
-            p.setFont(l.small);
-            p.setPen(l.ink);
-            p.drawText(QPointF(area.left(), area.top() - l.px(16)),
-                       QStringLiteral("where the power goes, time-averaged in the steady state (band widths to scale)"));
-            const double total = std::max(1e-30, r.inputPower);
-            const double full = area.height() * 0.62;
-            const auto band = [&](double x0, double y0, double x1, double y1, double watts, const QColor& c) {
-                const double w = std::max(1.0, full * watts / total);
-                QPainterPath path;
-                path.moveTo(x0, y0 - w / 2);
-                path.cubicTo((x0 + x1) / 2, y0 - w / 2, (x0 + x1) / 2, y1 - w / 2, x1, y1 - w / 2);
-                path.lineTo(x1, y1 + w / 2);
-                path.cubicTo((x0 + x1) / 2, y1 + w / 2, (x0 + x1) / 2, y0 + w / 2, x0, y0 + w / 2);
-                path.closeSubpath();
-                p.setPen(Qt::NoPen);
-                p.setBrush(QColor(c.red(), c.green(), c.blue(), 150));
-                p.drawPath(path);
-                return w;
-            };
-            const double xs = area.left(), xr = area.left() + area.width() * 0.33, xc = area.left() + area.width() * 0.66, xe = area.right();
-            const double yc = area.center().y();
-            const double wHeat = full * r.structuralLoss / total, wRad = full * r.radiatedPower / total, wTr = full * r.transferredPower / total;
-            band(xs, yc, xr, yc, r.inputPower, l.ink);
-            band(xr, yc - full / 2 + wHeat / 2, xe, area.top() + l.px(20), r.structuralLoss, l.warn);
-            band(xr, yc - full / 2 + wHeat + wRad / 2, xe, area.top() + l.px(20) + std::max(10.0, wHeat) / 2 + l.px(40), r.radiatedPower, l.violet);
-            band(xr, yc + full / 2 - wTr / 2, xc, yc + full / 2 - wTr / 2 + l.px(30), r.transferredPower, l.green);
-            band(xc, yc + full / 2 - wTr / 2 + l.px(30), xe, area.bottom() - l.px(10), r.loadPower, l.accent);
-            // Nodes and labels.
-            const auto node = [&](double x, double y, double hgt, const QString& name) {
-                p.setPen(Qt::NoPen);
-                p.setBrush(QColor(220, 228, 240));
-                p.drawRect(QRectF(x - l.px(3), y - hgt / 2, l.px(6), hgt));
-                p.setPen(l.ink);
-                p.setFont(l.small);
-                p.drawText(QPointF(x - p.fontMetrics().horizontalAdvance(name) / 2.0, y - hgt / 2 - l.px(8)), name);
-            };
-            node(xr, yc, full, QStringLiteral("resonator"));
-            node(xc, yc + full / 2 - wTr / 2 + l.px(30), std::max(8.0, wTr), QStringLiteral("piezoelectric layer → circuit"));
-            const auto value = [&](double x, double y, const QString& name, double watts, const QColor& c) {
-                p.setFont(l.normal);
-                p.setPen(c);
-                p.drawText(QPointF(x, y), name);
-                p.setFont(l.mono);
-                p.setPen(l.ink);
-                p.drawText(QPointF(x, y + l.px(20)), si(watts, QStringLiteral("W"), 3) + QStringLiteral("  ") + percent(watts / total));
-            };
-            value(xs, yc - full / 2 - l.px(30), QStringLiteral("work of the sound on the face"), r.inputPower, l.ink);
-            value(xe - l.px(200), area.top() + l.px(2), QStringLiteral("heat in the structure"), r.structuralLoss, l.warn);
-            value(xe - l.px(200), area.top() + l.px(62) + std::max(10.0, wHeat) / 2, QStringLiteral("sound radiated back"), r.radiatedPower, l.violet);
-            value(xe - l.px(200), area.bottom() - l.px(56), QStringLiteral("into the load: useful"), r.loadPower, l.accent);
-            footnote(p, l, area.adjusted(-l.px(16), 0, l.px(16), l.px(32)),
-                     QStringLiteral("Stored on average: %1 in motion and strain, %2 in the electric field. Outside the boundary: the source radiates %3; the load receives %4 of it.")
-                         .arg(si(r.kineticEnergy + r.elasticEnergy, QStringLiteral("J"), 3), si(r.electricalEnergy, QStringLiteral("J"), 3),
-                              si(d.acoustic.sourcePower, QStringLiteral("W"), 3))
-                         .arg(QString::number(r.loadPower / std::max(1e-30, d.acoustic.sourcePower), 'e', 1)));
+                                    .arg(si(t.maxResidual, QStringLiteral("J"), 2))
+                                    .arg(t.relativeResidual, 0, 'e', 1));
+            return;
         }
-    } else if (scene_ == Scene::Exploration) {
+        // The cascade from the clapper to the load: each stage's energy over the ringing, and its share of the one before.
+        QStringList rows;
+        const auto stage = [&](const QString& name, double joules, double previous, const QString& note = {}) {
+            QString share = previous > 0.0 ? QStringLiteral("%1 of the stage before").arg(QString::number(100.0 * joules / previous, 'g', 3) + QStringLiteral(" %")) : QString();
+            rows << QStringLiteral("%1%2%3").arg(name, -40).arg(si(joules, QStringLiteral("J"), 3) + note, -24).arg(share);
+        };
+        stage(QStringLiteral("clapper's kinetic energy"), rg.strikeEnergy, 0.0);
+        stage(QStringLiteral("  → into the bell (the strike)"), rg.bellEnergy, rg.strikeEnergy);
+        stage(QStringLiteral("    → heat in the bronze"), rg.dampedEnergy, rg.bellEnergy);
+        stage(QStringLiteral("    → sound radiated"), rg.radiatedEnergy, rg.bellEnergy, QStringLiteral(" ±") + percent(rg.powerUncertainty, 0));
+        const double beam = rg.helmholtz ? rg.helmholtz->workOnBeam : rg.faceWork;
+        if (rg.helmholtz) {
+            stage(QStringLiteral("      → work at the resonator's mouth"), rg.helmholtz->mouthWork, rg.radiatedEnergy);
+            stage(QStringLiteral("        → re-radiated, viscous loss"), rg.helmholtz->reradiated + rg.helmholtz->viscousLoss, rg.helmholtz->mouthWork);
+            stage(QStringLiteral("        → work on the cantilever"), beam, rg.helmholtz->mouthWork);
+        } else {
+            stage(QStringLiteral("      → work on the cantilever's face"), beam, rg.radiatedEnergy);
+        }
+        stage(QStringLiteral("          → heat in the cantilever"), t.structuralLoss, beam);
+        stage(QStringLiteral("          → into the load (useful)"), rg.loadEnergy, beam);
+        const QRectF box = table(p, l, QPointF(W * 0.30, H * 0.30), rows, QStringLiteral("where the clapper's energy goes: one strike, the first %1").arg(si(t.duration, QStringLiteral("s"), 2)));
+        footnote(p, l, box, QStringLiteral("Strike balance residual %1; the chain's relative residual %2. The air is one-way: what the resonator takes is not removed from the bell's sound.")
+                                .arg(si(rg.strike.residual, QStringLiteral("J"), 2))
+                                .arg(t.relativeResidual, 0, 'e', 1));
+        return;
+    }
+    if (scene_ == Scene::Exploration) {
         if (focus_ == QLatin1String("load")) {
             std::vector<QPointF> power, efficiency;
             double pmax = 0.0;
@@ -1731,100 +2431,86 @@ void BellPresentationController::paintSceneBody(QPainter& p, const QSize& size) 
                 efficiency.push_back({x.resistance, x.efficiency});
             }
             const QRectF big(right.left() - l.px(80), right.top(), right.width() + l.px(80), l.px(330));
-            plot(p, l, big, QStringLiteral("at the drive frequency, against the load resistance"), QStringLiteral("Ω"), QString(), d.loads.front().resistance,
-                 d.loads.back().resistance, 0.0, 1.1,
-                 {{power, l.accent, QStringLiteral("load power / ") + si(pmax, QStringLiteral("W"), 3), 2.0, false},
-                  {efficiency, l.green, QStringLiteral("conversion efficiency"), 2.0, true}},
+            plot(p, l, big, QStringLiteral("at the prime, against the load resistance"), QStringLiteral("Ω"), QString(), d.loads.front().resistance, d.loads.back().resistance, 0.0, 1.1,
+                 {{power, l.accent, QStringLiteral("load power (relative)"), 2.0, false}, {efficiency, l.green, QStringLiteral("conversion efficiency"), 2.0, true}},
                  {{d.bestPowerResistance, QStringLiteral("most power ") + si(d.bestPowerResistance, QStringLiteral("Ω"), 3), l.accent},
                   {d.bestEfficiencyResistance, QStringLiteral("best efficiency ") + si(d.bestEfficiencyResistance, QStringLiteral("Ω"), 3), l.green}},
                  std::nullopt, true, [](double x) { return si(x, QStringLiteral("Ω"), 2); });
-        } else {
-            // The operating conditions side by side, with the differences from the reference.
-            QStringList rows;
-            const BellOperatingCondition& ref = d.conditions.front();
-            const auto change = [](double a, double b) { return b != 0.0 ? QStringLiteral("%1%2 %").arg(a >= b ? QStringLiteral("+") : QString()).arg(100.0 * (a - b) / b, 0, 'f', 0) : QString(); };
-            QString header = QStringLiteral("%1").arg(QString(), -22);
-            for (const auto& c : d.conditions)
-                header += QStringLiteral("%1").arg(qs(c.label), -24);
-            rows << header;
-            const auto line = [&](const QString& name, const std::function<double(const BellOperatingCondition&)>& value, const QString& unit, int digits) {
-                QString text = QStringLiteral("%1").arg(name, -22);
-                for (const auto& c : d.conditions) {
-                    QString cell = unit == QLatin1String("%") ? percent(value(c)) : si(value(c), unit, digits);
-                    if (&c != &ref && unit == QLatin1String("%"))
-                        cell += QStringLiteral(" (%1%2 pt)").arg(value(c) >= value(ref) ? QStringLiteral("+") : QString()).arg(100.0 * (value(c) - value(ref)), 0, 'f', 1);
-                    else if (&c != &ref)
-                        cell += QStringLiteral(" (") + change(value(c), value(ref)) + QStringLiteral(")");
-                    text += QStringLiteral("%1").arg(cell, -24);
-                }
-                rows << text;
-            };
-            line(QStringLiteral("drive frequency"), [](const BellOperatingCondition& c) { return c.frequency; }, QStringLiteral("Hz"), 4);
-            line(QStringLiteral("load"), [](const BellOperatingCondition& c) { return c.resistance; }, QStringLiteral("Ω"), 2);
-            line(QStringLiteral("tip amplitude"), [](const BellOperatingCondition& c) { return std::abs(c.result.tipDisplacement); }, QStringLiteral("m"), 3);
-            line(QStringLiteral("voltage amplitude"), [](const BellOperatingCondition& c) { return std::abs(c.result.voltage); }, QStringLiteral("V"), 3);
-            line(QStringLiteral("power in the load"), [](const BellOperatingCondition& c) { return c.result.loadPower; }, QStringLiteral("W"), 3);
-            line(QStringLiteral("efficiency"), [](const BellOperatingCondition& c) { return c.result.inputPower > 0.0 ? c.result.loadPower / c.result.inputPower : 0.0; },
-                 QStringLiteral("%"), 3);
-            const QRectF box = table(p, l, QPointF(0, l.px(240)), rows, QStringLiteral("operating conditions, each solved in this run"), true, W - l.margin);
-            // Bars of the load power.
-            double pmax = 0.0;
-            for (const auto& c : d.conditions)
-                pmax = std::max(pmax, c.result.loadPower);
-            const double barTop = box.bottom() + l.px(20);
-            p.setFont(l.small);
-            for (size_t i = 0; i < d.conditions.size(); ++i) {
-                const auto& c = d.conditions[i];
-                const double w = (box.width() - l.px(230)) * c.result.loadPower / std::max(1e-30, pmax);
-                const QRectF bar(box.left() + l.px(200), barTop + i * l.px(28), w, l.px(18));
-                p.setPen(Qt::NoPen);
-                p.setBrush(i == 0 ? l.accent : QColor(200, 170, 90));
-                p.drawRect(bar);
-                p.setPen(l.ink);
-                p.drawText(QPointF(box.left(), bar.bottom() - l.px(3)), qs(c.label));
-                p.drawText(QPointF(bar.right() + l.px(6), bar.bottom() - l.px(3)), si(c.result.loadPower, QStringLiteral("W"), 3));
-            }
+            return;
         }
-    } else if (scene_ == Scene::Conclusion) {
+        // The same bell, the same strike: what the design choices do to the energy in the load.
+        struct Case {
+            QString name;
+            const BellTransientResult* run;
+        };
+        const std::vector<Case> cases = {{QStringLiteral("as designed"), &sd.detail},
+                                         {rg.helmholtz ? QStringLiteral("without the resonator") : QString(), &sd.withoutResonator},
+                                         {QStringLiteral("the %1 cantilever, not retuned").arg(si(sd.system.resonator.length, QStringLiteral("m"), 3)), &sd.untuned},
+                                         {QStringLiteral("%1 × the load").arg(sd.options.loadFactor, 0, 'g', 3), &sd.heavierLoad}};
         QStringList rows;
-        const BellTransientResult& t = d.transient;
-        if (focus_ == QLatin1String("limits")) {
-            rows << QStringLiteral("The source is prescribed: a tone of a given level; the bell's shell is not solved.");
-            rows << QStringLiteral("No Helmholtz resonator is part of this chain.");
-            rows << QStringLiteral("The air is not solved around the resonator: the field is the source's with the baffle's image;");
-            rows << QStringLiteral("  the face's radiation back is in the chain's ledger, not in the picture.");
-            rows << QStringLiteral("%1: one lumped bending mode (the modal model with three modes gives %2 here, %3).")
-                        .arg(qs(std::string(toString(r.fidelity))), si(d.modalDrive.loadPower, QStringLiteral("W"), 3),
-                             QStringLiteral("%1%2 %").arg(d.modalDrive.loadPower >= r.loadPower ? QStringLiteral("+") : QString()).arg(100.0 * (d.modalDrive.loadPower - r.loadPower) / r.loadPower, 0, 'f', 0));
-            rows << QStringLiteral("Linear piezoelectricity without dielectric loss; equipotential electrodes; leads not modelled.");
-            rows << QStringLiteral("Handbook constants (PZT-5A batches differ by 10-20 %); an illustrative design, nothing measured.");
-            table(p, l, QPointF(l.margin, l.px(250)), rows, QStringLiteral("Important limitations"));
-        } else {
-            const double eta = r.inputPower > 0.0 ? r.loadPower / r.inputPower : 0.0;
-            rows << row(QStringLiteral("input (sound's work on the face)"), si(r.inputPower, QStringLiteral("W"), 3) + QStringLiteral(" average; ") + si(t.work, QStringLiteral("J"), 3) +
-                                                                                  QStringLiteral(" over ") + si(t.duration, QStringLiteral("s"), 3) + QStringLiteral(" from rest"), 34);
-            rows << row(QStringLiteral("useful electrical (in the load)"), si(r.loadPower, QStringLiteral("W"), 3) + QStringLiteral(" average; ") + si(t.useful, QStringLiteral("J"), 3) +
-                                                                                 QStringLiteral(" over the run"), 34);
-            rows << row(QStringLiteral("conversion efficiency"), percent(eta) + QStringLiteral(" steady; ") + percent(t.work > 0 ? t.useful / t.work : 0.0) + QStringLiteral(" over the run from rest"), 34);
-            rows << row(QStringLiteral("  = load energy / work of the blocked pressure on the face; boundary: resonator, transducer, circuit"), QString(), 34);
-            rows << row(QStringLiteral("resonant frequency"), si(d.description.model.shortCircuitHz, QStringLiteral("Hz"), 4) + QStringLiteral(" short circuit, ") +
-                                                                   si(d.description.model.openCircuitHz, QStringLiteral("Hz"), 4) + QStringLiteral(" open; power peaks at ") +
-                                                                   si(d.responsePeak, QStringLiteral("Hz"), 4), 34);
-            rows << row(QStringLiteral("output power"), si(r.loadPower, QStringLiteral("W"), 3) + QStringLiteral(" average, ") + si(r.peakLoadPower, QStringLiteral("W"), 3) +
-                                                             QStringLiteral(" peak, ") + si(std::abs(r.voltage), QStringLiteral("V"), 3) + QStringLiteral(" amplitude"), 34);
-            const BellEnergyDiagnostics& run = d.runEnergy;
-            const BellEnergyDiagnostics& steady = d.steadyEnergy;
-            rows << row(QStringLiteral("energy-balance residual"), QStringLiteral("%1 relative over the run, largest %2 (%3)")
-                                                                        .arg(run.relativeResidual, 0, 'e', 1)
-                                                                        .arg(si(run.maxImbalance, QStringLiteral("J"), 2))
-                                                                        .arg(run.withinTolerance ? QStringLiteral("within tolerance") : QStringLiteral("NOT within tolerance")), 34);
-            rows << row(QStringLiteral("  steady state"), QStringLiteral("%1 relative (%2)")
-                                                              .arg(steady.relativeResidual, 0, 'e', 1)
-                                                              .arg(steady.withinTolerance ? QStringLiteral("within tolerance") : QStringLiteral("NOT within tolerance")), 34);
-            rows << row(QStringLiteral("model fidelity"), qs(std::string(toString(r.fidelity))), 34);
-            const QRectF card = table(p, l, QPointF(l.margin, l.px(250)), rows, QStringLiteral("Engineering conclusion: the reference design, calculated in this run"));
-            footnote(p, l, card, QStringLiteral("Fidelity: ") + qs(std::string(fidelityStatement(r.fidelity))));
+        rows << QStringLiteral("%1%2%3%4").arg(QString(), -40).arg(QStringLiteral("into the load"), -16).arg(QStringLiteral("sound's work in"), -19).arg(QStringLiteral("load / work in"));
+        double most = 0.0;
+        for (const Case& c : cases)
+            if (!c.name.isEmpty()) {
+                most = std::max(most, c.run->useful);
+                rows << QStringLiteral("%1%2%3%4").arg(c.name, -40).arg(si(c.run->useful, QStringLiteral("J"), 3), -16).arg(si(c.run->work, QStringLiteral("J"), 3), -19)
+                            .arg(c.run->work > 0.0 ? percent(c.run->useful / c.run->work) : QStringLiteral("-"));
+            }
+        const QRectF box = table(p, l, QPointF(0, l.px(300)), rows, QStringLiteral("one strike of the same bell, each chain solved in this run"), true, W - l.margin);
+        // Bars of the load energy on a logarithmic scale (they span orders of magnitude).
+        const double barTop = box.bottom() + l.px(20);
+        p.setFont(l.small);
+        int i = 0;
+        for (const Case& c : cases) {
+            if (c.name.isEmpty())
+                continue;
+            const double decades = 6.0;
+            const double frac = c.run->useful > 0.0 && most > 0.0 ? std::clamp(1.0 + std::log10(c.run->useful / most) / decades, 0.02, 1.0) : 0.02;
+            const QRectF bar(box.left() + l.px(250), barTop + i * l.px(28), (box.width() - l.px(300)) * frac, l.px(18));
+            p.setPen(Qt::NoPen);
+            p.setBrush(i == 0 ? l.accent : QColor(200, 170, 90));
+            p.drawRect(bar);
+            p.setPen(l.ink);
+            p.drawText(QPointF(box.left(), bar.bottom() - l.px(3)), c.name);
+            p.drawText(QPointF(bar.right() + l.px(6), bar.bottom() - l.px(3)), si(c.run->useful, QStringLiteral("J"), 3));
+            ++i;
         }
+        p.setPen(l.dim);
+        p.drawText(QPointF(box.left() + l.px(250), barTop + i * l.px(28) + l.px(12)), QStringLiteral("bars on a logarithmic scale: six decades"));
+        return;
+    }
+    if (scene_ == Scene::Conclusion) {
+        QStringList rows;
+        if (focus_ == QLatin1String("limits")) {
+            rows << QStringLiteral("An illustrative bronze hand bell (no particular bell copied); its damping is assumed, not measured.");
+            rows << QStringLiteral("The bell's sound: its %1 most strongly struck partials, each radiated by a full-wave run; ± %2 at the mouth from the grid.")
+                        .arg(rg.partials.size()).arg(percent(rg.faceUncertainty, 0));
+            rows << QStringLiteral("One-way coupling: the air does not act back on the bell, nor the cantilever on the resonator's cavity.");
+            if (rg.helmholtz)
+                rows << QStringLiteral("The Helmholtz resonator is lumped (neck and cavity small against the wavelength); its drawing follows its definition.");
+            rows << QStringLiteral("The cantilever is %1: one lumped bending mode, a lumped transducer and circuit.").arg(qs(std::string(toString(t.fidelity))));
+            rows << QStringLiteral("Linear piezoelectricity without dielectric loss; equipotential electrodes; leads and resistor schematic.");
+            rows << QStringLiteral("Handbook constants (PZT-5A batches differ by 10-20 %); nothing was measured.");
+            table(p, l, QPointF(l.margin, l.px(250)), rows, QStringLiteral("Important limitations"));
+            return;
+        }
+        rows << row(QStringLiteral("the strike"), si(rg.strikeEnergy, QStringLiteral("J"), 3) + QStringLiteral(" from the clapper, ") + si(rg.bellEnergy, QStringLiteral("J"), 3) + QStringLiteral(" into the bell"), 34);
+        if (sd.tunedPartial >= 0)
+            rows << row(QStringLiteral("the prime"), si(rg.partials[size_t(sd.tunedPartial)].frequency, QStringLiteral("Hz"), 4) + QStringLiteral(", rings for about ") +
+                                                         si(1.0 / (rg.partials[size_t(sd.tunedPartial)].dampingRatio * 2.0 * kPi * rg.partials[size_t(sd.tunedPartial)].frequency), QStringLiteral("s"), 2), 34);
+        rows << row(QStringLiteral("the sound"), si(rg.radiatedEnergy, QStringLiteral("J"), 3) + QStringLiteral(" radiated ± ") + percent(rg.powerUncertainty, 0) + QStringLiteral(", ") +
+                                                     si(sd.peakFacePressure, QStringLiteral("Pa"), 3) + QStringLiteral(" at the mouth ± ") + percent(rg.faceUncertainty, 0), 34);
+        if (rg.helmholtz)
+            rows << row(QStringLiteral("the resonator"), QStringLiteral("gain %1 at %2 with the cantilever acting back (%3 empty)").arg(rg.helmholtz->coupledGain, 0, 'f', 1).arg(si(rg.helmholtz->tunedTo, QStringLiteral("Hz"), 4)).arg(rg.helmholtz->gainAtPartial, 0, 'f', 0), 34);
+        rows << row(QStringLiteral("the cantilever"), si(sd.peakTip, QStringLiteral("m"), 3) + QStringLiteral(" largest tip deflection, ") + si(sd.peakVoltage, QStringLiteral("V"), 3) + QStringLiteral(" largest voltage"), 34);
+        rows << row(QStringLiteral("useful electrical energy"), si(rg.loadEnergy, QStringLiteral("J"), 3) + QStringLiteral(" in the load (largest power ") + si(sd.peakLoadPower, QStringLiteral("W"), 3) + QStringLiteral(")"), 34);
+        const double beamWork = rg.helmholtz ? rg.helmholtz->workOnBeam : rg.faceWork;
+        rows << row(QStringLiteral("conversion"), percent(beamWork > 0.0 ? rg.loadEnergy / beamWork : 0.0) + QStringLiteral(" of the work on the beam; ") +
+                                                      QStringLiteral("%1 % of the clapper's energy").arg(100.0 * rg.loadEnergy / std::max(1e-30, rg.strikeEnergy), 0, 'g', 2), 34);
+        rows << row(QStringLiteral("energy-balance residual"), QStringLiteral("strike %1; chain %2 relative").arg(si(rg.strike.residual, QStringLiteral("J"), 2)).arg(t.relativeResidual, 0, 'e', 1), 34);
+        const QRectF card = table(p, l, QPointF(l.margin, l.px(250)), rows, QStringLiteral("Engineering conclusion: one strike of the bell, calculated ") + (origin_.startsWith(QStringLiteral("calculated in")) ? QStringLiteral("in this run") : QStringLiteral("in this session")));
+        footnote(p, l, card, QStringLiteral("Fidelity: the bell's shell modes (20-node elements) and a Hertz strike; its sound by a full-wave run per partial; %1; the cantilever %2 (one lumped bending mode, a lumped transducer and circuit).")
+                                 .arg(rg.helmholtz ? QStringLiteral("a lumped Helmholtz resonator") : QStringLiteral("no resonator"), qs(std::string(toString(t.fidelity)))));
     }
 }
 
@@ -1839,7 +2525,7 @@ resonant::Status BellPresentationController::demoStep(const json& p, const QStri
     const auto says = [&]() -> Status {
         if (!p.contains("says"))
             return Status::success();
-        if (!data_)
+        if (!preview())
             return Status::failure("a narration states numbers before the calculation is done");
         json checked;
         Status s = checkSays(p["says"], checked);
@@ -1854,38 +2540,50 @@ resonant::Status BellPresentationController::demoStep(const json& p, const QStri
         return Status::success();
     }
     if (op == "await") {
-        if (isCurrent()) {
-            result = {{"status", status_.toStdString()}, {"seconds", data_->seconds}};
+        const Part part = p.value("part", std::string("ringing")) == "preview" ? Part::Preview : Part::Ringing;
+        if (partReady(part)) {
+            result = {{"status", status_.toStdString()}, {"part", part == Part::Preview ? "preview" : "ringing"}};
+            if (part == Part::Ringing)
+                result["seconds"] = struck_->seconds, result["origin"] = origin_.toStdString();
             return says();
         }
-        if (!pending_ && !prepare())
+        if (!isPreparing() && !prepare())
             return Status::failure("the calculation could not be started: " + status_.toStdString());
+        if (!isPreparing() && !partReady(part))
+            return Status::failure("the calculation is not running: " + status_.toStdString());
+        awaiting_ = part;
         waits = true;
-        result = {{"status", "waiting for the calculation"}};
+        result = {{"status", "waiting for the calculation"}, {"part", part == Part::Preview ? "preview" : "ringing"}};
         return Status::success();
     }
+    // Which part a step needs: the bell's scenes the preview, the others the whole calculation.
+    const auto needs = [&](Scene scene) { return scene == Scene::Overview || scene == Scene::Strike ? Part::Preview : Part::Ringing; };
     if (op == "show") {
-        if (!data_ && !pending_)
-            return Status::failure("nothing is calculated: a 'prepare' step comes first");
         const Scene previousScene = scene_;
         const QString previousFocus = focus_;
+        Scene next = scene_;
         if (p.contains("scene")) {
             const auto scene = sceneOf(p["scene"].get<std::string>());
             if (!scene)
                 return Status::failure("unknown scene '" + p["scene"].get<std::string>() + "'");
-            scene_ = *scene;
+            next = *scene;
         }
+        if (!partReady(needs(next)))
+            return Status::failure(std::string("the scene '") + sceneName(next) + "' needs a calculation that is not done: an 'await' step comes first");
+        scene_ = next;
         focus_ = qs(p.value("focus", std::string()));
+        if (p.contains("partial"))
+            partial_ = std::max(0, p["partial"].get<int>() - 1);  // narrated partials count from 1
         if (scene_ != previousScene || focus_ != previousFocus || !active_)
             sceneShown_.restart();
         if (p.contains("field"))
             fieldOpacity_ = std::clamp(p["field"].get<double>(), 0.0, 1.0);
         if (p.contains("clock")) {
             const std::string c = p["clock"].get<std::string>();
-            clock_ = c == "field" ? Clock::Field : c == "run" ? Clock::Run : Clock::Cycle;
+            clock_ = c == "strike" ? Clock::Strike : c == "ring" ? Clock::Ring : c == "run" ? Clock::Run : c == "mode" ? Clock::Mode : Clock::Cycle;
         }
         if (p.contains("time"))
-            time_ = std::max(0.0, p["time"].get<double>());
+            time_ = clock_ == Clock::Strike ? p["time"].get<double>() : std::max(0.0, p["time"].get<double>());
         if (p.contains("camera"))
             poseOf(p["camera"], render::CameraPose::of(viewport_->camera())).applyTo(viewport_->camera());
         if (!active_)
@@ -1897,20 +2595,31 @@ resonant::Status BellPresentationController::demoStep(const json& p, const QStri
         return says();
     }
     if (op == "play") {
-        if (!active_ || !data_)
+        if (!active_ || !partReady(needs(scene_)))
             return Status::failure("the presentation is not shown: a 'show' step after the calculation comes first");
         if (Status s = says(); !s)
             return s;
         Segment segment;
         segment.seconds = p.value("seconds", 4.0);
-        const std::string c = p.value("clock", std::string(clock_ == Clock::Field ? "field" : clock_ == Clock::Run ? "run" : "cycle"));
-        segment.clock = c == "field" ? Clock::Field : c == "run" ? Clock::Run : Clock::Cycle;
-        // Times in seconds; a cycle clock can also count periods of the drive; "end" is the end of the run.
-        const double period = 1.0 / data_->system.source.frequency;
+        static const std::map<std::string, Clock> clocks = {{"strike", Clock::Strike}, {"ring", Clock::Ring}, {"run", Clock::Run}, {"mode", Clock::Mode}, {"cycle", Clock::Cycle}};
+        const auto nameOf = [&](Clock c) {
+            for (const auto& [name, value] : clocks)
+                if (value == c)
+                    return name;
+            return std::string("cycle");
+        };
+        const std::string c = p.value("clock", nameOf(clock_));
+        if (!clocks.count(c))
+            return Status::failure("unknown clock '" + c + "'");
+        segment.clock = clocks.at(c);
+        if (p.contains("partial"))
+            partial_ = std::max(0, p["partial"].get<int>() - 1);
+        // Times in seconds ("end": the end of the ringing); the cycle clock can also count periods of the tuned partial.
+        const double period = struck_ ? 1.0 / struck_->driven.source.frequency : 0.0;
         const auto timeOf = [&](const char* seconds, const char* periods, double fallback) {
             if (p.contains(seconds)) {
                 if (p[seconds].is_string() && p[seconds].get<std::string>() == "end")
-                    return data_->transient.duration;
+                    return struck_ ? struck_->detail.duration : 0.0;
                 return p[seconds].get<double>();
             }
             if (p.contains(periods))
@@ -1919,10 +2628,11 @@ resonant::Status BellPresentationController::demoStep(const json& p, const QStri
         };
         segment.from = timeOf("from", "fromPeriods", segment.clock == clock_ ? time_ : 0.0);
         segment.to = timeOf("to", "toPeriods", segment.from);
-        // "periods": a length in periods of the drive from where the clock is, so the motion continues
-        // from one step to the next without a jump of phase.
+        // "periods" (cycle clock) or "cycles" (mode clock): a length from where the clock is, so the motion continues.
         if (p.contains("periods"))
             segment.to = segment.from + p["periods"].get<double>() * period;
+        if (p.contains("cycles"))
+            segment.to = segment.from + p["cycles"].get<double>();
         if (p.contains("camera"))
             segment.camera = poseOf(p["camera"], render::CameraPose::of(viewport_->camera()));
         if (p.contains("field"))
@@ -1935,8 +2645,26 @@ resonant::Status BellPresentationController::demoStep(const json& p, const QStri
         playSegment(segment);
         return Status::success();
     }
+    if (op == "sound") {
+        // The bell's computed sound at the listener, written into the run folder (a computed sound, RES-BELLDEMO-009).
+        if (!isCurrent())
+            return Status::failure("the bell's sound is not calculated yet: an 'await' step comes first");
+        const std::string file = p.value("file", std::string("hand-bell-listener.wav"));
+        if (file.empty() || file.find("..") != std::string::npos || file.find('/') != std::string::npos || file.size() < 5 || file.substr(file.size() - 4) != ".wav")
+            return Status::failure("the sound is written as a .wav file directly in the run folder");
+        const QString path = QDir(runDirectory).absoluteFilePath(qs(file));
+        std::string description;
+        if (Status s = writeHandBellSound(struck_->ringing, path.toStdString(), &description); !s)
+            return Status::failure("the bell's sound could not be written: " + s.message());
+        QFile f(path);
+        result = {{"file", file}, {"method", "hand-bell.computed-sound"}, {"bytes", f.size()}, {"sha256", demo::sha256OfFile(path.toStdString())}, {"exported", true},
+                  {"provenance", "computed"}, {"description", description},
+                  {"seconds", struck_->ringing.time.empty() ? 0.0 : struck_->ringing.time.back()},
+                  {"origin", origin_.toStdString()}};
+        return says();
+    }
     if (op == "export") {
-        if (!data_)
+        if (!preview())
             return Status::failure("nothing has been calculated yet");
         const std::string file = p.value("file", std::string("electric-bell-report.json"));
         const QString path = QDir(runDirectory).absoluteFilePath(qs(file));
@@ -1951,34 +2679,24 @@ resonant::Status BellPresentationController::demoStep(const json& p, const QStri
         return Status::success();
     }
     if (op == "expect") {
-        // Checks of the calculation itself: every balance and join within tolerance, the response from rest
-        // balanced and settled onto the steady state.
-        if (!data_)
-            return Status::failure("nothing has been calculated yet");
+        // Checks of the calculation itself: the strike's balance, the chain's balance, the radiation's uncertainty stated.
         if (!isCurrent())
-            return Status::failure("the result is stale: the project's system changed since it was calculated");
-        const BellDemonstration& d = *data_;
-        if (!d.drive.verified)
-            return Status::failure("the steady state's stage balances are not within tolerance");
-        for (const auto& c : d.conditions)
-            if (!c.result.verified)
-                return Status::failure("the operating condition '" + c.id + "' is not balanced within tolerance");
-        if (!d.steadyEnergy.withinTolerance)
-            return Status::failure("the steady state's energy balance is not within its tolerance: " + d.steadyEnergy.toleranceBasis);
-        if (!d.runEnergy.withinTolerance)
-            return Status::failure("the response from rest's energy balance is not within its tolerance: " + d.runEnergy.toleranceBasis);
+            return Status::failure("the struck bell is not calculated from the project's system as it is now");
+        const StruckBellDemonstration& d = *struck_;
+        const HandBellStrike& st = d.ringing.strike;
+        const double strikeLimit = p.value("maxStrikeResidual", 1e-6);
+        if (!(st.clapperEnergyIn > 0.0) || std::abs(st.residual) > strikeLimit * st.clapperEnergyIn)
+            return Status::failure("the strike's energy balance is not closed: residual " + std::to_string(st.residual) + " J");
         const double limit = p.value("maxRelativeResidual", 1e-6);
-        if (!d.transient.balanced || d.transient.relativeResidual > limit)
-            return Status::failure("the response from rest is not balanced: relative residual " + std::to_string(d.transient.relativeResidual));
-        double late = 0.0;
-        for (const auto& s : d.transient.samples)
-            if (s.time > 0.9 * d.transient.duration)
-                late = std::max(late, std::abs(s.tipDisplacement));
-        const double steady = std::abs(d.drive.tipDisplacement);
-        const double settle = steady > 0.0 ? std::abs(late - steady) / steady : 1.0;
-        if (settle > p.value("maxSettling", 0.02))
-            return Status::failure("the response from rest has not settled onto the steady state: " + std::to_string(settle));
-        result = {{"verified", true}, {"relativeResidual", d.transient.relativeResidual}, {"settling", settle}, {"conditions", d.conditions.size()}};
+        for (const BellTransientResult* t : {&d.ringing.chain, &d.detail, &d.untuned, &d.heavierLoad, &d.withoutResonator})
+            if (!t->balanced || t->relativeResidual > limit)
+                return Status::failure("a chain driven by the bell's sound is not balanced: relative residual " + std::to_string(t->relativeResidual));
+        if (!(d.ringing.faceUncertainty > 0.0) || !(d.ringing.powerUncertainty > 0.0))
+            return Status::failure("the radiated numbers carry no uncertainty (the resolution check did not run)");
+        if (std::abs(d.detail.useful - d.ringing.chain.useful) > 1e-9 * std::max(1e-30, d.ringing.chain.useful))
+            return Status::failure("the finely sampled chain is not the ringing's own solution");
+        result = {{"verified", true}, {"strikeResidual", st.residual}, {"relativeResidual", d.ringing.chain.relativeResidual},
+                  {"uncertainty", {{"face", d.ringing.faceUncertainty}, {"listener", d.ringing.listenerUncertainty}, {"power", d.ringing.powerUncertainty}}}};
         return says();
     }
     if (op == "close") {
