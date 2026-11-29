@@ -729,6 +729,28 @@ private:
     Session& s_;
 };
 
+// The Electric Bell (REQ-CHAT-20261128-069, RES-BELL-031): the catalog of operations, parameters,
+// materials and fidelities; the bell systems and design revisions the project keeps; and every
+// evaluation by name (coupling/ElectricBellOperations). Evaluations change nothing.
+class ElectricBellService {
+public:
+    explicit ElectricBellService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"systems": [...], "revisions": [...]}
+    Outcome<nlohmann::json> systems(const CallContext& c);
+    // {"operation", "system" | "inline", "changes", ...}: see coupling/ElectricBellOperations.h
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    Outcome<Mutation> setSystem(const CallContext& c, const nlohmann::json& definition);
+    Outcome<Mutation> deleteSystem(const CallContext& c, const std::string& id);
+    // {"id", "label", "system" | "inline", "changes", "parent", "provenance", "fidelity", "modes"}
+    Outcome<Mutation> keepRevision(const CallContext& c, const nlohmann::json& request);
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+};
+
 // Every service of one session.
 class Services {
 public:
@@ -756,6 +778,7 @@ public:
     MatterService matter;
     AdaptiveSystemsService adaptive;
     ApplicationService application;
+    ElectricBellService electricBell;
 
 private:
     Session& session_;

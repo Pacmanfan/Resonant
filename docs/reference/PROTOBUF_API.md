@@ -17,6 +17,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [ApplicationService](#applicationservice) (3 methods)
 - [ArrayService](#arrayservice) (4 methods)
 - [AuditService](#auditservice) (1 method)
+- [ElectricBellService](#electricbellservice) (6 methods)
 - [EmitterService](#emitterservice) (4 methods)
 - [EventService](#eventservice) (2 methods)
 - [FunctionalStructureService](#functionalstructureservice) (15 methods)
@@ -99,6 +100,19 @@ The audit trail of changes made through the API, the GUI's services and scripts.
 | Method | Request | Response | Description |
 |---|---|---|---|
 | `QueryAudit` | `QueryAuditRequest` | `QueryAuditResponse` | Audit records of changes and refused changes: the caller's own session's, or any session's with the admin permission. |
+
+## ElectricBellService
+
+The Electric Bell: an acoustic source, a piezoelectric resonator and an electrical load, with the energy followed from the sound to the load. The source is prescribed; results name their model fidelity (reduced-order, modal, spatially resolved) and what lies outside their accounting boundary.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DeleteElectricBellSystem` | `DeleteElectricBellSystemRequest` | `DeleteElectricBellSystemResponse` | Removes a system from the project, as an undoable change; its kept revisions stay. |
+| `EvaluateElectricBell` | `EvaluateElectricBellRequest` | `EvaluateElectricBellResponse` | One evaluation by name (harmonic, transient, sweep, validate, ledger, spatial, scene, ...). Nothing of the project is changed. |
+| `GetElectricBellCatalog` | `GetElectricBellCatalogRequest` | `GetElectricBellCatalogResponse` | The operations with their options, the parameters by path, tabulated materials, circuits and fidelities. |
+| `KeepElectricBellRevision` | `KeepElectricBellRevisionRequest` | `KeepElectricBellRevisionResponse` | Keeps a design revision with its settings, results and provenance; a kept revision is never overwritten. |
+| `ListElectricBellSystems` | `ListElectricBellSystemsRequest` | `ListElectricBellSystemsResponse` | The bell systems and design revisions the project keeps. |
+| `SetElectricBellSystem` | `SetElectricBellSystemRequest` | `SetElectricBellSystemResponse` | Stores a system in the project (replacing the one with the same id), as an undoable change. |
 
 ## EmitterService
 
@@ -1217,6 +1231,20 @@ Replaces the open project with a new, empty one. Refused (FAILED_PRECONDITION) w
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeleteElectricBellSystemRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `system_id` | `string` |  |
+
+### DeleteElectricBellSystemResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### DeleteFunctionalStructureRequest
 
 | Field | Type | Description |
@@ -1539,6 +1567,24 @@ operation: one of the matter capabilities' evaluations (elements, origins, histo
 | `options` | `google.protobuf.Struct` |  |
 
 ### EvaluateArchitectureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
+### EvaluateElectricBellRequest
+
+{"operation", "system" (an id in the project) or "inline" (a definition), "changes" by parameter path, options}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### EvaluateElectricBellResponse
+
+{"operation", "system", "fidelity", "result", "definition"}
 
 | Field | Type | Description |
 |---|---|---|
@@ -2192,6 +2238,21 @@ Geometry of an object: a kind of the geometry registry with its parameters (SI u
 | `header` | `ResponseHeader` |  |
 | `result` | `google.protobuf.Struct` |  |
 
+### GetElectricBellCatalogRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetElectricBellCatalogResponse
+
+Operations with their options, parameters by path, tabulated materials, circuits, source models, fidelities and the reference system.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` |  |
+
 ### GetEmitterRequest
 
 | Field | Type | Description |
@@ -2643,6 +2704,22 @@ job.updated (state or progress; progress events are throttled)
 |---|---|---|
 | `job` | `Job` |  |
 
+### KeepElectricBellRevisionRequest
+
+{"id", "label", "system" or "inline", "changes", "parent", "provenance", "fidelity", "modes"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `revision` | `google.protobuf.Struct` |  |
+
+### KeepElectricBellRevisionResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### ListAccountingRecordsRequest
 
 | Field | Type | Description |
@@ -2762,6 +2839,21 @@ Requests and responses of functionally architected matter (REQ-CHAT-20261127-001
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `methods` | repeated `google.protobuf.Struct` |  |
+
+### ListElectricBellSystemsRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### ListElectricBellSystemsResponse
+
+{"systems": [...], "revisions": [...]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `workspace` | `google.protobuf.Struct` |  |
 
 ### ListEmittersRequest
 
@@ -3787,6 +3879,22 @@ session.opened / closed
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `array` | `AcousticArray` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetElectricBellSystemRequest
+
+The definition (format resonant.electric-bell) with an id.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `system` | `google.protobuf.Struct` |  |
+
+### SetElectricBellSystemResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
 ### SetFunctionalStructureRequest

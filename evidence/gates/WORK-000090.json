@@ -1,0 +1,49 @@
+{
+ "work": "WORK-000090",
+ "runs": [
+  {
+   "at": "2026-11-29T22:13:46.837602+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000090",
+   "request": "2026-11-28-part-x-user-interface-integrat-req-chat-20261128-069.md",
+   "request_id": "REQ-CHAT-20261128-069",
+   "request_fingerprint": "e9466ac8343622bc9279149339218c68b94534b4cc72fc44304d4c4dedf717b1",
+   "request_code_paths": [
+    "proto/resonant/v1/electricbell/electric_bell_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_electric_bell_api.py",
+    "src/app/ElectricBellController.cpp",
+    "src/app/ElectricBellController.h",
+    "src/app/ElectricBellPanel.cpp",
+    "src/app/ElectricBellPanel.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/forms/ElectricBellPanel.ui",
+    "src/app/forms/MainWindow.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/ElectricBellOperations.cpp",
+    "src/core/coupling/ElectricBellOperations.h",
+    "src/core/services/ElectricBellServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_electric_bell_panel.cpp",
+    "tests/core/test_bell_operations.cpp",
+    "tests/core/test_bell_services.cpp"
+   ],
+   "test_runs": [
+    "20261129T165713-3230956"
+   ],
+   "evidence": [
+    "VER-000087"
+   ],
+   "head": "61b91a914c1a9c392798dc74ebf1b4b376088fc6",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "33 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

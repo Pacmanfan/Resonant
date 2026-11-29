@@ -861,3 +861,4 @@ energy in the load. The sound's dataset states the two-resolution uncertainty.
 | The struck hand bell: its modes, the strike, its sound from its surface, the chain it drives | tested (REQ-CHAT-20261129-006) |
 | The Helmholtz resonator between the struck bell and the cantilever | tested (REQ-CHAT-20261129-009) |
 | The bell's data in the visualization engine, one scene by domain | tested (REQ-CHAT-20261128-068) |
+| The Electric Bell in the service, the automation API, MCP and its panel | tested (REQ-CHAT-20261128-069) |
