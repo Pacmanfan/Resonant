@@ -138,6 +138,19 @@ def violations():
                                                              "electromagnetics", "thermal", "atomistic", "coupling", "acoustic_optimization"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: {path.parent.name} must not include <{match.group(1)}> "
                              f"(a physics domain); put the physics in the domain's adapter or action")
+    # The description of engineered wave structures (ADR-000241): unit cells, lattices, assemblies,
+    # reciprocal paths and band structures hold no physics; each wave domain applies its own
+    # equations to them, and the analyses are registered in coupling.
+    for path in sorted((ROOT / "src" / "core" / "metastructure").glob("*")):
+        if path.suffix not in (".h", ".cpp"):
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = INCLUDE.match(line)
+            if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
+                                                             "electromagnetics", "thermal", "atomistic", "coupling",
+                                                             "acoustic_optimization"):
+                found.append(f"{path.relative_to(ROOT)}:{number}: metastructure must not include <{match.group(1)}> "
+                             f"(a physics domain); the domain applies its equations to the description")
     # Domains do not include each other.
     domains = {"acoustics": "acoustic", "manipulators": "acoustic", "fdtd": "acoustic", "solvers": "acoustic",
                "acoustic_optimization": "acoustic",
