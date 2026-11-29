@@ -35,8 +35,9 @@ const std::vector<std::string>& stepActions()
         "project-action", // params: id (a workflow action: scene.set, em.steer, acoustics.focus, ...), params; one undoable change
         "experiment-data",// params: op (import-touchstone | compare), experiment, file; labelled measured or synthetic data
         "export",         // params: method (a read-only method of the automation contract), request (its JSON), file (in the run folder)
-        "animate",        // params: op (prepare | present | play | export | expect | close) of the project's wave experiment: calculates its
-                          //         configurations, shows their recorded time steps, plays a piece of simulated time with a camera move
+        "animate",        // params: op (prepare | await | move | present | play | export | expect | close) of the project's wave experiment:
+                          //         calculates its configurations (waiting, or in the background and awaited later), moves the camera,
+                          //         shows their recorded time steps, plays a piece of simulated time with a camera move
         "bell",           // params: op (prepare | await | show | play | export | expect | close) of the project's Electric Bell: calculates it in the
                           //         background, shows a scene, plays a clock with a camera move; `says` checks the numbers a narration states
     };

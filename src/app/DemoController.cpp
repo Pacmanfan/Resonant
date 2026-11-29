@@ -472,6 +472,8 @@ void DemoController::completeStep(bool ok, const QString& text, json result)
 void DemoController::finishRun(const QString& status, const QString& message)
 {
     clearWait();
+    if (status != QLatin1String("completed"))
+        window_.waveAnimation().cancel();  // a calculation the run started in the background ends with it
     holdTimer_.stop();
     wait_ = Wait::None;
     pending_.reset();
@@ -661,7 +663,8 @@ void DemoController::stop()
     if (wait_ == Wait::Animation) {
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
         window_.bellPresentation().cancel();
-        if (!window_.waveAnimation().isPreparing()) {
+        const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
+        if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
             finishStep(false, QStringLiteral("stopped by the user"));
         }
@@ -1026,9 +1029,10 @@ Status DemoController::doExport(const json& p, const DemoStep& step, json& resul
 
 void DemoController::captureFrame(bool final)
 {
-    // A recorded presentation moves by exactly one frame's playback time per captured frame.
+    // A recorded presentation moves by the time since the previous captured frame, which is how long the video
+    // holds that frame: the presentation runs on the video's clock and its stated playback rate is the video's.
     if (running_ && frameRate_ > 0.0 && window_.waveAnimation().frameLocked())
-        window_.waveAnimation().advance(1.0 / frameRate_);
+        window_.waveAnimation().advanceToFrame();
     if ((!running_ && !final) || frameRate_ <= 0.0)
         return;
     const int index = static_cast<int>(frameIndex_.size());
@@ -2166,20 +2170,27 @@ bool DemoController::beginAnimate(const json& p, const DemoStep& step, QString& 
     }
     wait_ = Wait::Animation;
     timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
-    const auto finish = [this, result](bool ok, const QString& message) {
+    const std::string op = str(p, "op");
+    const auto finish = [this, result, op](bool ok, const QString& message) {
         // From the event loop, so the last frame is on screen before the next step starts.
-        QTimer::singleShot(0, this, [this, ok, message, result] {
+        QTimer::singleShot(0, this, [this, ok, message, result, op] {
             if (!running_ || wait_ != Wait::Animation)
                 return;
             wait_ = Wait::None;
             json r = result;
             r["status"] = window_.waveAnimation().statusText().toStdString();
+            if (op == "prepare" || op == "await")
+                r["configurations"] = window_.waveAnimation().origins();  // computed in this run, or loaded from the cache
             finishStep(ok, message, r);
         });
     };
-    if (str(p, "op") == "prepare")
+    if (op == "prepare")
         connections_.append(connect(&animation, &WaveAnimationController::preparationFinished, this, [this, finish](bool ok) {
             finish(ok, ok ? QString() : window_.waveAnimation().statusText());
+        }));
+    else if (op == "await")
+        connections_.append(connect(&animation, &WaveAnimationController::awaitFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : QStringLiteral("the calculation ended without the results this step waits for: ") + window_.waveAnimation().statusText());
         }));
     else
         connections_.append(connect(&animation, &WaveAnimationController::segmentFinished, this, [finish] { finish(true, QString()); }));

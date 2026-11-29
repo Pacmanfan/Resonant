@@ -24,7 +24,7 @@
  },
  "screenshots": [],
  "notes": "demos/presenter_notes/demo-v-living-wave-engine.md",
- "durationMinutes": 5,
+ "durationMinutes": 3,
  "completion": [
   "every step done",
   "both configurations calculated and comparable",
@@ -38,7 +38,12 @@
   "the field is shown at every third cell of the simulation grid and one recorded time step per frame; time steps are never blended",
   "fluence and plane energy are plane-wave estimates; reflected and transmitted energy are not separated",
   "the volume display is blended over the frame and is not hidden by scene objects in front of it",
-  "video is assembled from the captured frames outside the application (docs/demos/VIDEO_PRODUCTION_GUIDE.md)"
+  "a recording's smoothness depends on how fast the machine captures frames (on integrated graphics three to ten per second); its length and the playback rates it states do not",
+  "the result cache lives in the running application only; a new session calculates again (in the background)",
+  "a recording's smoothness depends on how fast the machine captures frames (on integrated graphics three to ten per second); its length and the playback rates it states do not",
+  "the result cache lives in the running application only; a new session calculates again (in the background)",
+  "a recording's smoothness depends on how fast the machine captures frames (on integrated graphics three to ten per second); its length and the playback rates it states do not",
+  "the result cache lives in the running application only; a new session calculates again (in the background)"
  ],
  "remaining": [],
  "story": {

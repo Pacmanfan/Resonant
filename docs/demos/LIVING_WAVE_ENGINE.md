@@ -5,7 +5,8 @@
 Demonstration V of Demo Studio (`demo-v-living-wave-engine`), its reference
 study LWE-1 (`examples/living_wave_engine/lwe-1.resonant`) and the animated
 wave experiment behind them. Requirements: `docs/requirements/living_wave_engine.md`
-(RES-LWE-001..013). Decision: ADR-000245. Request: REQ-CHAT-20261128-182.
+(RES-LWE-001..014). Decisions: ADR-000245, ADR-000250 (the pace of the
+recording). Requests: REQ-CHAT-20261128-182, REQ-CHAT-20261129-001.
 
 Everything that moves on the screen is a time step the acoustic FDTD solver
 recorded. The sphere is the solver's own material map. Every number is read
@@ -17,7 +18,7 @@ from the two runs. Nothing is drawn by hand, and no focal point is placed.
   move through an engineered material.*), or the *Start the demonstration*
   button of the **Living Wave Engine** panel (Panels menu). The panel shows
   what will be calculated (cells, steps, memory, estimated time), the progress
-  and *Cancel* before anything is animated.
+  and *Cancel*; the demonstration does not wait for it (see below).
 - **From the command line:** `resonant --living-wave-engine` starts it when the
   window opens and leaves the result on screen; `resonant --run-demo
   demo-v-living-wave-engine` runs it unattended and exits (add `--demo-output
@@ -26,8 +27,11 @@ from the two runs. Nothing is drawn by hand, and no focal point is placed.
   and *Play*.
 
 The calculation is two full-wave runs of about ten million cells each. On the
-development machine each takes about a minute; nothing is shown as a result
-before both are in.
+development machine each takes about 12 s with CUDA (about a minute on the
+CPU). The demonstration starts both in the background with its second step,
+the engineered configuration first, and shows the set-up while they run; a
+step that needs a result waits for it only if it is not there yet. Nothing is
+shown as a result before it exists.
 
 ## Capability audit (RES-LWE-001)
 
@@ -175,10 +179,18 @@ on the frequency. The full-resolution run is recorded as evidence.
 - **Exposure**: each cell's integral of p² dt.
 - **Not shown**: phase (a transient has none), intensity vectors (the solver
   does not record the flux), isosurfaces.
-- **Time.** One second of playback shows 28 µs of simulated time at speed 1
-  (the run in twenty seconds). The solver's wall-clock time is shown in the
-  engineering mode. Frames are never blended in time: at slow speeds the same
-  recorded instant is shown for several frames.
+- **Time.** In free play one second of playback shows 28 µs of simulated
+  time at speed 1 (the run in twenty seconds). A demonstration's segment shows
+  its own span in its own duration. The overlay's *playback* line always
+  states the true rate, for example `1 s shows 12.9 µs (77 500× slow motion)`,
+  or that simulated time stands still while only the camera moves. The
+  solver's wall-clock time is shown in the engineering mode. Frames are never
+  blended in time: at slow speeds the same recorded instant is shown for
+  several frames.
+- **Origin.** Under the title, in every mode: *computed in this run*, or
+  *loaded from a cached computation of the same configuration (key …)*;
+  outside the cinematic mode with when it was computed, how long it took and
+  on which backend.
 - **Resolution.** The volume is sampled from every third cell of the
   simulation grid; the ray marcher's step count is a display setting. Neither
   changes a result.
@@ -186,19 +198,74 @@ on the frequency. The full-resolution run is recorded as evidence.
   it do not hide it. While a presentation is shown the scene's own meshes and
   markers are not drawn.
 
+## Background calculation and the session's cache (RES-LWE-011, -014)
+
+- `prepare` with `wait: false` starts the calculations and ends the step; the
+  configuration shown first (the engineered one) runs first.
+- `await` (optionally `configurations: ["engineered"]`) ends when those
+  configurations have current results. It records each one's origin in the
+  run manifest; while it waits, the overlay says what runs in the background.
+- `move` eases the camera for some seconds without any result: the opening
+  glides over the set-up while the solver works.
+- A completed result is kept in the running application, keyed by a SHA-256
+  of the project with the configuration applied (geometry, materials, source,
+  grid, solver settings; not its name or modification time), the frequency
+  scale, the requested backend and the application's version and build. A
+  later calculation of exactly that key (a repeated demonstration, the study
+  opened again, a change undone) takes the kept result at once. At most four
+  are kept (about 0.5 GB each at full resolution); nothing is written to
+  disk. `prepare` with `cache: false` calculates regardless.
+- Each configuration's material display levels use one scale, whichever
+  finishes first.
+
 ## Recording a video
 
 The existing pipeline (`docs/demos/VIDEO_PRODUCTION_GUIDE.md`):
 
 ```bash
-resonant --run-demo demo-v-living-wave-engine --demo-frames 30 --demo-output <folder>
+resonant --run-demo demo-v-living-wave-engine --presenter --window-size 1920x1080 --demo-video --demo-output <folder>
 ```
 
-While frames are captured the presentation advances by exactly one frame's
-playback time per captured frame, so the simulated time and the camera in the
-frames are those of a 30 frames-per-second playback whatever the machine's
-speed. The frames are the application window at the size it had at the start;
-the video is assembled from them outside the application.
+The video places every frame at the time it was captured. While recording,
+each captured frame advances the presentation by the time since the previous
+one, which is the time the video holds that frame: one second of the video is
+one second of playback, the segments last as long as the sequence says, and
+the playback line states the video's rate. Capturing a 1920 × 1080 window
+with the volume takes 90 to 490 ms per frame on the development machine's
+integrated graphics, so a recording has 3 to 11 distinct frames per second; a
+faster machine gives more frames, not a different length or rate.
+
+## Pacing (REQ-CHAT-20261129-001)
+
+The first narrated recording (sequence version 1) ran 11 min 27 s for about
+2.2 minutes of speech: the presentation advanced one 1/30 s of playback per
+captured frame while the video kept each frame for its 90 to 490 ms, and a
+progress bar was shown for 27 to 40 s. Played four times faster it ran
+3 min 17 s, the pace the owner chose; its overlay still said "×1". Version 2
+of the sequence keeps that pace on the video's clock:
+
+| Step | First recording (s) | 4× cut (s) | Sequence 2 (s) | Simulated span |
+|---|---|---|---|---|
+| progress bar / set-up | 40.0 | 26.5 | 16.5, while both runs calculate | none |
+| establish | 31.4 | 14.7 | 14.5 | none (camera) |
+| inside | 36.3 | 8.9 | 8.5 | none (camera) |
+| source | 33.5 | 5.2 | 4.0 | none (camera) |
+| generation | 66.3 | 11.4 | 9.0 | 0 to 56 µs |
+| approach | 41.7 | 8.3, backwards | 5.0 | 56 µs to the entry (80 µs) |
+| penetration | 74.8 | 19.2 | 17.0 | entry to exit (80 to 300 µs) |
+| focusing | 105.9 | 19.2 | 16.0 | exit to the target's peak (300 to 415 µs) |
+| wide | 47.6 | 6.1 | 6.0 | to the end (560 µs) |
+| peak orbit | 29.3 | 10.1 | 10.0 | none (peak map) |
+| comparison | 77.2 | 19.8 | 18.0 | the whole run |
+| comparison, peak | 29.1 | 10.2 | 10.0 | none (peak map) |
+| engineering | 24.5 | 8.2 | 7.5 | none |
+| analytical | 23.1 | 6.3 | 6.0 | none |
+
+A narrated step lasts as long as its segment or its narration, whichever is
+longer, and the segments were made about as long as their narration, so the
+voice runs while the wave and the camera move. The `approach` segment of
+version 1 played simulated time backwards (its start lay before the end of
+`generation`); `play` now refuses that unless a step says `backwards`.
 
 ## Hooks for previews and tests
 
@@ -207,8 +274,10 @@ Two environment variables, recorded with every run they affect:
 - `RESONANT_WAVE_EXPERIMENT_SCALE` — scales every frequency of the
   experiment's calculations (the panel's *Preview* is 0.5). The overlay and
   the report state the scale.
-- `RESONANT_WAVE_PLAYBACK_SCALE` — plays a demonstration's segments that many
-  times faster. It changes no result and no simulated time shown.
+- `RESONANT_WAVE_PLAYBACK_SCALE` — the demonstration's tempo: plays its
+  segments that many times faster. It changes no result and no simulated time
+  shown; the playback line states the rate it gives, and the report records
+  it (`display.demonstrationTempo`).
 
 ## Limitations
 
@@ -227,5 +296,9 @@ Two environment variables, recorded with every run they affect:
   materials); continuous material fields are not read by the FDTD grid.
 - Reflected and transmitted energy are not separated; fluence is an estimate.
 - No isosurfaces, no occlusion of the volume by scene objects, no video
-  encoding in the application.
+  encoding in the application (it runs `ffmpeg`).
+- A recording is as smooth as the machine captures; frame-exact offline
+  rendering is the planned frame scheduler (REQ-CHAT-20261128-041).
+- The result cache lasts as long as the application; a new session
+  calculates again, in the background.
 - The per-cell statistics cost a pass over the field every time step.

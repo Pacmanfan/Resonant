@@ -21,7 +21,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
-| V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 35 | 5 |
+| V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 42 | 3.5 |
 
 ## A. Resonant overview
