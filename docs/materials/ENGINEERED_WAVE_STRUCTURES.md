@@ -202,6 +202,69 @@ Fidelity: analytical unit-cell model. Limits: plane waves; ideal fluids with
 the stated attenuation; a solid layer is a fluid with its longitudinal speed,
 which is exact at normal incidence only.
 
+### Bloch waves of a periodic fluid (`acoustics/BlochAcoustics.h`, `metastructure/Dispersion.h`)
+
+For a cell repeated without end, a wave of the linear equations can be
+written as `p(x + a) = p(x) exp(i k.a)` for every lattice translation `a`
+(Bloch-Floquet), with the Bloch wavevector `k`. The equation is that of a
+heterogeneous fluid,
+
+    div( (1/rho) grad p ) + (w^2 / K) p = 0,
+
+with the density inside the divergence: this is what keeps the pressure and
+the normal velocity continuous at an interface. Writing
+`p = sum_G p_G exp(i (k+G).x)` over the reciprocal lattice gives, for each
+`k`, the Hermitian generalized eigenproblem
+
+    sum_G' s(G - G') (k+G).(k+G') p_G' = w^2 sum_G' e(G - G') p_G',
+
+with `s` and `e` the Fourier coefficients of `1/rho` and `1/K` over the cell,
+truncated to `N` harmonics per translation.
+
+What the truncation does, and how the error is measured:
+
+- **Two and three dimensions:** the Galerkin method on plane waves. Every
+  frequency is an upper bound that falls toward the exact value as `N`
+  grows; for discontinuous properties the error falls as `1/N`. It is small
+  for heavy inclusions in a light fluid (rods in air) and largest for light
+  inclusions in a heavy fluid (bubbles in water), where a warning is given.
+- **One dimension:** the inverse rule (the inverse of the coefficient matrix
+  of `rho`), which converges far faster for layers.
+- **Convergence:** each band structure carries the largest relative change
+  of its frequencies at the path's nodes against a coarser truncation.
+
+Assumptions, stated with every result: the infinite periodic cell; fluids
+without loss or flow; properties independent of frequency; solids as fluids.
+Refused, not approximated: rigid and pressure-release regions, embedded
+lumped resonators, interface conditions other than continuity. Attenuation
+is ignored, and the result says so. Fidelity: modal model.
+
+**Paths.** `highSymmetryPath` gives the usual path of each lattice kind:
+
+| Lattice | Path |
+|---|---|
+| chain | G - X |
+| square | G - X - M - G |
+| rectangular | G - X - S - Y - G |
+| triangular, hexagonal | G - M - K - G, with `K = (2 b1 + b2) / 3` |
+| cubic | G - X - M - G - R - X |
+| custom | G - A - C - B - G: a path, not known to bound the irreducible zone |
+
+A custom path is a list of labelled nodes in reduced coordinates.
+
+**Gaps.** `findBandGaps` reports the intervals without a mode at any sampled
+wavevector of the path: lower and upper edge, where they lie, width, and
+width relative to the centre. `findDirectionalGaps` does the same along one
+segment, and `partialGaps` lists the directional gaps that are not gaps of
+the whole path. A gap seen along one direction only is never reported as
+complete. `pathBoundsIrreducibleZone` says whether the path is the usual
+boundary of the lattice kind's irreducible zone, and `zoneGrid` gives
+wavevectors over the whole zone for a direct check.
+
+A band gap is a property of the infinite periodic cell. In a finite
+structure it appears as a band of low transmission whose depth grows with
+the number of cells.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has
