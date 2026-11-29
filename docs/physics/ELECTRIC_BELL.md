@@ -99,7 +99,7 @@ All values are SI.
 |---|---|
 | Acoustic source | model (monopole, dipole, plane wave), waveform (harmonic, tone burst, sweep), frequency, end frequency, pressure amplitude at 1 m, phase, duration, position, direction |
 | Propagation region | density, speed of sound, attenuation, ambient pressure |
-| Mechanical resonator | cantilever: length, width, layers (thickness, Young's modulus, Poisson ratio, density, loss factor), tip mass, damping ratio |
+| Mechanical resonator | cantilever: length, width, layers (thickness, Young's modulus, Poisson ratio, density, loss factor), tip mass, damping ratio, support stiffness |
 | Mounting | rigid baffle or small sealed housing; position, axis and face normal |
 | Piezoelectric transducer | per layer: d31, relative permittivity at constant stress, poling |
 | Electrodes | the span along the length, from the root |
@@ -250,10 +250,65 @@ face: "intensity times face area" is a reference, not a bound.
   lower the resonance by about 0.1 %.
 - Transient fields need a lossless medium.
 
+## The mechanical resonator
+
+**Requirements:** RES-BELL-007, -008 (REQ-CHAT-20261128-059)
+**Code:** `src/core/mechanics/BeamModes.{h,cpp}`, `src/core/mechanics/ModalHarvester.{h,cpp}`
+**Tests:** `tests/core/test_beam_modes.cpp`
+
+The reference structure is a layered cantilever. Its section gives a bending
+stiffness EI about the neutral axis and a mass per length m′, with every
+layer counted.
+
+### Modes
+
+Rayleigh-Ritz on
+
+V = ½ ∫ EI w″² dx + ½ k_r w′(0)²,  T = ½ ∫ m′ ẇ² dx + ½ M ẇ(L)²,
+
+with the basis ψ_i(s) = s^p P_i(2s − 1), s = x/L. p = 2 satisfies the clamped
+root; p = 1 serves a root held by a rotational spring k_r. Each mode is
+scaled to unit tip deflection.
+
+| Check | Reference |
+|---|---|
+| clamped-free frequencies and shapes, four modes | roots of 1 + cos x cosh x = 0, to 1e-6 |
+| modal mass with unit tip deflection | m′L/4 for every clamped-free mode |
+| tip mass M | 1 + cos x cosh x + (M/m′L) x (cos x sinh x − sin x cosh x) = 0 |
+| root spring k_r | (k_r L/EI)(1 + cos x cosh x) = x (sin x cosh x − cos x sinh x) |
+| modal truncation | Σ 1/k_n → L³/3EI; one mode carries 97.1 % |
+
+### The modal transducer
+
+For mode n and an electroded layer at distance z − z_n from the neutral axis:
+
+θ_n = e31 p b (z − z_n) [φ_n′(s_1) − φ_n′(s_0)] / L.
+
+The capacitance and the series or parallel connection are those of the
+lumped model. The second mode's curvature changes sign at s = 0.2165: a
+full-length electrode collects charge of both signs there, and an electrode
+that starts at the node couples to that mode more strongly.
+
+### The reference resonator
+
+| Quantity | Lumped (Rayleigh) | Modal |
+|---|---|---|
+| first resonance, short circuit | 224.2 Hz | 221.0 Hz |
+| second, third resonance | — | 1385 Hz, 3878 Hz |
+
+### Limits
+
+- Euler-Bernoulli bending: thin, no shear, no rotary inertia.
+- A uniform section; a narrow beam (no plate effects across the width).
+- A point tip mass; a rotational root spring only (the root does not
+  translate).
+- The same modal damping ratio for every mode.
+
 ## State of the chain
 
 | Step | State |
 |---|---|
 | The definition, its parameters and the reference configuration | tested (REQ-CHAT-20261128-057) |
 | The source's field, the load on the face and the face's radiation | tested (REQ-CHAT-20261128-058) |
+| The resonator's modes, the support's compliance and the modal transducer | tested (REQ-CHAT-20261128-059) |
 | The coupled response and the ledger | REQ-CHAT-20261128-062 and later |

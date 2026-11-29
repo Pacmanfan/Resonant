@@ -589,6 +589,8 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | Prescribed acoustic excitation: monopole, dipole, plane wave; harmonic, tone burst, sweep; exact pressure and velocity; transient fields (RES-BELL-004) | Tested | prescribed: no source dynamics; free field; transients in lossless media only |
 | The acoustic environment: density, speed of sound, attenuation, ambient pressure; air, water, the acoustic module's media; baffle or housing (RES-BELL-005) | Tested | no room, no finite-baffle diffraction |
 | Sound pressure loading a face, integrated in amplitude and phase, and the face's radiation resistance; `acoustic.pressure-to-structure` external (RES-BELL-006) | Tested | flat shielded rectangular face; radiation for k L < 1 only; added mass estimated, not applied; not an engine participant |
+| The resonator's bending modes by Rayleigh-Ritz: clamped or spring-held root, tip mass, layered section; frequencies, shapes, modal masses (RES-BELL-007) | Tested | Euler-Bernoulli, uniform section, narrow beam; a rotational root spring only |
+| The modal piezoelectric resonator: each mode's coupling from its slope across the electrode; strain-node cancellation (RES-BELL-008) | Tested | one damping ratio for all modes; the lumped model stays the reduced-order reference and is clamped |
 | The chain's response: the coupled solution, the ledger | Missing | REQ-CHAT-20261128-062 and later |
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`

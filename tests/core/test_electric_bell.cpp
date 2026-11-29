@@ -1,4 +1,4 @@
-// The Electric Bell (Prompt 30; REQ-CHAT-20261128-057, -058; RES-BELL-001..006, ADR-000242): the
+// The Electric Bell (Prompt 30; REQ-CHAT-20261128-057..059; RES-BELL-001..008, ADR-000242): the
 // system's definition, its validation, the reference configuration, its parameters, and the
 // acoustic stage (the source's field on the face).
 
@@ -367,4 +367,43 @@ TEST(ElectricBell, ThePressureLoadCouplingIsInTheCatalogAsImplementedOutsideTheE
             EXPECT_NE(m.limitations.find("added mass"), std::string::npos);
         }
     EXPECT_TRUE(found);
+}
+
+// --- the resonator's modes (REQ-CHAT-20261128-059, RES-BELL-007, -008) ----------------------
+
+TEST(ElectricBell, TheResonatorsModesFollowFromTheDefinition)
+{
+    const ElectricBellSystem ref = ElectricBellSystem::reference();
+    const BellDescription d = describeBell(ref).value();
+    auto modal = bellModalModel(ref, 3);
+    ASSERT_TRUE(modal.ok()) << modal.message();
+    // The first mode is the exact beam frequency; the lumped estimate is 1.5 % above it.
+    EXPECT_NEAR(modal.value().shortCircuitHz[0], d.model.eulerBernoulliHz, 1e-6 * d.model.eulerBernoulliHz);
+    EXPECT_NEAR(d.model.shortCircuitHz / modal.value().shortCircuitHz[0], 1.0147, 5e-4);
+    EXPECT_NEAR(modal.value().shortCircuitHz[1] / modal.value().shortCircuitHz[0], 6.2669, 1e-3);
+    EXPECT_EQ(modal.value().capacitance, d.model.capacitance);
+    // The mounting's compliance: a soft support lowers the modes; the definition carries it by path.
+    auto soft = withBellParameter(ref, "resonator.rootStiffness", 2.0);  // N m/rad, about 4 EI / L here
+    ASSERT_TRUE(soft.ok()) << soft.message();
+    auto softModal = bellModalModel(soft.value(), 3);
+    ASSERT_TRUE(softModal.ok());
+    EXPECT_LT(softModal.value().shortCircuitHz[0], 0.9 * modal.value().shortCircuitHz[0]);
+    EXPECT_GT(softModal.value().shortCircuitHz[0], 0.5 * modal.value().shortCircuitHz[0]);
+    // A very stiff support approaches the clamp.
+    auto stiff = bellModalModel(withBellParameter(ref, "resonator.rootStiffness", 1e6).value(), 1);
+    ASSERT_TRUE(stiff.ok());
+    EXPECT_NEAR(stiff.value().shortCircuitHz[0], modal.value().shortCircuitHz[0], 1e-4 * modal.value().shortCircuitHz[0]);
+    // The lumped description says that it ignores the compliance.
+    const BellDescription softDescription = describeBell(soft.value()).value();
+    EXPECT_EQ(softDescription.model.shortCircuitHz, d.model.shortCircuitHz);
+    bool said = false;
+    for (const auto& a : softDescription.assumptions)
+        said = said || a.find("rigidly clamped root") != std::string::npos;
+    EXPECT_TRUE(said);
+    EXPECT_FALSE(withBellParameter(ref, "resonator.rootStiffness", -1.0).ok());
+    // A tip mass lowers the first mode; the JSON form keeps the support.
+    auto tipped = bellModalModel(withBellParameter(ref, "resonator.tipMass", 1e-3).value(), 1);
+    ASSERT_TRUE(tipped.ok());
+    EXPECT_LT(tipped.value().shortCircuitHz[0], 0.7 * modal.value().shortCircuitHz[0]);
+    EXPECT_EQ(ElectricBellSystem::fromJson(soft.value().toJson()).value().resonator.rootStiffness, 2.0);
 }
