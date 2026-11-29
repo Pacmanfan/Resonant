@@ -8,6 +8,7 @@
 #include <cmath>
 #include <deque>
 #include <limits>
+#include <memory>
 #include <set>
 
 namespace resonant::oscillators {
@@ -683,6 +684,38 @@ Result<dynamics::StateModel> stateModel(const NonlinearNetwork& net)
     if (Status s = m.validate(); !s)
         return R::failure(s.message());
     return m;
+}
+
+Result<dynamics::Rhs> drivenField(const NonlinearNetwork& net, const HarmonicDrive& drive)
+{
+    using R = Result<dynamics::Rhs>;
+    if (Status s = net.validate(); !s)
+        return R::failure(s.message());
+    if (drive.coordinate < 0 || drive.coordinate >= net.linear.size())
+        return R::failure("the driven coordinate does not exist");
+    struct Work {
+        explicit Work(const NonlinearNetwork& n) : a(n), x(a.n), v(a.n), fn(a.n), rhs(a.n), acc(a.n) {}
+        Assembly a;
+        Eigen::VectorXd x, v, fn, rhs, acc;
+    };
+    const auto w = std::make_shared<Work>(net);
+    const int n = w->a.n, coordinate = drive.coordinate;
+    const double force = drive.amplitude, omega = drive.omega;
+    return dynamics::Rhs([w, n, coordinate, force, omega](double t, const dynamics::Vector& s, dynamics::Vector& ds) {
+        ds.resize(static_cast<size_t>(2 * n));
+        w->x = Eigen::Map<const Eigen::VectorXd>(s.data(), n);
+        w->v = Eigen::Map<const Eigen::VectorXd>(s.data() + n, n);
+        w->a.elementForces(w->x, w->v, w->fn);
+        w->rhs.noalias() = -(w->a.C * w->v);
+        w->rhs.noalias() -= w->a.K * w->x;
+        w->rhs -= w->fn;
+        w->rhs(coordinate) += force * std::cos(omega * t);
+        w->acc.noalias() = w->a.Minv * w->rhs;
+        for (int i = 0; i < n; ++i) {
+            ds[static_cast<size_t>(i)] = w->v(i);
+            ds[static_cast<size_t>(n + i)] = w->acc(i);
+        }
+    });
 }
 
 NonlinearNetwork duffingNetwork(const DuffingOscillator& d)

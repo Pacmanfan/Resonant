@@ -1,5 +1,7 @@
 #include "coupling/AdaptiveStudies.h"
 
+#include "coupling/AdaptiveStudySupport.h"
+
 #include "simulation/Job.h"
 
 #include <algorithm>
@@ -12,78 +14,13 @@ using RJ = Result<json>;
 
 namespace {
 
-// A JSON number that may be NaN or infinite (JSON has neither).
-json number(double v)
-{
-    if (std::isnan(v))
-        return nullptr;
-    if (std::isinf(v))
-        return v > 0 ? "inf" : "-inf";
-    return v;
-}
-
-double numberAt(const json& o, const char* key, double fallback)
-{
-    const auto it = o.find(key);
-    if (it == o.end() || it->is_null())
-        return fallback;
-    if (!it->is_number())
-        throw std::runtime_error(std::string("'") + key + "' must be a number");
-    return it->get<double>();
-}
-
-double required(const json& o, const char* key, const char* where)
-{
-    const auto it = o.find(key);
-    if (it == o.end() || !it->is_number())
-        throw std::runtime_error(std::string(where) + " needs the number '" + key + "'");
-    return it->get<double>();
-}
-
-void onlyKeys(const json& o, std::initializer_list<const char*> keys, const char* where)
-{
-    if (!o.is_object())
-        throw std::runtime_error(std::string(where) + " must be an object");
-    for (const auto& [key, value] : o.items()) {
-        bool known = false;
-        for (const char* k : keys)
-            known = known || key == k;
-        if (!known)
-            throw std::runtime_error(std::string(where) + " has no field '" + key + "'");
-    }
-}
-
-int coordinateIndex(const oscillators::NonlinearNetwork& net, const json& ref, const char* what)
-{
-    if (ref.is_null())
-        return -1;
-    if (ref.is_number_integer()) {
-        const int i = ref.get<int>();
-        if (i < 0 || i >= net.linear.size())
-            throw std::runtime_error(std::string(what) + " names the coordinate " + std::to_string(i) + ", which does not exist");
-        return i;
-    }
-    if (ref.is_string()) {
-        const auto it = std::find(net.linear.names.begin(), net.linear.names.end(), ref.get<std::string>());
-        if (it == net.linear.names.end())
-            throw std::runtime_error(std::string(what) + " names the coordinate '" + ref.get<std::string>() + "', which does not exist");
-        return static_cast<int>(it - net.linear.names.begin());
-    }
-    throw std::runtime_error(std::string(what) + ": a coordinate is given by its name or index");
-}
+using namespace adaptive;
 
 int fromIndex(const oscillators::NonlinearNetwork& net, const json& element, const char* what)
 {
     if (!element.contains("from") || element.at("from").is_null())
         throw std::runtime_error(std::string(what) + " needs a 'from' coordinate");
     return coordinateIndex(net, element.at("from"), what);
-}
-
-json coordinateName(const oscillators::NonlinearNetwork& net, int i)
-{
-    if (i < 0)
-        return nullptr;
-    return net.linear.names[static_cast<size_t>(i)];
 }
 
 std::vector<dynamics::SchedulePoint> schedule(const json& v, const char* what)
@@ -113,89 +50,11 @@ json scheduleJson(const std::vector<dynamics::SchedulePoint>& s)
 
 // --- nonlinear-transient -------------------------------------------------------------------
 
-struct TransientStudy {
-    oscillators::NonlinearNetwork network;
-    oscillators::NonlinearOptions options;
-    dynamics::Excitation excitation;
-    int coordinate = 0;
-    bool convergence = false;
-    int levels = 3;
-    double tolerance = 1e-3;
-    json normalized;
-};
+using TransientStudy = adaptive::TransientSetup;
 
 Result<TransientStudy> parseTransient(const json& study)
 {
-    using R = Result<TransientStudy>;
-    try {
-        onlyKeys(study, {"kind", "name", "id", "model", "initial", "excitation", "duration", "samples", "solver", "convergence", "escapeDisplacement"}, "a nonlinear-transient study");
-        TransientStudy t;
-        if (!study.contains("model"))
-            return R::failure("a nonlinear-transient study needs a model");
-        auto net = nonlinearNetworkFromJson(study.at("model"));
-        if (!net)
-            return R::failure(net.message());
-        t.network = net.take();
-        const int n = t.network.linear.size();
-        const json initial = study.value("initial", json::object());
-        onlyKeys(initial, {"displacement", "velocity"}, "the initial state");
-        t.options.x0 = initial.value("displacement", std::vector<double>(static_cast<size_t>(n), 0.0));
-        t.options.v0 = initial.value("velocity", std::vector<double>(static_cast<size_t>(n), 0.0));
-        if (static_cast<int>(t.options.x0.size()) != n || static_cast<int>(t.options.v0.size()) != n)
-            return R::failure("the initial state needs one displacement and one velocity per coordinate");
-        t.options.duration = required(study, "duration", "a nonlinear-transient study");
-        t.options.samples = study.value("samples", 400);
-        if (!(t.options.duration > 0.0) || t.options.samples < 1 || t.options.samples > 20000)
-            return R::failure("the duration must be positive and the samples between 1 and 20000");
-        auto solver = solverFromJson(study.value("solver", json::object()));
-        if (!solver)
-            return R::failure(solver.message());
-        t.options.solver = solver.value();
-        const json excitation = study.value("excitation", json::object());
-        auto ex = excitationFromJson(excitation);
-        if (!ex)
-            return R::failure(ex.message());
-        t.excitation = ex.take();
-        t.coordinate = excitation.contains("coordinate") ? coordinateIndex(t.network, excitation.at("coordinate"), "the excitation") : 0;
-        if (t.coordinate < 0)
-            return R::failure("the excitation acts on a coordinate, not on the ground");
-        // A softening Duffing oscillator: beyond one and a half times its hilltop the motion has escaped.
-        double escape = 0.0;
-        const json model = study.at("model");
-        if (model.value("type", std::string()) == "duffing" && model.value("cubic", 0.0) < 0.0)
-            escape = 1.5 * std::sqrt(model.value("stiffness", 1.0) / -model.value("cubic", 0.0));
-        t.options.escapeDisplacement = numberAt(study, "escapeDisplacement", escape);
-        if (t.options.escapeDisplacement < 0.0)
-            return R::failure("the escape displacement must not be negative");
-        if (study.contains("convergence")) {
-            const json c = study.at("convergence");
-            onlyKeys(c, {"levels", "tolerance"}, "the convergence study");
-            t.convergence = true;
-            t.levels = c.value("levels", 3);
-            t.tolerance = numberAt(c, "tolerance", 1e-3);
-            if (t.options.solver.method != dynamics::Method::RungeKutta4)
-                return R::failure("the step-convergence study halves a fixed step: it needs the method rk4");
-            if (t.levels < 2 || t.levels > 5 || !(t.tolerance > 0.0))
-                return R::failure("a convergence study has 2 to 5 levels and a positive tolerance");
-        }
-        t.normalized = {{"kind", "nonlinear-transient"},
-                        {"name", study.value("name", std::string("Nonlinear transient"))},
-                        {"model", toJson(t.network)},
-                        {"initial", {{"displacement", t.options.x0}, {"velocity", t.options.v0}}},
-                        {"excitation", toJson(t.excitation)},
-                        {"duration", t.options.duration},
-                        {"samples", t.options.samples},
-                        {"solver", toJson(t.options.solver)},
-                        {"escapeDisplacement", t.options.escapeDisplacement}};
-        t.normalized["excitation"]["coordinate"] = coordinateName(t.network, t.coordinate);
-        if (t.convergence)
-            t.normalized["convergence"] = {{"levels", t.levels}, {"tolerance", t.tolerance}};
-        if (study.contains("id"))
-            t.normalized["id"] = study.at("id");
-        return t;
-    } catch (const std::exception& e) {
-        return R::failure(e.what());
-    }
+    return parseTransientSetup(study, "nonlinear-transient", "Nonlinear transient", {});
 }
 
 RJ runTransient(const json& study, JobContext* context)
@@ -313,10 +172,121 @@ std::vector<AdaptiveStudyKind> buildKinds()
                          return t.value().normalized;
                      },
                      runTransient});
+    registerResponseStudyKinds(kinds);
     return kinds;
 }
 
 }  // namespace
+
+namespace adaptive {
+
+Result<TransientSetup> parseTransientSetup(const json& study, const char* kind, const char* defaultName, const std::vector<std::string>& extraKeys)
+{
+    using R = Result<TransientSetup>;
+    try {
+        if (!study.is_object())
+            return R::failure("a study is a JSON object");
+        for (const auto& [key, value] : study.items()) {
+            static const std::vector<std::string> own = {"kind", "name", "id", "model", "initial", "excitation", "duration", "samples", "solver", "convergence", "escapeDisplacement"};
+            if (std::find(own.begin(), own.end(), key) == own.end() && std::find(extraKeys.begin(), extraKeys.end(), key) == extraKeys.end())
+                return R::failure(std::string("a ") + kind + " study has no field '" + key + "'");
+        }
+        TransientSetup t;
+        if (!study.contains("model"))
+            return R::failure(std::string("a ") + kind + " study needs a model");
+        auto net = nonlinearNetworkFromJson(study.at("model"));
+        if (!net)
+            return R::failure(net.message());
+        t.network = net.take();
+        const int n = t.network.linear.size();
+        const json initial = study.value("initial", json::object());
+        onlyKeys(initial, {"displacement", "velocity"}, "the initial state");
+        t.options.x0 = initial.value("displacement", std::vector<double>(static_cast<size_t>(n), 0.0));
+        t.options.v0 = initial.value("velocity", std::vector<double>(static_cast<size_t>(n), 0.0));
+        if (static_cast<int>(t.options.x0.size()) != n || static_cast<int>(t.options.v0.size()) != n)
+            return R::failure("the initial state needs one displacement and one velocity per coordinate");
+        t.options.duration = required(study, "duration", "the study");
+        t.options.samples = study.value("samples", 400);
+        if (!(t.options.duration > 0.0) || t.options.samples < 1 || t.options.samples > 20000)
+            return R::failure("the duration must be positive and the samples between 1 and 20000");
+        auto solver = solverFromJson(study.value("solver", json::object()));
+        if (!solver)
+            return R::failure(solver.message());
+        t.options.solver = solver.value();
+        const json excitation = study.value("excitation", json::object());
+        auto ex = excitationFromJson(excitation);
+        if (!ex)
+            return R::failure(ex.message());
+        t.excitation = ex.take();
+        t.coordinate = excitation.contains("coordinate") ? coordinateIndex(t.network, excitation.at("coordinate"), "the excitation") : 0;
+        if (t.coordinate < 0)
+            return R::failure("the excitation acts on a coordinate, not on the ground");
+        // A softening Duffing oscillator: beyond one and a half times its hilltop the motion has escaped.
+        double escape = 0.0;
+        const json model = study.at("model");
+        if (model.value("type", std::string()) == "duffing" && model.value("cubic", 0.0) < 0.0)
+            escape = 1.5 * std::sqrt(model.value("stiffness", 1.0) / -model.value("cubic", 0.0));
+        t.options.escapeDisplacement = numberAt(study, "escapeDisplacement", escape);
+        if (t.options.escapeDisplacement < 0.0)
+            return R::failure("the escape displacement must not be negative");
+        if (study.contains("convergence")) {
+            const json c = study.at("convergence");
+            onlyKeys(c, {"levels", "tolerance"}, "the convergence study");
+            t.convergence = true;
+            t.levels = c.value("levels", 3);
+            t.tolerance = numberAt(c, "tolerance", 1e-3);
+            if (t.options.solver.method != dynamics::Method::RungeKutta4)
+                return R::failure("the step-convergence study halves a fixed step: it needs the method rk4");
+            if (t.levels < 2 || t.levels > 5 || !(t.tolerance > 0.0))
+                return R::failure("a convergence study has 2 to 5 levels and a positive tolerance");
+        }
+        t.normalized = {{"kind", kind},
+                        {"name", study.value("name", std::string(defaultName))},
+                        {"model", toJson(t.network)},
+                        {"initial", {{"displacement", t.options.x0}, {"velocity", t.options.v0}}},
+                        {"excitation", toJson(t.excitation)},
+                        {"duration", t.options.duration},
+                        {"samples", t.options.samples},
+                        {"solver", toJson(t.options.solver)},
+                        {"escapeDisplacement", t.options.escapeDisplacement}};
+        t.normalized["excitation"]["coordinate"] = coordinateName(t.network, t.coordinate);
+        if (t.convergence)
+            t.normalized["convergence"] = {{"levels", t.levels}, {"tolerance", t.tolerance}};
+        if (study.contains("id"))
+            t.normalized["id"] = study.at("id");
+        return t;
+    } catch (const std::exception& e) {
+        return R::failure(e.what());
+    }
+}
+
+int coordinateIndex(const oscillators::NonlinearNetwork& net, const json& ref, const char* what)
+{
+    if (ref.is_null())
+        return -1;
+    if (ref.is_number_integer()) {
+        const int i = ref.get<int>();
+        if (i < 0 || i >= net.linear.size())
+            throw std::runtime_error(std::string(what) + " names the coordinate " + std::to_string(i) + ", which does not exist");
+        return i;
+    }
+    if (ref.is_string()) {
+        const auto it = std::find(net.linear.names.begin(), net.linear.names.end(), ref.get<std::string>());
+        if (it == net.linear.names.end())
+            throw std::runtime_error(std::string(what) + " names the coordinate '" + ref.get<std::string>() + "', which does not exist");
+        return static_cast<int>(it - net.linear.names.begin());
+    }
+    throw std::runtime_error(std::string(what) + ": a coordinate is given by its name or index");
+}
+
+json coordinateName(const oscillators::NonlinearNetwork& net, int i)
+{
+    if (i < 0)
+        return nullptr;
+    return net.linear.names[static_cast<size_t>(i)];
+}
+
+}  // namespace adaptive
 
 const std::vector<AdaptiveStudyKind>& adaptiveStudyKinds()
 {

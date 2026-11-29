@@ -162,6 +162,11 @@ Result<SteadyState> steadyState(const NonlinearNetwork& network, const HarmonicD
 // structure only) and every element parameter.
 Result<dynamics::StateModel> stateModel(const NonlinearNetwork& network);
 
+// The network under F cos(omega t) on one coordinate as dx/dt = f(t, x), x = (displacements,
+// velocities): the same equations as the state model, with its work arrays allocated once
+// (for the many flows of shooting and continuation). One returned function serves one thread.
+Result<dynamics::Rhs> drivenField(const NonlinearNetwork& network, const HarmonicDrive& drive);
+
 // m x'' + c x' + k x + alpha x^3 = F(t): one coordinate "x", a cubic polynomial-stiffness element.
 NonlinearNetwork duffingNetwork(const DuffingOscillator& d);
 // The hilltops of a softening oscillator's potential, sqrt(k / |alpha|); 0 when hardening or linear.
