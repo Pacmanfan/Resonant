@@ -1347,7 +1347,7 @@ void MainWindow::connectDemos()
     });
     connect(demos_, &DemoController::stepStarted, this, [this, overlay](int index) {
         const auto& step = demos_->sequence().steps[static_cast<size_t>(index)];
-        overlay->setStep(index, demos_->stepCount(), QString::fromStdString(step.description), QString::fromStdString(step.notes));
+        overlay->setStep(index, demos_->stepCount(), QString::fromStdString(step.description), QString::fromStdString(resonant::demo::notesText(step)));
     });
     connect(demos_, &DemoController::waitingForPresenter, this, [overlay](int, const QString& text) {
         overlay->setWaiting(true);

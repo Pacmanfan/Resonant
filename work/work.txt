@@ -56,3 +56,4 @@ WORK-000051 | completed | Architectural families as geometry with their own rela
 WORK-000052 | completed | Bloch-Floquet analysis of periodic fluids and band gaps | completed/WORK-000052-bloch-floquet-analysis-of-periodic-fluid.md | RES-META-019, RES-META-020 | VER-000051
 WORK-000053 | completed | The Electric Bell: prescribed acoustic excitation, the environment and the pressure load on the face | completed/WORK-000053-the-electric-bell-prescribed-acoustic-ex.md | RES-BELL-004, RES-BELL-005, RES-BELL-006 | VER-000052
 WORK-000054 | completed | Resonance tracking with uncertainty, quality, latency and lock state | completed/WORK-000054-resonance-tracking-with-uncertainty-qual.md | RES-ADS-012, RES-ADS-013, RES-ADS-014 | VER-000054
+WORK-000059 | completed | Audio placement, notes in parts and subtitles for narrated demonstrations | completed/WORK-000059-audio-placement-notes-in-parts-and-subti.md | RES-DEMO-017 | VER-000060

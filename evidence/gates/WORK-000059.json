@@ -1,0 +1,43 @@
+{
+ "work": "WORK-000059",
+ "runs": [
+  {
+   "at": "2026-11-29T10:14:53.937432+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000059",
+   "request": "2026-11-28-part-viii-audio-and-narration--req-chat-20261128-043.md",
+   "request_id": "REQ-CHAT-20261128-043",
+   "request_fingerprint": "4a9dfd8f5bb77577020e1d2768084ee2f5c7bc9b56c3b6fd1b52880c33fc8033",
+   "request_code_paths": [
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/DemoStudioPanel.cpp",
+    "src/app/MainWindow.cpp",
+    "src/app/PresenterOverlay.cpp",
+    "src/app/PresenterOverlay.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/Narration.cpp",
+    "src/core/demo/Narration.h",
+    "src/core/demo/Recording.cpp",
+    "src/core/demo/Recording.h",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T045932-1685200"
+   ],
+   "evidence": [
+    "VER-000060"
+   ],
+   "head": "47f7ec954faa89429a95543d9a352f05738439cb",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "22 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstdint>
 #include <fstream>
 #include <iomanip>
@@ -71,7 +72,43 @@ std::string narrationProblem(const DemoStep& step)
     return {};
 }
 
+std::string notesText(const DemoStep& step)
+{
+    std::string text = step.notes;
+    const auto add = [&text](const std::string& line) { text += (text.empty() ? "" : "\n") + line; };
+    const StepNotes& n = step.notesParts;
+    for (const std::string& w : n.warnings)
+        add("Warning: " + w);
+    for (const std::string& p : n.talkingPoints)
+        add("- " + p);
+    if (!n.explanation.empty())
+        add("Explanation: " + n.explanation);
+    for (const std::string& r : n.keyResults)
+        add("Key result: " + r);
+    if (n.narrationSeconds > 0.0) {
+        char seconds[48];
+        std::snprintf(seconds, sizeof seconds, "Suggested narration: about %.0f s", n.narrationSeconds);
+        add(seconds);
+    }
+    return text;
+}
+
 namespace {
+// The level and place of a clip: a volume factor up to 4 and times up to a minute, never negative.
+std::string soundProblem(double volume, double fadeIn, double fadeOut, double first, double second)
+{
+    if (!(volume >= 0.0 && volume <= 4.0))
+        return "a volume is a factor between 0 and 4";
+    for (double t : {fadeIn, fadeOut, first, second})
+        if (!(t >= 0.0 && t <= 60.0))
+            return "delays, pauses, offsets and fades are between 0 and 60 seconds";
+    return {};
+}
+bool wavInsideResources(const std::string& file)
+{
+    return !file.empty() && file.front() != '/' && file.find("..") == std::string::npos && file.size() >= 5 && file.substr(file.size() - 4) == ".wav";
+}
+
 template <class T>
 std::vector<T> listOf(const json& j, const char* key)
 {
@@ -126,9 +163,28 @@ Status DemoSequence::validate() const
             const std::string& file = s.narration.audio;
             if (s.narration.text.empty())
                 return Status::failure(id + "/" + s.id + ": a narration recording needs the narration's text (it is what is shown)");
-            if (file.front() == '/' || file.find("..") != std::string::npos || file.size() < 5 || file.substr(file.size() - 4) != ".wav")
+            if (!wavInsideResources(file))
                 return Status::failure(id + "/" + s.id + ": a narration recording is a .wav file inside the resources (a relative path)");
         }
+        {
+            const StepNarration& n = s.narration;
+            const bool placed = n.delay != 0.0 || n.pauseAfter != 0.0 || n.volume != 1.0 || n.fadeIn != 0.0 || n.fadeOut != 0.0;
+            if (placed && narrationText(s).empty())
+                return Status::failure(id + "/" + s.id + ": a delay, pause, volume or fade needs a narration");
+            if (const std::string problem = soundProblem(n.volume, n.fadeIn, n.fadeOut, n.delay, n.pauseAfter); !problem.empty())
+                return Status::failure(id + "/" + s.id + ": narration - " + problem);
+        }
+        for (const StepSound& sound : s.sounds) {
+            if (!wavInsideResources(sound.file))
+                return Status::failure(id + "/" + s.id + ": a sound is a .wav file inside the resources (a relative path)");
+            // A sound is supplied material: the manifest must be able to say what it is.
+            if (sound.label.empty())
+                return Status::failure(id + "/" + s.id + ": a sound says what it is (label): it is supplied material, not application output");
+            if (const std::string problem = soundProblem(sound.volume, sound.fadeIn, sound.fadeOut, sound.offset, 0.0); !problem.empty())
+                return Status::failure(id + "/" + s.id + ": sound - " + problem);
+        }
+        if (s.notesParts.narrationSeconds < 0.0 || s.notesParts.narrationSeconds > 600.0)
+            return Status::failure(id + "/" + s.id + ": a suggested narration duration is between 0 and 600 seconds");
         if (s.action == "workspace")
             if (Status st = need("panel"); !st)
                 return st;
@@ -201,7 +257,20 @@ Result<DemoSequence> sequenceFromJson(const json& j)
             if (f != "stop" && f != "continue")
                 return R::failure(s.id + "/" + d.id + ": onFailure must be stop or continue");
             d.onFailure = f == "continue" ? FailureBehaviour::Continue : FailureBehaviour::Stop;
-            d.notes = step.value("notes", std::string());
+            if (step.contains("notes") && step["notes"].is_object()) {
+                // Notes in parts; "text" keeps the free text beside them.
+                const json& n = step["notes"];
+                d.notes = n.value("text", std::string());
+                d.notesParts.talkingPoints = listOf<std::string>(n, "talkingPoints");
+                d.notesParts.keyResults = listOf<std::string>(n, "keyResults");
+                d.notesParts.warnings = listOf<std::string>(n, "warnings");
+                d.notesParts.explanation = n.value("explanation", std::string());
+                d.notesParts.narrationSeconds = n.value("narrationSeconds", 0.0);
+            } else
+                d.notes = step.value("notes", std::string());
+            for (const json& sound : step.value("sounds", json::array()))
+                d.sounds.push_back({sound.value("file", std::string()), sound.value("label", std::string()), sound.value("offset", 0.0),
+                                    sound.value("volume", 1.0), sound.value("fadeIn", 0.0), sound.value("fadeOut", 0.0)});
             d.screenshot = step.value("screenshot", std::string());
             if (step.contains("caption")) {
                 const json& c = step["caption"];
@@ -215,9 +284,14 @@ Result<DemoSequence> sequenceFromJson(const json& j)
                 else if (n.is_object()) {
                     d.narration.text = n.value("text", std::string());
                     d.narration.audio = n.value("audio", std::string());
+                    d.narration.delay = n.value("delay", 0.0);
+                    d.narration.pauseAfter = n.value("pauseAfter", 0.0);
+                    d.narration.volume = n.value("volume", 1.0);
+                    d.narration.fadeIn = n.value("fadeIn", 0.0);
+                    d.narration.fadeOut = n.value("fadeOut", 0.0);
                 } else
                     return R::failure(s.id + "/" + d.id + ": a narration is a text or {text, audio}");
-                if (d.narration.text.empty())
+                if (d.narration.text.empty() && d.action != "pause")
                     return R::failure(s.id + "/" + d.id + ": a narration needs its text");
             }
             s.steps.push_back(std::move(d));
@@ -238,17 +312,68 @@ json toJson(const DemoSequence& s)
                      {"timeoutSeconds", d.timeoutSeconds}, {"onFailure", d.onFailure == FailureBehaviour::Continue ? "continue" : "stop"}};
         if (!d.expect.empty())
             step["expect"] = d.expect;
-        if (!d.notes.empty())
+        if (!d.notesParts.empty()) {
+            json notes = json::object();
+            if (!d.notes.empty())
+                notes["text"] = d.notes;
+            if (!d.notesParts.talkingPoints.empty())
+                notes["talkingPoints"] = d.notesParts.talkingPoints;
+            if (!d.notesParts.explanation.empty())
+                notes["explanation"] = d.notesParts.explanation;
+            if (!d.notesParts.keyResults.empty())
+                notes["keyResults"] = d.notesParts.keyResults;
+            if (!d.notesParts.warnings.empty())
+                notes["warnings"] = d.notesParts.warnings;
+            if (d.notesParts.narrationSeconds > 0.0)
+                notes["narrationSeconds"] = d.notesParts.narrationSeconds;
+            step["notes"] = notes;
+        } else if (!d.notes.empty())
             step["notes"] = d.notes;
+        if (!d.sounds.empty()) {
+            json sounds = json::array();
+            for (const StepSound& sound : d.sounds) {
+                json item = {{"file", sound.file}, {"label", sound.label}};
+                if (sound.offset != 0.0)
+                    item["offset"] = sound.offset;
+                if (sound.volume != 1.0)
+                    item["volume"] = sound.volume;
+                if (sound.fadeIn != 0.0)
+                    item["fadeIn"] = sound.fadeIn;
+                if (sound.fadeOut != 0.0)
+                    item["fadeOut"] = sound.fadeOut;
+                sounds.push_back(item);
+            }
+            step["sounds"] = sounds;
+        }
         if (!d.screenshot.empty())
             step["screenshot"] = d.screenshot;
         if (!d.caption.empty())
             step["caption"] = {{"text", d.caption}, {"provenance", d.provenance}};
-        if (!d.narration.text.empty()) {
-            if (d.narration.audio.empty())
-                step["narration"] = d.narration.text;
-            else
-                step["narration"] = {{"text", d.narration.text}, {"audio", d.narration.audio}};
+        {
+            const StepNarration& n = d.narration;
+            const bool placed = n.delay != 0.0 || n.pauseAfter != 0.0 || n.volume != 1.0 || n.fadeIn != 0.0 || n.fadeOut != 0.0;
+            if (n.text.empty() && !placed)
+                ;  // the step says nothing of its own
+            else if (n.audio.empty() && !placed)
+                step["narration"] = n.text;
+            else {
+                json narration = json::object();
+                if (!n.text.empty())
+                    narration["text"] = n.text;
+                if (!n.audio.empty())
+                    narration["audio"] = n.audio;
+                if (n.delay != 0.0)
+                    narration["delay"] = n.delay;
+                if (n.pauseAfter != 0.0)
+                    narration["pauseAfter"] = n.pauseAfter;
+                if (n.volume != 1.0)
+                    narration["volume"] = n.volume;
+                if (n.fadeIn != 0.0)
+                    narration["fadeIn"] = n.fadeIn;
+                if (n.fadeOut != 0.0)
+                    narration["fadeOut"] = n.fadeOut;
+                step["narration"] = narration;
+            }
         }
         steps.push_back(step);
     }
@@ -383,11 +508,17 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& root)
                 d.sequence = s.take();
                 // A recording a step names must be there: a missing voice-over is reported, not skipped.
                 bool missing = false;
-                for (const DemoStep& step : d.sequence.steps)
+                for (const DemoStep& step : d.sequence.steps) {
                     if (!step.narration.audio.empty() && !std::filesystem::exists(root / step.narration.audio)) {
                         library.errors.push_back(d.profile.id + "/" + step.id + ": the narration recording " + step.narration.audio + " does not exist");
                         missing = true;
                     }
+                    for (const StepSound& sound : step.sounds)
+                        if (!std::filesystem::exists(root / sound.file)) {
+                            library.errors.push_back(d.profile.id + "/" + step.id + ": the sound " + sound.file + " does not exist");
+                            missing = true;
+                        }
+                }
                 if (missing)
                     continue;
             }
@@ -422,6 +553,8 @@ json toJson(const DemoRun& r)
             step["caption"] = {{"text", s.caption}, {"provenance", s.provenance}};
         if (!s.narration.empty())
             step["narration"] = s.narration;
+        if (!s.sounds.empty())
+            step["sounds"] = s.sounds;
         steps.push_back(step);
     }
     json exports = json::array();
@@ -454,6 +587,8 @@ json toJson(const DemoRun& r)
         out["narration"] = r.narration;
     if (!r.video.empty())
         out["video"] = r.video;
+    if (!r.captions.empty())
+        out["captions"] = r.captions;
     if (!r.navigation.empty())
         out["navigation"] = r.navigation;
     if (!r.tour.empty())

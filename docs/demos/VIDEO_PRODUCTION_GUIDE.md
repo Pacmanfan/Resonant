@@ -42,6 +42,8 @@ program explicitly; the value `none` switches it off.
 | `frames/` and `frames/frames.json` | every captured frame with its time, step and caption |
 | `frames/video-frames.txt` | which frame the video shows when |
 | `narration/NNN-<step>.wav` | each narrated step's clip |
+| `sounds/NNN-<n>.wav` | a step's other sounds (supplied material, copied) |
+| `<demo id>.srt` | the narration as SubRip subtitles on the video's clock |
 
 **Timing.** A frame is placed at the time it was captured and a clip at the
 time its step began, so voice and picture agree even when a busy step delayed

@@ -32,10 +32,34 @@ enum class FailureBehaviour { Stop, Continue };
 // What a step says (RES-DEMO-013, ADR-000246): one text, shown on screen and spoken. `audio` is a
 // recorded voice-over of exactly this text (a WAV file, relative to the resource root); without
 // it the voice is synthesized when a synthesizer is installed, else the text is shown only.
+// Its place and level in the sound (RES-DEMO-017): `delay` after the step begins, `pauseAfter`
+// before the run goes on, `volume` as a factor, and fades at its ends.
 struct StepNarration {
     std::string text;
     std::string audio;
+    double delay = 0.0;       // seconds after the step begins
+    double pauseAfter = 0.0;  // seconds of silence after it
+    double volume = 1.0;      // 1: as recorded or synthesized
+    double fadeIn = 0.0, fadeOut = 0.0;  // seconds
     bool empty() const { return text.empty(); }
+};
+
+// A sound that belongs to a step and is not narration (RES-DEMO-017): a supplied WAV file,
+// placed `offset` seconds after the step begins. It is supplied material, never application
+// output, and what it is must be said in `label`.
+struct StepSound {
+    std::string file;   // a .wav inside the resources
+    std::string label;  // what it is ("a recording of ...", "music: ...")
+    double offset = 0.0, volume = 1.0, fadeIn = 0.0, fadeOut = 0.0;
+};
+
+// Presenter notes of a step, in parts (RES-DEMO-017). They are for the presenter, not the
+// audience: they are never shown in the narration overlay or spoken.
+struct StepNotes {
+    std::vector<std::string> talkingPoints, keyResults, warnings;
+    std::string explanation;        // the scientific explanation
+    double narrationSeconds = 0.0;  // the suggested duration of the narration; 0: none
+    bool empty() const { return talkingPoints.empty() && keyResults.empty() && warnings.empty() && explanation.empty() && narrationSeconds <= 0.0; }
 };
 
 struct DemoStep {
@@ -46,7 +70,9 @@ struct DemoStep {
     nlohmann::json expect = nlohmann::json::object();  // expected state after the step (checked)
     double timeoutSeconds = 60.0;                      // a bound for failure, never a reason for success
     FailureBehaviour onFailure = FailureBehaviour::Stop;
-    std::string notes;       // presenter notes
+    std::string notes;       // presenter notes (free text)
+    StepNotes notesParts;    // ... and in parts: talking points, explanation, key results, warnings, suggested duration
+    std::vector<StepSound> sounds;
     std::string screenshot;  // the screenshot this step illustrates (or captures)
     // What the viewer is told during the step and where it comes from (REQ-CHAT-20261128-011):
     // computed (by this run), idealized (a computed model with stated idealizations), synthetic
@@ -68,6 +94,8 @@ std::string narrationProvenance(const DemoStep& step);
 // The honesty rule a narration can be checked against mechanically: explanatory narration holds
 // no number (a number belongs to a step whose caption says where it comes from). Empty: fine.
 std::string narrationProblem(const DemoStep& step);
+// The presenter notes as one text: the free text, then each part under its heading.
+std::string notesText(const DemoStep& step);
 
 struct DemoSequence {
     std::string id;
@@ -167,6 +195,8 @@ struct StepRun {
     // The narration as it was given: {text, provenance, source (recorded|synthesized|none), file,
     // seconds, startSeconds, reason}. Empty: the step said nothing.
     nlohmann::json narration = nlohmann::json::object();
+    // The step's other sounds as they were placed: [{file, label, source: "supplied", startSeconds, seconds, ...}].
+    nlohmann::json sounds = nlohmann::json::array();
 };
 
 // A file a step wrote into the run folder (an `export`).
@@ -190,6 +220,7 @@ struct DemoRun {
     nlohmann::json frames = nlohmann::json::object();  // {fps, count, folder, index}: the frames captured at a fixed rate
     nlohmann::json narration = nlohmann::json::object();   // which voice was used, stated plainly (RES-DEMO-014)
     nlohmann::json video = nlohmann::json::object();       // the assembled video, or why there is none (RES-DEMO-015)
+    nlohmann::json captions = nlohmann::json::object();    // the subtitle file of the narration (RES-DEMO-017)
     nlohmann::json navigation = nlohmann::json::array();   // Back / Next of a live walk-through
     nlohmann::json tour = nlohmann::json::object();        // {id, stop, stops} when the run is a stop of a tour
 };

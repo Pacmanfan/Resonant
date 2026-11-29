@@ -404,6 +404,88 @@ TEST(DemoNarration, EveryBundledDemonstrationIsNarratedHonestly)
     EXPECT_NE(narrationText(g->sequence.steps.front()).find("synthetic"), std::string::npos);
 }
 
+// The place and level of a narration in the sound, a step's other sounds and its notes in parts
+// (REQ-CHAT-20261128-043, RES-DEMO-017).
+TEST(DemoNarration, ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds)
+{
+    auto s = sequenceFromJson(sequenceJson(
+        {{{"id", "say"}, {"action", "presenter"},
+          {"narration", {{"text", "After a moment, quietly."}, {"delay", 1.5}, {"pauseAfter", 0.75}, {"volume", 0.5}, {"fadeIn", 0.2}, {"fadeOut", 0.4}}},
+          {"sounds", {{{"file", "demos/audio/t/bell.wav"}, {"label", "a recording of a struck bell (supplied)"}, {"offset", 2.0}, {"volume", 0.8}, {"fadeOut", 1.0}}}}},
+         {{"id", "hold"}, {"action", "pause"}, {"params", {{"text", "An older pause."}}}, {"narration", {{"pauseAfter", 2.0}}}}}));
+    ASSERT_TRUE(s.ok()) << s.message();
+    const StepNarration& n = s.value().steps[0].narration;
+    EXPECT_DOUBLE_EQ(n.delay, 1.5);
+    EXPECT_DOUBLE_EQ(n.pauseAfter, 0.75);
+    EXPECT_DOUBLE_EQ(n.volume, 0.5);
+    EXPECT_DOUBLE_EQ(n.fadeIn, 0.2);
+    EXPECT_DOUBLE_EQ(n.fadeOut, 0.4);
+    ASSERT_EQ(s.value().steps[0].sounds.size(), 1u);
+    EXPECT_EQ(s.value().steps[0].sounds[0].label, "a recording of a struck bell (supplied)");
+    EXPECT_DOUBLE_EQ(s.value().steps[0].sounds[0].offset, 2.0);
+    // A pause keeps its own text and may still be placed.
+    EXPECT_EQ(narrationText(s.value().steps[1]), "An older pause.");
+    EXPECT_DOUBLE_EQ(s.value().steps[1].narration.pauseAfter, 2.0);
+    // A round trip keeps all of it, and a plain narration stays a plain text.
+    auto again = sequenceFromJson(toJson(s.value()));
+    ASSERT_TRUE(again.ok()) << again.message();
+    EXPECT_DOUBLE_EQ(again.value().steps[0].narration.volume, 0.5);
+    EXPECT_DOUBLE_EQ(again.value().steps[0].sounds[0].fadeOut, 1.0);
+    EXPECT_DOUBLE_EQ(again.value().steps[1].narration.pauseAfter, 2.0);
+
+    const auto refused = [](const json& step) {
+        auto r = sequenceFromJson(sequenceJson(json::array({step})));
+        return r.ok() ? std::string("accepted") : r.message();
+    };
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"narration", {{"text", "Too loud."}, {"volume", 9.0}}}}).find("between 0 and 4"), std::string::npos);
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"narration", {{"text", "Before it began."}, {"delay", -1.0}}}}).find("between 0 and 60 seconds"), std::string::npos);
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"narration", {{"text", "A long fade."}, {"fadeOut", 300.0}}}}).find("between 0 and 60 seconds"), std::string::npos);
+    // A sound is supplied material: it is a WAV inside the resources and says what it is.
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"file", "demos/audio/t/bell.wav"}}}}}).find("says what it is"), std::string::npos);
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"file", "/abs/bell.wav"}, {"label", "a bell"}}}}}).find(".wav file inside the resources"), std::string::npos);
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"file", "a.wav"}, {"label", "a bell"}, {"volume", -1.0}}}}}).find("sound - "), std::string::npos);
+}
+
+TEST(DemoNarration, PresenterNotesKeepTheirTextAndMayComeInParts)
+{
+    auto s = sequenceFromJson(sequenceJson(
+        {{{"id", "old"}, {"action", "presenter"}, {"notes", "Point at the element table."}},
+         {{"id", "parts"}, {"action", "presenter"},
+          {"notes", {{"text", "Slow down here."},
+                     {"talkingPoints", {"Same hardware, new phases.", "Nothing mechanical moves."}},
+                     {"explanation", "Each element's phase compensates its path length to the target."},
+                     {"keyResults", {"The focused peak is several times the uniform one."}},
+                     {"warnings", {"Free-field model: no reflections."}},
+                     {"narrationSeconds", 8}}}}}));
+    ASSERT_TRUE(s.ok()) << s.message();
+    // The existing notes are kept as they were.
+    EXPECT_EQ(s.value().steps[0].notes, "Point at the element table.");
+    EXPECT_TRUE(s.value().steps[0].notesParts.empty());
+    EXPECT_EQ(notesText(s.value().steps[0]), "Point at the element table.");
+    const DemoStep& parts = s.value().steps[1];
+    EXPECT_EQ(parts.notes, "Slow down here.");
+    EXPECT_EQ(parts.notesParts.talkingPoints.size(), 2u);
+    EXPECT_DOUBLE_EQ(parts.notesParts.narrationSeconds, 8.0);
+    // One text for the presenter: the free text, the warnings first, then the rest under their headings.
+    EXPECT_EQ(notesText(parts), "Slow down here.\n"
+                                "Warning: Free-field model: no reflections.\n"
+                                "- Same hardware, new phases.\n"
+                                "- Nothing mechanical moves.\n"
+                                "Explanation: Each element's phase compensates its path length to the target.\n"
+                                "Key result: The focused peak is several times the uniform one.\n"
+                                "Suggested narration: about 8 s");
+    // They survive a round trip in parts; plain notes stay a plain text.
+    const json again = toJson(s.value());
+    EXPECT_EQ(again["steps"][0]["notes"], "Point at the element table.");
+    EXPECT_EQ(again["steps"][1]["notes"]["warnings"][0], "Free-field model: no reflections.");
+    auto reread = sequenceFromJson(again);
+    ASSERT_TRUE(reread.ok()) << reread.message();
+    EXPECT_EQ(notesText(reread.value().steps[1]), notesText(parts));
+    // Notes are for the presenter: they are never the narration.
+    EXPECT_TRUE(narrationText(parts).empty());
+    EXPECT_FALSE(sequenceFromJson(sequenceJson({{{"id", "x"}, {"action", "presenter"}, {"notes", {{"narrationSeconds", -3}}}}})).ok());
+}
+
 // --- the video ------------------------------------------------------------------------------
 
 TEST(DemoRecording, FramesArePlacedAtTheirTimesAndClipsWhereTheirStepsBegan)
@@ -503,6 +585,44 @@ TEST(DemoRecording, WhatCannotMakeAVideoIsRefusedWithTheReason)
     EXPECT_NE(planVideo(request).message().find("step 'say'"), std::string::npos);
     request.clips = {{"say", "say.wav", 0.0, 0.0}};
     EXPECT_FALSE(planVideo(request).ok());
+}
+
+TEST(DemoRecording, AClipsLevelAndFadesShapeItBeforeItIsPlaced)
+{
+    VideoRequest request;
+    request.fps = 10.0;
+    request.frames = {{"a.png", 0.0}, {"b.png", 6.0}};
+    request.clips = {{"say", "narration/001-say.wav", 1.5, 4.0, 0.5, 0.2, 0.4}, {"bell", "sounds/001-1.wav", 2.0, 1.0}};
+    auto plan = planVideo(request);
+    ASSERT_TRUE(plan.ok()) << plan.message();
+    const std::string graph = *(std::find(plan.value().arguments.begin(), plan.value().arguments.end(), "-filter_complex") + 1);
+    // Fade in from its start, fade out to its end, its level, and only then its place in the run.
+    EXPECT_NE(graph.find("afade=t=in:st=0:d=0.200,afade=t=out:st=3.600:d=0.400,volume=0.500,adelay=1500:all=1[a1]"), std::string::npos) << graph;
+    // A clip left as it is gets no filter of its own.
+    EXPECT_NE(graph.find("channel_layouts=stereo,adelay=2000:all=1[a2]"), std::string::npos) << graph;
+    // A fade longer than the clip is the clip's whole length, not more.
+    request.clips = {{"short", "s.wav", 0.0, 0.3, 1.0, 2.0, 2.0}};
+    plan = planVideo(request);
+    ASSERT_TRUE(plan.ok());
+    const std::string cut = *(std::find(plan.value().arguments.begin(), plan.value().arguments.end(), "-filter_complex") + 1);
+    EXPECT_NE(cut.find("afade=t=in:st=0:d=0.300,afade=t=out:st=0.000:d=0.300,adelay=0"), std::string::npos) << cut;
+    request.clips = {{"bad", "s.wav", 0.0, 1.0, -1.0}};
+    EXPECT_FALSE(planVideo(request).ok());
+}
+
+// The narration as subtitles: SubRip, in time order, one cue at a time.
+TEST(DemoRecording, TheNarrationIsExportedAsSubRipSubtitles)
+{
+    const std::string srt = toSrt({{7.9, 12.0, "The focusing command calculates, for each element, the phase that makes its wave arrive at the target in step."},
+                                   {0.5, 3.75, "A linear array."},
+                                   {3600.0 + 62.5, 3600.0 + 65.0, "Much later."},
+                                   {12.0, 12.01, "Too short to read."},
+                                   {11.0, 13.0, ""}});
+    EXPECT_EQ(srt, "1\n00:00:00,500 --> 00:00:03,750\nA linear array.\n\n"
+                   // A long line is wrapped at spaces; a cue ends when the next one begins.
+                   "2\n00:00:07,900 --> 00:00:11,000\nThe focusing command calculates, for each\nelement, the phase that makes its wave\narrive at the target in step.\n\n"
+                   "3\n01:01:02,500 --> 01:01:05,000\nMuch later.\n\n");
+    EXPECT_TRUE(toSrt({}).empty());
 }
 
 TEST(DemoRecording, TheVideosOfATourAreJoinedInOrder)
