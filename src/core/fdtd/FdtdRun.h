@@ -45,6 +45,7 @@ struct Problem {
     GridSpec grid;
     std::vector<GridSource> sources;
     std::vector<ProbeSpec> probes;
+    std::vector<GridResonator> resonators;  // lumped resonators coupled to cells (CPU backend only)
     long steps = 0;
     Recording recording;
 };
@@ -73,6 +74,10 @@ struct RunOutput {
     double harmonicFrequencyHz = 0.0;
     double harmonicStart = 0.0, harmonicEnd = 0.0;  // s, the analysis window
     std::vector<double> energyTimes, energy;        // J (3D) or J/m (2D)
+    // Lumped resonators, in the order of the problem: the volume velocity at each step (sample n at time
+    // (n + 1/2) dt), and at the end the energy stored and the energy dissipated in the resistance.
+    std::vector<std::vector<double>> resonatorFlow;
+    std::vector<double> resonatorEnergy, resonatorDissipated;
     double peakPressure = 0.0;                      // largest |p| seen in the region at a sampled instant
     double elapsedSeconds = 0.0;
     double cellUpdatesPerSecond = 0.0;

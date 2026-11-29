@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..013`
+**Owner of:** `RES-BELL-001..015`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -278,4 +278,86 @@ energies, with its assumptions, warnings and what lies outside its boundary.
   and stored energy as separately integrated quantities. A balance outside
   its tolerance marks the result as not verified; the numbers are not
   adjusted.
-*Verification:* `Transduction.TheTransientSettlesToTheHarmonicSolutionAndItsBalanceConvergesWithTheStep`, `-AFreeDecayFollowsTheDampedOscillator`, `-ARectifierChargesItsStorageFromTheCoupledSystem`, `-APartitionedIterationAgreesWhenItConvergesAndIsRefusedWhenItDoesNot`, `ElectricBellResponse.ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`.
+*Verification:* `Transduction.TheTransientSettlesToTheHarmonicSolutionAndItsBalanceConvergesWithTheStep`, `-AFreeDecayFollowsTheDampedOscillator`, `-ARectifierChargesItsStorageFromTheCoupledSystem`, `-APartitionedIterationAgreesWhenItConvergesAndIsRefusedWhenItDoesNot`, `ElectricBellAccounting.ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`.
+
+### RES-BELL-014 — Energy pathways in the one ledger
+
+The chain's energy is accounted for in the existing conversion stages and
+ledger (`conversion/ConversionStage`, `accounting`), not in a second ledger.
+The accounting boundary is the resonator with its transducer and circuit.
+
+Every pathway Part V.1 names is reported with its domain, its role in the
+balance, its value and how it is computed, or why it lies outside the
+boundary:
+
+| Domain | Pathway | Role |
+|---|---|---|
+| acoustic | the source's radiated power | outside (a reference value) |
+| acoustic | incident sound on the face | outside (a reference value) |
+| acoustic | work of the blocked sound pressure on the moving face | input |
+| acoustic | reflection by the face held still; reflections from a room | outside (not computed) |
+| acoustic | sound re-radiated by the moving face | outgoing |
+| acoustic | transmission through the face | outside (the back is shielded) |
+| acoustic | absorption in the medium | outside (lowers the incident pressure) |
+| acoustic | acoustic energy into mechanical motion | internal |
+| mechanical | kinetic and elastic strain energy | stored |
+| mechanical | structural damping | dissipated |
+| mechanical | transfer into the piezoelectric coupling | internal |
+| electrical | field energy of the transducer's capacitance | stored |
+| electrical | capacitive storage in the load | stored |
+| electrical | diode dissipation (leads and electrodes ideal) | dissipated |
+| electrical | power in the load resistor | useful |
+| electrical | energy delivered to the storage capacitor | stored |
+| electrical | dielectric and piezoelectric loss | outside (not modelled) |
+
+A pathway the model does not compute has no value and the role "outside".
+Internal transfers join stages and are never counted as inputs or outputs of
+the whole. Every stage's balance comes from independently computed terms,
+and every join is checked. For a transient the cumulative terms are given
+in time and the chain holds the energies over the run, with the stored
+energy as a change. When the face's radiation cannot be computed the
+acoustic stage is reported as incomplete, never as verified.
+
+The accounting studies run the bell as a source (kind `electric-bell`: a
+system of the project by id, or inline; harmonic or transient;
+reduced-order or modal), and the result carries the solution and its
+diagnostics. A project keeps its bell systems in its extension
+`electricBell`.
+*Verification:* `ElectricBellAccounting.EveryEnergyPathwayIsAccountedForAndTheChainIsVerified`, `-EveryRequestedPathwayHasItsPlaceOrIsOutsideTheBoundary`, `-TheLedgerCarriesTheChainAndATransientsTermsInTime`, `-TheAccountingStudiesRunTheBellAsASource`, `-AProjectKeepsItsBellSystems`, `ElectricBellResponse.TheTransientRingsUpToTheHarmonicSolutionWithAClosedLedger`.
+
+### RES-BELL-015 — Efficiencies with their denominators, and balance diagnostics
+
+For the complete modelled system
+
+E_in = E_stored + E_useful + E_dissipated + E_outgoing + E_residual
+
+with E_in the sound's work on the face, E_stored the change of the energy
+held (zero over a period of a steady state), E_useful the energy in the load
+resistor, E_dissipated structural damping and diode loss, E_outgoing the
+re-radiated sound, and E_residual what the numerical solution leaves over.
+
+No efficiency is reported without its numerator, denominator, interval and
+boundary. Four ratios are given:
+- conversion efficiency: load power over the power the sound delivers to
+  the face;
+- transduction efficiency: load power over the power absorbed (delivered
+  minus re-radiated);
+- capture ratio: load power over incident intensity times face area, marked
+  as not an efficiency because a resonant absorber may exceed one;
+- fraction of the source's radiated power.
+
+Instantaneous power (in time, for a transient), average and peak power and
+the energy over a stated interval (a period of the steady state, or the run)
+are separate quantities. The most powerful and the most efficient operating
+points differ, and both are found.
+
+Diagnostics: the five terms of the balance; the absolute and relative
+residual; the largest imbalance over a run; the residual in time; the energy
+each domain holds and each domain's own balance, whose residuals add up to
+the whole's; the coupling transfer residuals (each join of the chain, what
+one stage passes on against what the next receives, and the structure to
+circuit transfer). Tolerances follow the formulation: rounding for the
+harmonic solution, the fourth-order step error for linear transients, the
+switching resolution for the rectifier. A balance outside its tolerance is a
+failed verification and is shown as one; the numbers are not renormalized.
+*Verification:* `ElectricBellAccounting.DiagnosticsGiveTheBalancesTermsAndTheToleranceWithItsReason`, `-EveryRequestedPathwayHasItsPlaceOrIsOutsideTheBoundary`, `-ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`, `-EveryEnergyPathwayIsAccountedForAndTheChainIsVerified`, `ElectricBellResponse.PowerPeaksInLoadAndFrequencyAndTheBestEfficiencyIsElsewhere`.
