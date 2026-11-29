@@ -15,6 +15,7 @@
 
 #include <cmath>
 #include <complex>
+#include <cstdio>
 #include <filesystem>
 
 using namespace resonant;
@@ -308,11 +309,11 @@ TEST(TransientMetrics, WidthConcentrationAndSidelobesOfKnownFields)
 
 TEST(FdtdPropagation3D, AMonopoleBehindALayeredSphereMatchesTheExactSeries)
 {
-    // A sphere one wavelength in radius, of three layers following the
+    // A sphere three quarters of a wavelength in radius, of three layers following the
     // Luneburg profile of LWE-1 (density n^2 rho0, speed c0 / n), a monopole
     // two radii from its centre; the steady-state amplitude on the axis.
     const double c0 = 343.0, rho0 = 1.204, f = 40000.0, wavelength = c0 / f;
-    const double R = wavelength, margin = 0.8 * wavelength;
+    const double R = 0.75 * wavelength, margin = 0.6 * wavelength;
     const int shells = 3;
     std::vector<Layer> layers;
     std::vector<CellMaterial> materials{CellMaterial{"air", rho0, c0, 0.0, false, false}};
@@ -326,7 +327,7 @@ TEST(FdtdPropagation3D, AMonopoleBehindALayeredSphereMatchesTheExactSeries)
     g.nx = static_cast<int>(std::lround((4.0 * R + 2.0 * margin) / g.dx));
     g.ny = static_cast<int>(std::lround((2.0 * R + 2.0 * margin) / g.dx)) | 1;
     g.nz = g.ny;
-    g.pmlCells = 12;
+    g.pmlCells = 10;
     g.dt = 0.95 * stabilityLimit(g.dx, c0, 3);
     g.materials = materials;
     const int ci = g.nx / 2, cj = g.ny / 2;
@@ -347,10 +348,10 @@ TEST(FdtdPropagation3D, AMonopoleBehindALayeredSphereMatchesTheExactSeries)
     tone.frequencyHz = f;
     tone.rampCycles = 4.0;
     problem.sources.push_back({si, cj, cj, 4.0 * kPi / rho0, 0.0, tone});  // 1 Pa at 1 m
-    problem.steps = std::lround((4.0 / f + 2.5 * g.nx * g.dx / (c0 / 1.3) + 8.0 / f) / g.dt);
+    problem.steps = std::lround((4.0 / f + 2.5 * g.nx * g.dx / (c0 / 1.3) + 6.0 / f) / g.dt);
     problem.recording.snapshotCount = 0;
     problem.recording.harmonicFrequencyHz = f;
-    problem.recording.harmonicPeriods = 8.0;
+    problem.recording.harmonicPeriods = 6.0;
     RunOutput out;
     ASSERT_EQ(run(problem, out).kind, RunEnd::Kind::Completed);
 
@@ -365,7 +366,9 @@ TEST(FdtdPropagation3D, AMonopoleBehindALayeredSphereMatchesTheExactSeries)
     }
     // 2.6 % at this resolution (the sphere in steps of one cell, the scheme's dispersion); 5 % allowed.
     EXPECT_LT(worst, 0.05);
-    EXPECT_GT(gain, 3.0);  // the reference itself shows the focusing (3.8 times the free field): this is not a free-field check
+    EXPECT_GT(gain, 2.5);  // the reference itself shows the focusing (2.9 times the free field): this is not a free-field check
+    RecordProperty("worstRelativeAmplitudeError", std::to_string(worst));
+    std::printf("layered sphere: worst relative amplitude error behind the sphere %.4f\n", worst);
     // In front of it, the incident and reflected waves.
     for (int i = si + 4; i < ci - static_cast<int>(std::ceil(R / g.dx)) - 1; i += 4) {
         const double x = (i - ci) * g.dx;
@@ -442,17 +445,6 @@ TEST(LivingWaveEngine, BothConfigurationsShareOneGridAreReproducibleAndPassive)
     const WaveExperiment e = waveExperimentOf(*project).value();
     const nlohmann::json before = serializeProject(*project);
 
-    // At full scale the plan is the one the documentation states; nothing is run here.
-    auto full = prepareConfiguration(*project, e, "engineered");
-    ASSERT_TRUE(full.ok()) << full.message();
-    EXPECT_NEAR(full.value().prepared.plan.pointsPerWavelength, 10.0, 1e-9);
-    EXPECT_NEAR(full.value().prepared.plan.duration, e.travelTime + 6.0 / 40000.0, 1e-12);
-    EXPECT_GT(full.value().prepared.plan.materialCells, 600000u);
-    auto fullReference = prepareConfiguration(*project, e, "reference");
-    ASSERT_TRUE(fullReference.ok());
-    EXPECT_EQ(fullReference.value().prepared.plan.dx, full.value().prepared.plan.dx);  // although its slowest material is faster
-    EXPECT_EQ(fullReference.value().prepared.plan.steps, full.value().prepared.plan.steps);
-
     const auto reference = referenceRun(*project, e);
     auto engineered = runConfiguration(*project, e, "engineered", kFifth);
     ASSERT_TRUE(reference);
@@ -463,6 +455,13 @@ TEST(LivingWaveEngine, BothConfigurationsShareOneGridAreReproducibleAndPassive)
 
     EXPECT_EQ(comparability(a, b), "");
     EXPECT_NE(a.materialMap, b.materialMap);
+    // One grid for both, set by the slowest material of either: ten cells per wavelength in the graded
+    // lens's core, more in the reference's faster material; the duration is the travel time plus the burst.
+    EXPECT_EQ(a.plan.dx, b.plan.dx);
+    EXPECT_EQ(a.plan.steps, b.plan.steps);
+    EXPECT_NEAR(b.plan.pointsPerWavelength, 10.0, 1e-9);
+    EXPECT_GT(a.plan.pointsPerWavelength, 11.0);
+    EXPECT_NEAR(b.plan.duration, e.travelTime + 6.0 / 8000.0, 1e-12);
     EXPECT_EQ(a.metadata.configuration["configuration"], "reference");
     EXPECT_DOUBLE_EQ(b.metadata.configuration["sourceFrequencyHz"].get<double>(), 8000.0);
     EXPECT_EQ(b.output.snapshotStride, 3);

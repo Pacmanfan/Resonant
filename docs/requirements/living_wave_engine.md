@@ -168,8 +168,10 @@ demonstration. Stopping it cancels its calculation.
 The acoustic FDTD solver's three-dimensional scheme with layered materials is
 checked against a solution that shares no code with it: the
 spherical-harmonic series of a monopole outside a sphere of concentric fluid
-layers. At ten cells per wavelength the steady-state amplitude behind the
-sphere agrees within 5 % (2.6 % found), in front of it within 3 %.
+layers (three of them, three quarters of a wavelength in radius). At ten
+cells per wavelength the steady-state amplitude behind the sphere agrees
+within 5 % (1.2 % found; 2.6 % at one wavelength of radius), in front of it
+within 3 %.
 *Verification:* `FdtdPropagation3D.AMonopoleBehindALayeredSphereMatchesTheExactSeries`;
 `docs/verification/REFERENCE_RESULTS.md`.
 

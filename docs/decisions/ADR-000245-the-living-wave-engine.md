@@ -88,7 +88,7 @@ The audit (`docs/demos/LIVING_WAVE_ENGINE.md`) found:
    a monopole outside a layered fluid sphere, implemented in the test.
 
 9. **The frequency of the experiment can be scaled** (a run option, recorded
-   with the run). The test suites run at a fifth of the frequency; the
+   with the run). The test suites run at a fifth or an eighth of the frequency; the
    full-resolution run is recorded as evidence.
 
 10. **The backend is requested explicitly.** The demonstration asks for the

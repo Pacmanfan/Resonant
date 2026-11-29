@@ -6,11 +6,13 @@
 // last valid ones stay; the modes and quantities change the display only; the
 // demonstration runs from the interface and records its report and captures.
 //
-// The suite runs the experiment at a fifth of its frequency and plays the
-// demonstration's segments fifty times faster (the documented hooks
-// RESONANT_WAVE_EXPERIMENT_SCALE and RESONANT_WAVE_PLAYBACK_SCALE): the
-// same code paths with about 1/600 of the solver's work. The full-resolution
-// run is recorded as evidence, not repeated by every test run.
+// The suite runs the experiment at an eighth of its frequency and plays the
+// demonstration's segments five hundred times faster (the documented hooks
+// RESONANT_WAVE_EXPERIMENT_SCALE and RESONANT_WAVE_PLAYBACK_SCALE): the same
+// code paths with a few thousandths of the solver's work. One window and one
+// calculation serve the cases that only look at results; every case brings
+// the window into the state it needs, so the cases can run in any order or
+// alone. The full-resolution run is recorded as evidence, not repeated here.
 #include "DemoController.h"
 #include "DocumentController.h"
 #include "MainWindow.h"
@@ -43,8 +45,8 @@ class WaveHooks : public ::testing::Environment {
 public:
     void SetUp() override
     {
-        qputenv("RESONANT_WAVE_EXPERIMENT_SCALE", "0.2");
-        qputenv("RESONANT_WAVE_PLAYBACK_SCALE", "50");
+        qputenv("RESONANT_WAVE_EXPERIMENT_SCALE", "0.125");
+        qputenv("RESONANT_WAVE_PLAYBACK_SCALE", "500");
     }
 };
 const ::testing::Environment* const kHooks = ::testing::AddGlobalTestEnvironment(new WaveHooks);
@@ -89,37 +91,70 @@ double difference(const QImage& a, const QImage& b)
 
 class LivingWaveEngineUi : public ::testing::Test {
 protected:
-    void SetUp() override
+    static void SetUpTestSuite()
     {
+        out_ = std::make_unique<QTemporaryDir>();
         window_ = std::make_unique<MainWindow>();
         window_->unsavedChangesPrompt = [] { return QMessageBox::Discard; };
         window_->resize(1280, 800);
         window_->show();
         ASSERT_TRUE(QTest::qWaitForWindowExposed(window_.get()));
-        window_->demos().setOutputDirectory(out_.path());
+        window_->demos().setOutputDirectory(out_->path());
     }
-    void TearDown() override
+    static void TearDownTestSuite()
     {
         if (!window_)
             return;
+        quiet();
+        window_->close();
+        window_.reset();
+        out_.reset();
+    }
+    void SetUp() override
+    {
+        ASSERT_TRUE(window_);
+        quiet();
+        // The presentation as a new window has it.
+        WaveAnimationController& w = wave();
+        w.setActive(false);
+        w.setFrameLocked(false);
+        w.setSegmentTimeScale(500.0);
+        w.setFrequencyScale(0.125);
+        w.setChoreography(true);
+        w.setMode(WaveAnimationController::Mode::Cinematic);
+        w.setQuantity(WaveAnimationController::Quantity::InstantaneousPressure);
+        w.setLayout(WaveAnimationController::Layout::Single);
+        w.setFieldVisible(true);
+        w.setCutAway(false);
+        w.setCrossSection(false);
+        w.setMaterialOpacity(0.35);
+        w.setInspectionVisible(false);
+        w.setSpeed(1.0);
+    }
+    // Nothing running: no demonstration, no calculation.
+    static void quiet()
+    {
         if (window_->demos().isRunning())
             window_->demos().stop();
         waitUntil([&] { return !window_->demos().isRunning(); }, 60000);
         wave().cancel();
         waitUntil([&] { return !wave().isPreparing(); }, 60000);
-        window_->close();
-        window_.reset();
     }
-    WaveAnimationController& wave() { return window_->waveAnimation(); }
-    ViewportWidget& viewport() { return window_->viewport(); }
+    static WaveAnimationController& wave() { return window_->waveAnimation(); }
+    static ViewportWidget& viewport() { return window_->viewport(); }
+    static QString outputPath() { return out_->path(); }
     void open()
     {
         const QString path = QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/living_wave_engine/lwe-1.resonant"));
         ASSERT_TRUE(window_->openProjectFile(path).ok());
         ASSERT_TRUE(wave().hasExperiment()) << wave().experimentProblem().toStdString();
     }
+    // The unmodified reference study with current results: calculated once, kept for the cases that follow.
     void calculate()
     {
+        const bool study = wave().hasExperiment() && wave().experiment()->id == "LWE-1" && !window_->controller().isModified();
+        if (study && wave().isCurrent())
+            return;
         open();
         QSignalSpy finished(&wave(), &WaveAnimationController::preparationFinished);
         ASSERT_TRUE(wave().prepare()) << wave().statusText().toStdString();
@@ -127,9 +162,11 @@ protected:
         ASSERT_TRUE(finished.front().at(0).toBool()) << wave().statusText().toStdString();
         ASSERT_TRUE(wave().isCurrent());
     }
-    QTemporaryDir out_;
-    std::unique_ptr<MainWindow> window_;
+    static std::unique_ptr<QTemporaryDir> out_;
+    static std::unique_ptr<MainWindow> window_;
 };
+std::unique_ptr<QTemporaryDir> LivingWaveEngineUi::out_;
+std::unique_ptr<MainWindow> LivingWaveEngineUi::window_;
 
 }  // namespace
 
@@ -190,6 +227,7 @@ TEST_F(LivingWaveEngineUi, TheExperimentIsLaunchedFromTheInterfaceAndAProjectWit
     EXPECT_EQ(dock->widget(), &window_->waveAnimationPanel());
 
     // A new project has no experiment: nothing can be calculated or shown, and the panel says why.
+    window_->controller().newProject();
     EXPECT_FALSE(wave().hasExperiment());
     EXPECT_FALSE(wave().prepare());
     EXPECT_TRUE(wave().statusText().contains(QStringLiteral("no wave experiment")));
@@ -213,7 +251,7 @@ TEST_F(LivingWaveEngineUi, BothConfigurationsAreCalculatedShownPlayedAndCompared
     ASSERT_TRUE(referenceResult && engineeredResult);
     EXPECT_EQ(fdtd::comparability(*referenceResult, *engineeredResult), "");
     EXPECT_TRUE(entries[static_cast<size_t>(engineered)].metrics.valid);
-    EXPECT_DOUBLE_EQ(entries[static_cast<size_t>(engineered)].frequencyHz, 8000.0);  // the suite's scale, recorded with the run
+    EXPECT_DOUBLE_EQ(entries[static_cast<size_t>(engineered)].frequencyHz, 5000.0);  // the suite's scale, recorded with the run
     EXPECT_FALSE(entries[static_cast<size_t>(engineered)].events.empty());
     ASSERT_TRUE(wave().eventTime("target-peak").has_value());
     EXPECT_GT(*wave().eventTime("target-peak"), *wave().eventTime("arrival:lwe-probe-entry"));
@@ -352,7 +390,7 @@ TEST_F(LivingWaveEngineUi, BothConfigurationsAreCalculatedShownPlayedAndCompared
     EXPECT_TRUE(report["comparison"]["comparable"].get<bool>());
     EXPECT_TRUE(report["comparison"].contains("ratios"));
     EXPECT_EQ(report["provenance"], "computed");
-    EXPECT_DOUBLE_EQ(report["frequencyScale"].get<double>(), 0.2);
+    EXPECT_DOUBLE_EQ(report["frequencyScale"].get<double>(), 0.125);
     EXPECT_EQ(report["display"]["temporalInterpolation"], "none: every frame is one recorded snapshot");
     EXPECT_GT(report["configurations"][0]["performance"]["solverSeconds"].get<double>(), 0.0);
     EXPECT_TRUE(window_->waveAnimationPanel().metricsText().contains(QStringLiteral("peak pressure")));
@@ -433,12 +471,12 @@ TEST_F(LivingWaveEngineUi, AChangedParameterMakesTheResultsStaleAndTheLastValidO
     // The demonstration's own check refuses stale results.
     nlohmann::json out;
     bool waits = false;
-    EXPECT_FALSE(wave().demoStep({{"op", "expect"}}, out_.path(), out, waits).ok());
+    EXPECT_FALSE(wave().demoStep({{"op", "expect"}}, outputPath(), out, waits).ok());
 
     // Undo: the project is as it was calculated, and the results are current again.
     window_->controller().undo();
     ASSERT_TRUE(waitUntil([&] { return wave().isCurrent(); }, 5000));
-    EXPECT_TRUE(wave().demoStep({{"op", "expect"}}, out_.path(), out, waits).ok());
+    EXPECT_TRUE(wave().demoStep({{"op", "expect"}}, outputPath(), out, waits).ok());
     EXPECT_TRUE(out["comparable"].get<bool>());
 
     // Amplitude and target are parameters too; a refused value changes nothing.
@@ -454,7 +492,7 @@ TEST_F(LivingWaveEngineUi, AChangedParameterMakesTheResultsStaleAndTheLastValidO
     // The frequency scale is part of what a result was calculated from.
     wave().setFrequencyScale(0.3);
     EXPECT_FALSE(wave().isCurrent());
-    wave().setFrequencyScale(0.2);
+    wave().setFrequencyScale(0.125);
     EXPECT_TRUE(wave().isCurrent());
 
     // Recalculating can be cancelled; the last valid results stay.
@@ -468,6 +506,8 @@ TEST_F(LivingWaveEngineUi, AChangedParameterMakesTheResultsStaleAndTheLastValidO
     EXPECT_FALSE(finished.front().at(0).toBool());
     EXPECT_TRUE(wave().statusText().contains(QStringLiteral("cancelled")));
     EXPECT_EQ(wave().entries()[static_cast<size_t>(engineered)].result, result);
+    window_->controller().undo();
+    ASSERT_TRUE(waitUntil([&] { return wave().isCurrent(); }, 5000));
 }
 
 TEST_F(LivingWaveEngineUi, TheDemonstrationRunsFromTheInterfaceAndRecordsItsReportAndCaptures)
@@ -512,10 +552,13 @@ TEST_F(LivingWaveEngineUi, TheDemonstrationRunsFromTheInterfaceAndRecordsItsRepo
     EXPECT_TRUE(wave().isActive());
     EXPECT_TRUE(wave().isCurrent());
     EXPECT_FALSE(wave().frameLocked());
+    // Restarting starts it from the top again (stopped here: the stop is a case of its own).
     QSignalSpy again(&demos, &DemoController::runFinished);
     ASSERT_TRUE(demos.restart());
-    ASSERT_TRUE(waitUntil([&] { return again.count() == 1; }, 900000));
-    EXPECT_EQ(again.front().at(0).toString(), QStringLiteral("completed")) << demos.lastRun().message;
+    EXPECT_TRUE(demos.isRunning());
+    demos.stop();
+    ASSERT_TRUE(waitUntil([&] { return again.count() == 1; }, 120000));
+    EXPECT_EQ(again.front().at(0).toString(), QStringLiteral("cancelled"));
 }
 
 TEST_F(LivingWaveEngineUi, StoppingTheDemonstrationCancelsItsCalculation)

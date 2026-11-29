@@ -145,7 +145,7 @@ Read with care:
 
 | What | How | Result |
 | --- | --- | --- |
-| The 3D scheme with layered materials | A monopole behind a three-layer Luneburg sphere one wavelength in radius, steady state, against the exact spherical-harmonic series (implemented in the test, no shared code) | Amplitude on the axis behind the sphere within 2.6 % at ten cells per wavelength (5 % allowed); in front within 3 % |
+| The 3D scheme with layered materials | A monopole behind a three-layer Luneburg sphere three quarters of a wavelength in radius, steady state, against the exact spherical-harmonic series (implemented in the test, no shared code) | Amplitude on the axis behind the sphere within 1.2 % at ten cells per wavelength (5 % allowed; 2.6 % was found at one wavelength of radius); in front within 3 % |
 | The uniform baseline | No sphere at all: the burst's peak pressure on the axis | A/r within 4 % plus the source's cell offset |
 | A null change | A sphere made of the surrounding medium | The peak-pressure map is unchanged (below 10⁻⁹ Pa) |
 | A material change | The uniform sphere against free field: the lag of the recording behind the sphere | (n − 1)·2R/c₀ = 26.7 µs within 25 % |
@@ -160,9 +160,9 @@ Read with care:
 | Stale results | A changed parameter, undo, cancel | Marked, kept, never shown as current |
 | The demonstration | From the interface, to completion, twice | Report with checksum, four captures |
 
-The core and GUI suites run the experiment at a fifth of its frequency (the
-same geometry 1.2 wavelengths across, about 1/600 of the work), which is a
-different physical case used only where the statement tested does not depend
+The core suite runs the experiment at a fifth of its frequency (the same
+geometry 1.2 wavelengths across, about 1/600 of the work) and the GUI suite at
+an eighth, which are different physical cases used only where the statement tested does not depend
 on the frequency. The full-resolution run is recorded as evidence.
 
 ## What is shown, and what is not (RES-LWE-006..010)
@@ -218,9 +218,9 @@ Two environment variables, recorded with every run they affect:
   measured.
 - The sphere is represented in steps of one cell; the source is a monopole in
   one cell, up to 0.87 cells from its nominal position.
-- The reference of the solver is at one wavelength of radius and three
-  layers; the demonstration's case (2.9 wavelengths, ten layers) is larger
-  than the referenced one.
+- The reference of the solver is at three quarters of a wavelength of radius
+  and three layers (and was also run at one wavelength); the demonstration's
+  case (2.9 wavelengths, ten layers) is larger than the referenced one.
 - CPU and CUDA runs agree to rounding, not bit for bit; the demonstration
   asks for the fastest available backend and records which one ran.
 - A graded structure must be built from uniform bodies (at most 254
