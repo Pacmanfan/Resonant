@@ -587,3 +587,4 @@ numbers are those computed; nothing is renormalized.
 | The electrical load: linear networks and the rectifier with storage | tested (REQ-CHAT-20261128-061) |
 | The coupled response in the frequency domain and in time, reduced-order and modal | tested (REQ-CHAT-20261128-062) |
 | The ledger through the accounting studies, time-dependent terms, diagnostics | tested (REQ-CHAT-20261128-063) |
+| Validation on any design: analytical references, convergence, independent formulations, conservation | tested (REQ-CHAT-20261128-064) |

@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..015`
+**Owner of:** `RES-BELL-001..017`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -361,3 +361,44 @@ harmonic solution, the fourth-order step error for linear transients, the
 switching resolution for the rectifier. A balance outside its tolerance is a
 failed verification and is shown as one; the numbers are not renormalized.
 *Verification:* `ElectricBellAccounting.DiagnosticsGiveTheBalancesTermsAndTheToleranceWithItsReason`, `-EveryRequestedPathwayHasItsPlaceOrIsOutsideTheBoundary`, `-ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`, `-EveryEnergyPathwayIsAccountedForAndTheChainIsVerified`, `ElectricBellResponse.PowerPeaksInLoadAndFrequencyAndTheBestEfficiencyIsElsewhere`.
+
+
+### RES-BELL-016 — Analytical validation and numerical convergence on the user's design
+
+A validation report is computed for any design, check by check, each with
+its reference, the expected and computed value, the error, the tolerance and
+a pass or fail:
+- **analytical:** the forced response against the scalar closed form of one
+  mode; the free decay of the damped resonator against the damped harmonic
+  oscillator; the charge on shorted electrodes; the open-circuit voltage;
+  the open- against the short-circuit resonance; the power in the resistor;
+- **convergence:** time-step refinement (fourth order or better in the
+  energy residual); the spatial resolution of the face's load (its
+  quadrature refined); modal truncation; mesh refinement where the model has
+  a mesh (the reduced-order and modal models have none, and say so);
+- **conservation:** the balance of the steady state and of the transient,
+  and of the rectifier where there is one.
+
+A check that does not apply to a design (no resistor, no electrical state, an
+attenuating medium for the transient, no mesh) is listed as not applicable
+with the reason. The coupling convergence is the partitioned iteration of
+RES-BELL-017. A failed check is reported as failed with its numbers.
+*Verification:* `ElectricBellValidation.TheReferencePassesEveryCheckWithItsNumbers`, `-ChecksThatDoNotApplyAreNamedAndOtherDesignsAreValidatedToo`.
+
+### RES-BELL-017 — Independent verification
+
+Selected results are verified by a second formulation, never by the same
+calculation run twice:
+- the frequency-domain solution against the time-domain integration;
+- the direct coupled solve against the partitioned iteration between
+  structure and circuit;
+- the load and the radiation, computed separately, against the absorption
+  cross-section they must give together;
+- the lumped resonator against the Euler-Bernoulli closed form, and the
+  modal resonator against the beam's characteristic equations.
+
+Each solver, model and coupling the milestone adds names its reference in
+the registry of independent references. No measurement of a real device
+exists; none is implied, and any reference dataset made from the model is
+labelled synthetic.
+*Verification:* `ElectricBellValidation.TheReferencePassesEveryCheckWithItsNumbers`, `ReferenceResults.EverySolverAnalysisModelAndCouplingHasAnIndependentReference`.

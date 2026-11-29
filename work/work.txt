@@ -66,3 +66,4 @@ WORK-000065 | completed | The Electric Bell: one transduction system and the cou
 WORK-000063 | completed | Local resonators coupled to the full-wave acoustic field | completed/WORK-000063-local-resonators-coupled-to-the-full-wav.md | RES-META-022 | VER-000065
 WORK-000069 | active | Explicit time limits for the core and GUI test groups | active/WORK-000069-explicit-time-limits-for-the-core-and-gu.md | REQ-DEVOPS-046 | pending
 WORK-000066 | completed | The Electric Bell: energy accounting in the one ledger, in time, with diagnostics | completed/WORK-000066-the-electric-bell-energy-accounting-in-t.md | RES-BELL-014, RES-BELL-015 | VER-000066
+WORK-000072 | completed | The Electric Bell: analytical validation, numerical convergence and independent verification | completed/WORK-000072-the-electric-bell-analytical-validation.md | RES-BELL-016, RES-BELL-017 | VER-000068
