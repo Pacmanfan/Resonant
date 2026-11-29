@@ -313,6 +313,48 @@ more than twice its share of the cell), `flat band` (group velocity below
 (deaf)`. Otherwise the mode is `unclassified`. The evidence is listed with
 every statement.
 
+### Local resonators (`fdtd/FdtdGrid.h`, `fdtd/StructureGrid.h`)
+
+A resonant inclusion can enter the full-wave solver in two ways.
+
+**As geometry.** A cavity with a neck, an open ring, a side channel are
+rigid regions of the unit cell; the solver computes their response like that
+of any other body. Nothing is added.
+
+**As a lumped resonator coupled to a cell.** An acoustic mass `M` in series
+with a resistance `R` and a compliance `C`, driven by the pressure of the
+cell it is attached to:
+
+    M dU/dt + R U + q / C = p_cell,      dq/dt = U,
+    dp_cell/dt = ... - K U / V_cell,
+
+with `U` the volume velocity into the resonator. `U` is stepped with the
+velocities and `q` with the pressure, the same leapfrog as the field, so the
+pair exchanges energy without drift; the resistance is taken with the mean
+of the old and the new flow.
+
+| Kind in the cell | Lumped values |
+|---|---|
+| `helmholtz` | `M = rho l / S` (neck length `l`, end corrections included by the user; neck area `S`), `C = V / (rho c^2)` |
+| `mass-spring`, `membrane` | on an area `S`: `M = m / S^2`, `C = S^2 / k`, `R = d / S^2` |
+| `side-branch` | refused: a tube is not a lumped element; build it as geometry |
+
+A `lossFactor` adds `R = eta sqrt(M / C)`. In a two-dimensional run the
+values are per metre along the invariant direction: the cell's `thickness`
+is the spacing of the resonators along it and is required.
+`structureResonators` takes the resonators of every cell of an assembly.
+
+The response is the solution of these equations together with the field. No
+notch is placed in a response: the resonance sits at `1 / (2 pi sqrt(M C))`
+shifted by the coupling, and it moves when the cavity, the neck, the mass or
+the stiffness change.
+
+Refused with the reason: a resonator in a cell that is not fluid; a
+resonator whose own frequency with the cell's stiffness the time step cannot
+follow; the CUDA backend. Fidelity: reduced-order model coupled to a
+transient spatial model. Valid while the resonator is small against the
+wavelength.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

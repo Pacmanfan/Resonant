@@ -16,9 +16,9 @@
 // many cells its smallest feature spans); a grid holds at most 255 materials,
 // so a continuous field is represented by levels, with the largest deviation
 // reported; solids are fluids with their density and longitudinal speed (no
-// shear waves); embedded lumped resonators and interface conditions other
-// than continuity are not placed in the grid by this function and are listed
-// as not represented.
+// shear waves); interface conditions other than continuity are not placed in the grid and
+// are listed as not represented; embedded lumped resonators are coupled to
+// the grid by structureResonators (a separate step, listed until it is taken).
 #include "acoustics/StructureMaterials.h"
 #include "fdtd/FdtdGrid.h"
 #include "metastructure/CellAssembly.h"
@@ -46,6 +46,19 @@ struct StructureGridReport {
 // or the grid would need more than 255 materials.
 Result<StructureGridReport> rasterizeStructure(const metastructure::ResolvedAssembly& structure, const acoustics::StructureMaterials& materials,
                                                const Vec3& gridOrigin, GridSpec& grid);
+
+// The lumped resonators of a structure's cells as resonators of the grid (FdtdGrid.h GridResonator), each
+// attached to the grid cell that holds its position, with the fluid of that cell:
+//   helmholtz    M = rho l / S (l: the neck's effective length, end corrections included by the caller),
+//                C = V / (rho c^2)
+//   mass-spring,
+//   membrane     a piston of area S: M = m / S^2, C = S^2 / k, and R = d / S^2 for a damping d (N s/m)
+//   side-branch  refused: a tube is not a lumped element; build it as geometry (a channel region)
+// A parameter "lossFactor" eta adds R = eta sqrt(M / C). In a two-dimensional grid the values are per metre
+// along the invariant direction: the cell's `thickness` is the spacing of the resonators along it and is
+// required. Call after the structure has been written into the grid (the host cell must be fluid).
+Result<std::vector<GridResonator>> structureResonators(const metastructure::ResolvedAssembly& structure, const acoustics::StructureMaterials& materials,
+                                                       const Vec3& gridOrigin, const GridSpec& grid);
 
 // A heterogeneous medium given as fields over the grid's cells.
 struct MediumSample {

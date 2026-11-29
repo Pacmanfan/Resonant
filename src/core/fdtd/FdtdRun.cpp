@@ -223,8 +223,15 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
         solver->addSource(s);
     }
 
+    if (!problem.resonators.empty() && grid.compute.backend == compute::ComputeBackend::Cuda)
+        return {RunEnd::Kind::Invalid, "lumped resonators are stepped by the CPU reference only: choose the CPU backend for this run"};
+    for (const GridResonator& r : problem.resonators)
+        if (const Status status = solver->addResonator(r); !status)
+            return {RunEnd::Kind::Invalid, status.message()};
+    FdtdSolver* const cpuSolver = solver.get();  // valid for the whole run: the stepper keeps the solver
     out = RunOutput{};
     out.dt = grid.dt;
+    out.resonatorFlow.assign(problem.resonators.size(), {});
     std::vector<std::array<int, 3>> probeCells;
     std::vector<size_t> paddedProbes;
     for (const ProbeSpec& p : problem.probes) {
@@ -292,7 +299,8 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
         if (!stepper->step(error))
             return failed(n);
         const double t = stepper->time();
-
+        for (size_t r = 0; r < problem.resonators.size(); ++r)
+            out.resonatorFlow[r].push_back(cpuSolver->resonatorVolumeVelocity(r));
         if (!problem.probes.empty()) {
             if (!stepper->probes(probeValues, error))
                 return failed(n);
@@ -355,6 +363,10 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     }
     if (harmonicCount > 0 && !stepper->harmonic(out.harmonic, error))
         return failed(problem.steps);
+    for (size_t r = 0; r < problem.resonators.size(); ++r) {
+        out.resonatorEnergy.push_back(cpuSolver->resonatorEnergy(r));
+        out.resonatorDissipated.push_back(cpuSolver->resonatorDissipated(r));
+    }
     out.exposure.assign(exposure.begin(), exposure.end());
     out.steps = problem.steps;
     out.elapsedSeconds = elapsed();

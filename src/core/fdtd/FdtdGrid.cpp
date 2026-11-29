@@ -275,6 +275,73 @@ void FdtdSolver::addSource(const GridSource& source)
     sources_.push_back({cell, source.strength * material.bulkModulus() * spec_.dt / cellVolume, source.delay, source.waveform, 0.0, 0.0});
 }
 
+double GridResonator::naturalFrequencyHz() const
+{
+    return acousticMass > 0.0 && compliance > 0.0 ? 1.0 / (6.283185307179586476925 * std::sqrt(acousticMass * compliance)) : 0.0;
+}
+
+Status FdtdSolver::addResonator(const GridResonator& r)
+{
+    const std::string name = r.label.empty() ? std::string("a resonator") : "resonator '" + r.label + "'";
+    if (r.i < 0 || r.i >= spec_.nx || r.j < 0 || r.j >= spec_.ny || r.k < 0 || r.k >= spec_.nz)
+        return Status::failure(name + " lies outside the grid");
+    const size_t cell = index(r.i + padLo_[0], r.j + padLo_[1], r.k + padLo_[2]);
+    const CellMaterial& material = spec_.materials[material_[cell]];
+    if (!material.isFluid())
+        return Status::failure(name + " is attached to a cell that is not fluid");
+    if (!(r.acousticMass > 0.0) || !(r.compliance > 0.0) || !(r.resistance >= 0.0) || !std::isfinite(r.acousticMass) ||
+        !std::isfinite(r.compliance) || !std::isfinite(r.resistance))
+        return Status::failure(name + " needs a positive acoustic mass and compliance and a non-negative resistance");
+    const double cellVolume = spec_.is2D() ? spec_.dx * spec_.dx : spec_.dx * spec_.dx * spec_.dx;
+    // The mass moves against its own compliance and the cell's (K / V_cell), in series with the grid. The
+    // leapfrog pair is stable while that frequency times the step stays below 2; a margin is kept.
+    const double stiffness = 1.0 / r.compliance + material.bulkModulus() / cellVolume;
+    const double limit = 1.6 / std::sqrt(stiffness / r.acousticMass);
+    if (spec_.dt > limit)
+        return Status::failure(name + ": the time step " + std::to_string(spec_.dt) + " s is too long for it (limit " + std::to_string(limit) +
+                               " s): its acoustic mass is too small for the cell it is attached to; use a larger mass (a narrower or "
+                               "longer neck) or a coarser cell");
+    ActiveResonator a;
+    a.cell = cell;
+    a.mass = r.acousticMass;
+    a.resistance = r.resistance;
+    a.compliance = r.compliance;
+    a.sink = material.bulkModulus() * spec_.dt / cellVolume;
+    resonators_.push_back(a);
+    return Status::success();
+}
+
+double FdtdSolver::resonatorEnergy(size_t n) const
+{
+    // Kinetic energy with the flow half a step before and half a step after the stored pressure, as the
+    // field's own (see energy()); the later one follows from the present state.
+    const ActiveResonator& r = resonators_[n];
+    const double a = 0.5 * spec_.dt * r.resistance / r.mass;
+    const double next = ((1.0 - a) * r.flow + spec_.dt / r.mass * (p_[r.cell] - r.volume / r.compliance)) / (1.0 + a);
+    return 0.5 * r.mass * r.flow * next + 0.5 * r.volume * r.volume / r.compliance;
+}
+
+void FdtdSolver::advanceResonatorFlow()
+{
+    for (ActiveResonator& r : resonators_) {
+        // Resistance by the average of the old and the new flow (unconditionally stable in R).
+        const double a = 0.5 * spec_.dt * r.resistance / r.mass;
+        const double next = ((1.0 - a) * r.flow + spec_.dt / r.mass * (p_[r.cell] - r.volume / r.compliance)) / (1.0 + a);
+        const double mean = 0.5 * (next + r.flow);
+        r.dissipated += r.resistance * mean * mean * spec_.dt;
+        r.flow = next;
+    }
+}
+
+void FdtdSolver::applyResonators()
+{
+    for (ActiveResonator& r : resonators_) {
+        px_[r.cell] -= r.sink * r.flow;
+        p_[r.cell] -= r.sink * r.flow;
+        r.volume += spec_.dt * r.flow;
+    }
+}
+
 void FdtdSolver::updateVelocity()
 {
     const size_t count = spec_.materials.size();
@@ -437,8 +504,10 @@ void FdtdSolver::applySources()
 void FdtdSolver::step()
 {
     updateVelocity();  // v from t - dt/2 to t + dt/2, using p(t)
+    advanceResonatorFlow();  // lumped resonators: U from t - dt/2 to t + dt/2, using p(t)
     updatePressure();  // p from t to t + dt, using v(t + dt/2)
     applySources();
+    applyResonators();
     ++step_;
 }
 
