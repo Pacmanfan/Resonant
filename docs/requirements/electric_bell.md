@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..003`
+**Owner of:** `RES-BELL-001..006`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242
@@ -83,3 +83,70 @@ resolved, or fully coupled spatial multiphysics. Each of the first three
 states what it does not solve. The last is used only when every domain and
 every coupling is resolved in space.
 *Verification:* `ElectricBell.TheReferenceResonatorMatchesTheBeamClosedForm`, `-TheFidelityLabelsAreDistinctAndOnlyTheLastClaimsEverything`.
+
+### RES-BELL-004 — Prescribed acoustic excitation
+
+The source is a monopole, a dipole or a plane wave. Its strength is the
+free-field pressure amplitude at 1 m (for the plane wave, its amplitude). It
+has a frequency, a phase, a position and a direction, and one of three
+waveforms:
+- **harmonic:** switched on at t = 0 and left on;
+- **tone burst:** the same, switched off after its duration;
+- **sweep:** a linear frequency sweep over its duration.
+
+In the frequency domain the pressure and the particle velocity are exact for
+all three models, with the medium's attenuation as a complex wavenumber. In
+time the pressure is the waveform delayed by the travel time; a dipole adds
+its near-field term. A transient in an attenuating medium is refused, because
+an attenuation has no single delay.
+
+The source is prescribed, and every result says so: its own dynamics are not
+modelled and the structure does not act back on it.
+*Verification:* `AcousticExcitation.AMonopoleSpreadsSphericallyAndCarriesItsPower`, `-ADipoleRadiatesAThirdOfTheMonopolesPowerThroughEverySphere`, `-TheParticleVelocityIsTheGradientOfThePressure`, `-WaveformsAreHarmonicBurstsAndSweeps`, `-ATransientArrivesAfterItsTravelTimeAndSettlesToTheHarmonicField`.
+
+### RES-BELL-005 — The acoustic environment
+
+The medium has a density, a speed of sound, an attenuation and an ambient
+pressure, and its characteristic impedance follows. Air at 20 °C is the
+reference; water and the acoustic module's media convert with a stated
+ambient pressure.
+
+The boundary conditions are those of the mounting:
+- a rigid baffle, on which the blocked pressure is twice the incident one;
+- a small sealed housing, on which it is the incident pressure;
+- a free field in front of the face.
+
+The ambient pressure bounds the linear model: a blocked pressure above 1 %
+of it is reported as doubtful.
+*Verification:* `ElectricBell.TheSourceModelMediumAndMountingChangeTheLoadAsTheyShould`.
+
+### RES-BELL-006 — Sound pressure loads the structure, and the structure radiates
+
+The coupling `acoustic.pressure-to-structure` is implemented for a flat
+rectangular face whose back is shielded.
+- **Load:** the traction is −p n with the blocked pressure. The generalized
+  force of a mode is the pressure integrated over the face with the mode's
+  shape, in amplitude and phase. The integration converges and is tested
+  against closed forms.
+- **Declared approximation:** the uniform-pressure force is reported beside
+  the integrated one, with the field's non-uniformity over the face. It is
+  never used in place of the integral.
+- **Radiation:** a face short against the wavelength radiates as a simple
+  source. Its radiation resistance is added to the structure's damping, so
+  the coupling is two-way in the energy it carries.
+- **Reciprocity:** load and radiation together give a matched resonator the
+  largest absorption cross-section of a simple source, λ²/2π in a baffle and
+  λ²/4π in free space.
+- **In time:** the generalized force follows the waveform's arrival at each
+  point of the face.
+
+Refused or reported:
+- a face open on both sides, a source behind the face;
+- the radiation of a face that is not short against the wavelength
+  (k L > 1), which is then reported as unknown;
+- the fluid's added mass, which is estimated and not applied.
+
+The coupling is listed in the catalog as implemented outside the engine
+("external"): the coupled engine has no acoustic participant and still
+refuses a system that names it.
+*Verification:* `AcousticLoading.AUniformPressureGivesTheClosedFormGeneralizedForce`, `-AnObliqueWaveIsIntegratedWithItsPhaseAlongTheFace`, `-APointSourceLoadsTheFaceUnevenlyWhenNearAndLikeAPlaneWaveWhenFar`, `-AMatchedResonatorAbsorbsTheLargestCrossSectionOfASimpleSource`, `-TheTransientForceSettlesToTheHarmonicOne`, `ElectricBell.TheReferenceSourceLoadsTheFaceAsCalculatedByHand`, `-ThePressureLoadCouplingIsInTheCatalogAsImplementedOutsideTheEngine`.

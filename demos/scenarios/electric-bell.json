@@ -67,16 +67,16 @@
   },
   {
    "id": "field-drives-resonator",
-   "title": "The computed field driving the resonator",
-   "status": "missing",
+   "title": "A prescribed source's field loading the cantilever",
+   "status": "partial",
    "capabilities": [
     {
      "kind": "coupling-model",
      "id": "acoustic.pressure-to-structure"
     }
    ],
-   "needed": "an acoustic load path from the computed field into the resonator and the cantilever (the coupling is planned, refused by validation)",
-   "request": "Prompt 30"
+   "needed": "the load of a prescribed source on the cantilever's face and the face's radiation exist (coupling/AcousticLoading); the coupled response of the chain, and a load path into the Helmholtz resonator, do not yet",
+   "request": "Prompt 30 (REQ-CHAT-20261128-062)"
   },
   {
    "id": "piezoelectric-cantilever",
