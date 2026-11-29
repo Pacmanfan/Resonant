@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-057",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:20-05:00",
+  "created_utc": "2026-11-28T16:37:20+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 30 \u2014 THE ELECTRIC BELL\n## Coupled Acoustic, Mechanical, Piezoelectric and Electrical Energy Conversion\n\n**Project: RESONANT \u2014 Wave Field Engineering Studio**\n\n# MISSION\n\nImplement the first complete flagship multiphysics energy-conversion system in RESONANT.\n\nThe system will model an acoustic source exciting a mechanical resonator, which transfers mechanical energy into a piezoelectric transducer and produces usable electrical output across an electrical load.\n\nThis capability will be presented through a comprehensive demonstration called **The Electric Bell**.\n\nThe Electric Bell is intended to become a reference implementation for RESONANT's broader energy-conversion architecture.\n\nIt must demonstrate that the software can model a chain of interacting physical domains, account for energy transfer between them, visualize the physical phenomena, and produce independently verifiable numerical results.\n\nThe intended energy pathway is:\n\n**Acoustic source \u2192 acoustic field \u2192 mechanical structure \u2192 piezoelectric transducer \u2192 electrical circuit \u2192 useful electrical output**\n\nEnergy may also be stored, reflected, radiated, converted, or dissipated at each stage.\n\nThe model must account for these pathways explicitly.\n\nThis is not a request to create a visually convincing animation with approximate numbers attached. Implement the physical model first, validate it, and then make the visualization communicate what the model actually computes.\n\n---\n\n# PART I \u2014 ARCHITECTURAL AND SCIENTIFIC AUDIT\n\nBefore implementation:\n\n1. Read AGENTS.md and all applicable project instructions.\n2. Inspect the current multiphysics and coupled-solver architecture.\n3. Inspect the energy-conversion architecture introduced in Milestone 27.\n4. Inspect the functionally architected matter implementation.\n5. Inspect the experimental laboratory and calibration infrastructure.\n6. Inspect the geometry and material systems.\n7. Inspect the visualization engine from Milestone 28.\n8. Inspect Demo Studio and the presentation/recording infrastructure from Milestone 29.\n9. Inspect existing acoustic, structural, modal, and electrical models.\n10. Review the current energy-accounting implementation.\n11. Review all existing physical benchmarks and validation tests.\n\nProduce an architecture report identifying:\n\n- Existing reusable physical models.\n- Missing physical models.\n- Existing coupling mechanisms.\n- Missing coupling mechanisms.\n- Available geometry representations.\n- Available material properties.\n- Available energy-accounting interfaces.\n- Available visualization data sources.\n- Existing numerical limitations.\n\nDo not duplicate existing engines.\n\nDo not create a second energy ledger or an isolated multiphysics framework.\n\nExtend the existing architecture.\n\nIf a prerequisite milestone has not been completed, identify the missing dependency and implement only the necessary compatible foundation.\n\n---\n\n# PART II \u2014 DEFINE THE PHYSICAL SYSTEM\n\nImplement a parameterized Electric Bell system.\n\nThe initial reference configuration should contain:\n\n1. Acoustic source.\n2. Acoustic propagation region.\n3. Mechanical resonator.\n4. Mechanical support or mounting structure.\n5. Piezoelectric transducer.\n6. Electrode geometry.\n7. Electrical connections.\n8. Electrical load.\n9. Optional electrical storage element.\n\nThe reference design should be simple enough to validate analytically but rich enough to demonstrate meaningful coupled behavior.\n\nThe user must be able to change the geometry and physical parameters without rewriting the model.\n\n## 2.1 Acoustic source\n\nSupport an acoustic excitation source with configurable:\n\n- Frequency.\n- Amplitude.\n- Phase.\n- Waveform.\n- Source position.\n- Direction.\n- Duration.\n- Spatial distribution.\n\nSupport at least:\n\n- Harmonic excitation.\n- Transient excitation.\n- Frequency sweep.\n\nWhere supported by the acoustic engine, expose monopole, dipole, and distributed source models.\n\nClearly distinguish prescribed acoustic excitation from a source whose dynamics are themselves modeled.\n\n## 2.2 Acoustic environment\n\nSupport configurable:\n\n- Fluid density.\n- Speed of sound.\n- Acoustic impedance.\n- Damping or attenuation.\n- Boundary conditions.\n- Ambient pressure.\n\nProvide a reference air configuration.\n\nAllow alternative fluid properties where the acoustic solver supports them.\n\n## 2.3 Mechanical resonator\n\nImplement a mechanical structure that can receive acoustic excitation and transfer energy into the transducer.\n\nThe reference structure may be a plate, diaphragm, cantilever, or another physically appropriate resonator.\n\nProvide a clearly defined reference geometry.\n\nSupport:\n\n- Density.\n- Elastic properties.\n- Poisson ratio.\n- Damping.\n- Boundary constraints.\n- Mounting conditions.\n- Geometry dimensions.\n- Material selection.\n\nCalculate natural frequencies and mode shapes using the appropriate available mechanical model.\n\nAllow excitation near, below, and above resonance.\n\n## 2.4 Piezoelectric transducer\n\nImplement a real piezoelectric constitutive model.\n\nSupport the relevant constitutive relationships between:\n\n- Mechanical stress.\n- Mechanical strain.\n- Electric field.\n- Electric displacement.\n- Applied voltage.\n- Generated charge.\n\nUse a consistent constitutive convention.\n\nFor example, implement the stress-charge formulation where appropriate:\n\n\\[\nT = c^E S - e^T E\n\\]\n\n\\[\nD = eS + \\epsilon^S E\n\\]\n\nWhere:\n\n- \\(T\\) is stress.\n- \\(S\\) is strain.\n- \\(c^E\\) is stiffness at constant electric field.\n- \\(e\\) is the piezoelectric coupling tensor.\n- \\(E\\) is electric field.\n- \\(D\\) is electric displacement.\n- \\(\\epsilon^S\\) is permittivity at constant strain.\n\nEnsure unit consistency and correct tensor orientation.\n\nSupport appropriate piezoelectric material properties, including anisotropic behavior where represented.\n\nDo not assume that every piezoelectric material has identical coupling coefficients.\n\n## 2.5 Electrode configuration\n\nSupport:\n\n- Electrode placement.\n- Electrode area.\n- Electrode orientation.\n- Electrode connection.\n- Poling direction.\n- Electrical boundary conditions.\n\nProvide a physically meaningful distinction between open-circuit and short-circuit conditions.\n\n---\n\n# PART III \u2014 MULTIPHYSICS COUPLING\n\nThis is the central engineering requirement.\n\nImplement the energy-transfer chain using the existing coupled-engine architecture.\n\n## 3.1 Acoustic-to-mechanical coupling\n\nAcoustic pressure must produce the appropriate mechanical loading on the resonator.\n\nSupport the applicable pressure distribution and surface loading.\n\nWhere the mechanical model uses modal coordinates, calculate generalized forces consistently from the pressure field and mode shapes.\n\nDo not replace spatially varying loading with an arbitrary scalar force unless the approximation is explicitly declared.\n\n## 3.2 Mechanical-to-piezoelectric coupling\n\nMechanical deformation must produce electrical response through the piezoelectric constitutive model.\n\nThe electrical response must depend on:\n\n- Material coefficients.\n- Geometry.\n- Electrode configuration.\n- Mechanical strain distribution.\n- Electrical boundary conditions.\n\nImplement the converse coupling where the electrical boundary conditions influence mechanical response.\n\nDo not implement only a one-way mechanical-to-electrical calculation while describing the model as fully coupled.\n\n## 3.3 Electrical circuit coupling\n\nConnect the piezoelectric transducer to an electrical circuit.\n\nSupport:\n\n- Open circuit.\n- Short circuit.\n- Resistive load.\n- Capacitive load.\n- Resistive-capacitive load.\n- Optional rectifier and storage circuit if supported by the existing electrical modeling architecture.\n\nCalculate voltage, current, charge, power, and stored electrical energy.\n\nProvide transient and frequency-domain operation where supported.\n\n## 3.4 Coupling architecture\n\nPrefer a reusable coupling interface.\n\nThe implementation should permit future integration of:\n\n- Electromagnetic generators.\n- Thermoelectric devices.\n- Magnetostrictive transducers.\n- Photovoltaic devices.\n- Other energy-conversion mechanisms.\n\nAvoid an Electric-Bell-specific implementation that cannot be generalized.\n\n## 3.5 Coupling validation\n\nVerify that:\n\n- Mechanical loading is consistent with acoustic pressure.\n- Piezoelectric charge is consistent with the constitutive model.\n- Electrical output responds correctly to mechanical excitation.\n- Electrical loading affects the transducer response where two-way coupling is implemented.\n- Energy transfer remains consistent across domain boundaries.\n\nDocument the coupling formulation and numerical assumptions.\n\n---\n\n# PART IV \u2014 SOLVER STRATEGY AND MODEL FIDELITY\n\nDo not assume that a single numerical approach is appropriate for every physical domain.\n\nSelect the solver formulation after auditing the existing engines.\n\nSupport a hierarchy of models.\n\n## 4.1 Reduced-order reference model\n\nImplement a reference model suitable for rapid parameter studies and analytical validation.\n\nIt should include:\n\n- Acoustic excitation.\n- Mechanical resonant response.\n- Piezoelectric coupling.\n- Electrical loading.\n- Energy accounting.\n\nUse modal or lumped representations where appropriate.\n\nThe reduced-order model must retain physically meaningful coupling coefficients and energy relationships.\n\n## 4.2 Spatially resolved model\n\nWhere supported by the existing architecture, implement spatially resolved acoustic and structural fields.\n\nSupport:\n\n- Spatial pressure distribution.\n- Structural displacement.\n- Strain.\n- Stress.\n- Piezoelectric polarization response.\n- Electric potential.\n- Electric field.\n\nPreserve geometry and coordinate-system consistency.\n\n## 4.3 Model fidelity labels\n\nEvery result must identify its model fidelity:\n\n- Reduced-order.\n- Modal.\n- Spatially resolved.\n- Fully coupled spatial multiphysics.\n\nUse the final label only when every claimed physical domain and coupling is actually represented.\n\nDo not present a reduced-order model as a complete 3D multiphysics solution.\n\n## 4.4 Numerical stability\n\nImplement appropriate:\n\n- Time-step constraints.\n- Solver convergence checks.\n- Coupling convergence checks.\n- Boundary-condition validation.\n- Residual monitoring.\n- Energy-balance monitoring.\n\nDetect non-convergent coupled solutions.\n\nDo not silently accept unconverged results.\n\n---\n\n# PART V \u2014 ENERGY ACCOUNTING\n\nThe Electric Bell must become a reference demonstration of RESONANT's energy-accounting system.\n\n## 5.1 Energy pathways\n\nAccount for:\n\n**Acoustic domain**\n- Incident acoustic energy.\n- Reflected acoustic energy.\n- Transmitted acoustic energy.\n- Acoustic absorption.\n- Acoustic energy transferred into mechanical motion.\n\n**Mechanical domain**\n- Kinetic energy.\n- Elastic strain energy.\n- Mechanical damping.\n- Energy transferred into piezoelectric coupling.\n\n**Electrical domain**\n- Electrical field energy.\n- Capacitive storage.\n- Resistive dissipation.\n- Load power.\n- Energy delivered to storage.\n\nWhere a pathway is not represented by the selected model, identify it as outside the accounting boundary.\n\n## 5.2 Conservation equation\n\nImplement an appropriate energy balance.\n\nFor the complete modeled system:\n\n\\[\nE_{\\mathrm{in}} =\nE_{\\mathrm{stored}} +\nE_{\\mathrm{useful}} +\nE_{\\mathrm{dissipated}} +\nE_{\\mathrm{outgoing}} +\nE_{\\mathrm{residual}}\n\\]\n\nDefine each term carefully.\n\nDo not count energy transferred between internal domains as both an input and an output of the complete system.\n\nTrack internal transfers separately from external energy flows.\n\n## 5.3 Energy ledger\n\nIntegrate directly with the existing energy ledger.\n\nProvide:\n\n- Total input energy.\n- Acoustic energy.\n- Mechanical energy.\n- Electrical energy.\n- Useful output energy.\n- Dissipated energy.\n- Stored energy.\n- Residual energy.\n- Conversion efficiency.\n\nProvide time-dependent values for transient simulations.\n\n## 5.4 Conversion efficiency\n\nDefine the measurement boundary and efficiency metric.\n\nFor example:\n\n\\[\n\\eta =\n\\frac{E_{\\mathrm{useful\\ electrical}}}\n{E_{\\mathrm{acoustic\\ input}}}\n\\]\n\nDo not use this definition if the actual system boundary differs.\n\nDistinguish:\n\n- Instantaneous power.\n- Average power.\n- Energy integrated over a defined interval.\n- Peak output.\n- Conversion efficiency.\n\nNever report an efficiency without specifying its denominator, measurement interval, and system boundary.\n\n## 5.5 Energy-balance diagnostics\n\nReport:\n\n- Absolute energy residual.\n- Relative energy residual.\n- Maximum energy imbalance.\n- Time-dependent energy balance.\n- Coupling transfer residuals.\n\nDefine tolerances based on the numerical formulation.\n\nAn energy balance that fails tolerance must be reported as a failed verification, not hidden by renormalizing the outputs.\n\n---\n\n# PART VI \u2014 PARAMETER EXPLORATION AND OPTIMIZATION\n\nMake the Electric Bell a useful engineering design environment.\n\nExpose relevant parameters:\n\n### Acoustic parameters\n- Source frequency.\n- Source amplitude.\n- Source location.\n- Source waveform.\n- Fluid properties.\n\n### Mechanical parameters\n- Resonator dimensions.\n- Thickness.\n- Material.\n- Support stiffness.\n- Damping.\n- Boundary conditions.\n\n### Piezoelectric parameters\n- Material.\n- Thickness.\n- Electrode area.\n- Poling direction.\n- Orientation.\n- Coupling coefficients.\n\n### Electrical parameters\n- Load resistance.\n- Capacitance.\n- Circuit configuration.\n- Storage capacity.\n\n## 6.1 Parameter sweeps\n\nSupport sweeps across:\n\n- Excitation frequency.\n- Mechanical dimensions.\n- Piezoelectric thickness.\n- Electrode area.\n- Load resistance.\n- Damping.\n- Material selection.\n\n## 6.2 Resonance exploration\n\nDisplay:\n\n- Mechanical resonance.\n- Electrical loading effects.\n- Open-circuit response.\n- Short-circuit response.\n- Frequency response.\n- Output voltage.\n- Output power.\n- Conversion efficiency.\n\n## 6.3 Optimization\n\nIntegrate with the existing optimization framework.\n\nAllow optimization of:\n\n- Electrical power.\n- Conversion efficiency.\n- Resonant frequency.\n- Bandwidth.\n- Mass.\n- Mechanical stress.\n- Material usage.\n\nSupport multi-objective trade-off results.\n\nInclude manufacturing constraints where supported.\n\nDo not assume that maximum output power and maximum efficiency occur at the same operating point.\n\n## 6.4 Design comparison\n\nAllow users to compare multiple revisions.\n\nPreserve:\n\n- Original design.\n- Modified design.\n- Parameter values.\n- Material revisions.\n- Solver settings.\n- Results.\n- Optimization provenance.\n\n---\n\n# PART VII \u2014 SCIENTIFIC VISUALIZATION\n\nIntegrate the model with the Milestone 28 visualization engine.\n\nThe visualization must be driven by actual simulation data.\n\n## 7.1 Acoustic visualization\n\nSupport:\n\n- Volumetric acoustic pressure.\n- Pressure density maps.\n- Wavefronts.\n- Isosurfaces.\n- Cross-sectional pressure maps.\n- Acoustic intensity vectors.\n- Time-dependent propagation.\n- Frequency-dependent response.\n\nUse volume rendering where the available field data and resolution justify it.\n\n## 7.2 Mechanical visualization\n\nSupport:\n\n- Original geometry.\n- Deformed geometry.\n- Displacement vectors.\n- Stress maps.\n- Strain maps.\n- Modal shapes.\n- Resonance animation.\n- Structural energy distribution.\n\nClearly distinguish physical displacement from exaggerated deformation.\n\n## 7.3 Piezoelectric visualization\n\nSupport:\n\n- Electric potential.\n- Electric field.\n- Polarization.\n- Charge distribution.\n- Mechanical strain.\n- Piezoelectric coupling response.\n- Electrode surfaces.\n- Voltage difference.\n\nUse tensor and vector visualization where appropriate.\n\n## 7.4 Electrical visualization\n\nDisplay:\n\n- Voltage.\n- Current.\n- Instantaneous power.\n- Average power.\n- Stored energy.\n- Load response.\n\nSynchronize these quantities with the mechanical and acoustic response.\n\n## 7.5 Combined presentation\n\nProvide a coordinated scene in which the viewer can see:\n\n1. Acoustic excitation.\n2. Acoustic propagation.\n3. Structural response.\n4. Piezoelectric deformation.\n5. Electrical output.\n6. Energy transfer.\n\nThe viewer should be able to isolate individual domains or display them together.\n\n---\n\n# PART VIII \u2014 THE ELECTRIC BELL DEMONSTRATION\n\nCreate a flagship demonstration profile using the existing Demo Studio.\n\nUse the cinematic recording architecture from Milestone 29.\n\n## 8.1 Demonstration identity\n\nName: **The Electric Bell**\n\nCategory: Multiphysics Energy Conversion.\n\nScientific objective:\n\nDemonstrate the conversion of acoustic energy into mechanical energy and then electrical energy using a piezoelectric transducer.\n\n## 8.2 Presentation sequence\n\n### Scene 1 \u2014 Introduction\n\nOpen with a detailed view of the complete system.\n\nShow the geometry, acoustic source, mechanical resonator, piezoelectric element, and electrical load.\n\nDisplay the system's model fidelity.\n\n### Scene 2 \u2014 Acoustic excitation\n\nIntroduce the acoustic source.\n\nAnimate the excitation.\n\nReveal the pressure field using volumetric rendering.\n\nShow wave propagation and the interaction with the resonator.\n\n### Scene 3 \u2014 Mechanical response\n\nTransition the camera toward the mechanical structure.\n\nDisplay its displacement.\n\nReveal the relevant resonant mode.\n\nAnimate the response.\n\nDisplay natural frequency and excitation frequency.\n\n### Scene 4 \u2014 Piezoelectric conversion\n\nFocus on the transducer.\n\nReveal its mechanical deformation.\n\nShow the generated electric field and potential distribution.\n\nDisplay the piezoelectric coupling response.\n\n### Scene 5 \u2014 Electrical output\n\nMove the camera toward the electrical connections and load.\n\nShow voltage and current.\n\nDisplay instantaneous and average electrical power.\n\n### Scene 6 \u2014 Energy accounting\n\nTransition to the complete system.\n\nDisplay the energy ledger.\n\nAnimate the energy transfer through the physical domains.\n\nReveal stored energy, useful output, and dissipative pathways.\n\n### Scene 7 \u2014 Parameter exploration\n\nDemonstrate the effect of changing excitation frequency or electrical load.\n\nCompare at least two operating conditions.\n\nShow the actual numerical differences.\n\n### Scene 8 \u2014 Engineering conclusion\n\nPresent:\n\n- Input energy.\n- Useful electrical energy.\n- Conversion efficiency.\n- Resonant frequency.\n- Output power.\n- Energy-balance residual.\n- Model fidelity.\n- Important limitations.\n\nDo not invent results to make the ending more impressive.\n\n## 8.3 Presentation quality\n\nUse:\n\n- Carefully framed camera movement.\n- Smooth transitions.\n- Synchronized visualization.\n- Concise scientific annotations.\n- Readable numerical callouts.\n- Clear units.\n- Appropriate color scales.\n- Professional pacing.\n\nProduce a recording suitable for a technical presentation.\n\n---\n\n# PART IX \u2014 EXPERIMENTAL VALIDATION\n\nUse the existing experimental laboratory.\n\nCreate synthetic reference datasets only where real measurements are unavailable.\n\nClearly label synthetic data.\n\n## 9.1 Analytical validation\n\nValidate the reduced-order model against appropriate analytical solutions.\n\nExamples:\n\n- Damped harmonic oscillator.\n- Forced resonator frequency response.\n- Piezoelectric charge generation.\n- Open-circuit voltage.\n- Resistive load response.\n- Electrical power dissipation.\n\n## 9.2 Numerical convergence\n\nTest:\n\n- Time-step refinement.\n- Spatial resolution where applicable.\n- Modal truncation.\n- Coupling convergence.\n- Energy conservation.\n\n## 9.3 Independent verification\n\nWhere possible, verify selected results using a separately implemented analytical calculation or independent numerical formulation.\n\nDo not use the same calculation twice and call it independent validation.\n\n## 9.4 Measurement comparison\n\nSupport imported experimental data for:\n\n- Frequency response.\n- Displacement.\n- Voltage.\n- Current.\n- Output power.\n\nCompare measurements with simulation.\n\nReport residuals and uncertainty where available.\n\n## 9.5 Calibration\n\nAllow supported parameters to be calibrated from experimental data.\n\nMaintain the existing laboratory rules:\n\n- Original measurement files remain unchanged.\n- Calibration provenance is preserved.\n- Identifiability is reported.\n- Validation uses independent data.\n- Calibration is applied only through an explicit new material or model revision.\n\n---\n\n# PART X \u2014 USER INTERFACE\n\nIntegrate the Electric Bell into the existing Resonant interface.\n\nDo not create an isolated application or duplicate the existing modeling controls.\n\nProvide an Electric Bell workspace or example project with:\n\n- Geometry.\n- Material configuration.\n- Acoustic source.\n- Mechanical model.\n- Piezoelectric configuration.\n- Electrical load.\n- Solver controls.\n- Visualization controls.\n- Energy ledger.\n- Results.\n- Validation status.\n\nProvide a guided setup for the reference system.\n\nAllow users to modify parameters and rerun the model.\n\nExpose advanced solver and physical configuration controls without overwhelming the initial workflow.\n\nPreserve existing application navigation conventions.\n\n---\n\n# PART XI \u2014 TESTING AND ACCEPTANCE\n\nImplement comprehensive tests.\n\n## 11.1 Physics tests\n\nTest:\n\n- Acoustic source behavior.\n- Acoustic-to-mechanical loading.\n- Mechanical resonance.\n- Piezoelectric constitutive relationships.\n- Electrode boundary conditions.\n- Electrical circuit response.\n- Two-way coupling where implemented.\n- Energy transfer.\n\n## 11.2 Energy tests\n\nVerify:\n\n- Conservation.\n- Internal transfer accounting.\n- Stored energy.\n- Dissipation.\n- Useful output.\n- Conversion efficiency.\n- Residual reporting.\n\n## 11.3 Integration tests\n\nTest the complete reference configuration from acoustic excitation through electrical load.\n\nTest multiple frequencies and electrical loads.\n\nTest transient and frequency-domain cases where supported.\n\n## 11.4 Visualization tests\n\nVerify that:\n\n- Acoustic field data reaches the renderer.\n- Mechanical displacement matches solver output.\n- Piezoelectric fields match computed quantities.\n- Electrical plots match circuit results.\n- All views share a consistent simulation timeline.\n\n## 11.5 Demonstration tests\n\nRun The Electric Bell through Demo Studio.\n\nVerify:\n\n- Every presentation step.\n- Camera transitions.\n- Visualization transitions.\n- Numerical callouts.\n- Timeline synchronization.\n- Screenshots.\n- Video export.\n- Recording manifest.\n\n## 11.6 Regression tests\n\nRun all relevant existing tests.\n\nPreserve all previous demonstration functionality.\n\n---\n\n# PART XII \u2014 ENGINEERING GOVERNANCE\n\nUse the established request-management framework.\n\nBreak implementation into independently verifiable requests.\n\nSuggested implementation order:\n\n1. Physical model architecture and requirements.\n2. Acoustic excitation and boundary coupling.\n3. Mechanical resonator reference model.\n4. Piezoelectric constitutive model.\n5. Electrical load and circuit coupling.\n6. Coupled solver integration.\n7. Energy accounting.\n8. Analytical validation.\n9. Spatially resolved extensions where feasible.\n10. Parameter exploration.\n11. Optimization integration.\n12. Visualization integration.\n13. Electric Bell workspace.\n14. Demo Studio presentation sequence.\n15. Video production.\n16. Experimental comparison.\n17. Documentation and final audits.\n\nFollow the established T2 verification requirements:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Completion gate.\n\nCommit and push completed requests according to project conventions.\n\nCreate appropriate ADR, WORK, and VER records.\n\nUpdate:\n\n- IMPLEMENTATION_STATUS.md.\n- DEMO_CATALOG.md.\n- Scientific model documentation.\n- User documentation.\n- Validation documentation.\n\nRecord all limitations.\n\nDo not mark the milestone complete merely because the demonstration video exists.\n\nThe physics, verification, and demonstration must all pass their respective acceptance criteria.\n\n---\n\n# FINAL ACCEPTANCE CRITERIA\n\nMilestone 30 is complete when:\n\n1. A reusable acoustic-to-mechanical-to-piezoelectric-to-electrical conversion architecture exists.\n2. A reference Electric Bell physical configuration is operational.\n3. Acoustic excitation produces a physically meaningful mechanical response.\n4. Mechanical response produces electrical output through a piezoelectric model.\n5. Electrical loading influences the response wherever two-way coupling is claimed.\n6. The electrical output is connected to a real modeled circuit or load.\n7. Energy transfer is accounted for across the modeled domains.\n8. Conservation residuals are calculated and reported.\n9. Analytical reference tests pass.\n10. Numerical convergence is demonstrated for the applicable models.\n11. The visualization engine displays actual physical fields.\n12. The Electric Bell workspace is integrated into the application.\n13. Parameter exploration is operational.\n14. The Electric Bell demonstration runs through Demo Studio.\n15. A complete demonstration video can be generated.\n16. The exported video has an accompanying reproducibility manifest.\n17. Experimental comparison is supported where suitable measurements exist.\n18. Scientific limitations and model fidelity are visible to the user.\n19. Existing regression tests pass.\n20. Documentation and evidence are complete.\n\n---\n\n# THE BIGGER VISION\n\nThe Electric Bell is the first complete demonstration of a general principle:\n\n**RESONANT should be able to model how energy moves between physical domains, how structures and materials transform that energy, and how the resulting behavior can be measured, optimized, and understood.**\n\nThe architecture established here should be reusable for:\n\n- Acoustic energy harvesting.\n- Piezoelectric actuators.\n- Ultrasonic transducers.\n- Mechanical-to-electrical generators.\n- Electromagnetic energy conversion.\n- Thermoelectric devices.\n- Magnetostrictive systems.\n- Coupled acoustic and structural systems.\n\nWe are not merely building an electric bell.\n\nWe are building the foundation for engineering systems that transform energy through interacting physical phenomena.\n\nMake the physics real. Make the energy accounting rigorous. Make the visualization extraordinary.",
+  "file": "requests/inbox/2026-11-28-prompt-30-the-electric-bell-co-req-chat-20261128-057.md",
+  "attachments": [],
+  "context": "User: 'add this ticket - process in order' (sent while REQ-CHAT-20261128-002 was in progress, after Prompts 28 and 29 were queued). Queued after Prompt 29 (REQ-CHAT-20261128-033..056). Processed as the prompt's 17 implementation steps, each its own request; this one carries the full statement and step 1 (Part I audit, Part II the reference physical system). Overlap: Prompt 27's REQ-CHAT-20261128-005 (piezoelectric multiphysics, cross-domain chains) and -011 (the bell scenario), and Prompt 29's REQ-CHAT-20261128-048 (demonstration I) come first; this milestone extends what they deliver and does not duplicate it.",
+  "text_sha256": "4c25ce278a3d5444bd8337ff399153fe91a8d2a4d24cb28f42f1c3521cea5b53",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: capability, create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the first complete flagship multiphysics energy-conversion system in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This capability will be presented through a comprehensive demonstration called **The Electric Bell**."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is not a request to create a visually convincing animation with approximate numbers attached."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the physical model first, validate it, and then make the visualization communicate what the model actually computes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the energy-conversion architecture introduced in Milestone 27."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the visualization engine from Milestone 28."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect Demo Studio and the presentation/recording infrastructure from Milestone 29."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture report identifying:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Existing reusable physical models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a second energy ledger or an isolated multiphysics framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a second energy ledger or an isolated multiphysics framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If a prerequisite milestone has not been completed, identify the missing dependency and implement only the necessary compatible foundation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If a prerequisite milestone has not been completed, identify the missing dependency and implement only the necessary compatible foundation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a parameterized Electric Bell system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to change the geometry and physical parameters without rewriting the model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support an acoustic excitation source with configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support an acoustic excitation source with configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support at least:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where supported by the acoustic engine, expose monopole, dipole, and distributed source models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a reference air configuration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow alternative fluid properties where the acoustic solver supports them."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a mechanical structure that can receive acoustic excitation and transfer energy into the transducer."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a clearly defined reference geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow excitation near, below, and above resonance."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a real piezoelectric constitutive model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the relevant constitutive relationships between:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For example, implement the stress-charge formulation where appropriate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate piezoelectric material properties, including anisotropic behavior where represented."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a physically meaningful distinction between open-circuit and short-circuit conditions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the energy-transfer chain using the existing coupled-engine architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the applicable pressure distribution and surface loading."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the converse coupling where the electrical boundary conditions influence mechanical response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not implement only a one-way mechanical-to-electrical calculation while describing the model as fully coupled."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide transient and frequency-domain operation where supported."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 97
+      },
+      "BUG": {
+        "head": 1,
+        "body": 6
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 4
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 15
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 11
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 10
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 4
+      }
+    },
+    "evidence_total": 150,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000041"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T07:08:45.818380+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000041",
+        "at": "2026-11-29T07:08:45.591868+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "71a21bfb61410be46b80fd73f67d7483bf48eab8747e677e4a4e0ac1e6cd35fc",
+        "test_runs": [
+          "20261129T015841-250604"
+        ]
+      }
+    ]
+  }
+}

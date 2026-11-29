@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-125",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:00-05:00",
+  "created_utc": "2026-11-28T16:52:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 5. Nonlinear coupling and interacting resonators\n\nExtend the dynamics framework to systems containing multiple interacting resonators.\n\nSupport:\n\n- Mechanically coupled oscillators.\n- Coupled resonant beams.\n- Coupled membranes.\n- Resonator arrays.\n- Nonlinear coupling terms.\n- Amplitude-dependent coupling where supported.\n- Shared support structures.\n- Coupled resonator and transducer models.\n\nInvestigate:\n\n- Mode splitting.\n- Energy transfer between resonators.\n- Internal resonance.\n- Nonlinear synchronization.\n- Energy localization.\n- Beating.\n- Mode interaction.\n- Energy exchange between coupled modes.\n\nUse appropriate mathematical models for each effect.\n\nFor example, coupled Duffing oscillators may be represented as:\n\n\\[\nm_1\\ddot{x}_1+c_1\\dot{x}_1+k_1x_1+\n\\alpha_1x_1^3+\nk_c(x_1-x_2)=F_1(t)\n\\]\n\n\\[\nm_2\\ddot{x}_2+c_2\\dot{x}_2+k_2x_2+\n\\alpha_2x_2^3+\nk_c(x_2-x_1)=F_2(t)\n\\]\n\nExtend the model only as required by the actual physical configuration.\n\nDo not treat independently simulated resonators as a physically coupled array.\n\n## 5.1 Energy transfer visualization\n\nUse the existing visualization engine to show energy exchange between resonators.\n\nDisplay:\n\n- Individual resonator energy.\n- Total system energy.\n- Coupling energy where defined.\n- Dissipation.\n- External work.\n- Energy transfer over time.\n\nThe visualization must reflect actual calculated state variables.",
+  "file": "requests/inbox/2026-11-28-5-nonlinear-coupling-and-inter-req-chat-20261128-125.md",
+  "attachments": [],
+  "context": "Step 3 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Coupled nonlinear systems. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "958e0276a1e1b771b823971c6d68828b2d7e9a74fa3ed84cfb2f819e2de51852",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend, framework",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the dynamics framework to systems containing multiple interacting resonators."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the dynamics framework to systems containing multiple interacting resonators."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the model only as required by the actual physical configuration."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000050"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T07:35:41.202336+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000050",
+        "at": "2026-11-29T07:35:40.867759+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d4ea7d9bfc15d0a4ff8aa63a87e71dd608fe9f01dbddb5193b3388fad27a708c",
+        "test_runs": [
+          "20261129T022148-427112"
+        ]
+      }
+    ]
+  }
+}

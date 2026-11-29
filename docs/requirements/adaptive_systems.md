@@ -1,10 +1,10 @@
 # Adaptive Resonant Systems: Nonlinear Dynamics, Resonance Tracking, Feedback Control and Adaptive Energy Capture
 
-**Owner of:** `RES-ADS-001..009`
+**Owner of:** `RES-ADS-001..011`
 **Source:** REQ-CHAT-20261128-123 (Prompt 34, "Adaptive Resonant Systems"); its parts REQ-CHAT-20261128-124..132 extend this document
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-010 (Duffing and Mathieu interfaces); `accounting.md` (energy ledgers of lumped networks)
 **Decisions:** ADR-000244
-**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`
+**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-ADS-001 — Audit and reuse
@@ -128,3 +128,29 @@ crosses the imaginary axis. A turning point without the multiplier evidence,
 and a real crossing that the analysis cannot decide, are reported as such.
 Branch switching, isolated branches and chaos measures are not provided.
 *Verification:* `NonlinearResponse.ContinuationFollowsTheBranchThroughItsTwoSaddleNodes`, `Stability.MathieuMultipliersCrossMinusOneAtTheEdgesOfTheFirstTongue`, `Stability.AHopfBifurcationIsReportedWithItsEvidenceAndARealCrossingIsNotCalledOne`.
+
+### RES-ADS-010 — Coupled nonlinear resonators
+
+Two or more resonators are one network when a spring, a damper, a nonlinear
+element or a mass term joins them; coupling elements may be nonlinear
+(amplitude-dependent coupling). The energy of each resonator (kinetic plus
+its own stored energy), of the coupling (counted once), the dissipation by
+mechanism and the external work are reported over time and balance to
+integration accuracy. Resonators that are not connected are independent
+systems: analysing them as a coupled array is refused. Beams and membranes
+enter as their modal masses and stiffnesses (RES-RSN-005); distributed
+nonlinear coupling is not modelled.
+*Verification:* `EnergyTransfer.IdenticalLinearResonatorsExchangeEverythingInHalfABeat`, `EnergyTransfer.DetuningAndVanishingCouplingLimitTheTransfer`, `EnergyTransfer.ACubicCouplingTransfersMoreAtLargerAmplitude`, `EnergyTransfer.DrivenAndDampedTheLedgerAccountsForTheExternalWork`.
+
+### RES-ADS-011 — Energy transfer, localization and modes
+
+The transfer between two resonators is measured from the ledger: the largest
+fraction that arrives, when, what remains, the exchange period, and whether
+the energy stayed localized. The modes, their splitting and their shapes are
+those of the network linearized about a stated position, and are labelled as
+such. Reference cases: the beat of identical linear resonators, the
+coupled-mode transfer under detuning, the uncoupled limit, and the
+self-trapping threshold of two coupled Duffing oscillators. Internal
+resonance and synchronization are observable in the transients but are not
+analysed by a dedicated method.
+*Verification:* `EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold`, `EnergyTransfer.LinearizedModesSplitAsTheClosedFormSays`, `EnergyTransfer.TheCoupledResonatorStudyReportsEnergiesTransferAndModes`.
