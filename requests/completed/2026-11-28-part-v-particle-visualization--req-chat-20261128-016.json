@@ -1,0 +1,209 @@
+{
+  "request_id": "REQ-CHAT-20261128-016",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:11-05:00",
+  "created_utc": "2026-11-28T16:34:11+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART V \u2014 PARTICLE VISUALIZATION ENGINE\n\nImplement a GPU-accelerated particle renderer.\n\n## 5.1 Particle rendering\n\nSupport:\n\n- Points.\n- Spheres.\n- Billboards.\n- Instanced geometry.\n- Velocity-aligned particles.\n- Directional particles.\n- Custom glyphs.\n\nParticle properties must be independently configurable.\n\n## 5.2 Visual encoding\n\nSupport:\n\n- Color by velocity.\n- Color by energy.\n- Color by charge.\n- Color by temperature.\n- Color by particle type.\n- Size by mass.\n- Size by energy.\n- Opacity by density.\n- Direction by velocity.\n- Trail length by persistence or history.\n\nProvide user-configurable mappings.\n\n## 5.3 Particle trajectories\n\nImplement:\n\n- Trajectory lines.\n- Historical trails.\n- Animated trajectories.\n- Velocity vectors.\n- Acceleration vectors.\n- Particle selection.\n- Individual particle inspection.\n\nSupport time-dependent particle datasets.\n\n## 5.4 Particle animation\n\nSupport:\n\n- Time-controlled playback.\n- Speed controls.\n- Pause.\n- Reverse playback where data supports it.\n- Time scrubbing.\n- Trail persistence.\n- Particle emission visualization where supported by actual simulation data.\n\n## 5.5 Performance\n\nUse GPU instancing and efficient buffers.\n\nTarget support for hundreds of thousands of visible particles and investigate scaling toward millions, subject to hardware capabilities.\n\nProvide configurable limits and performance reporting.\n\nDo not create a separate GUI object for each particle.",
+  "file": "requests/inbox/2026-11-28-part-v-particle-visualization--req-chat-20261128-016.md",
+  "attachments": [],
+  "context": "Step 5 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Particle visualization. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "e5a7d60c98e9dbea7afa9f5003588b7184d74a5066c5066be0656a156439ae08",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a GPU-accelerated particle renderer."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Particle properties must be independently configurable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide user-configurable mappings."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide user-configurable mappings."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support time-dependent particle datasets."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "support for",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Target support for hundreds of thousands of visible particles and investigate scaling toward millions, subject to hardware capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Target support for hundreds of thousands of visible particles and investigate scaling toward millions, subject to hardware capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide configurable limits and performance reporting."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide configurable limits and performance reporting."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a separate GUI object for each particle."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 13
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 15,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000089"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T23:33:39.066410+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000089",
+        "at": "2026-11-29T23:33:38.795136+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "33947d9c6ce4fd166e6cb82082e713efbc03f2b526506992b215ed095cef5cfb",
+        "test_runs": [
+          "20261129T182302-3980136"
+        ]
+      }
+    ]
+  }
+}
