@@ -94,3 +94,8 @@ values as `"nan"`, `"inf"`, `"-inf"`). A dataset read back owns its values.
 | `measurementDataset` | a record on its time, frequency or swept axis | values, axis and per-sample uncertainty wrapped | none | static (the axis carries time or frequency) | uncertainty when the record has no budget |
 | `crystalParticles` | atoms with species, one frame | positions computed (owned) | none | static | source solver |
 | `mdTrajectoryParticles` | atoms per recorded step with velocity, mass, species | positions, velocities, masses wrapped | none | series | uncertainty |
+
+## Techniques on the model
+
+Every technique built on the model, with the data it takes, its uses, limits,
+cost and code, is listed in `docs/visualization/TECHNIQUES.md`.

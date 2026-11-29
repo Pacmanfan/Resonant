@@ -82,6 +82,28 @@ one.
 | The picture | `ElectricBellDemo.ThePresentationDrawsTheCalculatedState`: the field is zero before the sound arrives, the beam is drawn at the stated exaggeration of the calculated deflection |
 | The run | `expect`: every balance of the chain and of each condition within tolerance, the diagnostics within theirs, the response from rest settled |
 
+## Presentation (REQ-CHAT-20261128-071)
+
+- **Framing.** Each scene's subject is framed by an eased camera move: the field from
+  the side (the cut through the source and the resonator faces the camera), the
+  beam from its side in the transducer scenes so that its bending and the strain
+  through the layers show, the load from behind the root.
+- **Transitions.** A changed scene's panels fade in over half a second; the field fades
+  in and out over a segment; the steady state runs at one slow-motion rate (a period
+  in three seconds) with its phase continuous from step to step.
+- **Callouts.** Each scene shows one large key number with what it is (the blocked
+  pressure, the tip amplitude, the voltage, the average power, the efficiency, the
+  change of power with the operating point, the two best loads); every number on
+  screen carries its unit.
+- **Colour scales.** Signed quantities (pressure, deflection, strain, potential) on
+  diverging scales centred on zero, with their range and unit beside them.
+- **Pacing.** Each narrated segment lasts as long as its synthesized line (measured in
+  the owner's voice), about three minutes in all; no capture interrupts the flow.
+- **The recording.** `resonant --run-demo demo-i-electric-bell --presenter
+  --window-size 1920x1080 --demo-video` (DEMO_STANDARD.md). The window is captured
+  on the wall clock, so a busy machine gives fewer distinct frames, not a faster or
+  slower video.
+
 ## Clocks and display
 
 - **Field clock:** simulated time after the source is switched on; the overlay says

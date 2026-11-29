@@ -22,7 +22,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
-| I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 42 | 3.5 |
+| I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 40 | 3.5 |
 
 ## A. Resonant overview
 
@@ -123,5 +123,5 @@ The multiphysics energy-conversion flagship: a prescribed tone's pressure field 
 - **Problem:** Show that the application can follow energy through a chain of physical domains - sound, structure, piezoelectric material, circuit - and account for every part of it.
 - **Calculated:** The source's field and the blocked pressure on the face, the coupled resonator, transducer and circuit at the drive and across frequency and load, the response from rest with every energy term, the bending modes of the modal model.
 - **Assumptions:** Reduced-order, linear, a prescribed source (no bell shell), a rigid infinite baffle, the air not solved around the resonator, no Helmholtz resonator, handbook constants; nothing measured.
-- **Measured in a run:** 19.8 µm at the tip, 0.457 V and 2.90 µW in the 36 kΩ load, 53.6 % conversion efficiency, the load sweep's most-power and best-efficiency loads, the ledger from rest with its residual, in `electric-bell-report.json`; two captured views.
+- **Measured in a run:** 19.8 µm at the tip, 0.457 V and 2.90 µW in the 36 kΩ load, 53.6 % conversion efficiency, the load sweep's most-power and best-efficiency loads, the ledger from rest with its residual, in `electric-bell-report.json`.
 

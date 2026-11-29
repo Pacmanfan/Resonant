@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-071",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:22-05:00",
+  "created_utc": "2026-11-28T16:37:22+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 8.3 Presentation quality\n\nUse:\n\n- Carefully framed camera movement.\n- Smooth transitions.\n- Synchronized visualization.\n- Concise scientific annotations.\n- Readable numerical callouts.\n- Clear units.\n- Appropriate color scales.\n- Professional pacing.\n\nProduce a recording suitable for a technical presentation.",
+  "file": "requests/inbox/2026-11-28-8-3-presentation-quality-use-c-req-chat-20261128-071.md",
+  "attachments": [],
+  "context": "Step 15 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Video production. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "3daacb9ed38a6ac0ce97cfc7a9cac5200ea8d074fb28aeb9a459b475098b7b4d",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "DOCUMENTATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests DOCUMENTATION: request statement is framed as documentation: Presentation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "DOCUMENTATION",
+        "where": "head",
+        "phrase": "Presentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "8.3 Presentation quality"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a recording suitable for a technical presentation."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "presentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce a recording suitable for a technical presentation."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000078"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T18:58:10.463465+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000078",
+        "at": "2026-11-29T18:57:54.265024+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "bff9ec6406cfe1692b41818c6d84cddef8fa12b2e7a2a5535756bb9887c88758",
+        "test_runs": [
+          "20261129T134559-1520757"
+        ]
+      }
+    ]
+  }
+}
