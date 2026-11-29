@@ -3,7 +3,7 @@
  "version": 1,
  "id": "demo-i-electric-bell",
  "name": "I. The Electric Bell",
- "description": "Multiphysics energy conversion: follow a sound into electricity - a prescribed tone, its pressure field, a resonating piezoelectric cantilever, the voltage and power in a load, and the energy ledger of the whole chain, every number calculated in the run.",
+ "description": "Multiphysics energy conversion: a hand bell struck by its clapper - its modes, the strike, its ringing heard as computed sound, the sound leaving its surface (full-wave), a Helmholtz resonator, a piezoelectric cantilever, the voltage and energy in a load, and the ledger from the clapper to the load, every number calculated in the run.",
  "audience": "everyone: the flagship multiphysics energy-conversion demonstration",
  "domain": "cross-domain",
  "status": "available",
@@ -13,42 +13,45 @@
  "data": [],
  "sequence": "demos/sequences/demo-i-electric-bell.json",
  "expected": [
-  "the chain solved at the drive: about 19.8 µm tip amplitude, 0.457 V and 2.90 µW in the 36 kΩ load, 53.6 % conversion efficiency (reduced-order)",
-  "the frequency response with the load, open and shorted; the load sweep with the most-power and best-efficiency loads",
-  "the response from rest with every energy term and its balance residual",
-  "two operating conditions compared with the reference, each solved in the run",
+  "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 µs of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
+  "the bell's partials with their nodal diameters and circles (325 Hz, the 793 Hz prime, 2179 Hz) and their decay",
+  "the bell's sound at a listener, computed in this run and played (hand-bell-listener.wav in the run folder)",
+  "the sound leaving the bell's surface (a full-wave run per partial) with its grid uncertainty; the pressure at the resonator's mouth",
+  "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 kΩ load",
+  "the ledger from the clapper's energy to the load, and the same strike fed to three other designs",
   "electric-bell-report.json in the run folder"
  ],
  "camera": {},
  "visualization": {},
  "screenshots": [],
  "notes": "demos/presenter_notes/demo-i-electric-bell.md",
- "durationMinutes": 3.5,
+ "durationMinutes": 4.0,
  "completion": [
   "every step done",
   "every narrated number agrees with the run's calculation",
-  "every balance of the chain within tolerance",
-  "the response from rest balanced and settled onto the steady state",
-  "the report exported"
+  "the strike's and every chain's energy balance within tolerance",
+  "the radiated numbers carry their grid uncertainty",
+  "the report and the bell's sound exported"
  ],
  "limitations": [
-  "the source is prescribed: a tone of a given level; the bell's shell (its own modes and radiation) is not modelled",
-  "no Helmholtz resonator is part of the modelled chain (source, blocked pressure on a baffled face, cantilever, piezoelectric layer, load)",
-  "the air is not solved around the resonator: the field shown is the source's with its image in the rigid infinite baffle; the face's radiation back is in the ledger, not in the picture",
-  "reduced-order: one lumped bending mode, a lumped transducer and circuit; the modal model is shown for the modes and as a check of the fidelity",
+  "an illustrative bronze hand-bell profile (no particular bell is copied); the modal damping is assumed, not measured",
+  "the bell's sound is the sum of its six most strongly struck partials, each radiated by its own full-wave run; the radiated numbers carry the change between two grid resolutions as their uncertainty",
+  "one-way air coupling: the air does not act back on the bell",
+  "the Helmholtz resonator is a lumped model; the cavity and the cantilever in its back wall are drawn from the resonator's definition",
+  "the cantilever is reduced-order: one lumped bending mode, a lumped transducer and circuit",
   "strain, field and charge along the beam are reconstructed from the lumped state with the bending-layer constants of the model",
-  "linear piezoelectricity without dielectric loss; equipotential electrodes; the leads and the resistor are drawn schematically",
+  "linear piezoelectricity without dielectric loss; equipotential electrodes; the clapper's rod, the handle's look, the leads and the resistor are drawn schematically",
   "handbook constants of an illustrative design (PZT-5A batches differ by 10-20 %); nothing was measured",
-  "the deflection is drawn larger than calculated, by the factor on screen"
+  "the bell's deformation, the clapper's indentation and the beam's deflection are drawn larger than calculated, by the factors on screen"
  ],
  "remaining": [],
  "story": {
-  "problem": "Show that the application can follow energy through a chain of physical domains - sound, structure, piezoelectric material, circuit - and account for every part of it.",
-  "configure": "A prescribed 224 Hz tone half a metre above a 30 x 10 mm brass and PZT-5A unimorph cantilever set flush in a rigid baffle, its electrodes wired to a 36 kOhm resistor.",
-  "calculate": "The source's field and the blocked pressure on the face, the coupled resonator, transducer and circuit at the drive and across frequency and load, the response from rest with every energy term, and the modal model's bending modes.",
-  "meaning": "Half of the work the sound does on the face reaches the load; the rest heats the structure. Most power and best efficiency need different loads, and the load itself moves the resonance.",
-  "inspect": "Watch the wavefront reach the wall, the cantilever resonate, the strain and field in the piezoelectric layer, the voltage and power in the load, and the ledger fill from rest; compare operating conditions.",
-  "value": "The same chain, ledger and checks apply to any design the user enters: the demonstration is an ordinary project.",
-  "assumptions": "Reduced-order, linear, prescribed source, rigid infinite baffle, free field in front of it, handbook constants; nothing measured."
+  "problem": "Show that the application can follow energy from a struck bell through the air, a resonator, a structure, a piezoelectric material and a circuit - and account for every part of it.",
+  "configure": "An illustrative 100 mm bronze hand bell struck by a 7.1 g steel clapper at 1 m/s, hanging 120 mm above a wall; a Helmholtz resonator in the wall tuned to the bell's prime; a brass and PZT-5A cantilever in its cavity, retuned to the prime and wired to a 36 kOhm resistor.",
+  "calculate": "The bell's shell modes and the clapper's Hertz contact, its free ringing, each partial's sound by a full-wave run (and again on a coarser grid for the uncertainty), the resonator, the coupled cantilever, transducer and circuit driven by it, and the ledger of the whole strike.",
+  "meaning": "Almost all of a strike's energy stays in the bronze as heat; a tiny part becomes sound, and the tuned resonator and cantilever turn a share of that into electrical energy.",
+  "inspect": "Watch the clapper strike, the bell ring in its modes and its sound leave it; listen to the computed ringing; follow the resonator, the cantilever, the voltage and the ledger; compare other designs.",
+  "value": "The same bell, chain, ledger and checks apply to any design the user enters: the demonstration is an ordinary project.",
+  "assumptions": "Illustrative bell, assumed damping, one-way air coupling, lumped resonator, reduced-order cantilever, handbook constants; nothing measured."
  }
 }

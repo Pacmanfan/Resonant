@@ -86,4 +86,5 @@ WORK-000085 | completed | Joint physical and control optimization of adaptive sy
 WORK-000087 | completed | The Electric Bell in the visualization engine | completed/WORK-000087-the-electric-bell-in-the-visualization-e.md | RES-BELL-029, RES-BELL-030 | VER-000084
 WORK-000084 | completed | Volumes with transfer functions, clipping and empty-space skipping in the existing volume layer | completed/WORK-000084-volumes-with-transfer-functions-clipping.md | RES-VIS-022, RES-VIS-023, RES-VIS-024, RES-VIS-025 | VER-000085
 WORK-000088 | completed | Views of adaptive studies and the Adaptive Systems panel | completed/WORK-000088-views-of-adaptive-studies-and-the-adapti.md | RES-ADS-028, RES-ADS-029 | VER-000086
+WORK-000082 | completed | Demonstration I with the struck hand bell: strike, ringing, sound, resonator, chain | completed/WORK-000082-demonstration-i-with-the-struck-hand-bel.md | RES-BELLDEMO-008, RES-BELLDEMO-009, RES-BELLDEMO-010 | VER-000088
 WORK-000090 | completed | The Electric Bell in the interface: service, API, MCP and panel | completed/WORK-000090-the-electric-bell-in-the-interface-servi.md | RES-BELL-031 | VER-000087

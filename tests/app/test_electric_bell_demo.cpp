@@ -1,8 +1,12 @@
-// The Electric Bell demonstration in the real main window (REQ-CHAT-20261128-070,
-// RES-BELLDEMO-001..005): it runs from the interface to completion, every number its
-// narration states agrees with the run, a narration that states another number fails its
-// step, and the presentation draws the calculated state (the field from the source's model,
-// the beam with the stated exaggeration).
+// The Electric Bell demonstration in the real main window (REQ-CHAT-20261128-070, -048,
+// RES-BELLDEMO-001..010): the struck hand bell's demonstration runs from the interface to
+// completion, every number its narration states agrees with the run, a narration that states
+// another number fails its step, and the presentation draws the calculated state (the clapper
+// and the bell from the strike's record and the ringing, the sound from the ringing's field,
+// the beam from the chain driven by the bell), and the bell's computed sound is written.
+//
+// The struck bell takes tens of seconds; the session keeps one result per configuration, so
+// the cases after the first that needs it show the same calculation.
 //
 // The demonstration's segments are played five hundred times faster (the documented hook
 // RESONANT_WAVE_PLAYBACK_SCALE): the same code paths, no simulated time or result changes.
@@ -105,82 +109,107 @@ TEST_F(ElectricBellDemo, TheDemonstrationRunsToCompletionAndEveryNarratedNumberA
             ++checked;
         }
     }
-    EXPECT_GE(checked, 20) << "the narration's numbers are checked";
+    EXPECT_GE(checked, 15) << "the narration's numbers are checked";
     // The report is in the run folder, and the calculation was current and balanced.
     const QString report = QDir(window_->demos().runDirectory()).absoluteFilePath(QStringLiteral("electric-bell-report.json"));
     ASSERT_TRUE(QFile::exists(report));
     QFile f(report);
     ASSERT_TRUE(f.open(QIODevice::ReadOnly));
     const nlohmann::json j = nlohmann::json::parse(f.readAll().toStdString());
-    EXPECT_EQ(j["format"], "resonant.electric-bell-demonstration");
+    EXPECT_TRUE(j.contains("ringing"));
     EXPECT_TRUE(j.contains("display"));
-    EXPECT_TRUE(j["drive"]["verified"].get<bool>());
+    EXPECT_TRUE(j["readings"]["drive"]["verified"].get<bool>());
     EXPECT_TRUE(bell().isCurrent());
 }
 
 TEST_F(ElectricBellDemo, ANarrationThatStatesAnotherNumberFailsItsStep)
 {
+    // The strike needs only the bell's modes and the strike (seconds), so this check does not wait for the sound.
     const nlohmann::json prepare = {{"id", "prepare"}, {"action", "bell"}, {"params", {{"op", "prepare"}}}};
-    const nlohmann::json await = {{"id", "await"}, {"action", "bell"}, {"params", {{"op", "await"}}}};
+    const nlohmann::json await = {{"id", "await"}, {"action", "bell"}, {"params", {{"op", "await"}, {"part", "preview"}}}};
     nlohmann::json right = {{"id", "show"}, {"action", "bell"},
-                            {"params", {{"op", "show"}, {"scene", "electrical"},
-                                        {"says", {{{"key", "power.load"}, {"value", 2.90}, {"unit", "uW"}, {"digits", 3}}}}}}};
+                            {"params", {{"op", "show"}, {"scene", "strike"}, {"clock", "strike"}, {"time", -0.002},
+                                        {"says", {{{"key", "strike.force.peak"}, {"value", 446}, {"unit", "N"}, {"digits", 3}}}}}}};
     ASSERT_EQ(runSequence({kOpen, prepare, await, right}), QStringLiteral("completed")) << window_->demos().lastRun().message;
     nlohmann::json wrong = right;
-    wrong["params"]["says"][0]["value"] = 3.20;
+    wrong["params"]["says"][0]["value"] = 500;
     EXPECT_EQ(runSequence({kOpen, prepare, await, wrong}), QStringLiteral("failed"));
-    EXPECT_NE(window_->demos().lastRun().message.find("power.load"), std::string::npos) << window_->demos().lastRun().message;
+    EXPECT_NE(window_->demos().lastRun().message.find("strike.force.peak"), std::string::npos) << window_->demos().lastRun().message;
     nlohmann::json unknown = right;
-    unknown["params"]["says"][0]["key"] = "power.imaginary";
+    unknown["params"]["says"][0]["key"] = "strike.imaginary";
     EXPECT_EQ(runSequence({kOpen, prepare, await, unknown}), QStringLiteral("failed"));
+    // A scene that needs the sound is refused before it is calculated (not shown with nothing in it).
+    if (!bell().hasResult()) {
+        const nlohmann::json early = {{"id", "early"}, {"action", "bell"}, {"params", {{"op", "show"}, {"scene", "radiation"}}}};
+        EXPECT_EQ(runSequence({kOpen, prepare, await, early}), QStringLiteral("failed"));
+    }
+}
+
+TEST_F(ElectricBellDemo, TheStrikeIsDrawnFromTheCalculation)
+{
+    ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/electric-bell.resonant"))));
+    ASSERT_TRUE(bell().hasSystem()) << bell().systemProblem().toStdString();
+    ASSERT_TRUE(bell().prepare());
+    ASSERT_TRUE(waitUntil([&] { return bell().hasPreview(); }));
+    const coupling::StruckBellPreview& p = *bell().preview();
+    bell().setActive(true);
+    bell().setScene(BellPresentationController::Scene::Strike);
+    // On its way: the clapper where the strike's record puts it.
+    bell().setTime(BellPresentationController::Clock::Strike, -0.003);
+    ASSERT_TRUE(bell().shownClapper().has_value());
+    EXPECT_LT((*bell().shownClapper() - p.clapperAt(-0.003)).norm(), 1e-12);
+    EXPECT_EQ(bell().shownBellDisplacement().cwiseAbs().maxCoeff(), 0.0);  // the bell is still at rest
+    // After the contact: the bell's own vibration, drawn with the stated factor.
+    const double t = p.strike().contactDuration + 1e-3;
+    bell().setTime(BellPresentationController::Clock::Strike, t);
+    const Eigen::VectorXd u = p.motion.displacementAt(t);
+    ASSERT_GT(u.cwiseAbs().maxCoeff(), 0.0);
+    EXPECT_LT((bell().shownBellDisplacement() - u).norm(), 1e-15);
+    const render::ScalarMesh* mesh = window_->viewport().scalarMesh();
+    ASSERT_NE(mesh, nullptr);
+    const int k = p.surface.triangles.front()[0];  // the first vertex drawn
+    const Vec3 expected = p.placement.world(p.modes().mesh.structure.nodes[size_t(k)] + bell().bellExaggeration() * Vec3(u.segment<3>(3 * k)));
+    EXPECT_LT((mesh->positions.front().cast<double>() - expected).norm(), 1e-6);
+    EXPECT_LT((*bell().shownClapper() - p.clapperAt(t, bell().bellExaggeration())).norm(), 1e-12);
+    // The record's strike quantities by key are the strike's.
+    EXPECT_DOUBLE_EQ(*bell().quantity("strike.force.peak"), p.strike().peakForce);
+    EXPECT_DOUBLE_EQ(*bell().quantity("strike.energy.bell"), p.strike().bellEnergy);
+    EXPECT_FALSE(bell().quantity("no.such.key").has_value());
+    bell().setActive(false);
 }
 
 TEST_F(ElectricBellDemo, ThePresentationDrawsTheCalculatedState)
 {
     ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/electric-bell.resonant"))));
-    ASSERT_TRUE(bell().hasSystem()) << bell().systemProblem().toStdString();
-    QSignalSpy done(&bell(), &BellPresentationController::preparationFinished);
     ASSERT_TRUE(bell().prepare());
-    ASSERT_TRUE(waitUntil([&] { return done.count() == 1; }));
-    ASSERT_TRUE(bell().hasResult());
-    const coupling::BellDemonstration& d = *bell().result();
+    ASSERT_TRUE(waitUntil([&] { return bell().hasResult(); })) << bell().statusText().toStdString();
+    const coupling::StruckBellDemonstration& d = *bell().struck();
     bell().setActive(true);
-    // The field before the sound has arrived anywhere is zero; after, it is the source's model.
-    bell().setScene(BellPresentationController::Scene::Excitation);
+    // The sound: nothing before the clapper leaves the lip; then the ringing's own field.
+    bell().setScene(BellPresentationController::Scene::Radiation);
     bell().setFieldOpacity(1.0);
-    bell().setTime(BellPresentationController::Clock::Field, 0.0);
-    double largest = 0.0;
-    for (const float p : bell().fieldSamples())
-        largest = std::max(largest, double(std::abs(p)));
-    EXPECT_EQ(largest, 0.0);
-    bell().setTime(BellPresentationController::Clock::Field, 4.0 / d.system.source.frequency);
+    bell().setTime(BellPresentationController::Clock::Ring, 0.5 * d.ringing.strike.contactDuration);
     ASSERT_EQ(bell().fieldSamples().size(), bell().fieldFrame().pointCount());
-    largest = 0.0;
-    for (const float p : bell().fieldSamples())
-        largest = std::max(largest, double(std::abs(p)));
-    EXPECT_GT(largest, std::abs(d.acoustic.load.centrePressure));
-    // The beam: the steady state's coordinates at the clock's phase, drawn with the stated exaggeration.
+    for (const float x : bell().fieldSamples())
+        ASSERT_EQ(x, 0.0f);
+    bell().setTime(BellPresentationController::Clock::Ring, 0.004);
+    EXPECT_EQ(bell().fieldSamples(), d.ringing.fieldAt(0.004));
+    // The beam: the chain driven by the bell, drawn at the crest of the cycle that ends at the clock.
     bell().setScene(BellPresentationController::Scene::Mechanics);
-    const double t = 0.3 / d.system.source.frequency;
-    bell().setTime(BellPresentationController::Clock::Cycle, t);
-    const auto q = bell().shownCoordinates();
-    const auto expected = coupling::bellCoordinatesAt(d.drive, 2.0 * 3.14159265358979323846 * d.system.source.frequency * t);
-    ASSERT_EQ(q.size(), expected.size());
-    EXPECT_NEAR(q[0], expected[0], 1e-15);
-    const render::ScalarMesh* mesh = window_->viewport().scalarMesh();
-    ASSERT_NE(mesh, nullptr);
-    float top = -1e9f, bottom = 1e9f;
-    for (const auto& p : mesh->positions) {
-        top = std::max(top, p.z());
-        bottom = std::min(bottom, p.z());
-    }
-    // The tip's exposed face is drawn at the exaggerated deflection (the root stays at the face's plane).
-    const double drawn = bell().exaggeration() * q[0];
-    EXPECT_NEAR(q[0] >= 0 ? double(top) : double(bottom) + d.section.thickness(), drawn, 0.02 * std::abs(drawn) + 1e-6);
-    EXPECT_FLOAT_EQ(mesh->scale, static_cast<float>(std::abs(d.drive.tipDisplacement)));
+    bell().setFieldOpacity(0.0);
+    const double t = 0.2, period = 1.0 / d.driven.source.frequency;
+    bell().setTime(BellPresentationController::Clock::Run, t);
+    double crest = 0.0;
+    for (const auto& x : d.detail.samples)
+        if (x.time <= t && x.time >= t - period)
+            crest = std::max(crest, std::abs(x.tipDisplacement));
+    ASSERT_EQ(bell().shownCoordinates().size(), 1u);
+    EXPECT_DOUBLE_EQ(bell().shownCoordinates()[0], crest);
     // The record's quantities by key are the calculation's.
-    EXPECT_DOUBLE_EQ(*bell().quantity("power.load"), d.drive.loadPower);
-    EXPECT_FALSE(bell().quantity("no.such.key").has_value());
+    EXPECT_DOUBLE_EQ(*bell().quantity("energy.load"), d.ringing.loadEnergy);
+    EXPECT_DOUBLE_EQ(*bell().quantity("partial.1.frequency"), d.ringing.partials.front().frequency);
+    EXPECT_DOUBLE_EQ(*bell().quantity("uncertainty.face"), d.ringing.faceUncertainty);
+    EXPECT_FALSE(bell().quantity("partial.99.frequency").has_value());
     bell().setActive(false);
 }
 
@@ -189,9 +218,8 @@ TEST_F(ElectricBellDemo, EachSceneShowsItsKeyNumberLargeEnoughToRead)
     // RES-BELLDEMO-007: a scene's key number is drawn as a large callout in the lower left (in the
     // accent colour), and the overview, which has none, leaves that place empty.
     ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/electric-bell.resonant"))));
-    QSignalSpy done(&bell(), &BellPresentationController::preparationFinished);
     ASSERT_TRUE(bell().prepare());
-    ASSERT_TRUE(bell().hasResult() || waitUntil([&] { return done.count() >= 1; }));
+    ASSERT_TRUE(waitUntil([&] { return bell().hasResult(); })) << bell().statusText().toStdString();
     bell().setActive(true);
     const auto accentInCallout = [&]() {
         QTest::qWait(50);
@@ -209,11 +237,51 @@ TEST_F(ElectricBellDemo, EachSceneShowsItsKeyNumberLargeEnoughToRead)
     };
     bell().setScene(BellPresentationController::Scene::Overview);
     EXPECT_EQ(accentInCallout(), 0);
-    for (const auto scene : {BellPresentationController::Scene::Excitation, BellPresentationController::Scene::Mechanics,
-                             BellPresentationController::Scene::Transducer, BellPresentationController::Scene::Electrical,
-                             BellPresentationController::Scene::Energy, BellPresentationController::Scene::Exploration}) {
+    using S = BellPresentationController::Scene;
+    for (const auto scene : {S::Strike, S::Ringing, S::Radiation, S::Resonator, S::Mechanics, S::Transducer, S::Electrical, S::Energy, S::Exploration}) {
         bell().setScene(scene);
         EXPECT_GT(accentInCallout(), 50) << BellPresentationController::sceneName(scene);
     }
     bell().setActive(false);
+}
+
+TEST_F(ElectricBellDemo, TheBellsComputedSoundIsWrittenAndNamedComputed)
+{
+    const nlohmann::json prepare = {{"id", "prepare"}, {"action", "bell"}, {"params", {{"op", "prepare"}}}};
+    const nlohmann::json await = {{"id", "await"}, {"action", "bell"}, {"params", {{"op", "await"}}}, {"timeoutSeconds", 600}};
+    const nlohmann::json sound = {{"id", "sound"}, {"action", "bell"}, {"params", {{"op", "sound"}, {"file", "hand-bell-listener.wav"}}}};
+    ASSERT_EQ(runSequence({kOpen, prepare, await, sound}), QStringLiteral("completed")) << window_->demos().lastRun().message;
+    const StepRun written = window_->demos().lastRun().steps.back();  // a copy: later runs replace the record
+    EXPECT_EQ(written.result.value("provenance", std::string()), "computed");
+    EXPECT_EQ(written.result.value("method", std::string()), "hand-bell.computed-sound");
+    EXPECT_NEAR(written.result.value("seconds", 0.0), bell().struck()->ringing.time.back(), 1e-12);
+    const QString path = QDir(window_->demos().runDirectory()).absoluteFilePath(QStringLiteral("hand-bell-listener.wav"));
+    QFile f(path);
+    ASSERT_TRUE(f.open(QIODevice::ReadOnly));
+    const QByteArray header = f.read(12);
+    EXPECT_TRUE(header.startsWith("RIFF") && header.mid(8, 4) == "WAVE");
+    bool exported = false;
+    for (const RunExport& e : window_->demos().lastRun().exports)
+        exported = exported || (e.file == "hand-bell-listener.wav" && e.method == "hand-bell.computed-sound" && !e.sha256.empty());
+    EXPECT_TRUE(exported);
+    // Only a bare .wav name in the run folder is written.
+    const nlohmann::json outside = {{"id", "outside"}, {"action", "bell"}, {"params", {{"op", "sound"}, {"file", "../bell.wav"}}}};
+    EXPECT_EQ(runSequence({kOpen, prepare, await, outside}), QStringLiteral("failed"));
+    // A later step plays it as a computed sound (RES-DEMO-017): named computed in the manifest, with its length.
+    const nlohmann::json ring = {{"id", "ring"}, {"action", "presenter"}, {"params", {{"on", false}}},
+                                 {"sounds", {{{"output", "hand-bell-listener.wav"}, {"label", "the struck bell's ringing, computed in this run"}, {"offset", 0.2}}}}};
+    ASSERT_EQ(runSequence({kOpen, prepare, await, sound, ring}), QStringLiteral("completed")) << window_->demos().lastRun().message;
+    const StepRun& rang = window_->demos().lastRun().steps.back();
+    ASSERT_EQ(rang.sounds.size(), 1u);
+    EXPECT_EQ(rang.sounds[0].value("source", std::string()), "computed");
+    EXPECT_EQ(rang.sounds[0].value("file", std::string()), "hand-bell-listener.wav");
+    EXPECT_NEAR(rang.sounds[0].value("seconds", 0.0), bell().struck()->ringing.time.back(), 0.01);
+    EXPECT_TRUE(rang.sounds[0].contains("startSeconds"));
+    EXPECT_EQ(rang.sounds[0].value("by", std::string()), "sound");  // the step that wrote it
+    EXPECT_EQ(rang.sounds[0].value("sha256", std::string()), written.result.value("sha256", std::string()));
+    // A computed sound the run did not write fails its step, never silently left out.
+    nlohmann::json never = ring;
+    never["sounds"][0]["output"] = "never-written.wav";
+    EXPECT_EQ(runSequence({kOpen, never}), QStringLiteral("failed"));
+    EXPECT_NE(window_->demos().lastRun().message.find("computed sound"), std::string::npos) << window_->demos().lastRun().message;
 }

@@ -177,10 +177,16 @@ narration is not spoken.
 - **Placement.** `delay`, `pauseAfter`, `volume`, `fadeIn` and `fadeOut` in
   the narration object place and level it (`DEMO_SEQUENCE_FORMAT.md`). The
   step holds for the delay, the narration and the pause.
-- **Other sounds.** `sounds` on a step are supplied WAV files (the recording
-  of a bell, say), each labelled with what it is. They are heard in
-  recordings and listed as supplied in the manifest: a sound is never
-  presented as something the application computed.
+- **Other sounds.** `sounds` on a step are either supplied WAV files (the
+  recording of a bell, say), each labelled with what it is, or a **computed
+  sound**: a WAV file the demonstration's own calculation wrote into the run
+  folder in this run (the struck bell's ringing at a listener,
+  REQ-CHAT-20261128-048), labelled with what computed it. Both are heard in
+  recordings; a computed sound is also played in a live walk-through. The
+  manifest names each as `supplied` or `computed`: a supplied sound is never
+  presented as something the application computed, and a computed sound is
+  never a supplied file. A computed sound that the run did not write fails its
+  step.
 - **Subtitles.** A recording, and any run that follows its narration, writes
   `<demo id>.srt` (SubRip) beside the video: each narration from when it
   began to when it ended. A recorded tour writes `<tour id>.srt`.
@@ -238,7 +244,8 @@ still being written are optional stops.
 - The loader checks that explanatory narration holds no number. Whether a
   stated number is the one the step computed is a matter of review.
 - Volume and fades shape a recording; a live voice and a step's other sounds
-  are not levelled or played live.
+  are not levelled live. Supplied sounds are not played live; computed sounds
+  are, through their own player beside the voice.
 - Subtitles are a separate `.srt` file; they are not embedded in the video.
 - Recording profiles are planned (REQ-CHAT-20261128-042).
 - The video is as large as the window. Set the window size for the format you

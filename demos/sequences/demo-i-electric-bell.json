@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-i-electric-bell",
- "sequenceVersion": "1",
+ "sequenceVersion": "2",
  "name": "I. The Electric Bell",
  "steps": [
   {
@@ -13,12 +13,12 @@
     "path": "examples/conversion/electric-bell.resonant"
    },
    "timeoutSeconds": 60,
-   "narration": "This is the Electric Bell: the energy of a sound, followed into an electrical circuit.",
+   "narration": "This is the Electric Bell. A hand bell is struck, and we follow its sound into an electrical circuit.",
    "caption": {
-    "text": "Opening the project starts the calculation in the background: the chain at the drive, its sweeps and its response from rest",
+    "text": "Opening the project starts the calculation in the background: the bell's modes and the strike, then its sound and the chain it drives",
     "provenance": "computed"
    },
-   "notes": "The whole calculation takes well under a second; it runs while the opening is spoken, so nothing waits on a progress bar.",
+   "notes": "The bell's modes and the strike take about a second; its sound (a full-wave run per partial) about forty seconds on six threads. Both start when the project opens, so the system and the strike are narrated while the sound is calculated.",
    "expect": {
     "object": "ex-bell-piezo"
    }
@@ -44,11 +44,12 @@
    "timeoutSeconds": 120
   },
   {
-   "id": "await",
+   "id": "await-bell",
    "action": "bell",
-   "description": "The calculation is in",
+   "description": "The bell's modes and the strike are in",
    "params": {
-    "op": "await"
+    "op": "await",
+    "part": "preview"
    },
    "timeoutSeconds": 120
   },
@@ -60,16 +61,16 @@
     "op": "show",
     "scene": "overview",
     "field": 0.0,
-    "clock": "cycle",
-    "time": 0.0,
+    "clock": "strike",
+    "time": -0.006,
     "camera": {
-     "yaw": -62,
-     "pitch": 20,
-     "distance": 1.75,
+     "yaw": -80,
+     "pitch": 10,
+     "distance": 0.52,
      "target": [
-      0.015,
+      -0.04,
       0.0,
-      0.25
+      0.085
      ]
     }
    },
@@ -81,24 +82,25 @@
    "description": "Establishing shot",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 10.3,
+    "clock": "strike",
+    "seconds": 12.8,
+    "from": -0.006,
+    "to": -0.006,
     "camera": {
-     "yaw": -96,
-     "pitch": 16,
-     "distance": 1.6,
+     "yaw": -92,
+     "pitch": 8,
+     "distance": 0.46,
      "target": [
-      0.015,
+      -0.04,
       0.0,
-      0.25
+      0.085
      ]
-    },
-    "periods": 3.43
+    }
    },
    "timeoutSeconds": 120,
-   "narration": "A tone source hangs above a rigid wall. Set into the wall is a small cantilever with a piezoelectric layer, wired to a resistor.",
+   "narration": "A small bronze hand bell hangs above a wall, its steel clapper inside. In the wall is a Helmholtz resonator, and in its cavity a piezoelectric cantilever, wired to a resistor.",
    "caption": {
-    "text": "The reference configuration: a prescribed 224 Hz tone, 0.5 m above a 30 by 10 mm brass and PZT-5A cantilever in a rigid baffle, with a 36 kΩ load",
+    "text": "An illustrative bronze hand bell, 100 mm across the lip, with a 7.1 g steel clapper; a Helmholtz resonator in the wall; a brass and PZT-5A cantilever; a 36 kΩ load",
     "provenance": "idealized"
    }
   },
@@ -108,290 +110,714 @@
    "description": "The model and its fidelity",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 11.1,
+    "clock": "strike",
+    "seconds": 9.3,
+    "from": -0.006,
+    "to": -0.006,
     "camera": {
-     "yaw": -112,
-     "pitch": 24,
-     "distance": 1.45,
+     "yaw": -88,
+     "pitch": 16,
+     "distance": 0.17,
      "target": [
       0.015,
       0.0,
-      0.25
+      -0.018
      ]
-    },
-    "periods": 3.7
+    }
    },
    "timeoutSeconds": 120,
-   "narration": "Everything you see is calculated now. The model is reduced order: one bending mode, a lumped transducer and circuit, and a prescribed tone, not a struck bell.",
+   "narration": "Everything you will see and hear is calculated now: the bell's vibration from its finite-element modes, and its sound from a full-wave solution of the air.",
    "caption": {
-    "text": "Model fidelity: reduced-order; the source is prescribed and the bell's shell is not modelled",
+    "text": "Fidelity: the bell's shell modes (20-node elements), a Hertz strike; its sound full-wave per partial, with its grid uncertainty; a lumped resonator; a reduced-order cantilever",
     "provenance": "computed"
    }
   },
   {
-   "id": "excitation-show",
+   "id": "strike-show",
    "action": "bell",
-   "description": "The acoustic field",
+   "description": "The strike",
    "params": {
     "op": "show",
-    "scene": "excitation",
-    "field": 1.0,
-    "clock": "field",
-    "time": 0.0,
+    "scene": "strike",
+    "clock": "strike",
+    "time": -0.006,
     "camera": {
-     "yaw": -90,
-     "pitch": 6,
-     "distance": 6.6,
+     "yaw": -96,
+     "pitch": 8,
+     "distance": 0.34,
      "target": [
-      0.015,
+      -0.085,
       0.0,
-      0.85
+      0.15
      ]
     }
    },
    "timeoutSeconds": 120
   },
   {
-   "id": "excitation",
+   "id": "approach",
    "action": "bell",
-   "description": "The source switches on",
+   "description": "The clapper swings in",
    "params": {
     "op": "play",
-    "clock": "field",
-    "seconds": 8.4,
-    "from": 0.0,
-    "toPeriods": 2,
+    "clock": "strike",
+    "seconds": 5.0,
+    "from": -0.006,
+    "to": 0.0,
     "camera": {
-     "yaw": -84,
-     "pitch": 9,
-     "distance": 6.3,
+     "yaw": -92,
+     "pitch": 5,
+     "distance": 0.31,
      "target": [
-      0.015,
+      -0.085,
       0.0,
-      0.85
+      0.15
      ]
     },
     "says": [
      {
-      "key": "time.arrival",
-      "value": 1.46,
-      "unit": "ms",
+      "key": "clapper.speed",
+      "value": 1.0,
+      "unit": "m/s",
+      "digits": 2
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "The clapper swings in at 1 metre per second and meets the inside of the lip.",
+   "caption": {
+    "text": "The strike's record: the clapper's stated speed at contact; slow motion",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "contact",
+   "action": "bell",
+   "description": "The contact",
+   "params": {
+    "op": "play",
+    "clock": "strike",
+    "seconds": 13.6,
+    "from": 0.0,
+    "to": 6e-05,
+    "camera": {
+     "yaw": -90,
+     "pitch": 4,
+     "distance": 0.29,
+     "target": [
+      -0.085,
+      0.0,
+      0.15
+     ]
+    },
+    "says": [
+     {
+      "key": "strike.contact",
+      "value": 44.7,
+      "unit": "us",
+      "digits": 3
+     },
+     {
+      "key": "strike.force.peak",
+      "value": 446,
+      "unit": "N",
+      "digits": 3
+     },
+     {
+      "key": "strike.share.bell",
+      "value": 73,
+      "unit": "%",
+      "digits": 2
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "The contact lasts 44.7 microseconds. The force peaks at 446 newtons, and 73 percent of the clapper's energy passes into the bell.",
+   "caption": {
+    "text": "Hertz contact of the ball on the lip, integrated with the bell's 24 lowest modes; elastic, its energy balance closed",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "rebound",
+   "action": "bell",
+   "description": "The bell deforms, the clapper rebounds",
+   "params": {
+    "op": "play",
+    "clock": "strike",
+    "seconds": 5.8,
+    "from": 6e-05,
+    "to": 0.0025,
+    "camera": {
+     "yaw": -100,
+     "pitch": 10,
+     "distance": 0.3,
+     "target": [
+      -0.105,
+      0.0,
+      0.165
+     ]
+    },
+    "says": [
+     {
+      "key": "bell.exaggeration",
+      "value": 100,
+      "unit": "",
       "digits": 3
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "The source switches on. Its wave spreads, reaches the wall in 1.46 milliseconds, and is reflected.",
+   "narration": "The bell deforms, drawn here 100 times larger, and the clapper bounces back.",
    "caption": {
-    "text": "The prescribed monopole's pressure from switch-on, with its image in the rigid baffle (analytical; the air is not solved around the resonator)",
+    "text": "The bell's free vibration after the contact, from its modes; deformation and indentation drawn 100 times larger",
     "provenance": "computed"
    }
   },
   {
-   "id": "pressure",
+   "id": "await-sound",
    "action": "bell",
-   "description": "The steady field and the pressure on the face",
+   "description": "The bell's sound and the chain are in",
    "params": {
-    "op": "play",
-    "clock": "cycle",
-    "seconds": 5.5,
-    "camera": {
-     "yaw": -62,
-     "pitch": 24,
-     "distance": 6.0,
-     "target": [
-      0.015,
-      0.0,
-      0.85
-     ]
-    },
-    "says": [
-     {
-      "key": "pressure.blocked",
-      "value": 4.0,
-      "unit": "Pa",
-      "digits": 3
-     }
-    ],
-    "periods": 1.83
+    "op": "await"
+   },
+   "timeoutSeconds": 600
+  },
+  {
+   "id": "sound",
+   "action": "bell",
+   "description": "The bell's sound at the listener, written into the run folder",
+   "params": {
+    "op": "sound",
+    "file": "hand-bell-listener.wav"
    },
    "timeoutSeconds": 120,
-   "narration": "The reflection doubles the pressure on the cantilever's face, to 4.00 pascals.",
    "caption": {
-    "text": "Blocked pressure at the face: twice the incident pressure, for a resonator flush in a rigid baffle",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "mechanics-show",
-   "action": "bell",
-   "description": "The mechanical response",
-   "params": {
-    "op": "show",
-    "scene": "mechanics",
-    "clock": "cycle"
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "mechanics",
-   "action": "bell",
-   "description": "Into the resonator",
-   "params": {
-    "op": "play",
-    "clock": "cycle",
-    "seconds": 11.2,
-    "field": 0.0,
-    "camera": {
-     "yaw": -125,
-     "pitch": 26,
-     "distance": 0.075,
-     "target": [
-      0.015,
-      0.0,
-      0.0
-     ]
-    },
-    "says": [
-     {
-      "key": "frequency.drive",
-      "value": 224,
-      "unit": "Hz",
-      "digits": 3
-     },
-     {
-      "key": "tip.amplitude",
-      "value": 19.8,
-      "unit": "um",
-      "digits": 3
-     },
-     {
-      "key": "exaggeration",
-      "value": 250,
-      "unit": "",
-      "digits": 3
-     }
-    ],
-    "periods": 3.73
-   },
-   "timeoutSeconds": 120,
-   "narration": "The cantilever resonates at 224 hertz. Its tip moves 19.8 micrometres, drawn here 250 times larger.",
-   "caption": {
-    "text": "The chain solved at the drive: the deflection, calculated, drawn 250 times larger",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "response",
-   "action": "bell",
-   "description": "The frequency response",
-   "params": {
-    "op": "play",
-    "clock": "cycle",
-    "seconds": 6.2,
-    "camera": {
-     "yaw": -100,
-     "pitch": 20,
-     "distance": 0.08,
-     "target": [
-      0.013,
-      0.0,
-      0.0
-     ]
-    },
-    "periods": 2.07
-   },
-   "timeoutSeconds": 120,
-   "narration": "Off resonance, the same pressure moves it far less: here is the chain, solved at every frequency.",
-   "caption": {
-    "text": "Tip amplitude against frequency: 241 solutions of the chain for each circuit",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "ringup-show",
-   "action": "bell",
-   "description": "The response from rest",
-   "params": {
-    "op": "show",
-    "focus": "time",
-    "clock": "run",
-    "time": 0.0
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "ringup",
-   "action": "bell",
-   "description": "The motion builds up",
-   "params": {
-    "op": "play",
-    "clock": "run",
-    "seconds": 4.5,
-    "from": 0.0,
-    "to": "end",
-    "camera": {
-     "yaw": -80,
-     "pitch": 24,
-     "distance": 0.08,
-     "target": [
-      0.015,
-      0.0,
-      0.0
-     ]
-    }
-   },
-   "timeoutSeconds": 120,
-   "narration": "From rest, the motion builds up over a fraction of a second.",
-   "caption": {
-    "text": "The response from rest in time: fourth-order Runge-Kutta, the beam drawn at the crest of each cycle",
+    "text": "The listener's pressure, computed in this run, written as a WAV file",
     "provenance": "computed"
    }
   },
   {
    "id": "modes-show",
    "action": "bell",
-   "description": "The bending modes",
+   "description": "The bell's partials",
    "params": {
     "op": "show",
+    "scene": "ringing",
     "focus": "modes",
-    "clock": "cycle"
+    "clock": "mode",
+    "partial": 1,
+    "time": 0.0,
+    "camera": {
+     "yaw": -100,
+     "pitch": 4,
+     "distance": 0.34,
+     "target": [
+      -0.105,
+      0.0,
+      0.165
+     ]
+    }
    },
    "timeoutSeconds": 120
   },
   {
-   "id": "modes",
+   "id": "rocking",
    "action": "bell",
-   "description": "The resonant mode",
+   "description": "The lowest partial",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 7.2,
+    "clock": "mode",
+    "partial": 1,
+    "seconds": 8.8,
+    "from": 0.0,
+    "cycles": 2.5,
     "camera": {
-     "yaw": -60,
-     "pitch": 16,
-     "distance": 0.075,
+     "yaw": -112,
+     "pitch": 6,
+     "distance": 0.33,
      "target": [
-      0.015,
+      -0.105,
       0.0,
-      0.0
+      0.165
      ]
     },
     "says": [
      {
-      "key": "frequency.modal.1",
-      "value": 221.0,
+      "key": "partial.1.frequency",
+      "value": 325,
       "unit": "Hz",
-      "digits": 4
+      "digits": 3
+     },
+     {
+      "key": "partial.1.n",
+      "value": 1,
+      "unit": "",
+      "digits": 1
      }
-    ],
-    "periods": 2.4
+    ]
    },
    "timeoutSeconds": 120,
-   "narration": "The modal model puts this first bending mode at 221.0 hertz; the next ones lie far above the drive.",
+   "narration": "Now the bell rings in its own modes. The lowest, at 325 hertz, rocks it on its handle.",
    "caption": {
-    "text": "Bending modes of the modal model (Rayleigh-Ritz, three modes)",
+    "text": "The bell's mode with one nodal diameter at its struck amplitude, drawn larger by the factor on screen (its frequency depends on how the handle holds it)",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "prime",
+   "action": "bell",
+   "description": "The prime",
+   "params": {
+    "op": "play",
+    "clock": "mode",
+    "partial": 3,
+    "seconds": 11.3,
+    "from": 0.0,
+    "cycles": 3,
+    "camera": {
+     "yaw": -70,
+     "pitch": 30,
+     "distance": 0.33,
+     "target": [
+      -0.105,
+      0.0,
+      0.165
+     ]
+    },
+    "says": [
+     {
+      "key": "partial.3.frequency",
+      "value": 793,
+      "unit": "Hz",
+      "digits": 3
+     },
+     {
+      "key": "partial.3.n",
+      "value": 2,
+      "unit": "",
+      "digits": 1
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "At 793 hertz rings the prime: two nodal diameters, four nodal lines down the bell. The resonator and the cantilever are tuned to it.",
+   "caption": {
+    "text": "The (2, 0) mode: two nodal diameters, no nodal circle",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "bright",
+   "action": "bell",
+   "description": "A higher partial",
+   "params": {
+    "op": "play",
+    "clock": "mode",
+    "partial": 5,
+    "seconds": 6.8,
+    "from": 0.0,
+    "cycles": 3,
+    "camera": {
+     "yaw": -60,
+     "pitch": 40,
+     "distance": 0.33,
+     "target": [
+      -0.105,
+      0.0,
+      0.165
+     ]
+    },
+    "says": [
+     {
+      "key": "partial.5.frequency",
+      "value": 2179,
+      "unit": "Hz",
+      "digits": 4
+     },
+     {
+      "key": "partial.5.n",
+      "value": 3,
+      "unit": "",
+      "digits": 1
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "Higher partials, here at 2179 hertz with three nodal diameters, give the bell its brightness.",
+   "caption": {
+    "text": "The (3, 0) mode at its struck amplitude",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "decay-show",
+   "action": "bell",
+   "description": "The ringing in time",
+   "params": {
+    "op": "show",
+    "scene": "ringing",
+    "focus": "decay",
+    "clock": "run",
+    "time": 0.0,
+    "camera": {
+     "yaw": -95,
+     "pitch": 8,
+     "distance": 0.36,
+     "target": [
+      -0.105,
+      0.0,
+      0.165
+     ]
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "listen-intro",
+   "action": "bell",
+   "description": "Listen",
+   "params": {
+    "op": "play",
+    "clock": "run",
+    "seconds": 5.9,
+    "from": 0.0,
+    "to": 0.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "Listen: this is the bell's own sound at a listener about half a metre away, calculated in this run.",
+   "caption": {
+    "text": "The listener's pressure: the sum of the bell's six kept partials, each radiated by its own full-wave run",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "listen",
+   "action": "bell",
+   "description": "The bell rings",
+   "params": {
+    "op": "play",
+    "clock": "run",
+    "seconds": 4.6,
+    "from": 0.0,
+    "to": 4.0
+   },
+   "timeoutSeconds": 120,
+   "sounds": [
+    {
+     "output": "hand-bell-listener.wav",
+     "label": "the struck hand bell's ringing at the listener, computed in this run (the sum of its kept partials, normalized to its peak)",
+     "offset": 0.3
+    }
+   ]
+  },
+  {
+   "id": "decay",
+   "action": "bell",
+   "description": "Each partial decays",
+   "params": {
+    "op": "play",
+    "clock": "run",
+    "seconds": 10.0,
+    "from": 0.0,
+    "to": 4.0,
+    "camera": {
+     "yaw": -85,
+     "pitch": 10,
+     "distance": 0.36,
+     "target": [
+      -0.105,
+      0.0,
+      0.165
+     ]
+    },
+    "says": [
+     {
+      "key": "prime.decay",
+      "value": 0.669,
+      "unit": "s",
+      "digits": 3
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "Each partial fades at its own rate. The prime's decay time is 0.669 seconds, from the assumed damping.",
+   "caption": {
+    "text": "Envelopes of the partials at the listener; the damping ratio is assumed (3 × 10⁻⁴ for every mode)",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "radiation-show",
+   "action": "bell",
+   "description": "The sound in the air",
+   "params": {
+    "op": "show",
+    "scene": "radiation",
+    "field": 1.0,
+    "clock": "ring",
+    "time": 0.0,
+    "camera": {
+     "yaw": -90,
+     "pitch": 6,
+     "distance": 0.82,
+     "target": [
+      0.0,
+      0.0,
+      0.09
+     ]
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "leaving",
+   "action": "bell",
+   "description": "The sound leaves the bell",
+   "params": {
+    "op": "play",
+    "clock": "ring",
+    "seconds": 9.4,
+    "from": 0.0,
+    "to": 0.0015,
+    "camera": {
+     "yaw": -88,
+     "pitch": 7,
+     "distance": 0.8,
+     "target": [
+      0.0,
+      0.0,
+      0.09
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The sound leaves the bell's surface. Each partial is radiated by its own full-wave solution of the air around the bell.",
+   "caption": {
+    "text": "The kept partials' full-wave transfers on a slice through the bell and the mouth, each point from its travel time; slow motion",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "arrival",
+   "action": "bell",
+   "description": "The sound at the mouth",
+   "params": {
+    "op": "play",
+    "clock": "ring",
+    "seconds": 8.0,
+    "from": 0.0015,
+    "to": 0.005,
+    "camera": {
+     "yaw": -84,
+     "pitch": 9,
+     "distance": 0.78,
+     "target": [
+      0.0,
+      0.0,
+      0.09
+     ]
+    },
+    "says": [
+     {
+      "key": "pressure.mouth.peak",
+      "value": 1.08,
+      "unit": "Pa",
+      "digits": 3
+     },
+     {
+      "key": "uncertainty.face",
+      "value": 18,
+      "unit": "%",
+      "digits": 2
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "At the resonator's mouth the sound peaks at 1.08 pascals, give or take 18 percent: the change on a coarser grid.",
+   "caption": {
+    "text": "The largest blocked pressure at the mouth, with the change of the radiated numbers between two grid resolutions",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "resonator-show",
+   "action": "bell",
+   "description": "The Helmholtz resonator",
+   "params": {
+    "op": "show",
+    "scene": "resonator",
+    "field": 0.0,
+    "clock": "ring",
+    "time": 0.0,
+    "camera": {
+     "yaw": -90,
+     "pitch": 14,
+     "distance": 0.13,
+     "target": [
+      0.015,
+      0.0,
+      -0.018
+     ]
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "resonator",
+   "action": "bell",
+   "description": "The resonator answers",
+   "params": {
+    "op": "play",
+    "clock": "ring",
+    "seconds": 12.1,
+    "from": 0.0,
+    "to": 0.05,
+    "camera": {
+     "yaw": -100,
+     "pitch": 10,
+     "distance": 0.12,
+     "target": [
+      0.015,
+      0.0,
+      -0.018
+     ]
+    },
+    "says": [
+     {
+      "key": "helmholtz.coupledGain",
+      "value": 4.4,
+      "unit": "",
+      "digits": 2
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "The Helmholtz resonator is tuned to the prime. With the cantilever acting back, it raises the pressure in its cavity 4.4 times over that at its mouth.",
+   "caption": {
+    "text": "The lumped Helmholtz resonator and the cantilever solved together (two-way), driven by the bell's blocked pressure at the mouth",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "mechanics-show",
+   "action": "bell",
+   "description": "The cantilever",
+   "params": {
+    "op": "show",
+    "scene": "mechanics",
+    "clock": "run",
+    "time": 0.0,
+    "camera": {
+     "yaw": -90,
+     "pitch": 20,
+     "distance": 0.075,
+     "target": [
+      0.008,
+      0.0,
+      -0.041
+     ]
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "cantilever",
+   "action": "bell",
+   "description": "The cantilever rings up",
+   "params": {
+    "op": "play",
+    "clock": "run",
+    "seconds": 12.7,
+    "from": 0.0,
+    "to": 0.4,
+    "camera": {
+     "yaw": -84,
+     "pitch": 16,
+     "distance": 0.07,
+     "target": [
+      0.008,
+      0.0,
+      -0.041
+     ]
+    },
+    "says": [
+     {
+      "key": "cantilever.length",
+      "value": 16.1,
+      "unit": "mm",
+      "digits": 3
+     },
+     {
+      "key": "tip.peak",
+      "value": 0.557,
+      "unit": "um",
+      "digits": 3
+     },
+     {
+      "key": "exaggeration",
+      "value": 2500,
+      "unit": "",
+      "digits": 2
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "In the cavity's back wall, the cantilever, retuned to 16.1 millimetres for the prime, rings up: its tip moves at most 0.557 micrometres, drawn 2500 times larger.",
+   "caption": {
+    "text": "The cantilever and the cavity solved together: the beam drawn at the crest of each cycle, larger by the factor on screen",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "response-show",
+   "action": "bell",
+   "description": "Its response",
+   "params": {
+    "op": "show",
+    "focus": "response"
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "response",
+   "action": "bell",
+   "description": "Why the prime",
+   "params": {
+    "op": "play",
+    "clock": "run",
+    "seconds": 9.9,
+    "from": 0.4,
+    "to": 0.6,
+    "camera": {
+     "yaw": -96,
+     "pitch": 22,
+     "distance": 0.07,
+     "target": [
+      0.008,
+      0.0,
+      -0.041
+     ]
+    },
+    "says": [
+     {
+      "key": "coupled.peak.1",
+      "value": 762,
+      "unit": "Hz",
+      "digits": 3
+     },
+     {
+      "key": "coupled.peak.2",
+      "value": 825,
+      "unit": "Hz",
+      "digits": 3
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "Coupled, the resonator and the cantilever ring together at 762 and 825 hertz, either side of the prime; the bell's other partials barely move them.",
+   "caption": {
+    "text": "Tip deflection per pascal at the mouth: the resonator and the cantilever solved together at each frequency",
     "provenance": "computed"
    }
   },
@@ -402,7 +828,8 @@
    "params": {
     "op": "show",
     "scene": "transducer",
-    "clock": "cycle"
+    "focus": "",
+    "clock": "run"
    },
    "timeoutSeconds": 120
   },
@@ -412,77 +839,33 @@
    "description": "Strain, charge and field",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 10.5,
+    "clock": "run",
+    "seconds": 7.8,
+    "from": 0.6,
+    "to": 1.0,
     "camera": {
-     "yaw": -100,
-     "pitch": 10,
-     "distance": 0.05,
+     "yaw": -95,
+     "pitch": 8,
+     "distance": 0.045,
      "target": [
-      0.011,
+      0.008,
       0.0,
-      0.001
+      -0.041
      ]
     },
     "says": [
      {
-      "key": "voltage.amplitude",
-      "value": 0.457,
-      "unit": "V",
+      "key": "voltage.peak",
+      "value": 55.7,
+      "unit": "mV",
       "digits": 3
      }
-    ],
-    "periods": 3.5
+    ]
    },
    "timeoutSeconds": 120,
-   "narration": "Bending strains the piezoelectric layer, most at the root. The strain separates charge: 0.457 volts appear across the layer.",
+   "narration": "Bending strains the piezoelectric layer, and the strain separates charge: up to 55.7 millivolts across it.",
    "caption": {
     "text": "Strain, field and charge reconstructed from the chain's state with the layer's constants",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "coupling-show",
-   "action": "bell",
-   "description": "Two-way coupling",
-   "params": {
-    "op": "show",
-    "focus": "coupling"
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "coupling",
-   "action": "bell",
-   "description": "The circuit acts back",
-   "params": {
-    "op": "play",
-    "clock": "cycle",
-    "seconds": 9.5,
-    "camera": {
-     "yaw": -72,
-     "pitch": 14,
-     "distance": 0.055,
-     "target": [
-      0.013,
-      0.0,
-      0.001
-     ]
-    },
-    "says": [
-     {
-      "key": "frequency.openCircuit",
-      "value": 229.3,
-      "unit": "Hz",
-      "digits": 4
-     }
-    ],
-    "periods": 3.17
-   },
-   "timeoutSeconds": 120,
-   "narration": "The coupling works both ways: the circuit stiffens the motion, and open circuited the resonance moves up to 229.3 hertz.",
-   "caption": {
-    "text": "Short- and open-circuit resonances of the coupled model",
     "provenance": "computed"
    }
   },
@@ -494,150 +877,118 @@
     "op": "show",
     "scene": "electrical",
     "focus": "",
-    "clock": "cycle"
+    "clock": "run",
+    "time": 0.0
    },
    "timeoutSeconds": 120
   },
   {
    "id": "electrical",
    "action": "bell",
-   "description": "Voltage, current and power",
+   "description": "Voltage and power",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 9.0,
+    "clock": "run",
+    "seconds": 9.5,
+    "from": 0.0,
+    "to": 4.0,
     "camera": {
-     "yaw": 150,
-     "pitch": 34,
-     "distance": 0.085,
+     "yaw": -80,
+     "pitch": 26,
+     "distance": 0.08,
      "target": [
-      -0.004,
-      0.006,
-      0.0
+      0.008,
+      0.0,
+      -0.041
      ]
     },
     "says": [
      {
-      "key": "current.amplitude",
-      "value": 12.7,
-      "unit": "uA",
+      "key": "energy.load",
+      "value": 8.58,
+      "unit": "nJ",
       "digits": 3
      },
      {
-      "key": "power.load",
-      "value": 2.9,
-      "unit": "uW",
+      "key": "power.peak",
+      "value": 86.3,
+      "unit": "nW",
       "digits": 3
      }
-    ],
-    "periods": 3.0
+    ]
    },
    "timeoutSeconds": 120,
-   "narration": "In the resistor: 12.7 microamperes, and a power that pulses at twice the frequency, 2.90 microwatts on average.",
+   "narration": "In the resistor, the strike becomes a decaying voltage: 8.58 nanojoules in all, at up to 86.3 nanowatts.",
    "caption": {
-    "text": "Terminal voltage, load current and load power of the steady state",
+    "text": "Terminal voltage and load power of the chain driven by the bell's sound",
     "provenance": "computed"
    }
   },
   {
    "id": "energy-show",
    "action": "bell",
-   "description": "The energy accounting",
+   "description": "Where the energy goes",
    "params": {
     "op": "show",
     "scene": "energy",
     "focus": "",
-    "clock": "cycle"
+    "clock": "run",
+    "time": 2.0
    },
    "timeoutSeconds": 120
   },
   {
    "id": "energy",
    "action": "bell",
-   "description": "Where the power goes",
+   "description": "From the clapper to the load",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 11.2,
-    "field": 0.45,
+    "clock": "run",
+    "seconds": 14.5,
+    "from": 2.0,
+    "to": 2.0,
     "camera": {
-     "yaw": -70,
-     "pitch": 22,
-     "distance": 5.6,
+     "yaw": -96,
+     "pitch": 16,
+     "distance": 0.26,
      "target": [
       0.015,
       0.0,
-      0.85
+      -0.018
      ]
     },
     "says": [
      {
-      "key": "power.input",
-      "value": 5.41,
-      "unit": "uW",
+      "key": "energy.strike",
+      "value": 3.53,
+      "unit": "mJ",
       "digits": 3
      },
      {
-      "key": "power.structural",
-      "value": 2.51,
-      "unit": "uW",
-      "digits": 3
+      "key": "energy.radiated",
+      "value": 41,
+      "unit": "uJ",
+      "digits": 2
      },
      {
-      "key": "power.load",
-      "value": 2.9,
-      "unit": "uW",
+      "key": "energy.load",
+      "value": 8.58,
+      "unit": "nJ",
       "digits": 3
      }
-    ],
-    "periods": 3.73
+    ]
    },
    "timeoutSeconds": 120,
-   "narration": "Where does the energy go? Of 5.41 microwatts delivered by the sound, 2.51 become heat, a few nanowatts are radiated back, and 2.90 reach the load.",
+   "narration": "Where does the clapper's 3.53 millijoules go? Most of it heats the bronze; 41 microjoules leave as sound, and 8.58 nanojoules reach the load.",
    "caption": {
-    "text": "The steady state's ledger: the stage balances and joins of the chain, in the one ledger",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "efficiency",
-   "action": "bell",
-   "description": "The conversion efficiency",
-   "params": {
-    "op": "play",
-    "clock": "cycle",
-    "seconds": 6.1,
-    "camera": {
-     "yaw": -50,
-     "pitch": 26,
-     "distance": 5.6,
-     "target": [
-      0.015,
-      0.0,
-      0.85
-     ]
-    },
-    "says": [
-     {
-      "key": "efficiency",
-      "value": 53.6,
-      "unit": "%",
-      "digits": 3
-     }
-    ],
-    "periods": 2.03
-   },
-   "timeoutSeconds": 120,
-   "narration": "That is 53.6 percent conversion efficiency, and the ledger closes.",
-   "caption": {
-    "text": "Conversion efficiency: load power over the work of the blocked pressure on the face, steady state, boundary: resonator, transducer and circuit",
+    "text": "The ledger of one strike: the strike, the bell's damping and radiation, the resonator and the chain",
     "provenance": "computed"
    }
   },
   {
    "id": "ledger-show",
    "action": "bell",
-   "description": "The ledger in time",
+   "description": "The chain's ledger in time",
    "params": {
     "op": "show",
     "focus": "time",
@@ -653,135 +1004,85 @@
    "params": {
     "op": "play",
     "clock": "run",
-    "seconds": 7.4,
+    "seconds": 6.0,
     "from": 0.0,
-    "to": "end",
-    "field": 0.0,
+    "to": 4.0,
     "camera": {
-     "yaw": -30,
-     "pitch": 30,
-     "distance": 2.4,
+     "yaw": -82,
+     "pitch": 20,
+     "distance": 0.24,
      "target": [
       0.015,
       0.0,
-      0.25
+      -0.018
      ]
     }
    },
    "timeoutSeconds": 120,
-   "narration": "From rest, stored energy levels off while heat and useful output grow; the balance holds at every instant.",
+   "narration": "Over four seconds the cantilever's ledger fills, and the balance holds at every instant.",
    "caption": {
-    "text": "Cumulative energies of the response from rest, with the balance's residual",
+    "text": "Cumulative energies of the chain driven by the bell, with the balance's residual",
     "provenance": "computed"
    }
   },
   {
    "id": "explore-show",
    "action": "bell",
-   "description": "Parameter exploration",
+   "description": "What the design does",
    "params": {
     "op": "show",
     "scene": "exploration",
     "focus": "",
-    "clock": "cycle"
+    "clock": "run",
+    "time": 0.5
    },
    "timeoutSeconds": 120
   },
   {
    "id": "explore",
    "action": "bell",
-   "description": "Two other operating conditions",
+   "description": "Three other designs",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 13.1,
-    "camera": {
-     "yaw": -110,
-     "pitch": 30,
-     "distance": 0.085,
-     "target": [
-      0.015,
-      0.0,
-      0.0
-     ]
-    },
-    "says": [
-     {
-      "key": "condition.below-resonance.power.load",
-      "value": 0.416,
-      "unit": "uW",
-      "digits": 3
-     },
-     {
-      "key": "condition.ten-times-load.power.load",
-      "value": 0.495,
-      "unit": "uW",
-      "digits": 3
-     },
-     {
-      "key": "condition.ten-times-load.efficiency",
-      "value": 18.5,
-      "unit": "%",
-      "digits": 3
-     }
-    ],
-    "periods": 4.37
-   },
-   "timeoutSeconds": 120,
-   "narration": "Five percent below resonance, the load gets only 0.416 microwatts. Ten times the resistance gives 0.495, at 18.5 percent efficiency.",
-   "caption": {
-    "text": "Each operating condition solved in this run",
-    "provenance": "computed"
-   }
-  },
-  {
-   "id": "load-show",
-   "action": "bell",
-   "description": "Power and efficiency against the load",
-   "params": {
-    "op": "show",
-    "focus": "load"
-   },
-   "timeoutSeconds": 120
-  },
-  {
-   "id": "best-load",
-   "action": "bell",
-   "description": "Most power is not best efficiency",
-   "params": {
-    "op": "play",
-    "clock": "cycle",
-    "seconds": 8.0,
+    "clock": "run",
+    "seconds": 9.1,
+    "from": 0.5,
+    "to": 0.5,
     "camera": {
      "yaw": -88,
-     "pitch": 36,
-     "distance": 0.09,
+     "pitch": 22,
+     "distance": 0.085,
      "target": [
-      0.015,
+      0.008,
       0.0,
-      0.0
+      -0.041
      ]
     },
     "says": [
      {
-      "key": "resistance.bestPower",
-      "value": 14,
-      "unit": "kohm",
+      "key": "noResonator.ratio",
+      "value": 20,
+      "unit": "",
       "digits": 2
      },
      {
-      "key": "resistance.bestEfficiency",
-      "value": 37,
-      "unit": "kohm",
+      "key": "cantilever.givenLength",
+      "value": 30,
+      "unit": "mm",
       "digits": 2
+     },
+     {
+      "key": "untuned.ratio",
+      "value": 90,
+      "unit": "",
+      "digits": 1
      }
-    ],
-    "periods": 2.67
+    ]
    },
    "timeoutSeconds": 120,
-   "narration": "Most power and best efficiency are not found at the same load: about 14 kilohms gives the most power, about 37 kilohms the highest efficiency.",
+   "narration": "Without the resonator the load would get 20 times less; with the original 30 millimetre cantilever, not tuned to the bell, about 90 times less.",
    "caption": {
-    "text": "Load sweep at the drive: 121 resistances, each a solution of the chain",
+    "text": "Each chain solved in this run, fed the same strike of the same bell",
     "provenance": "computed"
    }
   },
@@ -793,7 +1094,8 @@
     "op": "show",
     "scene": "conclusion",
     "focus": "",
-    "clock": "cycle",
+    "clock": "run",
+    "time": 2.0,
     "field": 0.0
    },
    "timeoutSeconds": 120
@@ -804,44 +1106,39 @@
    "description": "The results",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 8.0,
+    "clock": "run",
+    "seconds": 10.5,
+    "from": 2.0,
+    "to": 2.0,
     "camera": {
-     "yaw": -60,
+     "yaw": -70,
      "pitch": 20,
-     "distance": 1.8,
+     "distance": 0.75,
      "target": [
-      0.015,
+      -0.22,
       0.0,
-      0.25
+      0.12
      ]
     },
     "says": [
      {
-      "key": "power.input",
-      "value": 5.41,
-      "unit": "uW",
+      "key": "energy.strike",
+      "value": 3.53,
+      "unit": "mJ",
       "digits": 3
      },
      {
-      "key": "power.load",
-      "value": 2.9,
-      "unit": "uW",
-      "digits": 3
-     },
-     {
-      "key": "efficiency",
-      "value": 53.6,
-      "unit": "%",
+      "key": "energy.load",
+      "value": 8.58,
+      "unit": "nJ",
       "digits": 3
      }
-    ],
-    "periods": 2.67
+    ]
    },
    "timeoutSeconds": 120,
-   "narration": "In summary: 5.41 microwatts in, 2.90 out, 53.6 percent conversion efficiency, with the balance closed.",
+   "narration": "In summary: one strike of 3.53 millijoules puts 8.58 nanojoules into the load, through a ledger that closes at every stage.",
    "caption": {
-    "text": "The reference design, calculated in this run",
+    "text": "One strike of the bell, calculated in this run",
     "provenance": "computed"
    }
   },
@@ -861,57 +1158,23 @@
    "description": "What the model leaves out",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 7.2,
+    "clock": "run",
+    "seconds": 8.8,
+    "from": 2.0,
+    "to": 2.0,
     "camera": {
      "yaw": -100,
      "pitch": 18,
-     "distance": 1.7,
+     "distance": 0.75,
      "target": [
-      0.015,
+      -0.22,
       0.0,
-      0.25
+      0.12
      ]
-    },
-    "periods": 2.4
+    }
    },
    "timeoutSeconds": 120,
-   "narration": "The limits: a prescribed tone, not a struck bell; no Helmholtz resonator; the air not solved around the cantilever."
-  },
-  {
-   "id": "fidelity-check",
-   "action": "bell",
-   "description": "The fidelity matters",
-   "params": {
-    "op": "play",
-    "clock": "cycle",
-    "seconds": 6.7,
-    "camera": {
-     "yaw": -115,
-     "pitch": 20,
-     "distance": 1.65,
-     "target": [
-      0.015,
-      0.0,
-      0.25
-     ]
-    },
-    "says": [
-     {
-      "key": "modal.power.load",
-      "value": 3.88,
-      "unit": "uW",
-      "digits": 3
-     }
-    ],
-    "periods": 2.23
-   },
-   "timeoutSeconds": 120,
-   "narration": "And with three bending modes instead of one, the load gets 3.88 microwatts.",
-   "caption": {
-    "text": "The modal model's load power at the same drive",
-    "provenance": "computed"
-   }
+   "narration": "The limits: an illustrative bell with assumed damping, air that does not act back on it, a lumped resonator and a reduced-order cantilever."
   },
   {
    "id": "export",
@@ -934,9 +1197,22 @@
    "params": {
     "op": "expect",
     "maxRelativeResidual": 1e-06,
-    "maxSettling": 0.02
+    "maxStrikeResidual": 1e-06
    },
    "timeoutSeconds": 60
+  },
+  {
+   "id": "final-show",
+   "action": "bell",
+   "description": "The whole system again",
+   "params": {
+    "op": "show",
+    "scene": "overview",
+    "focus": "",
+    "clock": "strike",
+    "time": -0.006
+   },
+   "timeoutSeconds": 120
   },
   {
    "id": "final",
@@ -944,22 +1220,43 @@
    "description": "Leave the system on screen",
    "params": {
     "op": "play",
-    "clock": "cycle",
-    "seconds": 5.7,
+    "clock": "strike",
+    "seconds": 6.2,
+    "from": -0.006,
+    "to": -0.006,
     "camera": {
      "yaw": -130,
-     "pitch": 22,
-     "distance": 1.5,
+     "pitch": 20,
+     "distance": 0.6,
      "target": [
-      0.015,
+      -0.045,
       0.0,
-      0.25
+      0.1
      ]
-    },
-    "periods": 1.9
+    }
    },
    "timeoutSeconds": 120,
-   "narration": "Every value here was calculated in this run, from a project you can open and change."
+   "narration": "Every value here, and the sound you heard, was calculated in this run, from a project you can open and change."
+  },
+  {
+   "id": "ring-out",
+   "action": "bell",
+   "description": "The bell once more",
+   "params": {
+    "op": "play",
+    "clock": "run",
+    "seconds": 4.6,
+    "from": 0.0,
+    "to": 4.0
+   },
+   "timeoutSeconds": 120,
+   "sounds": [
+    {
+     "output": "hand-bell-listener.wav",
+     "label": "the struck hand bell's ringing at the listener, computed in this run (the sum of its kept partials, normalized to its peak)",
+     "offset": 0.3
+    }
+   ]
   }
  ]
 }
