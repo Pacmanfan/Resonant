@@ -35,6 +35,42 @@
     "22 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 14
+  },
+  {
+   "at": "2026-11-29T16:10:59.533784+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000062",
+   "request": "2026-11-28-part-vii-video-recording-engin-req-chat-20261128-040.md",
+   "request_id": "REQ-CHAT-20261128-040",
+   "request_fingerprint": "d9dade83c3fc43e304026aad2603dbb7b60934f1cd3d2b851bd37f3ed159dc01",
+   "request_code_paths": [
+    "src/app/AnnotationOverlay.cpp",
+    "src/app/AnnotationOverlay.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T061332-2280869",
+    "20261129T105702-4142968"
+   ],
+   "evidence": [
+    "VER-000062"
+   ],
+   "head": "88104273e10bdaad57e62543af5f06924669bd62",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
   }
  ]
 }
