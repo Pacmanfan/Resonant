@@ -619,6 +619,10 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | One calculation of everything the demonstration shows, in the background when the project opens (`coupling/BellDemonstration`; RES-BELLDEMO-002) | Tested | readings of the chain only; best loads located on the sweep's grid |
 | Strain, field and generated charge along the beam reconstructed from the lumped or modal state (RES-BELLDEMO-003) | Tested | a reconstruction with the bending-layer constants; its charge equals the model's theta q |
 | Narrated numbers checked against the run (`says`; RES-BELLDEMO-004) | Tested | only the numbers a step lists are checked; the prose around them is reviewed |
+| A hand bell: an illustrative bronze shell of revolution held at its crown, its modes by 20-node elements, classified by kind, n and m with degenerate pairs (RES-BELL-024) | Tested | illustrative profile and typical constants (no measured bell); the crown clamped rigidly by the handle |
+| The clapper's strike: Hertz contact through the bell's modes, the contact force in time and the energy left in the bell (RES-BELL-025) | Tested | the wall flat at the contact; damping ratio assumed |
+| The bell's sound from its own surface: the full-wave solver with the bell rigid and its surface velocity injected, per partial; the listener's pressure as audio (RES-BELL-026) | Tested | one-way (the air does not load the bell); a sum of lightly damped partials, the strike's transient not resolved in the sound; the wall at least one cell thick on the grid |
+| The bell's pressure on the face drives the cantilever, transducer and load; the ledger from the strike to the load (RES-BELL-027) | Tested | the cantilever retuned to the prime (stated); the resonator's absorption not taken from the bell's sound |
 
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`
