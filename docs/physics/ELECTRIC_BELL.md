@@ -1,7 +1,7 @@
 # The Electric Bell
 
 **Requirements:** `docs/requirements/electric_bell.md` (RES-BELL-001 and later)
-**Decision:** ADR-000242
+**Decisions:** ADR-000242, ADR-000247
 **Code:** `src/core/coupling/ElectricBell.{h,cpp}` and the modules named in each section
 **Tests:** `tests/core/test_electric_bell.cpp` and those named in each section
 
@@ -362,6 +362,111 @@ layer's wiring instead; that is the opposite poling sign here.
 - A narrow beam; a wide plate-like layer would need the plane-strain
   reduction, which is not implemented.
 
+## The electrical load
+
+**Requirements:** RES-BELL-010 (REQ-CHAT-20261128-061)
+**Code:** `src/core/conversion/LoadCircuit.{h,cpp}`
+**Tests:** `tests/core/test_transduction.cpp` (`LoadCircuit.*`)
+
+The circuit sees the transducer as a current source i_s = θ ẋ in parallel
+with its capacitance C_p:
+
+(C_p + C_L) V̇ + V/R = i_s.
+
+| Load | Admittance | Notes |
+|---|---|---|
+| open | 0 | V = I/(jωC_p) |
+| short | ∞ | V = 0; the short carries i_s |
+| resistor | 1/R | power largest at R = 1/(ωC_p) for a given current |
+| capacitor | jωC | a divider; no average power |
+| resistor ∥ capacitor | 1/R + jωC | |
+| rectifier and storage | nonlinear | time domain only |
+
+**The rectifier.** Blocked: C_p V̇ = i_s and the storage capacitor discharges
+into its resistor. Conducting, while |V| = V_s + 2V_d:
+(C_p + C_s) V̇_s = ±i_s − V_s/R. For a sinusoidal current of amplitude I_0
+and a large storage capacitor the steady voltage is
+
+V_s = (I_0 − 2ωC_p V_d) R / (ωC_p R + π/2),
+
+which the simulation reaches to 0.3 %. The switching instants are resolved
+to one time step, and the energy balance shows the cost (under 1 % at 2000
+steps per period).
+
+## The coupled chain
+
+**Requirements:** RES-BELL-011..013 (REQ-CHAT-20261128-062)
+**Decision:** ADR-000247
+**Code:** `src/core/conversion/Transduction.{h,cpp}`, `src/core/coupling/ElectricBellResponse.{h,cpp}`
+**Tests:** `tests/core/test_transduction.cpp`, `tests/core/test_bell_response.cpp`
+
+### One system for every transducer of this kind
+
+M q̈ + D q̇ + K q + G e = f(t),  E ė + A e = Gᵀ q̇
+
+| Mechanism | e | G | E | A |
+|---|---|---|---|---|
+| piezoelectric | terminal voltage | θ (N/V) | C_p + C_L | 1/R |
+| moving coil | coil current | B l (N/A) | L | R_coil + R_load |
+
+With T = ½ q̇ᵀMq̇, U = ½ qᵀKq and W = ½ eᵀEe:
+
+d(T + U)/dt = fᵀq̇ − q̇ᵀDq̇ − q̇ᵀGe,  dW/dt = eᵀGᵀq̇ − eᵀAe.
+
+The same number q̇ᵀGe leaves the structure and enters the circuit.
+
+### The bell's chain
+
+1. Generalized forces: the blocked pressure integrated over the face with
+   each mode's shape (see "Acoustic excitation").
+2. Radiation: the matrix R_rad s sᵀ / S₁² over the modes' displaced areas.
+3. The modes: lumped (reduced-order) or Rayleigh-Ritz (modal).
+4. The transducer: θ_n and C_p.
+5. The load: E = C_p + C_L, A = 1/R; the rectifier in time.
+
+**Frequency domain.** One complex symmetric solve of size modes + 1, scaled,
+with its normwise residual checked.
+
+**Time domain.** Classical fourth-order Runge-Kutta from rest. The energy
+integrals (work, structural loss, radiation, transfer, load, circuit loss)
+are carried by the same rule, so the balance is an independent check of the
+integration. The radiation resistance is evaluated at the source's centre
+frequency (narrow band).
+
+**Partitioned iteration.** The structure with the voltage held, then the
+circuit with the motion held. One sweep multiplies the error by
+T = −Z_e⁻¹ jω Gᵀ Z_m⁻¹ G. Off resonance |T| is small and the iteration
+converges in a few sweeps. At the reference's resonance |T| is about 1.6: it
+diverges, is detected and refused, and Aitken relaxation recovers the
+direct solution.
+
+### The reference result (reduced-order, 224 Hz, 36 kΩ)
+
+| Quantity | Value |
+|---|---|
+| incident pressure at the face | 2.0 Pa (97 dB) |
+| tip deflection | 19.8 µm |
+| largest bending strain | 1.5 × 10⁻⁵ |
+| voltage, current | 0.457 V, 12.7 µA |
+| power delivered by the sound | 5.41 µW |
+| radiated by the face | 5.4 nW |
+| structural loss | 2.51 µW |
+| power in the load | 2.90 µW |
+| conversion efficiency | 53.6 % |
+| capture ratio | 2.0 |
+| fraction of the source's power | 1.9 × 10⁻⁴ |
+
+Computed values of an illustrative design, not measurements.
+
+### Limits
+
+- Linear structure and transducer; the only nonlinearity is the rectifier.
+- Reduced-order or modal; no spatially resolved solution of the whole chain.
+- The modal model uses one damping ratio for all modes.
+- Above k L = 1 the face's radiation is unknown and left out, which the
+  result states.
+- The rectifier's switching is resolved to one time step.
+
 ## State of the chain
 
 | Step | State |
@@ -370,4 +475,6 @@ layer's wiring instead; that is the opposite poling sign here.
 | The source's field, the load on the face and the face's radiation | tested (REQ-CHAT-20261128-058) |
 | The resonator's modes, the support's compliance and the modal transducer | tested (REQ-CHAT-20261128-059) |
 | The piezoelectric constitutive model, materials, electrodes and wiring | tested (REQ-CHAT-20261128-060) |
-| The coupled response and the ledger | REQ-CHAT-20261128-062 and later |
+| The electrical load: linear networks and the rectifier with storage | tested (REQ-CHAT-20261128-061) |
+| The coupled response in the frequency domain and in time, reduced-order and modal | tested (REQ-CHAT-20261128-062) |
+| The ledger through the accounting service, time-dependent terms, diagnostics | REQ-CHAT-20261128-063 |

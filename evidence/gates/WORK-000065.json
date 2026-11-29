@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000065",
+ "runs": [
+  {
+   "at": "2026-11-29T12:12:53.210687+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000065",
+   "request": "2026-11-28-3-4-coupling-architecture-pref-req-chat-20261128-062.md",
+   "request_id": "REQ-CHAT-20261128-062",
+   "request_fingerprint": "5d3aa050888f0414d47c3bd805ca917d11a714d4faefa24fa7160bb33024c8c3",
+   "request_code_paths": [
+    "demos/scenarios/electric-bell.json",
+    "src/core/conversion/Transduction.cpp",
+    "src/core/conversion/Transduction.h",
+    "src/core/coupling/ElectricBellResponse.cpp",
+    "src/core/coupling/ElectricBellResponse.h",
+    "tests/core/test_bell_response.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_transduction.cpp"
+   ],
+   "test_runs": [
+    "20261129T070250-2654639"
+   ],
+   "evidence": [
+    "VER-000064"
+   ],
+   "head": "cfdb601c93ad9ff30c09653f4ecfff7786c20749",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "23 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
