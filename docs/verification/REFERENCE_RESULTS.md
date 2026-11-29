@@ -65,6 +65,7 @@ so they need no reference.
 | conversion | `conversion.load-circuit` | closed-form | `LoadCircuit.ARectifierSettlesAtTheClassicalVoltage` | the classical rectified voltage (I0 - 2 w Cp Vd) R / (w Cp R + pi/2); the RC charging curve; the admittances |
 | conversion | `conversion.transduction` | closed-form | `Transduction.ASingleModeMatchesItsClosedFormAndBalancesItsPowers` | the scalar closed form of one mode with a resistor; the moving-coil generator's electrical damping (Bl)^2/(Rc+Rl); a partitioned iteration as a second formulation |
 | conversion | `conversion.electric-bell` | closed-form | `ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand` | the chain written out by hand: A/r doubled by the baffle on 3/8 b L, the single-mode closed form with the radiation resistance, |V|^2/2R |
+| conversion | `conversion.electric-bell-spatial` | independent-implementation | `ElectricBellSpatial.TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel` | the reduced-order chain at the same place in its own resonance; the beam formulas sigma = E c M / EI and p b L^4 / 8 EI; the narrow-beam and plate bounds of the first resonance; the fields against the terminal voltage and charge |
 | coupling | `mechanics.structure-to-acoustic.rayleigh` | closed-form | `MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis` | baffled piston far field rho omega^2 w A/(2 pi r) |
 | material-state | `mechanics.j2.point` | closed-form | `Plasticity.ElasticThenHardeningAgainstTheBilinearLaw` | the bilinear law written in the test; tangent E H/(E+H) |
 | material-state | `mechanics.j2.bar` | closed-form | `Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress` | the analytic two-segment bar P(u), first yield and residual displacement |
@@ -103,6 +104,8 @@ so they need no reference.
 | adaptive | `resonance-tracking` | closed-form | `ResonanceTracker.AStationaryToneIsEstimatedAtTheCramerRaoBound` | the Cramer-Rao bound (fs / 2 pi) sqrt(12 / (eta N (N^2 - 1))) of a tone's frequency in white noise; a single mode's phase and Lorentzian response (REQ-CHAT-20261128-126) |
 | adaptive | `closed-loop` | independent-implementation | `ClosedLoop.APidLoopEqualsTheExactlySampledLinearLoopAndTracksAStep` | the exactly sampled linear loop; the delay and gain margins against growing and decaying simulations (REQ-CHAT-20261128-127) |
 | adaptive | `linear-analysis` | closed-form | `LinearSystem.TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriumIsTheAnalyticJacobian` | A = [[0, 1], [-(k + 3 alpha x0^2)/m, -c/m]] (REQ-CHAT-20261128-127) |
+| adaptive | `adaptive-resonator` | closed-form | `TunableNetwork.ChangingTheStiffnessUnderLoadDoesParametricWorkAndTheLedgerCloses` | adiabatic invariance E / omega of a slowly tuned oscillator; the steady harmonic solution of the harvester (REQ-CHAT-20261128-128) |
+| adaptive | `tunable-bandgap` | closed-form | `AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness` | the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain (REQ-CHAT-20261128-128) |
 
 ## Gaps
 

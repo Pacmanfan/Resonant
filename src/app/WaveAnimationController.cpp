@@ -6,10 +6,15 @@
 #include "acoustics/Components.h"
 #include "demo/Demo.h"
 #include "foundation/Log.h"
+#include "foundation/Version.h"
 #include "project/ProjectSerializer.h"
 
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QPainter>
 #include <QPainterPath>
 
@@ -76,6 +81,44 @@ void addCircle(std::vector<render::LineItem>& lines, const Vec3& centre, const V
     }
 }
 
+// The material map as display levels: the refractive index relative to the surrounding medium,
+// 0 for the medium itself, 255 at `largest` contrast (and for rigid cells).
+std::shared_ptr<const std::vector<std::uint8_t>> displayLevels(const std::vector<CellMaterial>& materials, const std::vector<std::uint8_t>& map,
+                                                               double c0, double largest)
+{
+    std::vector<std::uint8_t> table(materials.size(), 0);
+    for (size_t m = 1; m < materials.size(); ++m) {
+        const CellMaterial& material = materials[m];
+        if (!material.isFluid())
+            table[m] = 255;
+        else if (largest > 0.0)
+            table[m] = static_cast<std::uint8_t>(std::clamp(std::lround(255.0 * std::max(0.0, c0 / material.soundSpeed - 1.0) / largest), 10l, 255l));
+    }
+    auto levels = std::make_shared<std::vector<std::uint8_t>>(map.size(), 0);
+    for (size_t c = 0; c < levels->size(); ++c)
+        (*levels)[c] = map[c] < table.size() ? table[map[c]] : 0;
+    return levels;
+}
+
+// The largest refractive-index contrast of a configuration's fluid materials against the medium.
+double largestContrast(const std::vector<CellMaterial>& materials, double c0)
+{
+    double largest = 0.0;
+    for (const CellMaterial& m : materials)
+        if (m.isFluid() && m.soundSpeed > 0.0)
+            largest = std::max(largest, c0 / m.soundSpeed - 1.0);
+    return largest;
+}
+
+// "62 500": a whole number in groups of three.
+QString grouped(double value)
+{
+    QString digits = QString::number(std::llround(value));
+    for (int at = static_cast<int>(digits.size()) - 3; at > 0; at -= 3)
+        digits.insert(at, QLatin1Char(' '));
+    return digits;
+}
+
 void addBox(std::vector<render::LineItem>& lines, const Vec3& o, const Vec3& u, const Vec3& v, const Vec3& w, const Eigen::Vector4f& color)
 {
     const Vec3 c[8] = {o, o + u, o + u + v, o + v, o + w, o + u + w, o + u + v + w, o + v + w};
@@ -110,25 +153,10 @@ public:
         else
             metrics.problem = request_.message();
 
-        // The material map as display levels: the refractive index relative to the surrounding
-        // medium, 0 for the medium itself, 255 at the largest contrast of any configuration.
-        const double c0 = result->medium.soundSpeed;
-        double largest = largestContrast_;
-        for (const CellMaterial& m : materials)
-            if (m.isFluid() && m.soundSpeed > 0.0)
-                largest = std::max(largest, c0 / m.soundSpeed - 1.0);
-        std::vector<std::uint8_t> table(materials.size(), 0);
-        for (size_t m = 1; m < materials.size(); ++m) {
-            const CellMaterial& material = materials[m];
-            if (!material.isFluid())
-                table[m] = 255;
-            else if (largest > 0.0)
-                table[m] = static_cast<std::uint8_t>(std::clamp(std::lround(255.0 * std::max(0.0, c0 / material.soundSpeed - 1.0) / largest), 10l, 255l));
-        }
-        auto map = std::make_shared<std::vector<std::uint8_t>>(result->materialMap.size(), 0);
-        for (size_t c = 0; c < map->size(); ++c)
-            (*map)[c] = result->materialMap[c] < table.size() ? table[result->materialMap[c]] : 0;
-        levels = map;
+        // The material map as display levels, on the largest contrast of any configuration so far
+        // (the controller rescales the others when a later one has a larger contrast).
+        contrast = std::max(largestContrast_, largestContrast(materials, result->medium.soundSpeed));
+        levels = displayLevels(materials, result->materialMap, result->medium.soundSpeed, contrast);
 
         // The stages: when the wave arrived where the experiment watches (10 % of that probe's own maximum).
         const RunOutput& out = result->output;
@@ -164,6 +192,7 @@ public:
     TransientMetrics metrics;
     std::vector<CellMaterial> materials;
     std::shared_ptr<const std::vector<std::uint8_t>> levels;
+    double contrast = 0.0;
     std::vector<WaveAnimationController::Event> events;
     int targetProbe = -1;
 
@@ -209,6 +238,8 @@ void WaveAnimationController::reload()
         pending_.reset();
     }
     queue_.clear();
+    if (awaiting_)
+        checkAwait(true, false);
     const bool wasActive = active_;
     if (wasActive)
         setActive(false);
@@ -338,6 +369,149 @@ QString WaveAnimationController::planText() const
     return QStringLiteral("%1 configurations, each: %2").arg(slots_.size()).arg(qs(plan.summary()));
 }
 
+std::string WaveAnimationController::cacheKey(const WaveConfiguration& configuration) const
+{
+    auto copy = deserializeProject(serializeProject(document_->project()));
+    if (!copy || !applyConfiguration(*copy.value().project, configuration))
+        return {};
+    json document = serializeProject(*copy.value().project);
+    document.erase("project");  // name and modification time
+    // The cache lives in this process, so its build is this one; the executable's time names it anyway.
+    const QFileInfo executable(QCoreApplication::applicationFilePath());
+    const json key = {{"project", document},
+                      {"frequencyScale", frequencyScale_},
+                      {"backend", backend_.toStdString()},
+                      {"version", kApplicationVersion},
+                      {"build", executable.lastModified().toUTC().toString(Qt::ISODateWithMs).toStdString()}};
+    return QCryptographicHash::hash(QByteArray::fromStdString(key.dump()), QCryptographicHash::Sha256).toHex().toStdString();
+}
+
+bool WaveAnimationController::isReady(int index) const
+{
+    return index >= 0 && index < static_cast<int>(slots_.size()) && slots_[static_cast<size_t>(index)].result &&
+           !slots_[static_cast<size_t>(index)].stale;
+}
+
+QString WaveAnimationController::originText(int index, bool brief) const
+{
+    if (index < 0 || index >= static_cast<int>(slots_.size()) || !slots_[static_cast<size_t>(index)].result)
+        return {};
+    const Origin& o = slots_[static_cast<size_t>(index)].origin;
+    const QString what = o.cached ? QStringLiteral("loaded from a cached computation of the same configuration (key %1)").arg(qs(o.key.substr(0, 12)))
+                                  : QStringLiteral("computed in this run");
+    if (brief)
+        return what;
+    return QStringLiteral("%1, %2%3 in %4 s on %5")
+        .arg(what, o.cached ? QStringLiteral("computed ") : QString(), qs(o.computedAtUtc))
+        .arg(o.solverSeconds, 0, 'f', 1)
+        .arg(qs(o.backend));
+}
+
+json WaveAnimationController::originJson(int index) const
+{
+    const Slot& slot = slots_[static_cast<size_t>(index)];
+    if (!slot.result)
+        return {{"calculated", false}};
+    const Origin& o = slot.origin;
+    return {{"origin", o.cached ? "loaded from a cached computation of the same configuration" : "computed in this run"},
+            {"cacheKey", o.key}, {"computedAtUtc", o.computedAtUtc}, {"solverSeconds", o.solverSeconds}, {"backend", o.backend},
+            {"text", originText(index).toStdString()}};
+}
+
+json WaveAnimationController::origins() const
+{
+    json out = json::object();
+    for (size_t s = 0; s < slots_.size(); ++s)
+        out[slots_[s].configuration.id] = originJson(static_cast<int>(s));
+    return out;
+}
+
+bool WaveAnimationController::adoptCached(int index)
+{
+    Slot& slot = slots_[static_cast<size_t>(index)];
+    const std::string key = cacheKey(slot.configuration);
+    if (key.empty())
+        return false;
+    const auto it = std::find_if(cache_.begin(), cache_.end(), [&](const CacheEntry& e) { return e.key == key; });
+    if (it == cache_.end())
+        return false;
+    const WaveConfiguration configuration = slot.configuration;
+    slot = it->slot;
+    slot.configuration = configuration;
+    slot.fingerprint = fingerprintOf(configuration);
+    slot.stale = false;
+    slot.origin.cached = true;
+    // Most recently used last.
+    CacheEntry entry = std::move(*it);
+    cache_.erase(it);
+    cache_.push_back(std::move(entry));
+    logInfo("wave", "loaded " + slot.result->name + " from the session's cache (key " + key.substr(0, 12) + ")");
+    return true;
+}
+
+void WaveAnimationController::remember(int index)
+{
+    const Slot& slot = slots_[static_cast<size_t>(index)];
+    if (!slot.result || slot.origin.key.empty())
+        return;
+    cache_.erase(std::remove_if(cache_.begin(), cache_.end(), [&](const CacheEntry& e) { return e.key == slot.origin.key; }), cache_.end());
+    cache_.push_back({slot.origin.key, slot});
+    while (static_cast<int>(cache_.size()) > kCacheCapacity)
+        cache_.erase(cache_.begin());
+}
+
+void WaveAnimationController::relevel()
+{
+    // One material scale for every configuration, whatever order they were calculated in.
+    double largest = 0.0;
+    for (const Slot& slot : slots_)
+        if (slot.result)
+            largest = std::max(largest, std::max(slot.levelContrast, largestContrast(slot.materials, slot.result->medium.soundSpeed)));
+    for (Slot& slot : slots_)
+        if (slot.result && slot.levelContrast != largest) {
+            slot.levels = displayLevels(slot.materials, slot.result->materialMap, slot.result->medium.soundSpeed, largest);
+            slot.levelContrast = largest;
+        }
+}
+
+std::vector<int> WaveAnimationController::awaitedSlots(const json& configurations, std::string& unknown) const
+{
+    std::vector<int> out;
+    if (!configurations.is_array() || configurations.empty()) {
+        for (size_t s = 0; s < slots_.size(); ++s)
+            out.push_back(static_cast<int>(s));
+        return out;
+    }
+    for (const json& c : configurations) {
+        const int slot = slotOf(c.get<std::string>());
+        if (slot < 0) {
+            unknown = c.get<std::string>();
+            return {};
+        }
+        out.push_back(slot);
+    }
+    return out;
+}
+
+void WaveAnimationController::checkAwait(bool calculationEnded, bool ok)
+{
+    if (!awaiting_)
+        return;
+    bool all = true;
+    for (const int s : awaited_)
+        all = all && isReady(s);
+    const bool end = all || (calculationEnded && (!ok || !isPreparing()));
+    if (!end)
+        return;
+    awaiting_ = false;
+    awaited_.clear();
+    if (!active_) {
+        viewport_->setOverlay(nullptr);
+        viewport_->update();
+    }
+    emit awaitFinished(all);
+}
+
 bool WaveAnimationController::prepare()
 {
     if (!experiment_) {
@@ -351,6 +525,29 @@ bool WaveAnimationController::prepare()
     for (size_t s = 0; s < slots_.size(); ++s)
         if (!slots_[s].result || slots_[s].stale)
             queue_.push_back(static_cast<int>(s));
+    // The configuration the presentation shows first is calculated first.
+    std::stable_partition(queue_.begin(), queue_.end(), [this](int s) { return s == shown_; });
+    // What the session has calculated already, exactly so, is taken over at once.
+    if (cacheEnabled_) {
+        bool adopted = false;
+        for (auto it = queue_.begin(); it != queue_.end();) {
+            if (adoptCached(*it)) {
+                adopted = true;
+                it = queue_.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        if (adopted) {
+            relevel();
+            updateScale();
+            if (active_) {
+                applyPresentation();
+                applyFrame();
+            }
+            emit changed();
+        }
+    }
     if (queue_.empty()) {
         setStatus(QStringLiteral("results are current"));
         emit preparationFinished(true);
@@ -384,6 +581,7 @@ void WaveAnimationController::startNext()
         setStatus(QStringLiteral("the solver refused: %1").arg(qs(prepared.message())));
         emit changed();
         emit preparationFinished(false);
+        checkAwait(true, false);
         return;
     }
     PreparedConfiguration c = prepared.take();
@@ -395,12 +593,11 @@ void WaveAnimationController::startNext()
     pendingSlot_ = slot;
     setStatus(QStringLiteral("calculating '%1': %2 cells, %3 time steps, on %4")
                   .arg(qs(c.configuration.name)).arg(c.prepared.plan.cellCount).arg(c.prepared.plan.steps).arg(qs(c.prepared.plan.backend)));
-    // One material scale for every configuration: the largest contrast any of them has had so far.
+    pendingInfo_.origin.key = cacheKey(c.configuration);
+    // One material scale for every configuration: the largest contrast any of them has had so far (relevel() follows up).
     double largest = 0.0;
     for (const Slot& other : slots_)
-        for (const CellMaterial& m : other.materials)
-            if (m.isFluid() && m.soundSpeed > 0.0)
-                largest = std::max(largest, c.medium.soundSpeed / m.soundSpeed - 1.0);
+        largest = std::max(largest, largestContrast(other.materials, c.medium.soundSpeed));
     const SceneObject* target = experimentObject(document_->project(), experiment_->target);
     pending_ = std::make_shared<WaveRunJob>(std::move(c), metricsRequestOf(document_->project(), *experiment_), target ? target->id() : Id(), largest);
     pendingId_ = document_->submitJob(pending_);
@@ -428,6 +625,8 @@ void WaveAnimationController::onJobChanged(const JobInfo& info)
                       .arg(qs(slots_[static_cast<size_t>(pendingSlot_)].configuration.name))
                       .arg(100.0 * info.progress, 0, 'f', 0)
                       .arg(qs(info.message)));
+        if (awaiting_ || active_)
+            viewport_->update();  // the progress is part of the overlay
         return;
     }
     const std::shared_ptr<WaveRunJob> job = std::move(pending_);
@@ -439,10 +638,20 @@ void WaveAnimationController::onJobChanged(const JobInfo& info)
         cancelling_ = false;
         emit changed();
         emit preparationFinished(false);
+        checkAwait(true, false);
         return;
     }
     adopt(pendingSlot_, *job);
+    remember(pendingSlot_);
+    relevel();
+    if (active_ && !queue_.empty()) {
+        // A configuration finished while others still run: show it now if it is on screen.
+        updateScale();
+        applyPresentation();
+        applyFrame();
+    }
     startNext();
+    checkAwait(true, true);
 }
 
 void WaveAnimationController::adopt(int index, const WaveRunJob& job)
@@ -455,9 +664,14 @@ void WaveAnimationController::adopt(int index, const WaveRunJob& job)
     slot.metrics = job.metrics;
     slot.materials = job.materials;
     slot.levels = job.levels;
+    slot.levelContrast = job.contrast;
     slot.events = job.events;
     slot.targetProbe = job.targetProbe;
     slot.stale = false;
+    slot.origin.cached = false;
+    slot.origin.computedAtUtc = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss 'UTC'")).toStdString();
+    slot.origin.solverSeconds = job.result->output.elapsedSeconds;
+    slot.origin.backend = job.result->output.backend;
     logInfo("wave", "calculated " + job.result->name + ": peak " + std::to_string(slot.metrics.peak) + " Pa");
 }
 
@@ -979,12 +1193,43 @@ void WaveAnimationController::playSegment(const Segment& segment)
 void WaveAnimationController::setFrameLocked(bool locked)
 {
     frameLocked_ = locked;
+    clock_.restart();
     if (locked)
         timer_.stop();
-    else if (playing_ || segment_) {
-        clock_.restart();
+    else if (playing_ || segment_)
         timer_.start();
+}
+
+void WaveAnimationController::advanceToFrame()
+{
+    // A recording's frame: the clock moves by the wall-clock time since the previous frame (or since the
+    // segment or playback began). The video holds the previous frame exactly that long, so playback time
+    // is the video's time; no cap, because a long gap is a long hold in the video too.
+    const double elapsed = clock_.isValid() ? static_cast<double>(clock_.nsecsElapsed()) * 1e-9 : 0.0;
+    clock_.restart();
+    advance(elapsed);
+}
+
+double WaveAnimationController::playbackRate() const
+{
+    if (segment_)
+        return segment_->seconds > 0.0 ? (segment_->simTo - segment_->simFrom) * segmentTimeScale_ / segment_->seconds : 0.0;
+    return playing_ ? nominalRate() * speed_ : 0.0;
+}
+
+QString WaveAnimationController::playbackText() const
+{
+    const double rate = playbackRate();
+    if (rate == 0.0) {
+        if (segment_ && segment_->camera && choreography_)
+            return QStringLiteral("simulated time stands still; the camera moves");
+        return playing_ ? QStringLiteral("simulated time stands still") : QStringLiteral("held at this instant");
     }
+    // One second of playback shows `rate` seconds of the experiment: slowed down 1/rate times.
+    const double factor = 1.0 / std::abs(rate);
+    const double magnitude = std::pow(10.0, std::floor(std::log10(factor)) - 2.0);
+    const QString slowed = factor >= 1000.0 ? grouped(std::round(factor / magnitude) * magnitude) : QString::number(factor, 'g', 3);
+    return QStringLiteral("1 s shows %1%2  (%3× slow motion)").arg(timeText(std::abs(rate)), rate < 0.0 ? QStringLiteral(" backwards") : QString(), slowed);
 }
 
 void WaveAnimationController::tick()
@@ -1005,6 +1250,7 @@ void WaveAnimationController::advance(double playbackSeconds)
         simTime_ = segment_->simFrom + (segment_->simTo - segment_->simFrom) * s;  // simulated time runs uniformly
         if (segment_->camera && choreography_) {
             render::blend(segmentStart_, *segment_->camera, render::smootherStep(s)).applyTo(viewport_->camera());
+            viewport_->update();  // also over the scene, before anything is presented
         }
         applyFrame();
         if (s >= 1.0) {
@@ -1083,7 +1329,8 @@ json WaveAnimationController::report() const
     const Slot* engineered = nullptr;
     for (const Slot& slot : slots_) {
         json c = {{"id", slot.configuration.id}, {"name", slot.configuration.name}, {"role", slot.configuration.role},
-                  {"description", slot.configuration.description}, {"calculated", slot.result != nullptr}, {"stale", slot.stale}};
+                  {"description", slot.configuration.description}, {"calculated", slot.result != nullptr}, {"stale", slot.stale},
+                  {"provenance", originJson(static_cast<int>(&slot - slots_.data()))}};
         if (slot.result) {
             const FdtdResult& r = *slot.result;
             const FdtdPlan& p = r.plan;
@@ -1132,15 +1379,38 @@ json WaveAnimationController::report() const
                     {"temporalInterpolation", "none: every frame is one recorded snapshot"},
                     {"lastFrameMilliseconds", viewport_->lastFrameMilliseconds()},
                     {"playbackFramesPerSecond", playSeconds_ > 0.0 ? static_cast<double>(playFrames_) / playSeconds_ : 0.0},
-                    {"nominalRateSimulatedSecondsPerSecond", nominalRate()}, {"speed", speed_}};
+                    {"nominalRateSimulatedSecondsPerSecond", nominalRate()}, {"speed", speed_},
+                    {"playbackRateSimulatedSecondsPerSecond", playbackRate()}, {"playback", playbackText().toStdString()},
+                    {"demonstrationTempo", segmentTimeScale_},
+                    {"playbackClock", frameLocked_ ? "a recording's frames: each advances the presentation by the time since the previous one, "
+                                                     "the time the video holds it"
+                                                   : "the wall clock"}};
+    j["cache"] = {{"enabled", cacheEnabled_}, {"entries", cache_.size()}, {"capacity", kCacheCapacity}, {"scope", "this application session, in memory"}};
     return j;
 }
 
 void WaveAnimationController::paintOverlay(QPainter& painter, const QSize& size) const
 {
-    if (!active_ || !experiment_)
+    if (!experiment_)
         return;
     const double k = std::clamp(size.height() / 900.0, 0.6, 2.2);  // text follows the frame's height
+    if (!active_) {
+        // A demonstration waits for a result before anything is presented: it says so, over the scene.
+        if (awaiting_) {
+            QFont font = painter.font();
+            font.setPixelSize(static_cast<int>(std::lround(18 * k)));
+            painter.setFont(font);
+            const QString text = QStringLiteral("Waiting for the calculation running in the background: ") + status_;
+            const int margin = static_cast<int>(std::lround(26 * k));
+            const QRect box(margin, margin, painter.fontMetrics().horizontalAdvance(text) + 2 * margin, static_cast<int>(std::lround(38 * k)));
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(8, 12, 20, 190));
+            painter.drawRoundedRect(box, 6 * k, 6 * k);
+            painter.setPen(QColor(255, 209, 64));
+            painter.drawText(box, Qt::AlignCenter, text);
+        }
+        return;
+    }
     const auto px = [k](double v) { return static_cast<int>(std::lround(v * k)); };
     QFont small = painter.font();
     small.setPixelSize(px(15));
@@ -1184,9 +1454,31 @@ void WaveAnimationController::paintOverlay(QPainter& painter, const QSize& size)
         painter.drawText(margin, line, QStringLiteral("LAST VALID RESULT - the project has changed since; recalculate"));
         line += px(26);
     }
+    // Where the results shown come from: computed in this run, or loaded from the session's cache.
+    {
+        QStringList origins;
+        for (const int s : shown) {
+            const QString text = originText(s, false);
+            const QString tag = shown.size() == 2 ? (slots_[static_cast<size_t>(s)].configuration.role == "engineered" ? QStringLiteral("engineered: ")
+                                                                                                                     : QStringLiteral("reference: "))
+                                                  : QString();
+            if (!text.isEmpty())
+                origins << tag + (cinematic ? originText(s, true) : text);
+        }
+        // Both from the same kind of source: one line says it for both.
+        if (shown.size() == 2 && originText(shown[0], true) == originText(shown[1], true) && cinematic)
+            origins = QStringList{originText(shown[0], true)};
+        painter.setFont(small);
+        painter.setPen(dim);
+        for (const QString& o : origins) {
+            painter.drawText(margin, line - px(4), o);
+            line += px(22);
+        }
+        painter.setFont(normal);
+    }
     if (isPreparing()) {
         painter.setPen(accent);
-        painter.drawText(margin, line, status_);
+        painter.drawText(margin, line, QStringLiteral("in the background: ") + status_);
         line += px(26);
     }
     if (!viewport_->renderer().volume(0).volumeAvailable()) {
@@ -1220,7 +1512,7 @@ void WaveAnimationController::paintOverlay(QPainter& painter, const QSize& size)
     QStringList rows;
     const int index = snapshotIndex(shown.back());
     rows << QStringLiteral("simulated time   %1 of %2").arg(timeText(simTime_), timeText(duration()));
-    rows << QStringLiteral("playback         1 s shows %1  (×%2)").arg(timeText(nominalRate() * speed_)).arg(speed_, 0, 'g', 3);
+    rows << QStringLiteral("playback         %1").arg(playbackText());
     rows << QStringLiteral("source           %1, %2 Pa at 1 m").arg(frequencyText(lead.frequencyHz)).arg(lead.amplitudePa, 0, 'g', 3);
     if (!cinematic) {
         rows << QStringLiteral("signal           %1").arg(qs(r.settings.waveform.describe()).left(46));
@@ -1434,12 +1726,69 @@ Status WaveAnimationController::demoStep(const json& p, const QString& runDirect
             setFrequencyScale(p["frequencyScale"].get<double>());
         if (p.contains("backend"))
             setBackend(qs(p["backend"].get<std::string>()));
+        setCacheEnabled(p.value("cache", true));
+        // The plan before anything starts: what would run, cells, steps and memory.
+        const std::string plan = planText().toStdString();
         if (!prepare())
             return Status::failure(status_.toStdString());
-        result = {{"plan", planText().toStdString()}, {"frequencyScale", frequencyScale_}, {"backendRequest", backend_.toStdString()}};
-        waits = isPreparing();
+        const bool wait = p.value("wait", true);
+        result = {{"plan", plan}, {"frequencyScale", frequencyScale_}, {"backendRequest", backend_.toStdString()}, {"cache", cacheEnabled_},
+                  {"waits", wait}};
+        json started = json::array(), cached = json::array();
+        if (pending_)
+            started.push_back(slots_[static_cast<size_t>(pendingSlot_)].configuration.id);
+        for (const int q : queue_)
+            started.push_back(slots_[static_cast<size_t>(q)].configuration.id);
+        for (size_t s = 0; s < slots_.size(); ++s)
+            if (isReady(static_cast<int>(s)))
+                cached.push_back(slots_[s].configuration.id);
+        result["calculating"] = started;  // in the order they run: the configuration shown first, first
+        result["alreadyAvailable"] = cached;
+        waits = wait && isPreparing();
         if (!waits)
-            result["status"] = status_.toStdString();
+            result["status"] = isPreparing() ? "calculating in the background: " + status_.toStdString() : status_.toStdString();
+        return Status::success();
+    }
+    if (op == "await") {
+        // Waits for the configurations named (all by default) to have current results; their origin goes into the step's record.
+        std::string unknown;
+        const std::vector<int> wanted = awaitedSlots(p.value("configurations", json::array()), unknown);
+        if (!unknown.empty())
+            return Status::failure("the experiment has no configuration '" + unknown + "'");
+        json origins = json::object();
+        bool all = true;
+        for (const int s : wanted) {
+            all = all && isReady(s);
+            origins[slots_[static_cast<size_t>(s)].configuration.id] = originJson(s);
+        }
+        result = {{"configurations", origins}};
+        if (all) {
+            result["waited"] = false;
+            return Status::success();
+        }
+        if (!isPreparing())
+            return Status::failure("nothing is being calculated for this step to wait for: a 'prepare' step comes first");
+        awaited_ = wanted;
+        awaiting_ = true;
+        waits = true;
+        result["waited"] = true;
+        if (!active_) {
+            viewport_->setOverlay([this](QPainter& painter, const QSize& size) { paintOverlay(painter, size); });
+            viewport_->update();
+        }
+        return Status::success();
+    }
+    if (op == "move") {
+        // The camera alone, over the scene or the presentation: needs no result.
+        Segment segment;
+        segment.seconds = p.value("seconds", 4.0);
+        segment.simFrom = segment.simTo = simTime_;
+        if (!p.contains("camera"))
+            return Status::failure("a move names the camera pose it goes to");
+        segment.camera = pose(p["camera"]);
+        result = {{"playbackSeconds", segment.seconds}, {"camera", "eased to the pose; simulated time stands still"}};
+        waits = segment.seconds > 0.0;
+        playSegment(segment);
         return Status::success();
     }
     if (op == "present") {
@@ -1525,11 +1874,16 @@ Status WaveAnimationController::demoStep(const json& p, const QString& runDirect
         segment.simTo = time("toMs", "toFraction", "toEvent", segment.simFrom);
         if (!unknown.empty())
             return Status::failure("the run recorded no event '" + unknown + "'");
+        if (segment.simTo < segment.simFrom && !p.value("backwards", false))
+            return Status::failure("the segment would play simulated time backwards, from " + timeText(segment.simFrom).toStdString() + " to " +
+                                   timeText(segment.simTo).toStdString() + " (say \"backwards\": true if that is meant)");
         if (p.contains("camera"))
             segment.camera = pose(p["camera"]);
-        result = {{"playbackSeconds", segment.seconds}, {"simulatedFromS", segment.simFrom}, {"simulatedToS", segment.simTo}};
+        result = {{"playbackSeconds", segment.seconds}, {"simulatedFromS", segment.simFrom}, {"simulatedToS", segment.simTo},
+                  {"tempo", segmentTimeScale_}};
         waits = segment.seconds > 0.0;
         playSegment(segment);
+        result["playback"] = playbackText().toStdString();  // the true rate the overlay states during the segment
         return Status::success();
     }
     if (op == "export") {

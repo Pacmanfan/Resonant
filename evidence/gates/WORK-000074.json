@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000074",
+ "runs": [
+  {
+   "at": "2026-11-29T17:17:33.499061+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000074",
+   "request": "2026-11-28-4-2-spatially-resolved-model-w-req-chat-20261128-065.md",
+   "request_id": "REQ-CHAT-20261128-065",
+   "request_fingerprint": "9762475199d71d0e44c353d2cf8fcf2be71914396631228546b034b00142cb7e",
+   "request_code_paths": [
+    "src/core/coupling/ElectricBellSpatial.cpp",
+    "src/core/coupling/ElectricBellSpatial.h",
+    "src/core/mechanics/PiezoelectricSolid.cpp",
+    "src/core/mechanics/PiezoelectricSolid.h",
+    "tests/core/test_bell_spatial.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T120541-597039"
+   ],
+   "evidence": [
+    "VER-000069"
+   ],
+   "head": "d9f36c80f5a33dd2de83672b58ecedde6508d91d",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "17 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

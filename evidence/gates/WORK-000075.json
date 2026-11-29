@@ -1,0 +1,50 @@
+{
+ "work": "WORK-000075",
+ "runs": [
+  {
+   "at": "2026-11-29T17:59:52.838534+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000075",
+   "request": "2026-11-28-part-viii-the-electric-bell-de-req-chat-20261128-070.md",
+   "request_id": "REQ-CHAT-20261128-070",
+   "request_fingerprint": "14badce8332bedf6eddbfddfbd713df44636fbc331a93e80c33ac691b4aa9ced",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-i-electric-bell.json",
+    "demos/scenarios/electric-bell.json",
+    "demos/sequences/demo-i-electric-bell.json",
+    "demos/tours/standard-tour.json",
+    "examples/conversion/electric-bell.resonant",
+    "src/app/BellPresentationController.cpp",
+    "src/app/BellPresentationController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/ViewportWidget.cpp",
+    "src/app/ViewportWidget.h",
+    "src/core/coupling/BellDemonstration.cpp",
+    "src/core/coupling/BellDemonstration.h",
+    "src/core/coupling/ElectricBellField.cpp",
+    "src/core/coupling/ElectricBellField.h",
+    "src/core/demo/Demo.cpp",
+    "tests/app/test_electric_bell_demo.cpp",
+    "tests/core/test_bell_demonstration.cpp"
+   ],
+   "test_runs": [
+    "20261129T124546-1005247"
+   ],
+   "evidence": [
+    "VER-000072"
+   ],
+   "head": "4465596c5591ab8a67bcb0f889bf6448bd28d833",
+   "agent_id": "agent-dev-20261129104852-c8369e",
+   "fails": [],
+   "warns": [
+    "38 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

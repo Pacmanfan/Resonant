@@ -5,12 +5,14 @@
 // sound track; a missing encoder reported; and a tour of several demonstrations.
 // The external tools (espeak-ng, ffmpeg) are used when installed; a test that needs one says
 // when it is skipped, and the behaviour without them is tested with the tools switched off.
+#include "AnnotationOverlay.h"
 #include "DemoController.h"
 #include "DemoStudioPanel.h"
 #include "DocumentController.h"
 #include "MainWindow.h"
 #include "NarrationOverlay.h"
 #include "PythonSession.h"
+#include "ViewportWidget.h"
 #include "demo/Narration.h"
 #include "simulation/Job.h"
 
@@ -19,6 +21,8 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
+#include <QDockWidget>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QProcess>
 #include <QSignalSpy>
@@ -28,6 +32,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <fstream>
@@ -649,6 +654,134 @@ TEST_F(DemoWalkthroughTest, NarrationIsPlacedLevelledAndExportedAsSubtitles)
     EXPECT_FALSE(quiet.contains("captions"));
     EXPECT_NE(quiet["narration"]["statement"].get<std::string>().find("no narration"), std::string::npos);
     EXPECT_TRUE(QDir(runFolder()).entryList({QStringLiteral("*.srt")}).isEmpty());
+}
+
+// The recording engine captures the application's own output (REQ-CHAT-20261128-040,
+// RES-DEMO-018): the whole workspace, or a clean presentation composition; the 3D viewport, the
+// panels a step shows, the narration and a step's callouts are in the frames, and the index
+// says which views each frame holds.
+TEST_F(DemoWalkthroughTest, ARecordingShowsTheWholeWorkspaceOrACleanPresentationWithCallouts)
+{
+    const DemoSequence s = sequenceOf(
+        {{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", kArray}}}},
+         {{"id", "layout"}, {"action", "workspace"}, {"params", {{"panel", "acoustics"}, {"docks", {"analysis"}}}}},
+         {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}},
+          {"narration", "The pressure field is calculated now."}, {"caption", {{"text", "Field calculated in this run"}, {"provenance", "computed"}}},
+          {"annotations", {{{"x", 0.5}, {"y", 0.3}, {"text", "the field plane"}, {"anchor", "viewport"}}, {{"x", 0.08}, {"y", 0.08}, {"text", "top left"}}}}},
+         {{"id", "after"}, {"action", "camera"}, {"params", {{"preset", "frame-all"}}}}});
+    QDockWidget* scene = window_->findChild<QDockWidget*>(QStringLiteral("sceneDock"));
+    ASSERT_TRUE(scene && scene->isVisible());
+    ASSERT_TRUE(window_->menuBar()->isVisible());
+    AnnotationOverlay& callouts = window_->annotationOverlay();
+    EXPECT_FALSE(callouts.isVisible());
+    demos().setFrameRate(10.0);
+
+    const auto run = [&](DemoController::Composition composition, bool* cleanDuringRun, QPoint* marker) {
+        demos().setComposition(composition);
+        QSignalSpy finished(&demos(), &DemoController::runFinished);
+        const auto watch = QObject::connect(&demos(), &DemoController::stepFinished, window_.get(), [&, cleanDuringRun, marker](int index) {
+            if (index != 2)
+                return;
+            // While the narrated calculation is shown: the layout of the composition, and the callouts.
+            *cleanDuringRun = !window_->menuBar()->isVisible() && !scene->isVisible() &&
+                              !window_->findChild<QDockWidget*>(QStringLiteral("presenterDock"))->isVisible();
+            EXPECT_TRUE(callouts.isVisible());
+            EXPECT_EQ(callouts.calloutCount(), 2);
+            *marker = callouts.calloutPosition(0);
+            // A viewport callout lies inside the viewport, a window callout where the window says.
+            const QRect viewport(window_->viewport().mapTo(window_.get(), QPoint(0, 0)), window_->viewport().size());
+            EXPECT_TRUE(viewport.contains(*marker));
+            EXPECT_NEAR(callouts.calloutPosition(1).x(), 0.08 * window_->width(), 2.0);
+        });
+        EXPECT_TRUE(demos().start(s));
+        EXPECT_TRUE(waitUntil([&] { return finished.count() == 1; }, 120000));
+        QObject::disconnect(watch);
+        EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+        return readJson(runFolder() + QStringLiteral("/frames/frames.json"));
+    };
+
+    // The whole workspace: menus and panels as they are.
+    bool clean = true;
+    QPoint marker;
+    json frames = run(DemoController::Composition::Workspace, &clean, &marker);
+    EXPECT_FALSE(clean);
+    json j = manifest();
+    EXPECT_NE(j["frames"]["composition"].get<std::string>().find("workspace"), std::string::npos);
+    EXPECT_NE(j["frames"]["content"].get<std::string>().find("application's own window"), std::string::npos);
+    // The index: which views each frame holds - the viewport and the panels the step showed.
+    json during;
+    QString file;
+    for (const auto& f : frames["frames"])
+        if (f["step"] == "field" && f.value("annotations", 0) == 2) {
+            during = f;
+            file = runFolder() + QStringLiteral("/frames/") + QString::fromStdString(f["frame"].get<std::string>());
+        }
+    ASSERT_TRUE(during.is_object()) << "a frame of the annotated step";
+    const auto has = [](const json& views, const char* name) { return std::find(views.begin(), views.end(), name) != views.end(); };
+    EXPECT_TRUE(has(during["views"], "viewport"));
+    EXPECT_TRUE(has(during["views"], "acousticsDock"));
+    EXPECT_TRUE(has(during["views"], "analysisDock"));
+    EXPECT_FALSE(has(during["views"], "sceneDock"));  // the step's layout left it out
+    EXPECT_EQ(during["narration"], true);
+    // The callouts are in the picture: their markers' red is in the frame of their step, and gone
+    // from the frame of the next step.
+    const auto markerPixels = [](const QString& name) {
+        const QImage image(name);
+        int count = 0;
+        for (int y = 0; y < image.height(); ++y)
+            for (int x = 0; x < image.width(); ++x) {
+                const QColor c = image.pixelColor(x, y);
+                if (c.red() > 180 && c.green() > 40 && c.green() < 80 && c.blue() < 60)
+                    ++count;
+            }
+        return count;
+    };
+    QString afterwards;
+    for (const auto& f : frames["frames"])
+        if (f["step"] == "after" || f["step"] == "end")
+            afterwards = runFolder() + QStringLiteral("/frames/") + QString::fromStdString(f["frame"].get<std::string>());
+    ASSERT_FALSE(afterwards.isEmpty());
+    EXPECT_GE(markerPixels(file) - markerPixels(afterwards), 400) << "two markers of a few hundred pixels each";
+    EXPECT_TRUE(window_->rect().contains(marker));
+    // Callouts belong to their step: gone when the next one begins and after the run.
+    EXPECT_FALSE(callouts.isVisible());
+    for (const auto& f : frames["frames"])
+        if (f["step"] == "after") {
+            EXPECT_FALSE(f.contains("annotations"));
+        }
+
+    // The presentation composition: the clean layout for the run, without the presenter's bar; the
+    // panels the step shows are still there; the user's layout comes back afterwards.
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/") + QString::fromLatin1(kArray)).ok());
+    scene->show();
+    QTest::qWait(50);
+    ASSERT_TRUE(scene->isVisible());
+    clean = false;
+    frames = run(DemoController::Composition::Presentation, &clean, &marker);
+    EXPECT_TRUE(clean);
+    EXPECT_FALSE(window_->presenterMode());
+    EXPECT_TRUE(window_->menuBar()->isVisible());
+    EXPECT_TRUE(scene->isVisible());
+    j = manifest();
+    EXPECT_NE(j["frames"]["composition"].get<std::string>().find("presentation"), std::string::npos);
+    bool panel = false;
+    for (const auto& f : frames["frames"]) {
+        EXPECT_FALSE(has(f["views"], "presenterDock")) << f["frame"];
+        if (f["step"] == "field") {
+            EXPECT_FALSE(has(f["views"], "sceneDock"));
+            panel = panel || has(f["views"], "analysisDock");
+        }
+    }
+    EXPECT_TRUE(panel) << "a panel the step shows is part of the clean composition";
+    demos().setComposition(DemoController::Composition::Workspace);
+    // A presenter already in presenter mode keeps the bar and the mode: the composition is not forced on them.
+    window_->setPresenterMode(true);
+    demos().setComposition(DemoController::Composition::Presentation);
+    QSignalSpy third(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(sequenceOf({{{"id", "only"}, {"action", "camera"}, {"params", {{"preset", "frame-all"}}}}})));
+    ASSERT_TRUE(waitUntil([&] { return third.count() == 1; }, 30000));
+    EXPECT_TRUE(window_->presenterMode());
+    window_->setPresenterMode(false);
 }
 
 // One run: a video of the application's own window with the narration in the picture and spoken.

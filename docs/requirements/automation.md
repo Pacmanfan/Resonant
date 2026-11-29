@@ -1,6 +1,6 @@
 # Python API, Scripting, Automation, Plugins, In-App Help and Demonstrations
 
-**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..017`
+**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..018`
 **Source:** REQ-CHAT-20261126-010 (Prompt 14, "Python API, scripting, automation, extensibility, comprehensive HTML help and demonstrations")
 **Refines:** `product.md` (scripting and automation), `optimization.md` RES-OPT-024 (JSON / CSV exchange for Python, kept)
 **Decisions:** ADR-000215
@@ -439,3 +439,23 @@ run folder:
 - **Not required.** A demonstration without narration runs and writes no
   subtitle file. (REQ-CHAT-20261128-043, ADR-000246)
 *Verification:* `DemoNarration.ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds`, `PresenterNotesKeepTheirTextAndMayComeInParts`; `DemoRecording.AClipsLevelAndFadesShapeItBeforeItIsPlaced`, `TheNarrationIsExportedAsSubRipSubtitles`; `DemoWalkthroughTest.NarrationIsPlacedLevelledAndExportedAsSubtitles`.
+
+### RES-DEMO-018 — The recording engine: what a recording shows
+
+A recording is frames of the application's own window, as drawn at the moment
+of capture.
+- **Content.** The 3D viewport, plots, tables and numerical panels, the
+  narration overlay and a step's callouts are in the frame when they are on
+  screen. Several views beside one another are captured together. The frame
+  index lists the views visible in each frame.
+- **Compositions.** `workspace`: the whole window as it is. `presentation`:
+  the clean layout for the run (the viewport, the narration, callouts and only
+  the panels a step shows; no menus, toolbars or presenter bar), with the
+  user's layout restored afterwards. The manifest states which was used.
+- **Presentation annotations.** A step may show numbered callouts with labels,
+  anchored to the window or to the viewport, drawn by the application over its
+  window for the duration of the step.
+- **Camera movement and visualization transitions** are captured as the
+  viewport draws them; this requirement adds no animation of its own.
+  (REQ-CHAT-20261128-040, ADR-000246)
+*Verification:* `DemoNarration.AStepMayPointAtThingsWithCallouts`; `DemoWalkthroughTest.ARecordingShowsTheWholeWorkspaceOrACleanPresentationWithCallouts`, `OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen`.

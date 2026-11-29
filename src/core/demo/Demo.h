@@ -62,6 +62,14 @@ struct StepNotes {
     bool empty() const { return talkingPoints.empty() && keyResults.empty() && warnings.empty() && explanation.empty() && narrationSeconds <= 0.0; }
 };
 
+// A callout a step draws over the window while it is shown (RES-DEMO-018): a numbered marker
+// with a label, at a fraction of the window or of the 3D viewport.
+struct StepAnnotation {
+    double x = 0.5, y = 0.5;
+    std::string text;
+    std::string anchor = "window";  // window | viewport
+};
+
 struct DemoStep {
     std::string id;
     std::string action;
@@ -73,6 +81,7 @@ struct DemoStep {
     std::string notes;       // presenter notes (free text)
     StepNotes notesParts;    // ... and in parts: talking points, explanation, key results, warnings, suggested duration
     std::vector<StepSound> sounds;
+    std::vector<StepAnnotation> annotations;  // shown during the step (a `capture` step's own are in its params)
     std::string screenshot;  // the screenshot this step illustrates (or captures)
     // What the viewer is told during the step and where it comes from (REQ-CHAT-20261128-011):
     // computed (by this run), idealized (a computed model with stated idealizations), synthetic

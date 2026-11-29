@@ -288,7 +288,7 @@ Result<std::vector<NetworkEquilibrium>> equilibria(const NonlinearNetwork& net, 
             continue;
         dynamics::Vector y;
         model.output(0.0, e.value().state, none, y);
-        ne.potential = y.back();
+        ne.potential = y[3 * n];  // the stored energy, after the displacements, speeds and accelerations: at rest all of it is potential
         ne.analysis = e.take();
         out.push_back(std::move(ne));
     }

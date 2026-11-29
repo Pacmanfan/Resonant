@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-063",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:21-05:00",
+  "created_utc": "2026-11-28T16:37:21+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART V \u2014 ENERGY ACCOUNTING\n\nThe Electric Bell must become a reference demonstration of RESONANT's energy-accounting system.\n\n## 5.1 Energy pathways\n\nAccount for:\n\n**Acoustic domain**\n- Incident acoustic energy.\n- Reflected acoustic energy.\n- Transmitted acoustic energy.\n- Acoustic absorption.\n- Acoustic energy transferred into mechanical motion.\n\n**Mechanical domain**\n- Kinetic energy.\n- Elastic strain energy.\n- Mechanical damping.\n- Energy transferred into piezoelectric coupling.\n\n**Electrical domain**\n- Electrical field energy.\n- Capacitive storage.\n- Resistive dissipation.\n- Load power.\n- Energy delivered to storage.\n\nWhere a pathway is not represented by the selected model, identify it as outside the accounting boundary.\n\n## 5.2 Conservation equation\n\nImplement an appropriate energy balance.\n\nFor the complete modeled system:\n\n\\[\nE_{\\mathrm{in}} =\nE_{\\mathrm{stored}} +\nE_{\\mathrm{useful}} +\nE_{\\mathrm{dissipated}} +\nE_{\\mathrm{outgoing}} +\nE_{\\mathrm{residual}}\n\\]\n\nDefine each term carefully.\n\nDo not count energy transferred between internal domains as both an input and an output of the complete system.\n\nTrack internal transfers separately from external energy flows.\n\n## 5.3 Energy ledger\n\nIntegrate directly with the existing energy ledger.\n\nProvide:\n\n- Total input energy.\n- Acoustic energy.\n- Mechanical energy.\n- Electrical energy.\n- Useful output energy.\n- Dissipated energy.\n- Stored energy.\n- Residual energy.\n- Conversion efficiency.\n\nProvide time-dependent values for transient simulations.\n\n## 5.4 Conversion efficiency\n\nDefine the measurement boundary and efficiency metric.\n\nFor example:\n\n\\[\n\\eta =\n\\frac{E_{\\mathrm{useful\\ electrical}}}\n{E_{\\mathrm{acoustic\\ input}}}\n\\]\n\nDo not use this definition if the actual system boundary differs.\n\nDistinguish:\n\n- Instantaneous power.\n- Average power.\n- Energy integrated over a defined interval.\n- Peak output.\n- Conversion efficiency.\n\nNever report an efficiency without specifying its denominator, measurement interval, and system boundary.\n\n## 5.5 Energy-balance diagnostics\n\nReport:\n\n- Absolute energy residual.\n- Relative energy residual.\n- Maximum energy imbalance.\n- Time-dependent energy balance.\n- Coupling transfer residuals.\n\nDefine tolerances based on the numerical formulation.\n\nAn energy balance that fails tolerance must be reported as a failed verification, not hidden by renormalizing the outputs.",
+  "file": "requests/inbox/2026-11-28-part-v-energy-accounting-the-e-req-chat-20261128-063.md",
+  "attachments": [],
+  "context": "Step 7 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Energy accounting. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "f58a8d30788f6717df039dc19ded827050daed33983208158d846c5172b0f481",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: must become",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must become",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The Electric Bell must become a reference demonstration of RESONANT's energy-accounting system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement an appropriate energy balance."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate directly with the existing energy ledger."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide time-dependent values for transient simulations."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 4
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000066"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T15:58:23.708156+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000066",
+        "at": "2026-11-29T15:58:23.421285+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5f594bf2a5fee6ed585d1876f25d5e5d7065de7c2ffcbd70038b713f197c460f",
+        "test_runs": [
+          "20261129T104006-3987488"
+        ]
+      }
+    ]
+  }
+}

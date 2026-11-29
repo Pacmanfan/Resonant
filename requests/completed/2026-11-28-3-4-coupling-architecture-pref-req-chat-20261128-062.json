@@ -1,0 +1,145 @@
+{
+  "request_id": "REQ-CHAT-20261128-062",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:21-05:00",
+  "created_utc": "2026-11-28T16:37:21+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 3.4 Coupling architecture\n\nPrefer a reusable coupling interface.\n\nThe implementation should permit future integration of:\n\n- Electromagnetic generators.\n- Thermoelectric devices.\n- Magnetostrictive transducers.\n- Photovoltaic devices.\n- Other energy-conversion mechanisms.\n\nAvoid an Electric-Bell-specific implementation that cannot be generalized.\n\n## 3.5 Coupling validation\n\nVerify that:\n\n- Mechanical loading is consistent with acoustic pressure.\n- Piezoelectric charge is consistent with the constitutive model.\n- Electrical output responds correctly to mechanical excitation.\n- Electrical loading affects the transducer response where two-way coupling is implemented.\n- Energy transfer remains consistent across domain boundaries.\n\nDocument the coupling formulation and numerical assumptions.\n\n# PART IV \u2014 SOLVER STRATEGY AND MODEL FIDELITY\n\nDo not assume that a single numerical approach is appropriate for every physical domain.\n\nSelect the solver formulation after auditing the existing engines.\n\nSupport a hierarchy of models.\n\n## 4.1 Reduced-order reference model\n\nImplement a reference model suitable for rapid parameter studies and analytical validation.\n\nIt should include:\n\n- Acoustic excitation.\n- Mechanical resonant response.\n- Piezoelectric coupling.\n- Electrical loading.\n- Energy accounting.\n\nUse modal or lumped representations where appropriate.\n\nThe reduced-order model must retain physically meaningful coupling coefficients and energy relationships.\n\n## 4.3 Model fidelity labels\n\nEvery result must identify its model fidelity:\n\n- Reduced-order.\n- Modal.\n- Spatially resolved.\n- Fully coupled spatial multiphysics.\n\nUse the final label only when every claimed physical domain and coupling is actually represented.\n\nDo not present a reduced-order model as a complete 3D multiphysics solution.\n\n## 4.4 Numerical stability\n\nImplement appropriate:\n\n- Time-step constraints.\n- Solver convergence checks.\n- Coupling convergence checks.\n- Boundary-condition validation.\n- Residual monitoring.\n- Energy-balance monitoring.\n\nDetect non-convergent coupled solutions.\n\nDo not silently accept unconverged results.",
+  "file": "requests/inbox/2026-11-28-3-4-coupling-architecture-pref-req-chat-20261128-062.md",
+  "attachments": [],
+  "context": "Step 6 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Coupled solver integration. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "86ef8167bad846586bd64fadb0ec76da26b086de1051d2f1333ca2f31d859986",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Prefer a reusable coupling interface."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The implementation should permit future integration of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support a hierarchy of models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reference model suitable for rapid parameter studies and analytical validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It should include:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement appropriate:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000065"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T12:12:53.391231+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000065",
+        "at": "2026-11-29T12:12:53.210687+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5d3aa050888f0414d47c3bd805ca917d11a714d4faefa24fa7160bb33024c8c3",
+        "test_runs": [
+          "20261129T070250-2654639"
+        ]
+      }
+    ]
+  }
+}

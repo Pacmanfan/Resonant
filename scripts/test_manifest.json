@@ -227,7 +227,8 @@
      "tiers": [
       "t1"
      ],
-     "expected_seconds": 5
+     "expected_seconds": 200,
+     "timeout_seconds": 900
     },
    "benchmark": {
     "tiers": [
@@ -268,7 +269,8 @@
      "requires": [
       "exe:xvfb-run"
      ],
-     "expected_seconds": 20
+     "expected_seconds": 190,
+     "timeout_seconds": 900
     }
    }
   },

@@ -1,10 +1,10 @@
 # Adaptive Resonant Systems: Nonlinear Dynamics, Resonance Tracking, Feedback Control and Adaptive Energy Capture
 
-**Owner of:** `RES-ADS-001..019`
+**Owner of:** `RES-ADS-001..022`
 **Source:** REQ-CHAT-20261128-123 (Prompt 34, "Adaptive Resonant Systems"); its parts REQ-CHAT-20261128-124..132 extend this document
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-010 (Duffing and Mathieu interfaces); `accounting.md` (energy ledgers of lumped networks)
 **Decisions:** ADR-000244
-**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`
+**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`, `docs/physics/ADAPTIVE_SYSTEMS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-ADS-001 — Audit and reuse
@@ -248,3 +248,47 @@ events; behaviour on loss of measurement (the command is held) and on a fault
 constraints of a simulation. They are not a hardware safety function, and the
 documentation and the results say so.
 *Verification:* `Actuators.*`, `ClosedLoop.*`.
+
+### RES-ADS-020 — Tunable resonators with the energy of tuning
+
+A resonator's stiffness or damping can be set by a control input within the
+range of the tunable element (`oscillators::TunableNetwork`); a command
+outside the range stops the simulation instead of running on a coefficient the
+element cannot have. Changing a strained spring's stiffness does parametric
+work, (x²/2) dk: the ledger reads external work + parametric work = change of
+stored energy + dissipation, and closes to integration accuracy. A slowly
+tuned free oscillator keeps E/ω. A tunable mass is not provided.
+*Verification:* `TunableNetwork.*`, `AdaptivePlant.TuningMovesTheResonanceAndTheLedgerCountsTheParametricWork`.
+
+### RES-ADS-021 — Tuning mechanisms and actuators with their limits
+
+A tuning mechanism maps a physical actuator variable to a stiffness inside
+the range where its model holds: the axial preload of a pinned beam,
+k = k0 (1 + T/P_E), bounded by buckling and by the allowable stress; a
+capacitive shunt of a piezoelectric transducer, k = k_sc + θ²/(C_p + C_s),
+between its short-circuit and open-circuit values. The actuator in front of
+it has a range, a rate limit, a response time, backlash and an energy
+account; no parameter changes instantly or for free. A stiffness changed
+without a mechanism is an idealized control input and is labelled so in every
+result that uses it. Moved masses, variable geometry and material-state
+tuning are not modelled.
+*Verification:* `TuningMechanisms.*`, `Actuators.*`, `AdaptiveLoop.APreloadedBeamTunesTheResonatorThroughItsTensionAndAShuntCannotGoNegative`, `AdaptiveLoop.ActuatorLimitsBoundWhatTheLoopCanFollow`.
+
+### RES-ADS-022 — The tracking and retuning loop; passive, active and computational adaptation
+
+The loop acquires a sensor signal, estimates the excitation frequency with
+its uncertainty and lock state, compares it with the resonance the plant has,
+adjusts only when the estimate is usable and the difference exceeds a dead
+band, limits the command to the mechanism's range, lets the actuator follow,
+and compares the mean output power before and after each adjustment: an
+adjustment is recorded as improved or not. Without a usable estimate, or
+during a sensor dropout, the loop holds its command and says so; a stale
+estimate is not acted on. Passive adaptation (the plant's nonlinearity),
+active adaptation (an actuator changes a parameter) and computational
+adaptation (the controller changes its target or its choice of resonator) are
+named separately. A study compares the adaptive system with the same plant
+without the loop and states whether the selected objective improved; when it
+did not, it says so. For a lattice, a tunable band gap is computed from the
+dispersion relation and the response of a finite chain for each stiffness,
+and is labelled a static parameter variation.
+*Verification:* `AdaptiveLoop.*`, `AdaptiveSystemStudies.*`.

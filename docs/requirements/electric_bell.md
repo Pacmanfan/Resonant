@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..013`
+**Owner of:** `RES-BELL-001..022`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -278,4 +278,209 @@ energies, with its assumptions, warnings and what lies outside its boundary.
   and stored energy as separately integrated quantities. A balance outside
   its tolerance marks the result as not verified; the numbers are not
   adjusted.
-*Verification:* `Transduction.TheTransientSettlesToTheHarmonicSolutionAndItsBalanceConvergesWithTheStep`, `-AFreeDecayFollowsTheDampedOscillator`, `-ARectifierChargesItsStorageFromTheCoupledSystem`, `-APartitionedIterationAgreesWhenItConvergesAndIsRefusedWhenItDoesNot`, `ElectricBellResponse.ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`.
+*Verification:* `Transduction.TheTransientSettlesToTheHarmonicSolutionAndItsBalanceConvergesWithTheStep`, `-AFreeDecayFollowsTheDampedOscillator`, `-ARectifierChargesItsStorageFromTheCoupledSystem`, `-APartitionedIterationAgreesWhenItConvergesAndIsRefusedWhenItDoesNot`, `ElectricBellAccounting.ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`.
+
+### RES-BELL-014 — Energy pathways in the one ledger
+
+The chain's energy is accounted for in the existing conversion stages and
+ledger (`conversion/ConversionStage`, `accounting`), not in a second ledger.
+The accounting boundary is the resonator with its transducer and circuit.
+
+Every pathway Part V.1 names is reported with its domain, its role in the
+balance, its value and how it is computed, or why it lies outside the
+boundary:
+
+| Domain | Pathway | Role |
+|---|---|---|
+| acoustic | the source's radiated power | outside (a reference value) |
+| acoustic | incident sound on the face | outside (a reference value) |
+| acoustic | work of the blocked sound pressure on the moving face | input |
+| acoustic | reflection by the face held still; reflections from a room | outside (not computed) |
+| acoustic | sound re-radiated by the moving face | outgoing |
+| acoustic | transmission through the face | outside (the back is shielded) |
+| acoustic | absorption in the medium | outside (lowers the incident pressure) |
+| acoustic | acoustic energy into mechanical motion | internal |
+| mechanical | kinetic and elastic strain energy | stored |
+| mechanical | structural damping | dissipated |
+| mechanical | transfer into the piezoelectric coupling | internal |
+| electrical | field energy of the transducer's capacitance | stored |
+| electrical | capacitive storage in the load | stored |
+| electrical | diode dissipation (leads and electrodes ideal) | dissipated |
+| electrical | power in the load resistor | useful |
+| electrical | energy delivered to the storage capacitor | stored |
+| electrical | dielectric and piezoelectric loss | outside (not modelled) |
+
+A pathway the model does not compute has no value and the role "outside".
+Internal transfers join stages and are never counted as inputs or outputs of
+the whole. Every stage's balance comes from independently computed terms,
+and every join is checked. For a transient the cumulative terms are given
+in time and the chain holds the energies over the run, with the stored
+energy as a change. When the face's radiation cannot be computed the
+acoustic stage is reported as incomplete, never as verified.
+
+The accounting studies run the bell as a source (kind `electric-bell`: a
+system of the project by id, or inline; harmonic or transient;
+reduced-order or modal), and the result carries the solution and its
+diagnostics. A project keeps its bell systems in its extension
+`electricBell`.
+*Verification:* `ElectricBellAccounting.EveryEnergyPathwayIsAccountedForAndTheChainIsVerified`, `-EveryRequestedPathwayHasItsPlaceOrIsOutsideTheBoundary`, `-TheLedgerCarriesTheChainAndATransientsTermsInTime`, `-TheAccountingStudiesRunTheBellAsASource`, `-AProjectKeepsItsBellSystems`, `ElectricBellResponse.TheTransientRingsUpToTheHarmonicSolutionWithAClosedLedger`.
+
+### RES-BELL-015 — Efficiencies with their denominators, and balance diagnostics
+
+For the complete modelled system
+
+E_in = E_stored + E_useful + E_dissipated + E_outgoing + E_residual
+
+with E_in the sound's work on the face, E_stored the change of the energy
+held (zero over a period of a steady state), E_useful the energy in the load
+resistor, E_dissipated structural damping and diode loss, E_outgoing the
+re-radiated sound, and E_residual what the numerical solution leaves over.
+
+No efficiency is reported without its numerator, denominator, interval and
+boundary. Four ratios are given:
+- conversion efficiency: load power over the power the sound delivers to
+  the face;
+- transduction efficiency: load power over the power absorbed (delivered
+  minus re-radiated);
+- capture ratio: load power over incident intensity times face area, marked
+  as not an efficiency because a resonant absorber may exceed one;
+- fraction of the source's radiated power.
+
+Instantaneous power (in time, for a transient), average and peak power and
+the energy over a stated interval (a period of the steady state, or the run)
+are separate quantities. The most powerful and the most efficient operating
+points differ, and both are found.
+
+Diagnostics: the five terms of the balance; the absolute and relative
+residual; the largest imbalance over a run; the residual in time; the energy
+each domain holds and each domain's own balance, whose residuals add up to
+the whole's; the coupling transfer residuals (each join of the chain, what
+one stage passes on against what the next receives, and the structure to
+circuit transfer). Tolerances follow the formulation: rounding for the
+harmonic solution, the fourth-order step error for linear transients, the
+switching resolution for the rectifier. A balance outside its tolerance is a
+failed verification and is shown as one; the numbers are not renormalized.
+*Verification:* `ElectricBellAccounting.DiagnosticsGiveTheBalancesTermsAndTheToleranceWithItsReason`, `-EveryRequestedPathwayHasItsPlaceOrIsOutsideTheBoundary`, `-ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`, `-EveryEnergyPathwayIsAccountedForAndTheChainIsVerified`, `ElectricBellResponse.PowerPeaksInLoadAndFrequencyAndTheBestEfficiencyIsElsewhere`.
+
+
+### RES-BELL-016 — Analytical validation and numerical convergence on the user's design
+
+A validation report is computed for any design, check by check, each with
+its reference, the expected and computed value, the error, the tolerance and
+a pass or fail:
+- **analytical:** the forced response against the scalar closed form of one
+  mode; the free decay of the damped resonator against the damped harmonic
+  oscillator; the charge on shorted electrodes; the open-circuit voltage;
+  the open- against the short-circuit resonance; the power in the resistor;
+- **convergence:** time-step refinement (fourth order or better in the
+  energy residual); the spatial resolution of the face's load (its
+  quadrature refined); modal truncation; mesh refinement where the model has
+  a mesh (the reduced-order and modal models have none, and say so);
+- **conservation:** the balance of the steady state and of the transient,
+  and of the rectifier where there is one.
+
+A check that does not apply to a design (no resistor, no electrical state, an
+attenuating medium for the transient, no mesh) is listed as not applicable
+with the reason. The coupling convergence is the partitioned iteration of
+RES-BELL-017. A failed check is reported as failed with its numbers.
+*Verification:* `ElectricBellValidation.TheReferencePassesEveryCheckWithItsNumbers`, `-ChecksThatDoNotApplyAreNamedAndOtherDesignsAreValidatedToo`.
+
+### RES-BELL-017 — Independent verification
+
+Selected results are verified by a second formulation, never by the same
+calculation run twice:
+- the frequency-domain solution against the time-domain integration;
+- the direct coupled solve against the partitioned iteration between
+  structure and circuit;
+- the load and the radiation, computed separately, against the absorption
+  cross-section they must give together;
+- the lumped resonator against the Euler-Bernoulli closed form, and the
+  modal resonator against the beam's characteristic equations.
+
+Each solver, model and coupling the milestone adds names its reference in
+the registry of independent references. No measurement of a real device
+exists; none is implied, and any reference dataset made from the model is
+labelled synthetic.
+*Verification:* `ElectricBellValidation.TheReferencePassesEveryCheckWithItsNumbers`, `ReferenceResults.EverySolverAnalysisModelAndCouplingHasAnIndependentReference`.
+
+
+### RES-BELL-018 — The resonator resolved in space
+
+The resonator is also solved as a three-dimensional piezoelectric body by the
+existing finite-element formulation: displacement at every node of every
+layer, the electric potential in the transducer layer, electrodes as
+equipotential faces, and the load on the terminals, solved together.
+- **Modes:** short- and open-circuit frequencies and the coupling they imply.
+- **Driven solution:** the displacement field, the electric potential at
+  every node, the terminal voltage, current and charge, and the powers with
+  their balance, under the source's blocked pressure.
+- **Fields at every element:** strain and stress in every layer; electric
+  field, electric displacement and polarization (D − ε₀E) in the transducer
+  layer; as amplitudes of the driven solution, and for a static solution
+  with open electrodes under the same pressure amplitude. The fields agree
+  with the terminals: the electric field through the transducer integrates
+  to the terminal voltage, the electric displacement over the electrode to
+  the terminal charge.
+- **Geometry:** the body's frame is the resonator's: x along the beam from
+  the clamped root, y across, z along the exposed face's normal from the
+  shielded back face. The frame is reported with the result and places the
+  body in the scene, where the source and its field are. A partial electrode
+  is carried into the body.
+
+The load is a uniform pressure, the blocked pressure at the middle of the
+face. This is declared; the field's non-uniformity is reported and a field
+that varies by more than a stated limit is refused. The air is not solved
+around the structure and the face's radiation is not in this solution, so
+the result is labelled spatially resolved, never fully coupled spatial
+multiphysics.
+
+Refused: a transducer material without a tabulated tensor, a bimorph, a
+capacitive load or rectifier, a compliant support, a tip mass.
+*Verification:* `ElectricBellSpatial.TheFiniteElementModesLieBetweenTheNarrowBeamAndThePlateBounds`, `-TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel`, `-TheStaticStressAndPotentialFollowTheBeamFormulas`, `-TheFieldsInTheLayersAgreeWithTheTerminalsAndTheFrame`, `-WhatTheFiniteElementModelCannotRepresentIsRefused`.
+
+### RES-BELL-019 — The source's field in space
+
+The prescribed source's sound pressure is sampled on a grid as an acoustic
+field result, with the image source of a baffle. Points behind the mounting
+plane are marked as not calculated. The field is that of the source; the
+resonator does not scatter or radiate into it, and the result says so.
+*Verification:* `ElectricBellSpatial.TheSourcesFieldIsSampledInSpaceWithTheBafflesImage`.
+
+### RES-BELL-020 — Parameter sweeps
+
+Any numeric parameter of the system is swept by its path: the drive
+frequency, the resonator's dimensions, a layer's thickness, the electrode's
+span, the load resistance and capacitance, the damping, the fluid. The
+transducer's material is swept by name. Every point gives the design's
+figures of merit: tip deflection, voltage, current, load power, input power,
+conversion efficiency, capture ratio, strain and stress, resonances,
+coupling, mass and piezoelectric volume.
+
+A sweep either keeps the drive frequency fixed or re-tunes it to each
+design's power resonance, and says which. A value the definition refuses
+becomes an invalid point with its reason, and the sweep continues. The point
+of highest power and the point of highest efficiency are both marked; they
+are not assumed to coincide.
+*Verification:* `ElectricBellStudies.TheMetricsOfTheReferenceAreThoseOfItsSolution`, `-ALoadSweepHasDifferentOptimaForPowerAndEfficiency`, `-SweepsOfGeometryDampingFrequencyAndMaterial`.
+
+### RES-BELL-021 — Resonance exploration
+
+The frequency response gives the tip deflection, voltage, load power,
+efficiency and phase over a range, with the displacement resonance, the
+power resonance, the peak power, the half-power bandwidth and the quality
+factor. The exploration computes it with the terminals open, shorted and
+loaded: the two limits of the resonance and where the load puts it. A range
+that does not contain a resonance reports none.
+*Verification:* `ElectricBellStudies.TheFrequencyResponseGivesResonanceBandwidthAndPhase`.
+
+### RES-BELL-022 — Design revisions and their comparison
+
+A revision holds a design, its solver settings, its results, the revision it
+came from and its provenance (original, manual edit, sweep, optimization). A
+project keeps its bell systems and revisions through save and load. A kept
+revision is never overwritten. A revision's results are recomputed when it
+is read: a stored number is never trusted over the model.
+
+The comparison of two revisions lists the parameters that differ (numeric
+and not), the solver settings that differ, and every result of both.
+*Verification:* `ElectricBellStudies.RevisionsKeepTheOriginalAndTheComparisonListsWhatChanged`, `-AProjectKeepsItsSystemsAndRevisionsThroughSaveAndLoad`.

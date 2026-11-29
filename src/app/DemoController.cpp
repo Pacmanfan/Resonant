@@ -21,6 +21,7 @@
 #include "MainWindow.h"
 #include "MechanicsController.h"
 #include "MechanicsPanel.h"
+#include "AnnotationOverlay.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
 #include "OptimizationController.h"
@@ -29,6 +30,7 @@
 #include "PythonSession.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
+#include "BellPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
 #include "coupling/WorkflowActions.h"
@@ -107,8 +109,10 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             window_.controller().cancelJob(id);
         if (pythonRequest_ != 0)
             window_.pythonSession().interrupt();
-        if (wait_ == Wait::Animation)
+        if (wait_ == Wait::Animation) {
             window_.waveAnimation().cancel();
+            window_.bellPresentation().cancel();
+        }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
@@ -201,6 +205,15 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     manifestPath_.clear();
     // The narration clips are ready before the run's clock starts: preparing them is not part of the picture.
     prepareNarration();
+    // A presentation composition: the clean layout without the presenter's own bar, for this run.
+    compositionApplied_ = false;
+    if (composition_ == Composition::Presentation && !window_.presenterMode()) {
+        window_.setPresenterMode(true);
+        window_.setPresenterBarVisible(false);
+        compositionApplied_ = true;
+        for (int k = 0; k < 3; ++k)
+            QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);  // laid out before the first frame
+    }
     if (video_ && frameRate_ <= 0.0) {
         frameRate_ = 30.0;  // a video needs frames
         frameRateFromVideo_ = true;
@@ -312,6 +325,7 @@ void DemoController::runStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
+    showAnnotations(index_);
     emit stepStarted(index_);
     emit stateChanged();
     const json& p = step.params;
@@ -377,6 +391,10 @@ void DemoController::runStep()
         return;
     } else if (a == "animate") {
         if (!beginAnimate(p, step, error))
+            finishStep(false, error);
+        return;
+    } else if (a == "bell") {
+        if (!beginBell(p, step, error))
             finishStep(false, error);
         return;
     }
@@ -454,12 +472,15 @@ void DemoController::completeStep(bool ok, const QString& text, json result)
 void DemoController::finishRun(const QString& status, const QString& message)
 {
     clearWait();
+    if (status != QLatin1String("completed"))
+        window_.waveAnimation().cancel();  // a calculation the run started in the background ends with it
     holdTimer_.stop();
     wait_ = Wait::None;
     pending_.reset();
     replayWait_ = false;
     paused_ = false;
     hideNarration();
+    window_.annotationOverlay().setCallouts({});
     // Steps never reached are recorded as skipped (a failed run shows where it stopped).
     for (int k = static_cast<int>(run_.steps.size()); k < stepCount(); ++k) {
         StepRun skipped;
@@ -489,6 +510,10 @@ void DemoController::concludeRun()
     if (frameRateFromVideo_) {
         frameRate_ = 0.0;
         frameRateFromVideo_ = false;
+    }
+    if (compositionApplied_) {
+        window_.setPresenterMode(false);  // the user's layout comes back
+        compositionApplied_ = false;
     }
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
@@ -637,7 +662,9 @@ void DemoController::stop()
     }
     if (wait_ == Wait::Animation) {
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
-        if (!window_.waveAnimation().isPreparing()) {
+        window_.bellPresentation().cancel();
+        const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
+        if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
             finishStep(false, QStringLiteral("stopped by the user"));
         }
@@ -722,8 +749,8 @@ Status DemoController::doWorkspace(const json& p)
         for (const auto& d : p.value("docks", json::array()))
             keep.insert(dockNames().value(qs(d.get<std::string>()), qs(d.get<std::string>())));
         keep.insert(dockNames().value(panel, panel));
-        if (window_.presenterMode())
-            keep.insert(QStringLiteral("presenterDock"));
+        if (window_.presenterMode() && !compositionApplied_)
+            keep.insert(QStringLiteral("presenterDock"));  // not in a recording's presentation composition
         for (QDockWidget* d : window_.findChildren<QDockWidget*>())
             if (d->parentWidget() == &window_ || d->isFloating())
                 d->setVisible(keep.contains(d->objectName()));
@@ -1002,9 +1029,10 @@ Status DemoController::doExport(const json& p, const DemoStep& step, json& resul
 
 void DemoController::captureFrame(bool final)
 {
-    // A recorded presentation moves by exactly one frame's playback time per captured frame.
+    // A recorded presentation moves by the time since the previous captured frame, which is how long the video
+    // holds that frame: the presentation runs on the video's clock and its stated playback rate is the video's.
     if (running_ && frameRate_ > 0.0 && window_.waveAnimation().frameLocked())
-        window_.waveAnimation().advance(1.0 / frameRate_);
+        window_.waveAnimation().advanceToFrame();
     if ((!running_ && !final) || frameRate_ <= 0.0)
         return;
     const int index = static_cast<int>(frameIndex_.size());
@@ -1023,7 +1051,19 @@ void DemoController::captureFrame(bool final)
     image.save(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/") + name));
     const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
     const std::string stepId = index_ < 0 ? std::string("start") : index_ >= stepCount() || final ? std::string("end") : sequence_.steps[static_cast<size_t>(index_)].id;
-    frameIndex_.push_back({{"frame", name.toStdString()}, {"seconds", t}, {"step", stepId}, {"caption", caption_.toStdString()}});
+    // What was in the picture: the viewport and the panels that were visible (plots, tables, numbers).
+    json views = json::array();
+    if (window_.viewport().isVisible())
+        views.push_back("viewport");
+    for (const QDockWidget* dock : window_.findChildren<QDockWidget*>())
+        if (dock->isVisible() && !dock->visibleRegion().isEmpty())
+            views.push_back(dock->objectName().toStdString());
+    json frame = {{"frame", name.toStdString()}, {"seconds", t}, {"step", stepId}, {"caption", caption_.toStdString()}, {"views", views}};
+    if (window_.narrationOverlay().isVisible())
+        frame["narration"] = true;
+    if (const int callouts = window_.annotationOverlay().isVisible() ? window_.annotationOverlay().calloutCount() : 0; callouts > 0)
+        frame["annotations"] = callouts;
+    frameIndex_.push_back(frame);
 }
 
 void DemoController::finishFrames()
@@ -1038,6 +1078,10 @@ void DemoController::finishFrames()
         f.write(QByteArray::fromStdString(json{{"fps", frameRate_}, {"frames", frameIndex_}}.dump(1)));
     run_.frames = {{"fps", frameRate_}, {"count", frameIndex_.size()}, {"folder", "frames"}, {"index", "frames/frames.json"},
                    {"size", json::array({frameSize_.width(), frameSize_.height()})},
+                   {"composition", composition_ == Composition::Presentation ? "presentation: the clean layout (viewport, narration, callouts and the panels a step shows)"
+                                                                            : "workspace: the whole window"},
+                   {"content", "each frame is the application's own window as drawn at that moment: the 3D viewport, plots, tables and "
+                               "numerical panels, the narration and callouts; the index lists the views visible in each frame"},
                    {"note", "captured at the nominal rate, each frame's actual time in the index; every frame has the window's size at the "
                             "start (a resized window is scaled into it, centred)"}};
 }
@@ -1079,6 +1123,8 @@ Status DemoController::doCapture(const json& p, const DemoStep& step, json& resu
     NarrationOverlay& overlay = window_.narrationOverlay();
     const bool narrated = overlay.isVisible();
     overlay.hide();
+    const bool stepCallouts = window_.annotationOverlay().isVisible();
+    window_.annotationOverlay().hide();
     widget->show();
     widget->raise();
     // Lay out and draw everything that is pending (the viewport renders on grab).
@@ -1086,6 +1132,8 @@ Status DemoController::doCapture(const json& p, const DemoStep& step, json& resu
         QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
     window_.viewport().refresh();
     const QImage image = widget->grab().toImage();
+    if (stepCallouts)
+        window_.annotationOverlay().show();
     if (narrated) {
         overlay.show();
         overlay.raise();
@@ -1676,6 +1724,17 @@ void DemoController::showNarration(int index)
     emit narrationChanged(index, narration_, provenance);
 }
 
+void DemoController::showAnnotations(int index)
+{
+    // A step's callouts are shown with the step and go when the next step begins.
+    QVector<AnnotationOverlay::Callout> callouts;
+    for (const StepAnnotation& a : sequence_.steps[static_cast<size_t>(index)].annotations)
+        callouts.append({a.x, a.y, qs(a.text), a.anchor == "viewport"});
+    window_.annotationOverlay().setCallouts(callouts);
+    if (!callouts.isEmpty() && window_.narrationOverlay().isVisible())
+        window_.narrationOverlay().raise();  // the narration stays readable above them
+}
+
 double DemoController::holdSeconds(int index) const
 {
     // The narration's place in its step, its length, the pause it asks for, and a breath.
@@ -1782,6 +1841,7 @@ void DemoController::replayStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
+    showAnnotations(index_);
     emit stepStarted(index_);
     // What only changes the view is done again; what calculates or changes the project is not.
     const std::string& a = step.action;
@@ -1800,6 +1860,11 @@ void DemoController::replayStep()
         window_.showHelp(qs(str(step.params, "topic")));
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
+    else if (a == "bell" && str(step.params, "op") == "show") {
+        json shown;
+        bool waits = false;
+        status = window_.bellPresentation().demoStep(step.params, runDirectory_, shown, waits);
+    }
     if (!status)
         logWarning("demo", step.id + " (shown again): " + status.message());
     emit stepFinished(index_, true, tr("shown again"));
@@ -2105,6 +2170,59 @@ bool DemoController::beginAnimate(const json& p, const DemoStep& step, QString& 
     }
     wait_ = Wait::Animation;
     timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    const std::string op = str(p, "op");
+    const auto finish = [this, result, op](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message, result, op] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            json r = result;
+            r["status"] = window_.waveAnimation().statusText().toStdString();
+            if (op == "prepare" || op == "await")
+                r["configurations"] = window_.waveAnimation().origins();  // computed in this run, or loaded from the cache
+            finishStep(ok, message, r);
+        });
+    };
+    if (op == "prepare")
+        connections_.append(connect(&animation, &WaveAnimationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.waveAnimation().statusText());
+        }));
+    else if (op == "await")
+        connections_.append(connect(&animation, &WaveAnimationController::awaitFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : QStringLiteral("the calculation ended without the results this step waits for: ") + window_.waveAnimation().statusText());
+        }));
+    else
+        connections_.append(connect(&animation, &WaveAnimationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- the Electric Bell's presentation (a separate block: see BellPresentationController) ---
+
+bool DemoController::beginBell(const json& p, const DemoStep& step, QString& error)
+{
+    BellPresentationController& bell = window_.bellPresentation();
+    json result = json::object();
+    bool waits = false;
+    if (Status s = bell.demoStep(p, runDirectory_, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (result.value("exported", false)) {
+        RunExport e;
+        e.step = step.id;
+        e.file = result.value("file", std::string());
+        e.method = result.value("method", std::string());
+        e.sha256 = result.value("sha256", std::string());
+        e.bytes = result.value("bytes", std::uint64_t{0});
+        run_.exports.push_back(e);
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
     const auto finish = [this, result](bool ok, const QString& message) {
         // From the event loop, so the last frame is on screen before the next step starts.
         QTimer::singleShot(0, this, [this, ok, message, result] {
@@ -2112,15 +2230,15 @@ bool DemoController::beginAnimate(const json& p, const DemoStep& step, QString& 
                 return;
             wait_ = Wait::None;
             json r = result;
-            r["status"] = window_.waveAnimation().statusText().toStdString();
+            r["status"] = window_.bellPresentation().statusText().toStdString();
             finishStep(ok, message, r);
         });
     };
-    if (str(p, "op") == "prepare")
-        connections_.append(connect(&animation, &WaveAnimationController::preparationFinished, this, [this, finish](bool ok) {
-            finish(ok, ok ? QString() : window_.waveAnimation().statusText());
+    if (str(p, "op") == "await")
+        connections_.append(connect(&bell, &BellPresentationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.bellPresentation().statusText());
         }));
     else
-        connections_.append(connect(&animation, &WaveAnimationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+        connections_.append(connect(&bell, &BellPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
     return true;
 }

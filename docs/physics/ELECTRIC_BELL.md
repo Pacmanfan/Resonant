@@ -467,6 +467,208 @@ Computed values of an illustrative design, not measurements.
   result states.
 - The rectifier's switching is resolved to one time step.
 
+## Energy accounting
+
+**Requirements:** RES-BELL-014, -015 (REQ-CHAT-20261128-063)
+**Code:** the chain, ratios, pathways, ledger and diagnostics in `src/core/coupling/ElectricBellResponse.{h,cpp}`; the ledger in `src/core/conversion/ConversionStage` and `src/core/accounting`; the source kind `electric-bell` in `src/core/coupling/AccountingStudies.cpp`; a project's bell systems in `src/core/coupling/ElectricBellWorkspace.{h,cpp}`
+**Tests:** `tests/core/test_bell_accounting.cpp`, `tests/core/test_bell_response.cpp`
+
+### The boundary and the balance
+
+The control volume is the resonator with its transducer and circuit.
+
+E_in = E_stored + E_useful + E_dissipated + E_outgoing + E_residual
+
+| Term | Meaning here |
+|---|---|
+| E_in | the work of the blocked sound pressure on the moving face, ∫ F q̇ dt |
+| E_stored | kinetic and elastic energy of the resonator; ½ C V² of the transducer and the load's capacitors |
+| E_useful | the energy in the load resistor |
+| E_dissipated | structural damping; diode loss |
+| E_outgoing | sound radiated by the face |
+| E_residual | what the numerical solution does not account for |
+
+The transfer through the piezoelectric coupling is internal: it joins the
+resonator stage to the circuit stage and appears in neither E_in nor
+E_useful.
+
+### Every pathway
+
+Each result lists the pathways of Part V.1 (`pathways`), each with its
+domain, role, value and how it is computed:
+
+| Pathway | Role | Value |
+|---|---|---|
+| power the source radiates | outside | 2π A² / (ρc) for a monopole: a reference |
+| incident sound on the face | outside | incident intensity × face area: a reference |
+| work on the moving face | input | ½ Re(Fᴴ v) |
+| reflection by the face held still | outside | in the blocked pressure; does no work; not computed |
+| re-radiated by the moving face | outgoing | ½ vᴴ R_rad v |
+| transmitted through the face | outside | none: the back is shielded |
+| absorption in the medium | outside | lowers the incident pressure; not computed |
+| into mechanical motion | internal | work − re-radiated |
+| kinetic, elastic | stored | of the modes |
+| structural damping | dissipated | ½ c \|v\|² per mode |
+| into the piezoelectric coupling | internal | ½ Re(vᴴ θ V) |
+| field energy of the transducer | stored | ¼ C_p \|V\|² (½ C_p V² in time) |
+| capacitive storage in the load | stored | ¼ C_L \|V\|² (½ C_L V² in time) |
+| diode loss | dissipated | the forward drop × the bridge current |
+| load | useful | \|V\|² / 2R (V² / R in time) |
+| delivered to storage | stored | ½ C_s V_s² at the end of a run |
+| dielectric and piezoelectric loss | outside | not modelled |
+
+A steady state's stored energies are time-averaged holdings: they do not
+change over a period and are not terms of its rate balance. In a run from
+rest they are the change of the stored energy and are terms.
+
+### By domain
+
+The diagnostics give each domain's held energy and its own balance:
+
+| Domain | Receives | Stores | Passes on | Dissipates | Sends out |
+|---|---|---|---|---|---|
+| acoustic | work on the face | nothing | into mechanical motion | | re-radiated sound |
+| mechanical | into mechanical motion | kinetic + elastic | into the piezoelectric coupling | structural damping | |
+| electrical | the piezoelectric transfer | field + capacitors | the load | diodes | |
+
+The internal transfers cancel, so the three residuals add up to the whole's.
+The electrical domain's residual is the structure-to-circuit transfer
+residual. Each join of the chain (`transfers`) gives what one stage passes
+on against what the next receives.
+
+### The stages
+
+Steady state (powers): acoustic loading → resonator → transducer →
+electrical load. Transient (energies over the run): acoustic loading →
+resonator → transducer and circuit. Each stage's terms come from different
+formulas, so its balance and its joins are checks, not identities:
+
+| Stage | Input | Output | Other |
+|---|---|---|---|
+| acoustic loading | ½ Re(Fᴴ v) | structural loss + transfer | radiated ½ vᴴ R_rad v |
+| resonator | input − radiated | ½ Re(vᴴ θ V) | dissipated ½ c \|v\|² |
+| transducer | ½ Re(vᴴ θ V) | ½ Re(V I*) | |
+| electrical load | ½ Re(V I*) | \|V\|² / 2R | |
+
+### Efficiencies
+
+| Ratio | Denominator | Bounded by one |
+|---|---|---|
+| conversion efficiency | power the sound delivers to the face | yes |
+| transduction efficiency | power absorbed (delivered − radiated) | yes |
+| capture ratio | incident intensity × face area | no |
+| source fraction | power the source radiates | yes |
+
+The interval is a period of the steady state, or the run from t = 0 with the
+start at rest. The output's power is given as average and peak, as the
+energy over the interval, and, for a run, instantaneous in time
+(`loadPower` in the diagnostics). The capture ratio of the reference is 2.0: a resonant
+absorber collects from an area of the order of λ², far larger than its face.
+
+### Tolerances
+
+| Solution | Tolerance of the balance | Why |
+|---|---|---|
+| harmonic | 1e-6 relative (met to 1e-12) | rounding of one linear solve |
+| linear transient | 1e-6 relative | fourth-order step error at 100 steps per period |
+| rectifier transient | 1e-2 relative | switching resolved to one step |
+
+A result outside its tolerance has `verified = false` and a warning. Its
+numbers are those computed; nothing is renormalized.
+
+## The spatially resolved model
+
+**Requirements:** RES-BELL-018, -019 (REQ-CHAT-20261128-065)
+**Code:** `src/core/coupling/ElectricBellSpatial.{h,cpp}`, on `mechanics/PiezoelectricSolid` (its element fields) and `acoustics/FieldGrid`
+**Tests:** `tests/core/test_bell_spatial.cpp`
+
+| Resolved in space | How |
+|---|---|
+| displacement in every layer | 20-node elements, harmonic, two-way with the load |
+| electric potential, electrodes, terminals | the same coupled elements; equipotential faces |
+| strain and stress in every layer | S = B u and T = c^E S − eᵀE at each element's centre |
+| electric field, electric displacement, polarization | E = −∇φ, D = e S + ε^S E, P = D − ε₀E in the transducer layer |
+| the same fields, static | a static solution with open electrodes under the pressure amplitude |
+| the source's pressure in front of the mounting | the source and its baffle image on a grid |
+
+The fields are amplitudes in the resonator's frame (x along the axis from
+the root, y across, z along the exposed face's normal from the shielded
+back face). The result carries the frame, which places them in the scene
+with the source. Checks that the fields and the terminals agree: the mean
+E_z times the transducer's thickness is −V to 1e-6; the electric
+displacement over the electrode is the terminal's charge to the midpoint
+rule's accuracy (5 % with twelve elements along the beam); with open
+electrodes its net flux vanishes to the same accuracy.
+
+| Not resolved | Consequence |
+|---|---|
+| the air around the structure | the field is the prescribed source's, not a scattered one |
+| the face's radiation | left out of this solution |
+| the pressure's variation over the face | a uniform blocked pressure; refused above 10 % non-uniformity |
+
+### What the comparison with the beam models shows
+
+The reference strip is 25 times wider than it is thick. It bends partly like
+a plate, which the narrow-beam models do not represent:
+
+| Quantity | Narrow beam (modal) | Finite elements | Plate bound |
+|---|---|---|---|
+| first resonance, short circuit | 221.0 Hz | 235.0 Hz (+6.3 %) | +6.7 % (1/√(1 − ν²)) |
+| device coupling k² of the first mode | 0.038 | 0.049 (+29 %) | +108 % ((1 + ν)/(1 − ν)) |
+
+The finite-element values lie between the narrow-beam values and the plate
+bounds. This is the size of the reduced models' narrow-beam error for this
+geometry: about 6 % in frequency and 30 % in coupling. At the same place
+between its own short- and open-circuit resonances each model delivers the
+same power within 40 %, and the same voltage within 30 %.
+
+A reduced model with a plane-strain (wide-beam) section would lie closer; it
+is not implemented.
+
+### Limits
+
+- A uniform pressure on the face; no radiation; no air.
+- One transducer layer with a tabulated tensor; a resistor, open or short.
+- A clamped root, no tip mass.
+- The element fields are evaluated at the elements' centres; a quantity
+  summed over them (the electrode's flux) carries the midpoint rule's error.
+- The finite-element damping is a loss factor of 2ζ in every layer, which
+  equals the modal damping at resonance only.
+
+## Parameter exploration
+
+**Requirements:** RES-BELL-020..022 (REQ-CHAT-20261128-066)
+**Code:** `src/core/coupling/ElectricBellStudies.{h,cpp}`, `src/core/coupling/ElectricBellWorkspace.{h,cpp}`
+**Tests:** `tests/core/test_bell_studies.cpp`
+
+A study evaluates designs with the coupled solution; it has no model of its
+own.
+
+| Study | Gives |
+|---|---|
+| metrics | one design's figures of merit at one drive frequency |
+| frequency response | curves, displacement and power resonance, half-power bandwidth, Q |
+| resonance exploration | the response open, shorted and loaded |
+| sweep | the metrics over a parameter's values, fixed drive or re-tuned |
+| material sweep | the metrics per tabulated ceramic |
+| revision and comparison | two designs with their settings, results and differences |
+
+**Fixed drive or re-tuned.** At a fixed drive a design that detunes itself
+loses power, which is what would happen. Re-tuned, each design works at its
+own power resonance. The reference at 224 Hz with a 27 mm beam instead of
+30 mm delivers under 5 % of the power; re-tuned it works at its own
+resonance near 277 Hz.
+
+**Power and efficiency.** Over the load resistance the power has an interior
+maximum. Re-tuned, the best load reaches the limit |F|² / 8(c + R_rad), half
+of what the force can deliver into the structure's own damping. The most
+efficient load is a different one.
+
+**The reference's response (no radiation, for the textbook comparison).**
+The shorted beam's half-power bandwidth is 2ζf = 4.5 Hz (Q = 50). The loaded
+response is wider, and its power resonance lies between the short- and
+open-circuit resonances, 5.1 Hz apart.
+
 ## State of the chain
 
 | Step | State |
@@ -477,4 +679,7 @@ Computed values of an illustrative design, not measurements.
 | The piezoelectric constitutive model, materials, electrodes and wiring | tested (REQ-CHAT-20261128-060) |
 | The electrical load: linear networks and the rectifier with storage | tested (REQ-CHAT-20261128-061) |
 | The coupled response in the frequency domain and in time, reduced-order and modal | tested (REQ-CHAT-20261128-062) |
-| The ledger through the accounting service, time-dependent terms, diagnostics | REQ-CHAT-20261128-063 |
+| The ledger through the accounting studies, time-dependent terms, diagnostics | tested (REQ-CHAT-20261128-063) |
+| Validation on any design: analytical references, convergence, independent formulations, conservation | tested (REQ-CHAT-20261128-064) |
+| The resonator resolved in space and the source's field on a grid | tested (REQ-CHAT-20261128-065) |
+| Parameter sweeps, resonance exploration and design revisions | tested (REQ-CHAT-20261128-066) |

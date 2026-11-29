@@ -93,6 +93,13 @@ public:
     void setVideo(bool on) { video_ = on; }
     bool video() const { return video_; }
     QString videoPath() const { return videoPath_; }
+    // What a recording shows (RES-DEMO-018). Workspace: the whole window as the user has it.
+    // Presentation: the clean layout - the viewport, the narration, callouts and only the panels
+    // a step shows; menus, toolbars, other panels and the presenter bar are hidden for the run
+    // and restored after it.
+    enum class Composition { Workspace, Presentation };
+    void setComposition(Composition composition) { composition_ = composition; }
+    Composition composition() const { return composition_; }
     QString runDirectory() const { return runDirectory_; }
     // The narration on screen (empty: none) and its provenance.
     QString currentNarration() const { return narration_; }
@@ -183,6 +190,8 @@ private:
     resonant::Status checkExpect(const nlohmann::json& expect, nlohmann::json& result);
     // The `animate` action: the project's wave experiment (WaveAnimationController). False with `error` when it could not start.
     bool beginAnimate(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    // The `bell` action: the project's Electric Bell (BellPresentationController). False with `error` when it could not start.
+    bool beginBell(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
     QString root_;
@@ -218,6 +227,9 @@ private:
     QString caption_;
 
     Pacing pacing_ = Pacing::None;
+    Composition composition_ = Composition::Workspace;
+    bool compositionApplied_ = false;  // this run switched the clean layout on (and switches it off)
+    void showAnnotations(int index);
     bool voice_ = false;
     bool video_ = false;
     bool frameRateFromVideo_ = false;

@@ -19,6 +19,7 @@ resonant --run-tour standard-tour --demo-video --demo-output ~/recordings
 | `--demo-voice auto` / `off` | the voice (recording, else the voice command, else `espeak-ng`, else none) or on-screen narration only |
 | `--demo-frames <fps>` | the frame rate (30 with `--demo-video` when not given) |
 | `--run-tour <id>` | every stop of a tour, and with `--demo-video` one joined video |
+| `--demo-composition workspace` / `presentation` | the whole window, or the clean layout (viewport, narration, callouts and only the panels a step shows) |
 | `--demo-output <folder>` | where run folders are written |
 
 **External programs**, used when installed and never bundled:
@@ -44,6 +45,14 @@ program explicitly; the value `none` switches it off.
 | `narration/NNN-<step>.wav` | each narrated step's clip |
 | `sounds/NNN-<n>.wav` | a step's other sounds (supplied material, copied) |
 | `<demo id>.srt` | the narration as SubRip subtitles on the video's clock |
+
+**What is in a frame.** The window as the application drew it: the 3D
+viewport, the plots, tables and numerical panels that are on screen, the
+narration and a step's callouts. Views shown beside one another are captured
+together. `frames/frames.json` lists the views visible in each frame
+(`viewport` and the panels by name), whether the narration was on screen and
+how many callouts. Camera moves and visualization changes are captured as the
+viewport draws them, at the capture rate.
 
 **Timing.** A frame is placed at the time it was captured and a clip at the
 time its step began, so voice and picture agree even when a busy step delayed
@@ -133,10 +142,12 @@ Titles, music, graphics and a voice-over added in editing are post-production.
 They are not in the folder, and must not be presented as computed. Re-capture the help's screenshots
 (`--capture-screenshots`) when the interface changed, so help and video match.
 
-## Animated presentations (REQ-CHAT-20261128-182)
+## Animated presentations (REQ-CHAT-20261128-182, REQ-CHAT-20261129-001)
 
-A demonstration with `animate` steps (the Living Wave Engine) follows the
-frames while they are captured: each captured frame advances its playback
-clock by exactly `1 / fps`, so the simulated time and the camera in the frames
-are those of a playback at the recording rate, whatever the machine's speed.
-Assemble the frames at that rate. See `docs/demos/LIVING_WAVE_ENGINE.md`.
+A demonstration with `animate` steps (the Living Wave Engine) runs on the
+video's clock while frames are captured: each captured frame advances its
+playback clock by the time since the previous frame, which is how long the
+video holds that frame. One second of the video is then one second of
+playback, segments last as long as the sequence says, and the rate the overlay
+states is the video's. A machine that captures slowly gives fewer distinct
+frames, not a slower wave. See `docs/demos/LIVING_WAVE_ENGINE.md`.

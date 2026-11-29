@@ -83,6 +83,7 @@ struct Coupled {
     Eigen::SparseMatrix<double> kuphi;          // free u dofs x electric nodes
     Eigen::SparseMatrix<double> kphiphi;        // electric nodes x electric nodes
     std::map<std::string, std::vector<int>> terminalNodes;  // electric indices on each terminal's electrodes ("ground" included)
+    std::vector<std::optional<WorldPiezo>> world;           // per element: its constants in world axes (piezoelectric elements)
     std::vector<std::string> assumptions;
 };
 
@@ -219,6 +220,7 @@ Result<Coupled> build(const PiezoelectricBody& pb, const LayeredSupports& suppor
         if (count == 0)
             return R::failure("the electrode '" + el.name + "' covers no node of the mesh");
     }
+    c.world = std::move(world);
     c.assumptions = c.mesh.assumptions;
     c.assumptions.push_back("linear piezoelectricity (stress-charge form), constants rotated with the surface; poling along the layer normal");
     c.assumptions.push_back("electrodes are equipotential surfaces without thickness or stiffness; the outer dielectric (air) is not modelled");
@@ -351,6 +353,52 @@ Result<Eigen::Matrix<Scalar, Eigen::Dynamic, 1>> solveCoupled(const Eigen::Spars
             norm += std::norm(it.value());
     relativeResidual = x.allFinite() ? (a * x - b).norm() / std::max(1e-300, std::sqrt(norm) * x.norm() + b.norm()) : 1e300;
     return x;
+}
+
+// The fields at each element's centre from the full displacement vector and the nodal
+// potentials: S = B u, T = c S - e^T E, E = -grad phi, D = e S + eps^S E, P = D - eps_0 E.
+std::vector<PiezoElementField> elementFields(const Coupled& c, const Eigen::VectorXcd& u, const std::vector<Complex>& phi)
+{
+    const StructuralModel& m = c.mesh.structure;
+    std::vector<PiezoElementField> out;
+    out.reserve(m.elements.size());
+    for (size_t e = 0; e < m.elements.size(); ++e) {
+        const Element& el = m.elements[e];
+        if (el.nodes.size() != 20)
+            continue;
+        PiezoElementField f;
+        f.layer = c.mesh.elementLayer[e];
+        f.parameter = c.mesh.elementParameter[e];
+        const std::array<Vec3, 20> x = solid20Positions(m, el);
+        Eigen::Matrix<double, 20, 1> n;
+        Eigen::Matrix<double, 20, 3> dn;
+        solid20Shape(0, 0, 0, n, dn);
+        for (size_t q = 0; q < 20; ++q)
+            f.centre += n(static_cast<Eigen::Index>(q)) * x[q];
+        double detJ = 0.0;
+        const Eigen::Matrix<double, 20, 3> grad = solid20Gradients(x, 0, 0, 0, detJ);
+        const Eigen::Matrix<double, 6, 60> b = solid20StrainMatrix(grad);
+        Eigen::Matrix<Complex, 60, 1> ue;
+        for (size_t q = 0; q < 20; ++q)
+            for (int d = 0; d < 3; ++d)
+                ue(static_cast<Eigen::Index>(3 * q) + d) = u(static_cast<Eigen::Index>(m.dof(static_cast<size_t>(el.nodes[q]), d)));
+        f.strain = b.cast<Complex>() * ue;
+        const std::optional<WorldPiezo>& w = c.world[e];
+        const Eigen::Matrix<double, 6, 6> elastic = w ? w->c : elementElasticity(m, el);
+        f.stress = elastic.cast<Complex>() * f.strain;
+        if (w) {
+            f.piezoelectric = true;
+            Eigen::Matrix<Complex, 20, 1> pe;
+            for (size_t q = 0; q < 20; ++q)
+                pe(static_cast<Eigen::Index>(q)) = phi[static_cast<size_t>(el.nodes[q])];
+            f.electricField = -(grad.transpose().cast<Complex>() * pe);
+            f.stress -= w->e.transpose().cast<Complex>() * f.electricField;
+            f.electricDisplacement = w->e.cast<Complex>() * f.strain + w->eps.cast<Complex>() * f.electricField;
+            f.polarization = f.electricDisplacement - kEps0 * f.electricField;
+        }
+        out.push_back(f);
+    }
+    return out;
 }
 
 std::string fidelity()
@@ -508,6 +556,7 @@ Result<PiezoStaticResult> solvePiezoStatic(const PiezoelectricBody& pb, const La
     }
     for (size_t n = 0; n < c.mesh.structure.nodes.size(); ++n)
         out.maxDisplacement = std::max(out.maxDisplacement, c.mesh.structure.translation(out.displacement, n).norm());
+    out.elements = elementFields(c, out.displacement.cast<Complex>(), std::vector<Complex>(out.potential.begin(), out.potential.end()));
     // The energy the sources put in, 1/2 (f^T u + sum V Q), stored at equilibrium (linear).
     out.storedEnergy = 0.5 * f.value().dot(out.displacement);
     for (const auto& [name, r] : out.terminals)
@@ -651,6 +700,10 @@ Result<PiezoHarmonicResult> solvePiezoHarmonic(const PiezoelectricBody& pb, cons
     out.displacement = c.system.map.expand(ur);
     const Eigen::VectorXcd phi = z.p.cast<Complex>() * sol.tail(z.count) + z.fixed.cast<Complex>();
     const Eigen::VectorXcd q = Eigen::SparseMatrix<double>(c.kuphi.transpose()).cast<Complex>() * ur - c.kphiphi.cast<Complex>() * phi;
+    out.potential.assign(c.mesh.structure.nodes.size(), Complex(0.0, 0.0));
+    for (size_t ei = 0; ei < c.electricNode.size(); ++ei)
+        out.potential[static_cast<size_t>(c.electricNode[ei])] = phi(static_cast<Eigen::Index>(ei));
+    out.elements = elementFields(c, out.displacement, out.potential);
     // Powers, each from its own terms: the work of the loads on the velocities, the
     // loss stiffness on the displacements, the loads' resistances on their voltages.
     const Eigen::VectorXcd v = j * w * ur;

@@ -158,7 +158,7 @@ Result<SteadyState> steadyState(const NonlinearNetwork& network, const HarmonicD
 
 // States: every displacement, then every velocity. Inputs: a force on every coordinate
 // (excitations). Outputs: displacements, velocities and accelerations (measurable) and the
-// stored energy (derived). Parameters: masses, spring and damper coefficients (element
+// stored energy and the dissipated power (derived). Parameters: masses, spring and damper coefficients (element
 // structure only) and every element parameter.
 Result<dynamics::StateModel> stateModel(const NonlinearNetwork& network);
 

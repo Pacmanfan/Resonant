@@ -636,6 +636,7 @@ Result<dynamics::StateModel> stateModel(const NonlinearNetwork& net)
     for (int i = 0; i < n; ++i)
         m.outputs.push_back({name(i) + ".acceleration", au, "the acceleration of " + name(i), Role::Measured, 0.0});
     m.outputs.push_back({"stored-energy", "J", "kinetic and potential energy of the whole network", Role::Derived, 0.0});
+    m.outputs.push_back({"dissipated-power", "W", "the power the dampers and dissipative elements take now", Role::Derived, 0.0});
     if (net.linear.massMatrix.size() == 0)
         for (int i = 0; i < n; ++i)
             m.parameters.push_back({name(i) + ".mass", net.coordinateUnit == "rad" ? "kg m^2" : "kg", "the inertia of " + name(i), Role::Parameter,
@@ -667,7 +668,7 @@ Result<dynamics::StateModel> stateModel(const NonlinearNetwork& net)
         }
     };
     m.output = [a, n](double, const dynamics::Vector& s, const dynamics::Vector& u, dynamics::Vector& y) {
-        y.resize(static_cast<size_t>(3 * n + 1));
+        y.resize(static_cast<size_t>(3 * n + 2));
         const Eigen::VectorXd x = Eigen::Map<const Eigen::VectorXd>(s.data(), n), v = Eigen::Map<const Eigen::VectorXd>(s.data() + n, n);
         Eigen::VectorXd f = Eigen::VectorXd::Zero(n), fn(n);
         for (int i = 0; i < n && i < static_cast<int>(u.size()); ++i)
@@ -680,6 +681,11 @@ Result<dynamics::StateModel> stateModel(const NonlinearNetwork& net)
             y[static_cast<size_t>(2 * n + i)] = acc(i);
         }
         y[static_cast<size_t>(3 * n)] = a->kinetic(v) + a->potential(x);
+        double dissipated = v.dot(a->C * v);
+        for (const Law& l : a->laws)
+            if (!l.conservative)
+                dissipated += l.force(Assembly::rel(x, l), Assembly::rel(v, l)) * Assembly::rel(v, l);
+        y[static_cast<size_t>(3 * n + 1)] = dissipated;
     };
     if (Status s = m.validate(); !s)
         return R::failure(s.message());
