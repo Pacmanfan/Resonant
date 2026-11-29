@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021). The prompt's further parts are
-REQ-CHAT-20261128-015..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025). The prompt's further parts are
+REQ-CHAT-20261128-016..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -309,3 +309,50 @@ velocity and acceleration, principal directions and displacement - are drawn
 together and configured independently; hiding one leaves the others. A scale
 change uploads only the colour table.
 *Verification:* `GlyphRender.*` (tests/app/test_glyph_render.cpp).
+
+
+## Volumes (Part IV; REQ-CHAT-20261128-015, ADR-000256)
+
+### RES-VIS-022 — Transfer functions
+
+A transfer function (`visualization/TransferFunction`) gives a volume's colour
+and opacity over the normalized value of a colour scale: a piecewise-linear
+opacity curve with a gamma for a nonlinear rise, a density threshold, a
+contrast, a brightness (emission) and a gradient response, and an extinction
+per metre so that the appearance does not depend on the sampling step. It is
+saved and read as JSON; invalid curves are refused.
+*Verification:* `VisualizationVolume.TheOpacityCurveIsPiecewiseLinearWithItsThresholdContrastAndGamma`,
+`VisualizationVolume.OpacityIsPerMetreSoTheStepDoesNotChangeTheTransmission`,
+`VisualizationVolume.TransferFunctionsRoundTripThroughJson`.
+
+### RES-VIS-023 — Appearances that stay data-driven
+
+Seven appearance presets - soft cloud, dense smoke, fine mist, luminous energy,
+transparent density, high-contrast scientific, multilayer - are transfer
+functions on the data's own range: they never rescale, move or invent density.
+*Verification:* `VisualizationVolume.PresetsAreAppearancesOfTheSameData`.
+
+### RES-VIS-024 — Volume rendering with transfer functions and clipping
+
+The volume layer (`render::VolumeLayer`, the Living Wave Engine's ray marcher)
+draws a real scalar dataset of the data model on a three-dimensional grid
+through a transfer function (emission-absorption, opacity per metre, optional
+gradient response), and clips the volume and its slices by a box and by up to
+six arbitrarily oriented planes (orthogonal clipping, cropping and region
+isolation alike). Without a transfer function the existing display is
+unchanged.
+*Verification:* `VolumeRender.AUniformMediumHasTheEmissionAbsorptionColourOfItsExtinctionPerMetre`,
+`VolumeRender.ClippingPlanesAndBoxesRemoveWhatTheyCut`,
+`VolumeRender.WithoutATransferFunctionTheExistingDisplayIsUnchanged`.
+
+### RES-VIS-025 — Volume performance without copies
+
+Packed single-precision datasets are uploaded from the dataset's own memory
+(no copy of the volume); other types and masked data are converted once and
+say so; a grid larger than the GPU's 3D-texture limit is shown at a stated
+level of detail; the steps follow the data's resolution when not set (adaptive
+sampling); empty-space skipping steps over bricks of 8^3 samples that the
+transfer function makes transparent without changing the picture; the layer
+reports the GPU memory it holds. Progressive refinement is not implemented.
+*Verification:* `VolumeRender.EmptySpaceSkippingDoesNotChangeThePicture`,
+`VolumeRender.AUniformMediumHasTheEmissionAbsorptionColourOfItsExtinctionPerMetre` (pointer identity).

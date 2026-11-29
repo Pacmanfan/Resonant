@@ -780,4 +780,8 @@ prepared, 4 not implemented.
 | Vector glyphs: arrows, cones, lines, ribbons, axes; stated length scale, normalization, stride or resampling, colour by magnitude or another quantity, opacity (RES-VIS-019) | 1 | point location on meshes for resampling is brute force (slow for very large meshes) |
 | Glyphs show only what the data contains: principal directions as axes, phasors refused until an instant (RES-VIS-020) | 1 | |
 | The instanced glyph layer, several vector fields at once (RES-VIS-021) | 2 | ribbons face the camera (not stream ribbons); not yet used by the existing panels (Part XIX) |
-| Volumes with transfer functions, particles, streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-015..032) |
+| Transfer functions: opacity curve, gamma, threshold, contrast, brightness, gradient response, extinction per metre, JSON (RES-VIS-022) | 1 | |
+| Volume appearance presets on the data's own range (RES-VIS-023) | 1 | |
+| Volume rendering of data-model datasets through transfer functions, clipping boxes and up to six planes (RES-VIS-024) | 2 | emission-absorption without scattering or shadows; not yet chosen from the existing panels (Part XIX) |
+| Volume performance: no copy of packed volumes, stated level of detail, adaptive steps, empty-space skipping, GPU bytes reported (RES-VIS-025) | 2 | progressive refinement is not implemented |
+| Particles, streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-016..032) |

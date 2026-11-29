@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 
 namespace resonant::render {
 
@@ -47,6 +48,15 @@ uniform vec3 uMaterialSize;
 uniform vec3 uNegativeFar, uNegativeNear, uPositiveNear, uPositiveFar;
 uniform vec3 uMagnitude[6];
 uniform vec3 uMaterialLow, uMaterialHigh;
+uniform bool uHasTransfer;
+uniform sampler1D uTransfer;
+uniform float uTransferMinimum;
+uniform float uTransferMaximum;
+uniform bool uTransferLogarithmic;
+uniform vec3 uClipMin;
+uniform vec3 uClipMax;
+uniform int uPlaneCount;
+uniform vec4 uPlanes[6];        // in box coordinates: n . box + w >= 0 is kept
 
 // Texel centres are at (i + 0.5) / n; sample i lies at box coordinate i / (n - 1).
 vec3 texel(vec3 box, vec3 size) { return (box * (size - 1.0) + 0.5) / size; }
@@ -68,6 +78,27 @@ vec3 magnitudeColor(float t)
 }
 
 vec3 fieldColor(float v) { return uQuantity == 0 ? signedColor(v) : magnitudeColor(v); }
+float rawValue(vec3 box) { return texture(uField, texel(box, uFieldSize)).r; }
+// The transfer function's normalized value of a raw value, or -1 where it has none (not
+// finite, or not positive on a logarithmic scale).
+float transferT(float raw)
+{
+    if (isnan(raw) || isinf(raw))
+        return -1.0;
+    if (uTransferLogarithmic)
+        return raw > 0.0 && uTransferMaximum > uTransferMinimum ? clamp(log(raw / uTransferMinimum) / log(uTransferMaximum / uTransferMinimum), 0.0, 1.0) : -1.0;
+    return uTransferMaximum > uTransferMinimum ? clamp((raw - uTransferMinimum) / (uTransferMaximum - uTransferMinimum), 0.0, 1.0) : 0.5;
+}
+vec4 transferAt(float t) { return texture(uTransfer, t * (255.0 / 256.0) + 0.5 / 256.0); }
+bool clippedAway(vec3 box)
+{
+    if (any(lessThan(box, uClipMin)) || any(greaterThan(box, uClipMax)))
+        return true;
+    for (int i = 0; i < uPlaneCount; ++i)
+        if (dot(uPlanes[i].xyz, box) + uPlanes[i].w < 0.0)
+            return true;
+    return false;
+}
 vec3 materialColor(float level) { return mix(uMaterialLow, uMaterialHigh, clamp(level, 0.0, 1.0)); }
 )";
 
@@ -85,6 +116,13 @@ uniform int uCutAxis;
 uniform float uCutPosition;
 uniform int uSteps;
 uniform bool uShowField;
+uniform float uDensity;         // transfer: extinction per metre at table opacity 1
+uniform float uBrightness;
+uniform float uGradientResponse;
+uniform bool uSkipEmpty;
+uniform sampler3D uBricks;      // per brick of 8^3 samples: the smallest and largest value
+uniform sampler2D uRangeOpacity;  // the table's largest opacity over a range of normalized values
+uniform vec3 uBrickScale;       // bricks per unit of box coordinate
 out vec4 outColor;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -93,15 +131,29 @@ void main()
 {
     // The ray from the eye through this fragment (a point of the box's surface), in box coordinates.
     vec3 direction = vBox - uEyeBox;
-    vec3 boxMax = vec3(1.0);
+    vec3 boxMax = min(vec3(1.0), uClipMax);
     if (uCutAxis >= 0)
-        boxMax[uCutAxis] = clamp(uCutPosition, 0.0, 1.0);
+        boxMax[uCutAxis] = min(boxMax[uCutAxis], clamp(uCutPosition, 0.0, 1.0));
+    vec3 boxMin = max(vec3(0.0), uClipMin);
     vec3 invDirection = 1.0 / direction;
-    vec3 t0 = (vec3(0.0) - uEyeBox) * invDirection;
+    vec3 t0 = (boxMin - uEyeBox) * invDirection;
     vec3 t1 = (boxMax - uEyeBox) * invDirection;
     vec3 tNear = min(t0, t1), tFar = max(t0, t1);
     float enter = max(max(tNear.x, tNear.y), max(tNear.z, 0.0));
     float leave = min(min(tFar.x, tFar.y), tFar.z);
+    // Clipping planes: each keeps a half-space, so the ray keeps an interval.
+    for (int k = 0; k < uPlaneCount; ++k) {
+        float along = dot(uPlanes[k].xyz, direction);
+        float at = dot(uPlanes[k].xyz, uEyeBox) + uPlanes[k].w;
+        if (abs(along) < 1e-12) {
+            if (at < 0.0)
+                discard;
+        } else if (along > 0.0) {
+            enter = max(enter, -at / along);
+        } else {
+            leave = min(leave, -at / along);
+        }
+    }
     if (leave <= enter)
         discard;
 
@@ -146,7 +198,44 @@ void main()
             }
             previousLevel = level;
         }
-        if (uHasField && uShowField && uFieldOpacity > 0.0) {
+        if (uHasField && uShowField && uHasTransfer) {
+            if (uSkipEmpty) {
+                // Empty-space skipping: a brick whose values the table makes transparent is stepped over.
+                vec2 range = texture(uBricks, (floor(p * uBrickScale) + 0.5) / max(ceil(uBrickScale), vec3(1.0))).rg;
+                float lo = transferT(range.x), hi = transferT(range.y);
+                if (uTransferLogarithmic && range.x <= 0.0)
+                    lo = 0.0;
+                if (lo >= 0.0 && hi >= 0.0) {
+                    float maxOpacity = texelFetch(uRangeOpacity, ivec2(int(floor(lo * 63.0)), int(ceil(hi * 63.0))), 0).r;
+                    if (maxOpacity <= 0.0) {
+                        vec3 cell = floor(p * uBrickScale);
+                        vec3 exitBox = (cell + step(0.0, direction)) / uBrickScale;
+                        vec3 tExit = (exitBox - uEyeBox) * invDirection;
+                        float exitT = min(min(tExit.x, tExit.y), tExit.z);
+                        float skipped = max(0.0, floor((exitT - t) / dt));
+                        t += skipped * dt;
+                        i += int(skipped);
+                        continue;
+                    }
+                }
+            }
+            float tv = transferT(rawValue(p));
+            if (tv >= 0.0) {
+                vec4 tf = transferAt(tv);
+                float opacity = tf.a;
+                if (uGradientResponse > 0.0) {
+                    vec3 e = 1.0 / max(uFieldSize - 1.0, vec3(1.0));
+                    vec3 g = vec3(transferT(rawValue(p + vec3(e.x, 0.0, 0.0))) - transferT(rawValue(p - vec3(e.x, 0.0, 0.0))),
+                                  transferT(rawValue(p + vec3(0.0, e.y, 0.0))) - transferT(rawValue(p - vec3(0.0, e.y, 0.0))),
+                                  transferT(rawValue(p + vec3(0.0, 0.0, e.z))) - transferT(rawValue(p - vec3(0.0, 0.0, e.z))));
+                    // Full response at a change of a tenth of the range per sample.
+                    opacity *= mix(1.0, clamp(length(g) * 5.0, 0.0, 1.0), uGradientResponse);
+                }
+                float a = 1.0 - exp(-uDensity * opacity * stepWorld);
+                color += (1.0 - alpha) * a * tf.rgb * uBrightness;
+                alpha += (1.0 - alpha) * a;
+            }
+        } else if (uHasField && uShowField && uFieldOpacity > 0.0) {
             float v = fieldValue(p);
             float m = clamp(abs(v), 0.0, 1.0);
             float density = pow(m, uOpacityExponent);
@@ -167,8 +256,14 @@ uniform bool uShowField;
 out vec4 outColor;
 void main()
 {
+    if (clippedAway(vBox))
+        discard;
     vec3 color = vec3(0.03, 0.035, 0.05);
-    if (uHasField && uShowField) {
+    if (uHasField && uShowField && uHasTransfer) {
+        float tv = transferT(rawValue(vBox));
+        if (tv >= 0.0)
+            color = transferAt(tv).rgb;
+    } else if (uHasField && uShowField) {
         float v = fieldValue(vBox);
         // On a slice the scale is read directly: no opacity curve, values beyond the scale are clipped.
         color = uQuantity == 0 ? mix(color, signedColor(v), clamp(abs(v), 0.0, 1.0)) : magnitudeColor(v);
@@ -230,8 +325,159 @@ void VolumeLayer::setField(const ScalarFieldGrid& grid)
 {
     const bool same = grid.samples == grid_.samples && grid.nu == grid_.nu && grid.nv == grid_.nv && grid.nw == grid_.nw;
     grid_ = grid;
-    if (!same)
+    if (!same) {
         fieldDirty_ = true;
+        bricksDirty_ = true;
+    }
+}
+
+Status VolumeLayer::setDataset(std::shared_ptr<const visualization::FieldDataset> dataset, std::size_t frame)
+{
+    namespace vis = visualization;
+    notes_.clear();
+    if (!dataset) {
+        dataset_.reset();
+        converted_.reset();
+        setField({});
+        return Status::success();
+    }
+    const vis::FieldDataset& d = *dataset;
+    if (Status s = d.validate(); !s)
+        return s;
+    if (d.layout.rank != 0 || d.complex)
+        return Status::failure("a volume shows a real scalar: derive one first (a magnitude, a component, a level)");
+    if (d.geometry->kind != vis::GeometryKind::Grid || d.geometry->grid.dimension() != 3)
+        return Status::failure("a volume needs a three-dimensional grid");
+    if (d.association != vis::Association::Point)
+        return Status::failure("the volume layer draws values at the grid's samples (point association)");
+    if (frame >= d.frames.size())
+        return Status::failure("the dataset has no frame " + std::to_string(frame));
+    const vis::StructuredGrid& g = d.geometry->grid;
+    const vis::ValueView& v = d.frames[frame].components[0];
+    const int largest = std::max({g.nu, g.nv, g.nw});
+    const int stride = largest > maxTextureSize_ ? (largest + maxTextureSize_ - 1) / maxTextureSize_ : 1;
+    ScalarFieldGrid grid;
+    grid.origin = g.origin;
+    grid.nu = (g.nu - 1) / stride + 1;
+    grid.nv = (g.nv - 1) / stride + 1;
+    grid.nw = (g.nw - 1) / stride + 1;
+    // The axes span the samples kept: (n' - 1) * stride of the (n - 1) intervals.
+    grid.axisU = g.axisU * (static_cast<double>((grid.nu - 1) * stride) / (g.nu - 1));
+    grid.axisV = g.axisV * (static_cast<double>((grid.nv - 1) * stride) / (g.nv - 1));
+    grid.axisW = g.axisW * (static_cast<double>((grid.nw - 1) * stride) / (g.nw - 1));
+    const bool packed = v.type() == vis::ScalarType::Float32 && v.stride() == static_cast<std::ptrdiff_t>(sizeof(float));
+    if (packed && stride == 1 && !d.mask) {
+        // The solver's own single-precision memory goes to the GPU: no copy.
+        grid.owner = v.owner();
+        grid.samples = static_cast<const float*>(v.data());
+        converted_.reset();
+    } else {
+        auto values = std::make_shared<std::vector<float>>(grid.count());
+        for (int w = 0; w < grid.nw; ++w)
+            for (int iv = 0; iv < grid.nv; ++iv)
+                for (int u = 0; u < grid.nu; ++u) {
+                    const std::size_t t = g.index(u * stride, iv * stride, w * stride);
+                    (*values)[static_cast<std::size_t>(u) + static_cast<std::size_t>(grid.nu) * (static_cast<std::size_t>(iv) + static_cast<std::size_t>(grid.nv) * static_cast<std::size_t>(w))] =
+                        d.valid(t) ? static_cast<float>(v.real(t)) : std::numeric_limits<float>::quiet_NaN();
+                }
+        converted_ = values;
+        grid.owner = values;
+        grid.samples = values->data();
+        if (!packed)
+            notes_.push_back("values converted to single precision for the GPU (one copy of the frame)");
+        if (d.mask)
+            notes_.push_back("masked samples are not drawn (" + d.mask->reason + ")");
+        if (stride > 1)
+            notes_.push_back("level of detail: every " + std::to_string(stride) + " sample(s) along each axis (the GPU holds at most " +
+                             std::to_string(maxTextureSize_) + " per axis)");
+    }
+    nearest_ = d.metadata.interpolation == vis::Interpolation::Nearest;
+    dataset_ = std::move(dataset);
+    setField(grid);
+    return Status::success();
+}
+
+std::size_t VolumeLayer::gpuBytes() const
+{
+    std::size_t bytes = static_cast<std::size_t>(textureSize_[0]) * static_cast<std::size_t>(textureSize_[1]) * static_cast<std::size_t>(textureSize_[2]) * sizeof(float);
+    if (materialTexture_)
+        bytes += static_cast<std::size_t>(material_.nu) * static_cast<std::size_t>(material_.nv) * static_cast<std::size_t>(material_.nw);
+    if (transferTexture_)
+        bytes += 256 * 4 * sizeof(float) + 64 * 64 * sizeof(float);
+    if (brickTexture_)
+        bytes += static_cast<std::size_t>(bricks_[0]) * static_cast<std::size_t>(bricks_[1]) * static_cast<std::size_t>(bricks_[2]) * 2 * sizeof(float);
+    return bytes;
+}
+
+void VolumeLayer::uploadBricks()
+{
+    bricksDirty_ = false;
+    if (brickTexture_)
+        gl_->glDeleteTextures(1, &brickTexture_);
+    brickTexture_ = 0;
+    if (grid_.empty())
+        return;
+    const int n[3] = {grid_.nu, grid_.nv, grid_.nw};
+    for (int a = 0; a < 3; ++a)
+        bricks_[a] = std::max(1, (n[a] - 1 + 7) / 8);
+    std::vector<float> range(static_cast<std::size_t>(bricks_[0]) * static_cast<std::size_t>(bricks_[1]) * static_cast<std::size_t>(bricks_[2]) * 2);
+    for (int bw = 0; bw < bricks_[2]; ++bw)
+        for (int bv = 0; bv < bricks_[1]; ++bv)
+            for (int bu = 0; bu < bricks_[0]; ++bu) {
+                float lo = std::numeric_limits<float>::infinity(), hi = -lo;
+                // Samples 8b .. 8b + 8 inclusive: everything trilinear interpolation inside the brick reads.
+                for (int w = 8 * bw; w <= std::min(8 * bw + 8, n[2] - 1); ++w)
+                    for (int v = 8 * bv; v <= std::min(8 * bv + 8, n[1] - 1); ++v)
+                        for (int u = 8 * bu; u <= std::min(8 * bu + 8, n[0] - 1); ++u) {
+                            const float x = grid_.samples[static_cast<std::size_t>(u) + static_cast<std::size_t>(n[0]) * (static_cast<std::size_t>(v) + static_cast<std::size_t>(n[1]) * static_cast<std::size_t>(w))];
+                            if (std::isfinite(x)) {
+                                lo = std::min(lo, x);
+                                hi = std::max(hi, x);
+                            }
+                        }
+                const std::size_t b = static_cast<std::size_t>(bu) + static_cast<std::size_t>(bricks_[0]) * (static_cast<std::size_t>(bv) + static_cast<std::size_t>(bricks_[1]) * static_cast<std::size_t>(bw));
+                range[2 * b] = std::isfinite(lo) ? lo : std::numeric_limits<float>::quiet_NaN();
+                range[2 * b + 1] = std::isfinite(hi) ? hi : std::numeric_limits<float>::quiet_NaN();
+            }
+    gl_->glCreateTextures(GL_TEXTURE_3D, 1, &brickTexture_);
+    gl_->glTextureStorage3D(brickTexture_, 1, GL_RG32F, bricks_[0], bricks_[1], bricks_[2]);
+    gl_->glTextureSubImage3D(brickTexture_, 0, 0, 0, 0, bricks_[0], bricks_[1], bricks_[2], GL_RG, GL_FLOAT, range.data());
+    gl_->glTextureParameteri(brickTexture_, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    gl_->glTextureParameteri(brickTexture_, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    for (const GLenum wrap : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T, GL_TEXTURE_WRAP_R})
+        gl_->glTextureParameteri(brickTexture_, wrap, GL_CLAMP_TO_EDGE);
+}
+
+void VolumeLayer::uploadTransfer()
+{
+    const auto& table = display_.transfer->table;
+    if (table.size() != 256)
+        return;
+    if (!transferTexture_) {
+        gl_->glCreateTextures(GL_TEXTURE_1D, 1, &transferTexture_);
+        gl_->glTextureStorage1D(transferTexture_, 1, GL_RGBA32F, 256);
+        gl_->glTextureParameteri(transferTexture_, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        gl_->glTextureParameteri(transferTexture_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        gl_->glTextureParameteri(transferTexture_, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        gl_->glCreateTextures(GL_TEXTURE_2D, 1, &rangeTexture_);
+        gl_->glTextureStorage2D(rangeTexture_, 1, GL_R32F, 64, 64);
+        gl_->glTextureParameteri(rangeTexture_, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        gl_->glTextureParameteri(rangeTexture_, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    }
+    gl_->glTextureSubImage1D(transferTexture_, 0, 0, 256, GL_RGBA, GL_FLOAT, table.data());
+    // The largest opacity of the table between normalized values i / 63 and j / 63 (conservative:
+    // every table entry the linear filter can blend in that range).
+    std::vector<float> range(64 * 64, 0.0f);
+    for (int i = 0; i < 64; ++i)
+        for (int j = i; j < 64; ++j) {
+            const int from = std::max(0, static_cast<int>(std::floor(i / 63.0 * 255.0)) - 1), to = std::min(255, static_cast<int>(std::ceil(j / 63.0 * 255.0)) + 1);
+            float m = 0.0f;
+            for (int k = from; k <= to; ++k)
+                m = std::max(m, table[static_cast<std::size_t>(k)][3]);
+            range[static_cast<std::size_t>(i) + 64 * static_cast<std::size_t>(j)] = m;
+        }
+    gl_->glTextureSubImage2D(rangeTexture_, 0, 0, 0, 64, 64, GL_RED, GL_FLOAT, range.data());
+    uploadedTable_ = table;
 }
 
 void VolumeLayer::setMaterial(const MaterialGrid& material)
@@ -260,8 +506,13 @@ bool VolumeLayer::initialize(QOpenGLFunctions_4_5_Core& gl, ShaderLibrary& shade
     gl_->glEnableVertexArrayAttrib(vertexArray_, 0);
     gl_->glVertexArrayAttribFormat(vertexArray_, 0, 3, GL_FLOAT, GL_FALSE, 0);
     gl_->glVertexArrayAttribBinding(vertexArray_, 0, 0);
+    GLint maxSize = 0;
+    gl_->glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &maxSize);
+    if (maxSize > 0)
+        maxTextureSize_ = maxSize;
     fieldDirty_ = !grid_.empty();
     materialDirty_ = !material_.empty();
+    bricksDirty_ = !grid_.empty();
     return true;
 }
 
@@ -280,8 +531,9 @@ void VolumeLayer::uploadField()
     if (!fieldTexture_) {
         gl_->glCreateTextures(GL_TEXTURE_3D, 1, &fieldTexture_);
         gl_->glTextureStorage3D(fieldTexture_, 1, GL_R32F, grid_.nu, grid_.nv, grid_.nw);
-        gl_->glTextureParameteri(fieldTexture_, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        gl_->glTextureParameteri(fieldTexture_, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+        const GLint filter = nearest_ ? GL_NEAREST : GL_LINEAR;
+        gl_->glTextureParameteri(fieldTexture_, GL_TEXTURE_MIN_FILTER, filter);
+        gl_->glTextureParameteri(fieldTexture_, GL_TEXTURE_MAG_FILTER, filter);
         for (const GLenum wrap : {GL_TEXTURE_WRAP_S, GL_TEXTURE_WRAP_T, GL_TEXTURE_WRAP_R})
             gl_->glTextureParameteri(fieldTexture_, wrap, GL_CLAMP_TO_EDGE);
         textureSize_[0] = grid_.nu;
@@ -340,6 +592,29 @@ void VolumeLayer::setCommonUniforms(QOpenGLShaderProgram& program)
     program.setUniformValue("uMaterialHigh", toQt(kMaterialHigh));
     program.setUniformValue("uMaterialOpacity", static_cast<float>(std::clamp(display_.materialOpacity, 0.0, 1.0)));
     program.setUniformValue("uShowField", display_.showField);
+    const bool transfer = display_.transfer && display_.transfer->table.size() == 256 && transferTexture_;
+    program.setUniformValue("uHasTransfer", transfer);
+    program.setUniformValue("uTransfer", 2);
+    if (transfer) {
+        program.setUniformValue("uTransferMinimum", static_cast<float>(display_.transfer->minimum));
+        program.setUniformValue("uTransferMaximum", static_cast<float>(display_.transfer->maximum));
+        program.setUniformValue("uTransferLogarithmic", display_.transfer->logarithmic);
+    }
+    const Eigen::Vector3d lo = display_.clipMin.cwiseMax(0.0), hi = display_.clipMax.cwiseMin(1.0);
+    program.setUniformValue("uClipMin", QVector3D(static_cast<float>(lo.x()), static_cast<float>(lo.y()), static_cast<float>(lo.z())));
+    program.setUniformValue("uClipMax", QVector3D(static_cast<float>(hi.x()), static_cast<float>(hi.y()), static_cast<float>(hi.z())));
+    // World planes n . x + d >= 0 in box coordinates: x = O + A s gives (A^T n) . s + (n . O + d) >= 0.
+    const Eigen::Matrix3d a = (Eigen::Matrix3d() << grid_.axisU, grid_.axisV, grid_.axisW).finished();
+    QVector4D planes[6];
+    const int count = static_cast<int>(std::min<std::size_t>(display_.clipPlanes.size(), 6));
+    for (int k = 0; k < count; ++k) {
+        const Eigen::Vector4d& p = display_.clipPlanes[static_cast<std::size_t>(k)];
+        const Eigen::Vector3d n = p.head<3>();
+        const Eigen::Vector3d nb = a.transpose() * n;
+        planes[k] = QVector4D(static_cast<float>(nb.x()), static_cast<float>(nb.y()), static_cast<float>(nb.z()), static_cast<float>(n.dot(grid_.origin) + p.w()));
+    }
+    program.setUniformValue("uPlaneCount", count);
+    program.setUniformValueArray("uPlanes", planes, 6);
 }
 
 void VolumeLayer::draw(const RenderContext& context)
@@ -352,6 +627,10 @@ void VolumeLayer::draw(const RenderContext& context)
         uploadMaterial();
     if (!display_.visible || grid_.empty() || !fieldTexture_)
         return;
+    if (display_.transfer && display_.transfer->table.size() == 256 && (!transferTexture_ || uploadedTable_ != display_.transfer->table))
+        uploadTransfer();
+    if (display_.transfer && display_.skipEmptySpace && (bricksDirty_ || !brickTexture_))
+        uploadBricks();
     QOpenGLShaderProgram* volume = volumeAvailable_ ? context.shaders->get("volume") : nullptr;
     QOpenGLShaderProgram* slice = context.shaders->get("volume-slice");
     if (!slice)
@@ -365,6 +644,9 @@ void VolumeLayer::draw(const RenderContext& context)
     const Eigen::Matrix4d viewProjection = context.projection * context.view;
     gl_->glBindTextureUnit(0, fieldTexture_);
     gl_->glBindTextureUnit(1, materialTexture_);
+    gl_->glBindTextureUnit(2, transferTexture_);
+    gl_->glBindTextureUnit(3, brickTexture_);
+    gl_->glBindTextureUnit(4, rangeTexture_);
     gl_->glBindVertexArray(vertexArray_);
 
     std::vector<float> vertices;
@@ -427,7 +709,18 @@ void VolumeLayer::draw(const RenderContext& context)
         volume->setUniformValue("uEdgeStrength", static_cast<float>(std::clamp(display_.edgeStrength, 0.0, 1.0)));
         volume->setUniformValue("uCutAxis", display_.cutAxis >= 0 && display_.cutAxis <= 2 ? display_.cutAxis : -1);
         volume->setUniformValue("uCutPosition", static_cast<float>(display_.cutPosition));
-        volume->setUniformValue("uSteps", std::clamp(display_.steps, 16, 1024));
+        // Steps: as set, or (0) twice the samples along the box's diagonal: the data's own resolution.
+        const int adaptive = static_cast<int>(2.0 * std::sqrt(static_cast<double>(grid_.nu * grid_.nu + grid_.nv * grid_.nv + grid_.nw * grid_.nw)));
+        volume->setUniformValue("uSteps", std::clamp(display_.steps > 0 ? display_.steps : adaptive, 16, 2048));
+        const bool transfer = display_.transfer && display_.transfer->table.size() == 256;
+        volume->setUniformValue("uDensity", static_cast<float>(transfer ? display_.transfer->density : 0.0));
+        volume->setUniformValue("uBrightness", static_cast<float>(transfer ? display_.transfer->brightness : 1.0));
+        volume->setUniformValue("uGradientResponse", static_cast<float>(transfer ? std::clamp(display_.transfer->gradientResponse, 0.0, 1.0) : 0.0));
+        volume->setUniformValue("uSkipEmpty", transfer && display_.skipEmptySpace && brickTexture_ != 0);
+        volume->setUniformValue("uBricks", 3);
+        volume->setUniformValue("uRangeOpacity", 4);
+        volume->setUniformValue("uBrickScale", QVector3D(static_cast<float>((grid_.nu - 1) / 8.0), static_cast<float>((grid_.nv - 1) / 8.0),
+                                                         static_cast<float>((grid_.nw - 1) / 8.0)));
         gl_->glEnable(GL_BLEND);
         gl_->glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
         gl_->glDepthMask(GL_FALSE);
@@ -452,6 +745,12 @@ void VolumeLayer::shutdown()
         gl_->glDeleteTextures(1, &fieldTexture_);
     if (materialTexture_)
         gl_->glDeleteTextures(1, &materialTexture_);
+    for (GLuint* t : {&transferTexture_, &brickTexture_, &rangeTexture_})
+        if (*t) {
+            gl_->glDeleteTextures(1, t);
+            *t = 0;
+        }
+    uploadedTable_.clear();
     gl_->glDeleteVertexArrays(1, &vertexArray_);
     gl_->glDeleteBuffers(1, &vertexBuffer_);
     fieldTexture_ = materialTexture_ = vertexArray_ = vertexBuffer_ = 0;
@@ -459,6 +758,25 @@ void VolumeLayer::shutdown()
     gl_ = nullptr;
     fieldDirty_ = !grid_.empty();
     materialDirty_ = !material_.empty();
+    bricksDirty_ = !grid_.empty();
+}
+
+VolumeDisplay::Transfer displayTransfer(const visualization::TransferFunction& tf, const visualization::ColorMap& map)
+{
+    VolumeDisplay::Transfer t;
+    t.table = tf.table(map);
+    t.minimum = tf.scale.minimum;
+    t.maximum = tf.scale.maximum;
+    if (tf.scale.scaling == visualization::Scaling::Symmetric) {
+        const double m = std::max(std::abs(tf.scale.minimum), std::abs(tf.scale.maximum));
+        t.minimum = -m;
+        t.maximum = m;
+    }
+    t.logarithmic = tf.scale.scaling == visualization::Scaling::Logarithmic;
+    t.density = tf.density;
+    t.brightness = tf.brightness;
+    t.gradientResponse = tf.gradientResponse;
+    return t;
 }
 
 }  // namespace resonant::render
