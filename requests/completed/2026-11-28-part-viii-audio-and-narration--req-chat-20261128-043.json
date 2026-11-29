@@ -1,0 +1,145 @@
+{
+  "request_id": "REQ-CHAT-20261128-043",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:00-05:00",
+  "created_utc": "2026-11-28T16:36:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VIII \u2014 AUDIO AND NARRATION\n\nProvide an optional narration system.\n\n## 8.1 Narration tracks\n\nSupport:\n\n- Presenter narration.\n- Recorded audio.\n- Imported narration.\n- Optional generated narration through supported local or external services.\n\nDo not require a cloud service.\n\n## 8.2 Audio synchronization\n\nSupport:\n\n- Audio tracks.\n- Timeline positioning.\n- Volume.\n- Fade-in.\n- Fade-out.\n- Pause.\n- Synchronization with presentation events.\n\n## 8.3 Presenter notes\n\nPreserve existing presenter notes.\n\nAllow notes to be associated with individual timeline steps.\n\nSupport:\n\n- Talking points.\n- Scientific explanations.\n- Key numerical results.\n- Warnings.\n- Suggested narration duration.\n\n## 8.4 Captions\n\nSupport subtitle and caption export where practical.\n\nPrefer standard subtitle formats such as SRT.\n\nNarration must never be required for a demonstration to function.",
+  "file": "requests/inbox/2026-11-28-part-viii-audio-and-narration--req-chat-20261128-043.md",
+  "attachments": [],
+  "context": "Step 11 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Audio and narration. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "dc5750a1b5a759f42e0503660ebe7a7c54522bbea890107c080692dad51a04c0",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Provide",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an optional narration system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow notes to be associated with individual timeline steps."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support subtitle and caption export where practical."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000059"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T10:14:54.227857+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000059",
+        "at": "2026-11-29T10:14:53.937432+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4a9dfd8f5bb77577020e1d2768084ee2f5c7bc9b56c3b6fd1b52880c33fc8033",
+        "test_runs": [
+          "20261129T045932-1685200"
+        ]
+      }
+    ]
+  }
+}
