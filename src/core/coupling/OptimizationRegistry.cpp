@@ -2,6 +2,7 @@
 
 #include "acoustic_optimization/AcousticOptimization.h"
 #include "coupling/ElectricBellOptimization.h"
+#include "coupling/AdaptiveOptimization.h"
 #include "coupling/FunctionalAdapter.h"
 #include "coupling/MatterAdapter.h"
 #include "electromagnetics/EmOptimization.h"
@@ -16,6 +17,7 @@ void registerOptimizationAdapters(optimization::AdapterRegistry& registry)
     em::registerEmOptimization(registry);
     registerFunctionalOptimization(registry);
     registerMatterOptimization(registry);
+    registerAdaptiveOptimization(registry);
     registerBellOptimization(registry);
 }
 
