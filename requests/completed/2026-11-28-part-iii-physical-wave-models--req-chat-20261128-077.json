@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-077",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:03-05:00",
+  "created_utc": "2026-11-28T16:39:03+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART III \u2014 PHYSICAL WAVE MODELS\n\nThe first implementation target is acoustic metamaterials.\n\nThe architecture must not prevent future extension to elastic waves.\n\n## 3.1 Acoustic wave equation\n\nImplement or extend an appropriate acoustic propagation formulation.\n\nFor a simple homogeneous lossless medium, use the appropriate wave equation, such as:\n\n\\[\n\\nabla^2 p -\n\\frac{1}{c^2}\n\\frac{\\partial^2 p}{\\partial t^2}\n= 0\n\\]\n\nFor frequency-domain analysis, support the corresponding Helmholtz formulation where appropriate:\n\n\\[\n\\nabla^2 p + k^2p = 0\n\\]\n\nThe actual formulation must account for the physical assumptions of the selected medium and model.\n\nSupport:\n\n- Homogeneous media.\n- Piecewise material regions.\n- Appropriate interface conditions.\n- Material-dependent wave speed.\n- Acoustic impedance.\n- Damping and attenuation where modeled.\n- Excitation sources.\n- Radiation boundaries where available.\n\nDo not apply the homogeneous equation unchanged to every material configuration.\n\n## 3.4 Elastic wave foundation\n\nWhere the existing mechanical solver permits, establish a reusable elastic-wave analysis interface.\n\nSupport the appropriate elastic constitutive and dynamic equations.\n\nPotential future applications include:\n\n- Flexural wave control.\n- Elastic band gaps.\n- Mechanical waveguides.\n- Elastic localization.\n- Vibration isolation.\n\nDo not claim a full elastic metamaterial solver if only a simplified mechanical model is available.\n\n## 3.5 Model fidelity\n\nEvery result must state whether it uses:\n\n- Analytical unit-cell model.\n- Reduced-order model.\n- Modal model.\n- Frequency-domain spatial model.\n- Transient spatial model.\n- Fully coupled multiphysics model.\n\nIdentify the assumptions and limitations of each.",
+  "file": "requests/inbox/2026-11-28-part-iii-physical-wave-models--req-chat-20261128-077.md",
+  "attachments": [],
+  "context": "Step 4 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Periodic boundary-condition foundation. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "c61146759620170fdf77d9159dc4aae444439901d49fb8f3fad1ab3248071a51",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Implement, Support, extend, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement or extend an appropriate acoustic propagation formulation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement or extend an appropriate acoustic propagation formulation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where the existing mechanical solver permits, establish a reusable elastic-wave analysis interface."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the appropriate elastic constitutive and dynamic equations."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000049"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T06:39:58.845693+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000049",
+        "at": "2026-11-29T06:39:58.593784+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "24473b6188e1b9f672e537c11bb33d9420620e51f30ab94af8f300849e572ca3",
+        "test_runs": [
+          "20261129T010554-4037333"
+        ]
+      }
+    ]
+  }
+}
