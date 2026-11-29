@@ -51,3 +51,4 @@ WORK-000048 | completed | Hierarchy: levels, references to lower-level descripti
 WORK-000052 | completed | Bloch-Floquet analysis of periodic fluids and band gaps | completed/WORK-000052-bloch-floquet-analysis-of-periodic-fluid.md | RES-META-019, RES-META-020 | VER-000051
 WORK-000041 | completed | The Electric Bell: audit, parameterized system and reference configuration | completed/WORK-000041-the-electric-bell-audit-parameterized-sy.md | RES-BELL-001, RES-BELL-002, RES-BELL-003 | VER-000049
 WORK-000050 | completed | Coupled nonlinear resonators: energy by resonator and coupling, transfer and localization | completed/WORK-000050-coupled-nonlinear-resonators-energy-by-r.md | RES-ADS-010, RES-ADS-011 | VER-000050
+WORK-000055 | completed | Dispersion curves, band display data and mode inspection as an analysis | completed/WORK-000055-dispersion-curves-band-display-data-and.md | RES-META-021 | VER-000055

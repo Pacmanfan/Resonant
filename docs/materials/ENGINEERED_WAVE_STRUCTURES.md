@@ -265,6 +265,54 @@ A band gap is a property of the infinite periodic cell. In a finite
 structure it appears as a band of low transmission whose depth grows with
 the number of cells.
 
+### Dispersion curves and modes as an analysis (`coupling/EngineeredStructureAnalyses.h`, `acoustics/BlochModes.h`)
+
+The analysis `acoustic.periodic-bands` computes the band structure of a
+functional structure whose settings hold the description:
+
+| Setting | Meaning |
+|---|---|
+| `cell` or `structure` | a unit cell, or an assembly (its base cell is analysed) |
+| `parameters` | `{ "<structure key>": <number or parameter id> }`: design parameters of the functional structure that drive the geometry, e.g. `"region/inclusion/radius": "r"` |
+| `harmonics`, `bands`, `pointsPerSegment` | the truncation, the number of bands, the path sampling |
+| `path` | a custom reciprocal path (nodes with labels and reduced coordinates); default: the lattice's high-symmetry path |
+| `mode` | `{ "point": <node label or point index>, "band": <n>, "gridSize": <n> }`: the mode to inspect |
+| `materialFrequencyHz` | where frequency-dependent material values are read |
+
+Models: `acoustic.bloch.plane-wave` (modal) and, for one-dimensional cells of
+layers, `acoustic.bloch.layered-transfer-matrix` (analytical: the roots of
+`cos(q a) = (M11 + M22) / 2`). The two are compared in the tests.
+
+The result holds one curve per band over the distance along the path, the
+gaps of the whole path (`details.gaps`), the directional gaps that are not
+gaps of the whole path (`details.directionalGaps`), whether the path bounds
+the irreducible zone, the eigenfrequencies at the chosen point (`modes`), the
+long-wave speed along the first translation, and the convergence. A Bloch
+analysis is of the cell repeated without end: gradings, defects and placed
+cells of an assembly are not in it, and a warning says so.
+
+**Mode inspection.** For the chosen point and band the report gives the
+complex pressure on a grid of the cell (largest magnitude one), and:
+
+- the share of `|p|^2` and of the potential energy `|p|^2 / K` in the
+  background and in each region, next to the share of the cell they cover;
+- the participation ratio `(mean |p|^2)^2 / mean |p|^4` (1 for a uniform
+  magnitude, small for a concentrated mode) and the point of largest `|p|`;
+- the group velocity along the wavevector, by a centred difference of the
+  band, and its ratio to the long-wave speed;
+- the parity under the mirror that keeps the wavevector, when the cell has
+  that mirror. An antisymmetric mode cannot be excited by a plane wave
+  travelling along the wavevector (a "deaf" band): it appears in the band
+  structure and not in a normal-incidence transmission.
+
+The classification states only what these numbers support: `extended`
+(participation above 0.5), `concentrated` or `concentrated in <region>`
+(participation below 0.25, or a region holding more than 60 % of `|p|^2` and
+more than twice its share of the cell), `flat band` (group velocity below
+5 % of the long-wave speed away from the zone centre), `antisymmetric
+(deaf)`. Otherwise the mode is `unclassified`. The evidence is listed with
+every statement.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has
