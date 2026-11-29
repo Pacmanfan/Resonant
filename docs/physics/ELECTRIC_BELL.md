@@ -746,6 +746,33 @@ partials' decaying oscillations, each from the end of the contact and the
 travel time. This holds for lightly damped, separated modes; the transient of
 the strike itself is not resolved in the sound.
 
+### The Helmholtz resonator
+
+**Requirement:** RES-BELL-028 (REQ-CHAT-20261129-009)
+
+Owner's decision: a Helmholtz resonator between the bell and the cantilever.
+Its mouth is flush in the wall where the face was; the cantilever forms part
+of its cavity's back wall. The lumped model (`manipulators/Helmholtz`) is
+integrated in time from the bell's blocked pressure at the mouth:
+
+M dU/dt + (R_rad + R_visc) U + q / C = p_mouth(t),   p_cavity = q / C
+
+| | Reference |
+|---|---|
+| neck | 5 mm radius, 10 mm long |
+| cavity | 15 mm radius, 31.5 mm long (tuned to the 793 Hz prime) |
+| quality | 38 (re-radiation and the neck's viscous loss) |
+| gain over the incident at the prime | 76 (the cavity's pressure is 38 times the mouth's blocked pressure) |
+| the cantilever's static volume compliance | 0.8 % of the cavity's |
+
+With the resonator the struck bell's prime delivers about 1400 times more
+energy to the load than with the cantilever's face open to the air (the
+reference, the bell 0.12 m above the wall and beside the face). The
+cantilever's face radiates into the cavity, not into the air, so the chain's
+acoustic stage has no radiation term and is not marked verified, though its
+balance closes. The coupling is one-way: near its own resonance the
+cantilever's motion would load the cavity, and the drive is then overstated.
+
 **Limits.**
 - The profile and the constants are illustrative; no measured bell exists.
 - The damping ratio is assumed (3e-4); the radiation's share of it is
@@ -771,3 +798,4 @@ the strike itself is not resolved in the sound.
 | Parameter sweeps, resonance exploration and design revisions | tested (REQ-CHAT-20261128-066) |
 | Optimization with the existing framework | tested (REQ-CHAT-20261128-067) |
 | The struck hand bell: its modes, the strike, its sound from its surface, the chain it drives | tested (REQ-CHAT-20261129-006) |
+| The Helmholtz resonator between the struck bell and the cantilever | tested (REQ-CHAT-20261129-009) |

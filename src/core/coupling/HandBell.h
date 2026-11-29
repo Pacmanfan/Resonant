@@ -31,6 +31,7 @@
 #include "coupling/ElectricBell.h"
 #include "coupling/ElectricBellResponse.h"
 #include "foundation/Result.h"
+#include "manipulators/Helmholtz.h"
 #include "mechanics/LayeredSolid.h"
 
 #include <nlohmann/json.hpp>
@@ -94,6 +95,7 @@ struct HandBellStrike {
     std::vector<double> time, force, indentation;  // s, N, m during the contact
     double contactDuration = 0.0, peakForce = 0.0;
     double clapperEnergyIn = 0.0, clapperEnergyOut = 0.0, bellEnergy = 0.0, residual = 0.0;  // J
+    double clapperVelocityOut = 0.0;  // m/s along the strike's normal after separation (negative: it rebounds)
     Eigen::VectorXd displacement, velocity;  // modal coordinates at separation
     std::vector<std::string> assumptions;
     nlohmann::json toJson() const;
@@ -120,7 +122,33 @@ struct HandBellRingingOptions {
     // and the change between the two resolutions is stated with each radiated number (the
     // staircase error of a body on the grid is first order in the cell size). 0: no second run.
     double resolutionCheck = 1.4;
+    // A Helmholtz resonator between the bell's sound and the cantilever (REQ-CHAT-20261129-008):
+    // its mouth flush in the wall where the face was, its cavity behind the wall with the
+    // cantilever as part of the cavity's back wall, tuned to the partial the cantilever uses.
+    bool helmholtz = true;
+    std::optional<manipulators::HelmholtzSpec> helmholtzSpec;  // not given: neck 5 mm x 10 mm, cavity 15 mm radius, its length tuned
+    int threads = 0;                 // of the full-wave runs; 0: every hardware thread
 };
+
+// The Helmholtz resonator in the chain: the lumped model (manipulators/Helmholtz) integrated in
+// time from the bell's blocked pressure at the mouth, M dU/dt + (R_rad + R_visc) U + q / C = p_mouth,
+// the cavity's pressure q / C driving the cantilever. The resistances at the tuned frequency.
+struct HandBellHelmholtz {
+    manipulators::HelmholtzSpec spec;
+    manipulators::HelmholtzResult analysis;  // f0, Q, losses, the gain at resonance
+    double tunedTo = 0.0;                    // Hz, the partial it is tuned to
+    double gainAtPartial = 0.0;              // |p_cavity / p_incident| there (the blocked mouth pressure is twice the incident)
+    std::vector<double> mouthPressure, cavityPressure;  // Pa, on HandBellRinging::time
+    // Over the duration, J: the bell's sound's work at the mouth, and what the resonator does with it.
+    double mouthWork = 0.0, reradiated = 0.0, viscousLoss = 0.0, stored = 0.0, residual = 0.0;
+    // The cantilever's volume compliance against the cavity's (static): the coupling is one-way,
+    // so the cantilever's loading of the cavity is not taken into account.
+    double complianceRatio = 0.0;
+    std::vector<std::string> assumptions;
+    nlohmann::json toJson(bool withSeries = false) const;
+};
+// The default resonator tuned to `frequency` (the cavity's length found for it).
+Result<manipulators::HelmholtzSpec> tunedHelmholtz(double frequency, double density = 1.204, double soundSpeed = 343.2);
 
 // One kept mode's ringing after the strike: q(t) = Re(amplitude e^{s t}) for t >= 0 (from
 // separation), s = -zeta w + j w sqrt(1 - zeta^2); its radiation as complex transfers from the
@@ -146,19 +174,28 @@ struct HandBellRinging {
     HandBellStrike strike;
     std::vector<HandBellPartial> partials;
     std::vector<double> time, facePressure, listenerPressure;  // s from the strike, Pa
-    BellTransientResult chain;          // the resonator, transducer and load driven by facePressure
+    BellTransientResult chain;          // the resonator, transducer and load driven by the face's (or the cavity's) pressure
     bool chained = false;
+    ElectricBellSystem chainSystem;     // the system as solved: the retuned cantilever
+    std::optional<HandBellHelmholtz> helmholtz;  // the resonator between the bell's sound and the cantilever
     // The ledger from the strike to the load, J over the duration.
     double strikeEnergy = 0.0, bellEnergy = 0.0, radiatedEnergy = 0.0, dampedEnergy = 0.0, faceWork = 0.0, loadEnergy = 0.0;
     // The radiated numbers' relative uncertainty, from the two resolutions: the RMS of the change of
     // the face's and the listener's pressure against their RMS, and the change of the radiated energy.
     double faceUncertainty = 0.0, listenerUncertainty = 0.0, powerUncertainty = 0.0;
     double cellSize = 0.0, cellsAcrossRadius = 0.0;  // of the full-wave grid
+    // Where the bell hangs: the world point of its lip's centre and its frame (columns: x towards
+    // the face, y, z up its axis); the modes' mesh is in this frame.
+    Vec3 origin = Vec3::Zero();
+    Eigen::Matrix3d rotation = Eigen::Matrix3d::Identity();
+    std::optional<acoustics::GridFrame> fieldFrame;  // the grid of the partials' fieldTransfer (options.field)
+    std::vector<double> fieldDelay;                  // s, each grid point's travel time from the bell's centre
     std::vector<std::string> assumptions, fidelity;
     // The bell's displacement (full dofs of modes.mesh) at time t after the strike: sum of the
     // kept and the other modes' free ringing (physical size: a view that magnifies it says so).
     Eigen::VectorXd displacementAt(double t) const;
-    // The pressure on options.field at time t (the kept partials' sum), Pa.
+    // The pressure on options.field at time t (the kept partials' sum, each point from its travel
+    // time from the bell's centre: the sound leaves the bell), Pa.
     std::vector<float> fieldAt(double t) const;
     nlohmann::json toJson(bool withSeries = false) const;
 };

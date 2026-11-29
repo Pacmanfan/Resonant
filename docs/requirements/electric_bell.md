@@ -1,7 +1,7 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..027`
-**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006
+**Owner of:** `RES-BELL-001..028`
+**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
 **Documents:** `docs/physics/ELECTRIC_BELL.md`
@@ -579,3 +579,21 @@ the work of the sound on the face and the energy in the load. The coupling is
 one-way: the air does not act back on the bell, and the resonator's
 absorption is not taken from the bell's sound.
 *Verification:* `ElectricBellResponse.AGivenPressureDrivesTheChainAsTheSourceWould`, `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`.
+
+### RES-BELL-028 — A Helmholtz resonator between the bell and the cantilever
+
+Owner's decision: the chain is bell → sound → Helmholtz resonator →
+piezoelectric cantilever → load. The resonator's mouth is flush in the wall
+where the cantilever's face was; its cylindrical cavity lies behind the wall,
+and the cantilever forms part of the cavity's back wall. It is the existing
+lumped model (`manipulators/Helmholtz`: end corrections, radiation and
+viscous losses, the gain over the incident pressure), integrated in time from
+the bell's blocked pressure at the mouth; the cavity's pressure drives the
+cantilever, whose face then radiates into the cavity, not into the open air.
+By default the neck is 5 mm in radius and 10 mm long, the cavity 15 mm in
+radius, its length found so that the resonance is the partial the cantilever
+is tuned to (the bell's prime). The ledger gains the sound's work at the
+mouth, the resonator's re-radiation, the neck's viscous loss and its stored
+energy. The coupling is one-way: the cantilever's motion does not load the
+cavity; its static volume compliance against the cavity's is stated.
+*Verification:* `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`, `-WithoutTheHelmholtzResonatorTheLoadReceivesFarLess`.

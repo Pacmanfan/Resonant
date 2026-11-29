@@ -114,6 +114,8 @@ TEST(HandBell, TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor)
     EXPECT_GT(s.clapperEnergyOut, 0.0);
     EXPECT_LT(s.bellEnergy, s.clapperEnergyIn);
     EXPECT_NEAR(s.residual, 0.0, 1e-6 * s.clapperEnergyIn);
+    EXPECT_NEAR(0.5 * b.clapperMass * s.clapperVelocityOut * s.clapperVelocityOut, s.clapperEnergyOut, 1e-12);
+    EXPECT_LT(s.clapperVelocityOut, 0.0);  // the light clapper rebounds from the heavier bell
     const double estar = 1.0 / ((1 - 0.09) / 210e9 + (1 - 0.34 * 0.34) / 100e9);
     const double rigid = 2.87 * std::pow(b.clapperMass * b.clapperMass / (b.clapperRadius * estar * estar * b.strikeSpeed), 0.2);
     EXPECT_GT(s.contactDuration, 0.9 * rigid);
@@ -196,9 +198,32 @@ TEST(HandBell, TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain)
     EXPECT_GT(r.radiatedEnergy, 0.0);
     EXPECT_LE(r.radiatedEnergy + r.dampedEnergy, r.bellEnergy * (1 + 1e-9));
     ASSERT_TRUE(r.chained);
-    EXPECT_TRUE(r.chain.verified);
+    EXPECT_TRUE(r.chain.balanced) << r.chain.relativeResidual;
     EXPECT_GT(r.loadEnergy, 0.0);
     EXPECT_LT(r.loadEnergy, r.faceWork);
+    // The Helmholtz resonator between (REQ-CHAT-20261129-008): tuned to the prime, its cavity pressure is the
+    // mouth's blocked pressure times half its gain over the incident (the blocked pressure is twice the incident),
+    // and the sound's work at its mouth goes to its re-radiation, its neck's viscous loss and its store.
+    ASSERT_TRUE(r.helmholtz.has_value());
+    const HandBellHelmholtz& h = *r.helmholtz;
+    EXPECT_NEAR(h.analysis.frequencyHz / r.partials.front().frequency, 1.0, 1e-6);
+    EXPECT_GT(h.gainAtPartial, 10.0);
+    double mouth = 0.0, cavity = 0.0;
+    for (size_t i = 0; i < r.time.size(); ++i) {
+        mouth = std::max(mouth, std::abs(h.mouthPressure[i]));
+        cavity = std::max(cavity, std::abs(h.cavityPressure[i]));
+    }
+    EXPECT_NEAR(cavity / mouth, 0.5 * h.gainAtPartial, 0.15 * 0.5 * h.gainAtPartial);
+    EXPECT_GT(h.mouthWork, 0.0);
+    EXPECT_NEAR(h.residual, 0.0, 0.01 * h.mouthWork);
+    EXPECT_GT(h.reradiated, 0.0);
+    EXPECT_GT(h.viscousLoss, 0.0);
+    EXPECT_LT(h.complianceRatio, 0.05);  // the one-way coupling's premise, stated
+    EXPECT_LT(r.chainSystem.resonator.length, s.resonator.length);  // retuned up to the prime
+    bool inCavity = false;
+    for (const auto& a : r.chain.assumptions)
+        inCavity = inCavity || a.find("cavity pressure") != std::string::npos;
+    EXPECT_TRUE(inCavity);
     // The bell's motion: still at the strike, ringing after it, and dying away.
     EXPECT_EQ(r.displacementAt(0.0).norm(), 0.0);
     const double early = r.displacementAt(0.01).norm(), late = r.displacementAt(0.25).norm();
@@ -214,4 +239,27 @@ TEST(HandBell, TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain)
     const auto j = r.toJson();
     EXPECT_EQ(j["partials"].size(), 2u);
     EXPECT_FALSE(j["fidelity"].empty());
+}
+
+// The resonator earns its place: the same struck bell without it delivers far less to the load, and its
+// chain (the cantilever's face open to the air) is verified with its own radiation.
+TEST(HandBell, WithoutTheHelmholtzResonatorTheLoadReceivesFarLess)
+{
+    const HandBell b = HandBell::reference();
+    const ElectricBellSystem s = ElectricBellSystem::reference();
+    HandBellRingingOptions o;
+    o.modes = 1;
+    o.minimumFrequency = 500.0;
+    o.duration = 0.3;
+    o.height = 0.2;
+    o.offset = 0.15;
+    o.cellSize = 0.008;
+    o.resolutionCheck = 0.0;
+    auto with = ringHandBell(b, s, o);
+    o.helmholtz = false;
+    auto without = ringHandBell(b, s, o);
+    ASSERT_TRUE(with.ok() && without.ok()) << with.message() << without.message();
+    EXPECT_FALSE(without.value().helmholtz.has_value());
+    EXPECT_TRUE(without.value().chain.verified);
+    EXPECT_GT(with.value().loadEnergy, 50.0 * without.value().loadEnergy);
 }

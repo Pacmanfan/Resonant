@@ -2,6 +2,7 @@
 
 #include "coupling/ElectricBellStudies.h"
 #include "coupling/SurfaceRadiation.h"
+#include "manipulators/Helmholtz.h"
 
 #include <algorithm>
 #include <cmath>
@@ -361,6 +362,7 @@ json HandBellStrike::toJson() const
             {"peakForce", {{"value", peakForce}, {"unit", "N"}}},
             {"energy",
              {{"clapperIn", clapperEnergyIn}, {"clapperOut", clapperEnergyOut}, {"bell", bellEnergy}, {"residual", residual}, {"unit", "J"}}},
+            {"clapperVelocityOut", {{"value", clapperVelocityOut}, {"unit", "m/s"}}},
             {"force", {{"time", time}, {"value", force}, {"unit", "N"}}},
             {"assumptions", assumptions}};
 }
@@ -446,6 +448,7 @@ Result<HandBellStrike> strikeHandBell(const HandBell& b, const HandBellModes& mo
     if (out.contactDuration == 0.0)
         return R::failure("the clapper did not separate from the bell within twenty contact times: the strike is not resolved");
     out.clapperEnergyOut = 0.5 * mc * s.u * s.u;
+    out.clapperVelocityOut = s.u;
     out.bellEnergy = 0.5 * (s.v.squaredNorm() + omega.cwiseProduct(omega).cwiseProduct(s.q).dot(s.q));
     out.residual = out.clapperEnergyIn - out.clapperEnergyOut - out.bellEnergy - damped;
     out.displacement = s.q;
@@ -610,7 +613,113 @@ std::complex<double> amplitudeOf(double q0, double v0, double omega, double zeta
     return std::complex<double>(q0, -(v0 + zeta * omega * q0) / wd);
 }
 
+// The lumped Helmholtz resonator in time: q the volume displaced into the cavity, U = dq/dt,
+//   M dU/dt + R U + q / C = p_mouth(t),   p_cavity = q / C,
+// fourth-order Runge-Kutta at the pressure's own samples (linear between them).
+Result<HandBellHelmholtz> helmholtzStage(const manipulators::HelmholtzSpec& spec, double tunedTo, const std::vector<double>& time,
+                                         const std::vector<double>& mouth)
+{
+    using R = Result<HandBellHelmholtz>;
+    if (Status v = spec.validate(); !v)
+        return R::failure(v.message());
+    auto a = manipulators::analyzeHelmholtz(spec);
+    if (!a)
+        return R::failure(a.message());
+    HandBellHelmholtz h;
+    h.spec = spec;
+    h.analysis = a.value();
+    h.tunedTo = tunedTo;
+    h.gainAtPartial = manipulators::helmholtzPressureGain(spec, tunedTo);
+    h.mouthPressure = mouth;
+    const double M = a.value().inertance, C = a.value().compliance;
+    const double Rrad = a.value().radiationResistance, Rvisc = a.value().viscousResistance, Rtot = Rrad + Rvisc;
+    h.cavityPressure.assign(mouth.size(), 0.0);
+    double q = 0.0, u = 0.0, work = 0.0, rad = 0.0, visc = 0.0;
+    auto pAt = [&](size_t i, double fraction) { return i + 1 < mouth.size() ? mouth[i] + fraction * (mouth[i + 1] - mouth[i]) : mouth.back(); };
+    for (size_t i = 0; i + 1 < time.size(); ++i) {
+        const double dt = time[i + 1] - time[i];
+        auto rate = [&](double qq, double uu, double fraction, double& dq, double& du) {
+            dq = uu;
+            du = (pAt(i, fraction) - Rtot * uu - qq / C) / M;
+        };
+        double k1q, k1u, k2q, k2u, k3q, k3u, k4q, k4u;
+        rate(q, u, 0.0, k1q, k1u);
+        rate(q + 0.5 * dt * k1q, u + 0.5 * dt * k1u, 0.5, k2q, k2u);
+        rate(q + 0.5 * dt * k2q, u + 0.5 * dt * k2u, 0.5, k3q, k3u);
+        rate(q + dt * k3q, u + dt * k3u, 1.0, k4q, k4u);
+        const double u0 = u, p0 = mouth[i];
+        q += dt / 6.0 * (k1q + 2 * k2q + 2 * k3q + k4q);
+        u += dt / 6.0 * (k1u + 2 * k2u + 2 * k3u + k4u);
+        // The energies by the trapezoid over the step.
+        work += 0.5 * dt * (p0 * u0 + mouth[i + 1] * u);
+        rad += 0.5 * dt * Rrad * (u0 * u0 + u * u);
+        visc += 0.5 * dt * Rvisc * (u0 * u0 + u * u);
+        h.cavityPressure[i + 1] = q / C;
+    }
+    h.mouthWork = work;
+    h.reradiated = rad;
+    h.viscousLoss = visc;
+    h.stored = 0.5 * M * u * u + 0.5 * q * q / C;
+    h.residual = work - rad - visc - h.stored;
+    h.assumptions = {"the lumped Helmholtz resonator (manipulators/Helmholtz): neck and cavity small against the wavelength (neck ka " +
+                         std::to_string(a.value().neckKa) + ")",
+                     "its mouth flush in the wall where the cantilever's face was: driven by the bell's blocked pressure there; its re-radiation and the neck's "
+                     "viscous loss at the tuned frequency (narrow band)",
+                     "the cantilever forms part of the cavity's back wall: its face sees the cavity's pressure, uniform in the small cavity",
+                     "fourth-order Runge-Kutta at the pressure's sample rate; energies by the trapezoid rule"};
+    for (const auto& w : a.value().warnings)
+        h.assumptions.push_back("warning: " + w);
+    return h;
+}
+
 }  // namespace
+
+Result<manipulators::HelmholtzSpec> tunedHelmholtz(double frequency, double density, double soundSpeed)
+{
+    using R = Result<manipulators::HelmholtzSpec>;
+    if (!(frequency > 0.0))
+        return R::failure("the resonator needs a positive frequency to be tuned to");
+    manipulators::HelmholtzSpec s;
+    s.neckRadius = 0.005;
+    s.neckLength = 0.010;
+    s.cavityRadius = 0.015;
+    s.density = density;
+    s.soundSpeed = soundSpeed;
+    s.flanged = true;
+    // The cavity's length for the frequency: f0 falls as the cavity grows.
+    double lo = 0.002, hi = 1.0;
+    auto f0 = [&](double length) {
+        manipulators::HelmholtzSpec t = s;
+        t.cavityLength = length;
+        auto a = manipulators::analyzeHelmholtz(t);
+        return a ? a.value().frequencyHz : 0.0;
+    };
+    if (!(f0(lo) > frequency && f0(hi) < frequency))
+        return R::failure("no cavity length between 2 mm and 1 m tunes the default resonator to " + std::to_string(frequency) + " Hz");
+    for (int i = 0; i < 80; ++i) {
+        const double mid = 0.5 * (lo + hi);
+        (f0(mid) > frequency ? lo : hi) = mid;
+    }
+    s.cavityLength = 0.5 * (lo + hi);
+    return s;
+}
+
+json HandBellHelmholtz::toJson(bool withSeries) const
+{
+    json j = {{"neck", {{"radius", spec.neckRadius}, {"length", spec.neckLength}, {"unit", "m"}}},
+              {"cavity", {{"radius", spec.cavityRadius}, {"length", spec.cavityLength}, {"volume", analysis.volume}, {"unit", "m"}}},
+              {"resonance", {{"value", analysis.frequencyHz}, {"unit", "Hz"}}},
+              {"quality", analysis.quality},
+              {"tunedTo", {{"value", tunedTo}, {"unit", "Hz"}}},
+              {"gainAtPartial", gainAtPartial},
+              {"gainAtResonance", analysis.pressureGainAtResonance},
+              {"energy", {{"mouthWork", mouthWork}, {"reradiated", reradiated}, {"viscousLoss", viscousLoss}, {"stored", stored}, {"residual", residual}, {"unit", "J"}}},
+              {"complianceRatio", complianceRatio},
+              {"assumptions", assumptions}};
+    if (withSeries)
+        j["series"] = {{"mouth", mouthPressure}, {"cavity", cavityPressure}, {"unit", "Pa"}};
+    return j;
+}
 
 Eigen::VectorXd HandBellRinging::displacementAt(double t) const
 {
@@ -633,15 +742,17 @@ std::vector<float> HandBellRinging::fieldAt(double t) const
     if (partials.empty() || partials.front().fieldTransfer.empty())
         return out;
     out.assign(partials.front().fieldTransfer.size(), 0.0f);
-    if (t < strike.contactDuration)
-        return out;
-    const double tau = t - strike.contactDuration;
     for (const auto& p : partials) {
         const double omega = 2.0 * std::numbers::pi * p.frequency;
         const std::complex<double> s(-p.dampingRatio * omega, omega * std::sqrt(1.0 - p.dampingRatio * p.dampingRatio));
-        const std::complex<double> velocity = s * p.amplitude * std::exp(s * tau);
-        for (size_t i = 0; i < out.size(); ++i)
-            out[i] += float(std::real(p.fieldTransfer[i] * velocity));
+        for (size_t i = 0; i < out.size(); ++i) {
+            const double delay = i < fieldDelay.size() ? fieldDelay[i] : 0.0;
+            const double tau = t - strike.contactDuration - delay;
+            if (tau < 0.0)
+                continue;  // the sound has not reached this point yet
+            // The transfer holds the travel's phase; the envelope starts at the arrival.
+            out[i] += float(std::real(p.fieldTransfer[i] * s * p.amplitude * std::exp(s * tau) * std::exp(std::complex<double>(0.0, omega * delay))));
+        }
     }
     return out;
 }
@@ -666,8 +777,9 @@ json HandBellRinging::toJson(bool withSeries) const
               {"strike", strike.toJson()},
               {"partials", partialsJson},
               {"ledger",
-               {{"strike", strikeEnergy}, {"bell", bellEnergy}, {"radiated", radiatedEnergy}, {"damped", dampedEnergy}, {"faceWork", faceWork},
-                {"load", loadEnergy}, {"unit", "J"}}},
+               {{"strike", strikeEnergy}, {"bell", bellEnergy}, {"radiated", radiatedEnergy}, {"damped", dampedEnergy},
+                {"helmholtzMouthWork", helmholtz ? helmholtz->mouthWork : 0.0}, {"helmholtzLoss", helmholtz ? helmholtz->reradiated + helmholtz->viscousLoss : 0.0},
+                {"faceWork", faceWork}, {"load", loadEnergy}, {"unit", "J"}}},
               {"uncertainty",
                {{"face", faceUncertainty}, {"listener", listenerUncertainty}, {"power", powerUncertainty},
                 {"meaning", "the relative change of the radiated numbers between two resolutions of the full-wave grid: the RMS change of the face's and the listener's pressure, the change of the radiated energy"},
@@ -677,6 +789,8 @@ json HandBellRinging::toJson(bool withSeries) const
               {"assumptions", assumptions}};
     if (chained)
         j["chain"] = chain.toJson(false);
+    if (helmholtz)
+        j["helmholtz"] = helmholtz->toJson(withSeries);
     if (withSeries)
         j["series"] = {{"time", time}, {"face", facePressure}, {"listener", listenerPressure}, {"unit", "Pa"}};
     return j;
@@ -717,6 +831,9 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSys
     frame.rotation.col(2) = wallNormal;
     frame.rotation.col(0) = side;
     frame.rotation.col(1) = wallNormal.cross(side);
+    out.origin = frame.origin;
+    out.rotation = frame.rotation;
+    out.fieldFrame = options.field;
     // The kept partials: the lowest bending modes the strike excites (a mode whose node line the
     // clapper meets gets almost nothing and is passed over).
     std::vector<double> energy(out.modes.modes.size(), 0.0);
@@ -769,6 +886,8 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSys
         surface.areas.push_back(patches.areas[i]);
     }
     const Vec3 bellCentre = frame.world(Vec3(0, 0, 0.5 * crownZ));
+    for (const Vec3& x : fieldPoints)
+        out.fieldDelay.push_back((x - bellCentre).norm() / c);
     for (size_t k = 0; k < kept.size(); ++k) {
         const HandBellMode& mode = out.modes.modes[size_t(kept[k])];
         SurfaceRadiationOptions ro;
@@ -779,6 +898,7 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSys
         ro.margin = 0.03;
         ro.probes = probes;
         ro.rigidPlane = std::make_pair(system.resonator.position, Vec3(system.resonator.normal.normalized()));
+        ro.compute.threads = options.threads;
         ro.extraBox = {{facePoint - Vec3::Constant(0.02), facePoint + Vec3::Constant(0.02)}, {options.listener - Vec3::Constant(0.02), options.listener + Vec3::Constant(0.02)}};
         surface.normalVelocity.assign(surface.points.size(), {0.0, 0.0});
         for (size_t i = 0; i < surface.points.size(); ++i)
@@ -791,6 +911,7 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSys
         if (options.resolutionCheck > 1.0) {
             SurfaceRadiationOptions rc = ro;
             rc.cellsPerWavelength = std::clamp(ro.cellsPerWavelength / options.resolutionCheck, 4.0, 200.0);
+            rc.probes = {facePoint, options.listener};  // the field grid's points only on the main grid
             const double coarseHalf = 0.75 * dxTarget * options.resolutionCheck;
             const Meridian coarseMeridian = meridianOf(body.value(), bell, coarseHalf);
             auto coarseInside = [&](const Vec3& x) {
@@ -929,11 +1050,35 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSys
         input.time = out.time;
         input.pressure = out.facePressure;
         input.origin = "the struck hand bell's sound on the face, computed by the full-wave solver per mode";
+        if (options.helmholtz) {
+            // The resonator between: its mouth where the face was (the blocked pressure there), the
+            // cantilever in its cavity's back wall, driven by the cavity's pressure.
+            auto spec = options.helmholtzSpec ? Result<manipulators::HelmholtzSpec>(*options.helmholtzSpec)
+                                              : tunedHelmholtz(strongest->frequency, system.medium.density, system.medium.soundSpeed);
+            if (!spec)
+                return R::failure("the Helmholtz resonator: " + spec.message());
+            auto stage = helmholtzStage(spec.value(), strongest->frequency, out.time, out.facePressure);
+            if (!stage)
+                return R::failure("the Helmholtz resonator: " + stage.message());
+            HandBellHelmholtz h = stage.take();
+            // The cantilever's static volume compliance against the cavity's.
+            if (auto d = describeBell(tuned); d) {
+                const double shapeArea = tuned.resonator.length * tuned.resonator.width * 0.375;  // the static cantilever's mean deflection over its tip's
+                h.complianceRatio = shapeArea * shapeArea / d.value().model.stiffness / h.analysis.compliance;
+                h.assumptions.push_back("one-way: the cantilever's motion does not load the cavity; its static volume compliance is " +
+                                        std::to_string(100.0 * h.complianceRatio) + " % of the cavity's (larger near its own resonance, where the drive is overstated)");
+            }
+            input.pressure = h.cavityPressure;
+            input.origin = "the Helmholtz resonator's cavity pressure, driven by the struck hand bell's sound at its mouth";
+            to.solve.radiation = false;  // the face is inside the cavity: it radiates into the cavity, not into the open air
+            out.helmholtz = std::move(h);
+        }
         auto chained = solveBellTransient(tuned, to, input);
         if (!chained)
             return R::failure("the chain driven by the bell: " + chained.message());
         out.chain = chained.take();
         out.chained = true;
+        out.chainSystem = tuned;
         out.faceWork = out.chain.work;
         out.loadEnergy = out.chain.useful;
         out.assumptions.push_back("the resonator retuned to the bell's partial at " + std::to_string(strongest->frequency) + " Hz (the prime when kept): length " +
