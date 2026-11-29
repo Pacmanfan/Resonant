@@ -6,9 +6,10 @@ and the visualization techniques, layers, presets, probes and views built on it
 (Prompt 28, milestone 28).
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
-II, the unified data model; RES-VIS-001..012). The prompt's further parts are
-REQ-CHAT-20261128-013..032, each extending this document.
-**Decision:** ADR-000248.
+II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
+scalar fields; RES-VIS-013..018). The prompt's further parts are
+REQ-CHAT-20261128-014..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -171,3 +172,98 @@ dataset validates, and the values read through it agree with independent
 values (closed form, the module's own derived quantities, the run's own
 energy).
 *Verification:* `VisualizationAdapters.*` (tests/core/test_visualization_adapters.cpp).
+
+## Scalar fields (Part III; REQ-CHAT-20261128-013, ADR-000253)
+
+### RES-VIS-013 — Colour maps that say what they are for
+
+Colour maps are data (`visualization/ColorMap`): stops from 0 to 1, linear in
+sRGB between them, of one kind - sequential, diverging, cyclic (wrapping, the
+last stop the colour of the first) or qualitative (one colour per index). The
+built-in maps state their design and source: viridis (perceptually uniform,
+readable in grey and with the common colour-vision deficiencies; the render
+layers' palette), grey (OKLab lightness only), blue-white-red (the render
+layers' diverging endpoints), blue-orange (OKLab arms of equal lightness about
+a white centre), the phase circle (an isoluminant OKLab hue circle with equal
+hue steps, for phases), the render layers' hue wheel, and ten categorical
+colours. Custom maps are read from JSON and refused when their stops do not
+increase, leave 0..1, or a cyclic map does not close; a built-in id cannot be
+redefined. A phase reads with a cyclic map, a signed field with a diverging
+one, categories with the qualitative one by default.
+*Verification:* `VisualizationScalar.BuiltInMapsAreValidAndSayWhatTheyAreFor`,
+`VisualizationScalar.ThePerceptualMapsHaveThePropertiesTheyClaim`,
+`VisualizationScalar.CustomMapsRoundTripAndBadDefinitionsAreRefused`.
+
+### RES-VIS-014 — Colour scales
+
+A colour scale maps a real scalar to the map's 0..1: a linear, logarithmic
+(non-positive values are not drawn) or symmetric (about zero) scaling, an
+automatic range from the valid, finite values of the data (positive values only
+for a logarithmic scale) or a fixed one (values beyond it take the end
+colours), continuous or in discrete bands (each band one colour, its centre's),
+thresholds below and above which nothing is drawn, and an opacity. A cyclic map
+wraps instead of clamping. A vector, tensor or complex dataset is refused: a
+real scalar is derived first. Ticks are nice values (1, 2, 2.5, 5 times a power
+of ten; decades on a logarithmic scale) written with the precision their step
+needs.
+*Verification:* `VisualizationScalar.ScalesNormalizeLinearlyLogarithmicallyAndSymmetrically`,
+`VisualizationScalar.AutomaticRangesReadOnlyValidValues`,
+`VisualizationScalar.TicksAreNiceAndWrittenWithTheirStep`.
+
+### RES-VIS-015 — Legends with units, ranges and what changes the reading
+
+Every colour-mapped display has a legend (`visualization::Legend`, drawn by
+the application's `ColorLegendWidget`): the quantity and its unit, the numeric
+minimum and maximum, ticks at their values, exactly the colours the render
+layer uses (or one swatch and name per category), and notes for everything
+that changes how the colours are read - thresholds, masked samples and why, a
+logarithmic, symmetric or cyclic scale, discrete bands, a fixed range,
+opacity, provenance other than computed, the derivation of a derived quantity,
+a constant field. Colours never replace the numbers: the ticks are the scale's
+values.
+*Verification:* `VisualizationScalar.LegendsStateQuantityUnitRangeTicksAndWhatChangesTheReading`,
+`ColorLegend.TheBarShowsTheLegendsColoursTicksAndNotes`.
+
+### RES-VIS-016 — Contour lines and filled contours
+
+Contour lines at levels given or chosen automatically (nice levels strictly
+inside the range; decades for a logarithmic scale), with labels (level and
+unit) at anchors a stated distance apart, and filled bands between levels, on
+planar grids (marching squares; a saddle resolved by the bilinear centre
+value) and on triangle and quadrilateral surface meshes. Lines of a linear
+field are its exact level lines; bands of a linear field have exact areas.
+Cells with a masked sample are skipped and counted. Cell-constant data (whose
+level sets are cell faces), complex values and volumes (isosurfaces, Part III.4)
+are refused with the reason. Moving thresholds are new levels: the extraction
+is recomputed.
+*Verification:* `VisualizationScalar.TheContoursOfALinearFieldAreItsExactLevelLines`,
+`VisualizationScalar.ACircleIsContouredToSecondOrderAndASaddleByTheCentreValue`,
+`VisualizationScalar.FilledBandsPartitionTheDomainWithTheExactAreasOfALinearField`,
+`VisualizationScalar.ContoursSkipMaskedCellsAndRefuseWhatHasNoLevelLines`.
+
+### RES-VIS-017 — Density maps
+
+The density of a particle population on the cells of a grid: the count, or
+the sum of a scalar attribute (mass, charge, energy), in each cell divided by
+its volume - or, on a planar grid, by its area for a column density or by area
+times a stated slab thickness - as a derived, cell-constant dataset (a
+histogram by nearest-grid-point assignment, not a smoothed estimate).
+Particles outside the grid or the slab are counted and reported, never pushed
+into edge cells. Density fields that a solver computes (energy density,
+intensity, charge density, material properties) are shown as any scalar
+field: a heat map is a colour-mapped grid with the data's own interpolation.
+*Verification:* `VisualizationScalar.DensityMapsCountParticlesPerCellAndSayWhatTheyLeftOut`.
+
+### RES-VIS-018 — A render layer for colour-mapped scalar fields
+
+`render::ScalarFieldLayer` draws a real scalar dataset of the data model on a
+planar grid or a triangle / quadrilateral surface mesh through a resolved
+colour scale, with contour lines over it. Values are interpolated, never
+colours: the fragment's value comes from the grid texture (filtered linearly
+for linear point data, nearest for nearest point data and for cells), from the
+triangle's vertices, or bilinearly from a quadrilateral's corners, and is
+mapped by the scale (scaling, bands, thresholds, opacity) through the map's
+256-entry table. Masked samples, and with linear filtering fragments next to
+them, are not drawn. A change of scale or map uploads only the table; a new
+frame of the same grid replaces only the values.
+*Verification:* `ScalarFieldRender.*` (tests/app/test_scalar_field_render.cpp).
