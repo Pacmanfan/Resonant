@@ -12,7 +12,22 @@
 Every step: a stable `id`, a `description` (shown to the presenter), an
 `action`, `params`, optional `expect`, `timeoutSeconds` (default 60; a bound
 for failure, never a reason for success), `onFailure` (`stop` or `continue`),
-optional `notes` and `screenshot`.
+optional `notes` and `screenshot`, and an optional `caption`.
+
+**Captions** (REQ-CHAT-20261128-011) tell the viewer what the step shows and
+where its numbers come from: `"caption": {"text": "...", "provenance": "..."}`.
+
+| Provenance | Meaning |
+|---|---|
+| `computed` | calculated by this run |
+| `idealized` | computed with stated idealizations (2D, lumped, small angle, ...) |
+| `synthetic` | generated data, never a measurement |
+| `measured` | a measured file or a live acquisition |
+| `explanatory` | words only, no number |
+
+A caption without a provenance is refused. The caption shows in the status
+bar during the step, so it appears in screenshots and frames. It is recorded
+with the step in the run manifest.
 
 ## Actions
 
@@ -35,6 +50,7 @@ optional `notes` and `screenshot`.
 | `pause` | `text` | narration: waits for Next |
 | `presenter` | `on` | presenter mode on or off |
 | `expect` | the checks | checks the state |
+| `export` | `method` (a read-only method of the automation contract, `Service/Method`), `request` (its JSON), `file` (a plain name in the run folder) | writes the response as JSON into the run folder; the manifest lists the file with its SHA-256. A method that changes the project is refused |
 
 ## Checks (`expect`)
 

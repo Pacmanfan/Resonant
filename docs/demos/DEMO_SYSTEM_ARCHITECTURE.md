@@ -36,6 +36,21 @@ step says so); the steps not reached are recorded as skipped. **Stop**
 cancels the running step's jobs (or interrupts Python) and records the run as
 cancelled. **Restart** runs the same sequence again.
 
+## Recording and scenarios (REQ-CHAT-20261128-011)
+
+- **Captions.** Steps carry captions with a provenance (computed, idealized,
+  synthetic, measured, explanatory), shown in the status bar and recorded in
+  the manifest.
+- **Exports.** `export` steps write read-only automation calls into the run
+  folder, through the same dispatcher every client uses.
+- **Frames.** `--demo-frames` captures the window at a fixed rate, each frame
+  tied to its time and step.
+- **Application output.** The manifest states that the run folder holds only
+  application output.
+- **Scenarios.** The flagship scenarios (`demos/scenarios/*.json`,
+  `demo/Scenario`) name the capability each stage would use. The tests check
+  every name against the application's catalogs (`DEMO_SCENARIOS.md`).
+
 ## Determinism
 
 Fixed, versioned example projects (their SHA-256 is recorded), stable object

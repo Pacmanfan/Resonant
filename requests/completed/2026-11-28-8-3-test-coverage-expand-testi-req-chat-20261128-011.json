@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261128-011",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:25:50-05:00",
+  "created_utc": "2026-11-28T16:25:50+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 8.3 Test coverage\n\nExpand testing across:\n\n- Physics unit tests.\n- Analytical benchmarks.\n- Coupled-system integration.\n- Material architecture.\n- Interface models.\n- Measurement ingestion.\n- Calibration.\n- Optimization.\n- Manufacturing constraints.\n- GUI workflows.\n- Service interfaces.\n- MCP tools.\n- Serialization.\n- Reproducibility.\n\nEvery new solver must have at least one independently calculated reference result.\n\nAdd conservation and dimensional-consistency checks.\n\n# PART XI \u2014 DEMONSTRATION SYSTEM READINESS\n\nWe are deliberately not producing the final demonstration videos in this milestone.\n\nHowever, audit the existing demonstration system and ensure that the application is ready to support the next phase.\n\nEstablish or verify reusable demonstration scenarios for:\n\n1. Electric Bell.\n2. Energy-Focusing Metamaterial.\n3. Resonant Pendulum.\n\nEach scenario should eventually support:\n\n- Reproducible project setup.\n- Deterministic simulation configuration.\n- Controlled input excitation.\n- Observable physical quantities.\n- Synchronized visualization.\n- Simulation and measurement comparison.\n- Energy accounting.\n- Exportable numerical results.\n- Screenshots.\n- Interaction traces.\n- Video recording.\n\nThe demonstration system must distinguish actual application output from post-production graphics.\n\nDo not create synthetic measurements that could be mistaken for experimental results.\n\nPrepare the infrastructure for 60\u201390 second flagship demonstration videos.\n\nThe Electric Bell should eventually demonstrate:\n\nBell excitation \u2192 acoustic field \u2192 Helmholtz resonance \u2192 piezoelectric cantilever \u2192 electrical output.\n\nThe Energy-Focusing Metamaterial should demonstrate geometry-driven wave interaction, focusing, and energy redistribution.\n\nThe Resonant Pendulum should demonstrate coupled dynamic behavior, resonance, energy transfer, and dissipation.\n\nThese are future demonstration deliverables, not excuses to bypass missing physics.\n\n# PART XII \u2014 DOCUMENTATION AND COMPLETION\n\nUpdate:\n\n- Architecture documentation.\n- Physics documentation.\n- Model-validity documentation.\n- API documentation.\n- MCP documentation.\n- Installation and deployment documentation.\n- Example projects.\n- IMPLEMENTATION_STATUS.md.\n\nCreate appropriate ADRs, WORK records, and VER evidence.\n\nFor every capability, distinguish:\n\n1. Implemented and verified.\n2. Implemented with limitations.\n3. Architecturally prepared but not implemented.\n4. Dependent on unavailable external software.\n5. Not supported.\n\nDo not describe architectural preparation as completed scientific functionality.",
+  "file": "requests/inbox/2026-11-28-8-3-test-coverage-expand-testi-req-chat-20261128-011.md",
+  "attachments": [],
+  "context": "Phase 10 of REQ-CHAT-20261128-001 (Prompt 27): demonstration scenarios (electric bell, energy-focusing metamaterial, resonant pendulum), documentation and the final audit and engineering report.",
+  "text_sha256": "7d21aa13252df58e151c9470f6e5f87485d6528d18e588570b5dda9a945bf934",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Add, Create, capability, create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Coupled-system integration."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add conservation and dimensional-consistency checks."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "We are deliberately not producing the final demonstration videos in this milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish or verify reusable demonstration scenarios for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create synthetic measurements that could be mistaken for experimental results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "deliverables",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These are future demonstration deliverables, not excuses to bypass missing physics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create appropriate ADRs, WORK records, and VER evidence."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For every capability, distinguish:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 7
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 20,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000037"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T02:09:48.662324+00:00",
+    "by": "agent-dev-20261126151713-76f632",
+    "gates": [
+      {
+        "work": "WORK-000037",
+        "at": "2026-11-29T02:09:37.178159+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "dd4c563e794ffe1826270906366e77fb0fba7d3f4580a748e7b61be7c51ec00e",
+        "test_runs": [
+          "20261128T210206-1523474"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,145 @@
+{
+ "format": "resonant.demo-scenario",
+ "version": 1,
+ "id": "resonant-pendulum",
+ "title": "Resonant pendulum",
+ "chain": "Drive -> coupled oscillation -> resonance -> energy transfer -> dissipation",
+ "readiness": "partly ready",
+ "durationSeconds": [
+  60,
+  90
+ ],
+ "stages": [
+  {
+   "id": "pendulum-dynamics",
+   "title": "Coupled pendulums",
+   "status": "partial",
+   "capabilities": [
+    {
+     "kind": "lab-model",
+     "id": "resonator.lumped"
+    },
+    {
+     "kind": "example",
+     "id": "accounting/d-coupled-resonators.resonant"
+    }
+   ],
+   "needed": "a pendulum element (gravity's restoring torque, nonlinear in the angle); today only a stated small-angle linearization as lumped oscillators",
+   "request": "Prompts 31-32"
+  },
+  {
+   "id": "resonance",
+   "title": "Driven resonance and beating between coupled modes",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "method",
+     "id": "ResonanceService/IdentifyResonances"
+    },
+    {
+     "kind": "example",
+     "id": "accounting/b-damped-driven-oscillator.resonant"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "energy-transfer",
+   "title": "Energy moving between the pendulums",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "method",
+     "id": "AccountingService/RunAccounting"
+    },
+    {
+     "kind": "example",
+     "id": "accounting/d-coupled-resonators.resonant"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "dissipation",
+   "title": "Damping removing energy",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "example",
+     "id": "accounting/c-resonator-buildup-decay.resonant"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "motion",
+   "title": "The pendulums swinging in the viewport, in step with the plots",
+   "status": "missing",
+   "capabilities": [
+    {
+     "kind": "none",
+     "id": ""
+    }
+   ],
+   "needed": "animation of scene objects from a transient, and a timeline that plays it with its plots",
+   "request": "Prompts 28-29 (visualization, Demo Studio)"
+  }
+ ],
+ "supports": {
+  "reproducible-setup": {
+   "status": "available",
+   "how": "the profile opens an example project; the manifest records its SHA-256 and the application version"
+  },
+  "deterministic-configuration": {
+   "status": "available",
+   "how": "solver settings are recorded in the manifest; seeded randomness; every demonstration runs in the tests"
+  },
+  "controlled-excitation": {
+   "status": "available",
+   "how": "sequence steps set sources, drives and loads through application commands (project-action, workflow)"
+  },
+  "observable-quantities": {
+   "status": "available",
+   "how": "run steps record their results in the manifest; export steps write them out"
+  },
+  "synchronized-visualization": {
+   "status": "partial",
+   "how": "fixed cameras, layouts and captions per step; no timeline that plays a transient with its plots in step"
+  },
+  "simulation-measurement-comparison": {
+   "status": "partial",
+   "how": "the laboratory can compare a measured swing (a time series) with the lumped prediction; no measured pendulum exists, and none is synthesized"
+  },
+  "energy-accounting": {
+   "status": "available",
+   "how": "ledgers with element flows: drive input, transfer through the coupling, damper dissipation"
+  },
+  "exportable-results": {
+   "status": "available",
+   "how": "export steps write read-only automation calls (results, ledgers, comparisons) into the run folder with their SHA-256 in the manifest"
+  },
+  "screenshots": {
+   "status": "available",
+   "how": "capture steps with annotated copies"
+  },
+  "interaction-traces": {
+   "status": "partial",
+   "how": "the manifest records every step with its time, outcome, caption and provenance; input events (mouse, keys) are not traced"
+  },
+  "video-recording": {
+   "status": "available",
+   "how": "--demo-frames captures the window at a fixed rate into the run folder, each frame tied to its time and step in frames/frames.json; the video is assembled outside the application (VIDEO_PRODUCTION_GUIDE.md)"
+  }
+ },
+ "rules": [
+  "Every number shown is computed in the run; a measurement appears only from a measured file or a live acquisition, never synthesized to look like one.",
+  "Synthetic data, where used to show a method, is captioned synthetic on screen and in the manifest.",
+  "Each step's caption states its provenance: computed, idealized, synthetic, measured or explanatory.",
+  "A stage that has no model is not shown as if it had one: the demonstration is built only when its stages are available.",
+  "The run folder holds only application output; post-production graphics are added outside it and are not application output.",
+  "The small-angle linearization is stated on screen while no pendulum element exists."
+ ]
+}

@@ -25,6 +25,7 @@
 #include <gtest/gtest.h>
 
 #include <functional>
+#include <set>
 
 using namespace resonant::demo;
 
@@ -253,3 +254,67 @@ TEST_F(DemoStudioTest, ACaptureWritesTheImageAndItsAnnotatedCopy)
     EXPECT_NE(shot.convertToFormat(QImage::Format_ARGB32), annotated.convertToFormat(QImage::Format_ARGB32));
     EXPECT_EQ(demos().lastRun().screenshots, (std::vector<std::string>{"test-shot.png", "test-shot-annotated.png"}));
 }
+
+// The recording infrastructure (REQ-CHAT-20261128-011): each step's caption with its provenance,
+// numbers exported by a read-only call into the run folder, and frames at a fixed rate tied to
+// their steps - all application output, recorded in the manifest.
+TEST_F(DemoStudioTest, CaptionsExportsAndFramesAreRecordedWithTheRun)
+{
+    DemoSequence s = sequenceOf(
+        {{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", "examples/acoustics/c-focused-planar-array.resonant"}}},
+          {"caption", {{"text", "A planar array focused at a point"}, {"provenance", "explanatory"}}}},
+         {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}},
+          {"caption", {{"text", "The pressure field, computed now"}, {"provenance", "computed"}}}},
+         {{"id", "numbers"}, {"action", "export"}, {"params", {{"method", "SceneService/GetSceneSnapshot"}, {"file", "scene.json"}}},
+          {"caption", {{"text", "The scene, exported"}, {"provenance", "computed"}}}}});
+    demos().setFrameRate(20.0);
+    const QSize atStart = window_->size();
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }));
+    demos().setFrameRate(0.0);
+    ASSERT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    const QString dir = QFileInfo(demos().manifestPath()).absolutePath();
+    QFile manifest(demos().manifestPath());
+    ASSERT_TRUE(manifest.open(QIODevice::ReadOnly));
+    const auto j = nlohmann::json::parse(manifest.readAll().toStdString());
+    // Captions, with their provenance, step by step.
+    EXPECT_EQ(j["steps"][1]["caption"]["provenance"], "computed");
+    EXPECT_EQ(j["steps"][0]["caption"]["text"], "A planar array focused at a point");
+    EXPECT_NE(j["applicationOutput"].get<std::string>().find("post-production"), std::string::npos);
+    // The export: written, and its digest in the manifest.
+    ASSERT_EQ(j["exports"].size(), 1u);
+    EXPECT_EQ(j["exports"][0]["file"], "scene.json");
+    EXPECT_EQ(j["exports"][0]["method"], "/resonant.v1.SceneService/GetSceneSnapshot");
+    const QString exported = dir + QStringLiteral("/scene.json");
+    ASSERT_TRUE(QFileInfo::exists(exported));
+    EXPECT_EQ(j["exports"][0]["sha256"], sha256OfFile(exported.toStdString()));
+    EXPECT_NE(QFile(exported).size(), 0);
+    // Frames: at the nominal rate, each tied to its step.
+    ASSERT_TRUE(j["frames"].is_object());
+    EXPECT_DOUBLE_EQ(j["frames"]["fps"].get<double>(), 20.0);
+    const int count = j["frames"]["count"].get<int>();
+    EXPECT_GE(count, 2);
+    QFile index(dir + QStringLiteral("/frames/frames.json"));
+    ASSERT_TRUE(index.open(QIODevice::ReadOnly));
+    const auto frames = nlohmann::json::parse(index.readAll().toStdString());
+    ASSERT_EQ(static_cast<int>(frames["frames"].size()), count);
+    // One frame size for the whole run: the window's at the start.
+    for (const auto& f : frames["frames"]) {
+        const QImage frame(dir + QStringLiteral("/frames/") + QString::fromStdString(f["frame"].get<std::string>()));
+        ASSERT_FALSE(frame.isNull());
+        EXPECT_EQ(frame.size(), atStart) << f["frame"];
+    }
+    std::set<std::string> steps;
+    for (const auto& f : frames["frames"])
+        steps.insert(f["step"].get<std::string>());
+    EXPECT_TRUE(steps.count("start") && steps.count("end"));  // the first state and the final one, at least
+    // An export only reads: a method that changes the project is refused.
+    const DemoSequence change = sequenceOf({{{"id", "x"}, {"action", "export"}, {"params", {{"method", "ProjectService/CreateProject"}, {"file", "x.json"}}}}});
+    QSignalSpy second(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(change));
+    ASSERT_TRUE(waitUntil([&] { return second.count() == 1; }));
+    EXPECT_EQ(second.front().at(0).toString(), QStringLiteral("failed"));
+    EXPECT_NE(demos().lastRun().message.find("only reads"), std::string::npos) << demos().lastRun().message;
+}
+

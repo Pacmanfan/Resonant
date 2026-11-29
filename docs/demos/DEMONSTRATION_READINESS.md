@@ -1,8 +1,10 @@
 # Demonstration Readiness
 
-**Status:** the audit of REQ-CHAT-20261128-001 (RES-REL-004, ADR-000229), 2026-11-28.
-The flagship scenarios are defined here with what each needs. They are built by
-REQ-CHAT-20261128-011 once the physics they depend on exists, and never before.
+**Status:** the audit of REQ-CHAT-20261128-001 (RES-REL-004, ADR-000229), 2026-11-28,
+updated by REQ-CHAT-20261128-011 (ADR-000240). The flagship scenarios are now
+machine-checked files (`DEMO_SCENARIOS.md`, `demos/scenarios/*.json`). The
+demonstrations themselves are built once the physics they depend on exists, and
+never before.
 
 ## What the demonstration system provides
 
@@ -15,21 +17,20 @@ REQ-CHAT-20261128-011 once the physics they depend on exists, and never before.
 | Synchronized visualization | partly | fixed cameras and layouts; no time-synchronized playback of a transient with plots |
 | Simulation against measurement | partly | demonstration G (labelled synthetic data); the laboratory (REQ-CHAT-20261126-023) is not yet used by a demonstration |
 | Energy accounting | not in a demonstration yet | the accounting panel exists (REQ-CHAT-20261126-022) |
-| Exported numbers | partly | panels export CSV; a run manifest does not yet collect the exported files of a run |
+| Exported numbers | yes (REQ-CHAT-20261128-011) | `export` steps write read-only automation calls into the run folder; the manifest lists each with its SHA-256 |
 | Screenshots | yes | `capture` steps with annotated copies |
-| Interaction traces | partly | the manifest records every step with its time and outcome; no input-event trace |
-| Video recording | no, by design | external recorders at a fixed window size (`VIDEO_PRODUCTION_GUIDE.md`); no frame capture at a fixed rate |
-| Application output distinguished from post-production | yes in the manifest | everything in the manifest is application output; graphics added later are not in it |
+| Interaction traces | partly | the manifest records every step with its time, outcome, caption and provenance; no input-event trace |
+| Video recording | frames (REQ-CHAT-20261128-011) | `--demo-frames` captures the window at a fixed rate, each frame tied to its time and step; the video is assembled outside the application (`VIDEO_PRODUCTION_GUIDE.md`) |
+| Application output distinguished from post-production | yes | the manifest states that the run folder holds only application output; each step's caption states its provenance (computed, idealized, synthetic, measured, explanatory) |
 
-To support 60–90 second flagship videos, the system needs:
-- a fixed-rate frame capture of the window, so videos can be assembled
-  reproducibly, each frame tied to the manifest;
-- a timeline that plays transients with their plots in step;
-- a run folder that gathers every export of a run;
-- a caption overlay for each step that says what is computed, idealized or
-  synthetic.
+To support 60–90 second flagship videos, the audit asked for four things.
+REQ-CHAT-20261128-011 provided three of them:
+- a fixed-rate frame capture tied to the manifest;
+- a run folder that gathers every export;
+- captions with their provenance, shown in the status bar.
 
-These belong to REQ-CHAT-20261128-011.
+**Still open:** a timeline that plays transients with their plots in step. It
+needs scene animation from a transient (Prompts 28 and 29).
 
 ## The flagship scenarios
 

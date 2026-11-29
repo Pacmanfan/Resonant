@@ -1,0 +1,140 @@
+{
+ "format": "resonant.demo-scenario",
+ "version": 1,
+ "id": "energy-focusing-metamaterial",
+ "title": "Energy-focusing metamaterial",
+ "chain": "Geometry -> wave interaction -> focusing -> energy redistribution",
+ "readiness": "partly ready",
+ "durationSeconds": [
+  60,
+  90
+ ],
+ "stages": [
+  {
+   "id": "focusing-structure",
+   "title": "A structure whose geometry focuses waves",
+   "status": "partial",
+   "capabilities": [
+    {
+     "kind": "simulation-solver",
+     "id": "acoustic.fdtd"
+    },
+    {
+     "kind": "example",
+     "id": "advanced_acoustics/f-passive-focusing.resonant"
+    },
+    {
+     "kind": "example",
+     "id": "manipulators/c-acoustic-lens.resonant"
+    }
+   ],
+   "needed": "a periodic or graded metamaterial in the full-wave solver, validated where it is shown; passive focusing by lenses and reflectors exists, validated in 2D",
+   "request": "Prompts 28-29"
+  },
+  {
+   "id": "unit-cell-physics",
+   "title": "The unit cell's dispersion and resonance",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "functional-analysis",
+     "id": "mechanics.mass-in-mass-lattice"
+    },
+    {
+     "kind": "functional-analysis",
+     "id": "acoustic.resonator-duct"
+    },
+    {
+     "kind": "example",
+     "id": "metamaterials/a-mass-in-mass-lattice.resonant"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "field-and-focus",
+   "title": "The field and its focus",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "simulation-solver",
+     "id": "acoustic.fdtd"
+    },
+    {
+     "kind": "example",
+     "id": "advanced_acoustics/g-hybrid-focusing.resonant"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "energy-redistribution",
+   "title": "Where the energy goes",
+   "status": "missing",
+   "capabilities": [
+    {
+     "kind": "none",
+     "id": ""
+    }
+   ],
+   "needed": "an accounting adapter for the full-wave field (incident, focused, scattered and absorbed energy); no full-wave ledger exists",
+   "request": "a later accounting request"
+  }
+ ],
+ "supports": {
+  "reproducible-setup": {
+   "status": "available",
+   "how": "the profile opens an example project; the manifest records its SHA-256 and the application version"
+  },
+  "deterministic-configuration": {
+   "status": "available",
+   "how": "solver settings are recorded in the manifest; seeded randomness; every demonstration runs in the tests"
+  },
+  "controlled-excitation": {
+   "status": "available",
+   "how": "sequence steps set sources, drives and loads through application commands (project-action, workflow)"
+  },
+  "observable-quantities": {
+   "status": "available",
+   "how": "run steps record their results in the manifest; export steps write them out"
+  },
+  "synchronized-visualization": {
+   "status": "partial",
+   "how": "field planes and probes animate with the solver's time steps; no timeline that plays the field with its plots in step after the run"
+  },
+  "simulation-measurement-comparison": {
+   "status": "partial",
+   "how": "the laboratory compares measured fields after a frame transform (RES-LAB-005); no measured metamaterial field exists, and none is synthesized"
+  },
+  "energy-accounting": {
+   "status": "missing",
+   "how": "no ledger for full-wave fields"
+  },
+  "exportable-results": {
+   "status": "available",
+   "how": "export steps write read-only automation calls (results, ledgers, comparisons) into the run folder with their SHA-256 in the manifest"
+  },
+  "screenshots": {
+   "status": "available",
+   "how": "capture steps with annotated copies"
+  },
+  "interaction-traces": {
+   "status": "partial",
+   "how": "the manifest records every step with its time, outcome, caption and provenance; input events (mouse, keys) are not traced"
+  },
+  "video-recording": {
+   "status": "available",
+   "how": "--demo-frames captures the window at a fixed rate into the run folder, each frame tied to its time and step in frames/frames.json; the video is assembled outside the application (VIDEO_PRODUCTION_GUIDE.md)"
+  }
+ },
+ "rules": [
+  "Every number shown is computed in the run; a measurement appears only from a measured file or a live acquisition, never synthesized to look like one.",
+  "Synthetic data, where used to show a method, is captioned synthetic on screen and in the manifest.",
+  "Each step's caption states its provenance: computed, idealized, synthetic, measured or explanatory.",
+  "A stage that has no model is not shown as if it had one: the demonstration is built only when its stages are available.",
+  "The run folder holds only application output; post-production graphics are added outside it and are not application output.",
+  "The full-wave focusing shown is labelled 2D where it is computed in 2D."
+ ]
+}

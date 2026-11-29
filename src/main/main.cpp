@@ -142,6 +142,12 @@ int main(int argc, char** argv)
     const QCommandLineOption demoOutputOption(QStringLiteral("demo-output"),
                                               QStringLiteral("Where --run-demo writes its screenshots and run manifest."), QStringLiteral("directory"));
     parser.addOption(demoOutputOption);
+    const QCommandLineOption demoFramesOption(
+        QStringLiteral("demo-frames"),
+        QStringLiteral("With --run-demo: capture the window at this many frames per second into <run folder>/frames, each frame tied to its "
+                       "time and step in frames/frames.json (for assembling a video; no encoder is run)."),
+        QStringLiteral("fps"));
+    parser.addOption(demoFramesOption);
     const QCommandLineOption presenterOption(QStringLiteral("presenter"), QStringLiteral("Start in presenter mode (with --run-demo: present it)."));
     parser.addOption(presenterOption);
     const QCommandLineOption windowSizeOption(QStringLiteral("window-size"),
@@ -459,6 +465,14 @@ int main(int argc, char** argv)
             DemoController& demos = window.demos();
             if (parser.isSet(demoOutputOption))
                 demos.setOutputDirectory(QDir(parser.value(demoOutputOption)).absolutePath());
+            if (parser.isSet(demoFramesOption)) {
+                const double fps = parser.value(demoFramesOption).toDouble();
+                if (!(fps > 0.0 && fps <= 60.0)) {
+                    std::fprintf(stderr, "--demo-frames needs a rate between 0 and 60 frames per second\n");
+                    return 2;
+                }
+                demos.setFrameRate(fps);
+            }
             QObject::connect(&demos, &DemoController::runFinished, &window, [&window, &demos](const QString& status, const QString& message) {
                 std::printf("demo: %s%s; manifest %s\n", qPrintable(status), message.isEmpty() ? "" : qPrintable(QStringLiteral(" (") + message + QLatin1Char(')')),
                             qPrintable(demos.manifestPath()));

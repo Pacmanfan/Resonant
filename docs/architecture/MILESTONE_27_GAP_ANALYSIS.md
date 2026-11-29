@@ -101,6 +101,8 @@
 |---|---|---|---|
 | Jobs/RunningJobIsCancelledPromptly | L | flaky under load; fixed: the race was wait() returning before listeners heard the final state, plus out-of-order notifications (ADR-000231) | -003 |
 | C++ gRPC transport | X | `libgrpc++-dev` and `protobuf-compiler-grpc` are not installed (checked 2026-11-28 with dpkg); gRPC is served by the grpcio bridge (ADR-000216) | -003: dropped by the owner (2026-11-28); answered by the built-in automation server (sessions, multiplexing, loopback TCP, discovery, the command line) on one dispatch path (ADR-000235) |
+| Independent references for every solver | L | most solvers had closed-form tests; nothing enforced it | -011: a registry of 71 entries checked against the catalogs; seven references added; one experimental coupling a stated gap (ADR-000240) |
+| Dimensional consistency, conservation across solvers | L | per suite | -011: every declared unit parsed (the split-ring "Ohm" fixed); every converter's balance checked |
 | GPU comparisons | X | skipped (the GPU's memory) | - |
 | Hardware (ALSA, SDR) | L | null device; discovery only | - |
 
@@ -129,6 +131,15 @@ There is no in-application video recording: by design, recording is external
 (`VIDEO_PRODUCTION_GUIDE.md`). No demonstration was added after
 REQ-CHAT-20261126-010, so 21 of 38 documented features have none. The flagship
 scenarios are assessed in `docs/demos/DEMONSTRATION_READINESS.md`.
+
+REQ-CHAT-20261128-011 (Part XI) added:
+- the frames, exports and captions a recording needs (ADR-000240): frames at a
+  fixed rate tied to their steps, read-only exports into the run folder, and
+  captions with their provenance;
+- the three flagship scenarios as checked files (`docs/demos/DEMO_SCENARIOS.md`):
+  the bell is not ready, the metamaterial and the pendulum are partly ready.
+
+A timeline for transients, and the demonstrations themselves, are later phases'.
 
 ## Phase plan
 

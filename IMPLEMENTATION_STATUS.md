@@ -10,7 +10,47 @@ states:
 * **Deferred** — deliberately left to a later milestone, with the reason.
 
 Milestones and the requests that deliver them are in
-`docs/architecture/roadmap.md`. Last updated for REQ-CHAT-20261126-009.
+`docs/architecture/roadmap.md`. Last updated for REQ-CHAT-20261128-011.
+
+## Five categories (Prompt 27, Part XII)
+
+Every capability is in one of five categories. The states above map onto them:
+
+| Category | States | Rule |
+|---|---|---|
+| 1. Implemented and verified | Tested, with an independent reference (`docs/verification/REFERENCE_RESULTS.md`) | a solver's result is compared with a closed form, a benchmark or a second method |
+| 2. Implemented with limitations | Tested or Partial, with the limitation in the notes | the limitation is stated where the result is shown |
+| 3. Architecturally prepared, not implemented | Partial or Missing, where an interface, a record or a refusal exists but no physics | never described as working; refused with the reason when used |
+| 4. Dependent on unavailable external software | Partial, with the software named | runs only when the software is found; nothing is installed for it |
+| 5. Not supported | Missing or Deferred | stated, not hidden |
+
+Architectural preparation is never described as completed scientific functionality.
+
+### Milestone 27 capabilities by category
+
+| Capability | Category | Notes |
+|---|---|---|
+| Layered 3D solids, explicit interfaces, 3D conduction (ADR-000232) | 1 | Lamé, Timoshenko, logarithmic conduction |
+| Piezoelectric continuum, thermoelectric couple, single-diode cell (ADR-000233) | 1 | uniform-field, constant-property, Lambert-W closed forms |
+| Magnetostrictive rod and coil | 2 | verified against a time integration and closed forms; linear about the bias; no hysteresis, saturation or eddy currents |
+| Tensor material fields, microstructure statistics (ADR-000234) | 1 | fields read by the 3D solids |
+| Atomistic bridge: in-house static lattice and NVE dynamics | 2 | Lennard-Jones only; NVE with equipartition and dt^2 drift |
+| LAMMPS and GROMACS adapters | 4 | decks written and parsed; run only when the engine is found; none is installed |
+| Built-in automation server, one dispatch path (ADR-000235) | 1 | verified in the package and on clean machines |
+| C++ gRPC transport | 5 | dropped by the owner; the grpcio bridge is an optional gateway |
+| Manufacturing-aware, multi-objective design (ADR-000236) | 2 | process windows and tolerances; no process simulation |
+| 3D material view, STEP / STL export, Matter editor (ADR-000237) | 2 | faceted STEP checked structurally (no STEP reader installed); the magnetic field is refused |
+| Laboratory in every measurement domain, energy by domain (ADR-000238) | 2 | magnetic and optical models are standalone devices; no optical spectra, no flux-density model |
+| Linux ZIP verified on clean machines (ADR-000239) | 2 | x86-64, glibc 2.38+; no real GPU desktop or native Wayland tested |
+| Independent references, dimensional and conservation checks (ADR-000240) | 1 | 71 entries; one stated gap |
+| Thermal conductivity as a function of temperature in the coupled engine | 2 | experimental: evaluated, no independent coupled reference |
+| Planned couplings (acoustic pressure on structures, Lorentz force, radiation pressure, magnetic loss, piezoelectric in the engine, fluid-structure) | 3 | registered and refused by validation |
+| Material-state models marked not implemented (fracture propagation, fatigue, finite-strain plasticity, hyperelasticity, nonlinear dielectrics, nonlinear optics and acoustics, chemistry) | 3 | model cards only; refused |
+| Flagship scenarios (electric bell, metamaterial, pendulum) and the recording infrastructure | 3 / 1 | scenarios prepared and checked, not built; captions, exports and frames verified |
+| A timeline playing transients with their plots; scene animation | 3 | planned (Prompts 28-29) |
+| A ledger for full-wave fields | 3 | planned |
+| Hardware outputs, SDR device modules, real GPU drivers | 4 | null device and discovery only; containers use software rendering |
+| Bayesian calibration, NetCDF / TDMS / image imports, Windows and macOS packages, glibc below 2.38 | 5 | not supported |
 
 ## Application foundation (V0.1) — `docs/requirements/application_foundation.md`
 
@@ -576,4 +616,8 @@ milestones below.)
 | Decision-number integrity (ADR-000217 recorded as unused) | Tested | numbers are never reused |
 | The deployment process and a concrete package lane (validate, clean-machine) | Tested | the process change approved by the owner (ADR-000230); both groups passed on the ZIP of commit `642f1cf` (REQ-CHAT-20261128-010, ADR-000239); publishing the LGPL sources beside a release is the owner's release step |
 | Demonstration readiness audit (electric bell, energy-focusing metamaterial, resonant pendulum) | Tested | the audit; the scenarios depend on phases 3-10 (`docs/demos/DEMONSTRATION_READINESS.md`) |
+| Flagship scenario files, each stage's capability checked against the catalogs (REQ-CHAT-20261128-011) | Tested | `demos/scenarios/*.json`, `DemoScenarios.*`; the bell not ready, the metamaterial and the pendulum partly ready (`docs/demos/DEMO_SCENARIOS.md`) |
+| Recording infrastructure: captions with provenance, read-only exports into the run folder, frames at a fixed rate | Tested | `DemoStudioTest.CaptionsExportsAndFramesAreRecordedWithTheRun`; the video is assembled outside the application; no transient timeline |
+| An independent reference for every solver, analysis, model and coupling | Tested | 71 entries checked against the live catalogs (`ReferenceResults.*`, `docs/verification/REFERENCE_RESULTS.md`); seven added by the audit; one experimental coupling a stated gap |
+| Dimensional consistency of every declared unit; conservation of every energy converter | Tested | `DimensionalConsistency.*`, `Conservation.*`; found and fixed the split-ring resistance's "Ohm" (`docs/verification/TEST_COVERAGE.md`) |
 

@@ -1,6 +1,6 @@
 # Python API, Scripting, Automation, Plugins, In-App Help and Demonstrations
 
-**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..010`
+**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..012`
 **Source:** REQ-CHAT-20261126-010 (Prompt 14, "Python API, scripting, automation, extensibility, comprehensive HTML help and demonstrations")
 **Refines:** `product.md` (scripting and automation), `optimization.md` RES-OPT-024 (JSON / CSV exchange for Python, kept)
 **Decisions:** ADR-000215
@@ -312,3 +312,33 @@ automation. *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStat
 `demos/` (profiles, sequences, presenter notes, assets, screenshots, reports,
 manifest); fixed window sizes and unattended runs for recording.
 *Verification:* `Demo.EveryBundledDemonstration...`; `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
+
+### RES-DEMO-011 — Flagship scenarios with checked readiness
+
+The flagship demonstrations planned for the next phase are scenario files
+(`demos/scenarios/*.json`): the electric bell, the energy-focusing metamaterial
+and the resonant pendulum. Each file names:
+- each stage, with its status (available, partial, missing) and the
+  capabilities it would use; a stage that is not available says what is
+  needed and where it is planned;
+- every support the milestone lists, with its status and how it is met;
+- the rules on measured and synthetic data.
+
+Each capability is checked against the application's catalogs. A missing stage
+naming something that exists fails. No scenario is ready while a stage is not
+available. (REQ-CHAT-20261128-011, ADR-000240)
+*Verification:* `DemoScenarios.*`; `docs/demos/DEMO_SCENARIOS.md`.
+
+### RES-DEMO-012 — Recording: captions, exports and frames
+
+- **Captions.** A step's caption states its provenance (computed, idealized,
+  synthetic, measured, explanatory), is shown in the status bar and is
+  recorded in the manifest.
+- **Exports.** `export` steps write read-only automation calls into the run
+  folder, with their SHA-256 in the manifest; mutating methods are refused.
+- **Frames.** `--demo-frames` captures the window at a fixed rate, at the size
+  it had at the start, each frame tied to its time and step.
+- **Application output.** The manifest states that the run folder holds only
+  application output.
+*Verification:* `DemoStudioTest.CaptionsExportsAndFramesAreRecordedWithTheRun`, `Demo.CaptionsStateTheirProvenanceAndExportsStayInTheRunFolder`;
+`docs/demos/VIDEO_PRODUCTION_GUIDE.md`.

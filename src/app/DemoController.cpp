@@ -1,4 +1,8 @@
 #include "DemoController.h"
+#ifdef RESONANT_HAVE_AUTOMATION_API
+#include "Dispatcher.h"
+#include "JsonCall.h"
+#endif
 
 #include "AcousticController.h"
 #include "AcousticsPanel.h"
@@ -31,10 +35,12 @@
 #include "project/ProjectSerializer.h"
 
 #include <QApplication>
+#include <cmath>
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
 #include <QPainter>
 #include <QStandardPaths>
 #include <QStatusBar>
@@ -97,6 +103,7 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
+    connect(&frameTimer_, &QTimer::timeout, this, [this] { captureFrame(); });
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
 }
 
@@ -163,6 +170,15 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     runDirectory_ = QDir(outputDirectory_).absoluteFilePath(qs(profile ? profile->id : sequence.id) + QLatin1Char('-') + stamp);
     QDir().mkpath(runDirectory_);
     manifestPath_.clear();
+    runStart_ = std::chrono::steady_clock::now();
+    frameIndex_ = json::array();
+    if (frameRate_ > 0.0) {
+        frameSize_ = window_.size();
+        QDir().mkpath(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames")));
+        frameTimer_.setTimerType(Qt::PreciseTimer);
+        frameTimer_.start(static_cast<int>(std::lround(1000.0 / frameRate_)));
+        captureFrame();
+    }
     logInfo("demo", "started " + (profile ? profile->id : sequence.id) + (attended ? " (presenter)" : " (unattended)"));
     emit runStarted();
     emit stateChanged();
@@ -200,9 +216,15 @@ void DemoController::runStep()
     record.id = step.id;
     record.action = step.action;
     record.startedUtc = utcNowIso8601();
+    record.caption = step.caption;
+    record.provenance = step.provenance;
     run_.steps.push_back(record);
     if (!step.notes.empty())
         run_.notes.push_back(step.id + ": " + step.notes);
+    // The caption is application output: shown in the status bar (and so in screenshots and frames).
+    caption_ = step.caption.empty() ? QString() : QStringLiteral("[%1] %2").arg(qs(step.provenance), qs(step.caption));
+    if (!caption_.isEmpty())
+        window_.statusBar()->showMessage(caption_);
     emit stepStarted(index_);
     emit stateChanged();
     const json& p = step.params;
@@ -233,6 +255,8 @@ void DemoController::runStep()
         status = doPromote(p, result);
     else if (a == "experiment-data")
         status = doExperimentData(p, result);
+    else if (a == "export")
+        status = doExport(p, step, result);
     else if (a == "presenter")
         window_.setPresenterMode(p.value("on", true));
     else if (a == "expect")
@@ -316,6 +340,10 @@ void DemoController::finishRun(const QString& status, const QString& message)
     run_.status = status.toStdString();
     run_.message = message.toStdString();
     run_.finishedUtc = utcNowIso8601();
+    finishFrames();
+    if (!caption_.isEmpty())
+        window_.statusBar()->clearMessage();
+    caption_.clear();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
     exportManifest(manifestPath_);
     logInfo("demo", "finished " + run_.sequenceId + ": " + run_.status + (message.isEmpty() ? "" : " - " + message.toStdString()));
@@ -685,6 +713,94 @@ Status DemoController::doExperimentData(const json& p, json& result)
         return Status::success();
     }
     return Status::failure("unknown experiment-data operation '" + op + "'");
+}
+
+// A read-only call of the automation contract, its JSON response written into the run folder:
+// the numbers a recording shows, exported by the same dispatch path every client uses.
+Status DemoController::doExport(const json& p, const DemoStep& step, json& result)
+{
+#ifdef RESONANT_HAVE_AUTOMATION_API
+    std::string method = str(p, "method");
+    if (method.empty())
+        return Status::failure("an export names a method");
+    if (method.front() != '/')
+        method = "/resonant.v1." + (method.find('/') == std::string::npos ? method : method.substr(0, method.find('/'))) +
+                 (method.find('/') == std::string::npos ? std::string() : method.substr(method.find('/')));
+    resonant::automation_api::Dispatcher dispatcher(window_.controller().session(), {}, static_cast<std::uint32_t>(resonant::services::Permission::Read));
+    bool known = false;
+    for (const auto& m : dispatcher.methods())
+        if (m.method == method) {
+            known = true;
+            if (m.permission != resonant::services::Permission::Read || m.mutating)
+                return Status::failure("an export only reads: " + method + " changes the project or needs more than read permission");
+        }
+    if (!known)
+        return Status::failure("the automation contract has no method " + method);
+    const json request = p.value("request", json::object());
+    const auto reply = resonant::automation_api::callJson(dispatcher, method, request.dump(), resonant::services::Interface::Gui);
+    if (reply.status != 0)
+        return Status::failure(method + " answered status " + std::to_string(reply.status) + ": " + reply.json.substr(0, 300));
+    const QString file = QDir(runDirectory_).absoluteFilePath(qs(str(p, "file")));
+    QFile out(file);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return Status::failure("the export could not be written");
+    const QByteArray bytes = QByteArray::fromStdString(json::parse(reply.json).dump(2));
+    out.write(bytes);
+    out.close();
+    RunExport e;
+    e.step = step.id;
+    e.file = str(p, "file");
+    e.method = method;
+    e.sha256 = sha256OfFile(file.toStdString());
+    e.bytes = static_cast<std::uint64_t>(bytes.size());
+    run_.exports.push_back(e);
+    result = {{"file", e.file}, {"method", method}, {"bytes", e.bytes}, {"sha256", e.sha256}};
+    return Status::success();
+#else
+    (void)p;
+    (void)step;
+    (void)result;
+    return Status::failure("this build has no automation API: exports are not available");
+#endif
+}
+
+void DemoController::captureFrame(bool final)
+{
+    if ((!running_ && !final) || frameRate_ <= 0.0)
+        return;
+    const int index = static_cast<int>(frameIndex_.size());
+    const QString name = QStringLiteral("frame-%1.png").arg(index, 6, 10, QLatin1Char('0'));
+    QImage image = window_.grab().toImage();
+    if (image.size() != frameSize_ && frameSize_.isValid()) {
+        // A video needs one frame size: a window that changed size is scaled into the first frame's size, centred.
+        QImage canvas(frameSize_, QImage::Format_RGB32);
+        canvas.fill(Qt::black);
+        const QImage scaled = image.scaled(frameSize_, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        QPainter painter(&canvas);
+        painter.drawImage((frameSize_.width() - scaled.width()) / 2, (frameSize_.height() - scaled.height()) / 2, scaled);
+        painter.end();
+        image = canvas;
+    }
+    image.save(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/") + name));
+    const double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
+    const std::string stepId = index_ < 0 ? std::string("start") : index_ >= stepCount() || final ? std::string("end") : sequence_.steps[static_cast<size_t>(index_)].id;
+    frameIndex_.push_back({{"frame", name.toStdString()}, {"seconds", t}, {"step", stepId}, {"caption", caption_.toStdString()}});
+}
+
+void DemoController::finishFrames()
+{
+    if (!frameTimer_.isActive() && frameIndex_.empty())
+        return;
+    frameTimer_.stop();
+    captureFrame(true);  // the final state
+    const QString index = QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/frames.json"));
+    QFile f(index);
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        f.write(QByteArray::fromStdString(json{{"fps", frameRate_}, {"frames", frameIndex_}}.dump(1)));
+    run_.frames = {{"fps", frameRate_}, {"count", frameIndex_.size()}, {"folder", "frames"}, {"index", "frames/frames.json"},
+                   {"size", json::array({frameSize_.width(), frameSize_.height()})},
+                   {"note", "captured at the nominal rate, each frame's actual time in the index; every frame has the window's size at the "
+                            "start (a resized window is scaled into it, centred)"}};
 }
 
 Status DemoController::doCapture(const json& p, const DemoStep& step, json& result)

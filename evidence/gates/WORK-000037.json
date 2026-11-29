@@ -1,0 +1,45 @@
+{
+ "work": "WORK-000037",
+ "runs": [
+  {
+   "at": "2026-11-29T02:09:37.178159+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000037",
+   "request": "2026-11-28-8-3-test-coverage-expand-testi-req-chat-20261128-011.md",
+   "request_id": "REQ-CHAT-20261128-011",
+   "request_fingerprint": "dd4c563e794ffe1826270906366e77fb0fba7d3f4580a748e7b61be7c51ec00e",
+   "request_code_paths": [
+    "demos/scenarios/electric-bell.json",
+    "demos/scenarios/energy-focusing-metamaterial.json",
+    "demos/scenarios/resonant-pendulum.json",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/core/coupling/MetamaterialAnalyses.cpp",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/Scenario.cpp",
+    "src/core/demo/Scenario.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_studio.cpp",
+    "tests/core/test_demo.cpp",
+    "tests/core/test_demo_scenarios.cpp",
+    "tests/core/test_dimensional_consistency.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261128T210206-1523474"
+   ],
+   "evidence": [
+    "VER-000039"
+   ],
+   "head": "bf4f184611ed5f04db67b0812957f25061a30b1e",
+   "agent_id": "agent-dev-20261126151713-76f632",
+   "fails": [],
+   "warns": [
+    "341 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -35,9 +35,11 @@ TEST(Demo, EveryBundledDemonstrationLoadsAndTellsItsStory)
         for (const auto& shot : d.profile.screenshots)
             EXPECT_TRUE(std::filesystem::exists(kSource / "help/src/images/screenshots" / shot)) << shot;
         // Every project a step opens exists.
-        for (const DemoStep& s : d.sequence.steps)
-            if (s.action == "open-project")
+        for (const DemoStep& s : d.sequence.steps) {
+            if (s.action == "open-project") {
                 EXPECT_TRUE(std::filesystem::exists(kSource / s.params["path"].get<std::string>()));
+            }
+        }
         domains.insert(d.profile.domain);
         // A round trip keeps the profile and the sequence.
         EXPECT_EQ(toJson(profileFromJson(toJson(d.profile)).take()), toJson(d.profile));
@@ -110,3 +112,25 @@ TEST(Demo, Sha256MatchesTheStandardTestVectors)
     EXPECT_EQ(sha256OfFile(file), "41edece42d63e8d9bf515a9ba6932e1c20cbc9f5a5d134645adb5db1b9737ea3");
     EXPECT_EQ(sha256OfFile(file.string() + "-missing"), "");
 }
+
+TEST(Demo, CaptionsStateTheirProvenanceAndExportsStayInTheRunFolder)
+{
+    const auto seq = [](nlohmann::json step) {
+        return sequenceFromJson({{"format", kSequenceFormat}, {"version", 1}, {"id", "t"}, {"steps", nlohmann::json::array({step})}});
+    };
+    EXPECT_TRUE(seq({{"id", "a"}, {"action", "pause"}, {"caption", {{"text", "computed now"}, {"provenance", "computed"}}}}));
+    EXPECT_FALSE(seq({{"id", "a"}, {"action", "pause"}, {"caption", "no provenance"}}));
+    EXPECT_FALSE(seq({{"id", "a"}, {"action", "pause"}, {"caption", {{"text", "x"}, {"provenance", "measured-ish"}}}}));
+    EXPECT_TRUE(seq({{"id", "e"}, {"action", "export"}, {"params", {{"method", "SceneService/GetSceneSnapshot"}, {"file", "scene.json"}}}}));
+    EXPECT_FALSE(seq({{"id", "e"}, {"action", "export"}, {"params", {{"method", "SceneService/GetSceneSnapshot"}, {"file", "../escape.json"}}}}));
+    EXPECT_FALSE(seq({{"id", "e"}, {"action", "export"}, {"params", {{"file", "x.json"}}}}));
+    // The manifest says what the run folder is: application output only.
+    DemoRun run;
+    run.exports.push_back({"e", "scene.json", "/resonant.v1.SceneService/GetSceneSnapshot", "abc", 3});
+    run.frames = {{"fps", 10.0}, {"count", 4}};
+    const auto j = toJson(run);
+    EXPECT_EQ(j["exports"][0]["file"], "scene.json");
+    EXPECT_EQ(j["frames"]["count"], 4);
+    EXPECT_NE(j["applicationOutput"].get<std::string>().find("application"), std::string::npos);
+}
+

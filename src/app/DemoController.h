@@ -19,6 +19,7 @@
 #include <QObject>
 #include <QSet>
 #include <QString>
+#include <QSize>
 #include <QTimer>
 
 #include <chrono>
@@ -59,6 +60,12 @@ public:
     const resonant::demo::DemoRun& lastRun() const { return run_; }
     QString manifestPath() const { return manifestPath_; }
     bool exportManifest(const QString& path) const;
+    // Frames of the window at a fixed rate during the next runs (0: none), into <run>/frames
+    // with frames.json tying each frame to its time and step (REQ-CHAT-20261128-011).
+    void setFrameRate(double framesPerSecond) { frameRate_ = framesPerSecond; }
+    double frameRate() const { return frameRate_; }
+    // The caption the running step shows (with its provenance), empty between steps.
+    QString currentCaption() const { return caption_; }
 
     // Where a project path of a step resolves (relative to the resource root).
     QString resolve(const QString& path) const;
@@ -91,6 +98,9 @@ private:
     resonant::Status doProjectAction(const nlohmann::json& p, nlohmann::json& result);
     resonant::Status doPromote(const nlohmann::json& p, nlohmann::json& result);
     resonant::Status doExperimentData(const nlohmann::json& p, nlohmann::json& result);
+    resonant::Status doExport(const nlohmann::json& p, const resonant::demo::DemoStep& step, nlohmann::json& result);
+    void captureFrame(bool final = false);
+    void finishFrames();
     bool beginRun(const nlohmann::json& p, QString& error);
     bool beginWorkflow(const nlohmann::json& p, QString& error);
     bool beginPython(const nlohmann::json& p, QString& error);
@@ -122,4 +132,10 @@ private:
     std::function<QString()> failureText_;
     int pythonRequest_ = 0;
     size_t consoleMark_ = 0;
+    double frameRate_ = 0.0;
+    QTimer frameTimer_;
+    std::chrono::steady_clock::time_point runStart_;
+    nlohmann::json frameIndex_ = nlohmann::json::array();
+    QSize frameSize_;  // every frame has the window's size at the start of the run
+    QString caption_;
 };

@@ -10,6 +10,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -36,7 +37,15 @@ struct DemoStep {
     FailureBehaviour onFailure = FailureBehaviour::Stop;
     std::string notes;       // presenter notes
     std::string screenshot;  // the screenshot this step illustrates (or captures)
+    // What the viewer is told during the step and where it comes from (REQ-CHAT-20261128-011):
+    // computed (by this run), idealized (a computed model with stated idealizations), synthetic
+    // (generated data, never a measurement), measured (a measured file or acquisition) or
+    // explanatory (words only, no number). Recorded in the manifest with the step.
+    std::string caption, provenance;
 };
+
+// The provenance vocabulary of a caption.
+const std::vector<std::string>& captionProvenances();
 
 struct DemoSequence {
     std::string id;
@@ -102,6 +111,13 @@ struct StepRun {
     std::string startedUtc;
     double seconds = 0.0;
     nlohmann::json result = nlohmann::json::object();  // what the step calculated or checked
+    std::string caption, provenance;
+};
+
+// A file a step wrote into the run folder (an `export`).
+struct RunExport {
+    std::string step, file, method, sha256;
+    std::uint64_t bytes = 0;
 };
 
 struct DemoRun {
@@ -115,6 +131,8 @@ struct DemoRun {
     std::string message;
     std::string startedUtc, finishedUtc;
     std::vector<StepRun> steps;
+    std::vector<RunExport> exports;
+    nlohmann::json frames = nlohmann::json::object();  // {fps, count, folder, index}: the frames captured at a fixed rate
 };
 nlohmann::json toJson(const DemoRun& run);
 

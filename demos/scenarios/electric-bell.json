@@ -1,0 +1,186 @@
+{
+ "format": "resonant.demo-scenario",
+ "version": 1,
+ "id": "electric-bell",
+ "title": "Electric bell",
+ "chain": "Bell excitation -> acoustic field -> Helmholtz resonance -> piezoelectric cantilever -> electrical output",
+ "readiness": "not ready",
+ "durationSeconds": [
+  60,
+  90
+ ],
+ "stages": [
+  {
+   "id": "bell-modes",
+   "title": "The bell's vibration modes from its geometry and material",
+   "status": "partial",
+   "capabilities": [
+    {
+     "kind": "matter-capability",
+     "id": "layered-solid"
+    },
+    {
+     "kind": "simulation-solver",
+     "id": "mechanics.fe"
+    }
+   ],
+   "needed": "the bell's profile and material as a project; a layered solid of revolution exists (ADR-000232) but no bell geometry",
+   "request": "Prompt 30 (the electric bell)"
+  },
+  {
+   "id": "radiated-sound",
+   "title": "The sound field the vibrating bell radiates",
+   "status": "partial",
+   "capabilities": [
+    {
+     "kind": "coupling-model",
+     "id": "mechanics.structure-to-acoustic.rayleigh"
+    },
+    {
+     "kind": "simulation-solver",
+     "id": "acoustic.fdtd"
+    }
+   ],
+   "needed": "radiation from a curved vibrating body; the Rayleigh coupling covers baffled plates only, and the full-wave solver has no structural source",
+   "request": "Prompt 30"
+  },
+  {
+   "id": "helmholtz-resonance",
+   "title": "A Helmholtz resonator tuned to the bell",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "functional-analysis",
+     "id": "acoustic.helmholtz"
+    },
+    {
+     "kind": "lab-model",
+     "id": "acoustic.helmholtz-gain"
+    },
+    {
+     "kind": "example",
+     "id": "resonance/a-helmholtz-resonator.resonant"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "field-drives-resonator",
+   "title": "The computed field driving the resonator",
+   "status": "missing",
+   "capabilities": [
+    {
+     "kind": "coupling-model",
+     "id": "acoustic.pressure-to-structure"
+    }
+   ],
+   "needed": "an acoustic load path from the computed field into the resonator and the cantilever (the coupling is planned, refused by validation)",
+   "request": "Prompt 30"
+  },
+  {
+   "id": "piezoelectric-cantilever",
+   "title": "A piezoelectric cantilever converting the motion",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "matter-capability",
+     "id": "harvester"
+    },
+    {
+     "kind": "matter-capability",
+     "id": "piezoelectric-solid"
+    },
+    {
+     "kind": "example",
+     "id": "matter/b-energy-converter.resonant"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "electrical-output",
+   "title": "Electrical power into a load",
+   "status": "available",
+   "capabilities": [
+    {
+     "kind": "matter-capability",
+     "id": "piezoelectric-solid"
+    },
+    {
+     "kind": "method",
+     "id": "MatterService/AnalyzeStack"
+    }
+   ],
+   "needed": "",
+   "request": ""
+  },
+  {
+   "id": "energy-ledger",
+   "title": "An energy ledger across the chain",
+   "status": "partial",
+   "capabilities": [
+    {
+     "kind": "method",
+     "id": "AccountingService/RunAccounting"
+    }
+   ],
+   "needed": "the bell's own stages in a conversion chain; the chain and its join checks exist, the bell's stages do not",
+   "request": "Prompt 30"
+  }
+ ],
+ "supports": {
+  "reproducible-setup": {
+   "status": "available",
+   "how": "the profile opens an example project; the manifest records its SHA-256 and the application version"
+  },
+  "deterministic-configuration": {
+   "status": "available",
+   "how": "solver settings are recorded in the manifest; seeded randomness; every demonstration runs in the tests"
+  },
+  "controlled-excitation": {
+   "status": "available",
+   "how": "sequence steps set sources, drives and loads through application commands (project-action, workflow)"
+  },
+  "observable-quantities": {
+   "status": "available",
+   "how": "run steps record their results in the manifest; export steps write them out"
+  },
+  "synchronized-visualization": {
+   "status": "partial",
+   "how": "fixed cameras, layouts and captions per step; no timeline that plays a transient with its plots in step"
+  },
+  "simulation-measurement-comparison": {
+   "status": "missing",
+   "how": "no measured bell exists; a comparison needs a measured file of a real bell (never synthetic data presented as a measurement)"
+  },
+  "energy-accounting": {
+   "status": "partial",
+   "how": "conversion chains and ledgers check each stage and join; the bell's acoustic stages are missing"
+  },
+  "exportable-results": {
+   "status": "available",
+   "how": "export steps write read-only automation calls (results, ledgers, comparisons) into the run folder with their SHA-256 in the manifest"
+  },
+  "screenshots": {
+   "status": "available",
+   "how": "capture steps with annotated copies"
+  },
+  "interaction-traces": {
+   "status": "partial",
+   "how": "the manifest records every step with its time, outcome, caption and provenance; input events (mouse, keys) are not traced"
+  },
+  "video-recording": {
+   "status": "available",
+   "how": "--demo-frames captures the window at a fixed rate into the run folder, each frame tied to its time and step in frames/frames.json; the video is assembled outside the application (VIDEO_PRODUCTION_GUIDE.md)"
+  }
+ },
+ "rules": [
+  "Every number shown is computed in the run; a measurement appears only from a measured file or a live acquisition, never synthesized to look like one.",
+  "Synthetic data, where used to show a method, is captioned synthetic on screen and in the manifest.",
+  "Each step's caption states its provenance: computed, idealized, synthetic, measured or explanatory.",
+  "A stage that has no model is not shown as if it had one: the demonstration is built only when its stages are available.",
+  "The run folder holds only application output; post-production graphics are added outside it and are not application output."
+ ]
+}

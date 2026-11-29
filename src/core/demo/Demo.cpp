@@ -33,8 +33,15 @@ const std::vector<std::string>& stepActions()
         "presenter",      // params: on (bool)
         "project-action", // params: id (a workflow action: scene.set, em.steer, acoustics.focus, ...), params; one undoable change
         "experiment-data",// params: op (import-touchstone | compare), experiment, file; labelled measured or synthetic data
+        "export",         // params: method (a read-only method of the automation contract), request (its JSON), file (in the run folder)
     };
     return actions;
+}
+
+const std::vector<std::string>& captionProvenances()
+{
+    static const std::vector<std::string> p = {"computed", "idealized", "synthetic", "measured", "explanatory"};
+    return p;
 }
 
 namespace {
@@ -70,6 +77,19 @@ Status DemoSequence::validate() const
         if (s.action == "open-project")
             if (Status st = need("path"); !st)
                 return st;
+        if (s.action == "export") {
+            for (const char* key : {"method", "file"})
+                if (Status st = need(key); !st)
+                    return st;
+            const std::string file = s.params.value("file", std::string());
+            if (file.empty() || file.find("..") != std::string::npos || file.front() == '/' || file.find('/') != std::string::npos)
+                return Status::failure(id + "/" + s.id + ": an export's file is a plain name inside the run folder");
+        }
+        if (!s.caption.empty()) {
+            const auto& provenances = captionProvenances();
+            if (std::find(provenances.begin(), provenances.end(), s.provenance) == provenances.end())
+                return Status::failure(id + "/" + s.id + ": a caption states its provenance (computed, idealized, synthetic, measured or explanatory)");
+        }
         if (s.action == "workspace")
             if (Status st = need("panel"); !st)
                 return st;
@@ -144,6 +164,11 @@ Result<DemoSequence> sequenceFromJson(const json& j)
             d.onFailure = f == "continue" ? FailureBehaviour::Continue : FailureBehaviour::Stop;
             d.notes = step.value("notes", std::string());
             d.screenshot = step.value("screenshot", std::string());
+            if (step.contains("caption")) {
+                const json& c = step["caption"];
+                d.caption = c.is_string() ? c.get<std::string>() : c.value("text", std::string());
+                d.provenance = c.is_object() ? c.value("provenance", std::string()) : std::string();
+            }
             s.steps.push_back(std::move(d));
         }
         if (Status st = s.validate(); !st)
@@ -166,6 +191,8 @@ json toJson(const DemoSequence& s)
             step["notes"] = d.notes;
         if (!d.screenshot.empty())
             step["screenshot"] = d.screenshot;
+        if (!d.caption.empty())
+            step["caption"] = {{"text", d.caption}, {"provenance", d.provenance}};
         steps.push_back(step);
     }
     return {{"format", kSequenceFormat}, {"version", kFormatVersion}, {"id", s.id}, {"sequenceVersion", s.version}, {"name", s.name}, {"steps", steps}};
@@ -319,8 +346,16 @@ json toJson(const DemoRun& r)
 {
     json steps = json::array();
     for (const StepRun& s : r.steps)
-        steps.push_back({{"id", s.id}, {"action", s.action}, {"outcome", toString(s.outcome)}, {"message", s.message},
-                         {"startedUtc", s.startedUtc}, {"seconds", s.seconds}, {"result", s.result}});
+    {
+        json step{{"id", s.id}, {"action", s.action}, {"outcome", toString(s.outcome)}, {"message", s.message},
+                  {"startedUtc", s.startedUtc}, {"seconds", s.seconds}, {"result", s.result}};
+        if (!s.caption.empty())
+            step["caption"] = {{"text", s.caption}, {"provenance", s.provenance}};
+        steps.push_back(step);
+    }
+    json exports = json::array();
+    for (const RunExport& e : r.exports)
+        exports.push_back({{"step", e.step}, {"file", e.file}, {"method", e.method}, {"sha256", e.sha256}, {"bytes", e.bytes}});
     return {{"format", kRunFormat},
             {"version", kFormatVersion},
             {"profile", r.profileId},
@@ -335,7 +370,13 @@ json toJson(const DemoRun& r)
             {"message", r.message},
             {"startedUtc", r.startedUtc},
             {"finishedUtc", r.finishedUtc},
-            {"steps", steps}};
+            {"steps", steps},
+            {"exports", exports},
+            {"frames", r.frames},
+            // What this folder holds (REQ-CHAT-20261128-011): only application output. Graphics,
+            // titles or music added in post-production are not in it and are not application output.
+            {"applicationOutput", "everything in this run folder - the manifest, screenshots and their annotated copies, exports and frames - "
+                                  "was produced by the application during this run; post-production additions are not in it"}};
 }
 
 // --- SHA-256 (FIPS 180-4), for the project version recorded in a run manifest.

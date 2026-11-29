@@ -56,4 +56,6 @@ save). Sessions, transactions and streams stay with programmatic clients.
 `McpAdapter` needs no MCP SDK: `AutomationApiTests.test_mcp_tools_follow_the_permission_levels`
 checks the offered tools, their schemas, refusals by level, dry runs, invalid
 arguments and the audit records. `serve_stdio` uses the `mcp` package
-(1.25 here) when present.
+(1.25 here) when present. `resonant --check-essentials` lists the MCP adapter's
+tools through the built-in server: 98 with the default permissions. It runs in
+the package's validation and on every clean machine (RES-DIST-016).

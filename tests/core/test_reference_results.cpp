@@ -1,0 +1,404 @@
+// Independent references (REQ-CHAT-20261128-011, RES-VAL-001, ADR-000240): every solver,
+// analysis, model and coupling the application offers names at least one test that compares
+// its result with an independently calculated value - a closed form, a published benchmark
+// or an independent implementation (a different method computing the same quantity).
+// Laboratory models that only pass a solver through name that solver's reference; models that
+// only read a stored record calculate nothing. An experimental coupling may be listed as a gap,
+// and the gap is stated. The registry below is checked against the live catalogs: a new entry
+// without a reference fails here.
+//
+// The remaining tests are the references the audit found missing.
+#include "MatterFixture.h"
+
+#include "coupling/CouplingModels.h"
+#include "coupling/FunctionalAnalyses.h"
+#include "coupling/LaboratoryModels.h"
+#include "coupling/MaterialStateModels.h"
+#include "coupling/MatterAnalyses.h"
+#include "coupling/MultiscaleDerivations.h"
+#include "functional/Analysis.h"
+#include "mechanics/Damage.h"
+#include "mechanics/Magnetostrictive.h"
+#include "multiscale/Representation.h"
+#include "services/Services.h"
+#include "services/Session.h"
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <complex>
+#include <filesystem>
+#include <map>
+#include <set>
+
+using namespace matter_test;
+
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+
+struct Reference {
+    const char* catalog;
+    const char* id;
+    const char* test;       // Suite.Name ("" only for a stated gap)
+    const char* kind;       // closed-form, published-benchmark, independent-implementation, delegates, record, none
+    const char* delegatesTo;  // catalog/id whose reference applies (kind delegates)
+    const char* reference;
+};
+
+const std::vector<Reference>& registry()
+{
+    static const std::vector<Reference> r = {
+    {"matter", "laminate", "MatterMechanics.BilayerStiffnessNeutralAxisAndVoigtModulus", "closed-form", "", "hand-derived bilayer: Voigt modulus, neutral axis and EI by the parallel-axis theorem"},
+    {"matter", "modes", "MatterMechanics.CantileverAndPlateModes", "closed-form", "", "Euler-Bernoulli cantilever roots and Navier plate frequency"},
+    {"matter", "harvester", "MatterMechanics.OptimumLoadAndWeakCoupling", "closed-form", "", "weak-coupling optimum load R omega C = 1; Rayleigh static-shape frequency ratio"},
+    {"matter", "thermal", "MatterAnalyses.TheThermalBarrierInSeriesWithItsContactResistance", "closed-form", "", "hand series sum of t/k plus the contact resistance"},
+    {"matter", "electromagnetic", "LayeredMedia.ASingleInterfaceGivesTheFresnelCoefficients", "closed-form", "", "Fresnel coefficients r = (1 - n)/(1 + n)"},
+    {"matter", "coupled-engine", "MatterCoupling.TheBarrierStackRunsInTheCoupledEngine", "closed-form", "", "series heat flux 500/(sum t/k + Rc) and the interface jump"},
+    {"matter", "layered-solid", "LayeredSolid.ThickCylinderUnderInternalPressureMatchesLame", "closed-form", "", "plane-strain Lame solution"},
+    {"matter", "layered-solid-thermal", "LayeredSolid.RadialConductionThroughACoatedPipeMatchesTheLogarithmicProfile", "closed-form", "", "cylindrical conduction with a contact resistance"},
+    {"matter", "piezoelectric-solid", "PiezoelectricSolid.AFreePlateUnderVoltageStrainsByItsD33AndD31", "closed-form", "", "uniform-field piezoelectric solution: -d33 V, -d31 V L/t, the charge"},
+    {"simulation", "acoustic.freefield.analytical", "AcousticPropagation.SingleSourceSphericalSpreading", "closed-form", "", "point-source amplitude A (1 m)/r"},
+    {"simulation", "acoustic.reflector.kirchhoff", "ReflectorModel.LargeFlatRigidPlateActsAsAnImageSource", "closed-form", "", "the mirror-image point source exp(-jkr)/r"},
+    {"simulation", "acoustic.fdtd", "FdtdPropagation.LineSourceIn2DFollowsTheHankelFunction", "closed-form", "", "2D line source (rho S/4)|H0(2)(kr)|"},
+    {"simulation", "mechanics.fe", "MechanicalPlate.ClampedPlateAndCentralLoadMatchClassicalCoefficients", "published-benchmark", "", "Leissa clamped plate 35.99; Timoshenko central-load deflection"},
+    {"simulation", "em.analytical", "EmAntennas.ThinDipoleImpedanceAndPatternMatchTheClassicalValues", "closed-form", "", "induced-EMF dipole impedance 73.08 + j42.51 ohm, directivities"},
+    {"simulation", "em.yee", "EmYee.PECCylinderScatteringMatchesTheSeriesSolutionAndConvergesWithRefinement", "closed-form", "", "Bessel/Hankel series of a PEC cylinder"},
+    {"multiscale", "rve.thermal-conductivity", "MultiscaleDerivations.TheArrangementNotTheFractionSetsTheConductivity", "closed-form", "", "layered RVE: exact series and parallel conductivities"},
+    {"multiscale", "atomistic.elastic-constants", "Atomistic.ElasticConstantsObeyCauchyAndGiveKittelsBulkModulus", "independent-implementation", "", "bulk modulus from brute-force lattice sums; Kittel's value"},
+    {"multiscale", "atomistic.md-nve", "Atomistic.NveDynamicsConservesEnergyWithTheTimeStepSquared", "closed-form", "", "equipartition (mean temperature half the initial) besides energy conservation with dt^2"},
+    {"functional", "em.cavity.rectangular", "FunctionalExamples.MicrowaveCavityMatchesTheClosedFormsAndLosses", "closed-form", "", "TE101 frequency, wall Q and fill Q"},
+    {"functional", "optics.resonator.two-mirror", "FunctionalExamples.OpticalResonatorStabilityModesAndSweep", "closed-form", "", "g-parameters, waist, free spectral range, finesse"},
+    {"functional", "acoustic.horn", "AcousticHorn.AnExponentialHornWithItsOutgoingLoadIsTheInfiniteHorn", "closed-form", "", "infinite exponential horn throat impedance"},
+    {"functional", "mechanics.modal", "FunctionalExamples.MechanicalResonatorMatchesEulerBernoulliReusesItsMeshAndHasTheLengthSensitivity", "closed-form", "", "Euler-Bernoulli first mode; d ln f/d ln L = -2"},
+    {"functional", "em.periodic.layers", "FunctionalExamples.UnitCellGapMatchesTheQuarterWaveDesignAndTheStack", "closed-form", "", "quarter-wave gap centre and width (4/pi) asin((n1-n2)/(n1+n2))"},
+    {"functional", "mechanics.periodic-rod", "MechanicalExamples.G_PeriodicRodHasTheStopBandsOfItsBlochAnalysisAndTransmitsNothingInThem", "closed-form", "", "the closed-form rod dispersion's stop bands"},
+    {"functional", "multiphysics.coupled-slab", "CoupledValidation.MicrowaveAbsorptionHeatsASlab", "independent-implementation", "", "double quadrature of the exact absorption profile with Robin faces"},
+    {"functional", "acoustic.helmholtz", "ResonanceExamples.HelmholtzResonatorMatchesItsClosedFormAndTheDuctModel", "closed-form", "", "f0 = (c/2 pi) sqrt(S/(V Leff)); the stepped-duct model"},
+    {"functional", "mechanics.cantilever-resonator", "ResonanceExamples.CantileverResonatorMatchesBeamTheoryAndItsRingDown", "closed-form", "", "Euler-Bernoulli f1 and Q = 1/eta"},
+    {"functional", "mechanics.coupled-cantilevers", "ResonanceExamples.CoupledCantileversSplitExchangeEnergyAndAvoidCrossingWhenDetuned", "closed-form", "", "the two-degree-of-freedom closed form"},
+    {"functional", "acoustic.coupled-helmholtz", "ResonanceExamples.CoupledHelmholtzResonatorsMatchTheTwoByTwoClosedForm", "closed-form", "", "roots of the 2x2 acoustic circuit"},
+    {"functional", "mechanics.mass-in-mass-lattice", "MetamaterialExamples.MassInMassGapComesFromTheCoreResonance", "closed-form", "", "core resonance and gap edge f2 sqrt(1 + m2/m1)"},
+    {"functional", "acoustic.resonator-duct", "ResonatorDuct.TheCellIsReciprocalAndLongWavesAreSlowed", "closed-form", "", "effective-medium speed c0/sqrt(1 + V/(S a))"},
+    {"functional", "em.layered-effective-medium", "MetamaterialExamples.LayeredAnisotropyMatchesTheExplicitLayersInsideItsValidity", "closed-form", "", "Wiener bounds eps_par and eps_perp; explicit multilayer transfer matrices"},
+    {"functional", "em.split-ring-array", "SplitRing.CircuitValuesFollowTheFormulas", "closed-form", "", "the ring's inductance and gap capacitance formulas (no full-wave reference)"},
+    {"functional", "thermal.layered-conductivity", "MetamaterialExamples.LayeredThermalTensorMatchesFiniteVolumes", "closed-form", "", "parallel and series means; a finite-volume solve of the explicit layers"},
+    {"functional", "mechanics.damaged-cantilever", "DamagedBeam.UndamagedModesMatchEulerBernoulli", "closed-form", "", "Euler-Bernoulli modes of the undamaged beam"},
+    {"coupling", "em.absorption-to-heat", "CoupledValidation.MicrowaveAbsorptionHeatsASlab", "closed-form", "", "steady conduction with the exact absorption profile"},
+    {"coupling", "thermal.temperature-to-em-properties", "CoupledValidation.TemperatureDependentLossConvergesToTheLumpedFixedPoint", "independent-implementation", "", "a scalar lumped fixed point solved by bisection"},
+    {"coupling", "thermal.expansion", "CoupledValidation.UniformHeatingExpandsAndStressesTheColumn", "closed-form", "", "constrained and free thermal expansion"},
+    {"coupling", "thermal.temperature-to-mechanical-properties", "CoupledValidation.TemperatureDependentModulusScalesTheThermalStress", "closed-form", "", "sigma = -(E0 + slope dT) alpha dT/(1 - nu)"},
+    {"coupling", "mechanics.deformation-to-geometry", "StateEvolution.ThermoMechanicalStressFollowsTheTemperature", "closed-form", "", "updated thickness d (1 + alpha dT (1+nu)/(1-nu))"},
+    {"coupling", "thermal.uniform-expansion", "CavityHeating.FeedbackConvergesToTheLumpedFixedPoint", "independent-implementation", "", "a scalar fixed point with the cavity re-analysed by bisection"},
+    {"coupling", "mechanics.structure-to-acoustic.rayleigh", "MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis", "closed-form", "", "baffled piston far field rho omega^2 w A/(2 pi r)"},
+    {"material-state", "mechanics.j2.point", "Plasticity.ElasticThenHardeningAgainstTheBilinearLaw", "closed-form", "", "the bilinear law written in the test; tangent E H/(E+H)"},
+    {"material-state", "mechanics.j2.bar", "Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress", "closed-form", "", "the analytic two-segment bar P(u), first yield and residual displacement"},
+    {"material-state", "mechanics.damaged-cantilever", "DamagedBeam.UndamagedModesMatchEulerBernoulli", "closed-form", "", "Euler-Bernoulli frequencies and tip stiffness 3EI/L^3 of the undamaged beam"},
+    {"material-state", "mechanics.viscoelastic.sls", "Viscoelasticity.RelaxationIsExactAndACycleDissipatesPiEps2LossModulus", "closed-form", "", "step relaxation and the loss per cycle pi eps0^2 E''"},
+    {"material-state", "thermal.phase-change.slab", "PhaseChange.TheMeltFrontFollowsTheStefanSolution", "closed-form", "", "the one-phase Stefan (Neumann) solution"},
+    {"material-state", "em.preisach", "Hysteresis.TheAscendingBranchAndTheMajorLoopFollowTheClosedForm", "closed-form", "", "uniform-density Preisach branch and loop area (4/3) Ms Hs"},
+    {"material-state", "coupled.evolution", "StateEvolution.EachStepContinuesFromThePreviousTemperature", "closed-form", "", "adiabatic heating T0 + q t/(rho c) at every step"},
+    {"lab", "resonator.lumped", "LaboratoryModels.ResonatorLayeredAndJ2PredictionsAreTheSolvers", "closed-form", "", "|receptance| = 1/|k - m w^2 + i c w|"},
+    {"lab", "em.layered-reflection", "LaboratoryModels.ResonatorLayeredAndJ2PredictionsAreTheSolvers", "delegates", "matter/electromagnetic", "equals the layered transfer-matrix solution, itself checked against the Fresnel coefficients"},
+    {"lab", "thermal.evolution-probe", "LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision", "delegates", "material-state/coupled.evolution", "equals the coupled evolution's field, itself checked against adiabatic heating"},
+    {"lab", "material-state.j2-uniaxial", "LaboratoryModels.ResonatorLayeredAndJ2PredictionsAreTheSolvers", "closed-form", "", "the bilinear law"},
+    {"lab", "material.property", "LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision", "record", "", "reads a library value with its provenance; calculates nothing"},
+    {"lab", "design-revision.metric", "LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision", "record", "", "reads a promoted candidate's stored evaluation; calculates nothing"},
+    {"lab", "acoustic.helmholtz-gain", "HelmholtzResonator.LumpedModelFollowsItsClosedForms", "closed-form", "", "f0 = c/(2 pi) sqrt(S/(V Leff)) and the half-power bandwidth f0/Q of the function the model evaluates"},
+    {"lab", "electrical.thermoelectric-generator", "LaboratoryDomains.ThermoelectricOutputFollowsTheClosedForm", "closed-form", "", "V = Voc R/(R + R_int)"},
+    {"lab", "optical.photovoltaic-iv", "EnergyConversion.TheDiodeEquationAgreesWithItsClosedForms", "independent-implementation", "", "Newton against the Lambert-W solution; Voc and Isc closed forms (the model evaluates the same cell current)"},
+    {"lab", "thermal.layered-conduction", "LaboratoryDomains.LayeredConductionTemperaturesAndGradients", "closed-form", "", "series conduction with contact jumps"},
+    {"conversion", "conversion.thermoelectric", "EnergyConversion.AThermoelectricGeneratorMatchesTheConstantPropertyClosedForm", "closed-form", "", "constant-property couple: I, Qh, P and the efficiency"},
+    {"conversion", "conversion.photovoltaic", "EnergyConversion.TheDiodeEquationAgreesWithItsClosedForms", "independent-implementation", "", "Newton against the Lambert-W solution; Voc, Isc, Green's fill factor"},
+    {"conversion", "conversion.piezoelectric-continuum", "PiezoelectricSolid.ASeriesBimorphBendsByThreeHalvesD31VLSquaredOverTSquared", "closed-form", "", "bimorph tip (3/2) d31 V L^2/t^2"},
+    {"matter", "electrical", "ReferenceResults.TheThroughThicknessElectricalAnalysisIsTheSeriesSum", "closed-form", "", "R = sum t/sigma + R_c and 1/C = sum t/(eps0 eps_r) from the stack's own layers"},
+    {"multiscale", "rve.electrical-conductivity", "ReferenceResults.ALayeredRveConductsInSeriesAcrossAndInParallelAlong", "closed-form", "", "layered RVE: exact series and parallel conductivities"},
+    {"multiscale", "rve.static-permittivity", "ReferenceResults.ALayeredRveConductsInSeriesAcrossAndInParallelAlong", "closed-form", "", "layered RVE: exact series and parallel permittivities"},
+    {"material-state", "mechanics.damage.point", "ReferenceResults.DamageSoftensAlongTheClosedFormOfItsLaw", "closed-form", "", "sigma = E k0 exp(-(eps - k0)/(kF - k0)) and E k0^n eps^(1-n); the work to failure"},
+    {"lab", "functional.metric", "ReferenceResults.AFunctionalMetricPredictionIsTheHelmholtzClosedForm", "closed-form", "", "f0 = (c/2 pi) sqrt(S/(V Leff)) of the example resonator"},
+    {"lab", "matter.stack-metric", "ReferenceResults.AStackMetricPredictionIsTheSeriesResistanceClosedForm", "closed-form", "", "temperature drop q (sum t/k + R_c) of the coated wall"},
+    {"lab", "magnetic.magnetostrictive-harvester", "ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations", "independent-implementation", "", "the lumped parameters from the rod's data and an RK4 integration of the coupled equations to steady state"},
+    {"conversion", "conversion.magnetostrictive", "ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations", "independent-implementation", "", "the lumped parameters from the rod's data and an RK4 integration of the coupled equations"},
+    {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
+    };
+    return r;
+}
+
+std::set<std::string> testsInThisBinary()
+{
+    std::set<std::string> out;
+    const ::testing::UnitTest& u = *::testing::UnitTest::GetInstance();
+    for (int i = 0; i < u.total_test_suite_count(); ++i) {
+        const ::testing::TestSuite* s = u.GetTestSuite(i);
+        for (int j = 0; j < s->total_test_count(); ++j)
+            out.insert(std::string(s->name()) + "." + s->GetTestInfo(j)->name());
+    }
+    return out;
+}
+
+}  // namespace
+
+TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentReference)
+{
+    // The catalogs, as the application offers them.
+    std::map<std::string, std::set<std::string>> offered;
+    for (const auto& c : coupling::matterCapabilities())
+        offered["matter"].insert(c.id);
+    for (const auto& m : coupling::laboratoryModels())
+        offered["lab"].insert(m.id);
+    std::set<std::string> experimental;
+    for (const auto& c : coupling::couplingModels()) {
+        if (c.status == "planned")
+            continue;  // refused by validation: nothing to reference
+        offered["coupling"].insert(c.id);
+        if (c.status == "experimental")
+            experimental.insert(c.id);
+    }
+    for (const auto& d : coupling::derivationMethods())
+        offered["multiscale"].insert(d.id);
+    for (const auto& m : coupling::materialStateModels())
+        if (m.status == "implemented")
+            offered["material-state"].insert(m.id);
+    auto& analyses = functional::AnalysisRegistry::instance();
+    coupling::registerFunctionalAnalyses(analyses);
+    for (const auto& k : analyses.kinds())
+        offered["functional"].insert(k.id);
+    services::OwnedProjectHost host(Project::createNew("references"));
+    services::Session session(host);
+    auto solvers = session.services().simulation.solvers(services::CallContext{});
+    ASSERT_TRUE(solvers);
+    for (const auto& s : solvers.value())
+        offered["simulation"].insert(s.id);
+    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum"};
+
+    const std::set<std::string> tests = testsInThisBinary();
+    std::map<std::string, const Reference*> byKey;
+    for (const Reference& r : registry()) {
+        const std::string key = std::string(r.catalog) + "/" + r.id;
+        byKey[key] = &r;
+        EXPECT_TRUE(offered[r.catalog].count(r.id)) << key << " is registered but no longer offered: remove it";
+        const std::string kind = r.kind;
+        EXPECT_TRUE(kind == "closed-form" || kind == "published-benchmark" || kind == "independent-implementation" || kind == "delegates" ||
+                    kind == "record" || kind == "none")
+            << key;
+        EXPECT_FALSE(std::string(r.reference).empty()) << key;
+        if (kind == "none") {
+            EXPECT_TRUE(std::string(r.catalog) == "coupling" && experimental.count(r.id)) << key << ": only an experimental coupling may be a stated gap";
+            continue;
+        }
+        EXPECT_TRUE(tests.count(r.test)) << key << ": the test " << r.test << " is not in this binary";
+        if (kind == "record") {
+            EXPECT_TRUE(std::string(r.catalog) == "lab") << key << ": only a laboratory model reading a record calculates nothing";
+        }
+    }
+    for (const Reference& r : registry())
+        if (std::string(r.kind) == "delegates") {
+            ASSERT_TRUE(byKey.count(r.delegatesTo)) << r.id << " delegates to " << r.delegatesTo << ", which has no entry";
+            const std::string k = byKey[r.delegatesTo]->kind;
+            EXPECT_TRUE(k != "delegates" && k != "record" && k != "none") << r.id;
+        }
+    int counted = 0;
+    for (const auto& [catalog, ids] : offered)
+        for (const std::string& id : ids) {
+            ++counted;
+            EXPECT_TRUE(byKey.count(catalog + "/" + id)) << catalog << "/" << id << " has no independent reference registered";
+        }
+    EXPECT_GE(counted, 70);  // 71 when written: a sanity floor against an empty catalog
+}
+
+// --- the references the audit found missing --------------------------------------------------------
+
+TEST(ReferenceResults, TheThroughThicknessElectricalAnalysisIsTheSeriesSum)
+{
+    auto p = example("c-thermal-barrier.resonant");
+    matter::Architecture a = architecture(*p, "arch-tbc");
+    const matter::Stack* s = a.stack("st-wall");
+    ASSERT_NE(s, nullptr);
+    // Electrical properties chosen here, one per region, so the expected sums are this test's own.
+    double resistance = 0.0, inverseC = 0.0;
+    int k = 0;
+    std::set<std::string> done;
+    for (const matter::Layer& layer : s->layers) {
+        matter::FunctionalRegion* region = a.region(layer.region);
+        ASSERT_NE(region, nullptr);
+        const double sigma = 1e3 * std::pow(10.0, -k), epsr = 2.0 + 3.0 * k;
+        if (done.insert(layer.region).second) {
+            matter::SourcedValue sv1, sv2;
+            sv1.value = sigma;
+            sv2.value = epsr;
+            region->properties["electromagnetic.conductivity"] = sv1;
+            region->properties["electromagnetic.relativePermittivity"] = sv2;
+            ++k;
+        }
+        const double sg = region->properties["electromagnetic.conductivity"].value, er = region->properties["electromagnetic.relativePermittivity"].value;
+        resistance += layer.thickness / sg;
+        inverseC += layer.thickness / (8.8541878128e-12 * er);
+    }
+    for (matter::Interface& in : a.interfaces) {  // perfect electrical contact, declared: the sum is the layers'
+        in.models.erase(std::remove_if(in.models.begin(), in.models.end(), [](const matter::InterfaceModel& m) { return m.kind == "electrical-contact-resistance"; }),
+                        in.models.end());
+        if (!in.model("perfect"))
+            in.models.push_back({"perfect", {}});
+    }
+    auto r = coupling::analyzeStack(a, "st-wall", "electrical", {{"voltage", 2.0}}, p->materials);
+    ASSERT_TRUE(r) << r.message();
+    EXPECT_NEAR(r.value()["metrics"]["seriesResistance"].get<double>() / resistance, 1.0, 1e-9);
+    EXPECT_NEAR(r.value()["metrics"]["capacitancePerArea"].get<double>() * inverseC, 1.0, 1e-9);
+    EXPECT_NEAR(r.value()["metrics"]["leakageCurrentDensity"].get<double>(), 2.0 / resistance, 1e-9 * 2.0 / resistance);
+}
+
+TEST(ReferenceResults, ALayeredRveConductsInSeriesAcrossAndInParallelAlong)
+{
+    auto loaded = loadProjectFile(std::filesystem::path(RESONANT_SOURCE_DIR) / "examples" / "multiscale" / "c-porous-composite.resonant");
+    ASSERT_TRUE(loaded) << loaded.message();
+    Project& p = *loaded.value().project;
+    // Electrical data for the two phases, chosen here: alumina-like and air-like (a weak conductor, so the series form is finite).
+    const auto set = [&](const char* id, double sigma, double epsr) {
+        Material* m = p.materials.findMutable(Id(id));
+        ASSERT_NE(m, nullptr) << id;
+        PropertyValue s, e, mu;
+        s.value = sigma;
+        e.value = epsr;
+        mu.value = 1.0;
+        ASSERT_TRUE(m->setProperty(PhysicsDomain::Electromagnetic, "conductivity", s));
+        ASSERT_TRUE(m->setProperty(PhysicsDomain::Electromagnetic, "relativePermittivity", e));
+        ASSERT_TRUE(m->setProperty(PhysicsDomain::Electromagnetic, "relativePermeability", mu));
+    };
+    set("mat-ex-alumina-dense", 2.0, 9.8);
+    set("mat-ex-pore-air", 0.01, 1.0);
+    const auto model = multiscale::modelOf(p).value();
+    const multiscale::Representation* rep = model.find("rve-layered-pores");
+    ASSERT_NE(rep, nullptr);
+    const auto value = [](const json& d, const std::string& key, const std::string& component) {
+        for (const json& q : d["properties"])
+            if (q["key"] == key && q["component"] == component)
+                return q["value"].get<double>();
+        ADD_FAILURE() << "no " << key << " " << component << " in " << d.dump().substr(0, 400);
+        return std::nan("");
+    };
+    auto sigma = coupling::derive(*rep, p, "rve.electrical-conductivity", json::object(), nullptr);
+    ASSERT_TRUE(sigma) << sigma.message();
+    EXPECT_NEAR(value(sigma.value(), "conductivity", "zz"), 1.0 / (0.8 / 2.0 + 0.2 / 0.01), 1e-6 * 0.05);
+    EXPECT_NEAR(value(sigma.value(), "conductivity", "xx"), 0.8 * 2.0 + 0.2 * 0.01, 1e-6 * 1.6);
+    set("mat-ex-alumina-dense", 0.0, 9.8);  // the static permittivity is a constant of insulators only
+    set("mat-ex-pore-air", 0.0, 1.0);
+    auto eps = coupling::derive(*rep, p, "rve.static-permittivity", json::object(), nullptr);
+    ASSERT_TRUE(eps) << eps.message();
+    EXPECT_NEAR(value(eps.value(), "relativePermittivity", "zz"), 1.0 / (0.8 / 9.8 + 0.2 / 1.0), 1e-6 * 4.0);
+    EXPECT_NEAR(value(eps.value(), "relativePermittivity", "xx"), 0.8 * 9.8 + 0.2 * 1.0, 1e-6 * 8.0);
+}
+
+TEST(ReferenceResults, DamageSoftensAlongTheClosedFormOfItsLaw)
+{
+    mechanics::DamageParameters p;
+    p.youngsModulus = 30e9;
+    p.thresholdStrain = 1e-4;
+    p.softeningStrain = 1e-3;
+    mechanics::DamageState state;
+    double work = 0.0, previousStress = 0.0, previousStrain = 0.0;
+    for (int n = 1; n <= 4000; ++n) {
+        const double eps = 1e-2 * n / 4000.0;
+        const auto r = mechanics::damageUpdate(p, state, eps);
+        // Exponential softening, written here: below the threshold elastic, above it E k0 exp(-(eps - k0)/(kF - k0)).
+        const double expected = eps <= p.thresholdStrain ? p.youngsModulus * eps
+                                                         : p.youngsModulus * p.thresholdStrain * std::exp(-(eps - p.thresholdStrain) / (p.softeningStrain - p.thresholdStrain));
+        ASSERT_NEAR(r.stress, expected, 1e-9 * p.youngsModulus * p.thresholdStrain) << eps;
+        work += 0.5 * (r.stress + previousStress) * (eps - previousStrain);
+        previousStress = r.stress;
+        previousStrain = eps;
+        state = r.state;
+    }
+    // The work to (nearly) complete failure: E k0^2/2 + E k0 (kF - k0) (1 - exp(-(eps_end - k0)/(kF - k0))).
+    const double k0 = p.thresholdStrain, kf = p.softeningStrain, e = p.youngsModulus;
+    const double area = 0.5 * e * k0 * k0 + e * k0 * (kf - k0) * (1.0 - std::exp(-(1e-2 - k0) / (kf - k0)));
+    EXPECT_NEAR(work, area, 1e-4 * area);
+    EXPECT_NEAR(state.dissipated + mechanics::damageUpdate(p, state, 1e-2).storedEnergy, area, 2e-3 * area);
+    // The power law: sigma = E k0^n eps^(1-n).
+    p.law = "power";
+    p.exponent = 0.5;
+    const auto r = mechanics::damageUpdate(p, {}, 4e-4);
+    EXPECT_NEAR(r.stress, e * std::pow(k0, 0.5) * std::pow(4e-4, 0.5), 1e-9 * r.stress);
+}
+
+TEST(ReferenceResults, AFunctionalMetricPredictionIsTheHelmholtzClosedForm)
+{
+    auto loaded = loadProjectFile(std::filesystem::path(RESONANT_SOURCE_DIR) / "examples" / "resonance" / "a-helmholtz-resonator.resonant");
+    ASSERT_TRUE(loaded) << loaded.message();
+    coupling::registerFunctionalAnalyses(functional::AnalysisRegistry::instance());
+    auto f0 = coupling::predictLaboratoryModel("functional.metric", {{"structure", "fs-helmholtz"}, {"metric", "helmholtz.f0"}}, {}, {},
+                                               *loaded.value().project, nullptr);
+    ASSERT_TRUE(f0) << f0.message();
+    const double S = kPi * 0.005 * 0.005, V = kPi * 0.025 * 0.025 * 0.05;
+    const double leff = 0.01 + 8.0 / (3 * kPi) * 0.005 * (1.0 + (1.0 - 1.25 * 0.2));
+    EXPECT_NEAR(f0.value().values[0].real(), 343.0 / (2 * kPi) * std::sqrt(S / (V * leff)), 1e-9);
+}
+
+TEST(ReferenceResults, AStackMetricPredictionIsTheSeriesResistanceClosedForm)
+{
+    auto p = example("c-thermal-barrier.resonant");
+    const json cfg{{"architecture", "arch-tbc"}, {"stack", "st-wall"}, {"analysis", "thermal"}, {"metric", "temperatureDrop"}, {"axisOption", "heatFlux"}};
+    const std::vector<double> fluxes{1e5, 3e5};
+    auto r = coupling::predictLaboratoryModel("matter.stack-metric", cfg, {}, fluxes, *p, nullptr);
+    ASSERT_TRUE(r) << r.message();
+    const double resistance = 3e-3 / 11.4 + 1e-4 / 4.3 + 3e-4 / 1.0 + 2e-5;  // the layers in series and the bond's contact resistance
+    for (size_t k = 0; k < fluxes.size(); ++k)
+        EXPECT_NEAR(r.value().values[k].real(), fluxes[k] * resistance, 1e-9 * fluxes[k] * resistance);
+}
+
+TEST(ReferenceResults, TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations)
+{
+    mechanics::MagnetostrictiveRod rod;
+    rod.material = mechanics::PiezomagneticConstants::terfenolD();
+    rod.length = 0.05;
+    rod.area = 1e-4;
+    rod.turns = 500;
+    rod.coilResistance = 2.0;
+    rod.tipMass = 0.2;
+    rod.dampingRatio = 0.05;
+    const auto model = mechanics::magnetostrictiveModel(rod).value();
+    // The lumped parameters from the rod's data (Rayleigh: a third of the rod's mass moves with the tip).
+    const auto& c = rod.material;
+    const double rodMass = c.density * rod.area * rod.length;
+    const double m = rod.tipMass + rodMass / 3.0, mf = rod.tipMass + rodMass / 2.0;
+    const double k = rod.area / (c.complianceH * rod.length), theta = rod.area * c.d33 * rod.turns / (c.complianceH * rod.length);
+    const double mu33S = c.permeabilityT - c.d33 * c.d33 / c.complianceH;  // mu^S = mu^T - d^2 / s^H
+    const double inductance = mu33S * rod.turns * rod.turns * rod.area / rod.length;
+    const double damping = 2 * rod.dampingRatio * std::sqrt(k * m);
+    EXPECT_NEAR(model.mass, m, 1e-12 * m);
+    EXPECT_NEAR(model.stiffnessH, k, 1e-9 * k);
+    EXPECT_NEAR(model.theta, theta, 1e-9 * theta);
+    EXPECT_NEAR(model.inductance, inductance, 1e-9 * inductance);
+    // The coupled equations in time: m x'' + c x' + k x - theta i = -m_f a cos(w t); L i' + (R_c + R_L) i = -theta x'.
+    const double load = 20.0, a = 2.0, f = 0.9 * model.openCoilHz, w = 2 * kPi * f, R = rod.coilResistance + load;
+    const auto rhs = [&](double t, const std::array<double, 3>& y) {
+        const double force = -mf * a * std::cos(w * t);
+        return std::array<double, 3>{y[1], (force - damping * y[1] - k * y[0] + theta * y[2]) / m, (-theta * y[1] - R * y[2]) / inductance};
+    };
+    std::array<double, 3> y{0.0, 0.0, 0.0};
+    const double period = 1.0 / f, dt = period / 400.0;
+    const int steps = static_cast<int>(std::ceil(80.0 * period / dt));  // the transient decays as exp(-zeta w0 t): 80 periods at zeta 0.05
+    double peak = 0.0;
+    for (int n = 0; n < steps; ++n) {
+        const double t = n * dt;
+        const auto k1 = rhs(t, y);
+        std::array<double, 3> y2, y3, y4;
+        for (int q = 0; q < 3; ++q)
+            y2[q] = y[q] + 0.5 * dt * k1[q];
+        const auto k2 = rhs(t + 0.5 * dt, y2);
+        for (int q = 0; q < 3; ++q)
+            y3[q] = y[q] + 0.5 * dt * k2[q];
+        const auto k3 = rhs(t + 0.5 * dt, y3);
+        for (int q = 0; q < 3; ++q)
+            y4[q] = y[q] + dt * k3[q];
+        const auto k4 = rhs(t + dt, y4);
+        for (int q = 0; q < 3; ++q)
+            y[q] += dt / 6.0 * (k1[q] + 2 * k2[q] + 2 * k3[q] + k4[q]);
+        if (t > 75.0 * period)
+            peak = std::max(peak, std::abs(y[2]));
+    }
+    const auto point = mechanics::magnetostrictiveHarvester(rod, model, f, load, a);
+    EXPECT_NEAR(peak, std::abs(point.current), 2e-3 * std::abs(point.current));
+    EXPECT_NEAR(point.loadPower, 0.5 * load * peak * peak, 5e-3 * point.loadPower);
+}

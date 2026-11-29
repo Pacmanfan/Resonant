@@ -890,7 +890,7 @@ void registerMetamaterialAnalyses(AnalysisRegistry& registry)
                      {"srr.qDielectric", "Dielectric Q", "", ""},
                      {"srr.inductance", "Ring inductance", "H", ""},
                      {"srr.capacitance", "Gap capacitance", "F", ""},
-                     {"srr.resistance", "Ring resistance", "Ohm", "at the resonance"},
+                     {"srr.resistance", "Ring resistance", "ohm", "at the resonance"},
                      {"srr.cellOverWavelength", "Cell / wavelength", "", "at the resonance"},
                      {"srr.minPermeability", "Minimum Re mu", "", ""},
                      {"srr.frequencyOfMinimum", "Frequency of the minimum", "Hz", ""},
