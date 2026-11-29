@@ -94,11 +94,99 @@ Result<StructureGridReport> rasterizeStructure(const metastructure::ResolvedAsse
     if (report.structureCells == 0)
         report.warnings.push_back("no grid cell lies inside the structure");
     if (resonators)
-        report.notRepresented.push_back("embedded lumped resonators (they are data of the cell; a resonator is in the grid only as geometry)");
+        report.notRepresented.push_back("embedded lumped resonators, until structureResonators couples them to the grid's cells");
     if (interfaces)
         report.notRepresented.push_back("interface conditions other than continuity, and interface materials");
     report.notRepresented.push_back("shear waves in solid regions (a solid is a fluid with its density and longitudinal speed)");
     return report;
+}
+
+Result<std::vector<GridResonator>> structureResonators(const metastructure::ResolvedAssembly& structure, const acoustics::StructureMaterials&,
+                                                       const Vec3& gridOrigin, const GridSpec& grid)
+{
+    using R = Result<std::vector<GridResonator>>;
+    using namespace metastructure;
+    std::vector<GridResonator> out;
+    std::string failure;
+    const auto add = [&](const UnitCell& cell, const Vec3& cellOrigin, const std::string& where) {
+        for (const EmbeddedResonator& e : cell.resonators) {
+            if (!failure.empty())
+                return;
+            const std::string name = "resonator '" + e.id + "' of " + where;
+            const Vec3 position = cellOrigin + e.position;
+            const int i = static_cast<int>(std::floor((position.x() - gridOrigin.x()) / grid.dx));
+            const int j = static_cast<int>(std::floor((position.y() - gridOrigin.y()) / grid.dx));
+            const int k = grid.is2D() ? 0 : static_cast<int>(std::floor((position.z() - gridOrigin.z()) / grid.dx));
+            if (i < 0 || i >= grid.nx || j < 0 || j >= grid.ny || k < 0 || k >= grid.nz) {
+                failure = name + " lies outside the grid";
+                return;
+            }
+            const CellMaterial& host = grid.materials[grid.cellMaterial.empty() ? 0 : grid.cellMaterial[grid.interiorIndex(i, j, k)]];
+            if (!host.isFluid()) {
+                failure = name + " sits in a cell that is not fluid";
+                return;
+            }
+            const auto value = [&](const char* key) {
+                const auto it = e.parameters.find(key);
+                return it == e.parameters.end() ? 0.0 : it->second;
+            };
+            GridResonator r;
+            r.i = i;
+            r.j = j;
+            r.k = k;
+            r.label = e.id + "@" + where;
+            if (e.kind == "helmholtz") {
+                if (!(value("neckArea") > 0.0) || !(value("neckLength") > 0.0) || !(value("cavityVolume") > 0.0)) {
+                    failure = name + " needs a positive neckArea, neckLength and cavityVolume";
+                    return;
+                }
+                r.acousticMass = host.density * value("neckLength") / value("neckArea");
+                r.compliance = value("cavityVolume") / host.bulkModulus();
+                r.resistance = value("resistance");
+            } else if (e.kind == "mass-spring" || e.kind == "membrane") {
+                const double area = value("area");
+                if (!(area > 0.0)) {
+                    failure = name + " needs the 'area' on which the pressure acts to be coupled to the field";
+                    return;
+                }
+                if (!(value("mass") > 0.0) || !(value("stiffness") > 0.0)) {
+                    failure = name + " needs a positive mass and stiffness";
+                    return;
+                }
+                r.acousticMass = value("mass") / (area * area);
+                r.compliance = area * area / value("stiffness");
+                r.resistance = value("damping") / (area * area);
+            } else if (e.kind == "side-branch") {
+                failure = name + " is a side branch: a tube is not a lumped element; build it as geometry (a channel region with rigid walls)";
+                return;
+            } else {
+                failure = name + ": unknown kind '" + e.kind + "'";
+                return;
+            }
+            r.resistance += value("lossFactor") * std::sqrt(r.acousticMass / r.compliance);
+            if (grid.is2D()) {
+                if (!(cell.thickness > 0.0)) {
+                    failure = name + ": a two-dimensional run needs the cell's thickness (the spacing of the resonators along the invariant "
+                                     "direction) to state the resonator per metre";
+                    return;
+                }
+                r.acousticMass *= cell.thickness;
+                r.resistance *= cell.thickness;
+                r.compliance /= cell.thickness;
+            }
+            out.push_back(std::move(r));
+        }
+    };
+    const auto counts = structure.counts();
+    for (int k = 0; k < counts[2]; ++k)
+        for (int j = 0; j < counts[1]; ++j)
+            for (int i = 0; i < counts[0]; ++i)
+                add(structure.cell(i, j, k), structure.cellOrigin(i, j, k), "cell (" + std::to_string(i) + ", " + std::to_string(j) + ", " + std::to_string(k) + ")");
+    for (const PlacedCell& p : structure.placed())
+        add(p.cell, p.origin, "placed cell '" + p.cell.id + "'");
+    if (!failure.empty())
+        return R::failure(failure);
+    return out;
 }
 
 Result<MediumFieldReport> applyMediumField(GridSpec& grid, const Vec3& gridOrigin, const std::function<MediumSample(const Vec3&)>& field,

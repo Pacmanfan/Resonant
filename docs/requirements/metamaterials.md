@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..021`
+**Owner of:** `RES-META-001..022`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -300,3 +300,29 @@ antisymmetric (deaf) - that is given only where these numbers support it and
 is "unclassified" otherwise, always with its evidence. An assembly's
 gradings and defects are not part of a Bloch analysis, and the result says so.
 *Verification:* `PeriodicBandsAnalysis.*`, `BlochModes.*` (`tests/core/test_periodic_bands_analysis.cpp`); `ReferenceResults.*`.
+
+### RES-META-022 — Local resonators coupled to the acoustic field
+
+A lumped resonator - an acoustic mass in series with a resistance and a
+compliance - is attached to a cell of the full-wave grid and exchanges volume
+with it: `M dU/dt + R U + q / C = p_cell`, `dq/dt = U`, and the cell loses
+the volume the resonator takes. A Helmholtz resonator (`M = rho l / S`,
+`C = V / (rho c^2)`), a mass on a spring or a membrane acting on an area
+(`M = m / S^2`, `C = S^2 / k`, `R = d / S^2`) are taken from the unit cell's
+description with their physical parameters, for every cell of an assembly;
+in two dimensions per metre along the invariant direction, from the cell's
+thickness. The resonant response is the solution of these equations with the
+field: no attenuation notch is placed in a response, and the resonance
+moves with the cavity, the neck, the mass and the stiffness as the equations
+say. The resonator is stepped with the same leapfrog as the field: without
+resistance the energy of field and resonator together is conserved, and with
+resistance the dissipated energy accounts for the difference. A resonator
+the time step cannot follow, a resonator in a cell that is not fluid, a side
+branch (a tube is not a lumped element: it is built as geometry) and a
+two-dimensional run without the cell's thickness are refused with the
+reason. Geometry-resolved resonators (cavities with necks, open rings) are
+ordinary rigid regions of the cell and need nothing more.
+Validated against the side-branch closed form `T = |2 Zb / (2 Zb + Zd)|^2`,
+against the transfer-matrix product of a periodic array (its hybridization
+gap), and by the energy of field and resonator.
+*Verification:* `LumpedResonator.*` (`tests/core/test_structure_resonators.cpp`).

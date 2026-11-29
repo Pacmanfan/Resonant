@@ -119,12 +119,46 @@ struct GridSource {
     Waveform waveform;
 };
 
+// A lumped acoustic resonator attached to one fluid cell (RES-META-022): an
+// acoustic mass M in series with a resistance R and a compliance C, driven by
+// the cell's pressure. With U the volume velocity into the resonator and
+// q its time integral (the volume displaced into it),
+//
+//     M dU/dt + R U + q / C = p_cell ,      dq/dt = U ,
+//
+// and the cell loses the volume the resonator takes:  dp/dt = ... - K U / V_cell.
+// A Helmholtz resonator is M = rho l_eff / S_neck, C = V / (rho c^2); a piston
+// of area S on a spring is M = m / S^2, C = S^2 / k, R = d / S^2.
+// U is stepped with the velocities (half steps), q with the pressure: the
+// same leapfrog as the field, so the pair exchanges energy without drift.
+// In 2D all three are per metre along the invariant direction.
+struct GridResonator {
+    int i = 0, j = 0, k = 0;     // interior cell
+    double acousticMass = 0.0;   // kg/m^4 (3D), kg/m^3 (2D)
+    double resistance = 0.0;     // Pa s/m^3 (3D), Pa s/m^2 (2D)
+    double compliance = 0.0;     // m^3/Pa (3D), m^2/Pa (2D)
+    std::string label;
+
+    double naturalFrequencyHz() const;
+};
+
 class FdtdSolver {
 public:
     static Result<std::unique_ptr<FdtdSolver>> create(GridSpec spec);
 
     const GridSpec& spec() const { return spec_; }
     void addSource(const GridSource& source);
+
+    // Attaches a lumped resonator. Fails for a cell that is not fluid, non-positive mass or compliance,
+    // negative resistance, or a resonator the time step cannot follow (stated with the limit).
+    Status addResonator(const GridResonator& resonator);
+    size_t resonatorCount() const { return resonators_.size(); }
+    double resonatorVolumeVelocity(size_t n) const { return resonators_[n].flow; }      // at time() - dt/2
+    double resonatorDisplacedVolume(size_t n) const { return resonators_[n].volume; }   // at time()
+    // Energy stored in a resonator, M U^2 / 2 + q^2 / (2 C), and the energy its resistance has dissipated
+    // since the start: joules (3D) or joules per metre (2D).
+    double resonatorEnergy(size_t n) const;
+    double resonatorDissipated(size_t n) const { return resonators_[n].dissipated; }
 
     // Advances pressure and velocity by one time step.
     void step();
@@ -189,6 +223,15 @@ private:
         double previous;  // w at the previous step, for the trapezoidal rule
     };
     std::vector<ActiveSource> sources_;
+    struct ActiveResonator {
+        size_t cell;
+        double mass, resistance, compliance;
+        double sink;        // K dt / cell volume: pressure drop of the cell per unit volume velocity
+        double flow = 0.0, volume = 0.0, dissipated = 0.0;
+    };
+    std::vector<ActiveResonator> resonators_;
+    void advanceResonatorFlow();  // U from t - dt/2 to t + dt/2, using p(t)
+    void applyResonators();       // the cells give up U dt; q advances
     std::unique_ptr<compute::ThreadPool> pool_;
 };
 
