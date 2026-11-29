@@ -64,4 +64,5 @@ WORK-000060 | completed | The Electric Bell: the piezoelectric constitutive mode
 WORK-000064 | completed | The Electric Bell: the electrical load network | completed/WORK-000064-the-electric-bell-the-electrical-load-ne.md | RES-BELL-010 | VER-000063
 WORK-000065 | completed | The Electric Bell: one transduction system and the coupled chain, harmonic and transient | completed/WORK-000065-the-electric-bell-one-transduction-syste.md | RES-BELL-011, RES-BELL-012, RES-BELL-013 | VER-000064
 WORK-000063 | completed | Local resonators coupled to the full-wave acoustic field | completed/WORK-000063-local-resonators-coupled-to-the-full-wav.md | RES-META-022 | VER-000065
+WORK-000069 | active | Explicit time limits for the core and GUI test groups | active/WORK-000069-explicit-time-limits-for-the-core-and-gu.md | REQ-DEVOPS-046 | pending
 WORK-000066 | completed | The Electric Bell: energy accounting in the one ledger, in time, with diagnostics | completed/WORK-000066-the-electric-bell-energy-accounting-in-t.md | RES-BELL-014, RES-BELL-015 | VER-000066
