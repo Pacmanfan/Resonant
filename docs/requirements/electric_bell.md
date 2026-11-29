@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..017`
+**Owner of:** `RES-BELL-001..019`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -402,3 +402,46 @@ the registry of independent references. No measurement of a real device
 exists; none is implied, and any reference dataset made from the model is
 labelled synthetic.
 *Verification:* `ElectricBellValidation.TheReferencePassesEveryCheckWithItsNumbers`, `ReferenceResults.EverySolverAnalysisModelAndCouplingHasAnIndependentReference`.
+
+
+### RES-BELL-018 — The resonator resolved in space
+
+The resonator is also solved as a three-dimensional piezoelectric body by the
+existing finite-element formulation: displacement at every node of every
+layer, the electric potential in the transducer layer, electrodes as
+equipotential faces, and the load on the terminals, solved together.
+- **Modes:** short- and open-circuit frequencies and the coupling they imply.
+- **Driven solution:** the displacement field, the electric potential at
+  every node, the terminal voltage, current and charge, and the powers with
+  their balance, under the source's blocked pressure.
+- **Fields at every element:** strain and stress in every layer; electric
+  field, electric displacement and polarization (D − ε₀E) in the transducer
+  layer; as amplitudes of the driven solution, and for a static solution
+  with open electrodes under the same pressure amplitude. The fields agree
+  with the terminals: the electric field through the transducer integrates
+  to the terminal voltage, the electric displacement over the electrode to
+  the terminal charge.
+- **Geometry:** the body's frame is the resonator's: x along the beam from
+  the clamped root, y across, z along the exposed face's normal from the
+  shielded back face. The frame is reported with the result and places the
+  body in the scene, where the source and its field are. A partial electrode
+  is carried into the body.
+
+The load is a uniform pressure, the blocked pressure at the middle of the
+face. This is declared; the field's non-uniformity is reported and a field
+that varies by more than a stated limit is refused. The air is not solved
+around the structure and the face's radiation is not in this solution, so
+the result is labelled spatially resolved, never fully coupled spatial
+multiphysics.
+
+Refused: a transducer material without a tabulated tensor, a bimorph, a
+capacitive load or rectifier, a compliant support, a tip mass.
+*Verification:* `ElectricBellSpatial.TheFiniteElementModesLieBetweenTheNarrowBeamAndThePlateBounds`, `-TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel`, `-TheStaticStressAndPotentialFollowTheBeamFormulas`, `-TheFieldsInTheLayersAgreeWithTheTerminalsAndTheFrame`, `-WhatTheFiniteElementModelCannotRepresentIsRefused`.
+
+### RES-BELL-019 — The source's field in space
+
+The prescribed source's sound pressure is sampled on a grid as an acoustic
+field result, with the image source of a baffle. Points behind the mounting
+plane are marked as not calculated. The field is that of the source; the
+resonator does not scatter or radiate into it, and the result says so.
+*Verification:* `ElectricBellSpatial.TheSourcesFieldIsSampledInSpaceWithTheBafflesImage`.
