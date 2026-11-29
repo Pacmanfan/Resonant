@@ -25,6 +25,7 @@
 #include "resonant/v1/multiscale/multiscale_service.pb.h"
 #include "resonant/v1/resonance/resonance_service.pb.h"
 #include "resonant/v1/adaptive/adaptive_service.pb.h"
+#include "resonant/v1/electricbell/electric_bell_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
 #include "resonant/v1/results/results_service.pb.h"
@@ -2746,6 +2747,64 @@ void Dispatcher::registerAutomation()
             return std::nullopt;
         });
 
+
+    // The Electric Bell (REQ-CHAT-20261128-069, RES-BELL-031).
+    const auto bellChanged = [](v1::ResponseHeader* header, v1::ChangeSummary* changes, const services::Mutation& m) {
+        detail::mutated(header, m);
+        toProto(m.changes, changes);
+    };
+    unary<v1::GetElectricBellCatalogRequest, v1::GetElectricBellCatalogResponse>(
+        "ElectricBellService", "GetElectricBellCatalog", Permission::Read, false, true,
+        [this](const v1::GetElectricBellCatalogRequest&, v1::GetElectricBellCatalogResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().electricBell.catalog(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::ListElectricBellSystemsRequest, v1::ListElectricBellSystemsResponse>(
+        "ElectricBellService", "ListElectricBellSystems", Permission::Read, false, true,
+        [this](const v1::ListElectricBellSystemsRequest&, v1::ListElectricBellSystemsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().electricBell.systems(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_workspace());
+        });
+    unary<v1::EvaluateElectricBellRequest, v1::EvaluateElectricBellResponse>(
+        "ElectricBellService", "EvaluateElectricBell", Permission::Read, false, true,
+        [this](const v1::EvaluateElectricBellRequest& in, v1::EvaluateElectricBellResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().electricBell.evaluate(c, jsonOf(in.evaluation()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::SetElectricBellSystemRequest, v1::SetElectricBellSystemResponse>(
+        "ElectricBellService", "SetElectricBellSystem", Permission::Modify, true, false,
+        [this, bellChanged](const v1::SetElectricBellSystemRequest& in, v1::SetElectricBellSystemResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().electricBell.setSystem(c, jsonOf(in.system()));
+            if (!m)
+                return m.error();
+            bellChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteElectricBellSystemRequest, v1::DeleteElectricBellSystemResponse>(
+        "ElectricBellService", "DeleteElectricBellSystem", Permission::Modify, true, false,
+        [this, bellChanged](const v1::DeleteElectricBellSystemRequest& in, v1::DeleteElectricBellSystemResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().electricBell.deleteSystem(c, in.system_id());
+            if (!m)
+                return m.error();
+            bellChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::KeepElectricBellRevisionRequest, v1::KeepElectricBellRevisionResponse>(
+        "ElectricBellService", "KeepElectricBellRevision", Permission::Modify, true, false,
+        [this, bellChanged](const v1::KeepElectricBellRevisionRequest& in, v1::KeepElectricBellRevisionResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().electricBell.keepRevision(c, jsonOf(in.revision()));
+            if (!m)
+                return m.error();
+            bellChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+
     // Adaptive-system studies (REQ-CHAT-20261128-123, RES-ADS-006).
     unary<v1::DescribeAdaptiveSystemsRequest, v1::DescribeAdaptiveSystemsResponse>(
         "AdaptiveSystemsService", "DescribeAdaptiveSystems", Permission::Read, false, true,
@@ -2762,6 +2821,49 @@ void Dispatcher::registerAutomation()
             if (!r)
                 return r.error();
             return structOf(r.value(), out.mutable_result());
+        });
+    // The adaptive workspace (REQ-CHAT-20261128-131, RES-ADS-029).
+    unary<v1::ListAdaptiveStudiesRequest, v1::ListAdaptiveStudiesResponse>(
+        "AdaptiveSystemsService", "ListAdaptiveStudies", Permission::Read, false, true,
+        [this](const v1::ListAdaptiveStudiesRequest&, v1::ListAdaptiveStudiesResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.studies(c);
+            if (!r)
+                return r.error();
+            for (const auto& study : r.value())
+                if (Failure f = structOf(study, out.add_studies()))
+                    return f;
+            return std::nullopt;
+        });
+    unary<v1::SetAdaptiveStudyRequest, v1::SetAdaptiveStudyResponse>(
+        "AdaptiveSystemsService", "SetAdaptiveStudy", Permission::Modify, true, false,
+        [this](const v1::SetAdaptiveStudyRequest& in, v1::SetAdaptiveStudyResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().adaptive.setStudy(c, jsonOf(in.study()));
+            if (!m)
+                return m.error();
+            detail::mutated(out.mutable_header(), m.value());
+            toProto(m.value().changes, out.mutable_changes());
+            return std::nullopt;
+        });
+    unary<v1::DeleteAdaptiveStudyRequest, v1::DeleteAdaptiveStudyResponse>(
+        "AdaptiveSystemsService", "DeleteAdaptiveStudy", Permission::Modify, true, false,
+        [this](const v1::DeleteAdaptiveStudyRequest& in, v1::DeleteAdaptiveStudyResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().adaptive.deleteStudy(c, in.study_id());
+            if (!m)
+                return m.error();
+            detail::mutated(out.mutable_header(), m.value());
+            toProto(m.value().changes, out.mutable_changes());
+            return std::nullopt;
+        });
+    unary<v1::GetAdaptiveViewsRequest, v1::GetAdaptiveViewsResponse>(
+        "AdaptiveSystemsService", "GetAdaptiveViews", Permission::Read, false, true,
+        [this](const v1::GetAdaptiveViewsRequest& in, v1::GetAdaptiveViewsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.views(c, jsonOf(in.result()));
+            if (!r)
+                return r.error();
+            for (const auto& view : r.value())
+                if (Failure f = structOf(view, out.add_views()))
+                    return f;
+            return std::nullopt;
         });
 }
 

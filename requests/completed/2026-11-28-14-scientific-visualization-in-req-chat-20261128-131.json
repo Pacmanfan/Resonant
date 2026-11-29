@@ -1,0 +1,273 @@
+{
+  "request_id": "REQ-CHAT-20261128-131",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:01-05:00",
+  "created_utc": "2026-11-28T16:52:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 14. Scientific visualization\n\nIntegrate with the Universal Scientific Visualization Engine.\n\nDo not introduce a separate renderer.\n\nProvide synchronized visualization for:\n\n**Physical dynamics**\n- Position.\n- Velocity.\n- Acceleration.\n- Displacement.\n- Stress.\n- Strain.\n- Mode shapes.\n- Nonlinear deformation.\n\n**Nonlinear response**\n- Amplitude-frequency curves.\n- Hysteresis loops.\n- Phase portraits.\n- Poincar\u00e9 sections.\n- Bifurcation diagrams.\n- Stability regions.\n- Energy exchange.\n\n**Control systems**\n- Setpoint.\n- Measured output.\n- Estimated state.\n- Controller output.\n- Actuator state.\n- Tracking error.\n- Control effort.\n- Saturation.\n\n**Adaptive operation**\n- Resonance estimate over time.\n- Tuning parameter over time.\n- Environmental frequency.\n- Retuning events.\n- Useful output.\n- Control consumption.\n- Net energy.\n\n## 14.1 Phase-space visualization\n\nProvide phase portraits for supported dynamical systems.\n\nFor a second-order oscillator:\n\n\\[\n(x,\\dot{x})\n\\]\n\nDisplay:\n\n- Trajectories.\n- Equilibrium points.\n- Limit cycles where calculated.\n- Transient behavior.\n- Periodic responses.\n- Poincar\u00e9 sampling where appropriate.\n\nDo not draw stability boundaries or attractors based on illustrative graphics. They must be derived from the model.\n\n## 14.2 Synchronized playback\n\nAllow users to inspect a common simulation timeline across:\n\n- Physical geometry.\n- Resonator state.\n- Sensor measurements.\n- Controller outputs.\n- Energy accounting.\n- Environmental conditions.\n\nThe playback must use actual simulation time and preserve synchronization.\n\n---\n\n# 15. Adaptive Systems workspace\n\nCreate a dedicated workspace for building and analyzing adaptive systems.\n\nSuggested sections:\n\n1. **Plant** \u2014 define the physical system.\n2. **Nonlinear Dynamics** \u2014 configure nonlinear constitutive and force models.\n3. **Sensors** \u2014 configure measurement channels and sensor models.\n4. **State Estimation** \u2014 configure observers and filters.\n5. **Controller** \u2014 define control architecture and parameters.\n6. **Actuators** \u2014 define physical tuning mechanisms and limits.\n7. **Simulation** \u2014 configure transient and parameter studies.\n8. **Analysis** \u2014 inspect resonance, stability, bifurcations, and phase space.\n9. **Optimization** \u2014 optimize physical and control parameters.\n10. **Energy Accounting** \u2014 calculate gross and net energy.\n11. **Validation** \u2014 compare with experimental observations.\n\nFollow existing RESONANT UI conventions.\n\nDo not create a sprawling interface that duplicates functionality in existing panels.\n\nThe workspace should support a coherent workflow:\n\n1. Define a physical system.\n2. Add nonlinear behavior.\n3. Add sensors.\n4. Define a tuning mechanism.\n5. Add a controller.\n6. Simulate changing conditions.\n7. Analyze stability and performance.\n8. Optimize the design.\n9. Validate against measurements.\n\n---\n\n# 16. Automation and reproducibility\n\nExpose the new functionality through the existing service and automation architecture.\n\nProvide appropriate API and MCP capabilities for:\n\n- Creating nonlinear dynamic models.\n- Configuring nonlinear parameters.\n- Running transient simulations.\n- Running nonlinear frequency sweeps.\n- Analyzing stability.\n- Configuring resonance tracking.\n- Creating controllers.\n- Connecting sensors and actuators.\n- Running closed-loop simulations.\n- Performing adaptive energy studies.\n- Optimizing physical and control parameters.\n- Exporting results.\n\nUse existing naming, error handling, versioning, and request-management conventions.\n\nAutomation must not silently bypass safety limits or model validation.\n\nAll simulation and control results must preserve:\n\n- Model revision.\n- Parameter configuration.\n- Solver configuration.\n- Initial conditions.\n- Excitation.\n- Controller configuration.\n- Sensor configuration.\n- Random seed where applicable.\n- Environmental conditions.\n- Output metrics.\n\nA user must be able to reproduce a result from its saved configuration.",
+  "file": "requests/inbox/2026-11-28-14-scientific-visualization-in-req-chat-20261128-131.md",
+  "attachments": [],
+  "context": "Step 9 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Adaptive Systems workspace, visualization and automation. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "ce53b2f3502373d527109cd64c90087d038a1e14c5f1863a68d92de9fafd72ee",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Universal Scientific Visualization Engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce a separate renderer."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide synchronized visualization for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide phase portraits for supported dynamical systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to inspect a common simulation timeline across:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The playback must use actual simulation time and preserve synchronization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dedicated workspace for building and analyzing adaptive systems."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "**Optimization**"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "optimize physical and control parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a sprawling interface that duplicates functionality in existing panels."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The workspace should support a coherent workflow:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add nonlinear behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add sensors."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add a controller."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimize",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimize the design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose the new functionality through the existing service and automation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide appropriate API and MCP capabilities for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide appropriate API and MCP capabilities for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating nonlinear dynamic models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating controllers."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimizing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimizing physical and control parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A user must be able to reproduce a result from its saved configuration."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 17
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 4
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 30,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000088"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T21:56:43.793603+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000088",
+        "at": "2026-11-29T21:56:37.717125+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e105b24e1e89d220a45242dbe70f2449debfc84eb7321683485cca47b4c281a5",
+        "test_runs": [
+          "20261129T163949-3046489"
+        ]
+      }
+    ]
+  }
+}

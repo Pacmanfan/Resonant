@@ -45,6 +45,16 @@ A sound is supplied material (a recording, music): the label is required and
 the manifest names it as supplied. It is placed `offset` seconds after its
 step begins and is heard in recordings.
 
+A **computed sound** (REQ-CHAT-20261128-048) names `output` instead of `file`:
+`{"output": "<name>.wav", "label": "what computed it", "offset": 0.3}` is a WAV
+file that the demonstration's own calculation wrote into the run folder in an
+earlier step of the same run (the struck bell's ringing at a listener, written
+by the `bell` action's `sound` operation). The label is required; `output` is a
+relative `.wav` path in the run folder; a sound is either supplied or computed,
+not both. The manifest names it `computed`. It is mixed into recordings like a
+supplied sound and is played in a live walk-through. A computed sound that no
+earlier step wrote fails its step: it is never left out silently.
+
 **Annotations** (REQ-CHAT-20261128-040) are callouts the step shows over the
 window while it lasts: `"annotations": [{"x": 0.5, "y": 0.3, "text": "the
 focus", "anchor": "viewport"}]`. `x` and `y` are fractions of the anchor

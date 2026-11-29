@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261128-015",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:11-05:00",
+  "created_utc": "2026-11-28T16:34:11+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART IV \u2014 VOLUMETRIC CLOUD AND SMOKE VISUALIZATION\n\nThis is a major priority.\n\nImplement genuine three-dimensional volumetric rendering.\n\nThe goal is to make it possible to see the internal structure of a physical field rather than only its exterior surfaces.\n\n## 4.1 Volume rendering\n\nSupport:\n\n- Scalar volumes.\n- Density volumes.\n- Intensity volumes.\n- Temperature volumes.\n- Pressure volumes.\n- Energy-density volumes.\n- Charge-density volumes.\n- Material property volumes.\n\nUse GPU-accelerated volume rendering.\n\nInvestigate ray marching and appropriate alternatives.\n\n## 4.2 Transfer functions\n\nProvide interactive transfer-function controls.\n\nControl:\n\n- Color.\n- Opacity.\n- Brightness.\n- Density threshold.\n- Contrast.\n- Gradient response.\n- Transparency.\n- Dynamic range.\n\nSupport nonlinear transfer functions.\n\nProvide editable transfer-function curves.\n\n## 4.3 Cloud and smoke appearances\n\nProvide visualization presets:\n\n- Soft volumetric clouds.\n- Dense smoke.\n- Fine mist.\n- Luminous energy clouds.\n- Transparent field density.\n- High-contrast scientific volume.\n- Multilayer volume.\n\nThese must remain data-driven representations.\n\nDo not introduce physically misleading smoke motion or density behavior when the source dataset does not contain it.\n\n## 4.4 Volume clipping\n\nSupport:\n\n- Orthogonal clipping.\n- Arbitrarily oriented clipping planes.\n- Multiple clipping planes.\n- Clipping boxes.\n- Interactive volume cropping.\n- Region isolation.\n\n## 4.5 Volume performance\n\nImplement:\n\n- Adaptive sampling.\n- Empty-space skipping where appropriate.\n- Progressive rendering.\n- Level of detail.\n- GPU memory management.\n- Large-volume handling.\n- Frame-to-frame coherence.\n\nDo not require a full copy of a large simulation volume for each visualization.",
+  "file": "requests/inbox/2026-11-28-part-iv-volumetric-cloud-and-s-req-chat-20261128-015.md",
+  "attachments": [],
+  "context": "Step 4 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Volume rendering and density clouds. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "11fe34ac625c4a8be56a677172befb88b9a222e8ec1911260b536a2698bd5269",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Implement, Provide, Support, introduce",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement genuine three-dimensional volumetric rendering."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "make it possible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The goal is to make it possible to see the internal structure of a physical field rather than only its exterior surfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide interactive transfer-function controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support nonlinear transfer functions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide editable transfer-function curves."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide visualization presets:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce physically misleading smoke motion or density behavior when the source dataset does not contain it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 10
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000084"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T21:39:12.034869+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000084",
+        "at": "2026-11-29T21:39:11.810100+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d6462797e576781746b9abb25ecf7c384e2af57249acde0093bc020f38fc60fa",
+        "test_runs": [
+          "20261129T162959-2962539"
+        ]
+      }
+    ]
+  }
+}

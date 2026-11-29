@@ -6,6 +6,7 @@
 
 #include "AcousticController.h"
 #include "AcousticsPanel.h"
+#include "AdaptivePanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
 #include "EmPanel.h"
@@ -80,6 +81,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("mechanics"), QStringLiteral("mechanicsDock")},   {QStringLiteral("em"), QStringLiteral("emDock")},
         {QStringLiteral("experiments"), QStringLiteral("experimentsDock")}, {QStringLiteral("optimization"), QStringLiteral("optimizationDock")},
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
+        {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -118,6 +120,7 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     });
     connect(&frameTimer_, &QTimer::timeout, this, [this] { captureFrame(); });
     voicePlayer_ = new NarrationVoice(this);
+    soundPlayer_ = new NarrationVoice(this);  // a step's computed sound, beside the narration (REQ-CHAT-20261128-048)
     holdTimer_.setSingleShot(true);
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
     connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
@@ -311,11 +314,37 @@ void DemoController::runStep()
         if (!v.reason.isEmpty())
             record.narration["reason"] = v.reason.toStdString();
     }
+    QString missingSound;
     if (static_cast<size_t>(index_) < sounds_.size() && !sounds_[static_cast<size_t>(index_)].empty()) {
         record.sounds = sounds_[static_cast<size_t>(index_)];
-        for (json& sound : record.sounds)
+        for (json& sound : record.sounds) {
+            if (sound.value("source", std::string()) == "computed") {
+                // A computed sound: the demonstration's calculation wrote it into the run folder in an earlier step
+                // (RES-DEMO-017, RES-BELLDEMO-009). Not there is an error of the step, never a silent omission.
+                const std::string output = sound.value("output", std::string());
+                const QString file = QDir(runDirectory_).absoluteFilePath(qs(output));
+                auto seconds = QFileInfo::exists(file) ? wavSeconds(file.toStdString()) : Result<double>::failure("no earlier step wrote it into the run folder");
+                if (!seconds) {
+                    missingSound = QStringLiteral("the computed sound %1 cannot be played: %2").arg(qs(output), qs(seconds.message()));
+                    sound["reason"] = missingSound.toStdString();
+                    continue;
+                }
+                sound["file"] = output;
+                sound["seconds"] = seconds.value();
+                // Application output of this run: which step wrote it and its digest.
+                for (auto e = run_.exports.rbegin(); e != run_.exports.rend(); ++e)
+                    if (e->file == output) {
+                        sound["by"] = e->step;
+                        sound["sha256"] = e->sha256;
+                        break;
+                    }
+                if (!sound.contains("sha256"))
+                    sound["sha256"] = sha256OfFile(file.toStdString());
+                sound["applicationOutput"] = true;
+            }
             if (sound.contains("file"))
                 sound["startSeconds"] = std::chrono::duration<double>(stepStart_ - runStart_).count() + sound.value("offset", 0.0);
+        }
     }
     run_.steps.push_back(record);
     if (const std::string notes = notesText(step); !notes.empty())
@@ -326,8 +355,13 @@ void DemoController::runStep()
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
     showAnnotations(index_);
+    playComputedSounds(run_.steps.back().sounds);
     emit stepStarted(index_);
     emit stateChanged();
+    if (!missingSound.isEmpty()) {
+        finishStep(false, missingSound);
+        return;
+    }
     const json& p = step.params;
     json result = json::object();
     Status status = Status::success();
@@ -472,8 +506,10 @@ void DemoController::completeStep(bool ok, const QString& text, json result)
 void DemoController::finishRun(const QString& status, const QString& message)
 {
     clearWait();
-    if (status != QLatin1String("completed"))
+    if (status != QLatin1String("completed")) {
         window_.waveAnimation().cancel();  // a calculation the run started in the background ends with it
+        soundPlayer_->stop();
+    }
     holdTimer_.stop();
     wait_ = Wait::None;
     pending_.reset();
@@ -626,6 +662,7 @@ void DemoController::stop()
         return;
     }
     stopRequested_ = true;
+    soundPlayer_->stop();
     if (wait_ == Wait::Video) {
         if (encoder_)
             encoder_->kill();  // its end concludes the run; the partial file is removed
@@ -811,6 +848,16 @@ Status DemoController::doShow(const json& p)
             window_.electromagnetics().display(index);
         } else
             return Status::failure("results of '" + domain + "' cannot be chosen by index");
+    }
+    // The Adaptive Systems panel (REQ-CHAT-20261128-132): a view of its result, and the time shared by its time-based views.
+    if (panel == QLatin1String("adaptive") && p.contains("view")) {
+        AdaptivePanel& adaptive = window_.adaptivePanel();
+        const QString view = qs(str(p, "view"));
+        if (!adaptive.viewChoices().contains(view))
+            return Status::failure("the adaptive result has no view '" + view.toStdString() + "'");
+        adaptive.selectView(view);
+        if (p.contains("time") && p["time"].is_number())
+            adaptive.setTime(p["time"].get<double>());
     }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
         if (!window_.emPanel().calculatePattern() || !window_.emPanel().showPattern3D())
@@ -1413,6 +1460,20 @@ bool DemoController::beginRun(const json& p, QString& error)
             error = QStringLiteral("the experiment did not start: ") + x.statusText();
         collect = [this] { return json{{"status", window_.experimentsPanel().statusText().toStdString()},
                                        {"measurements", window_.experimentsPanel().measurementCount()}}; };
+    } else if (what == "adaptive.study") {
+        // A study stored in the project, run by the Adaptive Systems panel within this call (REQ-CHAT-20261128-132).
+        AdaptivePanel& adaptive = window_.adaptivePanel();
+        started = adaptive.runStored(qs(str(p, "study")));
+        if (!started)
+            error = QStringLiteral("the adaptive study did not run: ") + adaptive.statusText();
+        collect = [this] {
+            const AdaptivePanel& panel = window_.adaptivePanel();
+            json views = json::array();
+            for (const QString& view : panel.viewChoices())
+                views.push_back(view.toStdString());
+            return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
+                        {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
     } else {
         error = QStringLiteral("unknown run '%1'").arg(qs(what));
         return false;
@@ -1516,6 +1577,7 @@ VoiceTools DemoController::voiceTools() const
 void DemoController::setVoiceTools(const VoiceTools& tools)
 {
     voicePlayer_->setTools(tools);
+    soundPlayer_->setTools(tools);
 }
 
 bool DemoController::hasNarration(int index) const
@@ -1539,6 +1601,18 @@ void DemoController::prepareNarration()
     for (size_t k = 0; k < sequence_.steps.size(); ++k) {
         int number = 0;
         for (const StepSound& sound : sequence_.steps[k].sounds) {
+            if (!sound.output.empty()) {
+                // A computed sound is written by the run itself: it is found when its step begins.
+                json item = {{"label", sound.label}, {"source", "computed"}, {"offset", sound.offset}, {"output", sound.output}};
+                if (sound.volume != 1.0)
+                    item["volume"] = sound.volume;
+                if (sound.fadeIn != 0.0)
+                    item["fadeIn"] = sound.fadeIn;
+                if (sound.fadeOut != 0.0)
+                    item["fadeOut"] = sound.fadeOut;
+                sounds_[k].push_back(item);
+                continue;
+            }
             json item = {{"label", sound.label}, {"source", "supplied"}, {"offset", sound.offset}};
             const QString relative = QStringLiteral("sounds/%1-%2.wav").arg(k + 1, 3, 10, QLatin1Char('0')).arg(++number);
             const QString file = QDir(runDirectory_).absoluteFilePath(relative);
@@ -1722,6 +1796,24 @@ void DemoController::showNarration(int index)
     window_.narrationOverlay().showNarration(title, index, stepCount(), narration_, provenance, qs(step.caption), voiceNote_);
     updateOverlay();
     emit narrationChanged(index, narration_, provenance);
+}
+
+void DemoController::playComputedSounds(const json& sounds)
+{
+    // A live walk-through plays the step's computed sounds (a recording mixes them into its sound track instead);
+    // through their own player, so a narration does not cut them off.
+    if (video_ || !(attended_ || pacing_ == Pacing::FollowNarration))
+        return;
+    for (const json& sound : sounds) {
+        if (sound.value("source", std::string()) != "computed" || !sound.contains("file"))
+            continue;
+        const QString clip = QDir(runDirectory_).absoluteFilePath(qs(sound.value("file", std::string())));
+        const int token = voiceToken_;
+        QTimer::singleShot(static_cast<int>(1000.0 * std::max(0.0, sound.value("offset", 0.0))), this, [this, clip, token] {
+            if (running_ && token == voiceToken_)
+                soundPlayer_->play(clip);
+        });
+    }
 }
 
 void DemoController::showAnnotations(int index)

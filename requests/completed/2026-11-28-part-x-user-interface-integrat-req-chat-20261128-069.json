@@ -1,0 +1,145 @@
+{
+  "request_id": "REQ-CHAT-20261128-069",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:22-05:00",
+  "created_utc": "2026-11-28T16:37:22+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART X \u2014 USER INTERFACE\n\nIntegrate the Electric Bell into the existing Resonant interface.\n\nDo not create an isolated application or duplicate the existing modeling controls.\n\nProvide an Electric Bell workspace or example project with:\n\n- Geometry.\n- Material configuration.\n- Acoustic source.\n- Mechanical model.\n- Piezoelectric configuration.\n- Electrical load.\n- Solver controls.\n- Visualization controls.\n- Energy ledger.\n- Results.\n- Validation status.\n\nProvide a guided setup for the reference system.\n\nAllow users to modify parameters and rerun the model.\n\nExpose advanced solver and physical configuration controls without overwhelming the initial workflow.\n\nPreserve existing application navigation conventions.",
+  "file": "requests/inbox/2026-11-28-part-x-user-interface-integrat-req-chat-20261128-069.md",
+  "attachments": [],
+  "context": "Step 13 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Electric Bell workspace. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "015199358cc41fadee774808d7584678ee6f096a0794f673e441ba38ff9e2fcc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the Electric Bell into the existing Resonant interface."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create an isolated application or duplicate the existing modeling controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an Electric Bell workspace or example project with:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a guided setup for the reference system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to modify parameters and rerun the model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose advanced solver and physical configuration controls without overwhelming the initial workflow."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000090"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T22:13:47.045499+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000090",
+        "at": "2026-11-29T22:13:46.837602+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e9466ac8343622bc9279149339218c68b94534b4cc72fc44304d4c4dedf717b1",
+        "test_runs": [
+          "20261129T165713-3230956"
+        ]
+      }
+    ]
+  }
+}
