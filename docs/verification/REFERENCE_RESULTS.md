@@ -61,6 +61,7 @@ so they need no reference.
 | coupling | `thermal.temperature-to-mechanical-properties` | closed-form | `CoupledValidation.TemperatureDependentModulusScalesTheThermalStress` | sigma = -(E0 + slope dT) alpha dT/(1 - nu) |
 | coupling | `mechanics.deformation-to-geometry` | closed-form | `StateEvolution.ThermoMechanicalStressFollowsTheTemperature` | updated thickness d (1 + alpha dT (1+nu)/(1-nu)) |
 | coupling | `thermal.uniform-expansion` | independent-implementation | `CavityHeating.FeedbackConvergesToTheLumpedFixedPoint` | a scalar fixed point with the cavity re-analysed by bisection |
+| coupling | `acoustic.pressure-to-structure` | closed-form | `AcousticLoading.AMatchedResonatorAbsorbsTheLargestCrossSectionOfASimpleSource` | the largest absorption cross-section of a simple source, lambda^2/(2 pi) in a baffle and lambda^2/(4 pi) in free space |
 | coupling | `mechanics.structure-to-acoustic.rayleigh` | closed-form | `MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis` | baffled piston far field rho omega^2 w A/(2 pi r) |
 | material-state | `mechanics.j2.point` | closed-form | `Plasticity.ElasticThenHardeningAgainstTheBilinearLaw` | the bilinear law written in the test; tangent E H/(E+H) |
 | material-state | `mechanics.j2.bar` | closed-form | `Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress` | the analytic two-segment bar P(u), first yield and residual displacement |
@@ -96,6 +97,7 @@ so they need no reference.
 | adaptive | `nonlinear-amplitude-sweep` | independent-implementation | `NonlinearResponse.AnAmplitudeSweepAboveResonanceIsHysteretic` | the fold forces of the harmonic-balance Duffing response (REQ-CHAT-20261128-124) |
 | adaptive | `stability` | closed-form | `Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues` | eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells (REQ-CHAT-20261128-124) |
 | adaptive | `coupled-resonators` | published-benchmark | `EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold` | the self-trapping threshold A^2 = 16 kc / (3 alpha) of the discrete self-trapping dimer (Kenkre and Campbell 1986); the linear beat period (REQ-CHAT-20261128-125) |
+| adaptive | `resonance-tracking` | closed-form | `ResonanceTracker.AStationaryToneIsEstimatedAtTheCramerRaoBound` | the Cramer-Rao bound (fs / 2 pi) sqrt(12 / (eta N (N^2 - 1))) of a tone's frequency in white noise; a single mode's phase and Lorentzian response (REQ-CHAT-20261128-126) |
 
 ## Gaps
 

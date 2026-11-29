@@ -230,6 +230,9 @@ struct Function {
     std::vector<std::string> regions;
     std::vector<Stage> stages;
     nlohmann::json targets = nlohmann::json::object();
+    // The documented design intent, when no measurable target is stated
+    // (REQ-CHAT-20261128-097, RES-FAM-038). Written only when present.
+    std::string intent;
     std::string note;
 };
 

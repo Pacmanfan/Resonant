@@ -41,8 +41,11 @@ const std::vector<multiphysics::CouplingModelDescriptor>& couplingModels()
          "implemented one-way in the mechanics panel (coupling/StructuralRadiation); not yet a participant pair of the engine"},
         {"acoustic.pressure-to-structure", "Acoustic pressure loads a structure", "acoustic", "mechanical", "field-transfer", "acoustic_pressure",
          "surface_traction", "conservative", "sound pressure acting on a structure's surface",
-         "t = -p n on the wetted surface (harmonic, e^{+j omega t}); two-way with the fluid's added mass and radiation damping",
-         "planned", "", "not implemented"},
+         "t = -p_b n on a flat face whose back is shielded (p_b the blocked pressure: 2 p in a rigid baffle, p over a small sealed housing); "
+         "generalized force F = -integral p_b phi dA; radiation resistance rho c k^2 S^2 / (2 pi) (baffle) or / (4 pi) for a face short against the wavelength",
+         "external", "AcousticLoading tests, ElectricBell.TheReferenceSourceLoadsTheFaceAsCalculatedByHand (REQ-CHAT-20261128-058)",
+         "implemented in coupling/AcousticLoading for a prescribed source and a flat rectangular face; the fluid's added mass is estimated and not "
+         "applied; no radiation resistance for k L > 1; not yet a participant pair of the engine"},
         {"acoustic.absorption-to-heat", "Acoustic absorption to heat", "acoustic", "thermal", "field-transfer", "acoustic_absorbed_power_density",
          "heat_source_density", "conservative", "viscous and thermal losses heat the medium or an absorber",
          "q = 2 alpha I for a plane wave with amplitude attenuation alpha (Np/m); volumetric loss models in general",

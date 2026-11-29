@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000051",
+ "runs": [
+  {
+   "at": "2026-11-29T08:57:59.641910+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000051",
+   "request": "2026-11-28-part-iii-architectural-familie-req-chat-20261128-097.md",
+   "request_id": "REQ-CHAT-20261128-097",
+   "request_fingerprint": "517adf8c4d3c3994fd04c28be748cd3584238817578ff941e6232aada8449a0f",
+   "request_code_paths": [
+    "src/core/matter/ArchitectureElements.cpp",
+    "src/core/matter/ArchitectureElements.h",
+    "src/core/matter/Families.cpp",
+    "src/core/matter/Families.h",
+    "src/core/matter/MatterArchitecture.cpp",
+    "src/core/matter/MatterArchitecture.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_families.cpp",
+    "tests/core/test_matter_services.cpp"
+   ],
+   "test_runs": [
+    "20261129T034804-1085285"
+   ],
+   "evidence": [
+    "VER-000053"
+   ],
+   "head": "67378475120fbcea6c7f7ffd2c98a1b3ac145687",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "18 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

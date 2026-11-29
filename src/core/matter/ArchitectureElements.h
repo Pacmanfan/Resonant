@@ -68,8 +68,9 @@ std::optional<double> regionVolume(const Architecture& architecture, const std::
 
 // The volume fraction a feature takes of its host region, with where it comes from:
 //   stated    the feature's own volumeFraction
+//   family    the relative density of the architectural family it names (matter/Families.h)
 //   computed  count x bodyVolume / the host region's volume
-//   unknown   neither is available (nothing is assumed)
+//   unknown   none is available (nothing is assumed)
 struct FeatureFraction {
     std::optional<double> value;
     std::string basis = "unknown";

@@ -253,6 +253,57 @@ with its operands, and the validation says that the resulting solid is not
 computed. A wave-structure unit cell is named, not looked up: the
 wave-structure analyses resolve it (`METAMATERIAL_ARCHITECTURE.md`).
 
+## Architectural families (REQ-CHAT-20261128-097)
+
+A family is a reusable starting point for the internal geometry of a material
+(`matter/Families`, RES-FAM-035..038). It is geometry: each family says which
+points of its cubic cell are solid, and everything else follows from that.
+
+| Family | Topology | Parameters | Relative density | Behaviour |
+|---|---|---|---|---|
+| cubic | struts along the cell edges | cell size, strut diameter | exact: 3 pi (r/a)^2 - 8 sqrt(2) (r/a)^3 | along an edge stretch-dominated, in shear bending-dominated |
+| octet-truss | struts between face-centred-cubic neighbours | the same | first order: 12 sqrt(2) pi (r/a)^2; counted on the cell | stretch-dominated |
+| tetrahedral | struts with the connectivity of diamond | the same | first order: 4 sqrt(3) pi (r/a)^2; counted | bending-dominated |
+| gyroid, diamond, primitive | a sheet about a triply periodic level set | cell size, wall thickness | first order: 3.0915, 3.8378, 2.3451 t/a; counted | stretch-dominated |
+| closed-cell-cubic | walls on the cell faces | the same | exact: 1 - (1 - t/a)^3 | stretch-dominated |
+| custom-implicit | solid where a sampled field is below a level | cell size, the samples | counted on the samples | not stated |
+
+- **Counting.** Where the closed form is not exact, the relative density is
+  counted on a low-discrepancy sequence of points of the cell, with the
+  count's own error. A regular grid would be biased for struts and walls that
+  lie along the cell's axes.
+- **First-order forms overestimate.** They count the volume where struts meet
+  several times: by 9 % for an octet lattice with a strut diameter of 6 % of
+  the cell, and by 17 % at 12 %. Design values use the count.
+- **Relations.** Each family lists its own relations (relative stiffness or
+  conductivity against relative density), with the direction, the validity and
+  the source. They are not interchangeable: a sheet lattice conducts about
+  twice as well as a strut lattice of the same density. A family without a
+  defensible relation states none.
+- **Hybrids and gradings.** Several families in one cell give their union. A
+  parameter may vary from cell to cell, and the density of each cell follows.
+- **To an RVE.** A cell is written as a voxel RVE of the multiscale model,
+  where the derivations homogenize it (`../physics/RVE_HOMOGENIZATION.md`). A
+  voxel model has its own resolution: the report states the density the voxels
+  actually have.
+
+A feature that names a family takes its fraction from the family (basis
+`family`), and the `families` evaluation compares it with a stated one.
+
+**Composites.** A unidirectional lamina is estimated from its fibre and
+matrix: the rule of mixtures for E1 and nu12, Halpin–Tsai for E2, G12 and for
+E1 of discontinuous fibres. The `lamina` evaluation reads the two constituents
+of a region's composition from the library and returns the in-plane
+orthotropic set, marked `estimated`. The 1 axis is the fibre direction: the
+layer's in-plane angle turns it in lamination theory. Particle composites use
+the estimators with bounds (`matter/Mixing`); laminates are stacks.
+
+**Declared functions.** The `functions` evaluation says of each declared
+function whether it is measurable (a target, and an analysis that gives the
+metric), stated (a target nothing here measures: acoustic absorption has no
+analysis of a stack), an intent, or only a label. The validation warns about
+labels. No performance is inferred from a function's name.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

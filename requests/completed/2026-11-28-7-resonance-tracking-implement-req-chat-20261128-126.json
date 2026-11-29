@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261128-126",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:00-05:00",
+  "created_utc": "2026-11-28T16:52:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 7. Resonance tracking\n\nImplement a reusable resonance-tracking service.\n\nIts purpose is to estimate the operating resonance from measurements or simulated signals and determine whether the current system should be retuned.\n\nSupport methods appropriate to the signal and system, such as:\n\n- Peak tracking.\n- Sliding-window spectral estimation.\n- FFT-based frequency estimation.\n- Phase-based tracking.\n- Frequency-response fitting.\n- Adaptive filtering where supported.\n- State estimation using a physical model.\n\nThe service must expose:\n\n- Estimated resonant frequency.\n- Confidence or uncertainty.\n- Tracking latency.\n- Update rate.\n- Signal quality.\n- Frequency drift.\n- Tracking error.\n- Loss-of-lock or invalid-estimate state.\n\nA resonance estimate must not be treated as exact when the signal-to-noise ratio, observation interval, or excitation spectrum does not support that precision.\n\n## 7.1 Tracking under changing excitation\n\nTest the tracker against:\n\n- Frequency drift.\n- Amplitude variation.\n- Broadband excitation.\n- Multiple nearby frequency components.\n- Intermittent excitation.\n- Noise.\n- Abrupt changes.\n- Slowly varying resonance.\n\nDistinguish changes in excitation frequency from changes in the system's natural or effective resonant frequency.\n\nThese are not the same phenomenon.\n\n## 7.2 Tracking and retuning\n\nProvide a clear control loop:\n\n1. Acquire or simulate measurements.\n2. Estimate current resonance.\n3. Compare against the desired operating condition.\n4. Determine whether adjustment is necessary.\n5. Generate a control command.\n6. Apply actuator constraints.\n7. Observe the resulting system response.\n8. Verify whether the objective improved.\n\nThe system must not assume that a successful frequency estimate guarantees successful retuning.",
+  "file": "requests/inbox/2026-11-28-7-resonance-tracking-implement-req-chat-20261128-126.md",
+  "attachments": [],
+  "context": "Step 4 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Resonance tracking. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "b1030e8c0c1d5db1944225eb5357ba9643b702b85fa46bdedb8eb592d165f7fe",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable resonance-tracking service."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable resonance-tracking service."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support methods appropriate to the signal and system, such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The service must expose:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Tracking latency."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Slowly",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Slowly varying resonance."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a clear control loop:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate a control command."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Verify whether the objective improved."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 4
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 16,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000054"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T09:07:27.625612+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000054",
+        "at": "2026-11-29T09:07:27.317068+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a53a318aca74cb8a5bb91cc17836edc891be7b090309bda46a778cdb87f21e14",
+        "test_runs": [
+          "20261129T035749-1170758"
+        ]
+      }
+    ]
+  }
+}

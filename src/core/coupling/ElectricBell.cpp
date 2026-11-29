@@ -1,5 +1,8 @@
 #include "coupling/ElectricBell.h"
 
+#include "acoustics/Conventions.h"
+#include "acoustics/FieldEvaluator.h"
+
 #include <cmath>
 #include <numbers>
 #include <set>
@@ -692,6 +695,137 @@ Result<BellDescription> describeBell(const ElectricBellSystem& system)
                          "dielectric and piezoelectric losses in the transducer",
                          "the resistance of the electrodes and the leads"};
     return d;
+}
+
+// --- the acoustic stage -----------------------------------------------------------------
+
+BellMedium BellMedium::water20C()
+{
+    BellMedium m;
+    m.name = "fresh water near 20 C (nominal)";
+    m.density = 998.0;
+    m.soundSpeed = 1482.0;
+    m.attenuation = 0.0;
+    m.ambientPressure = 101325.0;
+    return m;
+}
+
+BellMedium BellMedium::fromAcoustic(const acoustics::Medium& medium, double ambientPressure)
+{
+    BellMedium m;
+    m.name = medium.name;
+    m.density = medium.density;
+    m.soundSpeed = medium.soundSpeed;
+    m.attenuation = medium.attenuation;
+    m.ambientPressure = ambientPressure;
+    return m;
+}
+
+acoustics::Excitation bellExcitation(const ElectricBellSystem& system)
+{
+    acoustics::Excitation e;
+    const BellSource& s = system.source;
+    e.model = s.model == "dipole" ? acoustics::Excitation::Model::Dipole
+              : s.model == "plane-wave" ? acoustics::Excitation::Model::PlaneWave : acoustics::Excitation::Model::Monopole;
+    e.waveform = s.waveform == "tone-burst" ? acoustics::Excitation::Waveform::ToneBurst
+                 : s.waveform == "sweep" ? acoustics::Excitation::Waveform::Sweep : acoustics::Excitation::Waveform::Harmonic;
+    e.frequency = s.frequency;
+    e.endFrequency = s.endFrequency;
+    e.amplitude = s.amplitude;
+    e.phase = s.phase;
+    e.duration = s.duration;
+    e.position = s.position;
+    e.direction = s.direction;
+    return e;
+}
+
+acoustics::Medium bellMedium(const ElectricBellSystem& system)
+{
+    acoustics::Medium m;
+    m.name = system.medium.name;
+    m.density = system.medium.density;
+    m.soundSpeed = system.medium.soundSpeed;
+    m.attenuation = system.medium.attenuation;
+    m.basis = "the electric-bell system's medium";
+    return m;
+}
+
+ExposedFace bellFace(const ElectricBellSystem& system)
+{
+    ExposedFace f;
+    f.origin = system.resonator.position;
+    f.axis = system.resonator.axis;
+    f.normal = system.resonator.normal;
+    f.length = system.resonator.length;
+    f.width = system.resonator.width;
+    f.mounting = system.resonator.mounting;
+    return f;
+}
+
+double bellStaticShape(double s)
+{
+    return 0.5 * (3.0 * s * s - s * s * s);
+}
+
+Result<BellAcousticLoad> bellAcousticLoad(const ElectricBellSystem& system, double frequencyHz, int pointsAlong, int pointsAcross)
+{
+    using R = Result<BellAcousticLoad>;
+    if (Status v = system.validate(); !v)
+        return R::failure(v.message());
+    const double f = frequencyHz > 0.0 ? frequencyHz : system.source.frequency;
+    const acoustics::Excitation excitation = bellExcitation(system);
+    const acoustics::Medium medium = bellMedium(system);
+    const ExposedFace face = bellFace(system);
+    auto load = faceLoad(excitation, medium, f, face, bellStaticShape, pointsAlong, pointsAcross);
+    if (!load.ok())
+        return R::failure(load.message());
+    BellAcousticLoad out;
+    out.frequency = f;
+    out.load = load.take();
+    out.impedance = system.medium.impedance();
+    out.sourcePower = acoustics::excitationPower(excitation, medium);
+    out.soundPressureLevel = acoustics::soundPressureLevel(out.load.centrePressure, acoustics::kReferencePressureAir);
+    out.linearity = std::abs(out.load.blockedPressure) / system.medium.ambientPressure;
+    auto radiation = faceRadiation(medium, f, face, out.load.shapeArea);
+    if (radiation.ok()) {
+        out.radiation = radiation.take();
+        out.radiationKnown = true;
+    } else {
+        out.warnings.push_back("the face's radiation is not known at this frequency: " + radiation.message());
+    }
+    if (out.linearity > 0.01)
+        out.warnings.push_back("the sound pressure on the face is more than 1 % of the ambient pressure: linear acoustics is doubtful");
+    if (out.load.nonUniformity > 0.1)
+        out.warnings.push_back("the pressure varies by more than 10 % over the face: the uniform-pressure force would be wrong; the force is integrated");
+    return out;
+}
+
+json BellAcousticLoad::toJson() const
+{
+    auto phasor = [](const Complex& v, const char* unit) {
+        return json{{"amplitude", std::abs(v)}, {"phase", std::arg(v)}, {"unit", unit}};
+    };
+    return {{"frequency", {{"value", frequency}, {"unit", "Hz"}}},
+            {"incidentPressure", phasor(load.centrePressure, "Pa")},
+            {"blockedPressure", phasor(load.blockedPressure, "Pa")},
+            {"soundPressureLevel", {{"value", soundPressureLevel}, {"unit", "dB"}, {"reference", "20 uPa rms"}}},
+            {"generalizedForce", phasor(load.generalizedForce, "N")},
+            {"uniformPressureForce", phasor(load.uniformGeneralizedForce, "N")},
+            {"netForce", phasor(load.netForce, "N")},
+            {"nonUniformity", load.nonUniformity},
+            {"displacedArea", {{"value", load.shapeArea}, {"unit", "m^2"}}},
+            {"incidentIntensity", {{"value", load.incidentIntensity}, {"unit", "W/m^2"}}},
+            {"incidentPowerOnFace", {{"value", load.incidentPower}, {"unit", "W"}}},
+            {"sourcePower", {{"value", sourcePower}, {"unit", "W"}}},
+            {"impedance", {{"value", impedance}, {"unit", "Pa s/m"}}},
+            {"radiationKnown", radiationKnown},
+            {"radiationResistance", {{"value", radiation.resistance}, {"unit", "N s/m"}}},
+            {"addedMassEstimate", {{"value", radiation.addedMassEstimate}, {"unit", "kg"}}},
+            {"compactness", radiation.compactness},
+            {"linearity", linearity},
+            {"prescribedSource", true},
+            {"assumptions", load.assumptions},
+            {"warnings", warnings}};
 }
 
 }  // namespace resonant::coupling
