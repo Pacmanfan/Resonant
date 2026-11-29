@@ -576,6 +576,65 @@ absorber collects from an area of the order of λ², far larger than its face.
 A result outside its tolerance has `verified = false` and a warning. Its
 numbers are those computed; nothing is renormalized.
 
+## The spatially resolved model
+
+**Requirements:** RES-BELL-018, -019 (REQ-CHAT-20261128-065)
+**Code:** `src/core/coupling/ElectricBellSpatial.{h,cpp}`, on `mechanics/PiezoelectricSolid` (its element fields) and `acoustics/FieldGrid`
+**Tests:** `tests/core/test_bell_spatial.cpp`
+
+| Resolved in space | How |
+|---|---|
+| displacement in every layer | 20-node elements, harmonic, two-way with the load |
+| electric potential, electrodes, terminals | the same coupled elements; equipotential faces |
+| strain and stress in every layer | S = B u and T = c^E S − eᵀE at each element's centre |
+| electric field, electric displacement, polarization | E = −∇φ, D = e S + ε^S E, P = D − ε₀E in the transducer layer |
+| the same fields, static | a static solution with open electrodes under the pressure amplitude |
+| the source's pressure in front of the mounting | the source and its baffle image on a grid |
+
+The fields are amplitudes in the resonator's frame (x along the axis from
+the root, y across, z along the exposed face's normal from the shielded
+back face). The result carries the frame, which places them in the scene
+with the source. Checks that the fields and the terminals agree: the mean
+E_z times the transducer's thickness is −V to 1e-6; the electric
+displacement over the electrode is the terminal's charge to the midpoint
+rule's accuracy (5 % with twelve elements along the beam); with open
+electrodes its net flux vanishes to the same accuracy.
+
+| Not resolved | Consequence |
+|---|---|
+| the air around the structure | the field is the prescribed source's, not a scattered one |
+| the face's radiation | left out of this solution |
+| the pressure's variation over the face | a uniform blocked pressure; refused above 10 % non-uniformity |
+
+### What the comparison with the beam models shows
+
+The reference strip is 25 times wider than it is thick. It bends partly like
+a plate, which the narrow-beam models do not represent:
+
+| Quantity | Narrow beam (modal) | Finite elements | Plate bound |
+|---|---|---|---|
+| first resonance, short circuit | 221.0 Hz | 235.0 Hz (+6.3 %) | +6.7 % (1/√(1 − ν²)) |
+| device coupling k² of the first mode | 0.038 | 0.049 (+29 %) | +108 % ((1 + ν)/(1 − ν)) |
+
+The finite-element values lie between the narrow-beam values and the plate
+bounds. This is the size of the reduced models' narrow-beam error for this
+geometry: about 6 % in frequency and 30 % in coupling. At the same place
+between its own short- and open-circuit resonances each model delivers the
+same power within 40 %, and the same voltage within 30 %.
+
+A reduced model with a plane-strain (wide-beam) section would lie closer; it
+is not implemented.
+
+### Limits
+
+- A uniform pressure on the face; no radiation; no air.
+- One transducer layer with a tabulated tensor; a resistor, open or short.
+- A clamped root, no tip mass.
+- The element fields are evaluated at the elements' centres; a quantity
+  summed over them (the electrode's flux) carries the midpoint rule's error.
+- The finite-element damping is a loss factor of 2ζ in every layer, which
+  equals the modal damping at resonance only.
+
 ## State of the chain
 
 | Step | State |
@@ -587,3 +646,5 @@ numbers are those computed; nothing is renormalized.
 | The electrical load: linear networks and the rectifier with storage | tested (REQ-CHAT-20261128-061) |
 | The coupled response in the frequency domain and in time, reduced-order and modal | tested (REQ-CHAT-20261128-062) |
 | The ledger through the accounting studies, time-dependent terms, diagnostics | tested (REQ-CHAT-20261128-063) |
+| Validation on any design: analytical references, convergence, independent formulations, conservation | tested (REQ-CHAT-20261128-064) |
+| The resonator resolved in space and the source's field on a grid | tested (REQ-CHAT-20261128-065) |

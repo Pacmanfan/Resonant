@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261128-064",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:21-05:00",
+  "created_utc": "2026-11-28T16:37:21+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART IX \u2014 EXPERIMENTAL VALIDATION\n\nUse the existing experimental laboratory.\n\nCreate synthetic reference datasets only where real measurements are unavailable.\n\nClearly label synthetic data.\n\n## 9.1 Analytical validation\n\nValidate the reduced-order model against appropriate analytical solutions.\n\nExamples:\n\n- Damped harmonic oscillator.\n- Forced resonator frequency response.\n- Piezoelectric charge generation.\n- Open-circuit voltage.\n- Resistive load response.\n- Electrical power dissipation.\n\n## 9.2 Numerical convergence\n\nTest:\n\n- Time-step refinement.\n- Spatial resolution where applicable.\n- Modal truncation.\n- Coupling convergence.\n- Energy conservation.\n\n## 9.3 Independent verification\n\nWhere possible, verify selected results using a separately implemented analytical calculation or independent numerical formulation.\n\nDo not use the same calculation twice and call it independent validation.",
+  "file": "requests/inbox/2026-11-28-part-ix-experimental-validatio-req-chat-20261128-064.md",
+  "attachments": [],
+  "context": "Step 8 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Analytical validation. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "878d56b4cc4976a6fadcb398e8435b8abf1658df3f4acae65005b561ba5d433c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create synthetic reference datasets only where real measurements are unavailable."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000072"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T16:40:18.161377+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000072",
+        "at": "2026-11-29T16:40:17.918438+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d1f0f997b2a626b6565398b41d822969e8c77e3c635705671a34d61b85854de4",
+        "test_runs": [
+          "20261129T112326-221793"
+        ]
+      }
+    ]
+  }
+}
