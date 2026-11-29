@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018). The prompt's further parts are
-REQ-CHAT-20261128-014..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021). The prompt's further parts are
+REQ-CHAT-20261128-015..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -267,3 +267,45 @@ mapped by the scale (scaling, bands, thresholds, opacity) through the map's
 them, are not drawn. A change of scale or map uploads only the table; a new
 frame of the same grid replaces only the values.
 *Verification:* `ScalarFieldRender.*` (tests/app/test_scalar_field_render.cpp).
+
+
+## Vector fields (Part VI, sections 6.1 and 6.2; REQ-CHAT-20261128-014, ADR-000254)
+
+### RES-VIS-019 — Vector glyphs with a stated length scale
+
+`visualization::vectorGlyphs` places one oriented glyph per sampled point of a
+real vector dataset: arrows, cones, lines (a hedgehog plot), camera-facing
+ribbons, or axes drawn both ways for directions whose sign means nothing.
+Lengths are proportional to the magnitude with a stated scale (metres of glyph
+per unit of the quantity, written into the notes as "a glyph 1 m long is ...";
+automatic: the largest glyph as long as the spacing between glyphs), or fixed
+(direction only, said so); normalization divides by the largest magnitude shown
+and says so. Density is a stride over the samples or a resampling grid read by
+the data's own interpolation; size (width), colour (by magnitude, by another
+real scalar read at the glyph, or one colour) and opacity are set per glyph
+set. Masked points, points without a value, zero vectors and vectors below a
+minimum are left out and counted, never drawn as something.
+*Verification:* `VisualizationVectors.GlyphsPointAlongTheFieldAndAreAsLongAsTheStatedScale`,
+`VisualizationVectors.SamplingByStrideOrResamplingReadsTheDataByItsInterpolation`,
+`VisualizationVectors.MaskedNormalizedAndDirectionOnlyGlyphsSayWhatTheyAre`,
+`VisualizationVectors.GlyphsCanBeColouredByAnotherQuantity`.
+
+### RES-VIS-020 — Glyphs show only what the data contains
+
+A principal direction (sign arbitrary) is refused as arrows, cones, lines or
+ribbons and drawn as axes. A complex (harmonic) vector field is refused until
+an instant is chosen (the instantaneous value at a phase, or a part), since a
+phasor has no single direction.
+*Verification:* `VisualizationVectors.PrincipalDirectionsAreAxesAndPhasorsNeedAnInstant`.
+
+### RES-VIS-021 — An instanced glyph layer; several fields at once
+
+`render::GlyphLayer` draws a glyph set with GPU instancing (one small mesh per
+shape, one draw for all glyphs, placed, turned and stretched in the vertex
+shader from base, direction, length and colour value), coloured through a
+colour scale's table or one colour, opaque or blended. Every layer has its own
+glyphs and style, so several vector fields - electric and magnetic fields,
+velocity and acceleration, principal directions and displacement - are drawn
+together and configured independently; hiding one leaves the others. A scale
+change uploads only the colour table.
+*Verification:* `GlyphRender.*` (tests/app/test_glyph_render.cpp).
