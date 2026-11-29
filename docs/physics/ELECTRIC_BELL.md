@@ -797,6 +797,52 @@ agree with the time-domain solve driven by a tone within 1 %.
 - The bell's wall is at least one grid cell thick in the full-wave run; a
   wall thinner than a cell is thickened, and the run says so.
 
+## Visualization data
+
+**Requirements:** RES-BELL-029, -030 (REQ-CHAT-20261128-068)
+**Code:** `src/core/coupling/ElectricBellVisualization.{h,cpp}`, on the visualization data model (`src/core/visualization`, `docs/visualization/DATA_MODEL.md`) and `coupling/VisualizationAdapters`
+**Tests:** `tests/core/test_bell_visualization.cpp`
+
+`bellScene` computes the bell's results and hands them to the
+visualization data model, one dataset per quantity, grouped by domain:
+
+| Domain | Datasets | From | Time |
+|---|---|---|---|
+| acoustic | pressure on a grid; pressure at instants from switch-on; intensity vectors | the source and its baffle image (`coupling/ElectricBellField`) | harmonic; series; time-averaged |
+| mechanical | undeformed mesh with layers and electrode outline; displacement; strain; stress; strain energy density; mode shapes | the spatially resolved resonator; the modal model for the shapes | harmonic; time-averaged; shapes |
+| piezoelectric | potential; electric field; electric displacement; polarization; electrode charge density | the spatially resolved resonator | harmonic |
+| electrical | voltage; current; instantaneous and average power; stored energy; load response | the reduced-order chain in time; the harmonic chain per load | records on the time axis; per load |
+| energy | work, re-radiated, structural and diode loss, piezoelectric transfer, useful, stored, residual | the reduced-order chain in time | records on the time axis |
+
+Each dataset states its quantity and unit, its frame, its time (harmonic
+with frequency and e^{+jωt}, a series from switch-on, or a static meaning
+such as "time-averaged"), its sampling, how values between samples may be
+read (element shape functions for nodal values, constant over an element
+for element values, linear on the grid, none between swept loads), its
+precision and provenance (computed), and its assumptions.
+
+- The displacement is the physical amplitude; the largest is stated. A view
+  that exaggerates it must state its scale.
+- The mode shapes are normalized to a unit tip deflection: shapes, not
+  amplitudes.
+- The resonator's datasets are computed in its body frame and carried into
+  the world frame by its rigid transform.
+- The fields shown with the structure come from the spatially resolved
+  model, the records in time from the reduced-order chain. The scene states
+  both fidelities. The two models differ by their narrow-beam error (see
+  "The spatially resolved model").
+- The air is not solved around the structure: the pressure shown is the
+  prescribed source's with its baffle image, and the resonator neither
+  scatters nor radiates into it.
+
+**The struck hand bell's scene** (`handBellScene`): the bell's mesh where it
+hangs, its ringing displacement at chosen instants after the strike, its
+partials' shapes, its sound on the ringing's field grid at the same instants
+(each point from its travel time from the bell, so the sound is seen leaving
+it), the pressure at the Helmholtz resonator's mouth, in its cavity and at the
+listener, and the chain's voltage, load power, the work on the face and the
+energy in the load. The sound's dataset states the two-resolution uncertainty.
+
 ## State of the chain
 
 | Step | State |
@@ -814,3 +860,4 @@ agree with the time-domain solve driven by a tone within 1 %.
 | Optimization with the existing framework | tested (REQ-CHAT-20261128-067) |
 | The struck hand bell: its modes, the strike, its sound from its surface, the chain it drives | tested (REQ-CHAT-20261129-006) |
 | The Helmholtz resonator between the struck bell and the cantilever | tested (REQ-CHAT-20261129-009) |
+| The bell's data in the visualization engine, one scene by domain | tested (REQ-CHAT-20261128-068) |

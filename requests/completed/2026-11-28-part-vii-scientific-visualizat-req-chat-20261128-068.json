@@ -1,0 +1,153 @@
+{
+  "request_id": "REQ-CHAT-20261128-068",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:22-05:00",
+  "created_utc": "2026-11-28T16:37:22+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VII \u2014 SCIENTIFIC VISUALIZATION\n\nIntegrate the model with the Milestone 28 visualization engine.\n\nThe visualization must be driven by actual simulation data.\n\n## 7.1 Acoustic visualization\n\nSupport:\n\n- Volumetric acoustic pressure.\n- Pressure density maps.\n- Wavefronts.\n- Isosurfaces.\n- Cross-sectional pressure maps.\n- Acoustic intensity vectors.\n- Time-dependent propagation.\n- Frequency-dependent response.\n\nUse volume rendering where the available field data and resolution justify it.\n\n## 7.2 Mechanical visualization\n\nSupport:\n\n- Original geometry.\n- Deformed geometry.\n- Displacement vectors.\n- Stress maps.\n- Strain maps.\n- Modal shapes.\n- Resonance animation.\n- Structural energy distribution.\n\nClearly distinguish physical displacement from exaggerated deformation.\n\n## 7.3 Piezoelectric visualization\n\nSupport:\n\n- Electric potential.\n- Electric field.\n- Polarization.\n- Charge distribution.\n- Mechanical strain.\n- Piezoelectric coupling response.\n- Electrode surfaces.\n- Voltage difference.\n\nUse tensor and vector visualization where appropriate.\n\n## 7.4 Electrical visualization\n\nDisplay:\n\n- Voltage.\n- Current.\n- Instantaneous power.\n- Average power.\n- Stored energy.\n- Load response.\n\nSynchronize these quantities with the mechanical and acoustic response.\n\n## 7.5 Combined presentation\n\nProvide a coordinated scene in which the viewer can see:\n\n1. Acoustic excitation.\n2. Acoustic propagation.\n3. Structural response.\n4. Piezoelectric deformation.\n5. Electrical output.\n6. Energy transfer.\n\nThe viewer should be able to isolate individual domains or display them together.",
+  "file": "requests/inbox/2026-11-28-part-vii-scientific-visualizat-req-chat-20261128-068.md",
+  "attachments": [],
+  "context": "Step 12 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Visualization integration. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "9565fda97ad2bf4582bd8de2fe3fb5783737f4e8955ae3d7d11247acfa828e26",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the model with the Milestone 28 visualization engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the model with the Milestone 28 visualization engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a coordinated scene in which the viewer can see:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The viewer should be able to isolate individual domains or display them together."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000087"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T21:28:59.990572+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000087",
+        "at": "2026-11-29T21:28:59.707126+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8a30692307c2120cd89ead71f5c3b35c6ad0d4fe215665767ed4ce3601d62d51",
+        "test_runs": [
+          "20261129T161407-2815226"
+        ]
+      }
+    ]
+  }
+}

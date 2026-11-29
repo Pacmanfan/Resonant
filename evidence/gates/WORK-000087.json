@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000087",
+ "runs": [
+  {
+   "at": "2026-11-29T21:28:59.707126+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000087",
+   "request": "2026-11-28-part-vii-scientific-visualizat-req-chat-20261128-068.md",
+   "request_id": "REQ-CHAT-20261128-068",
+   "request_fingerprint": "8a30692307c2120cd89ead71f5c3b35c6ad0d4fe215665767ed4ce3601d62d51",
+   "request_code_paths": [
+    "src/core/coupling/ElectricBellVisualization.cpp",
+    "src/core/coupling/ElectricBellVisualization.h",
+    "src/core/coupling/HandBell.cpp",
+    "src/core/coupling/HandBell.h",
+    "tests/core/test_bell_visualization.cpp",
+    "tests/core/test_hand_bell.cpp"
+   ],
+   "test_runs": [
+    "20261129T161407-2815226"
+   ],
+   "evidence": [
+    "VER-000084"
+   ],
+   "head": "04de08959330abf3df8d1891a72cc40d99d28757",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}
