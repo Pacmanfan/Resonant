@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000048",
+ "runs": [
+  {
+   "at": "2026-11-29T06:05:58.024554+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000048",
+   "request": "2026-11-28-2-2-hierarchical-architecture--req-chat-20261128-096.md",
+   "request_id": "REQ-CHAT-20261128-096",
+   "request_fingerprint": "52e230d831abb06d8a66a85518499b62bb1c55804ba44142d98cbdc3fbd3328d",
+   "request_code_paths": [
+    "src/core/matter/Hierarchy.cpp",
+    "src/core/matter/Hierarchy.h",
+    "src/core/matter/MatterArchitecture.cpp",
+    "src/core/matter/MatterArchitecture.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_hierarchy.cpp",
+    "tests/core/test_matter_services.cpp"
+   ],
+   "test_runs": [
+    "20261129T005301-3934881"
+   ],
+   "evidence": [
+    "VER-000047"
+   ],
+   "head": "b829b7a21b94724fb89389413d01e8043aa7d0ad",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
