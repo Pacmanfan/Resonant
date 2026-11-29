@@ -139,6 +139,10 @@ independent data, with the predictions and studies in coupling (ADR-000227, `doc
 How the matter of an object is organized - regions, layer stacks, interfaces and graded fields - is recorded in
 `src/core/matter` (no domains) and analyzed by the solvers through declared capabilities, with lamination theory and the
 piezoelectric cantilever in mechanics (ADR-000228, `docs/materials/ARCHITECTED_MATTER.md`).
+Everything a viewer shows is described by one scientific visualization data model (`src/core/visualization`, no
+physics): datasets on grids, meshes, point sets and axes, with units, frames, time, interpolation, provenance,
+uncertainty and declared unknowns, wrapping the solvers' memory; the results are mapped onto it in
+`coupling/VisualizationAdapters` (ADR-000248, `docs/visualization/DATA_MODEL.md`).
 The audit of the
 current architecture against this direction is
 `SHAPE_FUNCTION_ENERGY_AUDIT.md`; the plan is `ENERGY_MATTER_RESEARCH_ROADMAP.md`.

@@ -726,3 +726,24 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), 
 | Stale results marked, the last valid ones kept; source frequency, amplitude and target position editable (RES-LWE-011) | Tested | other parameters are edited with the application's own tools and make results stale the same way |
 | Demo V, started from the Tools menu, the panel or the command line (RES-LWE-012) | Tested | at a fifth or an eighth of the frequency in the test suites; the full-resolution run is evidence |
 | Elastic waves, losses, a manufacturable microstructure, intensity vectors, video encoding in the application | Not implemented | stated in the document's limitations |
+
+## Universal scientific visualization (Prompt 28) — `docs/requirements/visualization.md`, `docs/visualization/`
+
+Each technique is recorded in one of the four states the prompt asks for:
+1 implemented and verified, 2 implemented with limitations, 3 architecturally
+prepared, 4 not implemented.
+
+| Capability | State | Notes |
+|---|---|---|
+| Visualization audit: techniques, data types, GPU and CPU work, copies, memory and precision (RES-VIS-001) | 1 | `docs/visualization/VISUALIZATION_AUDIT.md` |
+| One data model independent of rendering and physics, enforced by the layering check (RES-VIS-002) | 1 | `src/core/visualization`; the render layers do not consume it yet |
+| Metadata with units that parse, frames, time, interpolation, precision, provenance, uncertainty by source and declared unknowns (RES-VIS-003) | 1 | uncertainty is not propagated through derivations (declared, not computed) |
+| Geometry: point sets, structured grids, cell meshes (vertex to 20-node hexahedron), sampled axes, regions, features (RES-VIS-004) | 1 | no polyhedral or wedge/pyramid cells |
+| Scalar, vector, tensor and complex fields with association, frames, masks and categories; wrapped solver memory (RES-VIS-005, -006) | 1 | vectors are three-component; 2D vectors store a zero third component |
+| Particle datasets, simulated or tracers (RES-VIS-007) | 1 | no particle solver exists besides molecular dynamics; tracers are a dataset type, nothing generates them yet |
+| Derived quantities: magnitude, parts, phase (wrapped, unwrapped along a path), instantaneous value, components, von Mises, principal values and directions, trace, levels (RES-VIS-008) | 1 | no determinant or second invariant yet (Part VII) |
+| Frame transforms of positions, vectors and tensors (RES-VIS-009) | 1 | rigid transforms only (no curvilinear frames) |
+| Sampling by the stated interpolation on grids, meshes, point sets and axes (RES-VIS-010) | 2 | point location on a mesh tests every cell: for probes, not for millions of queries |
+| Validation and the versioned JSON form `resonant.vis-dataset` v1 (RES-VIS-011) | 1 | values written as JSON numbers: large datasets belong in a binary store (Part XVI) |
+| Adapters: acoustic field, full-wave snapshots, statistics, harmonic field and materials, EM fields, layered-solid displacement and stress, the material view, measurement records, structures, MD trajectories (RES-VIS-012) | 1 | structural (non-layered) results, thermal fields and the coupled engine's fields are not mapped yet; network parameters, scalar and vector records are refused |
+| Rendering through the data model, legends, colour maps, contours, isosurfaces, glyphs, streamlines, LIC, tensor glyphs, particles, layer manager, presets, probes in the GUI | 4 | the later parts of the prompt (REQ-CHAT-20261128-013..032) |
