@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..030`
+**Owner of:** `RES-BELL-001..031`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009, two-way since -011
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -655,3 +655,33 @@ quantity, time, frame, provenance and the displays it suits. The model
 fidelity of each part is stated: spatially resolved for the mechanical and
 piezoelectric fields, reduced-order for the electrical and energy records.
 *Verification:* `ElectricBellVisualization.EveryDomainIsComputedByTheBellsSolversOnOneTimeline`, `-DomainsCanBeIsolatedAndTheFrameFollowsTheSystem`.
+
+### RES-BELL-031 — The Electric Bell in the interface
+
+The bell is part of the existing application, not a separate one:
+- **Service:** `ElectricBellService` gives the catalog (operations with
+  their options, parameters by path, tabulated materials, circuits,
+  fidelities, the reference system), the systems and revisions a project
+  keeps, every evaluation by name (describe, parameters, acoustic load,
+  modes, harmonic, transient, metrics, frequency response, resonance
+  exploration, sweeps, validation, spatial, pressure field, ledger,
+  comparison, scene; the struck hand bell's modes, strike and ringing
+  with its Helmholtz resonator), and the undoable changes: storing and deleting a
+  system, keeping a revision. An evaluation changes nothing in the project;
+  a change by parameter path is applied to a copy. Every result names the
+  fidelity that computed it.
+- **Automation and MCP:** the same operations through the automation API
+  and its Python client, at the read and modify levels.
+- **Workspace panel (Panels > Electric Bell):** the project's systems and a
+  guided setup of the reference; the main parameters (source frequency,
+  amplitude and height, resonator length and width, layer thicknesses,
+  piezoelectric material, electrode length, load and its elements), with
+  the fluid, mounting, damping and poling in a folded advanced group;
+  solver controls (analysis, model fidelity, modes, radiation, duration);
+  the results with the efficiency's numerator and denominator; the energy
+  pathways and the balance with its tolerance; the validation report; the
+  visualization scene by domain. A change is applied as an undoable change
+  of the project and the model is run again by the user.
+- **Example:** `examples/conversion/electric-bell.resonant` holds the
+  reference system.
+*Verification:* `ElectricBellOperations.*`, `ElectricBellServices.*`, `ElectricBellPanelTest.TheGuidedSetupRunsTheReferenceAndARerunShowsAChange`, `-ValidationAndTheSceneByDomain`, `python/tests/test_electric_bell_api.py`.

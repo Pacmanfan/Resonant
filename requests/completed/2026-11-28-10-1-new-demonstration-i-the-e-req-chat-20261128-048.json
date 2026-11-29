@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-048",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:01-05:00",
+  "created_utc": "2026-11-28T16:36:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 10.1 New demonstration I \u2014 The Electric Bell\n\n<badge color=\"success\">Flagship demonstration</badge>\n\nImplement the foundation for the Electric Bell.\n\nScientific objective:\n\nDemonstrate the conversion of acoustic excitation into electrical output through a mechanical structure and piezoelectric material.\n\nThe intended sequence is:\n\n1. Introduce the bell geometry.\n2. Display the acoustic excitation.\n3. Reveal the acoustic field.\n4. Show pressure and wave propagation.\n5. Display mechanical response.\n6. Reveal the resonant behavior.\n7. Focus on the piezoelectric cantilever or structure.\n8. Show mechanical deformation.\n9. Display electromechanical coupling.\n10. Show electrical output.\n11. Display the energy-accounting pathway.\n12. Compare input, output, stored and dissipated energy.\n13. Present the final numerical results.\n\nUse the most appropriate visualization techniques:\n\n- Volumetric acoustic fields.\n- Wavefronts.\n- Pressure maps.\n- Particle tracers where physically justified.\n- Vector fields.\n- Structural deformation.\n- Electric potential.\n- Electrical output plots.\n- Energy-flow diagrams.\n\nImportant:\n\nThe demonstration must use genuinely implemented physics.\n\nThe current single-mode piezoelectric cantilever model must not be presented as a complete 3D coupled bell simulation.\n\nIf the necessary full coupling is unavailable, implement a scientifically honest demonstration using supported models and explicitly identify the modeled boundaries.",
+  "file": "requests/inbox/2026-11-28-10-1-new-demonstration-i-the-e-req-chat-20261128-048.md",
+  "attachments": [],
+  "context": "Step 16 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration I - Electric Bell. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "2159dc9071bf11435f71c4d66a78908062f4a40f399f69d3632a6ce304bb36b5",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Implement, Introduce, implement, must use",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the foundation for the Electric Bell."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the bell geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration must use genuinely implemented physics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If the necessary full coupling is unavailable, implement a scientifically honest demonstration using supported models and explicitly identify the modeled boundaries."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000082"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T22:34:02.055351+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000082",
+        "at": "2026-11-29T22:33:52.212660+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d9661c81496382e1ad3561a0fd5003680b9e89d19caff14c3b7d501273994940",
+        "test_runs": [
+          "20261129T171333-3398336"
+        ]
+      }
+    ]
+  }
+}

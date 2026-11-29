@@ -23,6 +23,8 @@
 #include "MaterialScalesPanel.h"
 #include "AccountingController.h"
 #include "AccountingPanel.h"
+#include "ElectricBellController.h"
+#include "ElectricBellPanel.h"
 #include "AdaptiveController.h"
 #include "AdaptivePanel.h"
 #include "LaboratoryController.h"
@@ -123,6 +125,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui_->menuPanels->addAction(ui_->materialScalesDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->materialStateDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->accountingDock->toggleViewAction());
+    ui_->menuPanels->addAction(ui_->electricBellDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->adaptiveDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->laboratoryDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->matterDock->toggleViewAction());
@@ -175,6 +178,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectMultiscale();
     connectMaterialState();
     connectAccounting();
+    connectElectricBell();
     connectAdaptive();
     connectLaboratory();
     connectMatter();
@@ -211,6 +215,7 @@ MainWindow::MainWindow(QWidget* parent)
     tabifyDockWidget(ui_->materialStateDock, ui_->accountingDock);
     tabifyDockWidget(ui_->accountingDock, ui_->adaptiveDock);
     tabifyDockWidget(ui_->accountingDock, ui_->laboratoryDock);
+    tabifyDockWidget(ui_->accountingDock, ui_->electricBellDock);
     tabifyDockWidget(ui_->laboratoryDock, ui_->matterDock);
     tabifyDockWidget(ui_->matterDock, ui_->demoStudioDock);
     tabifyDockWidget(ui_->analysisDock, ui_->pythonConsoleDock);
@@ -684,6 +689,20 @@ void MainWindow::connectAccounting()
     ui_->accountingPanel->setController(accounting_);
     connect(accounting_, &AccountingController::runFailed, this,
             [this](const QString& message) { statusBar()->showMessage(tr("Accounting: %1").arg(message), 8000); });
+}
+
+ElectricBellPanel& MainWindow::electricBellPanel()
+{
+    return *ui_->electricBellPanel;
+}
+
+// The Electric Bell panel (REQ-CHAT-20261128-069): every number from ElectricBellService.
+void MainWindow::connectElectricBell()
+{
+    electricBell_ = new ElectricBellController(controller_, this);
+    ui_->electricBellPanel->setController(electricBell_);
+    connect(electricBell_, &ElectricBellController::failed, this,
+            [this](const QString& message) { statusBar()->showMessage(tr("Electric Bell: %1").arg(message), 8000); });
 }
 
 MaterialStatePanel& MainWindow::materialStatePanel()

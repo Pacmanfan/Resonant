@@ -25,6 +25,7 @@
 #include "resonant/v1/multiscale/multiscale_service.pb.h"
 #include "resonant/v1/resonance/resonance_service.pb.h"
 #include "resonant/v1/adaptive/adaptive_service.pb.h"
+#include "resonant/v1/electricbell/electric_bell_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
 #include "resonant/v1/results/results_service.pb.h"
@@ -2743,6 +2744,64 @@ void Dispatcher::registerAutomation()
                 if (Failure f = structOf(k.value("explanation", nlohmann::json::object()), x->mutable_explanation()))
                     return f;
             }
+            return std::nullopt;
+        });
+
+
+    // The Electric Bell (REQ-CHAT-20261128-069, RES-BELL-031).
+    const auto bellChanged = [](v1::ResponseHeader* header, v1::ChangeSummary* changes, const services::Mutation& m) {
+        detail::mutated(header, m);
+        toProto(m.changes, changes);
+    };
+    unary<v1::GetElectricBellCatalogRequest, v1::GetElectricBellCatalogResponse>(
+        "ElectricBellService", "GetElectricBellCatalog", Permission::Read, false, true,
+        [this](const v1::GetElectricBellCatalogRequest&, v1::GetElectricBellCatalogResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().electricBell.catalog(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::ListElectricBellSystemsRequest, v1::ListElectricBellSystemsResponse>(
+        "ElectricBellService", "ListElectricBellSystems", Permission::Read, false, true,
+        [this](const v1::ListElectricBellSystemsRequest&, v1::ListElectricBellSystemsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().electricBell.systems(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_workspace());
+        });
+    unary<v1::EvaluateElectricBellRequest, v1::EvaluateElectricBellResponse>(
+        "ElectricBellService", "EvaluateElectricBell", Permission::Read, false, true,
+        [this](const v1::EvaluateElectricBellRequest& in, v1::EvaluateElectricBellResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().electricBell.evaluate(c, jsonOf(in.evaluation()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::SetElectricBellSystemRequest, v1::SetElectricBellSystemResponse>(
+        "ElectricBellService", "SetElectricBellSystem", Permission::Modify, true, false,
+        [this, bellChanged](const v1::SetElectricBellSystemRequest& in, v1::SetElectricBellSystemResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().electricBell.setSystem(c, jsonOf(in.system()));
+            if (!m)
+                return m.error();
+            bellChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteElectricBellSystemRequest, v1::DeleteElectricBellSystemResponse>(
+        "ElectricBellService", "DeleteElectricBellSystem", Permission::Modify, true, false,
+        [this, bellChanged](const v1::DeleteElectricBellSystemRequest& in, v1::DeleteElectricBellSystemResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().electricBell.deleteSystem(c, in.system_id());
+            if (!m)
+                return m.error();
+            bellChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::KeepElectricBellRevisionRequest, v1::KeepElectricBellRevisionResponse>(
+        "ElectricBellService", "KeepElectricBellRevision", Permission::Modify, true, false,
+        [this, bellChanged](const v1::KeepElectricBellRevisionRequest& in, v1::KeepElectricBellRevisionResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().electricBell.keepRevision(c, jsonOf(in.revision()));
+            if (!m)
+                return m.error();
+            bellChanged(out.mutable_header(), out.mutable_changes(), m.value());
             return std::nullopt;
         });
 

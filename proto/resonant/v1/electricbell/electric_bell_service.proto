@@ -1,0 +1,48 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
+
+message GetElectricBellCatalogRequest { RequestHeader header = 1; }
+// Operations with their options, parameters by path, tabulated materials, circuits, source models, fidelities and the reference system.
+message GetElectricBellCatalogResponse { ResponseHeader header = 1; google.protobuf.Struct catalog = 2; }
+
+message ListElectricBellSystemsRequest { RequestHeader header = 1; }
+// {"systems": [...], "revisions": [...]}
+message ListElectricBellSystemsResponse { ResponseHeader header = 1; google.protobuf.Struct workspace = 2; }
+
+// {"operation", "system" (an id in the project) or "inline" (a definition), "changes" by parameter path, options}
+message EvaluateElectricBellRequest { RequestHeader header = 1; google.protobuf.Struct evaluation = 2; }
+// {"operation", "system", "fidelity", "result", "definition"}
+message EvaluateElectricBellResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// The definition (format resonant.electric-bell) with an id.
+message SetElectricBellSystemRequest { RequestHeader header = 1; google.protobuf.Struct system = 2; }
+message SetElectricBellSystemResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeleteElectricBellSystemRequest { RequestHeader header = 1; string system_id = 2; }
+message DeleteElectricBellSystemResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// {"id", "label", "system" or "inline", "changes", "parent", "provenance", "fidelity", "modes"}
+message KeepElectricBellRevisionRequest { RequestHeader header = 1; google.protobuf.Struct revision = 2; }
+message KeepElectricBellRevisionResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// The Electric Bell: an acoustic source, a piezoelectric resonator and an electrical load, with the
+// energy followed from the sound to the load. The source is prescribed; results name their model
+// fidelity (reduced-order, modal, spatially resolved) and what lies outside their accounting boundary.
+service ElectricBellService {
+  // The operations with their options, the parameters by path, tabulated materials, circuits and fidelities.
+  rpc GetElectricBellCatalog(GetElectricBellCatalogRequest) returns (GetElectricBellCatalogResponse);
+  // The bell systems and design revisions the project keeps.
+  rpc ListElectricBellSystems(ListElectricBellSystemsRequest) returns (ListElectricBellSystemsResponse);
+  // One evaluation by name (harmonic, transient, sweep, validate, ledger, spatial, scene, ...). Nothing of the project is changed.
+  rpc EvaluateElectricBell(EvaluateElectricBellRequest) returns (EvaluateElectricBellResponse);
+  // Stores a system in the project (replacing the one with the same id), as an undoable change.
+  rpc SetElectricBellSystem(SetElectricBellSystemRequest) returns (SetElectricBellSystemResponse);
+  // Removes a system from the project, as an undoable change; its kept revisions stay.
+  rpc DeleteElectricBellSystem(DeleteElectricBellSystemRequest) returns (DeleteElectricBellSystemResponse);
+  // Keeps a design revision with its settings, results and provenance; a kept revision is never overwritten.
+  rpc KeepElectricBellRevision(KeepElectricBellRevisionRequest) returns (KeepElectricBellRevisionResponse);
+}
