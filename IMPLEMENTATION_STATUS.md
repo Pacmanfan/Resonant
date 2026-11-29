@@ -611,6 +611,9 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | Independent verification: time against frequency domain, partitioned against direct coupling, load and radiation through the absorption cross-section (RES-BELL-017) | Tested | no measurement of a real device exists; nothing is compared with an experiment |
 | The resonator resolved in space: a 3D piezoelectric body under the source's blocked pressure - modes, driven solution with its balance; displacement and potential at every node; strain, stress, electric field, electric displacement and polarization in every element; static open-circuit fields; the body's frame in the scene (RES-BELL-018) | Tested | spatially resolved, not fully coupled: the air is not solved, no radiation, a uniform pressure on the face (refused above 10 % non-uniformity); one tabulated transducer layer; resistor, open or short; element fields at the centres. It shows the reduced models' narrow-beam error for the reference strip: 6 % in frequency, 29 % in coupling |
 | The source's sound pressure on a grid with the baffle's image: harmonic, and at an instant from switch-on (RES-BELL-019) | Tested | the prescribed source's field: the resonator does not scatter into it; the instant needs a lossless medium |
+| Parameter sweeps by path, of the drive frequency and of the material, at a fixed or re-tuned drive; refused values kept as invalid points (RES-BELL-020) | Tested | one-dimensional sweeps; reduced-order or modal; no rectifier |
+| Frequency response with resonances, half-power bandwidth and Q; open, shorted and loaded (RES-BELL-021) | Tested | |
+| Design revisions kept in the project, never overwritten, results recomputed when read; comparison of parameters, settings and results (RES-BELL-022) | Tested | |
 
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`
