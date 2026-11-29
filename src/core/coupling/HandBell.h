@@ -150,6 +150,13 @@ struct HandBellHelmholtz {
     std::vector<std::string> assumptions;
     nlohmann::json toJson(bool withSeries = false) const;
 };
+// The cantilever retuned to a partial: its length scaled until its load-power resonance is at
+// `frequency` (as ringHandBell does before the chain), the source's frequency set to it.
+Result<ElectricBellSystem> tunedToPartial(const ElectricBellSystem& system, double frequency);
+// The bell's prime: the first mode with two nodal diameters and no nodal circle at or above
+// `minimumFrequency` (-1: none). ringHandBell tunes to it when it is among the kept partials.
+int handBellPrime(const HandBellModes& modes, double minimumFrequency = 0.0);
+
 // The default resonator tuned to `frequency` alone (the cavity's length found for it).
 Result<manipulators::HelmholtzSpec> tunedHelmholtz(double frequency, double density = 1.204, double soundSpeed = 343.2);
 

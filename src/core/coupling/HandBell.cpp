@@ -1014,6 +1014,33 @@ Result<manipulators::HelmholtzSpec> tunedCavityForLoad(const ElectricBellSystem&
     return s;
 }
 
+Result<ElectricBellSystem> tunedToPartial(const ElectricBellSystem& system, double frequency)
+{
+    using R = Result<ElectricBellSystem>;
+    if (!(frequency > 0.0))
+        return R::failure("the cantilever needs a positive frequency to be tuned to");
+    ElectricBellSystem tuned = system;
+    tuned.source.frequency = frequency;  // the face's narrow-band radiation resistance there
+    for (int iteration = 0; iteration < 6; ++iteration) {
+        auto f = bellPowerResonance(tuned);
+        if (!f)
+            return R::failure(f.message());
+        const double ratio = f.value() / frequency;
+        if (std::abs(ratio - 1.0) < 1e-4)
+            break;
+        tuned.resonator.length *= std::sqrt(ratio);
+    }
+    return tuned;
+}
+
+int handBellPrime(const HandBellModes& modes, double minimumFrequency)
+{
+    for (size_t i = 0; i < modes.modes.size(); ++i)
+        if (modes.modes[i].nodalDiameters == 2 && modes.modes[i].nodalCircles == 0 && modes.modes[i].frequency >= minimumFrequency)
+            return int(i);
+    return -1;
+}
+
 Result<manipulators::HelmholtzSpec> tunedHelmholtz(double frequency, double density, double soundSpeed)
 {
     using R = Result<manipulators::HelmholtzSpec>;
@@ -1374,17 +1401,10 @@ Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSys
                 if (std::abs(p.faceTransfer * p.amplitude * p.frequency) > std::abs(strongest->faceTransfer * strongest->amplitude * strongest->frequency))
                     strongest = &p;
         }
-        ElectricBellSystem tuned = system;
-        tuned.source.frequency = strongest->frequency;  // the face's narrow-band radiation resistance there
-        for (int iteration = 0; iteration < 6; ++iteration) {
-            auto f = bellPowerResonance(tuned);
-            if (!f)
-                return R::failure("tuning the resonator to the bell: " + f.message());
-            const double ratio = f.value() / strongest->frequency;
-            if (std::abs(ratio - 1.0) < 1e-4)
-                break;
-            tuned.resonator.length *= std::sqrt(ratio);
-        }
+        auto retuned = tunedToPartial(system, strongest->frequency);
+        if (!retuned)
+            return R::failure("tuning the resonator to the bell: " + retuned.message());
+        const ElectricBellSystem tuned = retuned.take();
         BellPressureInput input;
         input.time = out.time;
         input.pressure = out.facePressure;

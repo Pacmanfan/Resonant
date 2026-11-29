@@ -234,6 +234,13 @@ TEST(HandBell, TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain)
     for (const auto& link : r.chain.report.links)
         EXPECT_TRUE(link.joined) << link.note;
     EXPECT_LT(r.chainSystem.resonator.length, s.resonator.length);  // retuned up to the prime
+    // The tuning and the prime's choice as functions (the demonstration draws them before the ringing).
+    auto retuned = tunedToPartial(s, r.chainSystem.source.frequency);
+    ASSERT_TRUE(retuned.ok()) << retuned.message();
+    EXPECT_DOUBLE_EQ(retuned.value().resonator.length, r.chainSystem.resonator.length);
+    const int prime = handBellPrime(r.modes, o.minimumFrequency);
+    ASSERT_GE(prime, 0);
+    EXPECT_NEAR(r.modes.modes[size_t(prime)].frequency, r.chainSystem.source.frequency, 1e-3 * r.chainSystem.source.frequency);
     bool inCavity = false;
     for (const auto& a : r.chain.assumptions)
         inCavity = inCavity || a.find("cavity pressure") != std::string::npos;
