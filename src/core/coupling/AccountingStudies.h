@@ -16,7 +16,9 @@
 //            | {"kind": "physical-system", "system": "<id>"}
 //            | {"kind": "evolution", "system": "<id>", "duration", "steps", "substeps"}
 //            | {"kind": "radiation", "frequencyHz", "intensity", "area", "points", "layers": [...]}
-//            | {"kind": "material-state", "study": "<id>" | "inline": {...}, "temperature"},
+//            | {"kind": "material-state", "study": "<id>" | "inline": {...}, "temperature"}
+//            | {"kind": "electric-bell", "system": "<id>" | "inline": {...}, "analysis": "harmonic" | "transient",
+//               "frequencyHz", "duration", "fidelity": "reduced-order" | "modal", "modes"},
 //    "systems": [{"id", "name", "kind", "members": [...]}],
 //    "tolerances": {"relative", "warning", "absolute"}}
 

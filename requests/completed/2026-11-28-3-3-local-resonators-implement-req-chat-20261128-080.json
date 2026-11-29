@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-080",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:04-05:00",
+  "created_utc": "2026-11-28T16:39:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 3.3 Local resonators\n\nImplement resonant inclusions where appropriate.\n\nExamples:\n\n- Mass-spring resonators.\n- Membrane resonators.\n- Helmholtz-type cavities.\n- Side-branch resonators.\n- Embedded mechanical resonators.\n\nAllow coupling between the acoustic field and the resonator.\n\nCalculate resonant response from the physical model.\n\nDo not simply insert an attenuation notch into the frequency response.",
+  "file": "requests/inbox/2026-11-28-3-3-local-resonators-implement-req-chat-20261128-080.md",
+  "attachments": [],
+  "context": "Step 7 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Resonant inclusion models. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "a1884c8b6bedc0bde3fa87c9dd017aadfa305dcd870230e2fc40b8e4e08bbb0e",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement resonant inclusions where appropriate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow coupling between the acoustic field and the resonator."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000063"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T15:40:13.984242+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000063",
+        "at": "2026-11-29T15:40:13.750859+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "dda15b2fb00e5e302e04a410d281ca0f9d16d8a6c9d0e3f23292e95c5d8b2e92",
+        "test_runs": [
+          "20261129T101945-3827056"
+        ]
+      }
+    ]
+  }
+}

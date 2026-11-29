@@ -119,15 +119,15 @@
   {
    "id": "energy-ledger",
    "title": "An energy ledger across the chain",
-   "status": "partial",
+   "status": "available",
    "capabilities": [
     {
      "kind": "method",
      "id": "AccountingService/RunAccounting"
     }
    ],
-   "needed": "the bell's own stages in a conversion chain; the chain and its join checks exist, the bell's stages do not",
-   "request": "Prompt 30"
+   "needed": "",
+   "request": ""
   }
  ],
  "supports": {
@@ -156,8 +156,8 @@
    "how": "no measured bell exists; a comparison needs a measured file of a real bell (never synthetic data presented as a measurement)"
   },
   "energy-accounting": {
-   "status": "partial",
-   "how": "conversion chains and ledgers check each stage and join; the bell's acoustic stages are missing"
+   "status": "available",
+   "how": "the chain's stages and joins are checked in the one ledger; every pathway is named with its role or as outside the boundary; the accounting studies run the bell as a source (kind electric-bell), with a transient's terms in time and the balance diagnostics; the source's own power is outside the boundary and stated as such"
   },
   "exportable-results": {
    "status": "available",

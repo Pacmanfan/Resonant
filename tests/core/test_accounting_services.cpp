@@ -34,7 +34,7 @@ TEST(AccountingServices, FamiliesConversionsAndModels)
     EXPECT_NEAR(kwh.value()["value"].get<double>(), 7.2, 1e-12);
     EXPECT_FALSE(f.s.accounting.convert(f.local(), 1.0, "J", "W"));
     EXPECT_GE(f.s.accounting.checkModels(f.local()).value().size(), 11u);
-    EXPECT_EQ(f.s.accounting.sourceKinds(f.local()).value().size(), 6u);
+    EXPECT_EQ(f.s.accounting.sourceKinds(f.local()).value().size(), 7u);  // 7 since the electric bell (REQ-CHAT-20261128-063)
 }
 
 TEST(AccountingServices, RunReclassifyCompareExportAndKeep)

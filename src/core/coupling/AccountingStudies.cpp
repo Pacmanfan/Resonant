@@ -1,5 +1,8 @@
 #include "coupling/AccountingStudies.h"
 
+#include "coupling/ElectricBellResponse.h"
+#include "coupling/ElectricBellWorkspace.h"
+
 #include "accounting/Conservation.h"
 #include "coupling/AccountingAdapters.h"
 #include "coupling/CoupledRun.h"
@@ -240,6 +243,54 @@ Result<acc::Ledger> ledgerFor(const json& source, const json& study, const Proje
         addContracts(l.value(), sys.value(), p);
         return l;
     }
+    if (kind == "electric-bell") {
+        // The system: one of the project's (by id) or given inline.
+        json definition = source.value("inline", json());
+        if (source.contains("system")) {
+            auto w = bellWorkspaceOf(p);
+            if (!w)
+                return R::failure(w.message());
+            const ElectricBellSystem* found = w.value().find(source["system"].get<std::string>());
+            if (!found)
+                return R::failure("the project has no electric-bell system '" + source["system"].get<std::string>() + "'");
+            definition = found->toJson();
+        }
+        auto system = ElectricBellSystem::fromJson(definition);
+        if (!system)
+            return R::failure(system.message());
+        BellSolveOptions options;
+        const std::string fidelity = source.value("fidelity", std::string("reduced-order"));
+        if (fidelity != "reduced-order" && fidelity != "modal")
+            return R::failure("the electric bell is accounted for at reduced-order or modal fidelity, not '" + fidelity + "'");
+        options.fidelity = fidelity == "modal" ? BellFidelity::Modal : BellFidelity::ReducedOrder;
+        options.modes = source.value("modes", 3);
+        const acc::Tolerances tolerances = acc::Tolerances::fromJson(study.value("tolerances", json::object()));
+        options.tolerances = tolerances;
+        const std::string analysis = source.value("analysis", std::string("harmonic"));
+        if (analysis == "harmonic") {
+            auto r = solveBellHarmonic(system.value(), source.value("frequencyHz", 0.0), options);
+            if (!r)
+                return R::failure(r.message());
+            extra["electricBell"] = r.value().toJson();
+            extra["diagnostics"] = bellEnergyDiagnostics(r.value(), tolerances.relative).toJson();
+            return bellLedger(r.value());
+        }
+        if (analysis == "transient") {
+            BellTransientOptions to;
+            to.solve = options;
+            to.duration = source.value("duration", 0.0);
+            to.stepsPerPeriod = source.value("stepsPerPeriod", 200.0);
+            to.samples = source.value("samples", 2000);
+            to.energyTolerance = source.value("energyTolerance", system.value().circuit.kind == "rectifier-storage" ? 1e-2 : 1e-6);
+            auto r = solveBellTransient(system.value(), to);
+            if (!r)
+                return R::failure(r.message());
+            extra["electricBell"] = r.value().toJson(false);
+            extra["diagnostics"] = bellEnergyDiagnostics(r.value()).toJson();
+            return bellLedger(r.value());
+        }
+        return R::failure("the electric bell's analysis is harmonic or transient, not '" + analysis + "'");
+    }
     if (kind == "radiation") {
         em::LayeredProblem prob;
         prob.frequencyHz = source.value("frequencyHz", 1e9);
@@ -346,6 +397,9 @@ json accountingSourceKinds()
          {"accounts", "energy per step, histories"}},
         {{"kind", "radiation"}, {"title", "Plane wave on a layered body"}, {"needs", "frequencyHz, intensity, area, layers between vacuum half-spaces"},
          {"accounts", "energy, momentum, the radiation force by two methods, local absorption"}},
+        {{"kind", "electric-bell"}, {"title", "The Electric Bell's conversion chain"},
+         {"needs", "system (the id of an electric-bell system of the project) or inline (its definition); analysis harmonic (frequencyHz) or transient (duration); fidelity reduced-order or modal"},
+         {"accounts", "the sound's work on the face, radiated sound, structural loss, the piezoelectric transfer, load power, circuit loss, stored energy; histories for a transient"}},
         {{"kind", "material-state"}, {"title", "Material-state model"}, {"needs", "a material-state study id or an inline study"},
          {"accounts", "work, stored and dissipated energy, latent heat, entropy, hysteresis loss"}},
     });
@@ -418,6 +472,11 @@ Result<json> runAccountingStudy(const json& study, const Project& p, JobContext*
     }
     if (extra.contains("engineAudit"))
         d["engineAudit"] = extra["engineAudit"];
+    // The bell's solution and its balance diagnostics: pathways, domains, transfers, power.
+    if (extra.contains("electricBell"))
+        d["electricBell"] = extra["electricBell"];
+    if (extra.contains("diagnostics"))
+        d["diagnostics"] = extra["diagnostics"];
     return d;
 }
 

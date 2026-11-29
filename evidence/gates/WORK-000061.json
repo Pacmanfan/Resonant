@@ -1,0 +1,52 @@
+{
+ "work": "WORK-000061",
+ "runs": [
+  {
+   "at": "2026-11-29T16:23:19.398990+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000061",
+   "request": "2026-11-28-6-adaptive-physical-systems-in-req-chat-20261128-128.md",
+   "request_id": "REQ-CHAT-20261128-128",
+   "request_fingerprint": "b4b1dbb5abf47ab2d607733cf49fc5df9064b160a513510525ea0203dbe40055",
+   "request_code_paths": [
+    "src/core/coupling/AdaptiveLoop.cpp",
+    "src/core/coupling/AdaptiveLoop.h",
+    "src/core/coupling/AdaptiveLoopJson.cpp",
+    "src/core/coupling/AdaptiveLoopJson.h",
+    "src/core/coupling/AdaptivePlant.cpp",
+    "src/core/coupling/AdaptivePlant.h",
+    "src/core/coupling/AdaptiveStudies.cpp",
+    "src/core/coupling/AdaptiveStudySupport.h",
+    "src/core/coupling/AdaptiveSystemStudies.cpp",
+    "src/core/mechanics/TuningMechanisms.cpp",
+    "src/core/mechanics/TuningMechanisms.h",
+    "src/core/oscillators/NonlinearNetwork.cpp",
+    "src/core/oscillators/NonlinearNetwork.h",
+    "src/core/oscillators/NonlinearResponse.cpp",
+    "src/core/oscillators/TunableNetwork.cpp",
+    "src/core/oscillators/TunableNetwork.h",
+    "tests/core/test_adaptive_loop.cpp",
+    "tests/core/test_adaptive_plant.cpp",
+    "tests/core/test_adaptive_system_studies.cpp",
+    "tests/core/test_linear_system.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_tunable_network.cpp",
+    "tests/core/test_tuning_mechanisms.cpp"
+   ],
+   "test_runs": [
+    "20261129T111035-90432"
+   ],
+   "evidence": [
+    "VER-000067"
+   ],
+   "head": "ac73b6bdf849b29cf143edd39a03991bd95d1a4a",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "34 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

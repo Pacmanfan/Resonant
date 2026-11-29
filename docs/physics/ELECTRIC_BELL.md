@@ -467,6 +467,115 @@ Computed values of an illustrative design, not measurements.
   result states.
 - The rectifier's switching is resolved to one time step.
 
+## Energy accounting
+
+**Requirements:** RES-BELL-014, -015 (REQ-CHAT-20261128-063)
+**Code:** the chain, ratios, pathways, ledger and diagnostics in `src/core/coupling/ElectricBellResponse.{h,cpp}`; the ledger in `src/core/conversion/ConversionStage` and `src/core/accounting`; the source kind `electric-bell` in `src/core/coupling/AccountingStudies.cpp`; a project's bell systems in `src/core/coupling/ElectricBellWorkspace.{h,cpp}`
+**Tests:** `tests/core/test_bell_accounting.cpp`, `tests/core/test_bell_response.cpp`
+
+### The boundary and the balance
+
+The control volume is the resonator with its transducer and circuit.
+
+E_in = E_stored + E_useful + E_dissipated + E_outgoing + E_residual
+
+| Term | Meaning here |
+|---|---|
+| E_in | the work of the blocked sound pressure on the moving face, ∫ F q̇ dt |
+| E_stored | kinetic and elastic energy of the resonator; ½ C V² of the transducer and the load's capacitors |
+| E_useful | the energy in the load resistor |
+| E_dissipated | structural damping; diode loss |
+| E_outgoing | sound radiated by the face |
+| E_residual | what the numerical solution does not account for |
+
+The transfer through the piezoelectric coupling is internal: it joins the
+resonator stage to the circuit stage and appears in neither E_in nor
+E_useful.
+
+### Every pathway
+
+Each result lists the pathways of Part V.1 (`pathways`), each with its
+domain, role, value and how it is computed:
+
+| Pathway | Role | Value |
+|---|---|---|
+| power the source radiates | outside | 2π A² / (ρc) for a monopole: a reference |
+| incident sound on the face | outside | incident intensity × face area: a reference |
+| work on the moving face | input | ½ Re(Fᴴ v) |
+| reflection by the face held still | outside | in the blocked pressure; does no work; not computed |
+| re-radiated by the moving face | outgoing | ½ vᴴ R_rad v |
+| transmitted through the face | outside | none: the back is shielded |
+| absorption in the medium | outside | lowers the incident pressure; not computed |
+| into mechanical motion | internal | work − re-radiated |
+| kinetic, elastic | stored | of the modes |
+| structural damping | dissipated | ½ c \|v\|² per mode |
+| into the piezoelectric coupling | internal | ½ Re(vᴴ θ V) |
+| field energy of the transducer | stored | ¼ C_p \|V\|² (½ C_p V² in time) |
+| capacitive storage in the load | stored | ¼ C_L \|V\|² (½ C_L V² in time) |
+| diode loss | dissipated | the forward drop × the bridge current |
+| load | useful | \|V\|² / 2R (V² / R in time) |
+| delivered to storage | stored | ½ C_s V_s² at the end of a run |
+| dielectric and piezoelectric loss | outside | not modelled |
+
+A steady state's stored energies are time-averaged holdings: they do not
+change over a period and are not terms of its rate balance. In a run from
+rest they are the change of the stored energy and are terms.
+
+### By domain
+
+The diagnostics give each domain's held energy and its own balance:
+
+| Domain | Receives | Stores | Passes on | Dissipates | Sends out |
+|---|---|---|---|---|---|
+| acoustic | work on the face | nothing | into mechanical motion | | re-radiated sound |
+| mechanical | into mechanical motion | kinetic + elastic | into the piezoelectric coupling | structural damping | |
+| electrical | the piezoelectric transfer | field + capacitors | the load | diodes | |
+
+The internal transfers cancel, so the three residuals add up to the whole's.
+The electrical domain's residual is the structure-to-circuit transfer
+residual. Each join of the chain (`transfers`) gives what one stage passes
+on against what the next receives.
+
+### The stages
+
+Steady state (powers): acoustic loading → resonator → transducer →
+electrical load. Transient (energies over the run): acoustic loading →
+resonator → transducer and circuit. Each stage's terms come from different
+formulas, so its balance and its joins are checks, not identities:
+
+| Stage | Input | Output | Other |
+|---|---|---|---|
+| acoustic loading | ½ Re(Fᴴ v) | structural loss + transfer | radiated ½ vᴴ R_rad v |
+| resonator | input − radiated | ½ Re(vᴴ θ V) | dissipated ½ c \|v\|² |
+| transducer | ½ Re(vᴴ θ V) | ½ Re(V I*) | |
+| electrical load | ½ Re(V I*) | \|V\|² / 2R | |
+
+### Efficiencies
+
+| Ratio | Denominator | Bounded by one |
+|---|---|---|
+| conversion efficiency | power the sound delivers to the face | yes |
+| transduction efficiency | power absorbed (delivered − radiated) | yes |
+| capture ratio | incident intensity × face area | no |
+| source fraction | power the source radiates | yes |
+
+The interval is a period of the steady state, or the run from t = 0 with the
+start at rest. The output's power is given as average and peak, as the
+energy over the interval, and, for a run, instantaneous in time
+(`loadPower` in the diagnostics). The capture ratio of the reference is 2.0: a resonant
+absorber collects from an area of the order of λ², far larger than its face.
+
+### Tolerances
+
+| Solution | Tolerance of the balance | Why |
+|---|---|---|
+| harmonic | 1e-6 relative (met to 1e-12) | rounding of one linear solve |
+| linear transient | 1e-6 relative | fourth-order step error at 100 steps per period |
+| rectifier transient | 1e-2 relative | switching resolved to one step |
+
+A result outside its tolerance has `verified = false` and a warning. Its
+numbers are those computed; nothing is renormalized.
+
 ## State of the chain
 
 | Step | State |
@@ -477,4 +586,4 @@ Computed values of an illustrative design, not measurements.
 | The piezoelectric constitutive model, materials, electrodes and wiring | tested (REQ-CHAT-20261128-060) |
 | The electrical load: linear networks and the rectifier with storage | tested (REQ-CHAT-20261128-061) |
 | The coupled response in the frequency domain and in time, reduced-order and modal | tested (REQ-CHAT-20261128-062) |
-| The ledger through the accounting service, time-dependent terms, diagnostics | REQ-CHAT-20261128-063 |
+| The ledger through the accounting studies, time-dependent terms, diagnostics | tested (REQ-CHAT-20261128-063) |
