@@ -5,6 +5,10 @@
 // deterministically; a changed parameter makes the results stale while the
 // last valid ones stay; the modes and quantities change the display only; the
 // demonstration runs from the interface and records its report and captures.
+// The playback line states the true rate and a recording runs on the video's
+// clock; calculations run in the background and a demonstration awaits only
+// what it needs; a repeated calculation of the same configuration is taken
+// from the session's cache and says so (RES-LWE-007, -011, -014).
 //
 // The suite runs the experiment at an eighth of its frequency and plays the
 // demonstration's segments five hundred times faster (the documented hooks
@@ -130,6 +134,7 @@ protected:
         w.setMaterialOpacity(0.35);
         w.setInspectionVisible(false);
         w.setSpeed(1.0);
+        w.setCacheEnabled(true);
     }
     // Nothing running: no demonstration, no calculation.
     static void quiet()
@@ -498,6 +503,7 @@ TEST_F(LivingWaveEngineUi, AChangedParameterMakesTheResultsStaleAndTheLastValidO
     // Recalculating can be cancelled; the last valid results stay.
     ASSERT_TRUE(wave().setSourceFrequency(36000.0).ok());
     ASSERT_TRUE(waitUntil([&] { return !wave().isCurrent(); }, 5000));
+    wave().setCacheEnabled(false);  // a calculation, not the session's earlier result of this configuration
     QSignalSpy finished(&wave(), &WaveAnimationController::preparationFinished);
     ASSERT_TRUE(wave().prepare());
     EXPECT_TRUE(wave().isPreparing());
@@ -506,6 +512,7 @@ TEST_F(LivingWaveEngineUi, AChangedParameterMakesTheResultsStaleAndTheLastValidO
     EXPECT_FALSE(finished.front().at(0).toBool());
     EXPECT_TRUE(wave().statusText().contains(QStringLiteral("cancelled")));
     EXPECT_EQ(wave().entries()[static_cast<size_t>(engineered)].result, result);
+    wave().setCacheEnabled(true);
     window_->controller().undo();
     ASSERT_TRUE(waitUntil([&] { return wave().isCurrent(); }, 5000));
 }
@@ -523,6 +530,31 @@ TEST_F(LivingWaveEngineUi, TheDemonstrationRunsFromTheInterfaceAndRecordsItsRepo
         EXPECT_EQ(s.outcome, demo::StepOutcome::Done) << s.id << ": " << s.message;
     EXPECT_EQ(run.projectSha256.size(), 64u);
     EXPECT_TRUE(run.simulation.contains("fdtd"));
+    // The calculations ran in the background: the step that started them did not wait, the steps that
+    // needed them recorded where each result came from, and every segment states its true rate.
+    const auto stepNamed = [&](const std::string& id) -> const demo::StepRun* {
+        for (const demo::StepRun& s : run.steps)
+            if (s.id == id)
+                return &s;
+        return nullptr;
+    };
+    const demo::StepRun* started = stepNamed("calculate");
+    ASSERT_NE(started, nullptr);
+    EXPECT_FALSE(started->result.value("waits", true));
+    for (const char* id : {"ready", "all-ready"}) {
+        const demo::StepRun* ready = stepNamed(id);
+        ASSERT_NE(ready, nullptr) << id;
+        const std::string origin = ready->result["configurations"]["engineered"].value("origin", std::string());
+        EXPECT_TRUE(origin == "computed in this run" || origin == "loaded from a cached computation of the same configuration") << id << ": " << origin;
+    }
+    int segments = 0;
+    for (const demo::StepRun& s : run.steps)
+        if (s.result.contains("simulatedFromS")) {
+            ++segments;
+            EXPECT_GE(s.result["simulatedToS"].get<double>(), s.result["simulatedFromS"].get<double>()) << s.id << " plays backwards";
+            EXPECT_TRUE(s.result.contains("playback")) << s.id;
+        }
+    EXPECT_GE(segments, 10);
 
     // The report: exported by the run, with its checksum, and holding the comparison of the two runs.
     ASSERT_EQ(run.exports.size(), 1u);
@@ -563,6 +595,7 @@ TEST_F(LivingWaveEngineUi, TheDemonstrationRunsFromTheInterfaceAndRecordsItsRepo
 
 TEST_F(LivingWaveEngineUi, StoppingTheDemonstrationCancelsItsCalculation)
 {
+    wave().clearResultCache();  // so the demonstration calculates instead of taking the session's results
     DemoController& demos = window_->demos();
     QSignalSpy finished(&demos, &DemoController::runFinished);
     ASSERT_TRUE(window_->startLivingWaveEngine());
@@ -570,6 +603,205 @@ TEST_F(LivingWaveEngineUi, StoppingTheDemonstrationCancelsItsCalculation)
     demos.stop();
     ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 120000));
     EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("cancelled"));
-    EXPECT_FALSE(wave().isPreparing());
+    // The calculation it started in the background ends with it (the job notices the cancellation at its next step).
+    ASSERT_TRUE(waitUntil([&] { return !wave().isPreparing(); }, 60000));
     EXPECT_FALSE(wave().isCurrent());
+}
+
+TEST_F(LivingWaveEngineUi, ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock)
+{
+    calculate();
+    wave().setFrameLocked(true);
+    wave().setSegmentTimeScale(1.0);
+    wave().setActive(true);
+    const double d = wave().duration();
+    ASSERT_GT(d, 0.0);
+    // Nothing plays: the field is held.
+    EXPECT_DOUBLE_EQ(wave().playbackRate(), 0.0);
+    EXPECT_EQ(wave().playbackText(), QStringLiteral("held at this instant"));
+
+    // A segment: its simulated span over its playback duration.
+    wave().playSegment({10.0, 0.0, 0.5 * d, std::nullopt});
+    EXPECT_NEAR(wave().playbackRate(), 0.05 * d, 1e-18);
+    const QString line = wave().playbackText();
+    EXPECT_TRUE(line.startsWith(QStringLiteral("1 s shows "))) << line.toStdString();
+    EXPECT_TRUE(line.contains(QStringLiteral("slow motion"))) << line.toStdString();
+    // The demonstration's tempo is part of the rate stated (the 4x cut said "x1"; this says what it plays).
+    wave().setSegmentTimeScale(4.0);
+    EXPECT_NEAR(wave().playbackRate(), 4.0 * 0.05 * d, 1e-18);
+    EXPECT_NE(wave().playbackText(), line);
+    EXPECT_NEAR(wave().report()["display"]["playbackRateSimulatedSecondsPerSecond"].get<double>(), 0.2 * d, 1e-18);
+    EXPECT_DOUBLE_EQ(wave().report()["display"]["demonstrationTempo"].get<double>(), 4.0);
+    wave().setSegmentTimeScale(1.0);
+
+    // A recording: each frame moves the presentation by the wall-clock time since the previous one,
+    // the time the video holds that frame, so the video plays it at the stated rate.
+    QElapsedTimer outer;
+    outer.start();
+    wave().playSegment({1.0, 0.0, 0.5 * d, std::nullopt});
+    QTest::qWait(250);
+    wave().advanceToFrame();
+    const double upper = outer.nsecsElapsed() * 1e-9;
+    const double shown = wave().simulationTime() / (0.5 * d);  // playback seconds elapsed, as a fraction of the 1 s segment
+    EXPECT_GE(shown, 0.25 - 1e-6);
+    EXPECT_LE(shown, upper + 1e-6);
+    // However long the capture takes, the segment ends after its own duration of wall-clock time.
+    QSignalSpy finished(&wave(), &WaveAnimationController::segmentFinished);
+    QTest::qWait(static_cast<int>(std::ceil((1.0 - upper) * 1000.0)) + 20);
+    wave().advanceToFrame();
+    EXPECT_EQ(finished.count(), 1);
+    EXPECT_DOUBLE_EQ(wave().simulationTime(), 0.5 * d);
+    EXPECT_TRUE(wave().report()["display"]["playbackClock"].get<std::string>().find("recording") != std::string::npos);
+
+    // Only the camera moves: simulated time stands still, and the line says so.
+    const render::CameraPose goal{Vec3(0.01, 0.0, 0.0), 0.2, -1.2, 0.3};
+    wave().playSegment({2.0, 0.3 * d, 0.3 * d, goal});
+    EXPECT_DOUBLE_EQ(wave().playbackRate(), 0.0);
+    EXPECT_TRUE(wave().playbackText().contains(QStringLiteral("stands still")));
+    wave().advance(2.0);
+
+    // Free play: the nominal rate times the speed.
+    wave().setSpeed(2.0);
+    wave().restart();
+    wave().play();
+    EXPECT_NEAR(wave().playbackRate(), 2.0 * wave().nominalRate(), 1e-18);
+    wave().pause();
+
+    // A demonstration's segment never runs backwards unless it says so.
+    nlohmann::json out;
+    bool waits = false;
+    EXPECT_FALSE(wave().demoStep({{"op", "play"}, {"seconds", 1.0}, {"fromFraction", 0.5}, {"toFraction", 0.2}}, outputPath(), out, waits).ok());
+    EXPECT_TRUE(wave().demoStep({{"op", "play"}, {"seconds", 1.0}, {"fromFraction", 0.5}, {"toFraction", 0.2}, {"backwards", true}}, outputPath(), out, waits).ok());
+    EXPECT_LT(wave().playbackRate(), 0.0);
+    EXPECT_TRUE(QString::fromStdString(out["playback"].get<std::string>()).contains(QStringLiteral("backwards")));
+    wave().advance(1.0);
+}
+
+TEST_F(LivingWaveEngineUi, ADemonstrationCalculatesInTheBackgroundAndAwaitsOnlyWhatItNeeds)
+{
+    wave().clearResultCache();
+    open();  // no results: the project was just opened
+    ASSERT_FALSE(wave().hasResults());
+    const int reference = wave().slotOf("reference"), engineered = wave().slotOf("engineered");
+    nlohmann::json out;
+    bool waits = false;
+
+    // The camera can move over the scene before anything is calculated.
+    wave().setFrameLocked(true);
+    const render::CameraPose goal{Vec3(0.0, 0.0, 0.0), 0.36, -1.1, 0.35};
+    ASSERT_TRUE(wave().demoStep({{"op", "move"}, {"seconds", 1.0}, {"camera", {{"yaw", -62.0}, {"pitch", 20.0}, {"distance", 0.36}}}}, outputPath(), out, waits).ok());
+    EXPECT_TRUE(waits);
+    wave().advance(1.0);
+    EXPECT_FALSE(wave().segmentActive());
+    EXPECT_NEAR(viewport().camera().distance, 0.36, 1e-12);
+    EXPECT_FALSE(wave().demoStep({{"op", "move"}, {"seconds", 1.0}}, outputPath(), out, waits).ok());  // a move names its pose
+
+    // Nothing to wait for before a calculation has started.
+    EXPECT_FALSE(wave().demoStep({{"op", "await"}}, outputPath(), out, waits).ok());
+
+    // Started in the background: the step does not wait, the engineered configuration runs first.
+    ASSERT_TRUE(wave().demoStep({{"op", "prepare"}, {"wait", false}}, outputPath(), out, waits).ok()) << wave().statusText().toStdString();
+    EXPECT_FALSE(waits);
+    EXPECT_TRUE(wave().isPreparing());
+    ASSERT_EQ(out["calculating"].size(), 2u);
+    EXPECT_EQ(out["calculating"][0], "engineered");
+    EXPECT_FALSE(out["plan"].get<std::string>().empty());
+
+    // Awaiting one configuration ends when it has its result, whatever the others do.
+    EXPECT_FALSE(wave().demoStep({{"op", "await"}, {"configurations", {"no-such"}}}, outputPath(), out, waits).ok());
+    QSignalSpy awaited(&wave(), &WaveAnimationController::awaitFinished);
+    ASSERT_TRUE(wave().demoStep({{"op", "await"}, {"configurations", {"engineered"}}}, outputPath(), out, waits).ok());
+    ASSERT_TRUE(waits);  // the first job cannot have finished yet
+    ASSERT_TRUE(waitUntil([&] { return awaited.count() == 1; }));
+    EXPECT_TRUE(awaited.front().at(0).toBool());
+    EXPECT_TRUE(wave().isReady(engineered));
+    // The rest: all configurations (the default).
+    ASSERT_TRUE(wave().demoStep({{"op", "await"}}, outputPath(), out, waits).ok());
+    if (waits)
+        ASSERT_TRUE(waitUntil([&] { return awaited.count() == 2; }));
+    EXPECT_TRUE(wave().isCurrent());
+    ASSERT_TRUE(wave().demoStep({{"op", "await"}}, outputPath(), out, waits).ok());
+    EXPECT_FALSE(waits);
+    EXPECT_EQ(out["configurations"]["engineered"]["origin"], "computed in this run");
+    EXPECT_EQ(out["configurations"]["reference"]["origin"], "computed in this run");
+    EXPECT_TRUE(wave().originText(engineered).startsWith(QStringLiteral("computed in this run")));
+
+    // One material scale for both, although the engineered one (the larger contrast) finished first.
+    const auto& results = wave().entries();
+    EXPECT_DOUBLE_EQ(results[static_cast<size_t>(reference)].levelContrast, results[static_cast<size_t>(engineered)].levelContrast);
+    EXPECT_GT(results[static_cast<size_t>(engineered)].levelContrast, 0.0);
+    std::uint8_t referenceLevel = 0, engineeredLevel = 0;
+    for (const std::uint8_t v : *results[static_cast<size_t>(reference)].levels)
+        referenceLevel = std::max(referenceLevel, v);
+    for (const std::uint8_t v : *results[static_cast<size_t>(engineered)].levels)
+        engineeredLevel = std::max(engineeredLevel, v);
+    EXPECT_EQ(engineeredLevel, 255);
+    EXPECT_LT(referenceLevel, 255);  // the uniform sphere has the smaller contrast, on the same scale
+}
+
+TEST_F(LivingWaveEngineUi, ARepeatedCalculationOfTheSameConfigurationIsLoadedFromTheCacheAndSaysSo)
+{
+    wave().clearResultCache();
+    open();  // without results, so the calculation below runs and is kept
+    calculate();
+    const int engineered = wave().slotOf("engineered"), reference = wave().slotOf("reference");
+    const auto result = wave().entries()[static_cast<size_t>(engineered)].result;
+    EXPECT_FALSE(wave().entries()[static_cast<size_t>(engineered)].origin.cached);
+    EXPECT_EQ(wave().cachedResultCount(), 2);
+    const std::string key = wave().cacheKey(wave().entries()[static_cast<size_t>(engineered)].configuration);
+    EXPECT_EQ(key.size(), 64u);
+    EXPECT_EQ(wave().entries()[static_cast<size_t>(engineered)].origin.key, key);
+
+    // Opened again: the same configuration is taken from the cache at once, and says so.
+    open();
+    ASSERT_FALSE(wave().hasResults());
+    QSignalSpy finished(&wave(), &WaveAnimationController::preparationFinished);
+    ASSERT_TRUE(wave().prepare());
+    EXPECT_FALSE(wave().isPreparing());
+    EXPECT_EQ(finished.count(), 1);
+    EXPECT_TRUE(wave().isCurrent());
+    const auto& slot = wave().entries()[static_cast<size_t>(engineered)];
+    EXPECT_EQ(slot.result, result);  // the very result, not a recalculation
+    EXPECT_TRUE(slot.origin.cached);
+    EXPECT_TRUE(wave().originText(engineered).startsWith(
+        QStringLiteral("loaded from a cached computation of the same configuration (key %1)").arg(QString::fromStdString(key.substr(0, 12)))))
+        << wave().originText(engineered).toStdString();
+    const nlohmann::json report = wave().report();
+    EXPECT_EQ(report["configurations"][static_cast<size_t>(engineered)]["provenance"]["origin"], "loaded from a cached computation of the same configuration");
+    EXPECT_EQ(report["configurations"][static_cast<size_t>(engineered)]["provenance"]["cacheKey"], key);
+    EXPECT_FALSE(report["configurations"][static_cast<size_t>(engineered)]["provenance"]["computedAtUtc"].get<std::string>().empty());
+    EXPECT_TRUE(window_->waveAnimationPanel().metricsText().contains(QStringLiteral("loaded from a cached computation of the same configuration")));
+
+    // A different configuration has a different key and is calculated.
+    ASSERT_TRUE(wave().setSourceFrequency(36000.0).ok());
+    EXPECT_NE(wave().cacheKey(slot.configuration), key);
+    ASSERT_TRUE(waitUntil([&] { return !wave().isCurrent(); }, 5000));
+    QSignalSpy again(&wave(), &WaveAnimationController::preparationFinished);
+    ASSERT_TRUE(wave().prepare());
+    EXPECT_TRUE(wave().isPreparing());
+    ASSERT_TRUE(waitUntil([&] { return again.count() == 1; }));
+    EXPECT_FALSE(wave().entries()[static_cast<size_t>(engineered)].origin.cached);
+    EXPECT_NE(wave().entries()[static_cast<size_t>(engineered)].result, result);
+    EXPECT_LE(wave().cachedResultCount(), WaveAnimationController::kCacheCapacity);
+
+    // Undone: the first results come back from the cache.
+    window_->controller().undo();
+    ASSERT_TRUE(waitUntil([&] { return !wave().isCurrent(); }, 5000));
+    ASSERT_TRUE(wave().prepare());
+    EXPECT_FALSE(wave().isPreparing());
+    EXPECT_EQ(wave().entries()[static_cast<size_t>(engineered)].result, result);
+    EXPECT_TRUE(wave().entries()[static_cast<size_t>(reference)].origin.cached);
+
+    // A demonstration can refuse the cache: then it calculates.
+    open();
+    nlohmann::json out;
+    bool waits = false;
+    ASSERT_TRUE(wave().demoStep({{"op", "prepare"}, {"cache", false}, {"wait", false}}, outputPath(), out, waits).ok());
+    EXPECT_TRUE(wave().isPreparing());
+    EXPECT_EQ(out["calculating"].size(), 2u);
+    wave().cancel();
+    ASSERT_TRUE(waitUntil([&] { return !wave().isPreparing(); }, 60000));
+    wave().setCacheEnabled(true);
+    wave().clearResultCache();
+    EXPECT_EQ(wave().cachedResultCount(), 0);
 }
