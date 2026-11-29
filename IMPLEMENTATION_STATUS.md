@@ -708,6 +708,10 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), 
 | Sensor models (rate, bias, scale error, noise, quantization, range, latency, calibration, dropouts) and state estimation: Luenberger observer, Kalman filter with multi-rate fusion, extended Kalman filter (RES-ADS-017) | 2 | no unscented or particle filter; a late reading is treated as current; sensors are models: none is connected to an instrument |
 | Closed-loop simulation with performance metrics; poles, gain, phase and delay margins of the linearized loop, agreeing with the simulation at the margins (`closed-loop`, `linear-analysis`; RES-ADS-018) | 2 | stability results hold for the linearized loop only and say so; one control input |
 | Model-level operating constraints: actuator limits, envelopes, fault, sensor-invalid, shutdown and disabled states, loss-of-measurement behaviour (RES-ADS-019) | 2 | constraints of a simulation, not a hardware safety function; no hardware output exists in this module |
+| Tunable springs and dampers with the parametric work of tuning in the ledger (RES-ADS-020) | 1 | no tunable mass |
+| Tuning mechanisms: axial preload of a pinned beam, capacitive shunt of a piezoelectric transducer; actuators with range, rate, lag, backlash and energy (RES-ADS-021) | 2 | two mechanisms; anything else is an idealized control input and is labelled so; no switched capacitor bank, moved mass, variable geometry or material-state tuning |
+| The tracking and retuning loop with verified adjustments, hold on loss of estimate, a supervisor over several resonators, and the comparison with the same plant without the loop (`adaptive-resonator`; RES-ADS-022) | 2 | tracks the excitation by the spectral peak only; the loop is a simulation and drives no hardware |
+| Tunable band gap of a mass-in-mass lattice: dispersion and finite-chain transmission per resonator stiffness (`tunable-bandgap`; RES-ADS-022) | 2 | a static parameter variation, labelled; no time-varying lattice, no switchable inclusions, no adaptive waveguiding |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 

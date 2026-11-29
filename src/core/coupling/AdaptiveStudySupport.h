@@ -87,5 +87,6 @@ void registerResponseStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // Adap
 void registerCouplingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveCouplingStudies.cpp
 void registerTrackingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveTrackingStudies.cpp
 void registerControlStudyKinds(std::vector<AdaptiveStudyKind>& kinds);   // AdaptiveControlStudies.cpp
+void registerSystemStudyKinds(std::vector<AdaptiveStudyKind>& kinds);    // AdaptiveSystemStudies.cpp
 
 }  // namespace resonant::coupling::adaptive
