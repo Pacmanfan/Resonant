@@ -565,6 +565,17 @@ Each capability is reported as fully implemented, implemented with limitations, 
 | Photovoltaic cells: single-diode circuit (Newton and Lambert W), spectral photocurrent, temperature, a term-by-term light budget (RES-CONV-005) | Tested | no semiconductor transport; a scaled black-body spectrum unless one is given |
 | Acoustic to electrical chain: a duct plane wave, a piezoelectric plate, a load (RES-CONV-006) | Tested | 1D plane wave; nothing behind the plate |
 
+## The Electric Bell (milestone 30) — `docs/requirements/electric_bell.md`, `docs/physics/ELECTRIC_BELL.md`
+
+Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
+
+| Capability | State | Notes |
+|---|---|---|
+| The audit before the model: reusable and missing models and couplings, numerical limits, prerequisites (RES-BELL-001) | Documented | a document; it adds no capability |
+| One parameterized definition: source, medium, layered cantilever with its mounting, transducer layers, electrodes, load network; JSON form; parameters by path; refusals with reasons (RES-BELL-002) | Tested | a definition: it computes no response by itself. The source is prescribed (no bell shell is solved); the resonator is a layered cantilever only; baffle or sealed housing only |
+| The reference configuration, its lumped properties and four fidelity labels (RES-BELL-003) | Tested | reduced-order: one Rayleigh mode, 1.5 % above the exact beam frequency; handbook constants, not a measured device |
+| The chain's response: the field on the face, the coupled solution, the ledger | Missing | REQ-CHAT-20261128-058 and later |
+
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`
 
 | Capability | State | Notes |
