@@ -25,6 +25,8 @@
 // The source is prescribed: its strength is given, and its own dynamics (a
 // struck bell's shell modes) are not modelled.
 
+#include "acoustics/SourceExcitation.h"
+#include "coupling/AcousticLoading.h"
 #include "foundation/Result.h"
 #include "foundation/Types.h"
 #include "mechanics/PiezoelectricBeam.h"
@@ -67,6 +69,9 @@ struct BellMedium {
     double impedance() const { return density * soundSpeed; }  // Pa s/m, characteristic
     Status validate() const;
     static BellMedium air20C();  // 1.204 kg/m^3, 343.2 m/s, 101325 Pa, no attenuation
+    static BellMedium water20C();  // 998 kg/m^3, 1482 m/s (nominal fresh water), 101325 Pa
+    // A medium of the acoustic module, with the ambient pressure it does not carry.
+    static BellMedium fromAcoustic(const acoustics::Medium& medium, double ambientPressure);
 };
 
 struct BellLayer {
@@ -172,5 +177,32 @@ struct BellDescription {
     nlohmann::json toJson() const;
 };
 Result<BellDescription> describeBell(const ElectricBellSystem& system);
+
+// --- the acoustic stage (REQ-CHAT-20261128-058, RES-BELL-004..006) --------------------
+
+// The system's source, medium and exposed face as the acoustic and coupling modules take them.
+acoustics::Excitation bellExcitation(const ElectricBellSystem& system);
+acoustics::Medium bellMedium(const ElectricBellSystem& system);
+ExposedFace bellFace(const ElectricBellSystem& system);
+// The static tip-load shape of the lumped cantilever, (3 s^2 - s^3) / 2: the deflection per
+// unit tip deflection at s = x / L.
+double bellStaticShape(double s);
+
+// What the prescribed source puts on the resonator's face at one frequency, and what the
+// face radiates back: the acoustic end of the chain, before any structure is solved.
+struct BellAcousticLoad {
+    double frequency = 0.0;        // Hz
+    FaceLoad load;                 // on the lumped model's shape
+    bool radiationKnown = false;   // false when the face is not short against the wavelength
+    FaceRadiation radiation;
+    double sourcePower = 0.0;      // W radiated by the source into a free field (plane wave: 0)
+    double soundPressureLevel = 0.0;  // dB re 20 uPa (rms), incident, at the middle of the face
+    double linearity = 0.0;        // the blocked pressure amplitude over the ambient pressure
+    double impedance = 0.0;        // Pa s/m, the medium's characteristic impedance
+    std::vector<std::string> warnings;
+    nlohmann::json toJson() const;
+};
+// frequencyHz = 0: the source's own frequency.
+Result<BellAcousticLoad> bellAcousticLoad(const ElectricBellSystem& system, double frequencyHz = 0.0, int pointsAlong = 16, int pointsAcross = 4);
 
 }  // namespace resonant::coupling

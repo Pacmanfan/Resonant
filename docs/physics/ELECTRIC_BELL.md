@@ -2,8 +2,8 @@
 
 **Requirements:** `docs/requirements/electric_bell.md` (RES-BELL-001 and later)
 **Decision:** ADR-000242
-**Code:** `src/core/coupling/ElectricBell.{h,cpp}`
-**Tests:** `tests/core/test_electric_bell.cpp`
+**Code:** `src/core/coupling/ElectricBell.{h,cpp}` and the modules named in each section
+**Tests:** `tests/core/test_electric_bell.cpp` and those named in each section
 
 The Electric Bell follows the energy of a sound to an electrical load:
 
@@ -39,7 +39,7 @@ The audit was made from the code at the start of the milestone
 |---|---|---|
 | `em.piezoelectric` | implemented inside the piezoelectric models | two-way in the continuum and in the lumped cantilever |
 | `mechanics.structure-to-acoustic.rayleigh` | external | one-way; baffled flat plates only |
-| `acoustic.pressure-to-structure` | planned, refused by validation | the missing link of this milestone |
+| `acoustic.pressure-to-structure` | planned at the audit; implemented outside the engine by REQ-CHAT-20261128-058 | the missing link of this milestone |
 | `fluid.structure-interaction` | planned | not needed for a prescribed source |
 | duct plane wave to plate | implemented in the duct chain | through the plate's surface impedance |
 
@@ -179,10 +179,81 @@ is not used by any result of this request.
 - dielectric and piezoelectric losses in the transducer;
 - the resistance of the electrodes and the leads.
 
-## State after this request
+## Acoustic excitation and the load on the face
 
-The definition, its validation, its parameters, the reference configuration
-and the lumped properties exist and are tested. The response of the chain
-(the field on the face, the coupled solution, the ledger) is added by
-REQ-CHAT-20261128-058 and later; until then the chain is defined, not
-solved.
+**Requirements:** RES-BELL-004..006 (REQ-CHAT-20261128-058)
+**Code:** `src/core/acoustics/SourceExcitation.{h,cpp}`, `src/core/coupling/AcousticLoading.{h,cpp}`
+**Tests:** `tests/core/test_acoustic_loading.cpp`, `tests/core/test_electric_bell.cpp`
+
+### The source's field
+
+Convention e^{+jωt}, peak amplitudes, q = k − jα the complex wavenumber:
+
+| Model | Pressure |
+|---|---|
+| monopole | P = A e^{−jqr} / r |
+| dipole | P = A cos θ (1 + 1/(jqr)) e^{−jqr} / r |
+| plane wave | P = A e^{−jqd} |
+
+The particle velocity is V = −∇P / (jωρ), exact for all three. The active
+intensity is ½ Re(P V*). A monopole radiates 2πA²/ρc, a dipole a third of
+that; both are recovered by integrating the intensity over spheres in the
+near and the far field.
+
+In time, s(t) = cos(phase(t)) while the source is on. A monopole's or plane
+wave's pressure is s delayed by the travel time. A dipole adds (c/r) times
+the running integral of s.
+
+### The load
+
+The face meets the blocked pressure p_b = γ p, with γ = 2 in a rigid baffle
+(exact for any source, by its image) and γ = 1 over a small sealed housing.
+With the deflection w = q φ(x) along the outward normal, the generalized
+force is
+
+F = −∫ p_b φ dA,
+
+integrated by Gauss-Legendre quadrature over the face (16 × 4 points by
+default). For the lumped model φ(s) = (3s² − s³)/2 and ∫φ dA = ⅜ b L.
+
+The uniform-pressure force −p_b(centre) ∫φ dA is reported beside it, with
+the non-uniformity max|P − P_c| / |P_c|. At the reference distance they
+agree to a part in a thousand. For a near source or an oblique wave at high
+frequency they do not, and the integral is what the solution uses.
+
+### The radiation back
+
+A face short against the wavelength is a simple source of volume velocity
+U = jωq S, S = ∫φ dA:
+
+| Mounting | Radiated power | Resistance at q |
+|---|---|---|
+| baffle | ρc k² \|U\|² / 4π | ρc k² S² / 2π |
+| housing | ρc k² \|U\|² / 8π | ρc k² S² / 4π |
+
+A resonator whose other damping equals this resistance absorbs I λ²/2π
+(baffle) or I λ²/4π (housing) from a plane wave of intensity I. This is the
+largest absorption cross-section of a simple source, and a test recovers it
+from the separately computed load and resistance. It is far larger than the
+face: "intensity times face area" is a reference, not a bound.
+
+### Limits
+
+- The source is prescribed.
+- A free field in front of the face: no room, no other bodies.
+- An infinite baffle, or a housing small against the wavelength; no
+  diffraction at a finite baffle.
+- The radiation resistance holds for k L < 1 and is reported as unknown
+  above.
+- The fluid's added mass is estimated from an equal-area piston and not
+  applied. For the reference it is about 0.2 % of the modal mass, which would
+  lower the resonance by about 0.1 %.
+- Transient fields need a lossless medium.
+
+## State of the chain
+
+| Step | State |
+|---|---|
+| The definition, its parameters and the reference configuration | tested (REQ-CHAT-20261128-057) |
+| The source's field, the load on the face and the face's radiation | tested (REQ-CHAT-20261128-058) |
+| The coupled response and the ledger | REQ-CHAT-20261128-062 and later |

@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261128-097",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:55-05:00",
+  "created_utc": "2026-11-28T16:51:55+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART III \u2014 ARCHITECTURAL FAMILIES\n\nProvide reusable architectural families.\n\nThese are starting points, not restrictions on user-defined geometry.\n\n## 3.1 Cellular materials\n\nSupport:\n\n- Open-cell structures.\n- Closed-cell structures.\n- Periodic cellular structures.\n- Stochastic cellular structures.\n- Graded cellular structures.\n\nWhere appropriate, support common cell families:\n\n- Cubic.\n- Octet-truss.\n- Tetrahedral.\n- Gyroid.\n- Diamond.\n- Primitive.\n- Custom implicit surfaces.\n\nDo not assume all cell families have identical mechanical or transport behavior.\n\n## 3.2 Lattice structures\n\nSupport:\n\n- Strut-based lattices.\n- Sheet-based lattices.\n- Periodic lattices.\n- Non-periodic lattices.\n- Graded lattices.\n- Hybrid lattices.\n\nExpose design parameters including:\n\n- Cell size.\n- Strut diameter.\n- Wall thickness.\n- Node geometry.\n- Orientation.\n- Relative density.\n- Grading profile.\n\n## 3.3 Composite structures\n\nSupport:\n\n- Fiber-reinforced composites.\n- Particle-reinforced composites.\n- Laminates.\n- Multilayer composites.\n- Hybrid composites.\n- Continuous reinforcement.\n- Discontinuous reinforcement.\n\nRepresent fiber or reinforcement orientation explicitly where relevant.\n\n## 3.4 Functional architectures\n\nSupport material structures intended to provide:\n\n- Mechanical stiffness.\n- Flexibility.\n- Vibration isolation.\n- Acoustic absorption.\n- Wave redirection.\n- Thermal insulation.\n- Thermal conduction.\n- Electrical conduction.\n- Electrical insulation.\n- Energy storage.\n- Energy conversion.\n- Structural health monitoring.\n\nA declared function must be associated with a measurable physical objective or an explicitly documented design intent.\n\nDo not infer performance from a descriptive label.",
+  "file": "requests/inbox/2026-11-28-part-iii-architectural-familie-req-chat-20261128-097.md",
+  "attachments": [],
+  "context": "Step 4 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Architectural family support. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "17af3cf4d80eddeade2b69e6c84e23ccfefa0632e7f262c4f281d5d90a4705fc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Provide, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable architectural families."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable architectural families."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose design parameters including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support material structures intended to provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support material structures intended to provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A declared function must be associated with a measurable physical objective or an explicitly documented design intent."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 10,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000051"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T08:58:00.411043+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000051",
+        "at": "2026-11-29T08:57:59.641910+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "517adf8c4d3c3994fd04c28be748cd3584238817578ff941e6232aada8449a0f",
+        "test_runs": [
+          "20261129T034804-1085285"
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,9 @@
-// The Electric Bell (Prompt 30; REQ-CHAT-20261128-057, RES-BELL-001..003, ADR-000242): the
-// system's definition, its validation, the reference configuration and its parameters.
+// The Electric Bell (Prompt 30; REQ-CHAT-20261128-057, -058; RES-BELL-001..006, ADR-000242): the
+// system's definition, its validation, the reference configuration, its parameters, and the
+// acoustic stage (the source's field on the face).
 
+#include "acoustics/Medium.h"
+#include "coupling/CouplingModels.h"
 #include "coupling/ElectricBell.h"
 #include "mechanics/Laminate.h"
 
@@ -245,4 +248,123 @@ TEST(ElectricBell, WhatTheModelsCannotRepresentIsRefused)
     ElectricBellSystem housing = ref;
     housing.resonator.mounting = "housing";
     EXPECT_EQ(describeBell(housing).value().blockedPressureFactor, 1.0);
+}
+
+// --- the acoustic stage (REQ-CHAT-20261128-058, RES-BELL-004..006) --------------------
+
+// The reference: 1 Pa at 1 m, half a metre away: 2 Pa at the face (97 dB), 4 Pa blocked by the
+// baffle, on the displaced area 3/8 b L.
+TEST(ElectricBell, TheReferenceSourceLoadsTheFaceAsCalculatedByHand)
+{
+    const ElectricBellSystem s = ElectricBellSystem::reference();
+    auto a = bellAcousticLoad(s);
+    ASSERT_TRUE(a.ok()) << a.message();
+    const auto& r = a.value();
+    EXPECT_EQ(r.frequency, s.source.frequency);
+    // The middle of the face is 0.5 m below the source: P = A / r.
+    EXPECT_NEAR(std::abs(r.load.centrePressure), 2.0, 1e-12);
+    EXPECT_NEAR(std::abs(r.load.blockedPressure), 4.0, 1e-12);
+    EXPECT_NEAR(r.soundPressureLevel, 20 * std::log10(2.0 / std::sqrt(2.0) / 20e-6), 1e-9);  // 97.0 dB
+    const double area = 0.375 * 0.03 * 0.01;
+    EXPECT_NEAR(r.load.shapeArea, area, 1e-15);
+    // Over 3 cm at half a metre the field is uniform to a part in a thousand; the integrated force
+    // and the uniform-pressure force agree to that, and both are reported.
+    EXPECT_LT(r.load.nonUniformity, 0.02);
+    EXPECT_NEAR(std::abs(r.load.generalizedForce), 4.0 * area, 2e-3 * 4.0 * area);
+    EXPECT_NEAR(std::abs(r.load.uniformGeneralizedForce), 4.0 * area, 1e-12);
+    // The intensity |P|^2 / (2 rho c), and the source's power 2 pi A^2 / (rho c).
+    EXPECT_NEAR(r.impedance, 1.204 * 343.2, 1e-9);
+    EXPECT_NEAR(r.load.incidentIntensity, 4.0 / (2 * r.impedance), 1e-3 * r.load.incidentIntensity);
+    EXPECT_NEAR(r.sourcePower, 2 * kPi / r.impedance, 1e-12);
+    // The face is short against the wavelength: a simple source, rho c k^2 S^2 / (2 pi).
+    ASSERT_TRUE(r.radiationKnown);
+    const double k = 2 * kPi * s.source.frequency / 343.2;
+    EXPECT_NEAR(r.radiation.resistance, r.impedance * k * k * area * area / (2 * kPi), 1e-18);
+    EXPECT_LT(r.linearity, 1e-4);
+    EXPECT_TRUE(r.warnings.empty());
+    const json j = r.toJson();
+    EXPECT_EQ(j["prescribedSource"], true);
+    EXPECT_EQ(j["generalizedForce"]["unit"], "N");
+    EXPECT_EQ(j["soundPressureLevel"]["reference"], "20 uPa rms");
+}
+
+TEST(ElectricBell, TheSourceModelMediumAndMountingChangeTheLoadAsTheyShould)
+{
+    const ElectricBellSystem ref = ElectricBellSystem::reference();
+    const double base = std::abs(bellAcousticLoad(ref).value().load.generalizedForce);
+    // A plane wave of the same amplitude at the face (2 Pa) loads it the same, to the monopole's curvature.
+    ElectricBellSystem wave = ref;
+    wave.source.model = "plane-wave";
+    wave.source.amplitude = 2.0;
+    wave.source.direction = Vec3(0, 0, -1);
+    auto w = bellAcousticLoad(wave);
+    ASSERT_TRUE(w.ok()) << w.message();
+    EXPECT_NEAR(std::abs(w.value().load.generalizedForce), base, 2e-3 * base);
+    EXPECT_EQ(w.value().sourcePower, 0.0);  // a plane wave has no finite power
+    // A dipole pointing at the face: on its axis the far-field term A / r and a near-field term 1 / (k r) larger.
+    ElectricBellSystem dipole = ref;
+    dipole.source.model = "dipole";
+    dipole.source.direction = Vec3(0, 0, -1);
+    auto d = bellAcousticLoad(dipole);
+    ASSERT_TRUE(d.ok());
+    const double kr = 2 * kPi * ref.source.frequency / 343.2 * 0.5;
+    EXPECT_NEAR(std::abs(d.value().load.centrePressure), 2.0 * std::sqrt(1 + 1 / (kr * kr)), 1e-9);
+    EXPECT_NEAR(d.value().sourcePower, bellAcousticLoad(ref).value().sourcePower / 3, 1e-15);
+    // A dipole whose axis lies along the baffle has the face in its silent plane.
+    dipole.source.direction = Vec3(0, 1, 0);
+    EXPECT_LT(std::abs(bellAcousticLoad(dipole).value().load.generalizedForce), 1e-3 * base);
+    // Over a housing: half the blocked pressure.
+    ElectricBellSystem housing = ref;
+    housing.resonator.mounting = "housing";
+    EXPECT_NEAR(std::abs(bellAcousticLoad(housing).value().load.generalizedForce), 0.5 * base, 1e-15);
+    // In water the same pressure amplitude carries far less intensity (rho c is 3600 times larger).
+    ElectricBellSystem water = ref;
+    water.medium = BellMedium::water20C();
+    auto wet = bellAcousticLoad(water);
+    ASSERT_TRUE(wet.ok());
+    EXPECT_NEAR(wet.value().impedance, 998.0 * 1482.0, 1e-6);
+    EXPECT_NEAR(wet.value().load.incidentIntensity / bellAcousticLoad(ref).value().load.incidentIntensity, 1.204 * 343.2 / (998.0 * 1482.0), 1e-3);
+    EXPECT_NEAR(std::abs(wet.value().load.centrePressure), 2.0, 1e-12);
+    // Attenuation: e^{-alpha r} over the half metre.
+    ElectricBellSystem lossy = ref;
+    lossy.medium.attenuation = 0.5;
+    EXPECT_NEAR(std::abs(bellAcousticLoad(lossy).value().load.centrePressure), 2.0 * std::exp(-0.25), 1e-12);
+    // The medium of the acoustic module converts with a stated ambient pressure.
+    const BellMedium warm = BellMedium::fromAcoustic(acoustics::airAtTemperature(313.15), 90000.0);
+    EXPECT_NEAR(warm.soundSpeed, std::sqrt(1.4 * 287.05 * 313.15), 1e-6);
+    EXPECT_EQ(warm.ambientPressure, 90000.0);
+    EXPECT_TRUE(warm.validate().ok());
+    // A very loud source: the linear model is still evaluated, and says that it is doubtful.
+    ElectricBellSystem loud = ref;
+    loud.source.amplitude = 2000.0;
+    auto l = bellAcousticLoad(loud);
+    ASSERT_TRUE(l.ok());
+    ASSERT_FALSE(l.value().warnings.empty());
+    EXPECT_NE(l.value().warnings[0].find("linear acoustics"), std::string::npos);
+    // At 20 kHz the face is long against the wavelength: the force is still integrated, the
+    // radiation resistance is not known, and the pressure is far from uniform.
+    auto high = bellAcousticLoad(ref, 20000.0);
+    ASSERT_TRUE(high.ok());
+    EXPECT_FALSE(high.value().radiationKnown);
+    EXPECT_FALSE(high.value().warnings.empty());
+    // The pieces handed to the acoustic and coupling modules.
+    EXPECT_EQ(bellExcitation(dipole).model, acoustics::Excitation::Model::Dipole);
+    EXPECT_EQ(bellFace(housing).mounting, "housing");
+    EXPECT_EQ(bellMedium(water).density, 998.0);
+    EXPECT_NEAR(bellStaticShape(1.0), 1.0, 1e-15);
+}
+
+// The coupling is no longer planned: the catalog lists it as implemented outside the engine,
+// with its reference tests, and the engine still refuses a system that asks it to run it.
+TEST(ElectricBell, ThePressureLoadCouplingIsInTheCatalogAsImplementedOutsideTheEngine)
+{
+    bool found = false;
+    for (const auto& m : couplingModels())
+        if (m.id == "acoustic.pressure-to-structure") {
+            found = true;
+            EXPECT_EQ(m.status, "external");
+            EXPECT_NE(m.validation.find("AcousticLoading"), std::string::npos);
+            EXPECT_NE(m.limitations.find("added mass"), std::string::npos);
+        }
+    EXPECT_TRUE(found);
 }
