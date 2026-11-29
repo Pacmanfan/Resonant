@@ -24,7 +24,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [LaboratoryService](#laboratoryservice) (24 methods)
 - [MaterialService](#materialservice) (6 methods)
 - [MaterialStateService](#materialstateservice) (12 methods)
-- [MatterService](#matterservice) (21 methods)
+- [MatterService](#matterservice) (23 methods)
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
@@ -230,7 +230,9 @@ Functionally architected matter: architectures of regions, layer stacks, interfa
 | `CompareArchitectures` | `CompareArchitecturesRequest` | `CompareArchitecturesResponse` | Compares architectures side by side (no single score); kept in the project when asked (one undo step), so it needs the modify permission. |
 | `CreatePhysicalSystemFromStack` | `CreatePhysicalSystemFromStackRequest` | `CreatePhysicalSystemFromStackResponse` | Adds a stack to the project as a physical system of the coupled engine; one undo step. |
 | `DeleteArchitecture` | `DeleteArchitectureRequest` | `DeleteArchitectureResponse` | Removes an architecture; one undo step. |
+| `DeriveArchitectureRevision` | `DeriveArchitectureRevisionRequest` | `DeriveArchitectureRevisionResponse` | Derives a new architecture record from an existing one (calibrated, optimized, edited ...), naming its source revision, its basis and what changed; the source is never replaced; one undo step. |
 | `DuplicateArchitecture` | `DuplicateArchitectureRequest` | `DuplicateArchitectureResponse` | Copies an architecture as an alternative (its parent recorded); one undo step. |
+| `EvaluateArchitecture` | `EvaluateArchitectureRequest` | `EvaluateArchitectureResponse` | A report about an architecture as a whole, by operation: its features with their fractions, the origin of every value, its lineage. Changes nothing. |
 | `EvaluatePathway` | `EvaluatePathwayRequest` | `EvaluatePathwayResponse` | Evaluates a function's transformation stages with their balances; a chain efficiency only when every stage is modeled. |
 | `ExploreArchitecture` | `ExploreArchitectureRequest` | `ExploreArchitectureResponse` | What an architecture can do and what may fail: findings apart from hypotheses; changes nothing. |
 | `ExportArchitectureCad` | `ExportArchitectureCadRequest` | `ExportArchitectureCadResponse` | A stack's regions as CAD solids (STEP faceted B-reps or STL), with what the format does not carry. |
@@ -1322,6 +1324,28 @@ Deletes objects with their children, in one undoable step.
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeriveArchitectureRevisionRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `architecture_id` | `string` | The architecture the revision comes from; it is never replaced. |
+| `architecture` | `google.protobuf.Struct` | The changed architecture document (empty: the source's content, for an alternative). |
+| `new_id` | `string` |  |
+| `name` | `string` |  |
+| `reason` | `string` | edited, alternative, calibrated, optimized, derived or as-built. |
+| `basis` | `string` | What the revision rests on: the calibration, the optimization run or the derivation. |
+| `evidence` | repeated `string` | Datasets, validations and test runs. |
+| `note` | `string` |  |
+
+### DeriveArchitectureRevisionResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+| `result` | `google.protobuf.Struct` |  |
+
 ### DeriveMaterialPropertiesRequest
 
 | Field | Type | Description |
@@ -1479,6 +1503,24 @@ Rotation as Z-Y-X Euler angles in radians (about X, Y, Z of the parent frame).
 | `x_radians` | `double` |  |
 | `y_radians` | `double` |  |
 | `z_radians` | `double` |  |
+
+### EvaluateArchitectureRequest
+
+operation: one of the matter capabilities' evaluations (elements, origins, history ...).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `architecture_id` | `string` |  |
+| `operation` | `string` |  |
+| `options` | `google.protobuf.Struct` |  |
+
+### EvaluateArchitectureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
 
 ### EvaluateEnergyBalanceRequest
 
