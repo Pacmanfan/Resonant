@@ -151,6 +151,23 @@
    ],
    "screenshots": [],
    "steps": 35
+  },
+  {
+   "id": "demo-i-electric-bell",
+   "name": "I. The Electric Bell",
+   "status": "available",
+   "project": "examples/conversion/electric-bell.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the chain solved at the drive: about 19.8 µm tip amplitude, 0.457 V and 2.90 µW in the 36 kΩ load, 53.6 % conversion efficiency (reduced-order)",
+    "the frequency response with the load, open and shorted; the load sweep with the most-power and best-efficiency loads",
+    "the response from rest with every energy term and its balance residual",
+    "two operating conditions compared with the reference, each solved in the run",
+    "electric-bell-report.json in the run folder and two captured views (the field, the energy flow)"
+   ],
+   "screenshots": [],
+   "steps": 42
   }
  ]
 }

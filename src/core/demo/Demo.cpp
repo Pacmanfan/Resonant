@@ -37,6 +37,8 @@ const std::vector<std::string>& stepActions()
         "export",         // params: method (a read-only method of the automation contract), request (its JSON), file (in the run folder)
         "animate",        // params: op (prepare | present | play | export | expect | close) of the project's wave experiment: calculates its
                           //         configurations, shows their recorded time steps, plays a piece of simulated time with a camera move
+        "bell",           // params: op (prepare | await | show | play | export | expect | close) of the project's Electric Bell: calculates it in the
+                          //         background, shows a scene, plays a clock with a camera move; `says` checks the numbers a narration states
     };
     return actions;
 }

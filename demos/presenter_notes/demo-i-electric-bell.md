@@ -1,0 +1,50 @@
+# I. The Electric Bell: presenter notes
+
+Every number on screen and in the narration is calculated in the run from the project's Electric Bell system; the run checks each narrated number against the calculation (`says`) and fails the step if they disagree. Say what the model is: reduced-order, a prescribed tone, a rigid baffle, the air not solved around the cantilever. Say what it is not: not a struck bell, not a measured device, and no Helmholtz resonator in the chain.
+
+The calculation takes well under a second and runs in the background while the opening is spoken. The pressure field is the prescribed source's with its image in the baffle; the deflection is drawn larger than calculated, by the factor on screen.
+
+## Steps
+
+1. **Open the Electric Bell's reference configuration** (`open-project`): The whole calculation takes well under a second; it runs while the opening is spoken, so nothing waits on a progress bar.
+2. **The viewport alone** (`workspace`)
+3. **The calculation (already running since the project opened)** (`bell`)
+4. **The calculation is in** (`bell`)
+5. **The whole system** (`bell`)
+6. **Establishing shot** (`bell`)
+7. **The model and its fidelity** (`bell`)
+8. **The acoustic field** (`bell`)
+9. **The source switches on** (`bell`)
+10. **The steady field and the pressure on the face** (`bell`)
+11. **Capture the field** (`capture`)
+12. **The mechanical response** (`bell`)
+13. **Into the resonator** (`bell`)
+14. **The frequency response** (`bell`)
+15. **The response from rest** (`bell`)
+16. **The motion builds up** (`bell`)
+17. **The bending modes** (`bell`)
+18. **The resonant mode** (`bell`)
+19. **The piezoelectric conversion** (`bell`)
+20. **Strain, charge and field** (`bell`)
+21. **Two-way coupling** (`bell`)
+22. **The circuit acts back** (`bell`)
+23. **The electrical output** (`bell`)
+24. **Voltage, current and power** (`bell`)
+25. **The energy accounting** (`bell`)
+26. **Where the power goes** (`bell`)
+27. **The conversion efficiency** (`bell`)
+28. **Capture the energy flow** (`capture`)
+29. **The ledger in time** (`bell`)
+30. **The ledger fills** (`bell`)
+31. **Parameter exploration** (`bell`)
+32. **Two other operating conditions** (`bell`)
+33. **Power and efficiency against the load** (`bell`)
+34. **Most power is not best efficiency** (`bell`)
+35. **The engineering conclusion** (`bell`)
+36. **The results** (`bell`)
+37. **The limitations** (`bell`)
+38. **What the model leaves out** (`bell`)
+39. **The fidelity matters** (`bell`)
+40. **Export the demonstration's report** (`bell`)
+41. **Check the calculation** (`bell`)
+42. **Leave the system on screen** (`bell`)

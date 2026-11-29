@@ -86,6 +86,7 @@ void ViewportWidget::rebuildFrame()
         lines = frame_.lines;
         lines.insert(lines.end(), extraLines_.begin(), extraLines_.end());
     }
+    items.insert(items.end(), presentationItems_.begin(), presentationItems_.end());
     renderer_.meshes().setItems(items);
     renderer_.lines().setLines(lines);
     renderer_.overlayLines().setLines(presentationLines_);  // over the volumes, which would otherwise tint them
@@ -164,6 +165,13 @@ void ViewportWidget::setSceneVisible(bool visible)
 void ViewportWidget::setPresentationLines(std::vector<render::LineItem> lines)
 {
     presentationLines_ = std::move(lines);
+    frameStale_ = true;
+    update();
+}
+
+void ViewportWidget::setPresentationItems(std::vector<render::DrawItem> items)
+{
+    presentationItems_ = std::move(items);
     frameStale_ = true;
     update();
 }
