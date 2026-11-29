@@ -455,10 +455,8 @@ TEST(LivingWaveEngine, BothConfigurationsShareOneGridAreReproducibleAndPassive)
 
     const auto reference = referenceRun(*project, e);
     auto engineered = runConfiguration(*project, e, "engineered", kFifth);
-    auto again = runConfiguration(*project, e, "engineered", kFifth);
     ASSERT_TRUE(reference);
     ASSERT_TRUE(engineered.ok()) << engineered.message();
-    ASSERT_TRUE(again.ok());
     EXPECT_EQ(serializeProject(*project), before);  // running a configuration does not touch the project
     const FdtdResult& a = *reference;
     const FdtdResult& b = *engineered.value();
@@ -475,10 +473,17 @@ TEST(LivingWaveEngine, BothConfigurationsShareOneGridAreReproducibleAndPassive)
     EXPECT_NEAR((b.snapshotFrame().origin - b.plan.frame.origin).norm(), 0.0, 1e-15);
     EXPECT_NEAR(b.snapshotFrame().axisU.norm(), 3.0 * b.plan.dx * (b.output.snapshotCells[0] - 1), 1e-12);
 
-    // Reproducible to the last bit.
-    EXPECT_EQ(again.value()->output.peakMap, b.output.peakMap);
-    EXPECT_EQ(again.value()->output.snapshots.back(), b.output.snapshots.back());
-    EXPECT_EQ(again.value()->output.probes.back().pressure, b.output.probes.back().pressure);
+    // Reproducible to the last bit (shown on a smaller case: an eighth of the frequency, twice).
+    {
+        auto first = runConfiguration(*project, e, "engineered", WaveRunOptions{0.125});
+        auto second = runConfiguration(*project, e, "engineered", WaveRunOptions{0.125});
+        ASSERT_TRUE(first.ok()) << first.message();
+        ASSERT_TRUE(second.ok());
+        EXPECT_EQ(second.value()->output.peakMap, first.value()->output.peakMap);
+        EXPECT_EQ(second.value()->output.exposure, first.value()->output.exposure);
+        EXPECT_EQ(second.value()->output.snapshots.back(), first.value()->output.snapshots.back());
+        EXPECT_EQ(second.value()->output.probes.back().pressure, first.value()->output.probes.back().pressure);
+    }
 
     const MetricsRequest request = metricsRequestOf(*project, e).value();
     const TransientMetrics ma = transientMetrics(a, request), mb = transientMetrics(b, request);

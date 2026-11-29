@@ -149,12 +149,7 @@
     "the measured comparison and lwe-1-report.json in the run folder",
     "four captured views: the focus, the comparison, the engineering and the analytical mode"
    ],
-   "screenshots": [
-    "lwe-1-focus.png",
-    "lwe-1-comparison.png",
-    "lwe-1-engineering.png",
-    "lwe-1-analytical.png"
-   ],
+   "screenshots": [],
    "steps": 35
   }
  ]

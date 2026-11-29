@@ -256,7 +256,8 @@ size_t WaveAnimationController::fingerprintOf(const WaveConfiguration& configura
     auto copy = deserializeProject(serializeProject(document_->project()));
     if (!copy)
         return 0;
-    applyConfiguration(*copy.value().project, configuration);
+    if (!applyConfiguration(*copy.value().project, configuration))
+        return 0;
     // Other configurations' objects do not matter either: hide what this one hides, show what it shows - done above.
     json document = serializeProject(*copy.value().project);
     document.erase("project");  // name and modification time
@@ -1310,12 +1311,12 @@ void WaveAnimationController::paintOverlay(QPainter& painter, const QSize& size)
         painter.setPen(Qt::NoPen);
         painter.setBrush(QColor(8, 12, 20, 180));
         painter.drawRoundedRect(plot.adjusted(-px(10), -px(30), px(10), px(34)), px(6), px(6));
-        double top = 0.0;
+        double fullScale = 0.0;
         for (const int s : shown) {
             const Slot& slot = slots_[static_cast<size_t>(s)];
             if (slot.targetProbe >= 0)
                 for (const double p : slot.result->output.probes[static_cast<size_t>(slot.targetProbe)].pressure)
-                    top = std::max(top, std::abs(p));
+                    fullScale = std::max(fullScale, std::abs(p));
         }
         painter.setFont(small);
         painter.setPen(ink);
@@ -1325,8 +1326,8 @@ void WaveAnimationController::paintOverlay(QPainter& painter, const QSize& size)
         painter.drawText(plot.left(), plot.bottom() + px(22), QStringLiteral("0"));
         const QString end = timeText(duration());
         painter.drawText(plot.right() - painter.fontMetrics().horizontalAdvance(end), plot.bottom() + px(22), end);
-        painter.drawText(plot.left() + px(40), plot.bottom() + px(22), QStringLiteral("± %1 Pa full scale").arg(top, 0, 'g', 3));
-        if (top > 0.0) {
+        painter.drawText(plot.left() + px(40), plot.bottom() + px(22), QStringLiteral("± %1 Pa full scale").arg(fullScale, 0, 'g', 3));
+        if (fullScale > 0.0) {
             for (const int s : shown) {
                 const Slot& slot = slots_[static_cast<size_t>(s)];
                 if (slot.targetProbe < 0)
@@ -1336,7 +1337,7 @@ void WaveAnimationController::paintOverlay(QPainter& painter, const QSize& size)
                 const size_t stride = std::max<size_t>(1, p.size() / static_cast<size_t>(plot.width() * 2));
                 for (size_t n = 0; n < p.size(); n += stride) {
                     const QPointF q(plot.left() + plot.width() * static_cast<double>(n) / static_cast<double>(p.size() - 1),
-                                    plot.center().y() - 0.5 * plot.height() * p[n] / top);
+                                    plot.center().y() - 0.5 * plot.height() * p[n] / fullScale);
                     n == 0 ? path.moveTo(q) : path.lineTo(q);
                 }
                 painter.setPen(QPen(slot.configuration.role == "engineered" ? accent : QColor(120, 200, 255), 1.3));

@@ -112,6 +112,7 @@ From the full-resolution run recorded as evidence (the numbers also appear in
 | Share of the target plane's exposure inside the target disc (the disc is 0.99 % of the plane) | 1.7 % | 40.8 % | 23.9 |
 | Spot width across the axis (half peak pressure) | 3.7 mm | 8.3 mm | |
 | Spot width along the axis | 21.4 mm | not bounded inside the region | |
+| Highest sidelobe of the ring-averaged peak pressure around the peak | −7.6 dB at 5.0 mm | −27.8 dB at 32 mm | |
 | Energy in the grid: maximum | 1.094 µJ | 1.094 µJ | 1.00 |
 | Energy left at the end | 0.05 % | 0.006 % | |
 | Largest rise of the energy after the source stopped | 0 | 0 | |

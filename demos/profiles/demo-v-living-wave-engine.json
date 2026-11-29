@@ -22,12 +22,7 @@
  "visualization": {
   "wave": "cinematic"
  },
- "screenshots": [
-  "lwe-1-focus.png",
-  "lwe-1-comparison.png",
-  "lwe-1-engineering.png",
-  "lwe-1-analytical.png"
- ],
+ "screenshots": [],
  "notes": "demos/presenter_notes/demo-v-living-wave-engine.md",
  "durationMinutes": 5,
  "completion": [
