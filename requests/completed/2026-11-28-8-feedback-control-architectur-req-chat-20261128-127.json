@@ -1,0 +1,241 @@
+{
+  "request_id": "REQ-CHAT-20261128-127",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:00-05:00",
+  "created_utc": "2026-11-28T16:52:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 8. Feedback control architecture\n\nEstablish a general-purpose control-system architecture.\n\nThe architecture should separate:\n\n- Plant model.\n- Sensors.\n- State estimator.\n- Controller.\n- Actuator.\n- Control constraints.\n- Operating objective.\n- Safety limits.\n- Performance monitoring.\n\nSupport continuous-time and discrete-time models where appropriate.\n\n## 8.1 Initial controllers\n\nImplement and validate:\n\n**PID control**\n\n- Proportional action.\n- Integral action.\n- Derivative action.\n- Output limits.\n- Anti-windup.\n- Setpoint changes.\n- Controller tuning.\n\n**State-space control**\n\n- State-space representation.\n- Controllability analysis.\n- Observability analysis.\n- Feedback gain.\n- Pole placement where supported.\n\n**Feedforward control**\n\nAllow known excitation or operating-condition information to contribute to control decisions.\n\nDo not use feedforward to conceal poor feedback performance.\n\n**Supervisory control**\n\nImplement higher-level logic for selecting operating modes, tuning objectives, and safety states.\n\nEach controller must have a documented mathematical formulation and supported operating range.\n\n## 8.2 Controller performance\n\nCalculate:\n\n- Tracking error.\n- Settling time.\n- Overshoot.\n- Steady-state error.\n- Control effort.\n- Saturation time.\n- Disturbance rejection.\n- Stability margins where applicable.\n- Energy consumed by control.\n\nAllow users to compare controller configurations using reproducible test cases.\n\n## 8.3 Control stability\n\nProvide appropriate stability checks.\n\nWhere possible, evaluate:\n\n- Closed-loop eigenvalues.\n- Gain and phase margins for suitable linearized systems.\n- Stability of the controlled operating point.\n- Sensitivity to parameter uncertainty.\n- Actuator saturation effects.\n- Delay effects.\n\nClearly identify when an analysis applies only to a linearized approximation.\n\nDo not claim a nonlinear closed-loop system is globally stable because its linearization is stable.\n\n---\n\n# 9. Sensors, measurements, and state estimation\n\nIntegrate the controller with the Experimental Laboratory and existing measurement architecture.\n\nSupport modeled sensor channels for quantities such as:\n\n- Displacement.\n- Velocity.\n- Acceleration.\n- Strain.\n- Acoustic pressure.\n- Voltage.\n- Current.\n- Temperature where supported.\n- Resonant frequency estimates.\n\nEach sensor must have an explicit measurement model.\n\nWhere appropriate, include:\n\n- Measurement noise.\n- Bias.\n- Scale error.\n- Quantization.\n- Sampling rate.\n- Latency.\n- Calibration.\n- Sensor location.\n- Measurement uncertainty.\n\n## 9.1 State estimation\n\nImplement a staged state-estimation framework.\n\nPrioritize:\n\n- Direct state reconstruction where measurements permit.\n- Observer-based estimation for linear systems.\n- Kalman filtering for suitable linear stochastic models.\n- Extended Kalman filtering where its assumptions are appropriate.\n- Unscented Kalman filtering where justified.\n\nClearly distinguish estimated state from directly measured state.\n\nDo not apply a filter simply because it is available. Document its assumptions and applicability.\n\n## 9.2 Sensor fusion\n\nAllow multiple measurement channels to contribute to a state estimate.\n\nFor example, an adaptive mechanical resonator could combine:\n\n- Accelerometer data.\n- Displacement measurements.\n- Electrical output.\n- Environmental temperature.\n\nThe system must account for differing sample rates, timestamps, uncertainty, and latency.\n\nPreserve the provenance of all measurement streams.\n\n# 18. Safety and operating constraints\n\nAlthough RESONANT is a simulation and engineering environment, the control architecture must be designed with physical operating constraints in mind.\n\nImplement a general constraint and safety layer.\n\nSupport:\n\n- Actuator limits.\n- Rate limits.\n- Parameter bounds.\n- Output saturation.\n- Safe operating envelopes.\n- Fault states.\n- Sensor-invalid states.\n- Controller-disabled states.\n- Loss-of-measurement behavior.\n- Emergency shutdown behavior in the simulated plant.\n\nThe system must distinguish between:\n\n- Simulation safety.\n- Model-level operating constraints.\n- Hardware safety requirements.\n\nDo not imply that a simulated safety mechanism is sufficient for deployment on physical equipment.\n\nNo hardware control or actuation should be enabled merely because a simulation controller exists.\n\nAny future hardware integration must require an explicit, separately validated interface and safety review.",
+  "file": "requests/inbox/2026-11-28-8-feedback-control-architectur-req-chat-20261128-127.md",
+  "attachments": [],
+  "context": "Step 5 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Control infrastructure, sensors and safety constraints. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "79c93dc11b4d3ede2934820e83a144be3d3237e4141e3b8dbe6b96c594b0a172",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Allow, Implement, Integrate, Provide",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Operating objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support continuous-time and discrete-time models where appropriate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement and validate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow known excitation or operating-condition information to contribute to control decisions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement higher-level logic for selecting operating modes, tuning objectives, and safety states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement higher-level logic for selecting operating modes, tuning objectives, and safety states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to compare controller configurations using reproducible test cases."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide appropriate stability checks."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the controller with the Experimental Laboratory and existing measurement architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support modeled sensor channels for quantities such as:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged state-estimation framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged state-estimation framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple measurement channels to contribute to a state estimate."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "The system must account for differing sample rates, timestamps, uncertainty, and latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general constraint and safety layer."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Any future hardware integration must require an explicit, separately validated interface and safety review."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 16
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 24,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000058"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T09:59:34.032080+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000058",
+        "at": "2026-11-29T09:59:33.680028+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "2415e0ffe8cd865da3608a356d5121acf63c42aaf7335e6b198f2b8fd88f02f8",
+        "test_runs": [
+          "20261129T044759-1592233"
+        ]
+      }
+    ]
+  }
+}

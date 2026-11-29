@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-059",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:20-05:00",
+  "created_utc": "2026-11-28T16:37:20+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.3 Mechanical resonator\n\nImplement a mechanical structure that can receive acoustic excitation and transfer energy into the transducer.\n\nThe reference structure may be a plate, diaphragm, cantilever, or another physically appropriate resonator.\n\nProvide a clearly defined reference geometry.\n\nSupport:\n\n- Density.\n- Elastic properties.\n- Poisson ratio.\n- Damping.\n- Boundary constraints.\n- Mounting conditions.\n- Geometry dimensions.\n- Material selection.\n\nCalculate natural frequencies and mode shapes using the appropriate available mechanical model.\n\nAllow excitation near, below, and above resonance.",
+  "file": "requests/inbox/2026-11-28-2-3-mechanical-resonator-imple-req-chat-20261128-059.md",
+  "attachments": [],
+  "context": "Step 3 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Mechanical resonator reference model. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "349b0e9437cb14ffcae4d37655bb0cf5b50302c67d39d2816a00faeb7185cab7",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a mechanical structure that can receive acoustic excitation and transfer energy into the transducer."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a clearly defined reference geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow excitation near, below, and above resonance."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000056"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T09:48:03.454483+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000056",
+        "at": "2026-11-29T09:48:03.227370+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "60dbe50586fb701560cf3ecaee2403aa3036a25926a3e17b5f3090f45e1c7915",
+        "test_runs": [
+          "20261129T043720-1504037"
+        ]
+      }
+    ]
+  }
+}

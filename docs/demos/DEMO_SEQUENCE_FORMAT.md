@@ -25,6 +25,33 @@ says: `"narration": "One or two sentences."`, or with a recorded voice-over
 - A `pause` step without `narration` is narrated by its `text`.
 - Narration is optional: a sequence without it runs as before.
 
+**Placement and level** (REQ-CHAT-20261128-043), all optional, in the
+narration object:
+
+| Field | Meaning | Default |
+|---|---|---|
+| `delay` | seconds after the step begins before the narration starts | 0 |
+| `pauseAfter` | seconds of silence after it before the run goes on | 0 |
+| `volume` | a factor, 0 to 4 | 1 |
+| `fadeIn`, `fadeOut` | seconds, at its ends | 0 |
+
+Volume and fades are applied in a recording's sound track; a live voice is
+played as it is. A `pause` step may carry `"narration": {"pauseAfter": 2}`
+and keeps its own text.
+
+**Other sounds**: `"sounds": [{"file": "demos/audio/<demo>/<name>.wav",
+"label": "what it is", "offset": 0, "volume": 1, "fadeIn": 0, "fadeOut": 0}]`.
+A sound is supplied material (a recording, music): the label is required and
+the manifest names it as supplied. It is placed `offset` seconds after its
+step begins and is heard in recordings.
+
+**Notes** are for the presenter. They are a text, or parts:
+`"notes": {"text": "...", "talkingPoints": [...], "explanation": "...",
+"keyResults": [...], "warnings": [...], "narrationSeconds": 8}`.
+`narrationSeconds` is the suggested duration of the step's narration; the run
+manifest records it beside the real duration and flags a narration more than
+a quarter longer.
+
 **Captions** (REQ-CHAT-20261128-011) tell the viewer what the step shows and
 where its numbers come from: `"caption": {"text": "...", "provenance": "..."}`.
 

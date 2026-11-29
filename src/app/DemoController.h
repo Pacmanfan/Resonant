@@ -15,6 +15,7 @@
 
 #include "demo/Demo.h"
 #include "demo/Narration.h"
+#include "demo/Recording.h"
 #include "foundation/Id.h"
 
 #include <QObject>
@@ -147,6 +148,8 @@ private:
     void recordStep(bool ok, const QString& message, nlohmann::json result);
     void completeStep(bool ok, const QString& message, nlohmann::json result);
     void endHold();
+    double holdSeconds(int index) const;
+    void writeCaptions();
     void concludeRun();
     bool beginVideo();
     void videoFinished(int exitCode, bool crashed, const QString& errors);
@@ -221,6 +224,10 @@ private:
     int scheduleToken_ = 0;
     NarrationVoice* voicePlayer_ = nullptr;
     std::vector<StepVoice> voices_;  // one per step of the running sequence
+    std::vector<nlohmann::json> sounds_;  // per step: its other sounds, copied into the run folder
+    int voiceToken_ = 0;                  // a delayed narration speaks only if its step is still the one shown
+    std::vector<resonant::demo::Subtitle> tourCues_;
+    double tourSeconds_ = 0.0;            // the length of the tour's video so far
     QString narration_;
     QString voiceNote_;
     QString narrationCache_;

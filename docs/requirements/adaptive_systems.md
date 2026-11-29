@@ -1,10 +1,10 @@
 # Adaptive Resonant Systems: Nonlinear Dynamics, Resonance Tracking, Feedback Control and Adaptive Energy Capture
 
-**Owner of:** `RES-ADS-001..014`
+**Owner of:** `RES-ADS-001..019`
 **Source:** REQ-CHAT-20261128-123 (Prompt 34, "Adaptive Resonant Systems"); its parts REQ-CHAT-20261128-124..132 extend this document
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-010 (Duffing and Mathieu interfaces); `accounting.md` (energy ledgers of lumped networks)
 **Decisions:** ADR-000244
-**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`
+**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-ADS-001 — Audit and reuse
@@ -190,3 +190,61 @@ labelled synthetic; for it the tracking error against the model's truth, the
 coverage of the stated uncertainty and the time to lock are reported. For a
 supplied signal no error is stated.
 *Verification:* `AdaptiveTrackingStudies.*`.
+
+### RES-ADS-015 — A control architecture of separate parts, acting on models
+
+The control module (`src/core/control`) keeps apart the plant (a state model),
+the sensors, the state estimator, the controller, the actuator, the operating
+constraints and the performance record. Continuous plants are integrated
+between the instants of a discrete controller. The module includes no physics
+domain and nothing of the experiment framework: a controller acts on a model
+and cannot reach an instrument or a hardware output; a simulated controller
+enables no hardware actuation.
+*Verification:* `tools/check_layering.py`, `ClosedLoop.*`.
+
+### RES-ADS-016 — Controllers with their formulations
+
+PID control (proportional, integral, derivative on the measurement with a
+filter, output limits, anti-windup by conditional integration or
+back-calculation, setpoint changes, a feedforward term); state-space models
+with linearization of a state model about an operating point, zero-order-hold
+discretization, controllability and observability by rank, pole placement for
+one input (Ackermann) and observer gains by duality; a reference prefilter.
+Feedforward adds to feedback and does not replace it. Not provided: LQR, MPC,
+multi-input placement, gain scheduling, automatic tuning.
+*Verification:* `LinearSystem.*`, `Controllers.*`.
+
+### RES-ADS-017 — Sensors and state estimation
+
+A sensor is an explicit measurement model: sampling rate, scale error, bias,
+noise, quantization, range, latency, calibration, dropouts, location, and the
+standard uncertainty its random terms imply; readings carry their time stamps
+and validity. Estimators: a Luenberger observer, a discrete Kalman filter that
+fuses measurements of different rates and variances and grows its covariance
+when measurements are lost, its steady state, and an extended Kalman filter
+for a nonlinear state model. Each states its assumptions; an estimated state
+is reported apart from a measured one. No unscented or particle filter.
+*Verification:* `Sensors.*`, `Estimators.*`.
+
+### RES-ADS-018 — Closed-loop performance and stability, with their scope
+
+A closed-loop simulation records setpoint, output, measurement, estimate,
+controller output, actuator state, error and saturation, and reports rise
+and settling time, overshoot, steady-state error, error integrals, control
+effort, saturation time, control energy and actuator travel. Stability of the
+loop linearized about an operating point is given by its closed-loop poles
+and by gain, phase and delay margins that include the sampling and the
+delays; these agree with the simulation at the margins. Every such result
+states that it holds for the linearized loop: saturation, rate limits and the
+plant's nonlinearity are not in it, and no global stability is claimed.
+*Verification:* `ClosedLoop.*`, `LinearSystem.TheMarginsOfAThirdOrderLoopAndOfAnIntegratorWithADelay`.
+
+### RES-ADS-019 — Operating constraints, kept apart from hardware safety
+
+Actuator range, rate limit, lag and backlash; envelopes on named signals with
+a hold-off; fault, sensor-invalid, shutdown and disabled states with their
+events; behaviour on loss of measurement (the command is held) and on a fault
+(the actuator goes to its safe value). These are model-level operating
+constraints of a simulation. They are not a hardware safety function, and the
+documentation and the results say so.
+*Verification:* `Actuators.*`, `ClosedLoop.*`.

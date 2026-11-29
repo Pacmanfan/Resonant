@@ -35,7 +35,7 @@ Result<VideoPlan> planVideo(const VideoRequest& request)
         if (request.frames[k].seconds < request.frames[k - 1].seconds)
             return R::failure("the frame index is not in time order");
     for (const AudioClip& c : request.clips)
-        if (c.start < 0.0 || !(c.seconds > 0.0) || c.file.empty())
+        if (c.start < 0.0 || !(c.seconds > 0.0) || c.file.empty() || c.volume < 0.0 || c.fadeIn < 0.0 || c.fadeOut < 0.0)
             return R::failure("the narration clip of step '" + c.step + "' has no file, start or duration");
 
     VideoPlan plan;
@@ -87,8 +87,19 @@ Result<VideoPlan> planVideo(const VideoRequest& request)
         for (size_t k = 0; k < request.clips.size(); ++k) {
             const long long ms = std::llround(request.clips[k].start * 1000.0);
             const std::string label = "[a" + std::to_string(k + 1) + "]";
-            filter += ";[" + std::to_string(k + 1) + ":a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,adelay=" + std::to_string(ms) +
-                      ":all=1" + label;
+            // Its fades and level are the clip's own; then it is moved to its place.
+            const AudioClip& c = request.clips[k];
+            std::string shape;
+            if (c.fadeIn > 0.0)
+                shape += "afade=t=in:st=0:d=" + number(std::min(c.fadeIn, c.seconds), 3) + ",";
+            if (c.fadeOut > 0.0) {
+                const double d = std::min(c.fadeOut, c.seconds);
+                shape += "afade=t=out:st=" + number(c.seconds - d, 3) + ":d=" + number(d, 3) + ",";
+            }
+            if (c.volume != 1.0)
+                shape += "volume=" + number(c.volume, 3) + ",";
+            filter += ";[" + std::to_string(k + 1) + ":a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo," + shape + "adelay=" +
+                      std::to_string(ms) + ":all=1" + label;
             mix += label;
         }
         filter += ";" + mix + (request.clips.size() > 1 ? "amix=inputs=" + std::to_string(request.clips.size()) + ":normalize=0:duration=longest," : "anull,") +
@@ -104,6 +115,59 @@ Result<VideoPlan> planVideo(const VideoRequest& request)
         a.insert(a.end(), {"-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"});
     a.insert(a.end(), {"-t", number(plan.seconds, 3), "-movflags", "+faststart", request.output});
     return plan;
+}
+
+namespace {
+std::string srtTime(double seconds)
+{
+    const long long ms = std::llround(std::max(0.0, seconds) * 1000.0);
+    char text[32];
+    std::snprintf(text, sizeof text, "%02lld:%02lld:%02lld,%03lld", ms / 3600000, ms / 60000 % 60, ms / 1000 % 60, ms % 1000);
+    return text;
+}
+// Lines of at most about 42 characters, broken at spaces: what a subtitle line holds.
+std::string wrapped(const std::string& text)
+{
+    std::string out, line, word;
+    const auto flush = [&] {
+        if (line.empty())
+            line = word;
+        else if (line.size() + 1 + word.size() <= 42)
+            line += " " + word;
+        else {
+            out += line + "\n";
+            line = word;
+        }
+        word.clear();
+    };
+    for (char c : text) {
+        if (c == ' ' || c == '\n' || c == '\t' || c == '\r') {
+            if (!word.empty())
+                flush();
+        } else
+            word += c;
+    }
+    if (!word.empty())
+        flush();
+    return out + line;
+}
+}  // namespace
+
+std::string toSrt(std::vector<Subtitle> cues)
+{
+    std::stable_sort(cues.begin(), cues.end(), [](const Subtitle& a, const Subtitle& b) { return a.start < b.start; });
+    std::string out;
+    int number = 0;
+    for (size_t k = 0; k < cues.size(); ++k) {
+        double end = cues[k].end;
+        if (k + 1 < cues.size())
+            end = std::min(end, cues[k + 1].start);  // one cue at a time
+        const std::string text = wrapped(cues[k].text);
+        if (text.empty() || end - cues[k].start < 0.05)
+            continue;  // nothing to read, or no time to read it
+        out += std::to_string(++number) + "\n" + srtTime(cues[k].start) + " --> " + srtTime(end) + "\n" + text + "\n\n";
+    }
+    return out;
 }
 
 std::string joinList(const std::vector<std::string>& files)

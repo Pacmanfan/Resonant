@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..006`
+**Owner of:** `RES-BELL-001..008`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242
@@ -150,3 +150,32 @@ The coupling is listed in the catalog as implemented outside the engine
 ("external"): the coupled engine has no acoustic participant and still
 refuses a system that names it.
 *Verification:* `AcousticLoading.AUniformPressureGivesTheClosedFormGeneralizedForce`, `-AnObliqueWaveIsIntegratedWithItsPhaseAlongTheFace`, `-APointSourceLoadsTheFaceUnevenlyWhenNearAndLikeAPlaneWaveWhenFar`, `-AMatchedResonatorAbsorbsTheLargestCrossSectionOfASimpleSource`, `-TheTransientForceSettlesToTheHarmonicOne`, `ElectricBell.TheReferenceSourceLoadsTheFaceAsCalculatedByHand`, `-ThePressureLoadCouplingIsInTheCatalogAsImplementedOutsideTheEngine`.
+
+### RES-BELL-007 — The mechanical resonator's modes
+
+The resonator's bending modes are computed from its layers: natural
+frequencies, mode shapes, modal masses and stiffnesses, by Rayleigh-Ritz on
+the Euler-Bernoulli energies with a polynomial basis. Supported:
+- a rigidly clamped root, or a root held by a rotational spring of a stated
+  stiffness (the mounting's compliance);
+- a tip mass;
+- any number of layers, through the section's bending stiffness and mass.
+
+Each mode is scaled to unit tip deflection, so that its coordinate is a
+deflection in metres. The frequencies are upper bounds that converge from
+above as the basis grows, and the modes' static compliances sum to the
+beam's tip compliance: both are tested.
+*Verification:* `BeamModes.AClampedFreeBeamHasTheEulerBernoulliFrequenciesAndShapes`, `-TheBasisAndTheModalSumConverge`, `-ATipMassAndASoftSupportLowerTheFrequencyByTheClosedForms`.
+
+### RES-BELL-008 — A modal piezoelectric resonator
+
+The lumped single-mode cantilever is extended to several modes from the same
+specification. Each mode has its own coupling coefficient, from the mode's
+slope across the electrode. The first mode replaces the lumped model's static
+shape and removes its 1.5 % frequency error. Higher modes show what one mode
+cannot: further resonances, and the charge an electrode loses when it spans
+a strain node.
+
+The lumped model stays the reduced-order reference; a result says which of
+the two computed it.
+*Verification:* `ModalHarvester.TheFirstModeCorrectsTheLumpedModelAndHigherModesAppear`, `-AnElectrodeAcrossAStrainNodeLosesChargeToCancellation`, `ElectricBell.TheResonatorsModesFollowFromTheDefinition`.

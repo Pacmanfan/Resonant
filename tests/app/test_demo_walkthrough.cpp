@@ -551,6 +551,106 @@ TEST_F(DemoWalkthroughTest, AConfiguredVoiceCommandSpeaksEachLineOnceAndIsNamedI
     }
 }
 
+// Audio synchronization, notes in parts and subtitles (REQ-CHAT-20261128-043, RES-DEMO-017): a
+// narration is placed in its step (delay, pause after), levelled and faded in the recording; a
+// step's other sound is supplied material placed at the step; the narration is exported as
+// SubRip subtitles on the video's clock; and none of it is needed for a demonstration to run.
+TEST_F(DemoWalkthroughTest, NarrationIsPlacedLevelledAndExportedAsSubtitles)
+{
+    const QString root = root_.path();
+    writeWav(root + QStringLiteral("/demos/audio/walk/bell.wav"), 0.5);
+    writeWav(root + QStringLiteral("/voice.wav"), 0.4);
+    demos().setResourceRoot(root);
+    // A stand-in voice, so the clip's length is known and no engine is needed.
+    VoiceTools tools = demos().voiceTools();
+    tools.voiceEngine = "stand-in-voice";
+    tools.voiceCommand = QStringLiteral("sh -c 'cp \"$0\" \"$1\"' '%1' {out} {text}").arg(root + QStringLiteral("/voice.wav")).toStdString();
+    demos().setVoiceTools(tools);
+    const DemoSequence s = sequenceOf(
+        {{{"id", "say"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}},
+          {"narration", {{"text", "After a moment, quietly."}, {"delay", 0.5}, {"pauseAfter", 0.4}, {"volume", 0.5}, {"fadeIn", 0.1}, {"fadeOut", 0.2}}},
+          {"sounds", {{{"file", "demos/audio/walk/bell.wav"}, {"label", "a test tone (supplied)"}, {"offset", 0.25}, {"volume", 0.8}}}},
+          {"notes", {{"text", "Slow down here."}, {"warnings", {"Words only."}}, {"keyResults", {"Nothing is computed in this step."}}, {"narrationSeconds", 0.2}}}},
+         {{"id", "then"}, {"action", "workspace"}, {"params", {{"panel", "properties"}}}, {"narration", "And then the next thing."}}});
+    demos().setVoice(true);
+    demos().setVideo(true);
+    demos().setFrameRate(10.0);
+    demos().setPacing(DemoController::Pacing::FollowNarration);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(s));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 60000));
+    ASSERT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    const json j = manifest();
+    const json say = j["steps"][0], then = j["steps"][1];
+    // Placed: the narration begins its delay after the step, and the step lasts through the clip and its pause.
+    const json n = say["narration"];
+    ASSERT_EQ(n["source"], "synthesized") << n.dump();
+    EXPECT_NEAR(n["seconds"].get<double>(), 0.4, 1e-3);
+    EXPECT_DOUBLE_EQ(n["delay"].get<double>(), 0.5);
+    EXPECT_DOUBLE_EQ(n["pauseAfter"].get<double>(), 0.4);
+    EXPECT_DOUBLE_EQ(n["volume"].get<double>(), 0.5);
+    EXPECT_GE(say["seconds"].get<double>(), 0.5 + 0.4 + 0.4);
+    EXPECT_GE(then["narration"]["startSeconds"].get<double>(), n["startSeconds"].get<double>() + 0.4 + 0.4);
+    EXPECT_FALSE(then["narration"].contains("volume"));  // the defaults are not written
+    // The author's suggested duration beside the real one, and a flag when the narration is longer.
+    EXPECT_DOUBLE_EQ(n["suggestedSeconds"].get<double>(), 0.2);
+    EXPECT_EQ(n["longerThanSuggested"], true);
+    // The other sound: supplied, labelled, copied into the run folder, placed at the step.
+    ASSERT_EQ(say["sounds"].size(), 1u);
+    const json sound = say["sounds"][0];
+    EXPECT_EQ(sound["source"], "supplied");
+    EXPECT_EQ(sound["label"], "a test tone (supplied)");
+    EXPECT_NEAR(sound["seconds"].get<double>(), 0.5, 1e-3);
+    EXPECT_NEAR(sound["startSeconds"].get<double>(), n["startSeconds"].get<double>() - 0.5 + 0.25, 1e-6);
+    EXPECT_TRUE(QFile::exists(runFolder() + QLatin1Char('/') + QString::fromStdString(sound["file"].get<std::string>())));
+    // The notes in parts reach the presenter's record whole.
+    ASSERT_EQ(j["notes"].size(), 1u);
+    const std::string notes = j["notes"][0];
+    EXPECT_NE(notes.find("say: Slow down here."), std::string::npos) << notes;
+    EXPECT_NE(notes.find("Warning: Words only."), std::string::npos) << notes;
+    EXPECT_NE(notes.find("Key result: Nothing is computed in this step."), std::string::npos) << notes;
+
+    // Subtitles: the narration text, on the run's clock, in SubRip.
+    ASSERT_EQ(j["captions"]["status"], "written") << j["captions"].dump();
+    EXPECT_EQ(j["captions"]["file"], "walk.srt");
+    EXPECT_EQ(j["captions"]["cues"], 2);
+    QFile srt(runFolder() + QStringLiteral("/walk.srt"));
+    ASSERT_TRUE(srt.open(QIODevice::ReadOnly));
+    const QStringList lines = QString::fromUtf8(srt.readAll()).split(QLatin1Char('\n'));
+    ASSERT_GE(lines.size(), 7);
+    EXPECT_EQ(lines[0], QStringLiteral("1"));
+    EXPECT_TRUE(lines[1].contains(QStringLiteral(" --> ")));
+    EXPECT_EQ(lines[2], QStringLiteral("After a moment, quietly."));
+    EXPECT_EQ(lines[4], QStringLiteral("2"));
+    EXPECT_EQ(lines[6], QStringLiteral("And then the next thing."));
+    const auto seconds = [](const QString& stamp) {  // HH:MM:SS,mmm
+        return stamp.mid(0, 2).toInt() * 3600 + stamp.mid(3, 2).toInt() * 60 + stamp.mid(6, 2).toInt() + stamp.mid(9, 3).toInt() / 1000.0;
+    };
+    EXPECT_NEAR(seconds(lines[1].section(QStringLiteral(" --> "), 0, 0)), n["startSeconds"].get<double>(), 2e-3);
+    EXPECT_NEAR(seconds(lines[1].section(QStringLiteral(" --> "), 1, 1)), n["startSeconds"].get<double>() + 0.4, 2e-3);
+
+    if (!tools_.encoder.empty()) {
+        // The recording's sound: the narration faded and levelled, the sound at its level, each at its time.
+        ASSERT_EQ(j["video"]["status"], "written") << j["video"].dump();
+        EXPECT_EQ(j["video"]["narrationClips"], 3);
+        const std::string arguments = j["video"]["arguments"].dump();
+        EXPECT_NE(arguments.find("afade=t=in:st=0:d=0.100,afade=t=out:st=0.200:d=0.200,volume=0.500,adelay="), std::string::npos) << arguments;
+        EXPECT_NE(arguments.find("volume=0.800,adelay=" + std::to_string(std::llround(sound["startSeconds"].get<double>() * 1000.0))), std::string::npos) << arguments;
+    } else
+        std::printf("[   NOTE   ] ffmpeg is not installed: the sound track was not assembled\n");
+
+    // Narration is never required: a sequence that says nothing runs, and gets no subtitle file.
+    const DemoSequence silent = sequenceOf({{{"id", "quiet"}, {"action", "workspace"}, {"params", {{"panel", "scene"}}}}});
+    QSignalSpy second(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(silent));
+    ASSERT_TRUE(waitUntil([&] { return second.count() == 1; }, 60000));
+    EXPECT_EQ(second.front().at(0).toString(), QStringLiteral("completed"));
+    const json quiet = manifest();
+    EXPECT_FALSE(quiet.contains("captions"));
+    EXPECT_NE(quiet["narration"]["statement"].get<std::string>().find("no narration"), std::string::npos);
+    EXPECT_TRUE(QDir(runFolder()).entryList({QStringLiteral("*.srt")}).isEmpty());
+}
+
 // One run: a video of the application's own window with the narration in the picture and spoken.
 TEST_F(DemoWalkthroughTest, OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen)
 {

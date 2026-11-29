@@ -30,7 +30,7 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
             return;
         const LoadedDemo* d = controller_->library().find(selectedProfile().toStdString());
         if (d && row >= 0 && row < static_cast<int>(d->sequence.steps.size()))
-            ui_->notesView->setPlainText(qs(d->sequence.steps[static_cast<size_t>(row)].notes));
+            ui_->notesView->setPlainText(qs(notesText(d->sequence.steps[static_cast<size_t>(row)])));
     });
     connect(ui_->runButton, &QPushButton::clicked, this, [this] { run(ui_->attendedCheck->isChecked(), ui_->presenterCheck->isChecked()); });
     connect(ui_->nextButton, &QPushButton::clicked, this, [this] {

@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000056",
+ "runs": [
+  {
+   "at": "2026-11-29T09:48:03.227370+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000056",
+   "request": "2026-11-28-2-3-mechanical-resonator-imple-req-chat-20261128-059.md",
+   "request_id": "REQ-CHAT-20261128-059",
+   "request_fingerprint": "60dbe50586fb701560cf3ecaee2403aa3036a25926a3e17b5f3090f45e1c7915",
+   "request_code_paths": [
+    "src/core/coupling/ElectricBell.cpp",
+    "src/core/coupling/ElectricBell.h",
+    "src/core/mechanics/BeamModes.cpp",
+    "src/core/mechanics/BeamModes.h",
+    "src/core/mechanics/ModalHarvester.cpp",
+    "src/core/mechanics/ModalHarvester.h",
+    "tests/core/test_beam_modes.cpp",
+    "tests/core/test_electric_bell.cpp"
+   ],
+   "test_runs": [
+    "20261129T043720-1504037"
+   ],
+   "evidence": [
+    "VER-000058"
+   ],
+   "head": "10309b8b7aeccee66d1686982428ee78ad779585",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "18 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
