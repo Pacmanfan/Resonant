@@ -1,0 +1,95 @@
+{
+  "request_id": "REQ-CHAT-20261129-002",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "HIGH",
+  "created": "2026-11-29T10:51:33-05:00",
+  "created_utc": "2026-11-29T15:51:33+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "processing",
+  "original_text": "Raise the time limits of the core/unit and app/gui test groups in scripts/test_manifest.json. The core suite needs about 185-300 s under the load of several parallel tracks and has reached the fixed 300 s floor, so t2 runs time out for every track. The owner approved this process change on the agent roster (operator message #129): raise the core/unit and app/gui time limits; the lead does it.",
+  "file": "requests/inbox/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "39bb1327fa57280f0e101ab403e9b915b833f2eefabb3057cc1a6ac6dccd3b6f",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "BUG",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests BUG: request statement is framed as bug: fixed)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fixed",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The core suite needs about 185-300 s under the load of several parallel tracks and has reached the fixed 300 s floor, so t2 runs time out for every track."
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "process change",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The owner approved this process change on the agent roster (operator message #129): raise the core/unit and app/gui time limits; the lead does it."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 1,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000069"
+    ]
+  }
+}
