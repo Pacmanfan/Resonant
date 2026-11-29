@@ -1,7 +1,7 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..023`
-**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
+**Owner of:** `RES-BELL-001..027`
+**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
 **Documents:** `docs/physics/ELECTRIC_BELL.md`
@@ -514,3 +514,68 @@ adapter registered with the others.
 An optimized design is a prediction of the model, and every evaluation says
 so.
 *Verification:* `ElectricBellOptimization.TheAdapterOffersTheDesignAndItsFiguresOfMerit`, `-TheMostPowerfulAndTheMostEfficientLoadDiffer`, `-PowerAgainstMassGivesAParetoFront`, `-StatedLimitsAreRequiredAndTheMaterialIsAChoice`.
+
+### RES-BELL-024 — A hand bell and its modes
+
+The Electric Bell starts from a real bell: a hand bell, a bronze shell of
+revolution held at its crown by the handle. Its profile is illustrative (about
+100 mm across the lip, the wall thickening towards the lip) and its constants
+typical of bell metal (E = 100 GPa, ν = 0.34, ρ = 8600 kg/m³); both are
+labelled as such, and no particular bell is copied. The shell is meshed with
+the layered solid's 20-node elements (a surface of revolution) and its modes
+come from the finite-element eigenproblem. Each mode is classified by its
+kind (bending, torsional, axial), its nodal diameters n and nodal circles m,
+and degenerate pairs are kept as pairs. The meshing and the eigensolver are
+checked against a thin ring's closed form, and the bell's modes against mesh
+refinement.
+*Verification:* `HandBell.TheRevolvedMeshRingsLikeAThinRing`, `-TheReferenceBellsModesAreClassifiedAndConverge`.
+
+### RES-BELL-025 — The clapper's strike
+
+The clapper, a steel ball, strikes the inside of the lip at a stated speed.
+The Hertz contact force F = K d^(3/2) acts between the ball and the bell's
+modal motion until they separate; the bell then rings freely with a stated
+modal damping, labelled as assumed. The contact force in time, its duration
+and peak, and the energies are reported: the clapper's kinetic energy in, its
+rebound energy, the energy left in the bell and the residual. Against a
+nearly rigid bell the contact time is Hertz's for a ball on a rigid wall.
+*Verification:* `HandBell.TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor`.
+
+### RES-BELL-026 — The bell's sound from its own surface
+
+The ringing bell radiates from its own vibrating surface into the air. The
+full-wave solver holds the bell as a rigid body on its grid and receives the
+surface's normal velocity as volume-velocity sources in the fluid cells next
+to both faces of the wall; a rigid wall carries the resonator's face. The
+method is validated on a pulsating sphere (amplitude, phase and power against
+the closed form), an oscillating sphere (the dipole's null) and a monopole on
+a rigid wall (the doubling). For each kept partial a harmonic run gives the
+complex transfer from its modal velocity to the pressure at the resonator's
+face and at a listener, and the radiated power two ways (the flux through a
+box around the bell and the surface's own work). Seconds of ringing are the
+sum of the partials, each from the end of the contact and the travel time:
+valid for lightly damped, separated modes, and stated. The grid resolves the
+bell's radius by at least six cells (its multipole modes make the staircase
+error first order in the cell size); every partial is run again on a grid 1.4
+times coarser, and the change between the two resolutions is the stated
+uncertainty of every radiated number - the pressure at the face and at the
+listener (the RMS change of the signal) and the radiated energy. The listener's
+pressure is written as audio (16-bit WAV, provenance computed, its full scale
+stated in pascals). A face on the bell's axis hears only its n = 0 modes, so
+the bell hangs beside the face.
+*Verification:* `SurfaceRadiation.APulsatingSphereMatchesTheClosedFormInAmplitudePhaseAndPower`, `-AnOscillatingSphereRadiatesTheDipoleWithItsNullAtNinetyDegrees`, `-ARigidWallDoublesTheMonopoleStandingOnIt`, `-AShellThinnerThanACellIsReportedAndInvalidInputIsRefused`, `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`.
+
+### RES-BELL-027 — The bell drives the chain
+
+The bell's sound on the resonator's face drives the existing coupled
+transient of the cantilever, transducer and load: a blocked pressure given in
+time (uniform over the face, linear between samples) replaces the prescribed
+source, and what belongs to a prescribed source (its power, the incident
+sound, the capture ratio) is not claimed. The cantilever is retuned to the
+bell's prime, the lowest (2,0) partial, and the change of length is stated.
+The ledger runs from the strike to the load: the clapper's energy, the
+energy left in the bell, what the bell radiates and what its damping takes,
+the work of the sound on the face and the energy in the load. The coupling is
+one-way: the air does not act back on the bell, and the resonator's
+absorption is not taken from the bell's sound.
+*Verification:* `ElectricBellResponse.AGivenPressureDrivesTheChainAsTheSourceWould`, `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`.

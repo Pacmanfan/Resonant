@@ -13,7 +13,7 @@
   {
    "id": "bell-modes",
    "title": "The bell's vibration modes from its geometry and material",
-   "status": "partial",
+   "status": "available",
    "capabilities": [
     {
      "kind": "matter-capability",
@@ -24,13 +24,13 @@
      "id": "mechanics.fe"
     }
    ],
-   "needed": "the bell's profile and material as a project; a layered solid of revolution exists (ADR-000232) but no bell geometry",
-   "request": "Prompt 30 (the electric bell)"
+   "needed": "",
+   "request": ""
   },
   {
    "id": "radiated-sound",
    "title": "The sound field the vibrating bell radiates",
-   "status": "partial",
+   "status": "available",
    "capabilities": [
     {
      "kind": "coupling-model",
@@ -41,8 +41,8 @@
      "id": "acoustic.fdtd"
     }
    ],
-   "needed": "radiation from a curved vibrating body; the Rayleigh coupling covers baffled plates only, and the full-wave solver has no structural source",
-   "request": "Prompt 30"
+   "needed": "",
+   "request": ""
   },
   {
    "id": "helmholtz-resonance",

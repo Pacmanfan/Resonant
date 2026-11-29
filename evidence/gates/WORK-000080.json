@@ -1,0 +1,40 @@
+{
+ "work": "WORK-000080",
+ "runs": [
+  {
+   "at": "2026-11-29T19:40:08.642311+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000080",
+   "request": "2026-11-29-i-would-have-expected-to-see-a-req-chat-20261129-006.md",
+   "request_id": "REQ-CHAT-20261129-006",
+   "request_fingerprint": "d7696cb6093eb1eb9fcb1f9b734268b869814f89968f17c4a177c84d5515a3e6",
+   "request_code_paths": [
+    "demos/scenarios/electric-bell.json",
+    "src/core/coupling/ElectricBellResponse.cpp",
+    "src/core/coupling/ElectricBellResponse.h",
+    "src/core/coupling/HandBell.cpp",
+    "src/core/coupling/HandBell.h",
+    "src/core/coupling/SurfaceRadiation.cpp",
+    "src/core/coupling/SurfaceRadiation.h",
+    "tests/core/test_bell_response.cpp",
+    "tests/core/test_hand_bell.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_surface_radiation.cpp"
+   ],
+   "test_runs": [
+    "20261129T142737-1883232"
+   ],
+   "evidence": [
+    "VER-000078"
+   ],
+   "head": "e9052a1a1208316be297c9be8e286cf85a695472",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "23 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

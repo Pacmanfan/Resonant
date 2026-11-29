@@ -693,6 +693,68 @@ a constraint every problem must hold. A design that violates them is kept in
 the run and marked infeasible. An optimized design is a prediction of the
 reduced-order or modal model.
 
+## The struck hand bell
+
+**Requirements:** RES-BELL-024..027 (REQ-CHAT-20261129-006)
+**Code:** `src/core/coupling/HandBell.{h,cpp}` (the bell, its modes, the strike, the ringing), `src/core/coupling/SurfaceRadiation.{h,cpp}` (a vibrating surface's sound by the full-wave solver), `src/core/coupling/ElectricBellResponse.{h,cpp}` (the chain driven by a given pressure)
+**Tests:** `tests/core/test_hand_bell.cpp`, `tests/core/test_surface_radiation.cpp`, `tests/core/test_bell_response.cpp`
+
+Owner's decisions: the bell is a hand bell struck by its clapper, and its
+computed ringing is heard.
+
+| Stage | Model | Check |
+|---|---|---|
+| the bell | a bronze shell of revolution, 20-node elements, clamped at the crown by the handle | a thin ring's closed form; refinement |
+| its modes | the finite-element eigenproblem; kind, n, m, degenerate pairs | classification of the lip's motion |
+| the strike | Hertz contact of a steel ball on the lip, through the bell's lowest 24 modes | the rigid-wall contact time; the energy balance |
+| the ringing | free decay of every mode with the stated damping | |
+| its sound | the full-wave solver with the bell rigid and its surface velocity injected; one harmonic run per kept partial | a pulsating and an oscillating sphere; a monopole on a wall; box flux against surface work |
+| the chain | the existing transient driven by the face's pressure; the cantilever retuned to the prime | the same chain driven by a plane wave's sampled pressure |
+
+The reference bell's partials (illustrative profile, typical constants):
+
+| Mode | n, m | Frequency |
+|---|---|---|
+| rocking pair | 1, 0 | 325 Hz (depends on the handle's clamp, idealized as rigid) |
+| prime pair | 2, 0 | 793 Hz |
+| breathing | 0, 0 | 2125 Hz |
+| pair | 3, 0 | 2179 Hz |
+| pair | 4, 0 | 4091 Hz |
+
+The clapper (steel, 6 mm radius, 7 g, 1 m/s) is in contact for about 45 µs;
+of its 3.5 mJ about 2.6 mJ stay in the bell, the rest is its rebound.
+
+**Where the bell hangs.** A bell's partials with n > 0 radiate nothing straight
+down its axis: their pressure is antisymmetric about it. A face right under the
+mouth hears only the n = 0 modes. The bell therefore hangs beside the face, its
+lip above the wall's plane, struck on the side towards the face.
+
+**How sure the sound is.** The bending modes radiate like multipoles, whose
+front and back nearly cancel: the full-wave grid's staircase of the bell makes
+a first-order error in the cell size, about 10 % at three cells across the
+radius and 5 % at six (Rowan's sphere and dipole checks,
+`docs/verification/REFERENCE_RESULTS.md`). The grid resolves the bell's radius
+by at least six cells (6 mm cells: 8.3), and every partial is run again on a
+grid 1.4 times coarser. The change between the two is stated with every
+radiated number. For the reference (six partials, the bell 0.12 m above the
+wall and beside the face): the face's pressure 21 % (RMS of the change), the
+listener's 14 %, the radiated energy 21 %.
+
+**What is a modal sum.** Each partial radiates at its own frequency, through
+a transfer computed by a harmonic run; seconds of ringing are the sum of the
+partials' decaying oscillations, each from the end of the contact and the
+travel time. This holds for lightly damped, separated modes; the transient of
+the strike itself is not resolved in the sound.
+
+**Limits.**
+- The profile and the constants are illustrative; no measured bell exists.
+- The damping ratio is assumed (3e-4); the radiation's share of it is
+  computed per partial and is far smaller.
+- The coupling is one-way: the air does not load the bell, the resonator
+  does not take its absorption from the bell's sound.
+- The bell's wall is at least one grid cell thick in the full-wave run; a
+  wall thinner than a cell is thickened, and the run says so.
+
 ## State of the chain
 
 | Step | State |
@@ -708,3 +770,4 @@ reduced-order or modal model.
 | The resonator resolved in space and the source's field on a grid | tested (REQ-CHAT-20261128-065) |
 | Parameter sweeps, resonance exploration and design revisions | tested (REQ-CHAT-20261128-066) |
 | Optimization with the existing framework | tested (REQ-CHAT-20261128-067) |
+| The struck hand bell: its modes, the strike, its sound from its surface, the chain it drives | tested (REQ-CHAT-20261129-006) |

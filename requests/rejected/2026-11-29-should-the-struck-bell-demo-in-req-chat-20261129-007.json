@@ -1,0 +1,81 @@
+{
+  "request_id": "REQ-CHAT-20261129-007",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-11-29T14:41:23-05:00",
+  "created_utc": "2026-11-29T19:41:23+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "rejected",
+  "original_text": "Should the struck-bell demo include a Helmholtz resonator between the bell and the cantilever, tuned to a bell partial so it amplifies the sound before it reaches the cantilever? Owner's answer: Yes, include it (bell -> sound -> Helmholtz resonator -> piezoelectric cantilever -> load).",
+  "file": "requests/inbox/2026-11-29-should-the-struck-bell-demo-in-req-chat-20261129-007.md",
+  "attachments": [],
+  "context": "Owner decision of 2026-11-29. It was appended as a follow-up to REQ-CHAT-20261129-006, but 006 (the struck hand bell, a767621) completed before the resonator was added, so this request carries it. Add a Helmholtz resonator to the hand bell's chain, tuned to a bell partial (the cantilever is tuned to the 793 Hz prime), using the existing acoustic.helmholtz / acoustic.helmholtz-gain models coupled to the face; its gain and losses in the ledger; then Demonstration I shows it (REQ-CHAT-20261128-048). demos/scenarios/electric-bell.json lists 'a Helmholtz resonator in the chain' as the missing stage.",
+  "text_sha256": "7bf76e6d667602bd9dc04568d76a3faec2345e19c756557c518f89ad32522b2c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: no classifiable statement; recorded for investigation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "rejected",
+    "at": "2026-11-29T19:43:01.672360+00:00",
+    "by": "agent-dev-20261129144301-a3480e",
+    "reason": "Duplicate of REQ-CHAT-20261129-008: the lead (REQ-007) and Willow (REQ-008) filed the owner's Helmholtz decision at the same moment after REQ-CHAT-20261129-006 completed; Willow claimed and is implementing REQ-008."
+  }
+}

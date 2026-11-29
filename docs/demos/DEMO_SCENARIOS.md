@@ -27,7 +27,7 @@ The tests check:
 
 | Scenario | Chain | Readiness | Missing |
 |---|---|---|---|
-| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | partly ready | radiation from a curved vibrating body; the bell's shell as the source (a prescribed source drives the cantilever); a Helmholtz resonator in the chain (the resonator exists alone, the chain has none). Demonstration I (`demo-i-electric-bell`, REQ-CHAT-20261128-070) presents the chain that is solved, with its ledger, and says what is missing |
+| Electric bell | bell excitation → acoustic field → Helmholtz resonance → piezoelectric cantilever → electrical output | partly ready | a Helmholtz resonator in the chain (the resonator exists alone, the chain has none); a struck hand bell, its modes, its sound from its own surface and the chain it drives are computed since REQ-CHAT-20261129-006, not yet in the demonstration. Demonstration I (`demo-i-electric-bell`, REQ-CHAT-20261128-070) presents the chain that is solved, with its ledger, and says what is missing |
 | Energy-focusing metamaterial | geometry → wave interaction → focusing → energy redistribution | partly ready | a periodic or graded metamaterial in the full-wave solver, validated where shown; a ledger for full-wave fields |
 | Resonant pendulum | drive → coupled oscillation → resonance → energy transfer → dissipation | partly ready | animation of the motion with its plots (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123) |
 
@@ -38,11 +38,12 @@ The electric bell's available stages are:
   `matter/b-energy-converter`;
 - the electrical output into a load.
 
-Its partial stages are the bell's modes (a layered solid of revolution exists,
-no bell does) and the radiated sound (Rayleigh covers baffled plates only). A
-prescribed source driving the cantilever is available: the coupled chain is
-solved (REQ-CHAT-20261128-062) and accounted for in the one ledger
-(REQ-CHAT-20261128-063). These are Prompt 30's work. Prompts 28 and 29
+The bell's modes and its radiated sound are available since
+REQ-CHAT-20261129-006: a hand bell, an illustrative bronze shell of
+revolution, struck by its clapper, rings in its finite-element modes and
+radiates from its own surface through the full-wave solver; its sound on the
+resonator's face drives the coupled chain (REQ-CHAT-20261128-062), accounted
+for in the one ledger (REQ-CHAT-20261128-063) from the strike to the load. These are Prompt 30's work. Prompts 28 and 29
 (visualization and Demo Studio) provide the timeline and the animation.
 
 The Helmholtz resonance is partial for this scenario: the resonator exists as a
