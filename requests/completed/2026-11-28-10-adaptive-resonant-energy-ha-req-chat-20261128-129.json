@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261128-129",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:00-05:00",
+  "created_utc": "2026-11-28T16:52:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 10. Adaptive resonant energy harvester\n\nIntegrate the new dynamics and control capabilities into the REH-1 design from Milestone 33.\n\nCreate a new configuration:\n\n**REH-1A \u2014 Adaptive Resonant Energy Harvester**\n\nThe device must build on the existing acoustic-to-mechanical-to-piezoelectric-to-electrical energy pathway.\n\nIts additional capability is to adapt its resonant operating condition when the environment changes.\n\n## 10.1 Operating modes\n\nSupport the following modes where the required physics and controls are implemented.\n\n**Fixed resonance**\n\nA conventional fixed-parameter baseline.\n\n**Passive nonlinear resonance**\n\nA resonator whose response changes naturally with excitation amplitude.\n\n**Actively tuned resonance**\n\nA controller adjusts a physical parameter to track a target operating frequency.\n\n**Multi-resonator operation**\n\nMultiple resonators operate across different frequency ranges.\n\n**Adaptive multi-resonator operation**\n\nA supervisory controller coordinates resonator tuning or electrical loading.\n\nEach mode must use the appropriate underlying physical model.\n\n## 10.2 Net useful energy\n\nThis is a mandatory requirement.\n\nActive tuning consumes energy.\n\nThe application must account for:\n\n- Useful electrical energy generated.\n- Energy consumed by sensors.\n- Energy consumed by control electronics.\n- Actuator energy.\n- Energy consumed during retuning.\n- Energy consumed in standby.\n- Any modeled conversion or conditioning losses.\n\nDefine:\n\n\\[\nE_{\\mathrm{net}} =\nE_{\\mathrm{useful\\ output}}-\nE_{\\mathrm{control\\ consumption}}\n\\]\n\nThe exact boundary must be configurable and documented.\n\nAlso calculate net average power over a defined operating interval.\n\nAn adaptive harvester must not be declared better than a passive design merely because it generates more gross electrical power.\n\nIts control overhead must be included.\n\nCompare:\n\n- Fixed passive design.\n- Passive nonlinear design.\n- Actively tuned design.\n- Multi-resonator design.\n\nUse equivalent environmental conditions and consistent measurement boundaries.\n\n## 10.3 Changing environmental conditions\n\nDemonstrate adaptation under realistic changes, such as:\n\n- Gradual excitation-frequency drift.\n- Abrupt frequency changes.\n- Varying excitation amplitude.\n- Multiple frequency components.\n- Changing damping.\n- Material-property drift.\n- Environmental variation where supported.\n\nThe system should report whether adaptation improves net energy capture, operating bandwidth, or another explicitly selected objective.\n\nIf adaptation does not improve the selected objective, report that result honestly.",
+  "file": "requests/inbox/2026-11-28-10-adaptive-resonant-energy-ha-req-chat-20261128-129.md",
+  "attachments": [],
+  "context": "Step 7 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Adaptive energy harvester REH-1A. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "1721f0b39743f542aedf6d2c83d5409af127cf350a4110eca1caea589d3d6f70",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone, capabilities",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the new dynamics and control capabilities into the REH-1 design from Milestone 33."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the new dynamics and control capabilities into the REH-1 design from Milestone 33."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the new dynamics and control capabilities into the REH-1 design from Milestone 33."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a new configuration:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Its additional capability is to adapt its resonant operating condition when the environment changes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the following modes where the required physics and controls are implemented."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each mode must use the appropriate underlying physical model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The exact boundary must be configurable and documented."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The system should report whether adaptation improves net energy capture, operating bandwidth, or another explicitly selected objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If adaptation does not improve the selected objective, report that result honestly."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 17,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000073"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T20:17:13.927431+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000073",
+        "at": "2026-11-29T20:17:08.101418+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0f7c18fa312f44a0b25dfdd5b47d758dcc6d37e628345bcd354ad8d068ca2863",
+        "test_runs": [
+          "20261129T150547-2221536"
+        ]
+      }
+    ]
+  }
+}

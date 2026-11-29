@@ -1,0 +1,305 @@
+{
+ "run_id": "20261129T162959-2962539",
+ "runner_version": 2,
+ "started_at": "2026-11-29T21:38:49.915644+00:00",
+ "wall_seconds": 530.6,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-part-iv-volumetric-cloud-and-s-req-chat-20261128-015.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/decisions/ADR-000256-volumes-with-transfer-functions.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/requirements.txt",
+  "docs/requirements/visualization.md",
+  "docs/visualization/TECHNIQUES.md",
+  "requests/inbox/2026-11-28-part-iv-volumetric-cloud-and-s-req-chat-20261128-015.json",
+  "requests/inbox/2026-11-28-part-iv-volumetric-cloud-and-s-req-chat-20261128-015.md",
+  "requests/processing/2026-11-28-part-iv-volumetric-cloud-and-s-req-chat-20261128-015.json",
+  "requests/processing/2026-11-28-part-iv-volumetric-cloud-and-s-req-chat-20261128-015.md",
+  "src/core/visualization/TransferFunction.cpp",
+  "src/core/visualization/TransferFunction.h",
+  "src/render/VolumeLayer.cpp",
+  "src/render/VolumeLayer.h",
+  "tests/app/test_volume_render.cpp",
+  "tests/core/test_visualization_volume.cpp",
+  "work/active/WORK-000084-volumes-with-transfer-functions-clipping.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "450ee1403576038b579ae35a9c34dbdf49ee6a23",
+ "describe": "450ee14",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 10,
+  "diff_sha256": "9590b8faf403dc98210bee6852201100457fe063d8cce317b4f179247bb7d6bd",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "9d04dd2a1f0be5c7f6aa7a35780b6378c4e14432843063a69aad151d2d15448e",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p28-viz/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-part-iv-volumetric-cloud-and-s-req-chat-20261128-015.md",
+ "request_fingerprint": "d6462797e576781746b9abb25ecf7c384e2af57249acde0093bc020f38fc60fa",
+ "request_code_paths": [
+  "src/core/visualization/TransferFunction.cpp",
+  "src/core/visualization/TransferFunction.h",
+  "src/render/VolumeLayer.cpp",
+  "src/render/VolumeLayer.h",
+  "tests/app/test_volume_render.cpp",
+  "tests/core/test_visualization_volume.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11510417121462524,
+   "wall": 0.11510417121462524,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.7175833869259804,
+   "wall": 0.7175833869259804,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.2649838640354574,
+   "wall": 0.2649838640354574,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11486381897702813,
+   "wall": 0.11486381897702813,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261129T153203-2454620 (2026-11-29T20:46:22)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000084"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261129T153203-2454620 (2026-11-29T20:46:22)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "requested by WORK-000084"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "cmake",
+   "group": "build_and_ctest",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 529.7220526430756,
+   "wall": 529.7220526430756,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/core/visualization/TransferFunction.cpp (+5)"
+   ],
+   "command": "bash tools/verify_cmake_build.sh",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261129T153203-2454620 (2026-11-29T20:46:22)"
+   ],
+   "reasons": [
+    "input src/core/visualization/TransferFunction.cpp (+3)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-2962539/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 0.72,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-2962539/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.26,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-2962539/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-2962539/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261129T153203-2454620 (2026-11-29T20:46:22)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261129T153203-2454620 (2026-11-29T20:46:22)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "cmake/build_and_ctest",
+   "status": "PASS",
+   "seconds": 529.72,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-2962539/005/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261129T153203-2454620 (2026-11-29T20:46:22)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}

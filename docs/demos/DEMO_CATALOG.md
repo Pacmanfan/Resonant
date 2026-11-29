@@ -22,7 +22,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
-| I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 40 | 3.5 |
+| I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
 
 ## A. Resonant overview
 
@@ -118,10 +118,10 @@ The flagship: a computed ultrasonic burst crosses a graded sphere and a uniform 
 
 ## I. The Electric Bell
 
-The multiphysics energy-conversion flagship: a prescribed tone's pressure field reaches a baffled piezoelectric cantilever, which resonates and drives a resistor; every stage, the energy ledger, two other operating conditions and the conclusion are calculated in the run, and every number the narration states is checked against the calculation. Started from Tools, *THE ELECTRIC BELL*, as well as from Demo Studio. Details, numbers and limitations: `docs/demos/ELECTRIC_BELL_DEMO.md`.
+The multiphysics energy-conversion flagship: a hand bell is struck by its clapper; its modes, the strike, its ringing (heard, as calculated), its sound leaving its surface, a Helmholtz resonator tuned to its prime, a piezoelectric cantilever in the resonator's cavity, the energy in a resistor, the ledger from the clapper to the load, other designs fed the same strike and the conclusion are calculated in the run, and every number the narration states is checked against the calculation. Started from Tools, *THE ELECTRIC BELL*, as well as from Demo Studio. Details, numbers and limitations: `docs/demos/ELECTRIC_BELL_DEMO.md`.
 
-- **Problem:** Show that the application can follow energy through a chain of physical domains - sound, structure, piezoelectric material, circuit - and account for every part of it.
-- **Calculated:** The source's field and the blocked pressure on the face, the coupled resonator, transducer and circuit at the drive and across frequency and load, the response from rest with every energy term, the bending modes of the modal model.
-- **Assumptions:** Reduced-order, linear, a prescribed source (no bell shell), a rigid infinite baffle, the air not solved around the resonator, no Helmholtz resonator, handbook constants; nothing measured.
-- **Measured in a run:** 19.8 µm at the tip, 0.457 V and 2.90 µW in the 36 kΩ load, 53.6 % conversion efficiency, the load sweep's most-power and best-efficiency loads, the ledger from rest with its residual, in `electric-bell-report.json`.
+- **Problem:** Show that the application can follow energy from a struck bell through the air, a resonator, a structure, a piezoelectric material and a circuit - and account for every part of it.
+- **Calculated:** The bell's shell modes and the clapper's Hertz contact, its free ringing, each partial's sound by a full-wave run (and on a coarser grid for the uncertainty), the resonator, the cantilever, transducer and circuit driven by it, the ledger of the strike, and three other designs fed the same strike.
+- **Assumptions:** An illustrative bell with assumed damping, one-way air coupling, a lumped resonator, a reduced-order cantilever, handbook constants; nothing measured.
+- **Measured in a run:** the strike (44.7 µs, 446 N, 73 % of the clapper's 3.53 mJ into the bell), the partials and their decay, the sound at the resonator's mouth with its grid uncertainty, the resonator's gain, the cantilever's deflection and voltage, the energy in the 36 kΩ load and the ledger, in `electric-bell-report.json`; the bell's sound in `hand-bell-listener.wav`.
 

@@ -350,10 +350,20 @@
    <attribute name="dockWidgetArea"><number>2</number></attribute>
    <widget class="LaboratoryPanel" name="laboratoryPanel"/>
   </widget>
+  <widget class="QDockWidget" name="adaptiveDock">
+   <property name="windowTitle"><string>Adaptive Systems</string></property>
+   <attribute name="dockWidgetArea"><number>2</number></attribute>
+   <widget class="AdaptivePanel" name="adaptivePanel"/>
+  </widget>
   <widget class="QDockWidget" name="accountingDock">
    <property name="windowTitle"><string>Accounting</string></property>
    <attribute name="dockWidgetArea"><number>2</number></attribute>
    <widget class="AccountingPanel" name="accountingPanel"/>
+  </widget>
+  <widget class="QDockWidget" name="electricBellDock">
+   <property name="windowTitle"><string>Electric Bell</string></property>
+   <attribute name="dockWidgetArea"><number>2</number></attribute>
+   <widget class="ElectricBellPanel" name="electricBellPanel"/>
   </widget>
   <widget class="QDockWidget" name="materialStateDock">
    <property name="windowTitle"><string>Material State</string></property>
@@ -1002,7 +1012,9 @@
   <customwidget><class>FunctionalPanel</class><extends>QWidget</extends><header>FunctionalPanel.h</header><container>1</container></customwidget>
   <customwidget><class>MatterPanel</class><extends>QWidget</extends><header>MatterPanel.h</header><container>1</container></customwidget>
   <customwidget><class>LaboratoryPanel</class><extends>QWidget</extends><header>LaboratoryPanel.h</header><container>1</container></customwidget>
+  <customwidget><class>AdaptivePanel</class><extends>QWidget</extends><header>AdaptivePanel.h</header><container>1</container></customwidget>
   <customwidget><class>AccountingPanel</class><extends>QWidget</extends><header>AccountingPanel.h</header><container>1</container></customwidget>
+  <customwidget><class>ElectricBellPanel</class><extends>QWidget</extends><header>ElectricBellPanel.h</header><container>1</container></customwidget>
   <customwidget><class>MaterialStatePanel</class><extends>QWidget</extends><header>MaterialStatePanel.h</header><container>1</container></customwidget>
   <customwidget><class>MaterialScalesPanel</class><extends>QWidget</extends><header>MaterialScalesPanel.h</header><container>1</container></customwidget>
   <customwidget><class>FdtdPanel</class><extends>QWidget</extends><header>FdtdPanel.h</header><container>1</container></customwidget>

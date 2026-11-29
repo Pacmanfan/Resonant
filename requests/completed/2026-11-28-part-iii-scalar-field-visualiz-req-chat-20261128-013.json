@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261128-013",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:11-05:00",
+  "created_utc": "2026-11-28T16:34:11+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART III \u2014 SCALAR FIELD VISUALIZATION\n\nImplement a comprehensive scalar-field visualization subsystem.\n\n## 3.1 Color-mapped surfaces\n\nSupport configurable color-mapped surfaces.\n\nInclude:\n\n- Continuous color maps.\n- Discrete color maps.\n- Sequential color maps.\n- Diverging color maps.\n- Cyclic color maps.\n- Logarithmic scaling.\n- Linear scaling.\n- Symmetric scaling around zero.\n- Automatic and fixed numerical ranges.\n\nProvide:\n\n- Color legends.\n- Units.\n- Numerical minimum and maximum.\n- Threshold controls.\n- Transparency.\n- Interpolation controls.\n\nSupport custom color-map definitions.\n\n## 3.2 Density maps\n\nImplement 2D and 3D density maps.\n\nSupport:\n\n- Spatial density.\n- Particle density.\n- Energy density.\n- Charge density.\n- Acoustic intensity.\n- Thermal distributions.\n- Material property distributions.\n\nProvide heat-map rendering and configurable density contours.\n\n## 3.3 Contour visualization\n\nSupport:\n\n- Filled contours.\n- Contour lines.\n- Multiple contour levels.\n- Automatic level selection.\n- User-defined levels.\n- Moving contour thresholds.\n- Contour labels.",
+  "file": "requests/inbox/2026-11-28-part-iii-scalar-field-visualiz-req-chat-20261128-013.md",
+  "attachments": [],
+  "context": "Step 2 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Scalar fields and color mapping. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "a880dc252be2224df6cb0c01e89891b6ff8d67540dc86b32fec4cd9731845f93",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a comprehensive scalar-field visualization subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable color-mapped surfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable color-mapped surfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support custom color-map definitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement 2D and 3D density maps."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide heat-map rendering and configurable density contours."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide heat-map rendering and configurable density contours."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000079"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T19:17:00.368412+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000079",
+        "at": "2026-11-29T19:16:50.705811+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "36b01e7281dee0571deed7268d2c429bc61e1b3272d5493498847bdfe105e55e",
+        "test_runs": [
+          "20261129T140100-1653178"
+        ]
+      }
+    ]
+  }
+}

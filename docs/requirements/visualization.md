@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018). The prompt's further parts are
-REQ-CHAT-20261128-014..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025). The prompt's further parts are
+REQ-CHAT-20261128-016..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -267,3 +267,92 @@ mapped by the scale (scaling, bands, thresholds, opacity) through the map's
 them, are not drawn. A change of scale or map uploads only the table; a new
 frame of the same grid replaces only the values.
 *Verification:* `ScalarFieldRender.*` (tests/app/test_scalar_field_render.cpp).
+
+
+## Vector fields (Part VI, sections 6.1 and 6.2; REQ-CHAT-20261128-014, ADR-000254)
+
+### RES-VIS-019 — Vector glyphs with a stated length scale
+
+`visualization::vectorGlyphs` places one oriented glyph per sampled point of a
+real vector dataset: arrows, cones, lines (a hedgehog plot), camera-facing
+ribbons, or axes drawn both ways for directions whose sign means nothing.
+Lengths are proportional to the magnitude with a stated scale (metres of glyph
+per unit of the quantity, written into the notes as "a glyph 1 m long is ...";
+automatic: the largest glyph as long as the spacing between glyphs), or fixed
+(direction only, said so); normalization divides by the largest magnitude shown
+and says so. Density is a stride over the samples or a resampling grid read by
+the data's own interpolation; size (width), colour (by magnitude, by another
+real scalar read at the glyph, or one colour) and opacity are set per glyph
+set. Masked points, points without a value, zero vectors and vectors below a
+minimum are left out and counted, never drawn as something.
+*Verification:* `VisualizationVectors.GlyphsPointAlongTheFieldAndAreAsLongAsTheStatedScale`,
+`VisualizationVectors.SamplingByStrideOrResamplingReadsTheDataByItsInterpolation`,
+`VisualizationVectors.MaskedNormalizedAndDirectionOnlyGlyphsSayWhatTheyAre`,
+`VisualizationVectors.GlyphsCanBeColouredByAnotherQuantity`.
+
+### RES-VIS-020 — Glyphs show only what the data contains
+
+A principal direction (sign arbitrary) is refused as arrows, cones, lines or
+ribbons and drawn as axes. A complex (harmonic) vector field is refused until
+an instant is chosen (the instantaneous value at a phase, or a part), since a
+phasor has no single direction.
+*Verification:* `VisualizationVectors.PrincipalDirectionsAreAxesAndPhasorsNeedAnInstant`.
+
+### RES-VIS-021 — An instanced glyph layer; several fields at once
+
+`render::GlyphLayer` draws a glyph set with GPU instancing (one small mesh per
+shape, one draw for all glyphs, placed, turned and stretched in the vertex
+shader from base, direction, length and colour value), coloured through a
+colour scale's table or one colour, opaque or blended. Every layer has its own
+glyphs and style, so several vector fields - electric and magnetic fields,
+velocity and acceleration, principal directions and displacement - are drawn
+together and configured independently; hiding one leaves the others. A scale
+change uploads only the colour table.
+*Verification:* `GlyphRender.*` (tests/app/test_glyph_render.cpp).
+
+
+## Volumes (Part IV; REQ-CHAT-20261128-015, ADR-000256)
+
+### RES-VIS-022 — Transfer functions
+
+A transfer function (`visualization/TransferFunction`) gives a volume's colour
+and opacity over the normalized value of a colour scale: a piecewise-linear
+opacity curve with a gamma for a nonlinear rise, a density threshold, a
+contrast, a brightness (emission) and a gradient response, and an extinction
+per metre so that the appearance does not depend on the sampling step. It is
+saved and read as JSON; invalid curves are refused.
+*Verification:* `VisualizationVolume.TheOpacityCurveIsPiecewiseLinearWithItsThresholdContrastAndGamma`,
+`VisualizationVolume.OpacityIsPerMetreSoTheStepDoesNotChangeTheTransmission`,
+`VisualizationVolume.TransferFunctionsRoundTripThroughJson`.
+
+### RES-VIS-023 — Appearances that stay data-driven
+
+Seven appearance presets - soft cloud, dense smoke, fine mist, luminous energy,
+transparent density, high-contrast scientific, multilayer - are transfer
+functions on the data's own range: they never rescale, move or invent density.
+*Verification:* `VisualizationVolume.PresetsAreAppearancesOfTheSameData`.
+
+### RES-VIS-024 — Volume rendering with transfer functions and clipping
+
+The volume layer (`render::VolumeLayer`, the Living Wave Engine's ray marcher)
+draws a real scalar dataset of the data model on a three-dimensional grid
+through a transfer function (emission-absorption, opacity per metre, optional
+gradient response), and clips the volume and its slices by a box and by up to
+six arbitrarily oriented planes (orthogonal clipping, cropping and region
+isolation alike). Without a transfer function the existing display is
+unchanged.
+*Verification:* `VolumeRender.AUniformMediumHasTheEmissionAbsorptionColourOfItsExtinctionPerMetre`,
+`VolumeRender.ClippingPlanesAndBoxesRemoveWhatTheyCut`,
+`VolumeRender.WithoutATransferFunctionTheExistingDisplayIsUnchanged`.
+
+### RES-VIS-025 — Volume performance without copies
+
+Packed single-precision datasets are uploaded from the dataset's own memory
+(no copy of the volume); other types and masked data are converted once and
+say so; a grid larger than the GPU's 3D-texture limit is shown at a stated
+level of detail; the steps follow the data's resolution when not set (adaptive
+sampling); empty-space skipping steps over bricks of 8^3 samples that the
+transfer function makes transparent without changing the picture; the layer
+reports the GPU memory it holds. Progressive refinement is not implemented.
+*Verification:* `VolumeRender.EmptySpaceSkippingDoesNotChangeThePicture`,
+`VolumeRender.AUniformMediumHasTheEmissionAbsorptionColourOfItsExtinctionPerMetre` (pointer identity).

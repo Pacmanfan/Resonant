@@ -446,6 +446,37 @@ TEST(DemoNarration, ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds)
     EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"file", "a.wav"}, {"label", "a bell"}, {"volume", -1.0}}}}}).find("sound - "), std::string::npos);
 }
 
+TEST(DemoNarration, AStepMayPlayASoundItsDemonstrationComputed)
+{
+    // A computed sound (REQ-CHAT-20261128-048, RES-DEMO-017): a WAV the run's own calculation wrote into the
+    // run folder, named by `output` instead of `file`, labelled with what computed it.
+    auto s = sequenceFromJson(sequenceJson(
+        {{{"id", "ring"}, {"action", "presenter"},
+          {"sounds", {{{"output", "hand-bell-listener.wav"}, {"label", "the struck bell's ringing at the listener, computed in this run"}, {"offset", 0.3}}}}}}));
+    ASSERT_TRUE(s.ok()) << s.message();
+    ASSERT_EQ(s.value().steps[0].sounds.size(), 1u);
+    const StepSound& sound = s.value().steps[0].sounds[0];
+    EXPECT_EQ(sound.output, "hand-bell-listener.wav");
+    EXPECT_TRUE(sound.file.empty());
+    EXPECT_DOUBLE_EQ(sound.offset, 0.3);
+    // A round trip keeps it computed.
+    auto again = sequenceFromJson(toJson(s.value()));
+    ASSERT_TRUE(again.ok()) << again.message();
+    EXPECT_EQ(again.value().steps[0].sounds[0].output, "hand-bell-listener.wav");
+    EXPECT_TRUE(again.value().steps[0].sounds[0].file.empty());
+    const auto refused = [](const json& step) {
+        auto r = sequenceFromJson(sequenceJson(json::array({step})));
+        return r.ok() ? std::string("accepted") : r.message();
+    };
+    // It says what computed it, lies in the run folder, and is not also a supplied file.
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"output", "bell.wav"}}}}}).find("what computed it"), std::string::npos);
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"output", "../bell.wav"}, {"label", "a bell"}}}}}).find("in the run folder"), std::string::npos);
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"output", "bell.mp3"}, {"label", "a bell"}}}}}).find("in the run folder"), std::string::npos);
+    EXPECT_NE(refused({{"id", "x"}, {"action", "presenter"}, {"sounds", {{{"output", "bell.wav"}, {"file", "demos/audio/t/bell.wav"}, {"label", "a bell"}}}}})
+                  .find("not both"),
+              std::string::npos);
+}
+
 TEST(DemoNarration, PresenterNotesKeepTheirTextAndMayComeInParts)
 {
     auto s = sequenceFromJson(sequenceJson(

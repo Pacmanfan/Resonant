@@ -428,6 +428,11 @@ run folder:
 - **Other sounds.** A step may carry supplied WAV files (`sounds`), each with a
   label saying what it is, an offset from the step, a volume and fades. They
   are in the recording's sound track and are named as supplied in the manifest.
+  A step's sound may instead be **computed**: a WAV file the demonstration's
+  own calculation wrote into the run folder earlier in the run (`output`),
+  labelled with what computed it, named `computed` in the manifest, in the
+  recording's sound track and played in a live walk-through; a computed sound
+  the run did not write fails its step (REQ-CHAT-20261128-048).
 - **Notes.** Presenter notes stay a free text and may come in parts: talking
   points, a scientific explanation, key results, warnings and a suggested
   narration duration. They are for the presenter and are never shown to the
@@ -438,7 +443,7 @@ run folder:
   the whole tour.
 - **Not required.** A demonstration without narration runs and writes no
   subtitle file. (REQ-CHAT-20261128-043, ADR-000246)
-*Verification:* `DemoNarration.ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds`, `PresenterNotesKeepTheirTextAndMayComeInParts`; `DemoRecording.AClipsLevelAndFadesShapeItBeforeItIsPlaced`, `TheNarrationIsExportedAsSubRipSubtitles`; `DemoWalkthroughTest.NarrationIsPlacedLevelledAndExportedAsSubtitles`.
+*Verification:* `DemoNarration.ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds`, `AStepMayPlayASoundItsDemonstrationComputed`, `PresenterNotesKeepTheirTextAndMayComeInParts`; `DemoRecording.AClipsLevelAndFadesShapeItBeforeItIsPlaced`, `TheNarrationIsExportedAsSubRipSubtitles`; `DemoWalkthroughTest.NarrationIsPlacedLevelledAndExportedAsSubtitles`.
 
 ### RES-DEMO-018 — The recording engine: what a recording shows
 

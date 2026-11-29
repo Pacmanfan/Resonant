@@ -34,11 +34,15 @@ class FunctionalPanel;
 class MaterialScalesPanel;
 class MaterialStatePanel;
 class AccountingPanel;
+class ElectricBellPanel;
+class AdaptivePanel;
 class LaboratoryPanel;
 class LaboratoryController;
 class MatterPanel;
 class MatterController;
 class AccountingController;
+class ElectricBellController;
+class AdaptiveController;
 class MaterialStateController;
 class MultiscaleController;
 class EmPanel;
@@ -112,6 +116,10 @@ public:
     MaterialStateController& materialState() { return *materialState_; }
     AccountingPanel& accountingPanel();
     AccountingController& accounting() { return *accounting_; }
+    ElectricBellPanel& electricBellPanel();
+    ElectricBellController& electricBell() { return *electricBell_; }
+    AdaptivePanel& adaptivePanel();
+    AdaptiveController& adaptive() { return *adaptive_; }
     LaboratoryPanel& laboratoryPanel();
     LaboratoryController& laboratory() { return *laboratory_; }
     MatterPanel& matterPanel();
@@ -201,6 +209,8 @@ private:
     void connectMultiscale();
     void connectMaterialState();
     void connectAccounting();
+    void connectElectricBell();
+    void connectAdaptive();
     void connectLaboratory();
     void connectMatter();
     void connectAutomation();
@@ -226,6 +236,8 @@ private:
     MultiscaleController* multiscale_ = nullptr;
     MaterialStateController* materialState_ = nullptr;
     AccountingController* accounting_ = nullptr;
+    ElectricBellController* electricBell_ = nullptr;
+    AdaptiveController* adaptive_ = nullptr;
     LaboratoryController* laboratory_ = nullptr;
     MatterController* matter_ = nullptr;
     AutomationServer* automationServer_ = nullptr;  // deleted before the document it serves

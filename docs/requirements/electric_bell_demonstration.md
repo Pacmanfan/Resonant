@@ -7,10 +7,11 @@ states, and its example project.
 
 **Requests:** REQ-CHAT-20261128-070 (Prompt 30, Part VIII: the demonstration,
 RES-BELLDEMO-001..006), REQ-CHAT-20261128-071 (Part VIII.3: presentation quality,
-RES-BELLDEMO-007). **Decision:** ADR-000251.
+RES-BELLDEMO-007), REQ-CHAT-20261128-048 (Demonstration I with the struck hand
+bell, RES-BELLDEMO-008..010). **Decisions:** ADR-000251, ADR-000255.
 
 **Builds on:** `electric_bell.md` (the bell's definition, chain, ledger and
-fidelity labels, RES-BELL), `automation.md` (Demo Studio and the demonstration
+fidelity labels, RES-BELL; the struck hand bell of REQ-CHAT-20261129-006), `automation.md` (Demo Studio and the demonstration
 standard, RES-DEMO), `living_wave_engine.md` (the volume layer and camera paths,
 RES-LWE). It adds no physics: every number is a reading of the bell's models.
 
@@ -133,3 +134,56 @@ The demonstration is fit to be shown as a recording in a technical presentation:
   kept recording's run manifest states its build, steps, voice and numbers.
 *Verification:* `ElectricBellDemo.*`; the recording's run manifest (step times,
 narration durations, video length).
+
+### RES-BELLDEMO-008 — A bell that is struck
+
+The owner rejected a demonstration that starts from a prescribed tone ("I would
+have expected to see an actual bell being struck") and decided (2026-11-29): the
+bell is a **hand bell struck by its clapper**; its **computed ringing is heard**;
+a **Helmholtz resonator** tuned to a partial of the bell sits between the bell and
+the cantilever. The demonstration starts from the struck bell
+(`coupling::ringHandBell`, REQ-CHAT-20261129-006) and shows, in this order:
+1. the system: the hand bell and its clapper, the resonator, the cantilever, the
+   load, and the model fidelity of each stage;
+2. the strike: the clapper reaching the lip at its stated speed, the Hertz contact
+   force in time, the bell's computed deformation after the contact (drawn larger
+   by a factor stated on screen), and where the clapper's energy goes;
+3. the ringing: the bell's partials with their nodal diameters n and nodal circles
+   m and their frequencies, each mode's shape in motion, and the decay;
+4. the sound leaving the bell's own surface: the full-wave field of the partials,
+   each beginning at its travel time from the bell, with the grid uncertainty
+   stated beside every radiated number;
+5. the Helmholtz resonator answering the bell and its gain at the partial it is
+   tuned to (when the chain contains one; until then the screen says it does not);
+6. the cantilever answering the bell's sound, then the conversion scenes
+   (piezoelectric layer, electrical output, energy ledger, exploration,
+   conclusion), all driven by the bell's computed sound, the ledger running from
+   the clapper's energy to the energy in the load.
+*Verification:* `BellDemonstration.TheStruckBellsReadingsAreTheRingingsOwn`,
+`ElectricBellDemo.TheDemonstrationRunsToCompletionAndEveryNarratedNumberAgrees`,
+`ElectricBellDemo.TheStrikeIsDrawnFromTheCalculation`.
+
+### RES-BELLDEMO-009 — The bell is heard
+
+The pressure the struck bell's partials give at the listener is written as a WAV
+file into the run folder (`coupling::writeHandBellSound`: 16-bit, normalized to its
+peak, the scale stated) and is played in the demonstration: live in Demo Studio
+and in the recording's sound track. The run manifest names it a **computed** sound
+(application output of this run, RES-DEMO-017), never a supplied recording, with
+what computed it and its scale; nothing is recorded or invented.
+*Verification:* `ElectricBellDemo.TheBellsComputedSoundIsWrittenAndNamedComputed`,
+`DemoNarration.AStepMayPlayASoundItsDemonstrationComputed`.
+
+### RES-BELLDEMO-010 — One calculation of the struck bell, in the background
+
+The struck bell is calculated once per project state as a background job started
+when the project opens: the bell's modes and the strike first (the first scenes
+need nothing else), then the ringing with its full-wave radiation, its field on the
+display's grid and the chain driven by it, and the chain's readings on the system
+as it was driven (the retuned cantilever: frequency response per pascal, the load
+sweep, and the comparison of the untuned cantilever fed the same sound). Every
+reading equals the ringing's own record (no second solver), the uncertainty of the
+radiated numbers is the ringing's two-resolution change, and a step that needs a
+part not yet calculated waits for it with the state on screen.
+*Verification:* `BellDemonstration.TheStruckBellsReadingsAreTheRingingsOwn`,
+`ElectricBellDemo.TheDemonstrationRunsToCompletionAndEveryNarratedNumberAgrees`.

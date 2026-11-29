@@ -19,7 +19,8 @@
 //                   "noise": {"rms", "lowHz", "highHz", "lines", "seed"}},
 //    "duration", "samples",
 //    "solver": {"method": "rk4" | "dopri45", "step", "relativeTolerance", "absoluteTolerance"},
-//    "convergence": {"levels", "tolerance"}}
+//    "convergence": {"levels", "tolerance"},
+//    "poincare": true}      (one point per drive period; needs a carrier of constant frequency)
 //
 // "to" omitted or null: to ground. Later parts add kinds; adaptiveCatalog() lists them.
 
@@ -57,6 +58,9 @@ struct AdaptiveStudyKind {
     std::function<Result<nlohmann::json>(const nlohmann::json& study)> normalize;
     std::function<Result<nlohmann::json>(const nlohmann::json& study, JobContext* context)> run;
 };
+// A small runnable example of a kind (null for an unknown kind): the panel's starting point
+// and the catalog's "example". Every example is run in the tests.
+nlohmann::json adaptiveStudyTemplate(std::string_view kind);
 const std::vector<AdaptiveStudyKind>& adaptiveStudyKinds();
 const AdaptiveStudyKind* findAdaptiveStudyKind(std::string_view id);
 

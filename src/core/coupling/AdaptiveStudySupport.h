@@ -78,6 +78,7 @@ struct TransientSetup {
     bool convergence = false;
     int levels = 3;
     double tolerance = 1e-3;
+    bool poincare = false;
     nlohmann::json normalized;
 };
 Result<TransientSetup> parseTransientSetup(const nlohmann::json& study, const char* kind, const char* defaultName, const std::vector<std::string>& extraKeys);
@@ -88,5 +89,6 @@ void registerCouplingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // Adap
 void registerTrackingStudyKinds(std::vector<AdaptiveStudyKind>& kinds);  // AdaptiveTrackingStudies.cpp
 void registerControlStudyKinds(std::vector<AdaptiveStudyKind>& kinds);   // AdaptiveControlStudies.cpp
 void registerSystemStudyKinds(std::vector<AdaptiveStudyKind>& kinds);    // AdaptiveSystemStudies.cpp
+void registerHarvesterStudyKinds(std::vector<AdaptiveStudyKind>& kinds); // AdaptiveHarvesterStudies.cpp
 
 }  // namespace resonant::coupling::adaptive

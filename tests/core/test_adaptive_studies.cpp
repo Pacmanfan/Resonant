@@ -237,6 +237,50 @@ TEST(AdaptiveStudies, ANetworkModelWithElementsRunsWithItsLedger)
                 r.at("metrics").at("storedEnergy").get<double>() + r.at("metrics").at("dissipatedEnergy").get<double>(), 1e-5);
 }
 
+TEST(AdaptiveServices, StudiesAreKeptInTheProjectAndViewsComeFromAResult)
+{
+    Fixture f;
+    // Nothing stored at first; a study needs an id and must be valid.
+    ASSERT_TRUE(f.s.adaptive.studies(f.local()));
+    EXPECT_TRUE(f.s.adaptive.studies(f.local()).value().empty());
+    EXPECT_FALSE(f.s.adaptive.setStudy(f.local(), duffingStudy()));
+    json study = duffingStudy();
+    study["id"] = "duffing-1";
+    json invalid = study;
+    invalid["model"]["stiffness"] = 0.0;
+    EXPECT_FALSE(f.s.adaptive.setStudy(f.local(), invalid));
+    // Reading rights do not store.
+    EXPECT_FALSE(f.s.adaptive.setStudy(f.remote(Permission::Read), study));
+    const auto before = f.session.projectRevision();
+    ASSERT_TRUE(f.s.adaptive.setStudy(f.local(), study));
+    EXPECT_NE(f.session.projectRevision(), before);
+    ASSERT_EQ(f.s.adaptive.studies(f.local()).value().size(), 1u);
+    // The same id replaces; one undo step takes the change back.
+    study["name"] = "Renamed";
+    ASSERT_TRUE(f.s.adaptive.setStudy(f.local(), study));
+    EXPECT_EQ(f.s.adaptive.studies(f.local()).value()[0].at("name"), "Renamed");
+    ASSERT_TRUE(f.s.project.undo(f.local()));
+    EXPECT_EQ(f.s.adaptive.studies(f.local()).value()[0].at("name"), "hardening ring-down");
+    // A stored study runs by its id, and its result has views from its own numbers.
+    auto run = f.s.adaptive.runStored(f.remote(Permission::Read), "duffing-1");
+    ASSERT_TRUE(run) << run.error().message;
+    auto views = f.s.adaptive.views(f.remote(Permission::Read), run.value());
+    ASSERT_TRUE(views) << views.error().message;
+    bool found = false;
+    for (const json& v : views.value())
+        if (v.at("id") == "displacement") {
+            found = true;
+            EXPECT_EQ(v.at("curves")[0].at("y"), run.value().at("series").at("displacement").at("x"));
+        }
+    EXPECT_TRUE(found);
+    EXPECT_FALSE(f.s.adaptive.views(f.local(), json{{"kind", "nonlinear-transient"}}));
+    EXPECT_FALSE(f.s.adaptive.runStored(f.local(), "no-such"));
+    // Deleting.
+    EXPECT_FALSE(f.s.adaptive.deleteStudy(f.local(), "no-such"));
+    ASSERT_TRUE(f.s.adaptive.deleteStudy(f.local(), "duffing-1"));
+    EXPECT_TRUE(f.s.adaptive.studies(f.local()).value().empty());
+}
+
 TEST(AdaptiveServices, DescribeAndRunNeedOnlyReadingAndChangeNothing)
 {
     Fixture f;

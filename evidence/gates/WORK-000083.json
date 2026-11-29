@@ -1,0 +1,33 @@
+{
+ "work": "WORK-000083",
+ "runs": [
+  {
+   "at": "2026-11-29T20:06:02.621973+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000083",
+   "request": "2026-11-29-should-the-struck-bell-demo-in-req-chat-20261129-009.md",
+   "request_id": "REQ-CHAT-20261129-009",
+   "request_fingerprint": "60b07f065102c304c9f8c422ea6b008d582e9051ee5875071747dccb4c2fcb38",
+   "request_code_paths": [
+    "demos/scenarios/electric-bell.json",
+    "src/core/coupling/HandBell.cpp",
+    "src/core/coupling/HandBell.h",
+    "tests/core/test_hand_bell.cpp"
+   ],
+   "test_runs": [
+    "20261129T145238-2107504"
+   ],
+   "evidence": [
+    "VER-000080"
+   ],
+   "head": "1060c59f52932e467dbe2023f801760508fffc60",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

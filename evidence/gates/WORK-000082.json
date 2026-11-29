@@ -1,0 +1,43 @@
+{
+ "work": "WORK-000082",
+ "runs": [
+  {
+   "at": "2026-11-29T22:33:52.212660+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000082",
+   "request": "2026-11-28-10-1-new-demonstration-i-the-e-req-chat-20261128-048.md",
+   "request_id": "REQ-CHAT-20261128-048",
+   "request_fingerprint": "d9661c81496382e1ad3561a0fd5003680b9e89d19caff14c3b7d501273994940",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-i-electric-bell.json",
+    "demos/sequences/demo-i-electric-bell.json",
+    "src/app/BellPresentationController.cpp",
+    "src/app/BellPresentationController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/core/coupling/BellDemonstration.cpp",
+    "src/core/coupling/BellDemonstration.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "tests/app/test_electric_bell_demo.cpp",
+    "tests/core/test_bell_demonstration.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T171333-3398336"
+   ],
+   "evidence": [
+    "VER-000088"
+   ],
+   "head": "efbc03b7d9bacf26523d9840a6a9e2539717c501",
+   "agent_id": "agent-dev-20261129104852-c8369e",
+   "fails": [],
+   "warns": [
+    "32 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

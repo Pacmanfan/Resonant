@@ -1,5 +1,6 @@
 #include "coupling/ElectricBellResponse.h"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -143,6 +144,7 @@ struct PathwayTerms {
     bool radiationIncluded = true, loadHasCapacitor = false, hasStorage = false;
     double attenuation = 0.0;  // Np/m
     std::string circuit;
+    bool externalSource = false;  // the face's pressure given by a source outside the chain
 };
 
 std::vector<BellPathway> pathwaysOf(const PathwayTerms& t)
@@ -165,11 +167,18 @@ std::vector<BellPathway> pathwaysOf(const PathwayTerms& t)
         out.push_back(std::move(p));
     };
     // Acoustic.
-    add("acoustic", "source", "Power the source radiates", "outside", true, t.sourceReference, flow,
-        "a reference: the prescribed source radiates it into a free field; the source does not belong to the boundary");
-    add("acoustic", "incident", "Incident acoustic energy", "outside", true, t.incidentOnFace, flow,
-        "a reference: the incident intensity at the face times its area" + std::string(t.rate ? "" : " and the source's on-time") +
-            "; what enters the boundary is the sound's work on the face");
+    if (t.externalSource) {
+        add("acoustic", "source", "Power the source radiates", "outside", false, 0.0, flow,
+            "the face's pressure is given by a source outside the chain, whose radiated energy is accounted where it is computed");
+        add("acoustic", "incident", "Incident acoustic energy", "outside", false, 0.0, flow,
+            "the given pressure is the blocked pressure on the face; its incident part is not separated here");
+    } else {
+        add("acoustic", "source", "Power the source radiates", "outside", true, t.sourceReference, flow,
+            "a reference: the prescribed source radiates it into a free field; the source does not belong to the boundary");
+        add("acoustic", "incident", "Incident acoustic energy", "outside", true, t.incidentOnFace, flow,
+            "a reference: the incident intensity at the face times its area" + std::string(t.rate ? "" : " and the source's on-time") +
+                "; what enters the boundary is the sound's work on the face");
+    }
     add("acoustic", "work-on-face", "Work of the sound pressure on the moving face", "input", true, t.input, flow,
         "the blocked pressure integrated over the face with each mode's shape, times the modal velocities: the input of the whole");
     add("acoustic", "reflected", "Reflected acoustic energy", "outside", false, 0.0, flow,
@@ -491,7 +500,52 @@ json BellHarmonicResult::toJson() const
             {"warnings", warnings}};
 }
 
+Status BellPressureInput::validate() const
+{
+    if (time.size() < 2 || time.size() != pressure.size())
+        return Status::failure("a given pressure needs two or more samples, one value per time");
+    for (size_t i = 0; i < time.size(); ++i) {
+        if (!std::isfinite(time[i]) || !std::isfinite(pressure[i]))
+            return Status::failure("a given pressure must be finite");
+        if (i > 0 && !(time[i] > time[i - 1]))
+            return Status::failure("the given pressure's times must increase");
+    }
+    return Status::success();
+}
+
+double BellPressureInput::at(double t) const
+{
+    if (time.empty() || t < time.front() || t > time.back())
+        return 0.0;
+    const auto it = std::upper_bound(time.begin(), time.end(), t);
+    if (it == time.end())
+        return pressure.back();
+    const size_t i = size_t(it - time.begin());
+    if (i == 0)
+        return pressure.front();
+    const double a = (t - time[i - 1]) / (time[i] - time[i - 1]);
+    return pressure[i - 1] + a * (pressure[i] - pressure[i - 1]);
+}
+
+namespace {
+Result<BellTransientResult> transientOf(const ElectricBellSystem& system, const BellTransientOptions& options, const BellPressureInput* blocked);
+}  // namespace
+
 Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system, const BellTransientOptions& options)
+{
+    return transientOf(system, options, nullptr);
+}
+
+Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system, const BellTransientOptions& options, const BellPressureInput& blocked)
+{
+    if (Status v = blocked.validate(); !v)
+        return Result<BellTransientResult>::failure(v.message());
+    return transientOf(system, options, &blocked);
+}
+
+namespace {
+
+Result<BellTransientResult> transientOf(const ElectricBellSystem& system, const BellTransientOptions& options, const BellPressureInput* blocked)
 {
     using R = Result<BellTransientResult>;
     if (Status v = system.validate(); !v)
@@ -513,10 +567,12 @@ Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system,
     std::vector<FaceLoadSignal> loads;
     Eigen::VectorXd areas(n);
     for (int i = 0; i < n; ++i) {
-        auto signal = FaceLoadSignal::create(excitation, medium, face, ms.shapes[size_t(i)], options.solve.pointsAlong, options.solve.pointsAcross);
-        if (!signal.ok())
-            return R::failure(signal.message());
-        loads.push_back(signal.take());
+        if (!blocked) {
+            auto signal = FaceLoadSignal::create(excitation, medium, face, ms.shapes[size_t(i)], options.solve.pointsAlong, options.solve.pointsAcross);
+            if (!signal.ok())
+                return R::failure(signal.message());
+            loads.push_back(signal.take());
+        }
         std::vector<double> xs, ws;
         gaussLegendre01(16, xs, ws);
         double integral = 0.0;
@@ -561,6 +617,14 @@ Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system,
     to.step = options.duration / steps;
     to.stride = std::max(1, int(steps / options.samples));
     auto force = [&](double t, Eigen::VectorXd& f) {
+        if (blocked) {
+            // Uniform over the face, pushing into it (against the deflection's positive sense along
+            // the face's normal): the generalized force is minus p times the mode's displaced area.
+            const double p = blocked->at(t);
+            for (int i = 0; i < n; ++i)
+                f[i] = -p * areas[i];
+            return;
+        }
         for (int i = 0; i < n; ++i)
             f[i] = loads[size_t(i)].force(t);
     };
@@ -570,12 +634,21 @@ Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system,
     const conversion::TransientSolution& sol = run.value();
     out.step = sol.step;
     out.duration = options.duration;
-    out.arrival = loads[0].firstArrival();
+    if (blocked) {
+        out.arrival = blocked->time.back();
+        for (size_t k = 0; k < blocked->time.size(); ++k)
+            if (blocked->pressure[k] != 0.0) {
+                out.arrival = blocked->time[k];
+                break;
+            }
+    } else {
+        out.arrival = loads[0].firstArrival();
+    }
     out.switches = sol.switches;
     for (const auto& s : sol.samples) {
         BellTransientSample p;
         p.time = s.time;
-        p.pressure = loads[0].centrePressure(s.time);
+        p.pressure = blocked ? blocked->at(s.time) : loads[0].centrePressure(s.time);
         p.force = s.force0;
         p.tipDisplacement = s.displacement.sum();
         p.tipVelocity = s.velocity.sum();
@@ -613,19 +686,32 @@ Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system,
         out.warnings.push_back(note);
 
     FaceLoad reference;
-    if (auto load = faceLoad(excitation, medium, centre, face, ms.shapes[0], options.solve.pointsAlong, options.solve.pointsAcross); load.ok())
-        reference = load.take();
+    if (!blocked)
+        if (auto load = faceLoad(excitation, medium, centre, face, ms.shapes[0], options.solve.pointsAlong, options.solve.pointsAcross); load.ok())
+            reference = load.take();
     commonAssumptions(system, ms, reference, out.assumptions, out.outsideBoundary);
+    if (blocked) {
+        // The system's own source is not the one: its statements go, the given pressure's come.
+        out.assumptions.erase(std::remove_if(out.assumptions.begin(), out.assumptions.end(),
+                                             [](const std::string& a) { return a.find("the source is prescribed") != std::string::npos; }),
+                              out.assumptions.end());
+        out.assumptions.push_back("the face's blocked pressure is given in time (" + (blocked->origin.empty() ? std::string("an external source") : blocked->origin) +
+                                  "), uniform over the face, linear between its samples");
+        out.outsideBoundary.front() = "the source of the given pressure (computed elsewhere, its energy accounted there)";
+    }
     for (const auto& a : faceRad.assumptions)
         out.assumptions.push_back(a);
     if (options.solve.radiation && !radiationMissing)
         out.assumptions.push_back("the radiation resistance is evaluated at the source's centre frequency (narrow band)");
     out.assumptions.push_back("fourth-order Runge-Kutta at a fixed step of " + std::to_string(out.step) + " s, from rest");
     // The on-time of the source, for the reference energies.
-    const double on = std::min(options.duration, system.source.waveform == "harmonic" ? options.duration : system.source.duration);
+    const double on = blocked ? 0.0 : std::min(options.duration, system.source.waveform == "harmonic" ? options.duration : system.source.duration);
     out.ratios = ratios(out.useful, out.work, out.work - out.radiated, reference.incidentPower * on,
                         acoustics::excitationPower(excitation, medium) * on, false,
                         "from t = 0 to t = " + std::to_string(options.duration) + " s, starting at rest (the references over the source's on-time)");
+    if (blocked)  // no incident intensity or source power of the chain's own: only the efficiencies of the boundary remain
+        out.ratios.erase(std::remove_if(out.ratios.begin(), out.ratios.end(), [](const BellRatio& r) { return r.id == "capture-ratio" || r.id == "source-fraction"; }),
+                         out.ratios.end());
     out.capacitance = ms.capacitance;
     out.loadCapacitance = circuit.linear() ? circuit.loadCapacitance() : 0.0;
     out.storageCapacitance = circuit.linear() ? 0.0 : system.circuit.storageCapacitance;
@@ -653,6 +739,7 @@ Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system,
         t.hasStorage = out.storageCapacitance > 0.0;
         t.attenuation = system.medium.attenuation;
         t.circuit = system.circuit.kind;
+        t.externalSource = blocked != nullptr;
         out.pathways = pathwaysOf(t);
     }
 
@@ -708,6 +795,8 @@ Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system,
         out.warnings.push_back("the energy accounting is not verified: the balance or a stage exceeds its tolerance");
     return out;
 }
+
+}  // namespace
 
 json BellTransientResult::toJson(bool withSamples) const
 {

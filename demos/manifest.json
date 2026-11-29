@@ -160,14 +160,16 @@
    "requires": [],
    "data": [],
    "expected": [
-    "the chain solved at the drive: about 19.8 µm tip amplitude, 0.457 V and 2.90 µW in the 36 kΩ load, 53.6 % conversion efficiency (reduced-order)",
-    "the frequency response with the load, open and shorted; the load sweep with the most-power and best-efficiency loads",
-    "the response from rest with every energy term and its balance residual",
-    "two operating conditions compared with the reference, each solved in the run",
+    "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 µs of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
+    "the bell's partials with their nodal diameters and circles (325 Hz, the 793 Hz prime, 2179 Hz) and their decay",
+    "the bell's sound at a listener, computed in this run and played (hand-bell-listener.wav in the run folder)",
+    "the sound leaving the bell's surface (a full-wave run per partial) with its grid uncertainty; the pressure at the resonator's mouth",
+    "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 kΩ load",
+    "the ledger from the clapper's energy to the load, and the same strike fed to three other designs",
     "electric-bell-report.json in the run folder"
    ],
    "screenshots": [],
-   "steps": 40
+   "steps": 49
   }
  ]
 }

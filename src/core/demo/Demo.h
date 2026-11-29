@@ -44,13 +44,16 @@ struct StepNarration {
     bool empty() const { return text.empty(); }
 };
 
-// A sound that belongs to a step and is not narration (RES-DEMO-017): a supplied WAV file,
-// placed `offset` seconds after the step begins. It is supplied material, never application
-// output, and what it is must be said in `label`.
+// A sound that belongs to a step and is not narration (RES-DEMO-017), placed `offset` seconds
+// after the step begins, and what it is said in `label`. Either a supplied WAV file (`file`:
+// supplied material, never application output) or a computed one (`output`: a WAV the
+// demonstration's own calculation wrote into the run folder in an earlier step of this run, such
+// as a struck bell's ringing at a listener; named computed, never supplied; REQ-CHAT-20261128-048).
 struct StepSound {
-    std::string file;   // a .wav inside the resources
-    std::string label;  // what it is ("a recording of ...", "music: ...")
+    std::string file;   // supplied: a .wav inside the resources
+    std::string label;  // what it is ("a recording of ...", "music: ...", "the bell's ringing, computed in this run")
     double offset = 0.0, volume = 1.0, fadeIn = 0.0, fadeOut = 0.0;
+    std::string output; // computed: a .wav in the run folder, written by an earlier step of the run
 };
 
 // Presenter notes of a step, in parts (RES-DEMO-017). They are for the presenter, not the
@@ -204,7 +207,7 @@ struct StepRun {
     // The narration as it was given: {text, provenance, source (recorded|synthesized|none), file,
     // seconds, startSeconds, reason}. Empty: the step said nothing.
     nlohmann::json narration = nlohmann::json::object();
-    // The step's other sounds as they were placed: [{file, label, source: "supplied", startSeconds, seconds, ...}].
+    // The step's other sounds as they were placed: [{file, label, source: "supplied" or "computed", startSeconds, seconds, ...}].
     nlohmann::json sounds = nlohmann::json::array();
 };
 
