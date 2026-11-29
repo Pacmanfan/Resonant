@@ -352,9 +352,10 @@ milestones below.)
 | Launcher `resonant` / `resonant.sh`: architecture, glibc, display and system-library checks with the packages to install, argument and exit-status pass-through, `--software-gl` | Tested | POSIX sh (dash and bash) |
 | `--check-runtime`, `--diagnostics [--report]` (OpenGL 4.5 core context, Python, help, plugins, compute, package integrity; no private data, no telemetry) | Tested | OpenGL checked with Intel Mesa, NVIDIA and llvmpipe |
 | Offline help in the ZIP, `help/index.html` with search for browsers, release build (no draft), link and asset validation | Tested | browser search checked with Node.js |
-| Every example project opens from the package; every demonstration runs from it | Tested | 43 projects, 8 demonstrations, also in clean containers |
+| Every example project opens from the package; every demonstration runs from it | Tested | 94 projects, 8 demonstrations, also in clean containers (2026-11-28) |
 | Licenses: every bundled component in `tools/release/third_party.json`, `THIRD_PARTY_NOTICES.txt`, `licenses/` | Tested | the application's own license is not chosen yet (owner decision) |
-| Validation of the final ZIP (41 checks) and clean-container tests (Ubuntu 24.04, Fedora 41, Fedora 42 offline; Ubuntu 22.04 and Debian 12 refused) | Tested | `docs/release/RELEASE_REPORT.md` |
+| Validation of the final ZIP (42 checks) and clean-container tests (Ubuntu 24.04, Fedora 41, Fedora 42 offline; Ubuntu 22.04 and Debian 12 refused) | Tested | `docs/release/RELEASE_REPORT.md`; refreshed 2026-11-28 from commit `642f1cf` (REQ-CHAT-20261128-010) |
+| The essential operations in the package and on clean machines (`--check-essentials`: resources, physics against closed forms and a field job, import, save and reopen, the automation server with the bundled Python client, the command line, MCP) | Tested | 8 of 8 in the validation and in each offline container; a real GPU desktop and native Wayland not tested |
 | A real desktop session on another machine; native Wayland; AMD GPUs | Missing | not available here |
 | Builds for older distributions (glibc < 2.38), other architectures | Missing | needs a build on an older baseline |
 
@@ -573,6 +574,6 @@ milestones below.)
 | Baseline gap analysis and the phase plan (REQ-CHAT-20261128-001..011) | Tested | the status classes V, L, P, X, N per capability |
 | Licensing decision document | Done | the owner's decision recorded: the MIT License (`docs/release/LICENSING_DECISION.md`, `LICENSE`, `tools/release/LICENSE.txt`) |
 | Decision-number integrity (ADR-000217 recorded as unused) | Tested | numbers are never reused |
-| The deployment process and a concrete package lane (validate, clean-machine) | Partial | the process change approved by the owner (ADR-000230); the lane itself runs on a built ZIP in REQ-CHAT-20261128-010 |
+| The deployment process and a concrete package lane (validate, clean-machine) | Tested | the process change approved by the owner (ADR-000230); both groups passed on the ZIP of commit `642f1cf` (REQ-CHAT-20261128-010, ADR-000239); publishing the LGPL sources beside a release is the owner's release step |
 | Demonstration readiness audit (electric bell, energy-focusing metamaterial, resonant pendulum) | Tested | the audit; the scenarios depend on phases 3-10 (`docs/demos/DEMONSTRATION_READINESS.md`) |
 

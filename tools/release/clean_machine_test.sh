@@ -128,7 +128,7 @@ for image in "${images[@]}"; do
     rc=$?
     gl="$(grep -o 'OpenGL: [^(]*([^;]*' "$dir/check-runtime.txt" 2>/dev/null | head -n 1)"
     if [ "$rc" -eq 0 ]; then
-        note "$image" "$system" "desktop image, offline" PASS "unzip; check-runtime 0 failed ($gl); help $(grep -o 'search .array.: [0-9]* topics' "$dir/check-help.txt"); $(tail -n 1 "$dir/projects.txt"); $(grep -c 'demo: completed' "$dir/demo.txt") of $(ls "$pkg/demos/profiles" | grep -c '\.json$') demonstrations completed; $(tail -n 1 "$dir/essentials.txt") (physics, import, save and reopen, automation server, command line, MCP); restart and relocation pass"
+        note "$image" "$system" "desktop image, offline" PASS "unzip; check-runtime 0 failed ($gl); help $(grep -o 'search .array.: [0-9]* topics' "$dir/check-help.txt"); $(tail -n 1 "$dir/projects.txt"); $(grep -c 'demo: completed' "$dir/demo.txt") of $(ls "$pkg/demos/profiles" | grep -c '\.json$') demonstrations completed; $(grep '^essentials:' "$dir/essentials.txt" | tail -n 1) (physics, import, save and reopen, automation server, command line, MCP); restart and relocation pass"
     else
         why="$(tail -n 3 "$dir/desktop.log" | tr '\n' ' ')"
         [ "$rc" -eq 18 ] && why="$(grep -E '^essential: (FAIL|SKIP)' "$dir/essentials.txt" | tr '\n' ' ')"

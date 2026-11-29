@@ -20,9 +20,9 @@ Test details: [the release report](RELEASE_REPORT.md).
 
 | Distribution | glibc | Status |
 |---|---|---|
-| Ubuntu 24.04 LTS | 2.39 | **tested**: clean container with only the system packages below, offline; and the build machine's desktop (Intel Mesa, NVIDIA, software rendering) |
-| Fedora 41 | 2.40 | **tested**: clean container, offline |
-| Fedora 42 | 2.41 | **tested**: clean container, offline |
+| Ubuntu 24.04 LTS | 2.39 | **tested** (last on 2026-11-28, commit `642f1cf`): clean container with only the system packages below, offline, including the essential operations (physics, import, save and reopen, the automation server, the command line, MCP); and the build machine's desktop (Intel Mesa, NVIDIA, software rendering) |
+| Fedora 41 | 2.40 | **tested** (2026-11-28): clean container, offline, with the essential operations |
+| Fedora 42 | 2.41 | **tested** (2026-11-28): clean container, offline, with the essential operations |
 | Debian 13, Ubuntu 24.10 and later, Fedora 40, Arch, openSUSE Tumbleweed | 2.39 - 2.41+ | expected to work (same baseline), not tested |
 | Ubuntu 22.04 LTS | 2.35 | **not supported**: tested, the launcher refuses with the glibc version |
 | Debian 12 | 2.36 | **not supported**: tested, the launcher refuses with the glibc version |

@@ -5,6 +5,68 @@ ADR-000218): what was built, how it was validated, where it was tested, and
 the status of every acceptance criterion. The evidence record of the work
 item holds the run records and the validation report.
 
+## The refreshed ZIP (REQ-CHAT-20261128-010)
+
+The ZIP rebuilt for the current application (the built-in automation server,
+architected matter, the laboratory's domains) and verified with the essential
+operations (RES-DIST-016, ADR-000239).
+
+| | |
+|---|---|
+| Output | `dist/RESONANT-Linux-x86_64-0.1.0.zip` and `.sha256` |
+| Size | 111 275 513 bytes (111.3 MB); 302 MB extracted, 2 546 entries |
+| SHA-256 | `56dd6db9479385d19b45b63a4078776a9e3ab93c001a2d65df069d1ef9096bfd` |
+| Commit | `642f1cf`, built in a clean git worktree of that commit, so `resonant-runtime.json` names it without `-dirty` |
+| Build | `tools/release/build_linux_zip.sh --jobs 6`: Release tree from scratch, 8 min 44 s, 1.9 GB peak memory |
+| Minimum glibc | 2.38 |
+
+**Validation (`package` lane, `validate`): 42 checks passed, 0 failed.**
+These are the checks of the first release (below) plus
+`essential operations (--check-essentials)`: 8 passed, 0 failed, 0 skipped.
+The checks ran on the extracted ZIP in the sanitized environment:
+- the resources, all inside the package;
+- four solvers against closed forms (a lumped resonator's receptance, a
+  thermoelectric couple's voltage, a Helmholtz resonance, layered
+  conduction) agreeing to 1e-9 or better;
+- the focused-array field job: 77 361 samples, all finite. At the target's
+  depth the beam peaks at the target (0.00 mm laterally) with 4.7 times the
+  plane's mean pressure. The overall peak lies 16.5 mm nearer the array,
+  the focal shift of the finite aperture;
+- a laboratory CSV imported, 161 points, the original's SHA-256 unchanged
+  and equal to the report's;
+- the project saved and reopened identical, the dataset readable;
+- the built-in automation server answering the bundled Python client;
+- the MCP adapter offering 98 tools through it;
+- `resonant-automation` listing 183 methods and answering a call.
+
+All 94 example projects opened, and all 8 demonstrations completed.
+
+**Clean machines (`package` lane, `clean-machine`): 8 of 8.** Run without
+network in the `resonant-clean/*` desktop images, which have only the declared
+system packages, Mesa and Xvfb:
+
+| Image | System | Result |
+|---|---|---|
+| ubuntu:24.04 | Ubuntu 24.04.5 LTS, glibc 2.39 | bare: refused, 19 missing system libraries named. Desktop, offline: `--check-runtime` 0 failed (llvmpipe, LLVM 20.1.2, OpenGL 4.5 core), help, main window, 94 of 94 projects, 8 of 8 demonstrations, essentials 8 of 8, restart, relocation |
+| fedora:41 | Fedora 41, glibc 2.40 | bare: refused, 19 named. Desktop, offline: the same (LLVM 19.1.7) |
+| fedora:42 | Fedora 42, glibc 2.41 | bare: refused, 19 named. Desktop, offline: the same (LLVM 20.1.8) |
+| ubuntu:22.04 | Ubuntu 22.04.5 LTS, glibc 2.35 | refused: "this system has glibc 2.35; this package needs glibc 2.38 or newer" |
+| debian:bookworm | Debian 12, glibc 2.36 | refused with the glibc versions |
+
+**Missing dependencies and failures.** None on the supported systems. On a
+bare image the launcher names the 19 system libraries the declared packages
+provide (X11/xcb, fontconfig, OpenGL through libglvnd), as designed.
+
+**During this work, and fixed:**
+- `AutomationServer.CallsAndStreamsShareOneConnectionAndStreamsCanBeCancelled`
+  failed once under load in the development suite. The test stopped
+  listening before the event stream was live; the test was fixed, not the
+  server.
+- The clean-machine summary showed a log line instead of the essentials
+  tally. The lane was rerun after the fix.
+
+The sections below record the first release (REQ-CHAT-20261126-013).
+
 ## The archive
 
 | | |
@@ -122,7 +184,7 @@ exercise GPU drivers, compositors or Wayland.
 | PKG-020 | Runs from a path with spaces | PASS | every validation run |
 | PKG-021 | Sanitized environment test | PASS | all runtime checks run under `env -i` |
 | PKG-022 | Clean Linux environment test | PASS (containers) | three distributions offline; a clean machine with a real GPU desktop was not available |
-| PKG-023 | Licensing and notices included | PASS (third parties); application license **BLOCKED** | 60 components; Resonant's own license is the owner's decision |
+| PKG-023 | Licensing and notices included | PASS | 60 components; Resonant's own license: the MIT License, the owner's decision of 2026-11-28 (`LICENSING_DECISION.md`) |
 | PKG-024 | SHA-256 generated and verified | PASS | `.sha256`, `sha256sum -c` |
 | PKG-025 | Release documentation complete | PASS | `docs/release/*`, `README.txt` |
 | PKG-026 | Packaging pipeline automated | PASS | `build_linux_zip.sh`, `package_linux_zip` |
@@ -131,7 +193,7 @@ exercise GPU drivers, compositors or Wayland.
 
 ## Known limitations and open items
 
-1. **Application license**: none chosen; `LICENSE` says so. Needed before publishing.
+1. **Application license**: decided 2026-11-28, the MIT License (`LICENSING_DECISION.md`).
 2. **LGPL sources**: publish the corresponding source packages of the LGPL
    components next to the ZIP for a public release ([license audit](LICENSE_AUDIT.md)).
 3. **Baseline**: glibc 2.38+ only; older distributions need a build on an older baseline.

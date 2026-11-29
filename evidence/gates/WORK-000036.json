@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000036",
+ "runs": [
+  {
+   "at": "2026-11-29T00:01:18.643980+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000036",
+   "request": "2026-11-28-9-2-linux-distribution-produce-req-chat-20261128-010.md",
+   "request_id": "REQ-CHAT-20261128-010",
+   "request_fingerprint": "119869d34a0049888e2fe7f1f9a6340331114185bdfb1308679291b437433232",
+   "request_code_paths": [
+    "src/app/EssentialChecks.cpp",
+    "src/app/EssentialChecks.h",
+    "src/main/main.cpp",
+    "tests/app/test_essential_checks.cpp",
+    "tests/core/test_automation_api.cpp",
+    "tools/release/clean_machine_test.sh",
+    "tools/release/validate_bundle.py"
+   ],
+   "test_runs": [
+    "20261128T183007-560696",
+    "20261128T185621-760388"
+   ],
+   "evidence": [
+    "VER-000038"
+   ],
+   "head": "642f1cf9d61e2d461d73082f4b47fcec15d44db9",
+   "agent_id": "agent-dev-20261126151713-76f632",
+   "fails": [],
+   "warns": [
+    "343 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261128T184704-685223: PASS (tier package, all scope) \u2014 does not include tier t2",
+    "test run 20261128T185148-723223: PASS (tier package, all scope) \u2014 does not include tier t2"
+   ],
+   "passes": 15
+  }
+ ]
+}
