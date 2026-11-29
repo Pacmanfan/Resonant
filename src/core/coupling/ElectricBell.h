@@ -1,0 +1,176 @@
+#pragma once
+
+// The Electric Bell: an acoustic source, the air between, a mechanical resonator
+// carrying a piezoelectric transducer, and an electrical circuit
+// (REQ-CHAT-20261128-057, RES-BELL-001..003, ADR-000242).
+//
+//   acoustic source -> acoustic field -> mechanical resonator -> piezoelectric
+//   transducer -> electrical circuit -> useful electrical output
+//
+// This file is the system's definition: every stage as parameters in SI units,
+// one JSON form, a validation that refuses what the models cannot represent, a
+// reference configuration, and the parameters by path so that a study or a user
+// changes a dimension, a material constant or the load without rewriting the
+// model. The stages are general (a source, a medium, a layered resonator, a
+// transducer, a load network): the bell is one configuration of them, not a
+// model of its own.
+//
+// The reference resonator is a layered cantilever with a piezoelectric layer
+// (mechanics/PiezoelectricBeam). Its exposed face receives the sound; its back
+// face is shielded - by the rigid baffle it is set in, or by a sealed housing
+// small against the wavelength - because a strip open to the same field on both
+// faces receives no net first-order load. The mounting is therefore part of the
+// definition, never implied.
+//
+// The source is prescribed: its strength is given, and its own dynamics (a
+// struck bell's shell modes) are not modelled.
+
+#include "foundation/Result.h"
+#include "foundation/Types.h"
+#include "mechanics/PiezoelectricBeam.h"
+
+#include <nlohmann/json.hpp>
+
+#include <string>
+#include <vector>
+
+namespace resonant::coupling {
+
+// What a result computed from the system represents (Part IV.3). The last label
+// is used only when every domain and every coupling is spatially resolved.
+enum class BellFidelity { ReducedOrder, Modal, SpatiallyResolved, FullyCoupledSpatial };
+std::string_view toString(BellFidelity fidelity);
+// What the label claims, in a sentence shown with every result.
+std::string_view fidelityStatement(BellFidelity fidelity);
+
+struct BellSource {
+    std::string model = "monopole";     // monopole, dipole, plane-wave
+    std::string waveform = "harmonic";  // harmonic, tone-burst, sweep
+    double frequency = 0.0;     // Hz (sweep: the start frequency)
+    double endFrequency = 0.0;  // Hz, sweep only
+    // Pa, pressure amplitude: of a monopole at 1 m; of a dipole at 1 m on its axis
+    // (far-field term); of the plane wave.
+    double amplitude = 0.0;
+    double phase = 0.0;     // rad, positive leads (e^{+j omega t})
+    double duration = 0.0;  // s: the length of a tone burst or sweep (harmonic: unused, 0)
+    Vec3 position = Vec3::Zero();      // m, world (plane wave: where the phase is referred to)
+    Vec3 direction = Vec3(0, 0, -1);   // the dipole's axis; the plane wave's direction of travel
+    Status validate() const;
+};
+
+struct BellMedium {
+    std::string name;
+    double density = 0.0;          // kg/m^3
+    double soundSpeed = 0.0;       // m/s
+    double attenuation = 0.0;      // Np/m, amplitude attenuation of a travelling wave
+    double ambientPressure = 0.0;  // Pa, the static pressure the sound is a small disturbance of
+    double impedance() const { return density * soundSpeed; }  // Pa s/m, characteristic
+    Status validate() const;
+    static BellMedium air20C();  // 1.204 kg/m^3, 343.2 m/s, 101325 Pa, no attenuation
+};
+
+struct BellLayer {
+    std::string name, material;  // the material's name is a label: the constants below are what is solved
+    double thickness = 0.0;      // m
+    double youngsModulus = 0.0;  // Pa (along the beam; s11E^-1 for a piezoelectric layer)
+    double poissonRatio = 0.0;
+    double density = 0.0;        // kg/m^3
+    double lossFactor = 0.0;     // structural loss factor
+};
+
+struct BellResonator {
+    std::string kind = "cantilever";  // the one reference structure
+    double length = 0.0, width = 0.0;  // m
+    std::vector<BellLayer> layers;     // from the shielded back face to the exposed face
+    double tipMass = 0.0;              // kg
+    double dampingRatio = -1.0;        // modal; < 0: from the layers' loss factors (zeta = eta / 2)
+    // The acoustic mounting: "baffle" (flush in a large rigid baffle: the blocked
+    // pressure is twice the incident one) or "housing" (over a sealed housing small
+    // against the wavelength: the incident pressure itself).
+    std::string mounting = "baffle";
+    Vec3 position = Vec3::Zero();   // m, world: the centre of the clamped root
+    Vec3 axis = Vec3(1, 0, 0);      // from the root to the tip
+    Vec3 normal = Vec3(0, 0, 1);    // out of the exposed face, towards the sound
+    Status validate() const;
+    double thickness() const;
+    Vec3 faceCentre() const;        // the middle of the exposed face (at the root's height)
+};
+
+// One electroded piezoelectric layer of the resonator.
+struct BellTransducer {
+    int layer = 0;               // index into the resonator's layers
+    std::string material;        // label of the piezoelectric constants used
+    double d31 = 0.0;            // C/N
+    double eps33T = 0.0;         // relative permittivity at constant stress
+    int poling = +1;             // +1 along the face normal, -1 against it
+    double electrodeStart = 0.0, electrodeEnd = 1.0;  // the electrode pair's span along the length, from the root (0..1)
+};
+
+// The load network across the transducer's terminals.
+struct BellCircuit {
+    // open, short, resistive, capacitive, resistive-capacitive (R and C in
+    // parallel), rectifier-storage (a diode bridge into a storage capacitor with
+    // the resistance as its leakage or load).
+    std::string kind = "resistive";
+    double resistance = 0.0;          // ohm
+    double capacitance = 0.0;         // F
+    double storageCapacitance = 0.0;  // F
+    double diodeDrop = 0.0;           // V per conducting diode
+    Status validate() const;
+    bool linear() const { return kind != "rectifier-storage"; }
+};
+
+struct ElectricBellSystem {
+    std::string id, name, description;
+    BellSource source;
+    BellMedium medium;
+    BellResonator resonator;
+    std::vector<BellTransducer> transducers;
+    std::string connection = "single";  // single, series, parallel (two transducer layers)
+    BellCircuit circuit;
+    std::string provenance;  // where the numbers come from
+
+    Status validate() const;
+    nlohmann::json toJson() const;
+    static Result<ElectricBellSystem> fromJson(const nlohmann::json& j);
+    // The reference configuration (docs/physics/ELECTRIC_BELL.md): a monopole in
+    // air half a metre in front of a baffled brass / PZT-5A unimorph, driven at
+    // the unimorph's short-circuit resonance into a matched resistor.
+    static ElectricBellSystem reference();
+};
+
+// A parameter of the system by path ("source.frequency", "resonator.layers.1.thickness",
+// "circuit.resistance", ...): what a sweep, an optimization or a form edits.
+struct BellParameter {
+    std::string path, label, group, unit;  // group: acoustic, mechanical, piezoelectric, electrical
+    double value = 0.0;
+    double minimum = 0.0;         // the value may not go below this
+    bool minimumExclusive = false;
+};
+std::vector<BellParameter> bellParameters(const ElectricBellSystem& system);
+Result<double> bellParameter(const ElectricBellSystem& system, const std::string& path);
+// A copy with one parameter changed; refused when the path is unknown or the
+// changed system is invalid (the original is never altered).
+Result<ElectricBellSystem> withBellParameter(const ElectricBellSystem& system, const std::string& path, double value);
+
+// What follows from the definition alone, before anything is solved: the
+// resonator's lumped single-mode properties and the acoustic geometry.
+struct BellDescription {
+    mechanics::HarvesterSpec spec;    // the resonator as the lumped cantilever model sees it
+    mechanics::HarvesterModel model;  // m, k, c, theta, C, short- and open-circuit frequencies
+    double mass = 0.0;                // kg, the beam's (without the tip mass)
+    double faceArea = 0.0;            // m^2, the exposed face
+    double electrodeArea = 0.0;       // m^2, one electrode of each transducer layer, summed
+    double distance = 0.0;            // m, source to the middle of the face (plane wave: 0)
+    double wavelength = 0.0;          // m, at the source frequency
+    double compactness = 0.0;         // k L: the resonator's length against the wavelength
+    double blockedPressureFactor = 0.0;  // 2 (baffle) or 1 (housing)
+    double matchedResistance = 0.0;   // ohm, 1 / (omega_sc C): the resistive load of highest power near resonance for weak coupling
+    BellFidelity fidelity = BellFidelity::ReducedOrder;
+    std::vector<std::string> assumptions;       // of the definition and the lumped model
+    std::vector<std::string> outsideBoundary;   // pathways the definition does not represent
+    nlohmann::json toJson() const;
+};
+Result<BellDescription> describeBell(const ElectricBellSystem& system);
+
+}  // namespace resonant::coupling

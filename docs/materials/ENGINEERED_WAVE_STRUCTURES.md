@@ -148,6 +148,80 @@ An unknown reference, a material without acoustic density and sound speed,
 and a region with neither a material nor a treatment are refused, with the
 place where they are used.
 
+## Acoustic models (`src/core/acoustics`, `src/core/fdtd`)
+
+The acoustic domain is the first to apply its equations to the description.
+The models start from the equations of a heterogeneous medium; the
+homogeneous wave equation is not applied to a structure.
+
+### In time and space: the full-wave solver (`fdtd/StructureGrid.h`)
+
+The solver steps
+
+    rho dv/dt = -grad p
+    dp/dt     = -K div v - gamma p + K q,      K = rho c^2
+
+on a staggered grid with one material per cell. A face uses the mean density
+of its two cells, which keeps the pressure and the normal velocity continuous
+across an interface. Nothing is added to the equations for a structure:
+
+- `rasterizeStructure` writes an assembly into the grid. A cell takes the
+  material at its centre; regions with treatment `rigid` or
+  `pressure-release` become the solver's own cell kinds. The report gives the
+  cells per material, the number of cells across the smallest feature (with a
+  warning below about four) and what the grid does not hold.
+- `applyMediumField` sets a box of cells from a property field (density,
+  speed of sound, attenuation as functions of position): exactly when the
+  field has few distinct values, otherwise in a stated number of levels. A
+  level takes the mean density and the mean compressibility of its cells, and
+  the largest deviation of a cell from its field value is reported.
+
+Fidelity: transient spatial model. Limits: stepped geometry; at most 255
+materials in a grid; solids as fluids (no shear waves); embedded lumped
+resonators and interface conditions other than continuity are not written
+into the grid by these functions and are listed as not represented;
+validated in two dimensions.
+
+### In frequency: layered fluids (`acoustics/LayeredAcoustics.h`)
+
+Each layer obeys the Helmholtz equation with its own wavenumber
+`k = w/c - j alpha`; at an interface the pressure and the normal particle
+velocity are continuous. The state `(p, v)` is carried through a layer of
+thickness `d` by
+
+    | cos(kx d)         j Z sin(kx d) |
+    | j sin(kx d) / Z   cos(kx d)     |,     Z = rho w / kx,
+
+with `kx = sqrt(k^2 - ky^2)` at oblique incidence. From the product of the
+layers' matrices follow the reflection and transmission between two
+half-spaces, the reflected, transmitted and absorbed power fractions, the
+Bloch wavenumber of the repeated cell, `cos(q a) = (M11 + M22) / 2`, and its
+stop bands.
+
+Fidelity: analytical unit-cell model. Limits: plane waves; ideal fluids with
+the stated attenuation; a solid layer is a fluid with its longitudinal speed,
+which is exact at normal incidence only.
+
+### Elastic waves
+
+Not implemented for engineered structures. The mechanical domain has
+structural elements (beams, plates, membranes, solids) and the Bloch bands of
+a one-dimensional periodic rod. There is no elastodynamic field solver for
+two- or three-dimensional phononic structures, and no result of this work
+claims one. The description (`src/core/metastructure`) and the dispersion
+data are domain independent, so an elastic solver can use them unchanged.
+
+### Fidelity classes (`metastructure/Fidelity.h`)
+
+| Class | Used by |
+|---|---|
+| analytical unit-cell model | layered transfer matrices; the resonator-loaded duct; the mass-in-mass lattice |
+| reduced-order model | lumped resonators; the split-ring circuit |
+| modal model | Bloch eigenproblems; structural modes |
+| frequency-domain spatial model | the steady field of a full-wave run at one frequency |
+| transient spatial model | the full-wave solver |
+| fully coupled multiphysics model | the Coupled Energy-Matter Engine |
+
 ## Where a structure lives in a project
 
 A structure is a functional structure of the project (ADR-000221): its

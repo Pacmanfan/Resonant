@@ -1,6 +1,7 @@
 #include "matter/MatterArchitecture.h"
 
 #include "matter/ArchitectureElements.h"
+#include "matter/Hierarchy.h"
 
 #include "laboratory/Sha256.h"
 #include "materials/Material.h"
@@ -461,6 +462,14 @@ json Architecture::toJson() const
             list.push_back(featureJson(f));
         j["features"] = list;
     }
+    if (!level.empty())
+        j["level"] = level;
+    if (!references.empty()) {
+        json refs = json::array();
+        for (const auto& r : references)
+            refs.push_back(referenceJson(r));
+        j["references"] = refs;
+    }
     if (!history.empty()) {
         json hs = json::array();
         for (const auto& h : history)
@@ -692,6 +701,14 @@ Result<Architecture> Architecture::fromJson(const json& j)
             return R::failure(f.message());
         a.features.push_back(f.value());
     }
+    a.level = j.value("level", std::string());
+    const json references = j.value("references", json::array());
+    for (const json& rj : references) {
+        auto r = referenceFrom(rj);
+        if (!r)
+            return R::failure(r.message());
+        a.references.push_back(r.value());
+    }
     const json history = j.value("history", json::array());
     for (const json& h : history)
         a.history.push_back(revisionRecordFrom(h));
@@ -922,6 +939,7 @@ std::vector<Issue> validate(const Architecture& a, const Project* project)
             error("unknown-process", rec.id, "the record '" + rec.id + "' names the process '" + rec.process + "', which the architecture does not define");
     }
     validateFeatures(a, project, out);
+    validateHierarchy(a, project, out);
     return out;
 }
 

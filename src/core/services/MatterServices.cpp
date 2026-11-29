@@ -10,6 +10,7 @@
 #include "matter/Manufacturing.h"
 #include "matter/MatterArchitecture.h"
 #include "matter/ArchitectureElements.h"
+#include "matter/Hierarchy.h"
 #include "matter/Mixing.h"
 #include "matter/PropertyField.h"
 #include "project/ProjectSerializer.h"
@@ -215,6 +216,16 @@ Outcome<Mutation> MatterService::deleteArchitecture(const CallContext& c, const 
 {
     if (auto a = find(s_.project(), id); !a)
         return a.error();
+    // An architecture that others refer to is not deleted under them (RES-FAM-033).
+    if (auto w = workspace(s_.project()); w) {
+        const auto users = fam::usedBy(w.value(), id);
+        if (!users.empty()) {
+            std::string names;
+            for (const auto& u : users)
+                names += (names.empty() ? "" : ", ") + u;
+            return invalid("the architecture '" + id + "' is referred to by " + names + ": remove those references first", "architecture");
+        }
+    }
     return change(c, "MatterService.DeleteArchitecture", "Delete architecture " + id, [id](Project& p) -> Outcome<bool> {
         auto w = workspace(p);
         if (!w)
@@ -322,6 +333,9 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
                 {"featureKinds", featureKinds},
                 {"featureShapes", featureShapes},
                 {"revisionReasons", fam::revisionReasons()},
+                {"hierarchyLevels", fam::hierarchyLevels()},
+                {"referenceKinds", fam::referenceKinds()},
+                {"constructionKinds", fam::constructionKinds()},
                 {"evaluations", evaluations()}};
 }
 
@@ -713,6 +727,11 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         out = fam::elementsReport(a.value());
     } else if (operation == "origins") {
         out = fam::propertyOrigins(a.value());
+    } else if (operation == "hierarchy") {
+        auto w = workspace(s_.project());
+        if (!w)
+            return w.error();
+        out = fam::hierarchyOf(w.value(), &s_.project(), architectureId);
     } else if (operation == "history") {
         json records = json::array();
         for (const auto& r : a.value().history)
@@ -735,7 +754,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy"};
     return ops;
 }
 
