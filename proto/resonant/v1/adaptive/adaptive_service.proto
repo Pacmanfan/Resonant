@@ -3,6 +3,7 @@ package resonant.v1;
 
 import "google/protobuf/struct.proto";
 import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
 
 message DescribeAdaptiveSystemsRequest { RequestHeader header = 1; }
 message DescribeAdaptiveSystemsResponse {
@@ -24,12 +25,43 @@ message RunAdaptiveStudyResponse {
   google.protobuf.Struct result = 2;
 }
 
-// Nonlinear dynamics and adaptive resonant systems: studies of lumped models. Nothing of the
-// project is read or changed, and no study drives a hardware output. A result repeats its
+message ListAdaptiveStudiesRequest { RequestHeader header = 1; }
+message ListAdaptiveStudiesResponse { ResponseHeader header = 1; repeated google.protobuf.Struct studies = 2; }
+
+// The study needs an "id"; it is validated as RunAdaptiveStudy validates it.
+message SetAdaptiveStudyRequest { RequestHeader header = 1; google.protobuf.Struct study = 2; }
+message SetAdaptiveStudyResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeleteAdaptiveStudyRequest { RequestHeader header = 1; string study_id = 2; }
+message DeleteAdaptiveStudyResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message GetAdaptiveViewsRequest {
+  RequestHeader header = 1;
+  // A result of RunAdaptiveStudy (format resonant.adaptive-result).
+  google.protobuf.Struct result = 2;
+}
+message GetAdaptiveViewsResponse {
+  ResponseHeader header = 1;
+  // {"id", "title", "xLabel", "xUnit", "yLabel", "yUnit", "timeAxis", "note", "curves": [{"label", "style", "x", "y"}],
+  //  "markers", "markerLabels"}: curves taken from the result's own numbers.
+  repeated google.protobuf.Struct views = 2;
+}
+
+// Nonlinear dynamics and adaptive resonant systems: studies of lumped models. Running a
+// study reads and changes nothing of the project; studies can be kept in the project
+// (extension "adaptive"). No study drives a hardware output. A result repeats its
 // complete configuration, so that it can be run again from itself.
 service AdaptiveSystemsService {
   // The catalog: study kinds, nonlinear components, integration methods, stated limits.
   rpc DescribeAdaptiveSystems(DescribeAdaptiveSystemsRequest) returns (DescribeAdaptiveSystemsResponse);
   // Runs one study and returns its result; an invalid study is refused with the reason.
   rpc RunAdaptiveStudy(RunAdaptiveStudyRequest) returns (RunAdaptiveStudyResponse);
+  // The studies kept in the project.
+  rpc ListAdaptiveStudies(ListAdaptiveStudiesRequest) returns (ListAdaptiveStudiesResponse);
+  // Keeps a study in the project, replacing the one with the same id (one undoable step).
+  rpc SetAdaptiveStudy(SetAdaptiveStudyRequest) returns (SetAdaptiveStudyResponse);
+  // Removes a stored study (one undoable step); an unknown id is refused.
+  rpc DeleteAdaptiveStudy(DeleteAdaptiveStudyRequest) returns (DeleteAdaptiveStudyResponse);
+  // The views a result supports, as curves from its own numbers; nothing is added to them.
+  rpc GetAdaptiveViews(GetAdaptiveViewsRequest) returns (GetAdaptiveViewsResponse);
 }

@@ -25,6 +25,8 @@
 #include "AccountingPanel.h"
 #include "ElectricBellController.h"
 #include "ElectricBellPanel.h"
+#include "AdaptiveController.h"
+#include "AdaptivePanel.h"
 #include "LaboratoryController.h"
 #include "LaboratoryPanel.h"
 #include "MatterController.h"
@@ -124,6 +126,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui_->menuPanels->addAction(ui_->materialStateDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->accountingDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->electricBellDock->toggleViewAction());
+    ui_->menuPanels->addAction(ui_->adaptiveDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->laboratoryDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->matterDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->pythonConsoleDock->toggleViewAction());
@@ -176,6 +179,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectMaterialState();
     connectAccounting();
     connectElectricBell();
+    connectAdaptive();
     connectLaboratory();
     connectMatter();
     connectAutomation();
@@ -209,6 +213,7 @@ MainWindow::MainWindow(QWidget* parent)
     tabifyDockWidget(ui_->functionalDock, ui_->materialScalesDock);
     tabifyDockWidget(ui_->materialScalesDock, ui_->materialStateDock);
     tabifyDockWidget(ui_->materialStateDock, ui_->accountingDock);
+    tabifyDockWidget(ui_->accountingDock, ui_->adaptiveDock);
     tabifyDockWidget(ui_->accountingDock, ui_->laboratoryDock);
     tabifyDockWidget(ui_->accountingDock, ui_->electricBellDock);
     tabifyDockWidget(ui_->laboratoryDock, ui_->matterDock);
@@ -665,6 +670,17 @@ void MainWindow::connectLaboratory()
 AccountingPanel& MainWindow::accountingPanel()
 {
     return *ui_->accountingPanel;
+}
+
+AdaptivePanel& MainWindow::adaptivePanel()
+{
+    return *ui_->adaptivePanel;
+}
+
+void MainWindow::connectAdaptive()
+{
+    adaptive_ = new AdaptiveController(controller_, this);
+    ui_->adaptivePanel->setController(adaptive_);
 }
 
 void MainWindow::connectAccounting()

@@ -124,6 +124,30 @@ RJ runTransient(const json& study, JobContext* context)
     if (auto model = oscillators::stateModel(t.network))
         out["model"] = toJson(model.value());
 
+    if (t.poincare) {
+        // The state at whole drive periods: a second integration whose samples are the period ends.
+        const double period = 1.0 / t.excitation.frequencyHz.front().value;
+        const int periods = static_cast<int>(std::floor(t.options.duration / period + 1e-9));
+        oscillators::NonlinearOptions po = t.options;
+        po.duration = periods * period;
+        po.samples = periods;
+        po.solver.step = r.step > 0.0 ? r.step : po.solver.step;
+        auto section = oscillators::integrate(t.network, po, context);
+        if (!section)
+            return RJ::failure("the Poincare section failed: " + section.message());
+        // The first half is left out as transient.
+        const size_t first = static_cast<size_t>(periods / 2);
+        json displacement = json::object(), velocity = json::object();
+        for (int i = 0; i < n; ++i) {
+            const auto& x = section.value().displacement[static_cast<size_t>(i)];
+            const auto& v = section.value().velocity[static_cast<size_t>(i)];
+            displacement[names[static_cast<size_t>(i)]] = std::vector<double>(x.begin() + static_cast<long>(first), x.end());
+            velocity[names[static_cast<size_t>(i)]] = std::vector<double>(v.begin() + static_cast<long>(first), v.end());
+        }
+        out["poincare"] = {{"period", period}, {"points", periods + 1 - static_cast<int>(first)}, {"displacement", displacement}, {"velocity", velocity},
+                           {"note", "the state at whole drive periods, the first half of the run left out as transient: one point is a response periodic with the drive, "
+                                    "k points a subharmonic of order k, a closed curve a quasi-periodic response, a scatter no periodic response within the run"}};
+    }
     if (t.convergence) {
         const std::vector<std::string> quantities = {"peak displacement of " + names[static_cast<size_t>(coordinate)], "supplied energy", "dissipated energy",
                                                      "stored energy at the end"};
@@ -192,7 +216,8 @@ Result<TransientSetup> parseTransientSetup(const json& study, const char* kind, 
         if (!study.is_object())
             return R::failure("a study is a JSON object");
         for (const auto& [key, value] : study.items()) {
-            static const std::vector<std::string> own = {"kind", "name", "id", "model", "initial", "excitation", "duration", "samples", "solver", "convergence", "escapeDisplacement"};
+            static const std::vector<std::string> own = {"kind", "name", "id", "model", "initial", "excitation", "duration", "samples", "solver", "convergence", "escapeDisplacement",
+                                                         "poincare"};
             if (std::find(own.begin(), own.end(), key) == own.end() && std::find(extraKeys.begin(), extraKeys.end(), key) == extraKeys.end())
                 return R::failure(std::string("a ") + kind + " study has no field '" + key + "'");
         }
@@ -257,6 +282,15 @@ Result<TransientSetup> parseTransientSetup(const json& study, const char* kind, 
         t.normalized["excitation"]["coordinate"] = coordinateName(t.network, t.coordinate);
         if (t.convergence)
             t.normalized["convergence"] = {{"levels", t.levels}, {"tolerance", t.tolerance}};
+        t.poincare = study.value("poincare", false);
+        if (t.poincare) {
+            // A Poincare section samples the state once per drive period: the drive must have one period.
+            if (t.excitation.frequencyHz.size() != 1 || !t.excitation.tones.empty() || t.excitation.noiseRms > 0.0)
+                return R::failure("a Poincare section needs an excitation with one carrier of constant frequency (no schedule, tones or broadband component)");
+            if (t.options.duration * t.excitation.frequencyHz.front().value < 8.0)
+                return R::failure("a Poincare section needs at least eight drive periods");
+            t.normalized["poincare"] = true;
+        }
         if (study.contains("id"))
             t.normalized["id"] = study.at("id");
         return t;
@@ -311,7 +345,8 @@ json adaptiveCatalog()
 {
     json kinds = json::array();
     for (const auto& k : adaptiveStudyKinds())
-        kinds.push_back({{"id", k.id}, {"title", k.title}, {"description", k.description}, {"fields", k.fields}, {"reference", k.reference}});
+        kinds.push_back({{"id", k.id}, {"title", k.title}, {"description", k.description}, {"fields", k.fields}, {"reference", k.reference},
+                         {"example", adaptiveStudyTemplate(k.id)}});
     json components = json::array();
     for (const auto& c : oscillators::nonlinearComponents()) {
         json parameters = json::array();

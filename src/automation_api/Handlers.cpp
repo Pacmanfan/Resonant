@@ -2822,6 +2822,49 @@ void Dispatcher::registerAutomation()
                 return r.error();
             return structOf(r.value(), out.mutable_result());
         });
+    // The adaptive workspace (REQ-CHAT-20261128-131, RES-ADS-029).
+    unary<v1::ListAdaptiveStudiesRequest, v1::ListAdaptiveStudiesResponse>(
+        "AdaptiveSystemsService", "ListAdaptiveStudies", Permission::Read, false, true,
+        [this](const v1::ListAdaptiveStudiesRequest&, v1::ListAdaptiveStudiesResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.studies(c);
+            if (!r)
+                return r.error();
+            for (const auto& study : r.value())
+                if (Failure f = structOf(study, out.add_studies()))
+                    return f;
+            return std::nullopt;
+        });
+    unary<v1::SetAdaptiveStudyRequest, v1::SetAdaptiveStudyResponse>(
+        "AdaptiveSystemsService", "SetAdaptiveStudy", Permission::Modify, true, false,
+        [this](const v1::SetAdaptiveStudyRequest& in, v1::SetAdaptiveStudyResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().adaptive.setStudy(c, jsonOf(in.study()));
+            if (!m)
+                return m.error();
+            detail::mutated(out.mutable_header(), m.value());
+            toProto(m.value().changes, out.mutable_changes());
+            return std::nullopt;
+        });
+    unary<v1::DeleteAdaptiveStudyRequest, v1::DeleteAdaptiveStudyResponse>(
+        "AdaptiveSystemsService", "DeleteAdaptiveStudy", Permission::Modify, true, false,
+        [this](const v1::DeleteAdaptiveStudyRequest& in, v1::DeleteAdaptiveStudyResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().adaptive.deleteStudy(c, in.study_id());
+            if (!m)
+                return m.error();
+            detail::mutated(out.mutable_header(), m.value());
+            toProto(m.value().changes, out.mutable_changes());
+            return std::nullopt;
+        });
+    unary<v1::GetAdaptiveViewsRequest, v1::GetAdaptiveViewsResponse>(
+        "AdaptiveSystemsService", "GetAdaptiveViews", Permission::Read, false, true,
+        [this](const v1::GetAdaptiveViewsRequest& in, v1::GetAdaptiveViewsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().adaptive.views(c, jsonOf(in.result()));
+            if (!r)
+                return r.error();
+            for (const auto& view : r.value())
+                if (Failure f = structOf(view, out.add_views()))
+                    return f;
+            return std::nullopt;
+        });
 }
 
 }  // namespace resonant::automation_api
