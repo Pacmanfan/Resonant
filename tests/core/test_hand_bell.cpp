@@ -1,8 +1,10 @@
 // The hand bell struck by its clapper (REQ-CHAT-20261129-006): the finite-element modes against a
 // ring's closed form and against refinement, their classification, and the Hertz strike against
-// the rigid-wall contact time with its energy balance.
+// the rigid-wall contact time with its energy balance; the Helmholtz resonator and the cantilever
+// in its cavity's wall, two-way, their junctions and their steady solution (REQ-CHAT-20261129-009, -011).
 
 #include "coupling/ElectricBell.h"
+#include "coupling/ElectricBellStudies.h"
 #include "coupling/HandBell.h"
 #include "mechanics/LayeredSolid.h"
 
@@ -201,24 +203,36 @@ TEST(HandBell, TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain)
     EXPECT_TRUE(r.chain.balanced) << r.chain.relativeResidual;
     EXPECT_GT(r.loadEnergy, 0.0);
     EXPECT_LT(r.loadEnergy, r.faceWork);
-    // The Helmholtz resonator between (REQ-CHAT-20261129-008): tuned to the prime, its cavity pressure is the
-    // mouth's blocked pressure times half its gain over the incident (the blocked pressure is twice the incident),
-    // and the sound's work at its mouth goes to its re-radiation, its neck's viscous loss and its store.
+    // The Helmholtz resonator between (REQ-CHAT-20261129-009), two-way with the cantilever in its
+    // cavity's back wall (REQ-CHAT-20261129-011): its cavity chosen for the load near the prime, the
+    // cantilever loading it strongly there (far less gain than the empty cavity's).
     ASSERT_TRUE(r.helmholtz.has_value());
     const HandBellHelmholtz& h = *r.helmholtz;
-    EXPECT_NEAR(h.analysis.frequencyHz / r.partials.front().frequency, 1.0, 1e-6);
+    EXPECT_NEAR(h.analysis.frequencyHz / r.partials.front().frequency, 1.0, 0.01);
     EXPECT_GT(h.gainAtPartial, 10.0);
-    double mouth = 0.0, cavity = 0.0;
-    for (size_t i = 0; i < r.time.size(); ++i) {
-        mouth = std::max(mouth, std::abs(h.mouthPressure[i]));
-        cavity = std::max(cavity, std::abs(h.cavityPressure[i]));
-    }
-    EXPECT_NEAR(cavity / mouth, 0.5 * h.gainAtPartial, 0.15 * 0.5 * h.gainAtPartial);
+    EXPECT_GT(h.coupledGain, 1.0);
+    EXPECT_LT(h.coupledGain, 0.5 * h.gainAtPartial);
+    EXPECT_LT(h.complianceRatio, 0.05);
+    // The junctions, each side computed on its own: the sound's work at the mouth goes to the
+    // re-radiation, the neck's viscous loss, the resonator's store and the work on the face; the
+    // face's work to the cantilever's damping, its store and the circuit; the circuit's to the load
+    // and its store. The load never receives more than the sound delivered at the mouth.
     EXPECT_GT(h.mouthWork, 0.0);
-    EXPECT_NEAR(h.residual, 0.0, 0.01 * h.mouthWork);
     EXPECT_GT(h.reradiated, 0.0);
     EXPECT_GT(h.viscousLoss, 0.0);
-    EXPECT_LT(h.complianceRatio, 0.05);  // the one-way coupling's premise, stated
+    EXPECT_GT(h.workOnBeam, 0.0);
+    EXPECT_NEAR(h.mouthWork, h.reradiated + h.viscousLoss + h.stored + h.workOnBeam, 1e-6 * h.mouthWork);
+    const BellTransientSample& end = r.chain.samples.back();
+    EXPECT_NEAR(h.workOnBeam, r.chain.structuralLoss + r.chain.storedMechanical + end.transferred, 1e-6 * h.workOnBeam);
+    EXPECT_NEAR(end.transferred, r.chain.useful + r.chain.circuitLoss + r.chain.storedElectrical, 1e-6 * end.transferred);
+    EXPECT_LT(r.loadEnergy, h.mouthWork);
+    EXPECT_DOUBLE_EQ(r.faceWork, h.workOnBeam);
+    EXPECT_DOUBLE_EQ(r.chain.work, h.mouthWork);
+    EXPECT_TRUE(r.chain.verified) << r.chain.report.toJson().dump();
+    ASSERT_EQ(r.chain.report.links.size(), 2u);
+    EXPECT_EQ(r.chain.report.links[0].from, "helmholtz-resonator");
+    for (const auto& link : r.chain.report.links)
+        EXPECT_TRUE(link.joined) << link.note;
     EXPECT_LT(r.chainSystem.resonator.length, s.resonator.length);  // retuned up to the prime
     bool inCavity = false;
     for (const auto& a : r.chain.assumptions)
@@ -241,9 +255,9 @@ TEST(HandBell, TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain)
     EXPECT_FALSE(j["fidelity"].empty());
 }
 
-// The resonator earns its place: the same struck bell without it delivers far less to the load, and its
+// The resonator earns its place: the same struck bell without it delivers less to the load, and its
 // chain (the cantilever's face open to the air) is verified with its own radiation.
-TEST(HandBell, WithoutTheHelmholtzResonatorTheLoadReceivesFarLess)
+TEST(HandBell, WithoutTheHelmholtzResonatorTheLoadReceivesLess)
 {
     const HandBell b = HandBell::reference();
     const ElectricBellSystem s = ElectricBellSystem::reference();
@@ -261,5 +275,55 @@ TEST(HandBell, WithoutTheHelmholtzResonatorTheLoadReceivesFarLess)
     ASSERT_TRUE(with.ok() && without.ok()) << with.message() << without.message();
     EXPECT_FALSE(without.value().helmholtz.has_value());
     EXPECT_TRUE(without.value().chain.verified);
-    EXPECT_GT(with.value().loadEnergy, 50.0 * without.value().loadEnergy);
+    EXPECT_GT(with.value().loadEnergy, 5.0 * without.value().loadEnergy);
+    EXPECT_LT(with.value().loadEnergy, with.value().helmholtz->mouthWork);
+}
+
+// The coupled resonator and cantilever in time against the same equations solved steady
+// (REQ-CHAT-20261129-011): a sinusoidal pressure at the mouth, once the start has died away,
+// gives the load the steady power, at the prime between the two coupled resonances and off it.
+TEST(HandBell, TheResonatorAndTheCantileverInTimeMatchTheSteadySolution)
+{
+    ElectricBellSystem s = ElectricBellSystem::reference();
+    auto fb = bellPowerResonance(s);
+    ASSERT_TRUE(fb.ok()) << fb.message();
+    auto spec = tunedCavityForLoad(s, fb.value());
+    ASSERT_TRUE(spec.ok()) << spec.message();
+    for (double ratio : {1.0, 0.96}) {
+        const double f = ratio * fb.value();
+        BellPressureInput mouth;
+        mouth.origin = "a steady test tone";
+        for (int i = 0; i <= 0.6 * 44100; ++i) {
+            mouth.time.push_back(i / 44100.0);
+            mouth.pressure.push_back(std::sin(2.0 * kPi * f * mouth.time.back()));
+        }
+        auto run = solveCavityChain(s, spec.value(), mouth, f);
+        ASSERT_TRUE(run.ok()) << run.message();
+        const auto& c = run.value().chain;
+        EXPECT_TRUE(c.verified);
+        // The average load power over the last 0.1 s, from the cumulative useful energy.
+        const BellTransientSample& end = c.samples.back();
+        const BellTransientSample* start = &c.samples.front();
+        for (const auto& x : c.samples)
+            if (x.time <= end.time - 0.1)
+                start = &x;
+        const double average = (end.useful - start->useful) / (end.time - start->time);
+        auto steady = cavityChainHarmonic(s, spec.value(), f);
+        ASSERT_TRUE(steady.ok());
+        EXPECT_NEAR(average / steady.value().loadPower, 1.0, 0.01) << f;
+        // The cavity's pressure amplitude over the last cycles.
+        double peak = 0.0;
+        const auto& p = run.value().helmholtz.cavityPressure;
+        for (size_t i = p.size() - 441; i < p.size(); ++i)
+            peak = std::max(peak, std::abs(p[i]));
+        EXPECT_NEAR(peak / steady.value().cavityGain, 1.0, 0.02) << f;
+    }
+    // A rectifier is refused with its reason.
+    ElectricBellSystem rectified = s;
+    rectified.circuit.kind = "rectifier-storage";
+    rectified.circuit.storageCapacitance = 10e-6;
+    ASSERT_TRUE(rectified.validate().ok());
+    auto refused = cavityChainHarmonic(rectified, spec.value(), fb.value());
+    ASSERT_FALSE(refused.ok());
+    EXPECT_NE(refused.message().find("rectifier"), std::string::npos);
 }

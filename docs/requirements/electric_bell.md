@@ -1,7 +1,7 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
 **Owner of:** `RES-BELL-001..028`
-**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009
+**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009, two-way since -011
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
 **Documents:** `docs/physics/ELECTRIC_BELL.md`
@@ -585,15 +585,19 @@ absorption is not taken from the bell's sound.
 Owner's decision: the chain is bell → sound → Helmholtz resonator →
 piezoelectric cantilever → load. The resonator's mouth is flush in the wall
 where the cantilever's face was; its cylindrical cavity lies behind the wall,
-and the cantilever forms part of the cavity's back wall. It is the existing
-lumped model (`manipulators/Helmholtz`: end corrections, radiation and
-viscous losses, the gain over the incident pressure), integrated in time from
-the bell's blocked pressure at the mouth; the cavity's pressure drives the
-cantilever, whose face then radiates into the cavity, not into the open air.
-By default the neck is 5 mm in radius and 10 mm long, the cavity 15 mm in
-radius, its length found so that the resonance is the partial the cantilever
-is tuned to (the bell's prime). The ledger gains the sound's work at the
-mouth, the resonator's re-radiation, the neck's viscous loss and its stored
-energy. The coupling is one-way: the cantilever's motion does not load the
-cavity; its static volume compliance against the cavity's is stated.
-*Verification:* `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`, `-WithoutTheHelmholtzResonatorTheLoadReceivesFarLess`.
+and the cantilever forms part of the cavity's back wall. The existing lumped
+model (`manipulators/Helmholtz`: end corrections, radiation and viscous
+losses) and the cantilever are solved together in time from the bell's
+blocked pressure at the mouth, two-way: the cavity's pressure follows the
+net volume entering it, through the neck and swept by the cantilever's face,
+and drives the cantilever (REQ-CHAT-20261129-011 corrected the first,
+one-way junction, which created energy). By default the neck is 5 mm in
+radius and 10 mm long, the cavity 15 mm in radius, its length the one that
+gives the load the most power at the partial the cantilever is tuned to (the
+bell's prime), the cantilever acting back. The ledger gains the sound's work
+at the mouth, the resonator's re-radiation, the neck's viscous loss, its
+stored energy and its work on the cantilever's face; the chain's report
+checks every join between two numbers computed independently, and the load
+never receives more than the sound delivered at the mouth. The cantilever is
+reduced-order and the load linear: a rectifier is refused in this path.
+*Verification:* `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`, `-WithoutTheHelmholtzResonatorTheLoadReceivesLess`, `-TheResonatorAndTheCantileverInTimeMatchTheSteadySolution`.
