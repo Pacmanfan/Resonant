@@ -164,10 +164,10 @@
     "the frequency response with the load, open and shorted; the load sweep with the most-power and best-efficiency loads",
     "the response from rest with every energy term and its balance residual",
     "two operating conditions compared with the reference, each solved in the run",
-    "electric-bell-report.json in the run folder and two captured views (the field, the energy flow)"
+    "electric-bell-report.json in the run folder"
    ],
    "screenshots": [],
-   "steps": 42
+   "steps": 40
   }
  ]
 }

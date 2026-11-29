@@ -5,8 +5,9 @@
 shows, its presentation in the viewport, the check of the numbers its narration
 states, and its example project.
 
-**Requests:** REQ-CHAT-20261128-070 (Prompt 30, Part VIII: the demonstration),
-REQ-CHAT-20261128-071 (Part VIII.3: presentation quality). **Decision:** ADR-000251.
+**Requests:** REQ-CHAT-20261128-070 (Prompt 30, Part VIII: the demonstration,
+RES-BELLDEMO-001..006), REQ-CHAT-20261128-071 (Part VIII.3: presentation quality,
+RES-BELLDEMO-007). **Decision:** ADR-000251.
 
 **Builds on:** `electric_bell.md` (the bell's definition, chain, ledger and
 fidelity labels, RES-BELL), `automation.md` (Demo Studio and the demonstration
@@ -113,3 +114,22 @@ follows the wall clock (the recording's clock), and nothing waits on a
 calculation (REQ-CHAT-20261128-071 extends this requirement for the recording).
 *Verification:* the run manifest of the recording (step times and narration
 durations); `ElectricBellDemo.TheDemonstrationRunsToCompletionAndEveryNarratedNumberAgrees`.
+
+### RES-BELLDEMO-007 — Presentation quality and the recording
+
+The demonstration is fit to be shown as a recording in a technical presentation:
+- camera moves are eased between framed poses, and every subject a scene speaks of
+  is in frame and not covered by a panel;
+- a changed scene's panels fade in; the field fades in and out; the steady state is
+  shown at one slow-motion rate, its phase continuous from step to step;
+- every plot's cursor follows the clock of the picture;
+- each scene carries one large, readable key number with what it is, and every
+  number on screen has its unit;
+- signed quantities (pressure, deflection, strain, potential) use diverging colour
+  scales centred on zero, with their range and unit beside them;
+- each narrated step lasts as long as its narration (the segment lengths follow the
+  synthesized voice), at about three minutes for the whole;
+- it is recorded with one command into a narrated video (RES-DEMO-014), and the
+  kept recording's run manifest states its build, steps, voice and numbers.
+*Verification:* `ElectricBellDemo.*`; the recording's run manifest (step times,
+narration durations, video length).

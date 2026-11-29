@@ -1094,6 +1094,7 @@ void BellPresentationController::paintOverlay(QPainter& painter, const QSize& si
     paintInstruments(painter, size);
     paintSceneBody(painter, size);
     paintColourBar(painter, size);
+    paintHeadline(painter, size);
     painter.setOpacity(1.0);
     if (fade < 1.0)
         QTimer::singleShot(30, viewport_, [v = viewport_] { v->update(); });
@@ -1292,6 +1293,62 @@ void BellPresentationController::paintInstruments(QPainter& p, const QSize& size
     if (rows.isEmpty())
         return;
     table(p, l, QPointF(0, l.margin), rows, QString(), true, size.width() - l.margin);
+}
+
+void BellPresentationController::paintHeadline(QPainter& p, const QSize& size) const
+{
+    // The scene's key number, large enough to read in a recording, with what it is.
+    const Look l = lookFor(p.font(), size);
+    const BellDemonstration& d = *data_;
+    const BellHarmonicResult& r = d.drive;
+    QString value, label;
+    switch (scene_) {
+    case Scene::Excitation:
+        value = si(std::abs(d.acoustic.load.blockedPressure), QStringLiteral("Pa"), 3);
+        label = QStringLiteral("on the cantilever's face: twice the incident %1").arg(si(std::abs(d.acoustic.load.centrePressure), QStringLiteral("Pa"), 3));
+        break;
+    case Scene::Mechanics:
+        value = si(std::abs(r.tipDisplacement), QStringLiteral("m"), 3);
+        label = QStringLiteral("tip amplitude at %1").arg(si(d.system.source.frequency, QStringLiteral("Hz"), 3));
+        break;
+    case Scene::Transducer:
+        value = si(std::abs(r.voltage), QStringLiteral("V"), 3);
+        label = QStringLiteral("amplitude across the piezoelectric layer");
+        break;
+    case Scene::Electrical:
+        value = si(r.loadPower, QStringLiteral("W"), 3);
+        label = QStringLiteral("average power in the %1 load").arg(si(d.system.circuit.resistance, QStringLiteral("Ω"), 2));
+        break;
+    case Scene::Energy:
+        value = percent(r.inputPower > 0.0 ? r.loadPower / r.inputPower : 0.0);
+        label = QStringLiteral("of the sound's work on the face reaches the load");
+        break;
+    case Scene::Exploration:
+        if (focus_ == QLatin1String("load")) {
+            value = si(d.bestPowerResistance, QStringLiteral("Ω"), 3) + QStringLiteral("  ≠  ") + si(d.bestEfficiencyResistance, QStringLiteral("Ω"), 3);
+            label = QStringLiteral("the load for the most power is not the load for the best efficiency");
+        } else if (d.conditions.size() > 1 && r.loadPower > 0.0) {
+            value = QStringLiteral("%1 %").arg(100.0 * (d.conditions[1].result.loadPower - r.loadPower) / r.loadPower, 0, 'f', 0);
+            label = QStringLiteral("load power, %1").arg(qs(d.conditions[1].label));
+        }
+        break;
+    default:
+        break;
+    }
+    if (value.isEmpty())
+        return;
+    QFont big = l.large;
+    big.setPixelSize(l.px(46));
+    big.setLetterSpacing(QFont::AbsoluteSpacing, 0.0);
+    const double y = size.height() - l.px(290);
+    p.setFont(big);
+    const double w = std::max(QFontMetrics(big).horizontalAdvance(value), QFontMetrics(l.normal).horizontalAdvance(label)) + l.px(28);
+    panelBox(p, l, QRectF(l.margin, y - l.px(54), w, l.px(86)));
+    p.setPen(l.accent);
+    p.drawText(QPointF(l.margin + l.px(14), y), value);
+    p.setFont(l.normal);
+    p.setPen(l.ink);
+    p.drawText(QPointF(l.margin + l.px(14), y + l.px(24)), label);
 }
 
 void BellPresentationController::paintColourBar(QPainter& p, const QSize& size) const

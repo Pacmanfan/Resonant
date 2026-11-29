@@ -669,6 +669,30 @@ The shorted beam's half-power bandwidth is 2ζf = 4.5 Hz (Q = 50). The loaded
 response is wider, and its power resonance lies between the short- and
 open-circuit resonances, 5.1 Hz apart.
 
+## Optimization
+
+**Requirements:** RES-BELL-023 (REQ-CHAT-20261128-067)
+**Code:** `src/core/coupling/ElectricBellOptimization.{h,cpp}`, registered in `src/core/coupling/OptimizationRegistry.cpp`
+**Tests:** `tests/core/test_bell_optimization.cpp`
+
+The adapter `conversion.electric-bell` offers the system's design parameters
+as variables (binding `bell/<parameter path>`; the transducer's material as
+`bell/material`) and its figures of merit as quantities. The existing
+engines do the rest: sweeps, simplex and gradient methods, differential
+evolution, NSGA-II, robust runs.
+
+| Question | Result for the reference |
+|---|---|
+| the load of most power at the fixed drive | found by the engine; equal to a direct sweep |
+| the load of best efficiency at the fixed drive | a different load |
+| more power for more mass (length and load, re-tuned) | a Pareto front: power rises with mass |
+| less piezoelectric material | not in conflict with power at a fixed damping ratio: a thinner, lighter beam loses less |
+
+Stated limits (minimum layer thickness, maximum length, strain, mass) become
+a constraint every problem must hold. A design that violates them is kept in
+the run and marked infeasible. An optimized design is a prediction of the
+reduced-order or modal model.
+
 ## State of the chain
 
 | Step | State |
@@ -683,3 +707,4 @@ open-circuit resonances, 5.1 Hz apart.
 | Validation on any design: analytical references, convergence, independent formulations, conservation | tested (REQ-CHAT-20261128-064) |
 | The resonator resolved in space and the source's field on a grid | tested (REQ-CHAT-20261128-065) |
 | Parameter sweeps, resonance exploration and design revisions | tested (REQ-CHAT-20261128-066) |
+| Optimization with the existing framework | tested (REQ-CHAT-20261128-067) |

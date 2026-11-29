@@ -614,10 +614,12 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | Parameter sweeps by path, of the drive frequency and of the material, at a fixed or re-tuned drive; refused values kept as invalid points (RES-BELL-020) | Tested | one-dimensional sweeps; reduced-order or modal; no rectifier |
 | Frequency response with resonances, half-power bandwidth and Q; open, shorted and loaded (RES-BELL-021) | Tested | |
 | Design revisions kept in the project, never overwritten, results recomputed when read; comparison of parameters, settings and results (RES-BELL-022) | Tested | |
+| The bell in the optimization framework: variables by parameter path and material, figures of merit as quantities, each design at its own power resonance or at the stated drive, Pareto trade-offs, stated limits as a required constraint, provenance into revisions (RES-BELL-023) | Tested | designs within the family of baffled layered cantilevers with a prescribed source; reduced-order or modal; an optimized design is a prediction |
 | Demonstration I, The Electric Bell: eight scenes from the system to the conclusion, narrated, at about three and a half minutes, started from Tools or Demo Studio (RES-BELLDEMO-001, -005, -006) | Tested | the chain that is solved: a prescribed tone (no bell shell), no Helmholtz resonator, the air not solved around the resonator - all stated on screen; `docs/demos/ELECTRIC_BELL_DEMO.md` |
 | One calculation of everything the demonstration shows, in the background when the project opens (`coupling/BellDemonstration`; RES-BELLDEMO-002) | Tested | readings of the chain only; best loads located on the sweep's grid |
 | Strain, field and generated charge along the beam reconstructed from the lumped or modal state (RES-BELLDEMO-003) | Tested | a reconstruction with the bending-layer constants; its charge equals the model's theta q |
 | Narrated numbers checked against the run (`says`; RES-BELLDEMO-004) | Tested | only the numbers a step lists are checked; the prose around them is reviewed |
+| Presentation quality: framed camera moves, fading panels and field, one slow-motion rate with continuous phase, a key-number callout per scene, diverging scales with units, segments timed to the voice; the recording (RES-BELLDEMO-007) | Tested | the recorder captures the window on the wall clock (about 8 distinct frames per second at 1920 x 1184 on the development machine) |
 
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`

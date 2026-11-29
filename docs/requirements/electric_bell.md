@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..022`
+**Owner of:** `RES-BELL-001..023`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -484,3 +484,33 @@ is read: a stored number is never trusted over the model.
 The comparison of two revisions lists the parameters that differ (numeric
 and not), the solver settings that differ, and every result of both.
 *Verification:* `ElectricBellStudies.RevisionsKeepTheOriginalAndTheComparisonListsWhatChanged`, `-AProjectKeepsItsSystemsAndRevisionsThroughSaveAndLoad`.
+
+### RES-BELL-023 — Optimization of the design
+
+The bell is a design in the existing optimization framework, through an
+adapter registered with the others.
+- **Variables:** the drive frequency, the resonator's dimensions, each
+  layer's thickness and properties, the damping, the electrode's span, the
+  load. The transducer's material is a categorical variable over tabulated
+  ceramics. The source's place and strength, the fluid and signs are not
+  design variables.
+- **Quantities:** load power, conversion efficiency, capture ratio, voltage,
+  current, tip deflection, strain and stress, drive and resonance
+  frequencies, coupling, mass, piezoelectric volume, and on request the
+  half-power bandwidth and quality factor.
+- **Operating point:** each design is evaluated at its own power resonance,
+  or at the system's stated drive frequency.
+- **Trade-offs:** several objectives give a Pareto front; nothing is folded
+  into one score. The most powerful and the most efficient load are found
+  separately and differ.
+- **Manufacturing limits:** a stated minimum layer thickness, maximum length,
+  strain and mass become a constraint every problem must hold. In report
+  mode a violating design is evaluated and flagged. Relaxing the limits
+  silently is refused.
+- **Provenance:** every candidate records the model, the adapter and the
+  design snapshot. A chosen design is written into a project and kept as a
+  revision that names the optimization it came from.
+
+An optimized design is a prediction of the model, and every evaluation says
+so.
+*Verification:* `ElectricBellOptimization.TheAdapterOffersTheDesignAndItsFiguresOfMerit`, `-TheMostPowerfulAndTheMostEfficientLoadDiffer`, `-PowerAgainstMassGivesAParetoFront`, `-StatedLimitsAreRequiredAndTheMaterialIsAChoice`.

@@ -1,6 +1,7 @@
 #include "coupling/OptimizationRegistry.h"
 
 #include "acoustic_optimization/AcousticOptimization.h"
+#include "coupling/ElectricBellOptimization.h"
 #include "coupling/FunctionalAdapter.h"
 #include "coupling/MatterAdapter.h"
 #include "electromagnetics/EmOptimization.h"
@@ -15,6 +16,7 @@ void registerOptimizationAdapters(optimization::AdapterRegistry& registry)
     em::registerEmOptimization(registry);
     registerFunctionalOptimization(registry);
     registerMatterOptimization(registry);
+    registerBellOptimization(registry);
 }
 
 }  // namespace resonant::coupling
