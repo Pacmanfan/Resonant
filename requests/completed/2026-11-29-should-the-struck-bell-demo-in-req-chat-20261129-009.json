@@ -1,0 +1,96 @@
+{
+  "request_id": "REQ-CHAT-20261129-009",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-11-29T14:44:13-05:00",
+  "created_utc": "2026-11-29T19:44:13+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Should the struck-bell demo include a Helmholtz resonator between the bell and the cantilever, tuned to a bell partial so it amplifies the sound before it reaches the cantilever? Owner's answer: Yes, include it (bell -> sound -> Helmholtz resonator -> piezoelectric cantilever -> load).",
+  "file": "requests/inbox/2026-11-29-should-the-struck-bell-demo-in-req-chat-20261129-009.md",
+  "attachments": [],
+  "context": "Owner decision of 2026-11-29, taken after REQ-CHAT-20261129-006 (the struck hand bell, a767621) had passed its gate. REQ-CHAT-20261129-007 carried it but was rejected in error as a duplicate of a REQ-CHAT-20261129-008 that had been written only into a worktree's inbox (create_request.py run in a worktree) and then deleted, so 008 never existed in the shared record. This request carries the decision. Design agreed with the lead: the resonator's mouth flush in the wall at the old face position, the retuned cantilever in the cavity's back wall, the existing lumped Helmholtz model integrated in time from the mouth's pressure, tuned to the 793 Hz prime by the cavity length, one-way coupling stated; ledger through the resonator; Demonstration I (REQ-CHAT-20261128-048) shows it.",
+  "text_sha256": "7bf76e6d667602bd9dc04568d76a3faec2345e19c756557c518f89ad32522b2c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: no classifiable statement; recorded for investigation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000083"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T20:06:02.841298+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000083",
+        "at": "2026-11-29T20:06:02.621973+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "60b07f065102c304c9f8c422ea6b008d582e9051ee5875071747dccb4c2fcb38",
+        "test_runs": [
+          "20261129T145238-2107504"
+        ]
+      }
+    ]
+  }
+}
