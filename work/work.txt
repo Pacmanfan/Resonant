@@ -72,3 +72,4 @@ WORK-000070 | completed | The Living Wave Engine at the pace of its video: backg
 WORK-000072 | completed | The Electric Bell: analytical validation, numerical convergence and independent verification | completed/WORK-000072-the-electric-bell-analytical-validation.md | RES-BELL-016, RES-BELL-017 | VER-000068
 WORK-000074 | completed | The Electric Bell: the resonator resolved in space and the source's field on a grid | completed/WORK-000074-the-electric-bell-the-resonator-resolved.md | RES-BELL-018, RES-BELL-019 | VER-000069
 WORK-000076 | completed | The Electric Bell: parameter sweeps, resonance exploration and design revisions | completed/WORK-000076-the-electric-bell-parameter-sweeps-reson.md | RES-BELL-020, RES-BELL-021, RES-BELL-022 | VER-000071
+WORK-000077 | completed | The Electric Bell: optimization with the existing framework | completed/WORK-000077-the-electric-bell-optimization-with-the.md | RES-BELL-023 | VER-000074

@@ -614,6 +614,7 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | Parameter sweeps by path, of the drive frequency and of the material, at a fixed or re-tuned drive; refused values kept as invalid points (RES-BELL-020) | Tested | one-dimensional sweeps; reduced-order or modal; no rectifier |
 | Frequency response with resonances, half-power bandwidth and Q; open, shorted and loaded (RES-BELL-021) | Tested | |
 | Design revisions kept in the project, never overwritten, results recomputed when read; comparison of parameters, settings and results (RES-BELL-022) | Tested | |
+| The bell in the optimization framework: variables by parameter path and material, figures of merit as quantities, each design at its own power resonance or at the stated drive, Pareto trade-offs, stated limits as a required constraint, provenance into revisions (RES-BELL-023) | Tested | designs within the family of baffled layered cantilevers with a prescribed source; reduced-order or modal; an optimized design is a prediction |
 
 
 ## Experimental laboratory — `docs/requirements/laboratory.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`
