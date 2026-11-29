@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000063",
+ "runs": [
+  {
+   "at": "2026-11-29T15:40:13.750859+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000063",
+   "request": "2026-11-28-3-3-local-resonators-implement-req-chat-20261128-080.md",
+   "request_id": "REQ-CHAT-20261128-080",
+   "request_fingerprint": "dda15b2fb00e5e302e04a410d281ca0f9d16d8a6c9d0e3f23292e95c5d8b2e92",
+   "request_code_paths": [
+    "src/core/fdtd/FdtdGrid.cpp",
+    "src/core/fdtd/FdtdGrid.h",
+    "src/core/fdtd/FdtdRun.cpp",
+    "src/core/fdtd/FdtdRun.h",
+    "src/core/fdtd/StructureGrid.cpp",
+    "src/core/fdtd/StructureGrid.h",
+    "tests/core/test_structure_resonators.cpp"
+   ],
+   "test_runs": [
+    "20261129T101945-3827056"
+   ],
+   "evidence": [
+    "VER-000065"
+   ],
+   "head": "ac73b6bdf849b29cf143edd39a03991bd95d1a4a",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
