@@ -1,0 +1,193 @@
+{
+  "request_id": "REQ-CHAT-20261128-130",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:00-05:00",
+  "created_utc": "2026-11-28T16:52:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 12. Joint physical and control optimization\n\nExtend the optimization infrastructure to include both physical design and control strategy.\n\nThe optimizer should be able to evaluate a complete controlled physical system.\n\n## 12.1 Design variables\n\nPotential physical design variables:\n\n- Mass.\n- Stiffness.\n- Damping.\n- Resonator geometry.\n- Material architecture.\n- Transducer placement.\n- Coupling coefficients.\n- Tuning range.\n- Actuator configuration.\n\nPotential control variables:\n\n- PID gains.\n- State-feedback gains.\n- Tracking parameters.\n- Update interval.\n- Setpoint strategy.\n- Retuning thresholds.\n- Supervisory operating modes.\n\nOnly expose variables that the selected model actually supports.\n\n## 12.2 Objective functions\n\nSupport:\n\n- Maximum net useful energy.\n- Maximum net average power.\n- Maximum operating bandwidth.\n- Minimum response error.\n- Minimum control energy.\n- Minimum actuator activity.\n- Minimum peak stress.\n- Minimum settling time.\n- Maximum robustness.\n- Multiobjective tradeoffs.\n\n## 12.3 Constraints\n\nSupport constraints such as:\n\n- Maximum displacement.\n- Maximum stress.\n- Maximum strain.\n- Maximum actuator force.\n- Maximum tuning rate.\n- Maximum control voltage.\n- Maximum electrical current.\n- Minimum stability margin.\n- Maximum energy consumption.\n- Manufacturing constraints.\n\nThe optimizer must evaluate constraints against actual model outputs.\n\nDo not optimize a simplified objective and then present the result as an optimum of the full coupled system.\n\n## 12.4 Robust adaptive design\n\nEvaluate performance over a set of environmental scenarios.\n\nInclude:\n\n- Nominal conditions.\n- Frequency drift.\n- Material variation.\n- Measurement noise.\n- Actuator uncertainty.\n- Damping variation.\n- Excitation variability.\n\nWhere probabilistic analysis is implemented, document the probability distributions and assumptions.\n\nDistinguish worst-case optimization, scenario optimization, and probabilistic optimization.\n\n# 17. Experimental validation\n\nExtend the Experimental Laboratory to support nonlinear and adaptive-system validation.\n\nPotential measurements include:\n\n- Frequency-response sweeps at multiple amplitudes.\n- Transient response.\n- Resonance drift.\n- Hysteresis loops.\n- Displacement and acceleration.\n- Actuator response.\n- Controller output.\n- Sensor noise.\n- Electrical output.\n- Energy consumption.\n\nSupport comparison between:\n\n- Measured physical response.\n- Predicted linear response.\n- Predicted nonlinear response.\n- Open-loop behavior.\n- Closed-loop behavior.\n\nMaintain separate calibration and independent validation datasets.\n\nFor adaptive systems, preserve the time relationship between:\n\n- Input excitation.\n- Sensor measurements.\n- Estimated state.\n- Control command.\n- Actuator response.\n- Physical output.\n\nAccount for measurement latency and synchronization uncertainty.\n\nDo not claim a controller has been experimentally validated based solely on simulated measurements.\n\nWhere real hardware is unavailable, clearly label the workflow as simulation-based.",
+  "file": "requests/inbox/2026-11-28-12-joint-physical-and-control--req-chat-20261128-130.md",
+  "attachments": [],
+  "context": "Step 8 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): Joint optimization and experimental validation. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "ed9372bc54f95cb2380e155343848072702b70dd0e4625ba42174f50d34a68b8",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Joint physical and control optimization"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the optimization infrastructure to include both physical design and control strategy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the optimization infrastructure to include both physical design and control strategy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The optimizer should be able to evaluate a complete controlled physical system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Only expose variables that the selected model actually supports."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support constraints such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not optimize a simplified objective and then present the result as an optimum of the full coupled system."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Distinguish worst-case optimization, scenario optimization, and probabilistic optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the Experimental Laboratory to support nonlinear and adaptive-system validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support comparison between:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Account for measurement latency and synchronization uncertainty."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 2,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 17,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000085"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T21:14:33.047862+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000085",
+        "at": "2026-11-29T21:14:23.586252+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "ca807778630bfb6c218d7798e67268eb5f728d7df8b04f60f009bf2ef5b93726",
+        "test_runs": [
+          "20261129T155857-2682843"
+        ]
+      }
+    ]
+  }
+}

@@ -82,4 +82,5 @@ WORK-000081 | completed | Vector glyphs: arrows, cones, lines, ribbons and axes 
 WORK-000083 | completed | The struck bell: a Helmholtz resonator between the bell and the cantilever | completed/WORK-000083-the-struck-bell-a-helmholtz-resonator-be.md | RES-BELL-028 | VER-000080
 WORK-000073 | completed | REH-1A, the adaptive resonant energy harvester, with net useful energy | completed/WORK-000073-reh-1a-the-adaptive-resonant-energy-harv.md | RES-ADS-023, RES-ADS-024, RES-ADS-025 | VER-000081
 WORK-000086 | completed | The Helmholtz resonator and the cantilever solved together, two-way | completed/WORK-000086-the-helmholtz-resonator-and-the-cantilev.md | RES-BELL-028 | VER-000082
+WORK-000085 | completed | Joint physical and control optimization of adaptive systems | completed/WORK-000085-joint-physical-and-control-optimization.md | RES-ADS-026, RES-ADS-027 | VER-000083
 WORK-000087 | completed | The Electric Bell in the visualization engine | completed/WORK-000087-the-electric-bell-in-the-visualization-e.md | RES-BELL-029, RES-BELL-030 | VER-000084

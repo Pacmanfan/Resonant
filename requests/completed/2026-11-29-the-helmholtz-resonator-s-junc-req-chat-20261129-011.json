@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261129-011",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-11-29T15:07:10-05:00",
+  "created_utc": "2026-11-29T20:07:10+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The Helmholtz resonator's junction with the cantilever creates energy: with the reference struck bell the beam takes 843 nJ while the sound delivers 117 nJ at the mouth. The one-way coupling drives the beam with the cavity pressure but the beam's volume flow never loads the cavity; near the common 793 Hz resonance its dynamic compliance is about Q times the static 0.8 %. Required: two-way cavity-beam coupling (the cavity pressure from the net volume flow, the neck's minus the beam's swept volume velocity; the beam driven by that pressure; the neck driven by the mouth's minus the cavity's pressure with its radiation and viscous losses) and a junction test that the energy entering each stage equals what leaves the previous one.",
+  "file": "requests/inbox/2026-11-29-the-helmholtz-resonator-s-junc-req-chat-20261129-011.md",
+  "attachments": [],
+  "context": "Found by Pine (p30-demo) in REQ-CHAT-20261129-009 (23c8ea9, published before the lead's hold reached Willow); the lead requires the fix (MSG-a6f562bfb3).",
+  "text_sha256": "f834c29147d94a915d60ab25b66e3da570fd924119562260bb4b1d5d1b6a42c7",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "FEATURE",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override BUG accepted (text alone suggests FEATURE: request statement is framed as feature: creates, delivers)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "creates",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The Helmholtz resonator's junction with the cantilever creates energy: with the reference struck bell the beam takes 843 nJ while the sound delivers 117 nJ at the mouth."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "delivers",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The Helmholtz resonator's junction with the cantilever creates energy: with the reference struck bell the beam takes 843 nJ while the sound delivers 117 nJ at the mouth."
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "never loads",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The one-way coupling drives the beam with the cavity pressure but the beam's volume flow never loads the cavity; near the common 793 Hz resonance its dynamic compliance is about Q times the static 0.8"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000086"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T20:59:10.830448+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000086",
+        "at": "2026-11-29T20:59:10.585159+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b7e235e7e88f5444fa1e404e7bd84b3fc5a7a800afc918361b502d37a248c661",
+        "test_runs": [
+          "20261129T154623-2576966"
+        ]
+      }
+    ]
+  }
+}
