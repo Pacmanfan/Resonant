@@ -126,6 +126,7 @@ const std::vector<Reference>& registry()
     {"adaptive", "nonlinear-frequency-sweep", "NonlinearResponse.ContinuationFollowsTheBranchThroughItsTwoSaddleNodes", "independent-implementation", "", "the fold (jump) frequencies and the three amplitudes of the harmonic-balance Duffing response"},
     {"adaptive", "nonlinear-amplitude-sweep", "NonlinearResponse.AnAmplitudeSweepAboveResonanceIsHysteretic", "independent-implementation", "", "the fold forces of the harmonic-balance Duffing response"},
     {"adaptive", "stability", "Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues", "closed-form", "", "eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells"},
+    {"adaptive", "coupled-resonators", "EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold", "published-benchmark", "", "the self-trapping threshold A^2 = 16 kc / (3 alpha) of the discrete self-trapping dimer (Kenkre and Campbell 1986); the linear beat period"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;
