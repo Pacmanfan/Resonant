@@ -95,6 +95,7 @@ so they need no reference.
 | adaptive | `nonlinear-frequency-sweep` | independent-implementation | `NonlinearResponse.ContinuationFollowsTheBranchThroughItsTwoSaddleNodes` | the fold (jump) frequencies and the three amplitudes of the harmonic-balance Duffing response (REQ-CHAT-20261128-124) |
 | adaptive | `nonlinear-amplitude-sweep` | independent-implementation | `NonlinearResponse.AnAmplitudeSweepAboveResonanceIsHysteretic` | the fold forces of the harmonic-balance Duffing response (REQ-CHAT-20261128-124) |
 | adaptive | `stability` | closed-form | `Stability.EquilibriaOfADoubleWellHaveTheirClosedFormEigenvalues` | eigenvalues (-c +- sqrt(c^2 + 4k))/2 at the hilltop and (-c +- i sqrt(8k - c^2))/2 in the wells (REQ-CHAT-20261128-124) |
+| adaptive | `coupled-resonators` | published-benchmark | `EnergyTransfer.CoupledDuffingOscillatorsSelfTrapAboveTheDimerThreshold` | the self-trapping threshold A^2 = 16 kc / (3 alpha) of the discrete self-trapping dimer (Kenkre and Campbell 1986); the linear beat period (REQ-CHAT-20261128-125) |
 
 ## Gaps
 
