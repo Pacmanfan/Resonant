@@ -102,6 +102,52 @@ propagation analysis uses the finite structure.
 answers "which cell, which region, which material" for a point. That is what
 solvers and displays query.
 
+## Materials (`CellAssembly.h`, `src/core/acoustics/StructureMaterials.h`)
+
+A structure refers to materials of the project's library by id (or name) and
+never copies their values. A reference can be given at five levels:
+
+| Level | Reaches |
+|---|---|
+| `cell` | the background (matrix) of the cells |
+| `region` | the region with the given id |
+| `inclusion` | the regions of role inclusion or resonator (one by id, or all) |
+| `layer` | the regions of role layer (one by id, or all) |
+| `interface` | the interface with the given id |
+
+Each assignment applies to every cell or to one cell. Assignments are applied
+in order, after gradings and defects, on top of the references the cell
+already has: a later assignment wins.
+
+The acoustic domain resolves the references
+(`acoustics::resolveStructureMaterials`). For each material it gives the
+density, the speed of sound and the attenuation at a stated frequency, and:
+
+- **provenance:** of each value, and the least certain one among them
+  (measured, manufacturer, database, literature, fitted, computed,
+  homogenized, theoretical, surrogate, illustrative, in that order);
+- **uncertainty:** the standard uncertainty of each value where the library
+  states one, propagated to the impedance `Z = rho c` and the bulk modulus
+  `K = rho c^2` as independent first-order terms;
+- **frequency dependence:** a value with a frequency table is read at the
+  stated frequency. A time-domain run uses that one value for every frequency
+  of its signal, and the result says so. A value used outside its stated
+  range or outside its table is flagged;
+- **uses:** which material is used at which level, and in how many cells.
+
+Limits, stated in every result:
+
+- acoustic properties are isotropic scalars; an anisotropic material is not
+  represented;
+- interface materials are listed for traceability; the acoustic solvers apply
+  continuity of pressure and normal velocity and model no interface layer;
+- a region with treatment `rigid` or `pressure-release` carries no material
+  properties.
+
+An unknown reference, a material without acoustic density and sound speed,
+and a region with neither a material nor a treatment are refused, with the
+place where they are used.
+
 ## Where a structure lives in a project
 
 A structure is a functional structure of the project (ADR-000221): its

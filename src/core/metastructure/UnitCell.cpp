@@ -31,14 +31,6 @@ double planeSpacing(const Lattice& l, int axis)
     return b > 0.0 ? 2.0 * kPi / b : 0.0;
 }
 
-double shortestSpacing(const Lattice& l)
-{
-    double s = planeSpacing(l, 0);
-    for (int i = 1; i < l.dimensions; ++i)
-        s = std::min(s, planeSpacing(l, i));
-    return s;
-}
-
 int defaultSamples(const Lattice& l, int requested)
 {
     if (requested > 0)
@@ -421,23 +413,23 @@ Result<double> UnitCell::parameter(std::string_view key) const
     if (key == "lattice.b" && lattice.dimensions > 1) return lattice.vectors[1].norm();
     if (key == "orientation") return orientation;
     if (key == "thickness") return thickness;
-    std::string_view kind, rid, name;
-    if (splitKey(key, kind, rid, name)) {
+    std::string_view kind, rid, field;
+    if (splitKey(key, kind, rid, field)) {
         if (kind == "region") {
             if (const CellRegion* r = region(rid)) {
                 double scale = 1.0;
                 Shape copy = r->shape;
-                if (const double* f = shapeField(copy, name, scale))
+                if (const double* f = shapeField(copy, field, scale))
                     return *f * scale;
             }
         } else if (kind == "resonator") {
             if (const EmbeddedResonator* r = resonator(rid))
-                if (auto it = r->parameters.find(std::string(name)); it != r->parameters.end())
+                if (auto it = r->parameters.find(std::string(field)); it != r->parameters.end())
                     return it->second;
         } else if (kind == "interface") {
             for (const CellInterface& i : interfaces)
                 if (i.id == rid)
-                    if (auto it = i.parameters.find(std::string(name)); it != i.parameters.end())
+                    if (auto it = i.parameters.find(std::string(field)); it != i.parameters.end())
                         return it->second;
         }
     }
@@ -496,13 +488,13 @@ Status UnitCell::setParameter(std::string_view key, double value)
         thickness = value;
         return Status::success();
     }
-    std::string_view kind, rid, name;
-    if (splitKey(key, kind, rid, name)) {
+    std::string_view kind, rid, field;
+    if (splitKey(key, kind, rid, field)) {
         if (kind == "region") {
             if (CellRegion* r = region(rid)) {
                 double scale = 1.0;
-                if (double* f = shapeField(r->shape, name, scale)) {
-                    const bool length = name == "radius" || name == "innerRadius" || name == "width" || name == "height";
+                if (double* f = shapeField(r->shape, field, scale)) {
+                    const bool length = field == "radius" || field == "innerRadius" || field == "width" || field == "height";
                     if (length && value < 0.0)
                         return Status::failure("'" + std::string(key) + "' cannot be negative");
                     *f = value / scale;
@@ -512,14 +504,14 @@ Status UnitCell::setParameter(std::string_view key, double value)
         } else if (kind == "resonator") {
             for (EmbeddedResonator& r : resonators)
                 if (r.id == rid)
-                    if (auto it = r.parameters.find(std::string(name)); it != r.parameters.end()) {
+                    if (auto it = r.parameters.find(std::string(field)); it != r.parameters.end()) {
                         it->second = value;
                         return Status::success();
                     }
         } else if (kind == "interface") {
             for (CellInterface& i : interfaces)
                 if (i.id == rid)
-                    if (auto it = i.parameters.find(std::string(name)); it != i.parameters.end()) {
+                    if (auto it = i.parameters.find(std::string(field)); it != i.parameters.end()) {
                         it->second = value;
                         return Status::success();
                     }
@@ -534,20 +526,20 @@ std::string UnitCell::parameterUnit(std::string_view key) const
         return "m";
     if (key == "orientation")
         return "rad";
-    std::string_view kind, rid, name;
-    if (!splitKey(key, kind, rid, name))
+    std::string_view kind, rid, field;
+    if (!splitKey(key, kind, rid, field))
         return "";
     if (kind == "region") {
-        if (name == "rotation" || name == "openingAngle")
+        if (field == "rotation" || field == "openingAngle")
             return "rad";
-        if (name == "from" || name == "to")
+        if (field == "from" || field == "to")
             return "1";
         return "m";
     }
     static const std::map<std::string, std::string, std::less<>> units{
         {"mass", "kg"}, {"stiffness", "N/m"}, {"damping", "N s/m"}, {"cavityVolume", "m^3"}, {"neckArea", "m^2"}, {"neckLength", "m"},
         {"area", "m^2"}, {"length", "m"}, {"impedance", "Pa s/m"}, {"lossFactor", "1"}};
-    const auto it = units.find(name);
+    const auto it = units.find(field);
     return it == units.end() ? "" : it->second;
 }
 

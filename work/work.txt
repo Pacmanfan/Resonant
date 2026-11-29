@@ -42,3 +42,4 @@ WORK-000037 | completed | Independent references, dimensional and conservation c
 WORK-000038 | completed | Engineered wave structures: architecture audit and physical requirements | completed/WORK-000038-engineered-wave-structures-architecture.md | RES-META-013, RES-META-014 | VER-000040
 WORK-000039 | completed | Prompt 32 baseline: the architected-material engineering audit, the scope by part and the plan of twenty requests | completed/WORK-000039-prompt-32-baseline-the-architected-mater.md | RES-FAM-028, RES-FAM-029 | VER-000041
 WORK-000042 | completed | Unit-cell and periodic geometry model for engineered wave structures | completed/WORK-000042-unit-cell-and-periodic-geometry-model-fo.md | RES-META-015, RES-META-016 | VER-000042
+WORK-000046 | completed | Material assignment for engineered wave structures, with provenance and uncertainty | completed/WORK-000046-material-assignment-for-engineered-wave.md | RES-META-017 | VER-000045

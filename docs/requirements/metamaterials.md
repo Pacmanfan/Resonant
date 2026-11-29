@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..016`
+**Owner of:** `RES-META-001..017`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -178,3 +178,25 @@ never confused. Every resolved cell is validated, and a finding names the
 cell. Counts and grading values are design parameters like the cell's own.
 Cells and assemblies round-trip through JSON without loss.
 *Verification:* `CellAssembly.*` (`tests/core/test_metastructure_model.cpp`).
+
+### RES-META-017 — Material assignment by level, with provenance and uncertainty
+
+Materials are assigned to an engineered wave structure at cell level (the
+background of a cell), region level, inclusion level, layer level and
+interface level, for every cell or for one cell; assignments are applied in
+order on top of the cell's own references, so a later one wins. A structure
+holds references to the project's material library and never copies values.
+A wave domain resolves them into its own properties: the acoustic view gives
+density, speed of sound and attenuation at a stated frequency with, for each
+value, its provenance and its standard uncertainty where the library states
+one, the least certain provenance among the values used, and uncertainties
+propagated to the impedance and the bulk modulus. Frequency-dependent values
+are read at the stated frequency, and the result says that a time-domain run
+uses that one value across its bandwidth and when a value is used outside
+its stated range or its table. What the acoustic solvers cannot represent is
+said in the result, never approximated silently: anisotropic properties (the
+acoustic properties are isotropic scalars) and interface layers (interface
+materials are listed for traceability; the solvers apply continuity). An
+unknown reference, a material without acoustic properties and a region
+without material or treatment are refused, naming where they are used.
+*Verification:* `StructureMaterials.*` (`tests/core/test_metastructure_materials.cpp`).

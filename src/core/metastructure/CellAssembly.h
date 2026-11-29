@@ -3,7 +3,8 @@
 // Assemblies of unit cells (RES-META-016): a finite periodic structure of
 // counted cells with defects (missing, modified or replaced cells), graded
 // parameters and graded cell dimensions, and explicitly placed cells for
-// structures that are not periodic.
+// structures that are not periodic; and materials assigned by level (cell,
+// region, inclusion, layer, interface).
 //
 // A finite assembly is a physical structure with ends; the infinite periodic
 // medium is an approximation in which only the cell matters. The two are
@@ -39,6 +40,21 @@ struct Grading {
 
     // The value for cell `index` of `count`.
     double valueAt(int index, int count) const;
+};
+
+// A material given to part of an assembly (RES-META-017). Assignments are applied in order after the
+// gradings and defects, so a later one wins over an earlier one and all win over the cell's own references.
+//   level "cell"       the background (matrix) of the cells
+//   level "region"     the region with id `target`
+//   level "inclusion"  regions of role inclusion or resonator: the one with id `target`, or all when it is empty
+//   level "layer"      regions of role layer: the one with id `target`, or all when it is empty
+//   level "interface"  the interface with id `target`
+struct MaterialAssignment {
+    std::string level = "region";
+    std::string target;
+    std::optional<std::array<int, 3>> cell;  // only this cell; unset: every cell
+    std::string materialId;
+    std::string note;
 };
 
 enum class Periodicity {
@@ -106,11 +122,12 @@ struct Assembly {
     Vec3 origin = Vec3::Zero();          // m, corner of cell (0, 0, 0)
     std::vector<CellDefect> defects;
     std::vector<Grading> gradings;
+    std::vector<MaterialAssignment> assignments;  // materials by level, on top of the cell's own references
     std::vector<PlacedCell> placed;      // cells outside the periodic arrangement
     Periodicity periodicity = Periodicity::Finite;
 
     size_t cellCount() const;
-    // Cell (i, j, k) with the gradings, then the defects applied.
+    // Cell (i, j, k) with the gradings, then the defects, then the material assignments applied.
     Result<UnitCell> cellAt(int i, int j = 0, int k = 0) const;
     // Structure checks: the cell, counts, defects inside the assembly and naming real parameters, gradings
     // that keep the cells tiling, every resolved cell valid (with its index in the message).

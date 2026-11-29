@@ -162,6 +162,28 @@ Result<UnitCell> Assembly::cellAt(int i, int j, int k) const
         }
         }
     }
+    for (const MaterialAssignment& m : assignments) {
+        if (m.cell && *m.cell != index)
+            continue;
+        if (m.level == "cell") {
+            c.matrixMaterialId = m.materialId;
+        } else if (m.level == "interface") {
+            for (CellInterface& f : c.interfaces)
+                if (f.id == m.target)
+                    f.materialId = m.materialId;
+        } else {
+            for (CellRegion& r : c.regions) {
+                const bool role = m.level == "region" || (m.level == "inclusion" && (r.role == RegionRole::Inclusion || r.role == RegionRole::Resonator)) ||
+                                  (m.level == "layer" && r.role == RegionRole::Layer);
+                const bool named = m.level == "region" ? r.id == m.target : (m.target.empty() || r.id == m.target);
+                if (role && named) {
+                    r.materialId = m.materialId;
+                    if (r.role == RegionRole::Void)
+                        r.role = RegionRole::Inclusion;  // a void that is given a material is no longer a void
+                }
+            }
+        }
+    }
     return c;
 }
 
@@ -329,6 +351,41 @@ std::vector<CellIssue> Assembly::validate() const
         if (g.profile == GradingProfile::Power && !(g.exponent > 0.0))
             error("grading.exponent", "grading of '" + g.parameter + "': the exponent must be positive");
     }
+    for (const MaterialAssignment& m : assignments) {
+        static const std::set<std::string> levels{"cell", "region", "inclusion", "layer", "interface"};
+        if (!levels.count(m.level)) {
+            error("assignment.level", "material assignment: unknown level '" + m.level + "' (cell, region, inclusion, layer, interface)");
+            continue;
+        }
+        if (m.materialId.empty())
+            error("assignment.material", "a material assignment at level '" + m.level + "' names no material");
+        if (m.cell) {
+            bool in = true;
+            for (int a = 0; a < 3; ++a)
+                in = in && (*m.cell)[static_cast<size_t>(a)] >= 0 && (*m.cell)[static_cast<size_t>(a)] < counts[static_cast<size_t>(a)];
+            if (!in)
+                error("assignment.cell", "a material assignment names a cell outside the assembly");
+        }
+        // The target must exist in the cell it applies to (the assembly's cell, or the replacement at that position).
+        const UnitCell* where = &cell;
+        if (m.cell)
+            for (const CellDefect& d : defects)
+                if (d.index == *m.cell && d.kind == DefectKind::Replaced && d.replacement)
+                    where = &*d.replacement;
+        bool found = m.level == "cell";
+        if (m.level == "interface") {
+            for (const CellInterface& f : where->interfaces)
+                found = found || f.id == m.target;
+        } else if (m.level != "cell") {
+            for (const CellRegion& r : where->regions) {
+                const bool role = m.level == "region" || (m.level == "inclusion" && (r.role == RegionRole::Inclusion || r.role == RegionRole::Resonator)) ||
+                                  (m.level == "layer" && r.role == RegionRole::Layer);
+                found = found || (role && (m.level == "region" ? r.id == m.target : (m.target.empty() || r.id == m.target)));
+            }
+        }
+        if (!found)
+            error("assignment.target", "material assignment at level '" + m.level + "': nothing named '" + m.target + "' of that level in the cell");
+    }
     for (const CellIssue& i : issues)
         if (i.severity == "error")
             return issues;
@@ -391,12 +448,12 @@ Result<double> Assembly::parameter(std::string_view key) const
     if (key.starts_with("grading/")) {
         const size_t slash = key.rfind('/');
         const std::string n(key.substr(8, slash - 8));
-        const std::string_view name = key.substr(slash + 1);
+        const std::string_view field = key.substr(slash + 1);
         if (!n.empty() && std::all_of(n.begin(), n.end(), [](char c) { return c >= '0' && c <= '9'; }) && std::stoul(n) < gradings.size()) {
             const Grading& g = gradings[std::stoul(n)];
-            if (name == "start") return g.start;
-            if (name == "end") return g.end;
-            if (name == "exponent") return g.exponent;
+            if (field == "start") return g.start;
+            if (field == "end") return g.end;
+            if (field == "exponent") return g.exponent;
         }
         return Result<double>::failure("the assembly has no parameter '" + std::string(key) + "'");
     }
@@ -414,12 +471,12 @@ Status Assembly::setParameter(std::string_view key, double value)
     if (key.starts_with("grading/")) {
         const size_t slash = key.rfind('/');
         const std::string n(key.substr(8, slash - 8));
-        const std::string_view name = key.substr(slash + 1);
+        const std::string_view field = key.substr(slash + 1);
         if (!n.empty() && std::all_of(n.begin(), n.end(), [](char c) { return c >= '0' && c <= '9'; }) && std::stoul(n) < gradings.size()) {
             Grading& g = gradings[std::stoul(n)];
-            if (name == "start") { g.start = value; return Status::success(); }
-            if (name == "end") { g.end = value; return Status::success(); }
-            if (name == "exponent") { g.exponent = value; return Status::success(); }
+            if (field == "start") { g.start = value; return Status::success(); }
+            if (field == "end") { g.end = value; return Status::success(); }
+            if (field == "exponent") { g.exponent = value; return Status::success(); }
         }
         return Status::failure("the assembly has no parameter '" + std::string(key) + "'");
     }
@@ -452,11 +509,20 @@ json Assembly::toJson() const
             j["exponent"] = g.exponent;
         gs.push_back(j);
     }
+    json as = json::array();
+    for (const MaterialAssignment& m : assignments) {
+        json j{{"level", m.level}, {"target", m.target}, {"material", m.materialId}};
+        if (m.cell)
+            j["cell"] = *m.cell;
+        if (!m.note.empty())
+            j["note"] = m.note;
+        as.push_back(j);
+    }
     json ps = json::array();
     for (const PlacedCell& p : placed)
         ps.push_back({{"origin", vecJson(p.origin)}, {"cell", p.cell.toJson()}});
     return {{"id", id}, {"name", name}, {"cell", cell.toJson()}, {"counts", counts}, {"origin", vecJson(origin)}, {"defects", ds},
-            {"gradings", gs}, {"placed", ps}, {"periodicity", std::string(toString(periodicity))}};
+            {"gradings", gs}, {"assignments", as}, {"placed", ps}, {"periodicity", std::string(toString(periodicity))}};
 }
 
 Result<Assembly> Assembly::fromJson(const json& value)
@@ -544,6 +610,21 @@ Result<Assembly> Assembly::fromJson(const json& value)
             grading.symmetric = g.value("symmetric", false);
             grading.table = g.value("table", std::vector<double>{});
             a.gradings.push_back(std::move(grading));
+        }
+        const json assignments = value.value("assignments", json::array());
+        for (const json& m : assignments) {
+            MaterialAssignment assignment;
+            assignment.level = m.value("level", std::string("region"));
+            assignment.target = m.value("target", std::string());
+            assignment.materialId = m.value("material", std::string());
+            assignment.note = m.value("note", std::string());
+            if (m.contains("cell")) {
+                std::array<int, 3> index{0, 0, 0};
+                if (!readIndex(m["cell"], index, 0))
+                    return R::failure("a material assignment's cell is an index of one to three whole numbers");
+                assignment.cell = index;
+            }
+            a.assignments.push_back(std::move(assignment));
         }
         const json placed = value.value("placed", json::array());
         for (const json& p : placed) {
