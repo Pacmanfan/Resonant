@@ -72,15 +72,15 @@
   {
    "id": "energy-redistribution",
    "title": "Where the energy goes",
-   "status": "missing",
+   "status": "available",
    "capabilities": [
     {
-     "kind": "none",
-     "id": ""
+     "kind": "functional-analysis",
+     "id": "acoustic.structure-transmission"
     }
    ],
-   "needed": "an accounting adapter for the full-wave field (incident, focused, scattered and absorbed energy); no full-wave ledger exists",
-   "request": "a later accounting request"
+   "needed": "",
+   "request": ""
   }
  ],
  "supports": {
@@ -109,8 +109,8 @@
    "how": "the laboratory compares measured fields after a frame transform (RES-LAB-005); no measured metamaterial field exists, and none is synthesized"
   },
   "energy-accounting": {
-   "status": "missing",
-   "how": "no ledger for full-wave fields"
+   "status": "available",
+   "how": "the full-wave solver audits the energy of a box step by step (source work, flux through each face, absorption, resonators, stored); the incident energy of a pulse is split into reflected, transmitted, absorbed, taken by resonators and stored, with the residual reported, and given as a ledger (acoustic.structure-transmission)"
   },
   "exportable-results": {
    "status": "available",

@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000101",
+ "runs": [
+  {
+   "at": "2026-11-30T04:17:49.100998+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000101",
+   "request": "2026-11-28-4-1-explicit-microstructure-al-req-chat-20261128-100.md",
+   "request_id": "REQ-CHAT-20261128-100",
+   "request_fingerprint": "163090c99543fd645ccd556bd62438a786731bb97b2be8741ad9282dc060827b",
+   "request_code_paths": [
+    "src/core/coupling/MatterMicrostructure.cpp",
+    "src/core/coupling/MatterMicrostructure.h",
+    "src/core/multiscale/PotentialHomogenization.cpp",
+    "src/core/multiscale/PotentialHomogenization.h",
+    "src/core/multiscale/Resolution.cpp",
+    "src/core/multiscale/Resolution.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_services.cpp",
+    "tests/core/test_microstructure_resolution.cpp"
+   ],
+   "test_runs": [
+    "20261129T224819-2251459"
+   ],
+   "evidence": [
+    "VER-000100"
+   ],
+   "head": "637c1db7d2a9eabbf6e309e61d53eb1b6a82d827",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

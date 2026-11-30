@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000103",
+ "runs": [
+  {
+   "at": "2026-11-30T05:07:47.523598+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000103",
+   "request": "2026-11-28-prompt-33-resonant-energy-harv-req-chat-20261128-114.md",
+   "request_id": "REQ-CHAT-20261128-114",
+   "request_fingerprint": "bfaee143b9e595f50bfb25930513cc0a6e6994a6c698b1a4eb89862fcb4fa7c7",
+   "request_code_paths": [
+    "src/core/coupling/EnergyHarvester.cpp",
+    "src/core/coupling/EnergyHarvester.h",
+    "src/core/coupling/EnergyHarvesterWorkspace.cpp",
+    "src/core/coupling/EnergyHarvesterWorkspace.h",
+    "tests/core/test_energy_harvester.cpp"
+   ],
+   "test_runs": [
+    "20261129T234447-2964594"
+   ],
+   "evidence": [
+    "VER-000103"
+   ],
+   "head": "994bace42d475bc1be341c44c2166ed7c523b763",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "20 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

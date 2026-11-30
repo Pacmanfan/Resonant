@@ -206,6 +206,8 @@ TOOLS: Dict[str, ToolSpec] = {
     "set_adaptive_study": ToolSpec("AdaptiveSystemsService.SetAdaptiveStudy", "modify"),
     "delete_adaptive_study": ToolSpec("AdaptiveSystemsService.DeleteAdaptiveStudy", "modify"),
     "get_adaptive_views": ToolSpec("AdaptiveSystemsService.GetAdaptiveViews", "read"),
+    "describe_physical_computing": ToolSpec("PhysicalComputingService.DescribePhysicalComputing", "read"),
+    "validate_physical_computing_design": ToolSpec("PhysicalComputingService.ValidatePhysicalComputingDesign", "read"),
     "create_primitive": ToolSpec("GeometryService.CreatePrimitive", "modify"),
     "update_geometry_parameters": ToolSpec("GeometryService.UpdateGeometryParameters", "modify"),
     "update_object": ToolSpec("SceneService.UpdateObject", "modify"),

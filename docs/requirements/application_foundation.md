@@ -17,7 +17,7 @@ in Debug and Release, with compiler warnings enabled and none suppressed for
 Resonant's own code, and launches. Subsystems are separate modules: core
 (foundation, scene, geometry, materials, commands, project, simulation),
 render, app. The core data model does not depend on Qt or OpenGL.
-*Verification:* suites `core`, `app`, `cmake` (`tools/verify_cmake_build.sh`), `layering` (`tools/check_layering.py`).
+*Verification:* suites `core`, `app`, `cmake` (`tools/verify_cmake_build.sh`; tier t3 and periodically on master, ADR-000277), `layering` (`tools/check_layering.py`).
 
 ### RES-APP-002 — Workspace
 
@@ -188,7 +188,21 @@ operations are reported, never swallowed.
 
 GoogleTest suites cover the core without a display or an OpenGL context,
 and the rendering and application layers separately on a display.
-*Verification:* suite `core` (tier t1), suite `app` (tier t2).
+
+Test runs that overlap (another worktree's, the CMake verification's)
+never share their settings or application data (amended by
+REQ-CHAT-20261129-012). Qt's test mode puts the application's settings
+under `$HOME/.qttest`, one location for every run on the machine, so each
+application-test process keeps its settings in a directory of its own, and
+the CMake verification runs CTest with a private home and private XDG
+directories of its own run, outside the source tree (a user's files kept
+under the home never land among the sources; the user's Python packages
+stay importable).
+*Verification:* suite `core` (tier t1), suite `app` (tier t2);
+`TestRunnerIsolation.ConcurrentRunsDoNotShareSettings` (a second copy of
+the runner, started while the first holds a value, clears and writes its
+settings as every run does at start; the first run's value survives);
+suite `cmake` (`tools/verify_cmake_build.sh`).
 
 ### RES-APP-020 — Honest status
 

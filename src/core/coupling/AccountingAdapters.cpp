@@ -905,4 +905,68 @@ Result<Ledger> materialStateLedger(const json& run, double T0)
     return l;
 }
 
+Result<Ledger> fullWaveLedger(const fdtd::PlaneWaveSpectrum& x, const std::string& title)
+{
+    using R = Result<Ledger>;
+    const fdtd::PlaneWaveEnergy& e = x.energy;
+    if (!e.available)
+        return R::failure("the experiment carries no energy audit (it needs the CPU backend and energyBalance)");
+    if (!(e.incident > 0.0))
+        return R::failure("the experiment's incident energy is zero");
+    Ledger l;
+    l.id = "full-wave";
+    l.title = title;
+    l.sourceKind = "full-wave plane-wave experiment";
+    l.solver = "acoustic.fdtd.staggered";
+    l.solverVersion = "1";
+    l.basis = acc::Basis::Interval;
+    l.t0 = 0.0;
+    l.t1 = x.duration;
+    l.per = "m";
+    l.entities.push_back(entity("wave.incident", "Incident pulse", EntityKind::Source, "acoustic"));
+    l.entities.push_back(entity("wave.reflected", "Reflected waves", EntityKind::Environment, "acoustic"));
+    l.entities.push_back(entity("wave.transmitted", "Transmitted waves (every order)", EntityKind::Environment, "acoustic"));
+    l.entities.push_back(entity("field", "Field between the measuring planes", EntityKind::Field, "acoustic"));
+    l.entities.push_back(entity("heat", "Heat (attenuation of the fluids)", EntityKind::Sink, "thermal"));
+    Exchange in = scalar("incident", "wave.incident", "field", Family::Energy, "radiation", "incident plane-wave pulse", e.incident);
+    in.method = "the energy that entered the box of the empty duct through its front face (the solver's audit)";
+    Exchange re = scalar("reflected", "field", "wave.reflected", Family::Energy, "radiation", "reflection and back-scattering", e.reflected);
+    re.method = "incident minus the net inflow through the front face with the structure";
+    Exchange tr = scalar("transmitted", "field", "wave.transmitted", Family::Energy, "radiation", "transmission", e.transmitted);
+    tr.method = "the energy that left through the rear face (the solver's audit)";
+    Exchange ab = scalar("absorbed", "field", "heat", Family::Energy, "dissipation", "attenuation of the fluids", e.absorbed);
+    ab.method = "the per-cell loss of the scheme, summed over the box";
+    for (Exchange* y : {&in, &re, &tr, &ab})
+        l.exchanges.push_back(*y);
+    if (std::abs(e.sideWalls) > 0.0) {
+        l.entities.push_back(entity("walls", "Side faces", EntityKind::Environment, "acoustic"));
+        l.exchanges.push_back(scalar("side faces", "field", "walls", Family::Energy, "radiation", "flux through the side faces", e.sideWalls));
+    }
+    Holding field = scalarHolding("field energy", "field", Family::Energy, "acoustic (potential and kinetic)", 0.0, e.stored);
+    field.method = "the solver's energy of the box at the end of the run";
+    l.holdings.push_back(field);
+    if (x.resonators > 0) {
+        l.entities.push_back(entity("resonators", "Lumped resonators", EntityKind::Element, "acoustic"));
+        l.entities.push_back(entity("resonator.heat", "Heat (resonators' resistance)", EntityKind::Sink, "thermal"));
+        Exchange take = scalar("into resonators", "field", "resonators", Family::Energy, "transfer", "volume exchanged with the cells", e.intoResonators);
+        take.method = "the work of the cells on the resonators (the solver's audit)";
+        Exchange diss = scalar("resonator loss", "resonators", "resonator.heat", Family::Energy, "dissipation", "acoustic resistance", e.resonatorDissipated);
+        diss.method = "R U^2 with the mean flow of each step";
+        l.exchanges.push_back(take);
+        l.exchanges.push_back(diss);
+        Holding held = scalarHolding("resonator energy", "resonators", Family::Energy, "kinetic and elastic", 0.0, e.resonatorStored);
+        held.method = "M U^2 / 2 + q^2 / (2 C) at the end of the run";
+        l.holdings.push_back(held);
+        l.numerical.push_back({Family::Energy, "resonators", "second-order sum of the dissipated energy",
+                               std::abs(e.intoResonators - e.resonatorStored - e.resonatorDissipated)});
+    }
+    l.numerical.push_back({Family::Energy, "field", "residual of the box's audit", std::abs(e.residual)});
+    l.notes = {"amounts are per metre along the invariant direction (a two-dimensional run)",
+               "the incident energy is that of the same pulse in the empty duct: the one assumption of the split into incident and reflected",
+               "transmitted energy is counted in every scattering order; the spectra of the experiment hold the plane-wave order only"};
+    if (auto status = l.validate(); !status.ok())
+        return R::failure(status.message());
+    return l;
+}
+
 }  // namespace resonant::coupling

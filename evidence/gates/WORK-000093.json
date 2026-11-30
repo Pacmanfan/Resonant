@@ -1,0 +1,32 @@
+{
+ "work": "WORK-000093",
+ "runs": [
+  {
+   "at": "2026-11-30T03:23:48.373983+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000093",
+   "request": "2026-11-29-concurrent-ctest-runs-from-dif-req-chat-20261129-012.md",
+   "request_id": "REQ-CHAT-20261129-012",
+   "request_fingerprint": "a1aae2d8822309f00847a4ab785439d709b949e63a024afa4fddf229244b9b96",
+   "request_code_paths": [
+    "tests/app/main.cpp",
+    "tests/app/test_settings_isolation.cpp",
+    "tools/verify_cmake_build.sh"
+   ],
+   "test_runs": [
+    "20261129T220335-1809339"
+   ],
+   "evidence": [
+    "VER-000098"
+   ],
+   "head": "52fc369f2eac4a465c714ff29f6d4966dfc461df",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "11 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}
