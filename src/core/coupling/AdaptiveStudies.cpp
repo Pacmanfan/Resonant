@@ -202,6 +202,7 @@ std::vector<AdaptiveStudyKind> buildKinds()
     registerControlStudyKinds(kinds);
     registerSystemStudyKinds(kinds);
     registerHarvesterStudyKinds(kinds);
+    registerReferenceStudyKinds(kinds);
     return kinds;
 }
 

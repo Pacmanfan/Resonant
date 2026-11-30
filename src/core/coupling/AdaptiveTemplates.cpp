@@ -146,6 +146,8 @@ json adaptiveStudyTemplate(std::string_view kind)
                 {"duration", 12.0},
                 {"samples", 60}};
     }
+    if (kind == "ars-1")
+        return {{"kind", "ars-1"}, {"name", "ARS-1: adaptive resonance under variable excitation"}, {"depth", "cases"}, {"duration", 24.0}};
     return nullptr;
 }
 

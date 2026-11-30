@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025). The prompt's further parts are
-REQ-CHAT-20261128-016..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029). The prompt's further parts are
+REQ-CHAT-20261128-017..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -356,3 +356,45 @@ transfer function makes transparent without changing the picture; the layer
 reports the GPU memory it holds. Progressive refinement is not implemented.
 *Verification:* `VolumeRender.EmptySpaceSkippingDoesNotChangeThePicture`,
 `VolumeRender.AUniformMediumHasTheEmissionAbsorptionColourOfItsExtinctionPerMetre` (pointer identity).
+
+
+## Particles (Part V; REQ-CHAT-20261128-016, ADR-000257)
+
+### RES-VIS-026 — The instant shown is a recorded one unless interpolation is allowed
+
+A particle view (`visualization::particleView`) shows the population at a
+recorded frame (the one at or before the time asked, the time shown stated),
+or between two frames by linear interpolation only when the dataset allows it
+(linear interpolation and particles that keep their identity). Reverse
+playback and scrubbing read earlier frames.
+*Verification:* `VisualizationParticles.TheInstantShownIsARecordedFrameUnlessInterpolationIsAllowed`.
+
+### RES-VIS-027 — Encodings by attribute
+
+Colour by any scalar attribute, the magnitude of a vector attribute or the
+species (categories); size by an attribute with a stated scale; opacity by
+the local number density (with the rule stated); direction from a vector
+attribute (particles at rest have none and are counted); trails from the
+recorded positions of earlier frames (only for particles that keep their
+identity); a display limit keeps every n-th particle and says so. Simulated
+particles and visualization tracers are told apart in the view.
+*Verification:* `VisualizationParticles.EncodingsMapAttributesWithTheirUnits`,
+`VisualizationParticles.OpacityByDensityTrailsAndTheDisplayLimit`.
+
+### RES-VIS-028 — A GPU particle renderer without an object per particle
+
+`render::ParticleLayer` draws a view as one instanced draw: sphere impostors
+written at their true depth, flat discs, screen-sized points or streaks along
+the direction; colour through the scale's table (or the categories' colours),
+per-particle radius and opacity, fading trails; directional and custom glyph
+shapes through the glyph layer (`render::particleGlyphs`). The GPU time of the
+draw is measured with timer queries (read a frame later, never stalling).
+200 000 particles are one draw; how long it takes is measured on the GPU it
+runs on, never claimed beyond what was measured (the benchmarks are Part XVI's).
+*Verification:* `ParticleRender.*` (tests/app/test_particle_render.cpp).
+
+### RES-VIS-029 — Inspection and selection
+
+Every attribute of one particle with its unit and labels (`inspectParticle`),
+and the front-most particle within a tolerance of a ray (`pickParticle`).
+*Verification:* `VisualizationParticles.InspectionReadsEveryAttributeAndARayPicksTheFrontParticle`.

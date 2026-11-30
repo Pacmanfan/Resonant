@@ -513,6 +513,8 @@ Each capability is reported as fully implemented, implemented with limitations, 
 | Mode inspection: field on the cell, pressure and energy shares, participation ratio, group velocity, mirror parity, classification with evidence | Tested | implemented with limitations: 1D and 2D cells; parity only for wavevectors along a mirror line of the cell; a classification is withheld ("unclassified") when the numbers do not support one |
 | Local resonators coupled to the full-wave field: Helmholtz, mass-spring and membrane resonators of a unit cell as lumped elements attached to grid cells; energy of field and resonator (RES-META-022) | Tested | implemented with limitations: lumped (the element small against the wavelength), CPU backend only, verified in 2D ducts against the side-branch closed form and a transfer-matrix array; viscous and radiation losses only as a stated resistance or loss factor; a side branch is built as geometry |
 | Resonators resolved as geometry (cavities with necks, open rings as rigid regions) | Partial | the cell describes them and the full-wave solver computes them like any rigid region; their resonance frequencies are not validated against end-correction formulas |
+| Waves through finite structures: plane-wave experiment in the full-wave solver, reflected / transmitted / remainder spectra, mirror walls for an infinitely wide slab, residual energy reported (RES-META-023) | Tested | implemented with limitations: 2D, normal incidence, lattices along the axes (chain, square, rectangular); above the duct's cross-mode cut-off only the plane-wave order is measured and the remainder is labelled accordingly |
+| Oblique incidence and angular distribution of scattered waves from a finite structure | Missing | not implemented: the experiment is at normal incidence and measures the plane-wave order only; the directions of reflected and transmitted waves and their angular distribution are not computed |
 | Bloch-periodic faces in the full-wave solver | Missing | not implemented: band structures come from the plane-wave expansion; the full-wave solver checks finite structures |
 | Elastic waves in engineered structures (shear, flexural band structures of continua) | Missing | not implemented: the mechanical domain has structural elements and the one-dimensional periodic rod; no elastic metamaterial field solver is claimed |
 
@@ -714,6 +716,9 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), 
 | Each family's own relations with direction, validity and source; a feature's fraction from its family (RES-FAM-036) | 2 | first-order relations for slender members; conduction checked against the voxelized cells; stiffness relations are cited, and checked by the elastic homogenization of a later request |
 | Unidirectional fibre laminae (rule of mixtures, Halpin-Tsai) as in-plane orthotropic sets turned by the layer's angle (RES-FAM-037) | 2 | isotropic fibres and matrix; semi-empirical above a fibre fraction of about 0.6; no woven or random-mat models |
 | Declared functions classed as measurable, stated, intent or label; twelve function kinds with their measuring quantity (RES-FAM-038) | 1 | acoustic absorption of a stack has no analysis here: such a target is reported as stated, not measurable |
+| Grading functions: polynomial, layered steps, user-defined expressions, sums and products of fields, and a geometry-driven measure (distance from the nearest surface); read by every stack analysis (RES-FAM-039) | 1 | along one axis; a combination's terms share its axis; tensor gradings stay the material fields' frames and profiles |
+| Orientation fields through a layer, principal directions, tensor rotation and the symmetry class of a stiffness in its basis; the anisotropy of a region reported (RES-FAM-040) | 2 | symmetry axes turned away from the basis are not searched for; trigonal symmetry is not distinguished; an orientation field turns about the stack axis only |
+| Consistency checks that state the numerical finding and its physical meaning: tensors, in-plane constants, property ranges, units, orientations, continuity (RES-FAM-041) | 1 | nothing is repaired |
 
 ## Adaptive resonant systems (milestone 34) — `docs/requirements/adaptive_systems.md`, `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md`
 
@@ -746,6 +751,20 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), 
 | Scenario sets with per-scenario, mean and worst-case quantities; probabilistic evaluation through the framework's robust settings (RES-ADS-027) | 2 | scenarios are a stated finite list, not a distribution |
 | Views of adaptive studies: curves from the result's own numbers for every study kind, branches split by computed stability, Poincaré sections, one shared time with a read-out of every signal (RES-ADS-028) | 2 | data for the existing line plot; the visualization engine is not integrated: no 3D geometry, field, stress, strain or mode-shape display in step with the plots; no stability regions; dashed curves are drawn as points |
 | Adaptive Systems panel: a study from the kind's example, run, viewed, kept in the project; stored studies and views through the automation interface (RES-ADS-029) | 2 | the study is edited as JSON (no form per component, no block diagram); runs in the calling thread; results are not stored |
+| ARS-1, the reference study: REH-1A as fixed linear, passive nonlinear, actively tuned and adaptive coupled array under one documented environment; the table and the answers to its seven questions built from the runs (RES-ADS-030, -031) | 2 | lumped models; no peak stress; the acoustic stage is not modelled; stability judged from the simulated record, no margin; **not experimentally validated: no measured data** |
+| ARS-1 at full depth: sensitivity to stated variations, the drift rate the loop follows, the break-even drift span and control power (RES-ADS-032) | 2 | finite sets of variations, rates and spans, not distributions |
+
+## Programmable matter and reconfigurable wave structures (milestone 35) — `docs/requirements/programmable_structures.md`, `docs/architecture/PROGRAMMABLE_STRUCTURES_ARCHITECTURE.md`
+
+Each row is added by the stage that delivers it (REQ-CHAT-20261128-133..142), with its category (1 to 5). Stage 1 is a description: no physics is computed from it yet.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit, reuse map and architecture (RES-PGM-001, ADR-000258) | 1 | a document; it adds no capability |
+| The description of programmable structures: components with identity, frames, shapes, mass properties, referenced materials and material states, parameters with units; fixed, revolute and prismatic joints; connections whose states are physical engagements; mechanisms; sensors; the design kept apart from the current configuration (`src/core/programmable`, RES-PGM-002) | 2 | joint trees only: closed loops, contact and interference checks are not implemented yet (stage 2); mechanisms and sensors are described, not modelled - no actuator force, timing or energy (stage 3) |
+| Permanent identity, validated and revisioned design edits with their history (RES-PGM-003, -004) | 1 | edits through the core functions; no undoable command, service or editor yet (stage 8) |
+| Configurations with intent, content-keyed geometry, material and topology revisions, stale detection; save, restore, compare by physical differences with their mechanisms; forward kinematics; the record of state changes with fidelity (RES-PGM-005..007) | 2 | the comparison lists physical changes, not changes of behaviour: no analysis reads a configuration yet (stages 4 to 7); every state change so far is idealized (set by the designer) |
+| The versioned document and the project extension `programmable` (RES-PGM-008) | 1 | schema version 1 (no migration step exists yet); not exposed through the automation interface yet |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
@@ -797,4 +816,8 @@ prepared, 4 not implemented.
 | Volume appearance presets on the data's own range (RES-VIS-023) | 1 | |
 | Volume rendering of data-model datasets through transfer functions, clipping boxes and up to six planes (RES-VIS-024) | 2 | emission-absorption without scattering or shadows; not yet chosen from the existing panels (Part XIX) |
 | Volume performance: no copy of packed volumes, stated level of detail, adaptive steps, empty-space skipping, GPU bytes reported (RES-VIS-025) | 2 | progressive refinement is not implemented |
-| Particles, streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-016..032) |
+| Particle views at recorded frames, interpolation only where the dataset allows it, reverse playback and scrubbing (RES-VIS-026) | 1 | |
+| Particle encodings: colour, size, opacity by density, direction, trails, display limit (RES-VIS-027) | 1 | density opacity counts neighbours on a uniform bin grid |
+| The instanced particle layer: sphere impostors, discs, points, streaks, trails, GPU-timed draws (RES-VIS-028) | 2 | not yet chosen from the existing panels (Part XIX); performance measured in Part XVI |
+| Particle inspection and ray picking (RES-VIS-029) | 1 | picking tests every particle of the view |
+| Streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-017..032) |

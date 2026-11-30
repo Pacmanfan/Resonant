@@ -1,0 +1,305 @@
+{
+ "run_id": "20261129T182302-3980136",
+ "runner_version": 2,
+ "started_at": "2026-11-29T23:33:18.307793+00:00",
+ "wall_seconds": 616.3,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-part-v-particle-visualization--req-chat-20261128-016.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/decisions/ADR-000257-particles.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/requirements.txt",
+  "docs/requirements/visualization.md",
+  "docs/visualization/TECHNIQUES.md",
+  "requests/inbox/2026-11-28-part-v-particle-visualization--req-chat-20261128-016.json",
+  "requests/inbox/2026-11-28-part-v-particle-visualization--req-chat-20261128-016.md",
+  "requests/processing/2026-11-28-part-v-particle-visualization--req-chat-20261128-016.json",
+  "requests/processing/2026-11-28-part-v-particle-visualization--req-chat-20261128-016.md",
+  "src/core/visualization/ParticleEncoding.cpp",
+  "src/core/visualization/ParticleEncoding.h",
+  "src/render/ParticleLayer.cpp",
+  "src/render/ParticleLayer.h",
+  "tests/app/test_particle_render.cpp",
+  "tests/core/test_visualization_particles.cpp",
+  "work/active/WORK-000089-particles-views-of-recorded-frames-encod.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "381be1b6965d1040f20910060547ac31204f556d",
+ "describe": "381be1b",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 8,
+  "diff_sha256": "2bc304c15ae83eb71d5d22ca5a5b68cb2156760888da5cad9c39424d5b150fbc",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "9d04dd2a1f0be5c7f6aa7a35780b6378c4e14432843063a69aad151d2d15448e",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p28-viz/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-part-v-particle-visualization--req-chat-20261128-016.md",
+ "request_fingerprint": "33947d9c6ce4fd166e6cb82082e713efbc03f2b526506992b215ed095cef5cfb",
+ "request_code_paths": [
+  "src/core/visualization/ParticleEncoding.cpp",
+  "src/core/visualization/ParticleEncoding.h",
+  "src/render/ParticleLayer.cpp",
+  "src/render/ParticleLayer.h",
+  "tests/app/test_particle_render.cpp",
+  "tests/core/test_visualization_particles.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11426613596267998,
+   "wall": 0.11426613596267998,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.6659641510341316,
+   "wall": 0.6659641510341316,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.26519539300352335,
+   "wall": 0.26519539300352335,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.0648281208705157,
+   "wall": 0.0648281208705157,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261129T173338-3562766 (2026-11-29T22:40:20)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000089"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261129T173338-3562766 (2026-11-29T22:40:20)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "requested by WORK-000089"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "cmake",
+   "group": "build_and_ctest",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 615.5398848340847,
+   "wall": 615.5398848340847,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/core/visualization/ParticleEncoding.cpp (+5)"
+   ],
+   "command": "bash tools/verify_cmake_build.sh",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261129T173338-3562766 (2026-11-29T22:40:20)"
+   ],
+   "reasons": [
+    "input src/core/visualization/ParticleEncoding.cpp (+3)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-3980136/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 0.67,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-3980136/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.27,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-3980136/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.06,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-3980136/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261129T173338-3562766 (2026-11-29T22:40:20)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261129T173338-3562766 (2026-11-29T22:40:20)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "cmake/build_and_ctest",
+   "status": "PASS",
+   "seconds": 615.54,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-3980136/005/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261129T173338-3562766 (2026-11-29T22:40:20)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}

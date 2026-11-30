@@ -2,6 +2,7 @@
 
 #include "matter/ArchitectureElements.h"
 #include "matter/Families.h"
+#include "matter/FieldConsistency.h"
 #include "matter/Hierarchy.h"
 
 #include "laboratory/Sha256.h"
@@ -945,6 +946,7 @@ std::vector<Issue> validate(const Architecture& a, const Project* project)
     }
     validateFeatures(a, project, out);
     validateHierarchy(a, project, out);
+    validateFieldConsistency(a, out);
     // A function that states neither a measurable target nor an intent is a label (RES-FAM-038).
     for (const auto& support : functionSupport(a))
         if (support.status == "label")

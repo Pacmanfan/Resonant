@@ -6,6 +6,7 @@
 #include "electromagnetics/LayeredMedia.h"
 #include "manipulators/Analytics.h"
 #include "materials/Material.h"
+#include "matter/FieldConsistency.h"
 #include "matter/PropertyResolution.h"
 #include "mechanics/Laminate.h"
 #include "mechanics/LayeredSolid.h"
@@ -143,7 +144,8 @@ Result<std::vector<Sub>> subLayers(const Architecture& a, const Stack& stack, co
                 sub.rho = required(a, *r, "mechanical.density", s, lib, error, sub.origins);
                 bool found = false;
                 sub.loss = optionalValue(a, *r, "mechanical.lossFactor", s, lib, 0.0, found);
-                sub.angle = inPlaneAngle(*r, l.angle);
+                // An orientation field turns the material axes through the layer (RES-FAM-040).
+                sub.angle = inPlaneAngle(*r, l.angle) + matter::orientationAngleAt(a, r->id, s);
             }
             if (needs.count("expansion")) {
                 if (auto it = r->anisotropic.find("expansion"); it != r->anisotropic.end()) {

@@ -678,3 +678,66 @@ absorption, wave redirection, thermal insulation and conduction, electrical
 conduction and insulation, energy storage, energy conversion and structural
 health monitoring, beside the kinds of RES-FAM-012.
 *Verification:* `MatterFamilies.ADeclaredFunctionIsAMeasurableObjectiveAnIntentOrOnlyALabel` (every named metric exists in the analyses' catalogue).
+
+### RES-FAM-039 — Further grading functions
+
+Beside the constant, linear, power-law, exponential and tabulated profiles of
+RES-FAM-007, a property field may be:
+- **polynomial:** coefficients of the powers of the position;
+- **layered:** piecewise constant steps;
+- **user-defined:** an expression of the position, in the expression language
+  of the optimization framework;
+- **combined:** the sum or the product of several fields of any kind;
+- **geometry-driven:** any of them measured by the normalized distance from
+  the nearest end of its axis, so that the profile follows the boundary.
+
+Their means in parallel and in series are integrated piece by piece between
+their jumps and kinks. Their extremes are found without assuming monotony.
+Every analysis that reads a field reads these. Fields written before are
+stored as before.
+
+Radial and directional gradings of tensor properties are the frames of the
+material fields (RES-FAM-021): cylindrical, spherical and the object's axes.
+Density, stiffness, conductivities, permittivity, permeability, damping (the
+loss factor), porosity, constituent fractions and the material orientation can
+be graded.
+*Verification:* `MatterGrading.PolynomialLayeredExpressionAndCombinedGradingsAgainstTheirIntegrals`, `MatterGrading.TheGradingsReachTheThroughThicknessAnalysis`; `MaterialFields.*` (frames).
+
+### RES-FAM-040 — Orientation fields, principal directions and symmetry
+
+- **Orientation field:** the in-plane turn of a region's material axes may
+  vary through the thickness of its layer (`orientation.angle`, rad).
+  Lamination theory turns each sublayer by it.
+- **Principal directions:** a symmetric tensor's principal values and
+  right-handed directions, with whether it is isotropic, transversely
+  isotropic or orthotropic.
+- **Rotation:** second-order tensors and the 6x6 stiffness (by the Bond
+  transformation).
+- **Symmetry class of a stiffness:** isotropic, cubic, transversely isotropic,
+  tetragonal, orthotropic, monoclinic or triclinic, from the mirror planes and
+  rotations it has along its own basis, with the number of independent
+  constants. A symmetry whose axes are turned away from the basis is not
+  searched for, and the result says so.
+
+The anisotropy of a region is reported in the stack's frame: its orientation,
+its sets' principal directions, and each tensor field at given points. Local
+material directions are drawn by the 3D material view (RES-FAM-025).
+*Verification:* `MatterGrading.AnOrientationFieldTurnsThePliesAndAHelicoidalLayerIsQuasiIsotropic` (against the laminate invariants), `TensorAnalysis.PrincipalDirectionsFollowTheRotationOfTheTensor`, `TensorAnalysis.TheSymmetryClassOfAStiffnessInItsBasis`; `MatterServices.TheAnisotropyOfARegionIsReported`.
+
+### RES-FAM-041 — Physical consistency, with the reason for every refusal
+
+The validation refuses, and never repairs:
+- a tensor that is not symmetric where it must be, with the measure of the
+  asymmetry and what the symmetry stands for;
+- a tensor that is not positive definite, with the offending principal value,
+  its direction or strain mode, and what it would mean;
+- in-plane elastic constants that do not give a stable material, and a
+  principal conductivity that is not positive;
+- a field whose values leave the physical range of its property (a density, a
+  modulus, a conductivity, a Poisson's ratio, a fraction, a porosity, a loss),
+  with the value and the reason for the bound;
+- a field whose unit is not of the property's dimension, or not the SI unit;
+- an orientation that is not finite, and an orientation field along another
+  axis than the thickness;
+- a jump in a field that requires continuity, with where it is.
+*Verification:* `MatterGrading.InconsistentFieldsAndSetsAreRefusedWithTheNumericalAndThePhysicalReason`, `TensorAnalysis.AnInvalidTensorIsRefusedWithTheNumericalFindingAndItsPhysicalMeaning`; `MaterialFields.*` (invalid tensor fields refused).

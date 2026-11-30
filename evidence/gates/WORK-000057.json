@@ -1,0 +1,41 @@
+{
+ "work": "WORK-000057",
+ "runs": [
+  {
+   "at": "2026-11-30T01:12:32.154319+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000057",
+   "request": "2026-11-28-part-v-functionally-graded-and-req-chat-20261128-098.md",
+   "request_id": "REQ-CHAT-20261128-098",
+   "request_fingerprint": "139c2700605aed056c41173bf10b34081c066074008832ecd13db1bf23704004",
+   "request_code_paths": [
+    "src/core/coupling/MatterAnalyses.cpp",
+    "src/core/materials/TensorAnalysis.cpp",
+    "src/core/materials/TensorAnalysis.h",
+    "src/core/matter/FieldConsistency.cpp",
+    "src/core/matter/FieldConsistency.h",
+    "src/core/matter/MatterArchitecture.cpp",
+    "src/core/matter/PropertyField.cpp",
+    "src/core/matter/PropertyField.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_grading.cpp",
+    "tests/core/test_matter_services.cpp",
+    "tests/core/test_tensor_analysis.cpp"
+   ],
+   "test_runs": [
+    "20261129T195655-619149"
+   ],
+   "evidence": [
+    "VER-000093"
+   ],
+   "head": "00c175bee9bca725ade37efd2d58e2e32bdc923b",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "21 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

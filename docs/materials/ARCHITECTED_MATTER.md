@@ -304,6 +304,58 @@ metric), stated (a target nothing here measures: acoustic absorption has no
 analysis of a stack), an intent, or only a label. The validation warns about
 labels. No performance is inferred from a function's name.
 
+## Graded and anisotropic fields (REQ-CHAT-20261128-098)
+
+**Grading functions** (`matter/PropertyField`, RES-FAM-039). A property field
+is a function of the normalized position s along its axis:
+
+| Kind | Definition |
+|---|---|
+| constant, linear, power-law, exponential, table | as before (RES-FAM-007) |
+| polynomial | c0 + c1 s + c2 s^2 + ... |
+| steps | layered grading: piecewise constant from each start |
+| expression | a user-defined function of s: `50 * exp(s)` |
+| combined | the sum or the product of several fields |
+
+With the measure `distance`, s is replaced by the normalized distance from the
+nearest end of the axis: 0 at both surfaces and 1 in the middle. A profile
+then follows the boundary of its region (a skin and a core).
+
+Means in parallel and in series are integrated piece by piece between jumps
+and kinks. Every stack analysis reads these fields as it read the others.
+Radial and directional gradings of tensors are the frames of the material
+fields (`MATERIAL_FIELDS.md`).
+
+What can be graded: density, stiffness, conductivities, permittivity,
+permeability, the loss factor, the porosity (`microstructure.porosity`),
+constituent fractions (`fraction:<constituent>`) and the material orientation
+(`orientation.angle`, the in-plane turn through a layer, in rad).
+
+**Anisotropy** (`materials/TensorAnalysis`, RES-FAM-040):
+- principal values and directions of a symmetric tensor;
+- rotation of second-order tensors and of the 6x6 stiffness;
+- the symmetry class of a stiffness in its own basis, from isotropic (2
+  constants) to triclinic (21). A material turned away from the basis shows
+  less symmetry there, and the result says that its axes are not searched for.
+
+The `anisotropy` evaluation reports a region in the stack's frame. An
+orientation field makes a layer helicoidal: turned by half a turn, an
+orthotropic ply becomes isotropic in its plane, with the moduli of the
+laminate invariants.
+
+**Consistency** (RES-FAM-041). A refusal states the numerical finding and its
+physical meaning:
+
+```text
+the stiffness has the eigenvalue -3.5e+11 Pa for the strain mode (0.5774, 0.5774, 0.5774, 0, 0, 0):
+that strain would store no or negative energy, so the material would deform without resistance
+```
+
+Checked: tensor symmetry and positive definiteness; in-plane elastic
+constants; the physical range of a field's property; a field's unit against
+the property's dimension; orientations; and continuity where a field requires
+it. Nothing is repaired.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.
