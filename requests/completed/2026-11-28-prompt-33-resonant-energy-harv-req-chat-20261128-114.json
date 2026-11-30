@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-114",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:58-05:00",
+  "created_utc": "2026-11-28T16:51:58+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 33 \u2014 RESONANT ENERGY HARVESTER\n## Integrated Wave-to-Electrical Conversion, Engineered Resonators, and Optimized Energy-Capture Devices\n\n**Project:** RESONANT \u2014 Wave Field Engineering Studio  \n**Milestone:** 33  \n**Type:** Integrated multiphysics engineering application  \n**Priority:** Major flagship capability\n\n---\n\n# 1. Mission\n\nImplement a complete, scientifically defensible **Resonant Energy Harvester** engineering capability in RESONANT.\n\nThis milestone brings together several capabilities that have been developed independently:\n\n- Acoustic wave propagation and focusing.\n- Periodic structures and acoustic metamaterials.\n- Architected and functionally graded matter.\n- Structural resonance and modal engineering.\n- Piezoelectric energy conversion.\n- Electrical load and circuit modeling.\n- Energy accounting and conversion efficiency.\n- Multiphysics optimization.\n- Experimental measurement, calibration, and validation.\n- Advanced scientific visualization and cinematic demonstration.\n\nThe result must be a reusable engineering environment in which a user can design, simulate, compare, and optimize a device that captures energy from an incident wave or vibration and converts it into useful electrical output.\n\nThis is not simply a demonstration of the Electric Bell. It is a more complete engineering problem.\n\nThe central question is:\n\n**Can we engineer the propagation medium, resonant structure, material architecture, and transducer together to capture more useful energy from a defined environment than a conventional design?**\n\nRESONANT must provide the models and measurements needed to answer that question quantitatively.\n\nThe flagship application will be a resonant acoustic energy harvester using a piezoelectric transducer. The architecture must remain reusable for future vibration harvesters and other supported energy-conversion technologies.\n\nDo not claim universal energy harvesting, unlimited bandwidth, or efficiencies unsupported by the underlying models.\n\n---\n\n# 2. First task: architectural reconnaissance\n\nBefore implementing anything, perform a comprehensive audit of the existing application.\n\nInspect the actual implementation of:\n\n1. Electric Bell and coupled energy-conversion infrastructure from Milestone 30.\n2. Acoustic wave propagation and acoustic field solvers.\n3. Metamaterial and Bloch-Floquet infrastructure from Milestone 31.\n4. Architected matter, graded materials, and interfaces from Milestone 32.\n5. Structural mechanics, modal analysis, and forced response.\n6. Piezoelectric constitutive models and electrical coupling.\n7. Electrical circuits, loads, and energy-storage models.\n8. Energy accounting and conservation diagnostics.\n9. Optimization and inverse-design infrastructure.\n10. Experimental Laboratory, calibration, and validation workflows.\n11. Universal Scientific Visualization Engine from Milestone 28.\n12. Demo Studio and cinematic recording from Milestone 29.\n13. Existing geometry, mesh, material, and revision-management systems.\n\nProduce an architecture map showing which existing services and data models will be reused.\n\n**Do not build parallel versions of existing capabilities.**\n\nIdentify missing physics, missing interfaces, and fidelity limitations before selecting the implementation strategy.\n\nCreate a dependency and capability matrix that distinguishes:\n\n- Existing and reusable.\n- Existing but requiring extension.\n- Missing and required for this milestone.\n- Optional future capability.\n\nDo not assume that a capability exists merely because its name appears in a class, menu, or documentation page. Verify the actual implementation and tests.\n\n---\n\n# 3. The reference device\n\nImplement a complete reference design named:\n\n**RESONANT Acoustic Energy Harvester \u2014 REH-1**\n\nThe reference device must be configurable, reproducible, and suitable for comparative engineering studies.\n\nIts architecture should contain the following functional stages:\n\n1. Incident acoustic energy source.\n2. Acoustic propagation and collection region.\n3. Optional acoustic metamaterial or focusing structure.\n4. Mechanical resonator.\n5. Architected structural material.\n6. Piezoelectric transducer.\n7. Electrical interface and load.\n8. Optional supported power conditioning or storage.\n9. Measurement and energy-accounting boundary.\n\nThe implementation must support replacing individual stages without rebuilding the entire device.\n\nFor example, a user should be able to compare:\n\n- A conventional acoustic resonator.\n- A resonator with an engineered acoustic focusing structure.\n- A resonator using a periodic metamaterial.\n- A resonator using a functionally graded structure.\n- A resonator with a different piezoelectric configuration.\n- Multiple resonators arranged as an array.\n\nThe reference design must have a clearly defined operating environment, geometry, material properties, excitation, and electrical load.\n\nProvide a documented baseline configuration with reasonable physical parameters. Clearly identify assumed, measured, and literature-derived parameters. Do not present illustrative assumptions as measured properties.\n\n---\n\n# 4. Acoustic energy collection and propagation\n\nThe incident acoustic field is the input energy source.\n\nImplement the necessary acoustic models using existing RESONANT solvers wherever possible.\n\nThe model must account for the parameters that materially influence energy capture:\n\n- Incident pressure amplitude.\n- Frequency and frequency spectrum.\n- Waveform and temporal variation.\n- Source distance and geometry, where relevant.\n- Propagation medium and its properties.\n- Boundary conditions.\n- Acoustic impedance.\n- Reflection and transmission.\n- Absorption and dissipative losses.\n- Spatial distribution of incident energy.\n\nSupport both:\n\n**Single-frequency excitation**\n\nUseful for identifying resonant behavior and measuring frequency response.\n\n**Frequency-swept and broadband excitation**\n\nUseful for measuring operating bandwidth, robustness, and performance under realistic environments.\n\nWhere supported, permit time-dependent excitation.\n\nThe application must distinguish incident acoustic intensity from pressure amplitude. Do not treat pressure amplitude as equivalent to energy flux.\n\nFor a plane progressive harmonic acoustic wave, the implementation should use the appropriate relationship between pressure, particle velocity, and intensity. For example, under the applicable plane-wave assumptions:\n\n\\[\nI = \\frac{p_{\\mathrm{rms}}^2}{\\rho c}\n\\]\n\nwhere:\n\n- \\(p_{\\mathrm{rms}}\\) is RMS acoustic pressure.\n- \\(\\rho\\) is the medium density.\n- \\(c\\) is the speed of sound.\n\nThis relationship must not be applied indiscriminately to standing waves, near fields, or arbitrary acoustic fields.\n\nUse the appropriate local intensity or energy-flux formulation for the actual field model.\n\n## 4.1 Collection geometry\n\nAllow the user to define:\n\n- Collector aperture.\n- Resonator entrance geometry.\n- Acoustic channel dimensions.\n- Tapered or shaped collection structures.\n- Reflective and absorptive surfaces.\n- Focusing structures.\n- Coupling interfaces between the acoustic and mechanical domains.\n\nWhere appropriate, calculate the effective acoustic collection area and compare it with the physical aperture.\n\nDo not imply that a passive structure creates energy or increases total available energy. It may redistribute, concentrate, reflect, or redirect energy, subject to conservation and losses.\n\n## 4.2 Acoustic metamaterial integration\n\nReuse Milestone 31.\n\nPermit an acoustic metamaterial to be placed upstream of, around, or integrated with the mechanical resonator.\n\nSupport only the structures and physics actually implemented.\n\nPotential configurations include:\n\n- Periodic resonant inclusions.\n- Locally resonant structures.\n- Acoustic bandgap structures.\n- Defect modes.\n- Graded periodic structures.\n- Waveguiding and focusing arrangements.\n\nCalculate the effects on the incident field and the energy delivered to the mechanical interface.\n\nCompare the metamaterial configuration with a geometrically and materially documented conventional reference.\n\nDo not assume that a visually concentrated field necessarily produces increased useful electrical power. That must be demonstrated by the coupled model.\n\n---\n\n# 5. Mechanical resonator engineering\n\nImplement the mechanical energy-capture component as a first-class design object.\n\nSupport the geometries that the existing mechanical infrastructure can reliably model, prioritizing:\n\n- Cantilever resonators.\n- Membrane or plate resonators.\n- Beam-based resonators.\n- Tuned mechanical masses.\n- Multiple coupled resonators.\n- Resonator arrays.\n\nThe user must be able to define:\n\n- Geometry and dimensions.\n- Mass distribution.\n- Density.\n- Elastic properties.\n- Damping.\n- Boundary conditions.\n- Mechanical coupling.\n- Attachment and support conditions.\n- Transducer placement.\n\nReuse the existing modal-analysis and forced-response infrastructure.\n\n## 5.1 Resonance characterization\n\nCalculate and display:\n\n- Natural frequencies.\n- Mode shapes.\n- Modal participation.\n- Frequency response.\n- Displacement.\n- Velocity.\n- Acceleration.\n- Stress and strain.\n- Mechanical energy storage.\n- Damping losses.\n\nIdentify the frequency at which useful energy transfer to the electrical domain is maximized.\n\nDo not assume this is always the undamped natural frequency or the maximum-displacement frequency.\n\nElectrical loading can alter effective mechanical damping and resonance behavior. Where the coupled model supports it, demonstrate and quantify this interaction.\n\n## 5.2 Coupled resonators\n\nAllow multiple resonant elements to be configured in a common structure.\n\nSupport coupled modes and frequency splitting where the underlying mechanical model can calculate them.\n\nA future design may use several resonators tuned to different frequencies to increase usable bandwidth.\n\nDo not represent a collection of independent resonators as a coupled system unless their mechanical interaction is actually modeled.\n\n---\n\n# 6. Architected material integration\n\nReuse Milestone 32 as the material architecture foundation.\n\nThe resonator must be constructible from architected material definitions rather than being limited to a single homogeneous material.\n\nSupport, where implemented:\n\n- Cellular and lattice structures.\n- Layered materials.\n- Composite architectures.\n- Functionally graded structures.\n- Anisotropic materials.\n- Local stiffness variation.\n- Local density variation.\n- Engineered damping distributions.\n- Embedded or attached transducer regions.\n- Interface and interphase properties.\n\nThe user should be able to explore how the architecture affects:\n\n- Resonance frequency.\n- Modal shape.\n- Mechanical impedance.\n- Stress concentration.\n- Mechanical energy storage.\n- Damping.\n- Piezoelectric strain distribution.\n- Electrical output.\n\nWhere a homogenized model is used, clearly identify its scale-separation assumptions and validity range.\n\nWhere an explicit microstructure model is available, preserve the relationship between its geometry, material properties, and resulting response.\n\nDo not silently substitute homogenized properties for an explicit microstructure calculation.\n\n## 6.1 Material design comparison\n\nCreate a reusable comparison workflow for:\n\n1. Conventional homogeneous resonator.\n2. Layered resonator.\n3. Functionally graded resonator.\n4. Cellular or lattice resonator.\n5. Resonator with an engineered metamaterial interface.\n\nNot every design must be supported by the same solver fidelity.\n\nEach comparison must report the actual model fidelity and any excluded effects.\n\n---\n\n# 7. Piezoelectric energy conversion\n\nReuse the piezoelectric model developed for Milestone 30.\n\nThe electrical conversion stage must be physically coupled to the mechanical resonator.\n\nUse the appropriate constitutive formulation, such as:\n\n\\[\nT = c^E S - e^T E\n\\]\n\n\\[\nD = eS + \\epsilon^S E\n\\]\n\nwhere:\n\n- \\(T\\) is mechanical stress.\n- \\(S\\) is mechanical strain.\n- \\(c^E\\) is stiffness at constant electric field.\n- \\(e\\) is the piezoelectric coupling matrix.\n- \\(E\\) is electric field.\n- \\(D\\) is electric displacement.\n- \\(\\epsilon^S\\) is permittivity at constant strain.\n\nUse the existing implementation's actual conventions and verify tensor orientation, sign conventions, and units.\n\nAllow the user to define:\n\n- Piezoelectric material.\n- Transducer geometry.\n- Electrode configuration.\n- Polarization direction.\n- Transducer placement.\n- Electrical connection.\n- Mechanical attachment.\n- Electrical boundary conditions.\n\nCalculate the electrical output supported by the selected model:\n\n- Open-circuit voltage.\n- Short-circuit charge or current.\n- Loaded voltage.\n- Loaded current.\n- Instantaneous power.\n- Average power.\n- Electrical energy delivered over an interval.\n\nWhere spatially resolved electrical fields are available, provide their distribution and relevant derived quantities.\n\nDo not infer electrical output from mechanical displacement using an arbitrary conversion coefficient when a constitutive model is available.\n\n## 7.1 Electrical load matching\n\nIntegrate the electrical load model.\n\nAt minimum, support the existing validated load types, prioritizing:\n\n- Open circuit.\n- Short circuit.\n- Resistive load.\n- Capacitive load.\n- RC load.\n\nPermit parameter sweeps across load resistance and capacitance.\n\nIdentify the load conditions that maximize useful output for a defined operating condition.\n\nReport the operating conditions under which the result is valid.\n\nIf the existing circuit infrastructure supports rectification, power conditioning, or energy storage, integrate those models.\n\nOtherwise, clearly mark them as future extensions. Do not simulate a rectifier or battery using an unexplained efficiency multiplier.\n\n---\n\n# 8. Complete energy accounting\n\nThis is a mandatory core feature.\n\nRESONANT must calculate a complete energy ledger across the device.\n\nDefine the control volume and its boundaries before calculating efficiency.\n\nTrack, where supported:\n\n- Incident acoustic energy.\n- Reflected acoustic energy.\n- Transmitted acoustic energy.\n- Absorbed acoustic energy.\n- Mechanical energy transferred into the resonator.\n- Stored mechanical energy.\n- Mechanical dissipation.\n- Piezoelectric conversion.\n- Electrical energy delivered to the load.\n- Electrical energy retained in modeled storage.\n- Electrical losses.\n- Residual numerical imbalance.\n\nInternal energy transfers must not be double-counted as additional energy sources.\n\nThe application must distinguish:\n\n- Energy.\n- Power.\n- Energy density.\n- Power density.\n- Instantaneous values.\n- Time-averaged values.\n- Integrated values over a defined interval.\n\nFor a transient simulation, calculate energy over a consistent time interval.\n\nFor harmonic steady-state simulations, calculate average power using the correct RMS or cycle-averaged quantities.\n\n## 8.1 Efficiency definitions\n\nDo not display a single unlabeled efficiency percentage.\n\nProvide clearly defined metrics, including where calculable:\n\n**Acoustic capture efficiency**\n\n\\[\n\\eta_{\\mathrm{capture}} =\n\\frac{P_{\\mathrm{mechanical\\ input}}}\n{P_{\\mathrm{incident\\ acoustic}}}\n\\]\n\n**Electromechanical conversion efficiency**\n\n\\[\n\\eta_{\\mathrm{conversion}} =\n\\frac{P_{\\mathrm{electrical\\ output}}}\n{P_{\\mathrm{mechanical\\ input}}}\n\\]\n\n**Overall useful efficiency**\n\n\\[\n\\eta_{\\mathrm{overall}} =\n\\frac{P_{\\mathrm{useful\\ electrical}}}\n{P_{\\mathrm{incident\\ acoustic}}}\n\\]\n\nThe precise numerator and denominator must correspond to the actual control-volume boundaries and modeled losses.\n\nIf a term cannot be calculated reliably, mark the metric unavailable rather than substituting an estimate without disclosure.\n\n## 8.2 Conservation diagnostics\n\nImplement automated checks for:\n\n- Energy imbalance.\n- Missing energy pathways.\n- Double-counted transfers.\n- Inconsistent simulation intervals.\n- Unit mismatches.\n- Unphysical negative dissipation.\n- Numerical instability.\n\nDisplay the residual as both an absolute quantity and a normalized quantity where meaningful.\n\nSet acceptance tolerances based on the solver, discretization, and numerical method. Do not invent a universal tolerance that every model must satisfy.\n\nA model that fails its conservation checks must not be presented as a validated design result.\n\n---\n\n# 9. Integrated design optimization\n\nThe harvester must become a genuine engineering optimization problem.\n\nReuse the existing optimization infrastructure.\n\nAllow the user to select design variables from the supported model:\n\n- Resonator dimensions.\n- Resonator mass.\n- Material properties.\n- Grading profiles.\n- Lattice parameters.\n- Metamaterial geometry.\n- Unit-cell dimensions.\n- Number and placement of resonators.\n- Transducer dimensions and location.\n- Piezoelectric material.\n- Electrical load.\n- Damping and coupling parameters.\n\n## 9.1 Objective functions\n\nSupport objective functions such as:\n\n- Maximum average electrical power.\n- Maximum useful energy over a specified interval.\n- Maximum overall efficiency.\n- Maximum operating bandwidth.\n- Maximum power density.\n- Maximum energy per unit mass.\n- Minimum mass for a target output.\n- Minimum stress for a target output.\n- Maximum robustness across a frequency range.\n\nAllow multiobjective optimization where supported.\n\nFor example:\n\n- Maximize electrical output.\n- Minimize device mass.\n- Minimize peak stress.\n- Maximize bandwidth.\n- Maintain manufacturability.\n\nDo not collapse multiple objectives into an arbitrary weighted sum without exposing the weights and their meaning.\n\n## 9.2 Constraints\n\nImplement physically meaningful constraints:\n\n- Maximum stress.\n- Maximum strain.\n- Maximum displacement.\n- Maximum temperature if thermal coupling is actually modeled.\n- Material property bounds.\n- Geometric constraints.\n- Manufacturing limitations.\n- Minimum feature sizes.\n- Electrical voltage and current limits.\n- Required operating frequency range.\n\nThe optimizer must reject infeasible candidates and explain why.\n\n## 9.3 Robustness and uncertainty\n\nInclude uncertainty analysis using the existing uncertainty infrastructure.\n\nInvestigate sensitivity to:\n\n- Material-property variation.\n- Manufacturing tolerances.\n- Damping variation.\n- Source-frequency variation.\n- Incident amplitude variation.\n- Electrical load variation.\n- Temperature variation, if supported.\n\nDistinguish deterministic optimization from robust or probabilistic optimization.\n\nDo not label a design robust merely because it performs well at one nominal operating point.\n\n---\n\n# 10. Bandwidth and operating environment\n\nA practical energy harvester must work under a defined operating environment.\n\nProvide a frequency-response study covering the user-selected operating range.\n\nDisplay:\n\n- Incident acoustic power.\n- Mechanical response.\n- Piezoelectric output.\n- Electrical load power.\n- Overall efficiency.\n- Resonant frequencies.\n- Useful operating bandwidth.\n- Performance degradation away from resonance.\n\nSupport comparison of:\n\n1. A single tuned resonator.\n2. Multiple tuned resonators.\n3. Coupled resonators.\n4. Metamaterial-assisted configurations.\n\nWhere a bandwidth metric is reported, define its threshold and measurement basis.\n\nFor example, a user-selected fraction of peak electrical output may define a useful operating band. Do not use a bandwidth number without identifying the threshold.\n\nThe application should help answer an important engineering question:\n\n**Is the device a narrowband resonant collector, or has the architecture meaningfully expanded its useful operating range?**\n\n---\n\n# 11. Multi-device arrays\n\nExtend the design to arrays of energy harvesters.\n\nSupport configurations such as:\n\n- Linear arrays.\n- Planar arrays.\n- Repeated unit-cell arrays.\n- Multiple resonators with different tuning frequencies.\n- Spatially distributed harvesters.\n\nWhere the acoustic model supports it, calculate mutual acoustic interactions, interference, and shadowing.\n\nWhere mechanical or electrical coupling is modeled, include those interactions explicitly.\n\nDo not assume independent outputs can always be added. The model must account for interactions that materially affect the result.\n\nProvide array-level metrics:\n\n- Total incident energy.\n- Total useful electrical output.\n- Per-element output.\n- Spatial output distribution.\n- Array efficiency.\n- Mass and volume.\n- Variation between elements.\n\nThis capability should be architecturally reusable for future engineered acoustic surfaces and distributed energy-capture structures.\n\n---\n\n# 12. Visualization and scientific exploration\n\nUse the Universal Scientific Visualization Engine from Milestone 28.\n\nDo not create a separate visualization framework for this milestone.\n\nThe harvester must be visually understandable as a complete physical system.\n\nProvide synchronized views for:\n\n**Acoustic domain**\n- Pressure field.\n- Particle velocity.\n- Acoustic intensity.\n- Wave propagation.\n- Standing waves.\n- Reflection and transmission.\n- Focusing and concentration.\n- Metamaterial unit-cell behavior.\n\n**Mechanical domain**\n- Undeformed and deformed geometry.\n- Mode shapes.\n- Displacement.\n- Velocity.\n- Stress and strain.\n- Resonance response.\n- Energy distribution.\n- Damping.\n\n**Piezoelectric domain**\n- Strain distribution.\n- Electric potential.\n- Electric field.\n- Electric displacement.\n- Charge distribution where available.\n\n**Electrical domain**\n- Voltage.\n- Current.\n- Instantaneous power.\n- Average power.\n- Load response.\n- Integrated energy.\n\n**System-level views**\n- Complete energy-flow diagram.\n- Energy ledger.\n- Frequency-response comparison.\n- Efficiency breakdown.\n- Design optimization history.\n- Uncertainty and sensitivity visualization.\n\n## 12.1 Synchronized simulation playback\n\nThe user must be able to select a simulation time or frequency and inspect the corresponding state across all coupled domains.\n\nLinked views must use the same underlying simulation state.\n\nDo not animate independent visual effects that imply physical coupling when the corresponding quantities were not calculated.\n\n## 12.2 Presentation quality\n\nThe reference device should be visually compelling, but engineering accuracy takes priority.\n\nProvide:\n\n- A clear device cutaway.\n- Visible acoustic propagation.\n- Structural deformation.\n- Transducer location.\n- Electrical output indication.\n- Energy-flow visualization.\n- Optional particle or field visualization where scientifically appropriate.\n\nAllow the user to switch between Engineering, Analytical, Material Science, and Cinematic presentation styles.\n\nEvery color mapping and visual encoding must have a defined physical meaning.\n\n---\n\n# 13. Dedicated Energy Harvester workspace\n\nCreate a coherent user workflow rather than scattering the capability across unrelated panels.\n\nThe workspace should guide users through the engineering process.\n\nSuggested sections:\n\n1. **Device Architecture** \u2014 assemble and configure the complete device.\n2. **Acoustic Environment** \u2014 define source, medium, and incident field.\n3. **Structure and Materials** \u2014 configure resonators and architected matter.\n4. **Transducer and Circuit** \u2014 configure piezoelectric conversion and load.\n5. **Simulation** \u2014 configure fidelity, excitation, solver, and time/frequency range.\n6. **Results** \u2014 inspect fields, frequency response, output, and energy accounting.\n7. **Optimization** \u2014 configure design variables, objectives, and constraints.\n8. **Validation** \u2014 import measurements, calibrate, and independently validate.\n9. **Comparison** \u2014 compare device revisions and alternative architectures.\n\nThe exact UI organization should follow the existing application conventions.\n\nThe user must be able to save the device as a project artifact with its complete configuration and provenance.\n\nEvery result must identify the design revision and simulation configuration that generated it.\n\n---\n\n# 14. Experimental validation\n\nIntegrate with the Experimental Laboratory from Milestone 32 and the existing measurement infrastructure.\n\nThe objective is to make the harvester experimentally testable, not to claim experimental validation without measurements.\n\nSupport import and comparison of relevant measurements, such as:\n\n- Acoustic pressure measurements.\n- Frequency sweeps.\n- Resonator displacement.\n- Accelerometer measurements.\n- Piezoelectric voltage.\n- Piezoelectric current.\n- Load power.\n- Impedance measurements.\n- Temperature measurements where available.\n\nPreserve original measurement files.\n\nRecord:\n\n- Instrument and acquisition method.\n- Sampling rate.\n- Calibration information.\n- Units.\n- Measurement uncertainty.\n- Sensor location.\n- Excitation conditions.\n- Environmental conditions.\n- Time and frequency references.\n\nProvide model-to-measurement comparisons and residual analysis.\n\nAllow parameter calibration using the existing Laboratory workflow.\n\nMaintain strict separation between:\n\n- Calibration data.\n- Independent validation data.\n- Synthetic demonstration data.\n- Simulated data.\n- Actual experimental data.\n\nDo not use the same observations for calibration and then present agreement with those observations as independent validation.\n\nWhen validation data is unavailable, report the model as unvalidated against experiment.\n\n---\n\n# 15. Design comparison: conventional versus engineered\n\nCreate a standard comparison workflow that demonstrates whether engineered structures actually improve the device.\n\nThe baseline comparison must include at least:\n\n**Design A \u2014 Conventional resonator**\n\nA straightforward resonant acoustic collector with a conventional mechanical structure and piezoelectric transducer.\n\n**Design B \u2014 Architected resonator**\n\nA resonator using an engineered material architecture.\n\n**Design C \u2014 Metamaterial-assisted resonator**\n\nA resonator incorporating a supported acoustic focusing or metamaterial structure.\n\n**Design D \u2014 Integrated optimized design**\n\nAn optimized combination of acoustic geometry, material architecture, mechanical resonance, transducer placement, and electrical load.\n\nThe comparison must use equivalent incident conditions, consistent output definitions, and clearly documented model settings.\n\nReport:\n\n- Incident acoustic power.\n- Captured mechanical power.\n- Electrical output power.\n- Overall efficiency.\n- Operating bandwidth.\n- Device mass.\n- Peak stress.\n- Useful energy over a defined interval.\n- Model fidelity.\n- Numerical energy residual.\n\nThe results should make it possible to identify whether a gain comes from:\n\n- Better acoustic collection.\n- Improved mechanical coupling.\n- Higher electromechanical conversion.\n- Better load matching.\n- Reduced losses.\n- A combination of these effects.\n\nDo not attribute an improvement to a component unless the comparison isolates or otherwise supports that conclusion.\n\n---\n\n# 16. Reference engineering study\n\nCreate a complete, reproducible reference study named:\n\n**REH-1: Resonant Acoustic Energy Harvester \u2014 Baseline and Optimization Study**\n\nThe study must include:\n\n1. A defined acoustic environment.\n2. A documented conventional resonator.\n3. A piezoelectric transducer.\n4. A supported electrical load.\n5. A complete energy ledger.\n6. A frequency-response sweep.\n7. A material architecture comparison.\n8. A metamaterial-assisted comparison where supported.\n9. An optimization run.\n10. An uncertainty or sensitivity study.\n11. A validation-ready measurement configuration.\n12. A final engineering report.\n\nUse realistic, internally consistent parameters.\n\nIf a parameter is illustrative, say so.\n\nIf the current solver cannot support a requested physical effect, document the limitation and use a defensible lower-fidelity model rather than inventing results.\n\nThe study must be runnable from a clean application state.\n\n---\n\n# 17. Demo Studio integration\n\nCreate a flagship demonstration:\n\n**Demo O \u2014 Resonant Energy Harvester**\n\nIntegrate it into the evolved Demo Studio from Milestone 29.\n\nThe demonstration should tell a coherent scientific and engineering story.\n\nSuggested sequence:\n\n**Scene 1 \u2014 The energy source**\n\nIntroduce the incident acoustic field and define the available energy.\n\n**Scene 2 \u2014 The conventional resonator**\n\nShow how a conventional resonator responds to the incoming wave.\n\n**Scene 3 \u2014 Engineered propagation**\n\nIntroduce an acoustic metamaterial or focusing structure and show its calculated effect on the field.\n\n**Scene 4 \u2014 Architected matter**\n\nReveal the internal resonator architecture and demonstrate its effect on mechanical response.\n\n**Scene 5 \u2014 Mechanical resonance**\n\nShow the resonant mode and its response to the incident excitation.\n\n**Scene 6 \u2014 Electromechanical conversion**\n\nShow the piezoelectric transducer responding to mechanical strain and producing electrical output.\n\n**Scene 7 \u2014 The electrical load**\n\nShow voltage, current, and useful power delivered to the load.\n\n**Scene 8 \u2014 Follow the energy**\n\nDisplay the energy ledger, including losses and residual numerical imbalance.\n\n**Scene 9 \u2014 Optimization**\n\nCompare the conventional and optimized configurations.\n\n**Scene 10 \u2014 Engineering conclusion**\n\nPresent measured or simulated performance, model fidelity, operating range, and limitations.\n\nThe demonstration must use actual outputs from the application.\n\nDo not hardcode performance numbers into the presentation.\n\nUse the Demo Studio's deterministic execution, presentation timeline, visualization sequencing, and video production capabilities.\n\nInclude a complete export manifest and reproducibility information.\n\nIf actual experimental data is unavailable, clearly label the demonstration as simulation-based.\n\n---\n\n# 18. Engineering report and export\n\nProvide a reproducible engineering report containing:\n\n- Device description.\n- Geometry and material architecture.\n- Acoustic environment.\n- Mechanical model.\n- Piezoelectric model.\n- Electrical load.\n- Solver configuration.\n- Model fidelity.\n- Assumptions and exclusions.\n- Frequency-response results.\n- Electrical output.\n- Energy accounting.\n- Optimization results.\n- Sensitivity and uncertainty.\n- Design comparison.\n- Validation status.\n- Known limitations.\n\nExport relevant numerical data in appropriate formats, reusing existing export infrastructure.\n\nEvery export must identify the device revision and simulation run.\n\nThe report must distinguish between calculated results, assumptions, and experimental observations.\n\n---\n\n# 19. Scientific verification and testing\n\nThis milestone must be verified as an engineering system, not merely as a UI feature.\n\nAdd automated tests covering the following.\n\n## 19.1 Acoustic model\n\n- Plane-wave pressure/intensity relationship under its stated assumptions.\n- Correct units and scaling.\n- Reflection and transmission behavior.\n- Energy accounting at acoustic boundaries.\n- Frequency-response consistency.\n\n## 19.2 Mechanical model\n\n- Modal frequencies against analytical reference cases.\n- Forced-response behavior.\n- Damping behavior.\n- Resonator mass and stiffness sensitivity.\n- Energy dissipation.\n\n## 19.3 Piezoelectric model\n\n- Open-circuit behavior.\n- Short-circuit behavior.\n- Load-dependent output.\n- Constitutive tensor orientation.\n- Voltage, charge, current, and power consistency.\n- Electromechanical coupling energy.\n\n## 19.4 Integrated system\n\n- Acoustic-to-mechanical transfer.\n- Mechanical-to-electrical conversion.\n- Correct coupling direction and signs.\n- Energy conservation.\n- Correct interval integration.\n- No double-counting of internal energy transfers.\n- Numerical stability.\n\n## 19.5 Optimization\n\n- Objective evaluation.\n- Constraint enforcement.\n- Reproducibility.\n- Feasible and infeasible candidates.\n- Sensitivity to parameter changes.\n- Independent verification of the selected optimum.\n\n## 19.6 Laboratory\n\n- Measurement import.\n- Unit handling.\n- Calibration.\n- Independent validation.\n- Original-file preservation.\n- Revision provenance.\n\n## 19.7 GUI and Demo Studio\n\n- Device creation and editing.\n- Configuration persistence.\n- Simulation execution.\n- Result visualization.\n- Design comparison.\n- Optimization workflow.\n- Report export.\n- Demo O execution from a clean state.\n- Video export and manifest generation where supported.\n\nInclude analytical reference cases and at least one independent numerical or cross-model comparison where feasible.\n\nTests must not merely verify that a solver returns a nonempty result.\n\n---\n\n# 20. Model fidelity and honest capability reporting\n\nThe system must explicitly identify the fidelity of every result.\n\nUse clear labels such as:\n\n- Analytical.\n- Reduced-order.\n- Homogenized.\n- Spatially resolved.\n- Fully coupled.\n- Partially coupled.\n- Experimental.\n- Calibrated.\n- Independently validated.\n\nThese labels must describe what the implementation actually calculates.\n\nFor example:\n\nA reduced-order piezoelectric resonator model must not be presented as a fully resolved three-dimensional piezoelectric simulation.\n\nA homogenized metamaterial model must not be presented as an explicit unit-cell simulation.\n\nA one-way coupled model must not be presented as bidirectionally coupled.\n\nA simulated energy balance must not be presented as experimental validation.\n\nWhere the application uses approximations, expose their assumptions and applicable range.\n\nIf a physical effect is unsupported, state that explicitly.\n\n**Scientific credibility is more important than the number of features shown in a demonstration.**\n\n---\n\n# 21. Architecture and implementation requirements\n\nThe capability must be reusable beyond REH-1.\n\nCreate or extend appropriate domain models and services for:\n\n- Energy harvester device architecture.\n- Acoustic collection systems.\n- Resonant mechanical structures.\n- Transducer assemblies.\n- Electrical loads.\n- Coupled energy pathways.\n- Device-level simulation configuration.\n- Performance metrics.\n- Design comparisons.\n- Optimization problems.\n- Validation records.\n\nKeep domain models independent of GUI presentation.\n\nReuse existing simulation engines and material definitions.\n\nAvoid tightly coupling the device model to a particular renderer.\n\nEnsure that project serialization preserves all relevant design information and provenance.\n\nSupport versioned device revisions.\n\nDo not silently change the meaning of an existing saved project when extending the schema.\n\nUse explicit migration and compatibility handling where required.\n\n---\n\n# 22. Documentation and governance\n\nCreate or update:\n\n- Architecture documentation.\n- Device and component model documentation.\n- Physics and equation references.\n- Solver fidelity documentation.\n- Assumptions and limitations.\n- User guide.\n- Engineering workflow guide.\n- Reference study documentation.\n- Demo O documentation.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n- `IMPLEMENTATION_STATUS.md`.\n\nCreate the appropriate ADR, WORK item, and VER evidence record using the project's established conventions.\n\nUpdate all relevant feature-to-demo coverage.\n\nDo not mark a capability complete simply because a class or placeholder UI exists.\n\n---\n\n# 23. Implementation sequence\n\nImplement this milestone in controlled stages.\n\n**Stage 1 \u2014 Architecture and reference model**\n\n- Audit dependencies.\n- Define REH-1.\n- Establish model fidelity.\n- Reuse existing acoustic, mechanical, piezoelectric, and circuit infrastructure.\n- Define energy boundaries.\n\n**Stage 2 \u2014 Coupled device simulation**\n\n- Implement acoustic-to-mechanical coupling.\n- Integrate the resonator and piezoelectric transducer.\n- Integrate the electrical load.\n- Verify energy transfer.\n\n**Stage 3 \u2014 Material and metamaterial integration**\n\n- Incorporate architected matter.\n- Incorporate supported acoustic metamaterial structures.\n- Enable conventional-versus-engineered comparisons.\n\n**Stage 4 \u2014 Energy accounting and analysis**\n\n- Implement device-level energy ledger.\n- Add frequency response and bandwidth analysis.\n- Add performance metrics and diagnostics.\n\n**Stage 5 \u2014 Optimization and uncertainty**\n\n- Expose supported design variables.\n- Implement meaningful objectives and constraints.\n- Add sensitivity and robustness analysis.\n\n**Stage 6 \u2014 Workspace and visualization**\n\n- Implement the integrated engineering workflow.\n- Add synchronized scientific views.\n- Integrate the visualization engine.\n\n**Stage 7 \u2014 Experimental Laboratory**\n\n- Implement measurement-ready workflows.\n- Add calibration and independent validation.\n- Preserve provenance.\n\n**Stage 8 \u2014 Reference study and Demo O**\n\n- Build the reproducible REH-1 study.\n- Implement Demo O.\n- Produce the engineering report and video output.\n\n**Stage 9 \u2014 Verification and completion**\n\n- Run all required tests.\n- Resolve regressions.\n- Complete documentation and evidence.\n- Pass the project's full completion gate.\n\nIf the full spatially resolved coupled model is beyond the current architecture, do not fake it or force an unstable implementation. Deliver a rigorously validated reduced-order model first, with a clean architecture for subsequent spatial extensions. Explicitly identify what remains.\n\n---\n\n# 24. Completion criteria\n\nThis milestone is complete only when:\n\n1. REH-1 can be configured and saved.\n2. The acoustic input is physically defined.\n3. The mechanical resonator is modeled.\n4. The piezoelectric conversion stage is genuinely coupled to the supported mechanical model.\n5. The electrical load is modeled.\n6. Useful electrical output is calculated.\n7. The device energy ledger is operational.\n8. Energy conservation diagnostics are tested.\n9. Frequency-response analysis is available.\n10. Conventional and engineered designs can be compared.\n11. Optimization operates on actual device parameters.\n12. Material architecture and supported metamaterial designs can be evaluated.\n13. The integrated workspace is usable.\n14. Visualization uses actual simulation data.\n15. Laboratory measurements can be imported and compared.\n16. Calibration and independent validation remain distinct.\n17. Demo O runs from a clean state.\n18. Reports and exports preserve provenance.\n19. Core, GUI, CMake build, CTest, and relevant audits pass.\n20. The formal T2 completion gate passes.\n21. ADR, WORK, VER, and project documentation are complete.\n22. The work is committed and pushed according to project conventions.\n\nDo not declare success while a mandatory criterion remains unfulfilled. Report partial completion honestly.\n\n---\n\n# 25. Final engineering objective\n\nThe ultimate objective is to make RESONANT capable of designing an energy-harvesting device as a unified physical system.\n\nThe acoustic field is not a decorative input.\n\nThe metamaterial is not merely an interesting geometry.\n\nThe resonator is not just a vibrating object.\n\nThe piezoelectric element is not an arbitrary voltage generator.\n\nThe electrical output is not a number selected for a presentation.\n\nEach stage must have a defensible physical relationship to the next.\n\nThe user should be able to start with an incident wave, engineer the structure that receives it, tune its mechanical response, select its transducer and electrical load, optimize the design, and quantify the useful energy actually delivered.\n\n**The ambition is to move from simulating individual physical phenomena to engineering complete devices that transform energy in measurable, verifiable ways.**\n\nThat is the next major step for RESONANT.\n",
+  "file": "requests/inbox/2026-11-28-prompt-33-resonant-energy-harv-req-chat-20261128-114.md",
+  "attachments": [],
+  "context": "User: 'add this ticket and process in order' (sent while REQ-CHAT-20261128-002 was in progress). Queued after Prompt 32 (REQ-CHAT-20261128-094 and its steps). Processed as the prompt's 9 implementation stages (section 23), each its own request; this one carries the full statement and stage 1 (reconnaissance, the REH-1 reference model, fidelity, energy boundaries). Builds on Prompt 30's electric bell and conversion chain (REQ-CHAT-20261128-057..073), Prompt 31's metamaterials (-074..093), Prompt 32's architected matter, the accounting (REQ-CHAT-20261126-022) and the laboratory; Demo O. A validated reduced-order model first if the spatial coupled model is beyond the architecture.",
+  "text_sha256": "655be4fa11d0ab5e8bcbc059b3a893ab64dce203fe19e636e6088bd8f7aba01f",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: capabilities, milestone, reusable, user can",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wave Field Engineering Studio **Milestone:** 33 **Type:** Integrated multiphysics engineering application **Priority:** Major flagship capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wave Field Engineering Studio **Milestone:** 33 **Type:** Integrated multiphysics engineering application **Priority:** Major flagship capability"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a complete, scientifically defensible **Resonant Energy Harvester** engineering capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a complete, scientifically defensible **Resonant Energy Harvester** engineering capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone brings together several capabilities that have been developed independently:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone brings together several capabilities that have been developed independently:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Multiphysics optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The result must be a reusable engineering environment in which a user can design, simulate, compare, and optimize a device that captures energy from an incident wave or vibration and converts it into "
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "user can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The result must be a reusable engineering environment in which a user can design, simulate, compare, and optimize a device that captures energy from an incident wave or vibration and converts it into "
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must provide the models and measurements needed to answer that question quantitatively."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must remain reusable for future vibration harvesters and other supported energy-conversion technologies."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implementing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Before implementing anything, perform a comprehensive audit of the existing application."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implementation of",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect the actual implementation of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Electric Bell and coupled energy-conversion infrastructure from Milestone 30."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Metamaterial and Bloch-Floquet infrastructure from Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Architected matter, graded materials, and interfaces from Milestone 32."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization and inverse-design infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Universal Scientific Visualization Engine from Milestone 28."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demo Studio and cinematic recording from Milestone 29."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture map showing which existing services and data models will be reused."
+      },
+      {
+        "category": "BUILD",
+        "where": "body",
+        "phrase": "Do not build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Do not build parallel versions of existing capabilities.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Do not build parallel versions of existing capabilities.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dependency and capability matrix that distinguishes:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dependency and capability matrix that distinguishes:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Existing and reusable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Missing and required for this milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optional future capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not assume that a capability exists merely because its name appears in a class, menu, or documentation page."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a complete reference design named:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The reference device must be configurable, reproducible, and suitable for comparative engineering studies."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The implementation must support replacing individual stages without rebuilding the entire device."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For example, a user should be able to compare:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a documented baseline configuration with reasonable physical parameters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the necessary acoustic models using existing RESONANT solvers wherever possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support both",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support both:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For a plane progressive harmonic acoustic wave, the implementation should use the appropriate relationship between pressure, particle velocity, and intensity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to define:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creates",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not imply that a passive structure creates energy or increases total available energy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse Milestone 31."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 4,
+        "body": 157
+      },
+      "BUG": {
+        "head": 1,
+        "body": 13
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 20
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 8
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 1
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 22
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 38
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 5
+      }
+    },
+    "evidence_total": 272,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000103"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T05:07:47.955406+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000103",
+        "at": "2026-11-30T05:07:47.523598+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "bfaee143b9e595f50bfb25930513cc0a6e6994a6c698b1a4eb89862fcb4fa7c7",
+        "test_runs": [
+          "20261129T234447-2964594"
+        ]
+      }
+    ]
+  }
+}

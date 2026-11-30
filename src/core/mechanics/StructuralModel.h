@@ -98,6 +98,33 @@ struct InterfaceElement {
     int group = -1;  // which interface of the body it belongs to
 };
 
+// Frame: the local rotations released at the ends of an element - a pin that carries no
+// moment about those axes (REQ-CHAT-20261128-136). Bits 3, 4 and 5 of an end's mask release
+// the rotation about the element's local x, y and z axis; the released dofs are condensed out
+// of the element (static condensation; the mass by the same transformation).
+struct FrameRelease {
+    int element = 0;
+    std::array<std::uint8_t, 2> ends{0, 0};
+};
+
+// A concentrated mass at a node, with its rotary inertia about the world axes (Frame).
+struct PointMass {
+    int node = 0;
+    double mass = 0.0;               // kg
+    Vec3 inertia = Vec3::Zero();     // kg m^2
+    std::string label;
+};
+
+// A discrete spring between two nodes (b = -1: the ground): on the translations along
+// `direction` (the zero vector: all three, isotropic) and on the rotations (isotropic) (Frame).
+struct NodeSpring {
+    int a = 0, b = -1;
+    Vec3 direction = Vec3::Zero();
+    double stiffness = 0.0;          // N/m
+    double rotational = 0.0;         // N m/rad
+    std::string label;
+};
+
 class StructuralModel {
 public:
     ElementKind kind = ElementKind::Frame;
@@ -112,6 +139,10 @@ public:
     // Plate and Membrane: the plane, in world coordinates. Out-of-plane
     // displacement is along `normal`; the rotation dofs are about axis1 and axis2.
     Vec3 axis1 = Vec3::UnitX(), axis2 = Vec3::UnitY(), normal = Vec3::UnitZ();
+    // Frame only: end releases, concentrated masses and discrete springs.
+    std::vector<FrameRelease> releases;
+    std::vector<PointMass> pointMasses;
+    std::vector<NodeSpring> springs;
 
     int dofsPerNode() const { return mechanics::dofsPerNode(kind); }
     size_t dofCount() const { return nodes.size() * static_cast<size_t>(dofsPerNode()); }
@@ -157,6 +188,17 @@ struct ElementMatrices {
     Eigen::MatrixXd stiffness, mass;
 };
 ElementMatrices elementMatrices(const StructuralModel& model, const Element& element);
+
+// Frame: the element's local axes (rows: x, y, z in world coordinates) and, for an element
+// with released ends, the transformation from its retained local dofs to all twelve
+// (identity without a release).
+Eigen::Matrix3d frameAxes(const StructuralModel& model, const Element& element);
+Eigen::Matrix<double, 12, 12> frameReleaseTransform(const StructuralModel& model, const Element& element);
+// Frame: the axial force of an element (N, tension positive) in a displacement.
+double frameAxialForce(const StructuralModel& model, const Element& element, const Eigen::VectorXd& u);
+// The forces the elements and springs exert at every dof (full dofs) for a displacement:
+// at a fixed dof, minus the applied load there, it is the reaction.
+Eigen::VectorXd internalForces(const StructuralModel& model, const Eigen::VectorXd& u);
 
 // Stress of an element from a full displacement vector.
 struct ElementStress {

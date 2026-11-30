@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..020`
+**Owner of:** `RES-PGM-001..026`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -318,3 +318,91 @@ safety monitor sends the structure to its fallback configuration and holds
 every other transition. Refusals are recorded with their reason. The
 scheduler is logic over recorded signals and drives no hardware.
 *Verification:* `ProgrammableTransitions.TheSchedulerFiresOnSignalsCommandsAndTimeWithinItsLimits`, `ProgrammableTransitions.AVersionTwoDocumentGainsJointFriction` (schema version 3).
+
+### RES-PGM-021 — Frame models of configurations
+
+Each configuration of a programmable structure is assembled independently
+into a finite-element frame model of the mechanics domain: beam components
+are Euler-Bernoulli frame elements (section from their stated parameters or
+their shape: solid circle, solid rectangle with Roark's torsion constant;
+material from the library, the material state's when it has one); fixed and
+driven joints and rigid connections are rigid junctions (an actuator holds
+its joint); passive revolute joints are hinges that release the child
+member's end rotation about the joint axis (a section axis); compliant
+connections are discrete springs; joints and connections to the ground are
+supports; other components with mass are point masses at the node they are
+rigidly attached to, or have their own node on their compliant connections
+(a resonator on the structure). Contact and controlled connections, free
+sliders, hinges about other axes and junctions away from a member's node are
+refused with the reason. The frame model of the mechanics domain gains end
+releases (static condensation), concentrated masses, discrete springs and
+internal forces (reactions), additively.
+*Verification:* `FrameReleases.APinJointedTrussCarriesAxialForcesOnly` (N = -P / (2 sin t), the apex deflection P L / (2 E A sin^2 t), the reactions P / 2), `FrameReleases.ATipSpringAndATipMassAreDiscreteElementsOfTheFrame` (P / (k + 3 E I / L^3); the Rayleigh fundamental with a tip mass), `ProgrammableMechanics.EachConfigurationIsAssembledFromItsOwnConnections`.
+
+### RES-PGM-022 — Configuration-dependent structural response and buckling
+
+For a load case (point loads on components, self weight) a configuration
+gives its static displacement, compliance and strain energy, each member's
+largest stress (axial and bending at the extreme fibre), axial force and
+strain energy, the reactions at its supports, its natural frequencies, the
+forced response at a monitored point (modal superposition with a damping
+ratio) and its linear buckling load factor from the consistent geometric
+stiffness of the members' axial forces. Buckling is a bifurcation analysis:
+imperfections, plasticity and post-buckling are not modelled.
+*Verification:* `FrameReleases.ColumnsBuckleAtTheEulerLoads` (pi^2 E I / (4 L^2), pi^2 E I / L^2, braced 4 pi^2 E I / L^2), `ProgrammableMechanics.TheForcedResponseTendsToTheStaticOneAtLowFrequency`, `ProgrammableMechanics.ColumnBucklingOfTheFrameDependsOnTheConfiguration`.
+
+### RES-PGM-023 — Load paths and structural validity
+
+The same load case is evaluated on several configurations, each assembled
+and checked on its own; the comparison names the best valid configuration by
+a criterion - stiffness (the load over the displacement at a monitored point),
+stress (the largest utilization against the members' stated allowable
+stresses, or the largest stress) or efficiency (stiffness per mass) - with
+the reading of every configuration and the reason one is not valid. A
+configuration is valid for a load case only when it carries it (not a
+mechanism, every body supported), no member exceeds its stated allowable
+stress and the load case times the required factor does not buckle it; a
+member without a stated allowable stress is reported, not assessed. Validity
+for one load case says nothing of another.
+*Verification:* `ProgrammableMechanics.TheBraceChangesTheLoadPathAndTheComparisonSaysWhy` (equilibrium of the reactions; the brace carrying about P / cos 45 deg; the braced frame more than ten times stiffer), `ProgrammableMechanics.AStructureThatCannotCarryTheLoadIsReportedAndContactIsNotLinear`.
+
+### RES-PGM-024 — Material-state changes and effective properties
+
+Geometric, topological and material-state reconfigurations are different
+mechanisms: a component's material state selects the library material its
+analyses use, with the mechanism that changes it, and changes its stiffness
+and mass without moving anything. The effective properties of a
+configuration are those of the finite structure: its stiffness at a
+monitored point, its mass, its stiffness per mass and its mass over the
+components' bounding box; no homogenization is performed and none is
+claimed.
+*Verification:* `ProgrammableMechanics.AMaterialStateChangesTheStiffnessNotTheGeometry`.
+
+### RES-PGM-025 — Manufacturing constraints, tolerance and wear
+
+A design that is geometrically valid (every saved configuration a physical
+configuration) is checked against the manufacturing constraints the designer
+states: a process from the architected-matter catalog, a minimum feature
+size, a minimum clearance between parts in every configuration; the joint
+tolerance's effect on each component's position (Monte Carlo over the
+configurations, a stated uniform tolerance per joint); the assembly order of
+the joint tree; the material pairs meeting at joints and connections; and the
+wear-sensitive interfaces (moving joints, switchable connections) with the
+cycles of the recorded history. Joint accessibility, assembly feasibility,
+actuator placement, material compatibility and service life are reported not
+assessed (no fatigue or wear model: a cycle count is not a life). The report
+says "yes", "no" or "not assessed" - a valid geometry is not called
+manufacturable without its constraints.
+*Verification:* `ProgrammableMechanics.ManufacturingSeparatesAValidDesignFromAManufacturableOne`.
+
+### RES-PGM-026 — Export of configurations
+
+A configuration is exported as its components' closed, outward, faceted
+solids at their world poses, named "<component>@<configuration>" with their
+kind, material and service in the description (STEP AP214 or STL through the
+existing writer), with the assembly document beside it (components, joints,
+connections, constraints, mechanisms, configurations, the design and geometry
+revisions). What the CAD format does not carry - assembly relationships,
+joint definitions, other configurations, dynamic behaviour, the faceting of
+curved shapes - is listed with the export.
+*Verification:* `ProgrammableMechanics.AConfigurationIsExportedWithItsComponentsAndWhatTheFormatLoses` (closed surfaces with the shapes' volumes).

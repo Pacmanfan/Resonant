@@ -799,6 +799,12 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-143..152), 
 | Five computation classes and the data labels, enforced on computation records (RES-PHC-004) | 2 | enforced on the record; the results that carry records arrive with the backends (REQ-CHAT-20261128-145 on) |
 | Versioned, strictly read, content-keyed designs, devices and configurations with chained revisions (RES-PHC-005) | 2 | designs are not yet stored in the project; only version 1 exists, so there is no migration |
 | `PhysicalComputingService` (`DescribePhysicalComputing`, `ValidatePhysicalComputingDesign`), Python and MCP (RES-PHC-006) | 2 | describe and validate only: no run, no stored designs, no panel yet |
+| Frame models of configurations: beams as Euler-Bernoulli frame elements, hinges by end releases, discrete springs and point masses (additions to the mechanics domain's frame model), supports from joints and connections to the ground (RES-PGM-021) | 1 | frames only (no plates or solids of programmable structures); hinges about a member's section axes only |
+| Configuration-dependent statics, modes, forced response, stresses, reactions, strain energy and linear buckling by the consistent geometric stiffness (RES-PGM-022) | 1 | linear, small displacements; buckling is a bifurcation analysis without imperfections or torsional terms |
+| Load-path comparison and structural validity against stated allowable stresses and a required buckling factor (RES-PGM-023) | 2 | a member without a stated allowable stress is reported, not assessed |
+| Material-state changes of components and effective properties of the finite structure (RES-PGM-024) | 2 | no homogenization of periodic lattices |
+| Manufacturing against stated constraints (process, feature size, clearance), joint-tolerance sensitivity, assembly order, material pairs, wear-sensitive interfaces (RES-PGM-025) | 2 | accessibility, assembly feasibility, actuator placement, material compatibility and service life are not assessed (no fatigue or wear model) |
+| Export of configurations as named faceted solids (STEP, STL) with the assembly document (RES-PGM-026) | 2 | no assembly tree, joint definitions or dynamic behaviour in the CAD file (listed with every export) |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
