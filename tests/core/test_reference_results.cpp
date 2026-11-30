@@ -61,6 +61,7 @@ const std::vector<Reference>& registry()
     {"matter", "layered-solid", "LayeredSolid.ThickCylinderUnderInternalPressureMatchesLame", "closed-form", "", "plane-strain Lame solution"},
     {"matter", "layered-solid-thermal", "LayeredSolid.RadialConductionThroughACoatedPipeMatchesTheLogarithmicProfile", "closed-form", "", "cylindrical conduction with a contact resistance"},
     {"matter", "piezoelectric-solid", "PiezoelectricSolid.AFreePlateUnderVoltageStrainsByItsD33AndD31", "closed-form", "", "uniform-field piezoelectric solution: -d33 V, -d31 V L/t, the charge"},
+    {"matter", "interface-response", "InterfaceResponse.InterfacialDampingAgainstTheComplexSeriesStiffness", "independent-implementation", "", "the complex series stiffness of springs and dashpots, against the element-by-element solution"},
     {"simulation", "acoustic.freefield.analytical", "AcousticPropagation.SingleSourceSphericalSpreading", "closed-form", "", "point-source amplitude A (1 m)/r"},
     {"simulation", "acoustic.reflector.kirchhoff", "ReflectorModel.LargeFlatRigidPlateActsAsAnImageSource", "closed-form", "", "the mirror-image point source exp(-jkr)/r"},
     {"simulation", "acoustic.fdtd", "FdtdPropagation.LineSourceIn2DFollowsTheHankelFunction", "closed-form", "", "2D line source (rho S/4)|H0(2)(kr)|"},

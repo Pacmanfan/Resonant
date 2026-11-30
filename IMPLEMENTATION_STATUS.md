@@ -718,6 +718,8 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), 
 | Grading functions: polynomial, layered steps, user-defined expressions, sums and products of fields, and a geometry-driven measure (distance from the nearest surface); read by every stack analysis (RES-FAM-039) | 1 | along one axis; a combination's terms share its axis; tensor gradings stay the material fields' frames and profiles |
 | Orientation fields through a layer, principal directions, tensor rotation and the symmetry class of a stiffness in its basis; the anisotropy of a region reported (RES-FAM-040) | 2 | symmetry axes turned away from the basis are not searched for; trigonal symmetry is not distinguished; an orientation field turns about the stack axis only |
 | Consistency checks that state the numerical finding and its physical meaning: tensors, in-plane constants, property ranges, units, orientations, continuity (RES-FAM-041) | 1 | nothing is repaired |
+| Interfaces that respond: the through-thickness series stiffness against perfect bonding, displacement jumps, stored and dissipated energy per interface, interfacial damping (a model kind of its own), Coulomb contact states, initiation indices, parameters with provenance and uncertainty (`interface-response`, RES-FAM-042, RES-MECH-023) | 1 | one-dimensional: uniform tractions, no edge effects; contact as a state under the stated stresses, not a load history |
+| Cohesive failure beyond initiation, fatigue of interfaces, rate-dependent friction | 3 | recorded and refused or reported as an index only: no damage evolution |
 
 ## Adaptive resonant systems (milestone 34) — `docs/requirements/adaptive_systems.md`, `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md`
 

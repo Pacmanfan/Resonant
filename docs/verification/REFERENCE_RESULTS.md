@@ -29,6 +29,7 @@ so they need no reference.
 | matter | `layered-solid` | closed-form | `LayeredSolid.ThickCylinderUnderInternalPressureMatchesLame` | plane-strain Lame solution |
 | matter | `layered-solid-thermal` | closed-form | `LayeredSolid.RadialConductionThroughACoatedPipeMatchesTheLogarithmicProfile` | cylindrical conduction with a contact resistance |
 | matter | `piezoelectric-solid` | closed-form | `PiezoelectricSolid.AFreePlateUnderVoltageStrainsByItsD33AndD31` | uniform-field piezoelectric solution: -d33 V, -d31 V L/t, the charge |
+| matter | `interface-response` | independent-implementation | `InterfaceResponse.InterfacialDampingAgainstTheComplexSeriesStiffness` | the complex series stiffness of springs and dashpots |
 | simulation | `acoustic.freefield.analytical` | closed-form | `AcousticPropagation.SingleSourceSphericalSpreading` | point-source amplitude A (1 m)/r |
 | simulation | `acoustic.reflector.kirchhoff` | closed-form | `ReflectorModel.LargeFlatRigidPlateActsAsAnImageSource` | the mirror-image point source exp(-jkr)/r |
 | simulation | `acoustic.fdtd` | closed-form | `FdtdPropagation.LineSourceIn2DFollowsTheHankelFunction` | 2D line source (rho S/4)|H0(2)(kr)| |
