@@ -7,7 +7,7 @@
   "created_utc": "2026-11-29T15:51:33+00:00",
   "id_date": "2026-11-29",
   "timezone": "EST (UTC-05:00)",
-  "status": "processing",
+  "status": "completed",
   "original_text": "Raise the time limits of the core/unit and app/gui test groups in scripts/test_manifest.json. The core suite needs about 185-300 s under the load of several parallel tracks and has reached the fixed 300 s floor, so t2 runs time out for every track. The owner approved this process change on the agent roster (operator message #129): raise the core/unit and app/gui time limits; the lead does it.",
   "file": "requests/inbox/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
   "attachments": [],
@@ -90,6 +90,25 @@
   "links": {
     "work": [
       "WORK-000069"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T06:23:18.976603+00:00",
+    "by": "agent-dev-20261126151713-76f632",
+    "gates": [
+      {
+        "work": "WORK-000069",
+        "at": "2026-11-30T06:23:10.047248+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261129T220851-1856681",
+          "20261130T001713-3317495"
+        ]
+      }
     ]
   }
 }

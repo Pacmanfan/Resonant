@@ -36,11 +36,27 @@ if [ -z "${PYTHONUSERBASE:-}" ] && command -v python3 >/dev/null 2>&1; then
         export PYTHONUSERBASE="$user_base"
     fi
 fi
-profile="$(mktemp -d "${TMPDIR:-/tmp}/resonant-ctest.XXXXXX")"
+# The temp directory a caller gives (TMPDIR) can lie inside the sources - the
+# test orchestrator puts each job's TMPDIR under the checkout's tmp/ when the
+# path is short enough (REQ-CHAT-20261129-015) - so the profile goes to the
+# system's /tmp then, and the script checks that it is outside the source tree.
+inside() {  # is $1 (an existing directory) at or below $2?
+    case "$(cd "$1" && pwd -P)/" in "$(cd "$2" && pwd -P)/"*) return 0 ;; esac
+    return 1
+}
+base="${TMPDIR:-/tmp}"
+if [ ! -d "$base" ] || inside "$base" "$root"; then
+    base=/tmp
+fi
+profile="$(mktemp -d "$base/resonant-ctest.XXXXXX")"
 trap 'rm -rf "$profile"' EXIT
+if inside "$profile" "$root"; then
+    echo "the private CTest profile $profile is inside the source tree $root: a user's files under its home would land among the sources" >&2
+    exit 1
+fi
 mkdir -p "$profile/home" "$profile/config" "$profile/data" "$profile/cache" "$profile/state" "$profile/runtime"
 chmod 700 "$profile/runtime"
-echo "CTest profile: $(basename "$profile") in the system temp directory"
+echo "CTest profile: $(basename "$profile") in the system temp directory, outside the source tree"
 # What the user's own environment imports must still import in the private
 # profile (numpy, protobuf: the Python tests need them); otherwise the run
 # would test another environment, and it stops here with the reason.

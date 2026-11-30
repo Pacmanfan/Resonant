@@ -22,6 +22,7 @@ using namespace resonant::mechanics;
 namespace {
 
 constexpr double pi = 3.14159265358979323846;
+constexpr double kAnimationCyclesPerSecond = 0.5;  // of playback: a mode shape swings once in two seconds
 constexpr const char* kMeasurementsKey = "mechanicsMeasurements";
 
 }  // namespace
@@ -40,7 +41,10 @@ MechanicsController::MechanicsController(DocumentController* document, AcousticC
         emit runningChanged();
     });
     timer_.setInterval(33);
-    connect(&timer_, &QTimer::timeout, this, [this] { setPhase(std::fmod(phase_ + 2.0 * pi * 0.5 * 0.033, 2.0 * pi)); });
+    connect(&timer_, &QTimer::timeout, this, [this] {
+        if (!frameLocked_)  // else the recording's frames move it
+            setPhase(std::fmod(phase_ + 2.0 * pi * kAnimationCyclesPerSecond * 0.033, 2.0 * pi));
+    });
 }
 
 MechanicsSettings MechanicsController::settings() const
@@ -356,6 +360,19 @@ void MechanicsController::setAnimating(bool animating)
         timer_.stop();
     if (!animating)
         setPhase(0.0);
+}
+
+void MechanicsController::setFrameLocked(bool locked)
+{
+    if (locked && !frameLocked_ && phase_ != 0.0)
+        setPhase(0.0);  // every recording starts its animation at the same instant
+    frameLocked_ = locked;
+}
+
+void MechanicsController::advanceAnimation(double playbackSeconds)
+{
+    if (frameLocked_ && timer_.isActive())
+        setPhase(std::fmod(phase_ + 2.0 * pi * kAnimationCyclesPerSecond * playbackSeconds, 2.0 * pi));
 }
 
 void MechanicsController::setPhase(double radians)
