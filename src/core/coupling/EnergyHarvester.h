@@ -25,7 +25,7 @@
 // follows from the definition alone: the incident intensity (I = p_rms^2 / (rho c) only for a plane
 // progressive wave), the aperture and the most power a compact aperture can take from the wave, the
 // collector's tuning, each stage's fidelity and the control volume. The coupled solution is the
-// coupling/EnergyHarvesterResponse (REQ-CHAT-20261128-115).
+// next step's (REQ-CHAT-20261128-115).
 
 #include "coupling/ElectricBell.h"
 #include "manipulators/Helmholtz.h"
@@ -60,7 +60,7 @@ struct HarvesterCollector {
 
 // Stage 3: an acoustic structure between the incident field and the collector.
 struct HarvesterStructure {
-    std::string kind = "none";  // the only kind of REQ-CHAT-20261128-114
+    std::string kind = "none";  // none, duct, horn, resonator-duct, layered (coupling/HarvesterStructures)
     nlohmann::json parameters = nlohmann::json::object();
     Status validate() const;
 };
@@ -68,8 +68,9 @@ struct HarvesterStructure {
 // Stage 5: what one resonator layer is made of.
 struct HarvesterLayerArchitecture {
     int layer = 0;                     // index into the resonator's layers
-    std::string kind = "homogeneous";  // the layer's constants as given (the only kind of REQ-CHAT-20261128-114)
+    std::string kind = "homogeneous";  // homogeneous, graded, lattice (coupling/HarvesterMaterials)
     std::string basis;                 // where they come from
+    nlohmann::json parameters = nlohmann::json::object();  // graded: constituents, exponent, sublayers, method; lattice: family, relativeDensity, solid
 };
 
 // Stage 9: the measurement and accounting boundary.

@@ -50,8 +50,10 @@ struct CavitySteadyState {
 };
 // resistancesAtFrequency: R_rad = rho c k^2 / 2 pi and the neck's boundary-layer resistance at this frequency;
 // false: both at the resonator's own (rigid-walled) resonance, as the transient takes them.
+// radiation = false: the neck opens into a channel that is part of an acoustic network (the mouth's radiation is
+// the network's, not the free field's); blockedPressure is then the pressure at the neck's mouth.
 Result<CavitySteadyState> solveCavitySteadyState(const manipulators::HelmholtzSpec& spec, const std::vector<CavityCantilever>& cantilevers,
-                                                 Complex blockedPressure, double frequencyHz, bool resistancesAtFrequency = true);
+                                                 Complex blockedPressure, double frequencyHz, bool resistancesAtFrequency = true, bool radiation = true);
 
 // The undamped natural frequencies of the neck's air and the cantilevers together, Hz ascending: the terminals
 // shorted, or open (each cantilever stiffened by theta^2 / C_p).

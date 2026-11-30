@@ -60,7 +60,7 @@ Result<CavityCantilever> cavityCantilever(const ElectricBellSystem& s)
 }
 
 Result<CavitySteadyState> solveCavitySteadyState(const manipulators::HelmholtzSpec& spec, const std::vector<CavityCantilever>& beams, Complex pb,
-                                                 double f, bool resistancesAtFrequency)
+                                                 double f, bool resistancesAtFrequency, bool radiation)
 {
     using R = Result<CavitySteadyState>;
     if (!(f > 0.0) || !std::isfinite(f))
@@ -83,6 +83,8 @@ Result<CavitySteadyState> solveCavitySteadyState(const manipulators::HelmholtzSp
         out.Rr = spec.radiationLoss ? spec.density * spec.soundSpeed * k * k / ((spec.flanged ? 2.0 : 4.0) * kPi) : 0.0;
         out.Rv = manipulators::helmholtzImpedance(spec, f).real() - out.Rr;
     }
+    if (!radiation)
+        out.Rr = 0.0;  // the neck's viscous resistance stays; the mouth radiates into the network, not the free field
     out.blockedPressure = pb;
     const int n = int(beams.size());
     std::vector<int> vIndex(size_t(n), -1);

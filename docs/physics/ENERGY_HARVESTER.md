@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1)
 
-**Status:** current (REQ-CHAT-20261128-114, -115; RES-REH-001..016, ADR-000276). Milestone 33.
+**Status:** current (REQ-CHAT-20261128-114 to -116; RES-REH-001..023, ADR-000276). Milestone 33.
 **Code:** `src/core/coupling/EnergyHarvester.{h,cpp}` (the device), `src/core/coupling/EnergyHarvesterWorkspace.{h,cpp}` (in the project)
 **Tests:** `tests/core/test_energy_harvester.cpp`
 **Audit:** `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
@@ -315,11 +315,135 @@ Several cantilevers in one cavity are solved in the frequency domain only.
   back on the field.
 - The resistances at the resonator's own resonance in time (narrow band).
 
+## Structures, architected layers and designs compared (stage 3)
+
+**Requirements:** RES-REH-017..023 (REQ-CHAT-20261128-116)
+**Code:**
+- `src/core/coupling/HarvesterStructures.{h,cpp}` (structures as plane-wave two-ports);
+- `src/core/coupling/HarvesterMaterials.{h,cpp}` (graded and lattice layers);
+- `src/core/coupling/HarvesterComparison.{h,cpp}` (designs compared, the gain's factors, the useful band).
+
+**Tests:** `tests/core/test_harvester_designs.cpp`
+
+### Structures as two-ports
+
+The structure is a channel from a mouth in the wall to the collector. Each
+element relates its two ends by [p, U]_in = T [p, U]_out, where U is the volume
+velocity towards the collector:
+
+| Kind | Two-port | Fidelity |
+|---|---|---|
+| `duct` | a layer of the medium (acoustics/LayeredAcoustics) on the channel's area | analytical (plane waves) |
+| `layered` | fluid layers on the channel's area, repeated | analytical (normal incidence) |
+| `horn` | Webster's equation integrated from the mouth to the throat for two mouth states, inverted | reduced-order (one-parameter wave) |
+| `resonator-duct` | manipulators/ResonatorDuct's cell: half a segment, the side branch's shunt, half a segment | reduced-order (lumped branches) |
+
+**The aperture.** The channel's mouth meets the blocked pressure p_b = 2p_i and
+radiates through the baffled piston's impedance Z_r. Closing the channel with
+the collector's input impedance Z_t gives
+
+    U_t = p_b / (T11 Z_t + T12 + Z_r (T21 Z_t + T22)),  p_t = Z_t U_t,  [p_a, U_a] = T [p_t, U_t].
+
+The collector's input impedance Z_t is:
+- the Helmholtz resonator's with its cantilevers and no free-field radiation, at
+  the neck's mouth in the channel's end wall;
+- or the cantilever's face, (−ω²m + jωc + k + jωθ²/(jωE + A)) / (jω a²).
+
+**Checks.** The horn's two-port, closed by the piston at its mouth, gives
+manipulators/Horn's own throat impedance. The duct's two-port is cos kL,
+jZ_c sin kL, j sin kL / Z_c by hand. Both conserve the flux.
+
+### Energy through a structure
+
+| Stage | Input | Output | Other |
+|---|---|---|---|
+| aperture | ½ Re(p_b U_a*) | ½ Re(p_a U_a*) | re-radiated ½ Re(Z_r) \|U_a\|² |
+| structure | the flux at its mouth | ½ Re(p_t U_t*) | each side branch ½ Re(1/Z_b) \|p_b,i\|² |
+| Helmholtz resonator | ½ Re(p_t U*) from its own state | into the cavity | viscous |
+| resonator, transducer, load | as without a structure | | |
+
+### What the structures do for REH-1
+
+All values are at each design's power resonance, under REH-1's 100 dB wave:
+
+| Design | Power resonance | Load power | Absorbed / available |
+|---|---|---|---|
+| A: REH-1, the Helmholtz resonator tuned to the cantilever | 212.1 Hz | 0.14 mW | 13 % |
+| the bare face flush in the wall | 226.8 Hz | 7.8 µW | 0.4 % |
+| the face closing a quarter-wave channel, 20 mm radius, 0.38 m | 206.9 Hz | 1.2 mW | 51 % |
+| A with an exponential horn in front, 0.1 m mouth, not retuned | 160 Hz | 0.08 mW | 21 % |
+| A with a resonator duct in front, four cells, not retuned | 161 Hz | 0.10 mW | 26 % |
+
+**The quarter-wave channel.** Closed by the cantilever's face, it is a
+resonant collector without a viscous neck. It brings the absorbed power to half
+of what its mouth can take, and its load receives eight times REH-1's.
+
+**The horn and the resonator duct.** In front of the tuned Helmholtz resonator
+they add mass to the neck's air, and the pair resonates elsewhere. They absorb
+more of the wave but lose most of it in the neck's boundary layer: the field
+they concentrate does not reach the cantilever. A design with a structure has to
+be tuned with it, and the optimization of a later stage does that.
+
+### Architected layers
+
+**Graded layers.** V_upper(s) = sⁿ is resolved as N sublayers. Each is mixed at
+its mid-depth by a named method of matter/Mixing (Voigt, Reuss, Hill, or the
+Walpole bounds' mean), and its density is the exact volume average. The section's
+bending stiffness converges at second order in 1/N. The sublayers' mass is the
+midpoint rule of the density's integral, (2700 + 5800 (1/3 − 1/(12N²))) t for
+the test's aluminium-to-brass grading, by hand. This is an explicit
+discretization through the thickness: nothing is homogenized across it.
+
+**Lattice layers.** A matter family at a relative density ρ̄. Its modulus comes
+from the family's stiffness law along the beam (octet truss E*/E_s = ρ̄/9,
+Deshpande, Fleck and Ashby). Its density is ρ̄ ρ_s. It is labelled homogenized,
+with scale separation as its validity: the cells must be small against the
+layer's thickness (at most a fifth) and the beam's length. A family without a
+stiffness law (the tetrahedral lattice, bending-dominated) is refused.
+
+A softer or lighter substrate moves the cantilever's resonance. Behind a
+Helmholtz resonator tuned to the homogeneous cantilever it detunes the pair, and
+the comparison shows the loss. An architected resonator is compared after
+retuning, which the optimization stage does.
+
+### Designs compared
+
+Each design is solved at its own power resonance, under the same wave. The
+load's power factors exactly:
+
+    P_load = P_avail × (P_abs / P_avail) × (P_mech / P_abs) × (P_transf / P_mech) × (P_load / P_transf)
+
+The five factors are availability, collection, coupling, conversion and
+delivery. A design's gain over the baseline is the product of its factors'
+ratios to the baseline's. The comparison names the factors that change by more
+than 10 % and no others.
+
+For the quarter-wave design against REH-1 the gain is about ×8.6, from
+collection (×3.8) and coupling (×2.1). Conversion and delivery do not change,
+since it is the same cantilever and load. The bare face loses by collection.
+
+**The useful band** is the contiguous band around the peak where the load's
+power is at least a stated fraction of it, refined linearly between the grid
+points. The total band above the threshold is given beside it, which matters
+for the two coupled modes. At half the peak:
+- REH-1's band is 10.3 Hz around 212 Hz, and the total above the threshold 19 Hz;
+- the quarter-wave design's is 3.7 Hz.
+
+The quarter-wave design is stronger but narrower.
+
+### Limits of this stage
+
+- Plane waves in the channel. A structure wider than k a = 1.84 is reported
+  outside the model.
+- The structure's walls are rigid and lossless, apart from the side branches'
+  viscous loss and the layers' stated attenuation.
+- A structure is solved in the frequency domain only.
+- The mass is the cantilevers'; the walls of the collector and the structure are
+  not counted.
+- Layers are uniform along the beam: grading is through the thickness only.
+
 ## Limits
 
-- One acoustic structure kind (`none`) and one layer architecture
-  (`homogeneous`): metamaterials, focusing structures and architected layers are
-  added by REQ-CHAT-20261128-116.
 - Arrays of devices are added by REQ-CHAT-20261128-117.
 - The Helmholtz collector's chain is linear and rigidly clamped. The rectifier
   into storage needs the baffle or the housing collector.
