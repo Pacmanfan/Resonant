@@ -8,6 +8,7 @@
 #include "materials/Material.h"
 #include "matter/FieldConsistency.h"
 #include "matter/PropertyResolution.h"
+#include "mechanics/InterfaceResponse.h"
 #include "mechanics/Laminate.h"
 #include "mechanics/LayeredSolid.h"
 #include "mechanics/PiezoelectricBeam.h"
@@ -819,6 +820,166 @@ Result<json> interfacesAnalysis(const Architecture& a, const Stack& s, const jso
 }
 
 
+// --- the through-thickness response with non-ideal interfaces (REQ-CHAT-20261128-099) ----------
+
+// Layers and interfaces in series under a uniform normal and shear stress
+// (mechanics/InterfaceResponse): what each interface does to the stiffness, the
+// jumps, the stored and the dissipated energy, against the same stack with every
+// interface perfect.
+Result<json> interfaceResponseAnalysis(const Architecture& a, const Stack& s, const json& o, const MaterialLibrary& lib)
+{
+    using R = Result<json>;
+    auto subs = subLayers(a, s, {"mechanical"}, o.value("sublayers", 40), lib);
+    if (!subs)
+        return R::failure(subs.message());
+    const bool constrained = o.value("constrained", false);
+    std::vector<mechanics::SeriesLayer> layers;
+    std::vector<mechanics::SeriesInterface> interfaces;
+    json parameters = json::array();
+    double stiffnessVariance = 0.0;  // sum (u_k / k^2)^2 over the interfaces' normal stiffnesses
+    bool uncertain = false;
+    for (size_t i = 0; i < subs.value().size(); ++i) {
+        const Sub& sub = subs.value()[i];
+        mechanics::SeriesLayer layer;
+        layer.id = sub.id;
+        layer.thickness = sub.thickness;
+        const double E = sub.E1, nu = sub.nu12;
+        layer.normalModulus = constrained ? E * (1.0 - nu) / ((1.0 + nu) * (1.0 - 2.0 * nu)) : E;
+        layer.shearModulus = sub.G12;
+        layer.lossFactor = sub.loss;
+        layers.push_back(layer);
+        if (i == 0)
+            continue;
+        const Sub& below = subs.value()[i - 1];
+        mechanics::SeriesInterface si;
+        if (below.layer == sub.layer || below.region == sub.region) {
+            si.id = sub.id + " (within the layer)";
+            interfaces.push_back(si);  // the division of one graded layer, or the same material: continuous
+            continue;
+        }
+        const Interface* in = a.interfaceBetween(below.region, sub.region);
+        if (!in)
+            return R::failure("the layers '" + below.id + "' and '" + sub.id + "' meet without an interface: nothing is assumed about it");
+        si.id = in->id;
+        const InterfaceModel* m = in->modelFor("mechanical");
+        if (!m)
+            return R::failure("the interface '" + in->id + "' has no mechanical model (declare 'perfect' or a model)");
+        auto value = [&](const InterfaceModel& model, const char* key) -> const SourcedValue* {
+            const SourcedValue* v = model.parameter(key);
+            if (v)
+                parameters.push_back({{"interface", in->id}, {"model", model.kind}, {"key", key}, {"value", v->value}, {"unit", v->unit},
+                                      {"provenance", v->provenance}, {"source", v->source}, {"uncertainty", v->uncertainty ? json(*v->uncertainty) : json(nullptr)}});
+            return v;
+        };
+        if (m->kind == "finite-stiffness") {
+            const SourcedValue *kn = value(*m, "normalStiffness"), *ks = value(*m, "shearStiffness");
+            if (!kn || !ks)
+                return R::failure("the finite-stiffness interface '" + in->id + "' needs its normalStiffness and shearStiffness");
+            si.kind = mechanics::SeriesInterface::Kind::FiniteStiffness;
+            si.normalStiffness = kn->value;
+            si.shearStiffness = ks->value;
+            if (kn->uncertainty) {
+                stiffnessVariance += std::pow(*kn->uncertainty / (kn->value * kn->value), 2);
+                uncertain = true;
+            }
+        } else if (m->kind == "sliding") {
+            si.kind = mechanics::SeriesInterface::Kind::Sliding;
+            if (const SourcedValue* kn = value(*m, "normalStiffness"))
+                si.normalStiffness = kn->value;
+        } else if (m->kind == "frictional-contact") {
+            const SourcedValue* mu = value(*m, "frictionCoefficient");
+            if (!mu)
+                return R::failure("the frictional interface '" + in->id + "' needs its frictionCoefficient");
+            si.kind = mechanics::SeriesInterface::Kind::Frictional;
+            si.friction = mu->value;
+        } else if (m->kind == "cohesive-zone") {
+            // Bonded until its strength: the initiation index is reported, nothing evolves.
+            if (const SourcedValue* strength = value(*m, "strength")) {
+                si.normalStrength = strength->value;
+                si.shearStrength = strength->value;
+            }
+        }
+        if (const InterfaceModel* damping = in->model("interfacial-damping")) {
+            const SourcedValue* eta = value(*damping, "lossFactor");
+            if (!eta)
+                return R::failure("the interfacial damping of '" + in->id + "' needs its lossFactor");
+            if (si.kind != mechanics::SeriesInterface::Kind::FiniteStiffness)
+                return R::failure("the interfacial damping of '" + in->id + "' is the loss of its stiffness: it needs a finite-stiffness model beside it");
+            si.lossFactor = eta->value;
+        }
+        if (in->adhesionEnergy)
+            si.adhesionEnergy = in->adhesionEnergy->value;
+        interfaces.push_back(si);
+    }
+    mechanics::SeriesLoad load{o.value("normalStress", 0.0), o.value("shearStress", 0.0)};
+    auto solved = mechanics::seriesResponse(layers, interfaces, load);
+    if (!solved)
+        return R::failure(solved.message());
+    const mechanics::SeriesResponse& r = solved.value();
+    json interfaceRows = json::array(), layerRows = json::array();
+    double maxIndex = 0.0, maxJump = 0.0;
+    bool anyIndex = false;
+    for (const auto& i : r.interfaces) {
+        if (i.id.find("(within the layer)") != std::string::npos)
+            continue;
+        json row{{"interface", i.id},
+                 {"state", i.state},
+                 {"normalJump", i.normalJump},
+                 {"shearJump", std::isfinite(i.shearJump) ? json(i.shearJump) : json(nullptr)},
+                 {"storedEnergy", i.storedEnergy},
+                 {"dissipatedPerCycle", i.dissipatedPerCycle},
+                 {"energyShare", i.energyShare}};
+        if (i.failureIndex) {
+            row["failureIndex"] = *i.failureIndex;
+            maxIndex = std::max(maxIndex, *i.failureIndex);
+            anyIndex = true;
+        }
+        if (i.energyOverAdhesion)
+            row["energyOverAdhesion"] = *i.energyOverAdhesion;
+        maxJump = std::max(maxJump, std::abs(i.normalJump));
+        interfaceRows.push_back(row);
+    }
+    for (const auto& l : r.layers)
+        layerRows.push_back({{"layer", l.id}, {"storedEnergy", l.storedEnergy}, {"dissipatedPerCycle", l.dissipatedPerCycle}, {"energyShare", l.energyShare}});
+    json metrics{{"normalStiffness", r.normalStiffness},
+                 {"normalStiffnessPerfect", r.normalStiffnessPerfect},
+                 {"normalStiffnessRatio", r.normalStiffness / r.normalStiffnessPerfect},
+                 {"shearStiffness", r.shearStiffness},
+                 {"shearStiffnessPerfect", r.shearStiffnessPerfect},
+                 {"shearStiffnessRatio", r.shearStiffness / r.shearStiffnessPerfect},
+                 {"lossFactor", r.normalLossFactor},
+                 {"storedEnergy", r.storedEnergy},
+                 {"dissipatedPerCycle", r.dissipatedPerCycle},
+                 {"maxNormalJump", maxJump}};
+    if (anyIndex)
+        metrics["maxFailureIndex"] = maxIndex;
+    json result{{"layers", layerRows},
+                {"interfaces", interfaceRows},
+                {"parameters", parameters},
+                {"carriesNormal", r.carriesNormal},
+                {"carriesShear", r.carriesShear},
+                {"shearLossFactor", r.shearLossFactor},
+                {"lossFactorByStrainEnergy", r.normalLossFactorEnergy},
+                {"load", {{"normalStress", load.normalStress}, {"shearStress", load.shearStress}}},
+                {"fidelity", "one-dimensional: each interface a lumped spring, slider or contact under uniform tractions; nothing inside an interface is resolved"}};
+    if (uncertain && r.carriesNormal)
+        result["normalStiffnessUncertainty"] = r.normalStiffness * r.normalStiffness * std::sqrt(stiffnessVariance);
+    json warnings = json::array();
+    for (const auto& n : r.notes)
+        warnings.push_back(n);
+    if (r.normalStiffness < r.normalStiffnessPerfect * (1.0 - 1e-12) || r.shearStiffness < r.shearStiffnessPerfect * (1.0 - 1e-12))
+        warnings.push_back("the interfaces are not perfect bonds: the stack is softer than the same layers perfectly bonded (the ratios say by how much)");
+    return json{{"metrics", metrics},
+                {"result", result},
+                {"warnings", warnings},
+                {"assumptions",
+                 json::array({"uniform normal and shear stress over the area, carried in series through every layer and interface",
+                              constrained ? "no lateral strain: the constrained modulus E (1 - nu) / ((1 + nu) (1 - 2 nu)) of each layer"
+                                          : "free lateral strain: Young's modulus of each layer",
+                              "hysteretic damping: energy pi eta sigma^2 c per cycle in a compliance c; the stresses are the amplitudes of a fully reversed cycle",
+                              "Coulomb contact as a state under the stated stresses, not a load history; a cohesive zone is bonded and only its initiation index is given"})}};
+}
+
 // --- the three-dimensional layered solid (REQ-CHAT-20261128-004, ADR-000232) -------------------
 
 double optionNumber(const json& o, const char* key, double fallback)
@@ -1408,6 +1569,16 @@ const std::vector<SolverCapability>& matterCapabilities()
          "one-dimensional through the thickness", {"continuum"}, {}, {},
          {"ohmic layers; an ideal insulator has zero conductivity", "per unit area where every layer is present (a segmented layer's span)"},
          {"the stack's conductivities and permittivities"}, {"the series resistance and capacitance"}, {"electromagnetic.conductivity", "electromagnetic.relativePermittivity"}},
+        {"interface-response", "Through-thickness response with non-ideal interfaces", "mechanics.interface-series", {"mechanical"},
+         {"isotropic", "graded", "composition-effective"},
+         {"perfect", "perfect-bonding", "finite-stiffness", "sliding", "frictional-contact", "cohesive-zone", "interfacial-damping"}, {},
+         "one-dimensional through the thickness", {"continuum"}, {}, {"Coulomb contact states under the stated stresses"},
+         {"uniform tractions over the area: no edge effects, bending or non-uniform contact pressure (the three-dimensional solid resolves those)",
+          "a cohesive zone is bonded: its initiation index is given, nothing evolves", "hysteretic (frequency-independent) damping"},
+         {"the stack's moduli and loss factors", "the interfaces' stiffnesses, friction, loss factors and strengths", "a normal and a shear stress"},
+         {"the series stiffness against perfect bonding", "displacement jumps, stored and dissipated energy per interface", "the loss factor",
+          "contact states and initiation indices"},
+         {"mechanical.youngsModulus", "mechanical.poissonsRatio"}},
         {"electromagnetic", "Layered plane-wave solver", "em.layered.transfer-matrix", {"electromagnetic"},
          {"isotropic", "graded", "composition-effective"}, {"perfect"}, {}, "one-dimensional (normal incidence)", {"continuum"}, {}, {},
          {"normal incidence; laterally infinite, isotropic layers"}, {"the stack's permittivities, loss tangents, conductivities, permeabilities", "frequencies"},
@@ -1535,6 +1706,8 @@ Result<json> analyzeStack(const Architecture& a, const std::string& stackId, con
         r = electromagneticAnalysis(a, *s, o, library);
     else if (analysis == "interfaces")
         r = interfacesAnalysis(a, *s, o, library);
+    else if (analysis == "interface-response")
+        r = interfaceResponseAnalysis(a, *s, o, library);
     else if (analysis == "layered-solid")
         r = layeredSolidAnalysis(a, *s, o, library, false);
     else if (analysis == "layered-solid-thermal")
@@ -1644,6 +1817,18 @@ const std::vector<MatterMetric>& matterMetrics(const std::string& analysis)
           {"transmittance", "Transmittance", "1", "at the first frequency"},
           {"maxAbsorptance", "Largest absorptance", "1", "over the frequencies"},
           {"frequencyOfMaxAbsorptance", "Frequency of the largest absorptance", "Hz", ""}}},
+        {"interface-response",
+         {{"normalStiffness", "Through-thickness stiffness", "N/m^3", "1 / (sum h / E + sum 1 / k_n)"},
+          {"normalStiffnessPerfect", "Stiffness with perfect interfaces", "N/m^3", "1 / sum h / E"},
+          {"normalStiffnessRatio", "Stiffness over the perfectly bonded one", "1", "below 1 for any compliant interface"},
+          {"shearStiffness", "Through-thickness shear stiffness", "N/m^3", "1 / (sum h / G + sum 1 / k_s); 0 when an interface slides or slips"},
+          {"shearStiffnessPerfect", "Shear stiffness with perfect interfaces", "N/m^3", "1 / sum h / G"},
+          {"shearStiffnessRatio", "Shear stiffness over the perfectly bonded one", "1", ""},
+          {"lossFactor", "Loss factor", "1", "Im / Re of the complex series stiffness"},
+          {"storedEnergy", "Stored energy per area", "J/m^2", "at the stated stresses"},
+          {"dissipatedPerCycle", "Energy dissipated per cycle and area", "J/m^2", "hysteretic, in the layers and the interfaces"},
+          {"maxNormalJump", "Largest normal displacement jump", "m", "sigma / k_n"},
+          {"maxFailureIndex", "Largest interface initiation index", "1", "(max(sigma, 0) / N)^2 + (tau / S)^2"}}},
         {"interfaces",
          {{"minAcousticTransmission", "Smallest acoustic transmission", "1", "4 Z1 Z2 / (Z1 + Z2)^2"},
           {"maxMismatchStress", "Largest thermal mismatch stress", "Pa", "lamination theory"}}},

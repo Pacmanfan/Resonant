@@ -356,6 +356,46 @@ constants; the physical range of a field's property; a field's unit against
 the property's dimension; orientations; and continuity where a field requires
 it. Nothing is repaired.
 
+## How interfaces respond (REQ-CHAT-20261128-099)
+
+The analysis `interface-response` loads a stack through its thickness with a
+uniform normal and shear stress, layers and interfaces in series
+(`mechanics/InterfaceResponse`, RES-MECH-023, RES-FAM-042):
+
+| Interface model | In the series model |
+|---|---|
+| perfect, perfect bonding | no displacement jump (an explicit idealization) |
+| finite stiffness | a spring layer: jumps sigma / k_n and tau / k_s |
+| sliding | carries pressure, no shear: the stack carries no shear |
+| frictional contact | no tension; shear up to mu p: sticking below, slipping above |
+| cohesive zone | bonded; the initiation index (max(sigma, 0) / N)^2 + (tau / S)^2 is reported, nothing evolves |
+| interfacial damping | the loss factor of a finite-stiffness interface: k (1 + i eta) |
+
+What it reports:
+- the series stiffness beside the same stack with every interface perfect, as
+  a ratio, and in words when the interfaces are not perfect bonds;
+- at each interface, the displacement jump, the stored energy, the energy
+  dissipated per cycle and its share of the stack's stored energy;
+- the loss factor from the complex series compliance, with its first-order
+  form (the strain-energy method) for comparison;
+- the contact state under the stated stresses;
+- each interface parameter with its provenance and uncertainty, and the
+  uncertainty of the stack's stiffness that follows from the interfaces';
+- the stored energy of an interface over its adhesion energy, when one is
+  stated.
+
+It is one-dimensional. Edge effects, bending and non-uniform contact pressure
+are the three-dimensional solid's (`layered-solid`,
+`../mechanics/LAYERED_SOLIDS.md`), which reports tractions, states and
+initiation indices point by point. Thermal and electrical contact resistances
+are solved by the `thermal`, `electrical` and `layered-solid-thermal`
+analyses, with their temperature and potential jumps
+(`INTERFACE_ENGINEERING.md`). The 3D material view draws each interface with
+its models.
+
+An analysis that does not represent a further model of an interface says so:
+the modal analyses warn that they do not include an interface's damping.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

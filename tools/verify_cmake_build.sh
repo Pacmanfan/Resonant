@@ -19,4 +19,42 @@ fi
 # RESONANT_CMAKE_JOBS: parallel compile jobs (default: every core).
 cmake -S "$root" -B "$tree" "${generator[@]}" -DCMAKE_BUILD_TYPE=Debug "-DCMAKE_CXX_FLAGS_DEBUG=${RESONANT_CMAKE_DEBUG_FLAGS:--g -O1}"
 cmake --build "$tree" -j "${RESONANT_CMAKE_JOBS:-$(nproc)}"
-ctest --test-dir "$tree" --output-on-failure
+
+# CTest runs with a home and XDG directories of this run's own (RES-APP-019,
+# REQ-CHAT-20261129-012). Qt's test mode keeps the application tests'
+# settings and data under $HOME/.qttest, one location for every run on the
+# machine, so two overlapping runs (another worktree's verification, a t2's
+# app group) overwrote each other's saved settings. mktemp gives every run a
+# new directory, removed when the run ends. It is in the system temp
+# directory, outside the source tree: the application keeps a user's files
+# (scripts) under the home, and a test checks that they never land among the
+# sources. The user's Python packages stay importable: PYTHONUSERBASE keeps
+# pointing at them.
+if [ -z "${PYTHONUSERBASE:-}" ] && command -v python3 >/dev/null 2>&1; then
+    user_base="$(python3 -c 'import site; print(site.getuserbase())' 2>/dev/null || true)"
+    if [ -n "$user_base" ]; then
+        export PYTHONUSERBASE="$user_base"
+    fi
+fi
+profile="$(mktemp -d "${TMPDIR:-/tmp}/resonant-ctest.XXXXXX")"
+trap 'rm -rf "$profile"' EXIT
+mkdir -p "$profile/home" "$profile/config" "$profile/data" "$profile/cache" "$profile/state" "$profile/runtime"
+chmod 700 "$profile/runtime"
+echo "CTest profile: $(basename "$profile") in the system temp directory"
+# What the user's own environment imports must still import in the private
+# profile (numpy, protobuf: the Python tests need them); otherwise the run
+# would test another environment, and it stops here with the reason.
+if command -v python3 >/dev/null 2>&1; then
+    for module in numpy google.protobuf; do
+        if python3 -c "import $module" >/dev/null 2>&1 &&
+            ! HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
+                XDG_CACHE_HOME="$profile/cache" python3 -c "import $module" >/dev/null 2>&1; then
+            echo "the private CTest profile hides the Python module '$module' that the user's environment imports" >&2
+            exit 1
+        fi
+    done
+    echo "CTest profile: the user's Python packages import (numpy, protobuf where installed)"
+fi
+HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
+    XDG_CACHE_HOME="$profile/cache" XDG_STATE_HOME="$profile/state" XDG_RUNTIME_DIR="$profile/runtime" \
+    ctest --test-dir "$tree" --output-on-failure

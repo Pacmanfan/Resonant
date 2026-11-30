@@ -182,6 +182,14 @@ bash tools/verify_cmake_build.sh                    # CMake build + CTest (suite
 python3 tools/check_layering.py                     # layering rules (suite "layering")
 ```
 
+Test runs that overlap keep their settings apart: every application-test
+process keeps its settings in a temporary directory of its own (Qt's test
+mode alone would share `$HOME/.qttest` between all runs on the machine),
+and `tools/verify_cmake_build.sh` runs CTest with a home and XDG
+directories of its own run (a new directory in the system temp directory,
+outside the source tree, removed at the end), so no private-home workaround
+is needed around it.
+
 ## Warnings
 
 Resonant's own code is compiled with `-Wall -Wextra -Wpedantic -Wshadow

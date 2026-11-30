@@ -1,6 +1,7 @@
 #include "programmable/Configurations.h"
 
 #include "optimization/Evaluator.h"
+#include "programmable/ConfigurationCheck.h"
 #include "programmable/StructureDesign.h"
 #include "programmable/Serialization.h"
 
@@ -69,9 +70,14 @@ Mat4 jointMotion(const Joint& joint, double q)
 
 Result<std::map<std::string, Mat4>> worldPoses(const Structure& structure, const ConfigurationState& state)
 {
-    using R = Result<std::map<std::string, Mat4>>;
     if (const ValidationReport report = validateState(structure, state); !report.valid())
-        return R::failure("invalid state: " + report.summary());
+        return Result<std::map<std::string, Mat4>>::failure("invalid state: " + report.summary());
+    return placeComponents(structure, state);
+}
+
+Result<std::map<std::string, Mat4>> placeComponents(const Structure& structure, const ConfigurationState& state)
+{
+    using R = Result<std::map<std::string, Mat4>>;
     std::map<std::string, Mat4> poses;
     // Resolves a component's pose after its parent's; the depth bound refuses a cycle.
     std::function<Status(const std::string&, std::size_t)> resolve = [&](const std::string& id, std::size_t depth) -> Status {
@@ -90,7 +96,13 @@ Result<std::map<std::string, Mat4>> worldPoses(const Structure& structure, const
                     return st;
                 parent = poses.at(j->parent);
             }
-            const double q = j->kind == JointKind::Fixed ? 0.0 : state.joints.at(j->id);
+            double q = 0.0;
+            if (j->kind != JointKind::Fixed) {
+                auto it = state.joints.find(j->id);
+                if (it == state.joints.end())
+                    return Status::failure(j->id + ": has no coordinate");
+                q = it->second;
+            }
             parent = parent * j->anchor.matrix() * jointMotion(*j, q);
         }
         poses[id] = parent * c->frame.matrix();
@@ -106,7 +118,7 @@ std::string designKey(const Structure& structure)
 {
     json doc = toJson(structure);
     json design;
-    for (const char* key : {"components", "joints", "connections", "mechanisms", "sensors"})
+    for (const char* key : {"components", "joints", "connections", "mechanisms", "sensors", "constraints", "allowances", "envelope"})
         design[key] = doc[key];
     return optimization::contentKey(design);
 }
@@ -120,6 +132,7 @@ std::string geometryRevision(const Structure& structure, const ConfigurationStat
     for (const json& j : doc["joints"])
         g["joints"].push_back({{"id", j["id"]}, {"kind", j["kind"]}, {"parent", j["parent"]}, {"child", j["child"]},
                                {"anchor", j["anchor"]}, {"axis", j["axis"]}});
+    g["constraints"] = doc["constraints"];
     g["coordinates"] = state.joints;
     g["stowed"] = state.stowed;
     return optimization::contentKey(g);
@@ -187,8 +200,8 @@ Status defineConfiguration(Structure& structure, Configuration configuration)
         return Status::failure("define configuration refused: a configuration needs an id");
     if (structure.usesId(configuration.id) || structure.retiredIds.count(configuration.id) || configuration.id == kGround)
         return Status::failure("define configuration refused: " + configuration.id + ": the id is in use or retired");
-    if (const ValidationReport report = validateState(structure, configuration.state); !report.valid())
-        return Status::failure("define configuration refused: " + configuration.id + ": " + report.summary());
+    if (const ConfigurationCheck check = checkConfiguration(structure, configuration.state); !check.valid)
+        return Status::failure("define configuration refused: " + configuration.id + ": " + check.summary());
     Structure candidate = structure;
     configuration.structureRevision = structure.revision + 1;
     const std::string id = configuration.id;
@@ -212,8 +225,8 @@ Status removeConfiguration(Structure& structure, const std::string& id)
 
 Status setCurrentState(Structure& structure, const ConfigurationState& state, const std::string& cause)
 {
-    if (const ValidationReport report = validateState(structure, state); !report.valid())
-        return Status::failure("set state refused: " + report.summary());
+    if (const ConfigurationCheck check = checkConfiguration(structure, state); !check.valid)
+        return Status::failure("set state refused: " + check.summary());
     TransitionRecord record;
     record.from = structure.currentConfiguration;
     record.to = matchingConfiguration(structure, state).value_or("");
