@@ -690,6 +690,9 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), 
 | Each family's own relations with direction, validity and source; a feature's fraction from its family (RES-FAM-036) | 2 | first-order relations for slender members; conduction checked against the voxelized cells; stiffness relations are cited, and checked by the elastic homogenization of a later request |
 | Unidirectional fibre laminae (rule of mixtures, Halpin-Tsai) as in-plane orthotropic sets turned by the layer's angle (RES-FAM-037) | 2 | isotropic fibres and matrix; semi-empirical above a fibre fraction of about 0.6; no woven or random-mat models |
 | Declared functions classed as measurable, stated, intent or label; twelve function kinds with their measuring quantity (RES-FAM-038) | 1 | acoustic absorption of a stack has no analysis here: such a target is reported as stated, not measurable |
+| Grading functions: polynomial, layered steps, user-defined expressions, sums and products of fields, and a geometry-driven measure (distance from the nearest surface); read by every stack analysis (RES-FAM-039) | 1 | along one axis; a combination's terms share its axis; tensor gradings stay the material fields' frames and profiles |
+| Orientation fields through a layer, principal directions, tensor rotation and the symmetry class of a stiffness in its basis; the anisotropy of a region reported (RES-FAM-040) | 2 | symmetry axes turned away from the basis are not searched for; trigonal symmetry is not distinguished; an orientation field turns about the stack axis only |
+| Consistency checks that state the numerical finding and its physical meaning: tensors, in-plane constants, property ranges, units, orientations, continuity (RES-FAM-041) | 1 | nothing is repaired |
 
 ## Adaptive resonant systems (milestone 34) — `docs/requirements/adaptive_systems.md`, `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md`
 

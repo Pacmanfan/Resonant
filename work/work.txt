@@ -68,3 +68,4 @@ WORK-000063 | completed | Local resonators coupled to the full-wave acoustic fie
 WORK-000069 | active | Explicit time limits for the core and GUI test groups | active/WORK-000069-explicit-time-limits-for-the-core-and-gu.md | REQ-DEVOPS-046 | pending
 WORK-000066 | completed | The Electric Bell: energy accounting in the one ledger, in time, with diagnostics | completed/WORK-000066-the-electric-bell-energy-accounting-in-t.md | RES-BELL-014, RES-BELL-015 | VER-000066
 WORK-000061 | completed | Adaptive physical systems: tunable resonators, tuning mechanisms and the retuning loop | completed/WORK-000061-adaptive-physical-systems-tunable-resona.md | RES-ADS-020, RES-ADS-021, RES-ADS-022 | VER-000067
+WORK-000057 | completed | Grading functions, orientation fields, tensor symmetry and consistency checks that give their reason | completed/WORK-000057-grading-functions-orientation-fields-ten.md | RES-FAM-039, RES-FAM-040, RES-FAM-041 | VER-000093
