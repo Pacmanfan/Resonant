@@ -1,0 +1,138 @@
+{
+  "request_id": "REQ-CHAT-20261128-021",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:12-05:00",
+  "created_utc": "2026-11-28T16:34:12+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART IX \u2014 STRUCTURAL AND MATERIAL VISUALIZATION\n\n## 9.1 Deformation rendering\n\nSupport actual geometry deformation.\n\nDisplay:\n\n- Displacement.\n- Deformed shape.\n- Reference shape.\n- Exaggerated deformation.\n- Time-dependent deformation.\n- Modal deformation.\n- Thermal expansion.\n- Buckling modes.\n- Elastic wave propagation.\n\nAllow user selection of deformation scale.\n\nAlways distinguish exaggerated displacement from actual physical displacement.\n\n## 9.2 Stress and strain\n\nSupport:\n\n- Stress contours.\n- Strain contours.\n- Principal stresses.\n- Principal strain directions.\n- Tensor glyphs.\n- Surface and volume rendering.\n- Cross-sectional stress maps.\n\n## 9.3 Layered materials\n\nSupport visualization of:\n\n- Material regions.\n- Layer stacks.\n- Coatings.\n- Interfaces.\n- Graded properties.\n- Directional material fields.\n- Delamination.\n- Interface failure where modeled.\n\n## 9.4 Microstructure\n\nPrepare visualization support for:\n\n- Grains.\n- Grain boundaries.\n- Defects.\n- Inclusions.\n- Porosity.\n- Phase distributions.\n- Dislocations.\n\nDistinguish actual atomistic representations from continuum-scale approximations.",
+  "file": "requests/inbox/2026-11-28-part-ix-structural-and-materia-req-chat-20261128-021.md",
+  "attachments": [],
+  "context": "Step 10 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Structural deformation and material visualization. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "f7cb4a6e0d6537c534340f7789323c6b68b682a89d41201dc41297e76d17b669",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Allow, Support, support for",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support actual geometry deformation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow user selection of deformation scale."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support visualization of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "support for",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Prepare visualization support for:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000137"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:57:36.877695+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000137",
+        "at": "2026-11-30T07:57:36.227290+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "ce932863adf8220a0cc817a0df69924d6640086e90498344ef3b22f2f3f5a19f",
+        "test_runs": [
+          "20261130T024514-641544",
+          "20261130T025723-799462"
+        ]
+      }
+    ]
+  }
+}

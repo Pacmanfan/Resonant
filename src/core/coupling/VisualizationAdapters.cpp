@@ -369,7 +369,7 @@ Result<std::shared_ptr<const vis::Geometry>> layeredGeometry(std::shared_ptr<con
     vis::Geometry g = vis::Geometry::ofMesh(std::move(mesh));
     for (int l = 0; l < layers; ++l) {
         const std::string label = static_cast<std::size_t>(l) < layerNames.size() ? layerNames[static_cast<std::size_t>(l)] : "layer " + std::to_string(l + 1);
-        g.regions.push_back({"layer-" + std::to_string(l), label, ""});
+        g.regions.push_back({"layer-" + std::to_string(l), label, "", "layer"});
     }
     if (Status s = g.validate(); !s)
         return R::failure(s.message());
@@ -459,6 +459,89 @@ Result<FieldDataset> layeredStressDataset(std::shared_ptr<const mechanics::Layer
     return checked(std::move(d));
 }
 
+Result<std::vector<FieldDataset>> layeredInterfaceDatasets(std::shared_ptr<const mechanics::LayeredStaticResult> r, const std::vector<std::string>& names)
+{
+    if (!r)
+        return Result<std::vector<FieldDataset>>::failure("no layered-solid result");
+    if (r->interfacePoints.empty())
+        return Result<std::vector<FieldDataset>>::failure("the result has no interface points (a body of one layer)");
+    const std::size_t n = r->interfacePoints.size();
+    const auto stride = static_cast<std::ptrdiff_t>(sizeof(mechanics::LayeredInterfaceResult));
+    const auto& first = r->interfacePoints.front();
+    auto geometry = std::make_shared<vis::Geometry>(
+        vis::Geometry::ofPoints(std::shared_ptr<const std::vector<Vec3>>(std::make_shared<std::vector<Vec3>>([&] {
+            std::vector<Vec3> p;
+            p.reserve(n);
+            for (const auto& i : r->interfacePoints)
+                p.push_back(i.position);
+            return p;
+        }()))));
+    int interfaces = 0;
+    for (const auto& i : r->interfacePoints)
+        interfaces = std::max(interfaces, i.interface + 1);
+    for (int k = 0; k < interfaces; ++k)
+        geometry->regions.push_back({"interface-" + std::to_string(k),
+                                     k < static_cast<int>(names.size()) ? names[static_cast<std::size_t>(k)] : "interface " + std::to_string(k), "",
+                                     "interface"});
+    std::shared_ptr<const vis::Geometry> shared = geometry;
+    const auto base = [&](const std::string& name, vis::QuantityInfo quantity) {
+        FieldDataset d;
+        d.name = name;
+        d.geometry = shared;
+        vis::Metadata& m = d.metadata;
+        layeredCommon(m, *r, *shared);
+        m.spacing = shared->characteristicSpacing();
+        m.resolution = std::to_string(n) + " interface Gauss points (9 per interface element)";
+        m.quantity = std::move(quantity);
+        m.interpolation = vis::Interpolation::None;
+        m.assumptions.push_back("values at the Gauss points of the interface elements, where the solver evaluates the interface law");
+        return d;
+    };
+    std::vector<FieldDataset> out;
+    // The state, as categories.
+    static const std::vector<std::string> states = {"bonded", "stick", "slip", "open", "debonded"};
+    std::vector<std::int32_t> state(n);
+    for (std::size_t i = 0; i < n; ++i) {
+        const auto it = std::find(states.begin(), states.end(), r->interfacePoints[i].state);
+        if (it == states.end())
+            return Result<std::vector<FieldDataset>>::failure("unknown interface state '" + r->interfacePoints[i].state + "'");
+        state[i] = static_cast<std::int32_t>(it - states.begin());
+    }
+    FieldDataset s = base("interface state", {"interface_state", "interface state", "1"});
+    s.categories = states;
+    s.frames.push_back({0.0, {ValueView::own(std::move(state))}});
+    out.push_back(std::move(s));
+    const auto wrapped = [&](const std::string& name, vis::QuantityInfo q, const double* field) {
+        FieldDataset d = base(name, std::move(q));
+        d.frames.push_back({0.0, {ValueView::wrap(keep(r), field, n, stride)}});
+        out.push_back(std::move(d));
+    };
+    wrapped("normal traction", {"normal_traction", "normal traction (positive in tension)", "Pa"}, &first.normalTraction);
+    wrapped("shear traction", {"shear_traction", "shear traction", "Pa"}, &first.shearTraction);
+    wrapped("opening", {"opening", "interface opening (normal jump)", "m"}, &first.opening);
+    wrapped("slip", {"slip", "interface slip", "m"}, &first.slip);
+    // The failure index where the interface states its strengths.
+    std::vector<double> failure(n, 0.0);
+    std::vector<std::uint8_t> known(n, 0);
+    bool any = false;
+    for (std::size_t i = 0; i < n; ++i)
+        if (r->interfacePoints[i].failureIndex) {
+            failure[i] = *r->interfacePoints[i].failureIndex;
+            known[i] = 1;
+            any = true;
+        }
+    if (any) {
+        FieldDataset f = base("failure index", {"failure_index", "interface failure index (max(t_n, 0) / N)^2 + (t_s / S)^2", "1"});
+        f.frames.push_back({0.0, {ValueView::own(std::move(failure))}});
+        f.mask = vis::Mask{ValueView::own(std::move(known)), true, "the interface states no strengths"};
+        out.push_back(std::move(f));
+    }
+    for (FieldDataset& d : out)
+        if (Status st = d.validate(); !st)
+            return Result<std::vector<FieldDataset>>::failure(d.name + ": " + st.message());
+    return out;
+}
+
 // --- the matter view -----------------------------------------------------------------------------
 
 Result<FieldDataset> matterViewDataset(std::shared_ptr<const MatterView> view)
@@ -476,7 +559,7 @@ Result<FieldDataset> matterViewDataset(std::shared_ptr<const MatterView> view)
         mesh.addCell(vis::CellType::Triangle, {t[0], t[1], t[2]});
     vis::Geometry g = vis::Geometry::ofMesh(std::move(mesh));
     for (const ViewSurface& s : view->regions)
-        g.regions.push_back({s.id, s.label, s.material});
+        g.regions.push_back({s.id, s.label, s.material, ""});  // the view does not say what kind its regions are
     vis::Feature boundaries{vis::FeatureKind::LayerBoundary, "layer-boundaries", "layer boundaries", "lines on the outer surface where two layers meet", {}};
     for (const ViewLine& l : view->layerBoundaries)
         boundaries.segments.push_back({l.from, l.to});
@@ -687,6 +770,7 @@ Result<vis::ParticleDataset> crystalParticles(const atomistic::Crystal& c, vis::
     d.id = c.name;
     d.name = c.name.empty() ? "atoms" : c.name;
     d.simulated = true;
+    d.representation = "atom";
     vis::Metadata& m = d.metadata;
     m.declareUnknown("source-solver", "a structure is an input of the atomistic models, not a solver's result");
     m.sourceResult = c.name;
@@ -726,6 +810,7 @@ Result<vis::ParticleDataset> mdTrajectoryParticles(std::shared_ptr<const atomist
     d.id = name;
     d.name = name.empty() ? "molecular dynamics" : name;
     d.simulated = true;
+    d.representation = "atom";
     vis::Metadata& m = d.metadata;
     m.sourceSolver = "atomistic.md-nve (velocity Verlet, shifted-force pair potential)";
     m.sourceResult = name;

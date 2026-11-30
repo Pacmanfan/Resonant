@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-085",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:04-05:00",
+  "created_utc": "2026-11-28T16:39:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VI \u2014 EFFECTIVE MATERIAL PROPERTIES\n\nIntroduce an effective-property analysis framework.\n\nThis must be scientifically careful.\n\n## 6.1 Effective medium analysis\n\nWhere a homogenized description is valid, calculate effective properties from the underlying structure.\n\nFor acoustic applications, investigate appropriate effective parameters such as:\n\n- Effective density.\n- Effective bulk modulus.\n- Effective impedance.\n- Effective sound speed.\n\n## 6.2 Homogenization\n\nSupport appropriate homogenization methods.\n\nDocument:\n\n- Scale separation assumptions.\n- Unit-cell requirements.\n- Frequency validity range.\n- Directional dependence.\n- Anisotropy.\n- Resonance limitations.\n\nDo not assume that every periodic structure can be represented by a local homogeneous effective medium.\n\n## 6.3 Frequency-dependent properties\n\nAllow effective properties to vary with frequency.\n\nDisplay:\n\n- Real component.\n- Imaginary component.\n- Magnitude.\n- Phase.\n- Uncertainty where available.\n\n## 6.4 Negative effective properties\n\nIf the physical model supports them, identify frequency intervals with negative effective parameters.\n\nFor example:\n\n- Negative effective density.\n- Negative effective bulk modulus.\n\nThese claims must be based on a defensible retrieval or homogenization procedure.\n\nDistinguish:\n\n- Negative retrieved effective properties.\n- Negative local constitutive properties.\n- Anomalous dispersion.\n- Resonant scattering.\n\nDo not infer negative material properties merely from a negative slope in a dispersion curve.\n\n## 6.5 Validity reporting\n\nEvery effective-property result must include:\n\n- Retrieval method.\n- Frequency interval.\n- Validity assumptions.\n- Applicable geometry.\n- Uncertainty.\n- Known limitations.",
+  "file": "requests/inbox/2026-11-28-part-vi-effective-material-pro-req-chat-20261128-085.md",
+  "attachments": [],
+  "context": "Step 12 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Effective-property analysis. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "dc50d8a30b841d9d5f0a515558f2b9caa887240dd4c5103bf0c9d2a7a3178698",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Introduce, framework",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce an effective-property analysis framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce an effective-property analysis framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate homogenization methods."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow effective properties to vary with frequency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Every effective-property result must include:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000123"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:56:56.297098+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000123",
+        "at": "2026-11-30T07:56:55.957024+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "45c9b58380ff8385422df669da562fc298a49b05c2dd9ef83f99311e213e48ae",
+        "test_runs": [
+          "20261130T024720-665792"
+        ]
+      }
+    ]
+  }
+}

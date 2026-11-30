@@ -45,4 +45,45 @@ Result<MicrostructureModel> microstructureModel(const matter::Architecture& arch
 // (W/(m K)) for an empty phase - it has none of its own, and without one the solve is refused.
 Result<nlohmann::json> explicitMicrostructure(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
 
+// The effective properties of the same model (REQ-CHAT-20261128-101, RES-FAM-044):
+//   "property": "elastic"  the derivation rve.elastic-stiffness of the model (the full 6x6
+//                          tensor, its symmetry, engineering constants, density, waves)
+//   "property": "thermal"  the effective conductivity tensor by the potential homogenization,
+//                          with "voidConductivity" for an empty phase
+// The result is marked "homogenized" and carries the resolution of the model it came from
+// and, for a feature of a family, the family's own relation beside the computed value.
+Result<nlohmann::json> homogenizeMicrostructure(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
+
+// The validity of a homogenized description of the same model where it is used
+// (REQ-CHAT-20261128-102, RES-FAM-045): the scale-separation assessment
+// (matter/ScaleSeparation) with each input and where it came from. Options state
+// what the architecture does not hold: "frequency" (Hz), "waveSpeed" (m/s),
+// "firstResonance" (Hz), "componentSize" (m), "gradingLength" (m), "contrast",
+// "anisotropy". The cell size is the feature's, the component size the host
+// region's smallest dimension when its extent gives one, the periodicity the
+// feature's distribution.
+Result<nlohmann::json> scaleSeparationOf(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
+
+// How far a finite number of cells is from the periodic medium (RES-FAM-045): the
+// apparent conductivity of N x N x N cells under the uniform-gradient (an upper
+// estimate) and the uniform-flux (a lower estimate) boundary conditions, beside
+// the periodic value, for "counts" (default [1, 2, 3]). "voxels" per cell edge
+// (default 8), "voidConductivity" for an empty phase.
+Result<nlohmann::json> finiteCellStudy(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
+
+// The transfer of an effective description to a region (RES-FAM-046): the model is
+// homogenized ("property": elastic or thermal), its validity assessed, and the
+// result written as computed material fields of the "region" (default: the
+// feature's host), with a transfer record. Nothing is changed: the result holds
+// the changed architecture document and the revision request to derive it with
+// (MatterService.DeriveArchitectureRevision) once it is accepted.
+Result<nlohmann::json> transferPlan(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
+
+// The transfers of an architecture with whether each is still current: the key of
+// the detailed model as it is now against the key the transfer recorded.
+nlohmann::json transferStatus(const matter::Architecture& architecture, const Project& project);
+
+// The content key of a voxel model (16 hex digits).
+std::string modelKey(const MicrostructureModel& model);
+
 }  // namespace resonant::coupling
