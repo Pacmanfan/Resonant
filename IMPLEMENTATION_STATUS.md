@@ -832,3 +832,12 @@ prepared, 4 not implemented.
 | The instanced particle layer: sphere impostors, discs, points, streaks, trails, GPU-timed draws (RES-VIS-028) | 2 | not yet chosen from the existing panels (Part XIX); performance measured in Part XVI |
 | Particle inspection and ray picking (RES-VIS-029) | 1 | picking tests every particle of the view |
 | Streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-017..032) |
+
+## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
+
+Each row is added by the request that delivers it (REQ-CHAT-20261128-114..122), with its category (1 to 5). Everything in this section is a calculation: no harvester has been measured, and nothing is presented as validated against experiment.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The device: nine replaceable stages over the Electric Bell's models, one JSON form, stage replacement by merge patch with refusals by name, parameters by path with the basis of every value, devices and revisions in the project (RES-REH-002, -003, -008) | 1 | one structure kind (`none`) and one layer architecture (`homogeneous`); one cantilever per device |
+| REH-1, the reference device, and what follows from its definition: the incident intensity (active; p_rms^2/(rho c) only for a plane wave), the aperture and its available power, the collector's tuning, fidelity per stage, the control volume (RES-REH-003..007) | 1 | the device's coupled response is not part of this row; the available power is the compact aperture's (k a < 1) |
