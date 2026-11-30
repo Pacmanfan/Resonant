@@ -1,0 +1,48 @@
+{
+ "work": "WORK-000098",
+ "runs": [
+  {
+   "at": "2026-11-30T03:03:41.367019+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000098",
+   "request": "2026-11-28-4-reconfigurable-geometry-impl-req-chat-20261128-134.md",
+   "request_id": "REQ-CHAT-20261128-134",
+   "request_fingerprint": "9c3aaec668c99d6d1b279b179977c18de6c7f2a8fbe3a6c3541098bf96d97571",
+   "request_code_paths": [
+    "src/core/coupling/ProgrammableNetworks.cpp",
+    "src/core/coupling/ProgrammableNetworks.h",
+    "src/core/programmable/ConfigurationCheck.cpp",
+    "src/core/programmable/ConfigurationCheck.h",
+    "src/core/programmable/Configurations.cpp",
+    "src/core/programmable/Configurations.h",
+    "src/core/programmable/Connectivity.cpp",
+    "src/core/programmable/Connectivity.h",
+    "src/core/programmable/Interference.cpp",
+    "src/core/programmable/Interference.h",
+    "src/core/programmable/LoopClosure.cpp",
+    "src/core/programmable/LoopClosure.h",
+    "src/core/programmable/ProgrammableStructure.cpp",
+    "src/core/programmable/ProgrammableStructure.h",
+    "src/core/programmable/Serialization.cpp",
+    "src/core/programmable/StructureDesign.cpp",
+    "src/core/programmable/StructureDesign.h",
+    "tests/core/test_programmable_geometry.cpp",
+    "tests/core/test_programmable_structure.cpp"
+   ],
+   "test_runs": [
+    "20261129T213713-1519131"
+   ],
+   "evidence": [
+    "VER-000096"
+   ],
+   "head": "cfd1f38655faeab32666c0ae0405aee3e369a325",
+   "agent_id": "agent-dev-20261129104852-c8369e",
+   "fails": [],
+   "warns": [
+    "31 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
