@@ -829,6 +829,8 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), wi
 | Kinds of change and the mechanisms catalogue for every family of Prompt 36 (RES-FPCM-003, -004) | 3 | every mechanism is an interface at this stage, each naming what is missing |
 | Programmable regions with addressable cells, electrodes and control channels; commanded, actual and measured state snapshots bound to the material revision; the project extension fpcm (RES-FPCM-005) | 2 | a regular grid of cells over a rectangular region; schema version 1 |
 | The operating envelope and its four classes (RES-FPCM-006) | 2 | applied to stored values; no solver consults it yet |
+| The piezoelectric induced strain and prestress of a cell from its voltage, with the envelope's classification (RES-FPCM-007, -008) | 1 | material point, the reduced-order field V / t; compared with the closed forms d31 V / t and the restrained prestress |
+| The shunt-dependent stiffness and loss of a piezoelectric layer: open, short, capacitive, resistive (RES-FPCM-009) | 1 | the 31 mode of a thin layer; compared with the open-short ratio 1 / (1 - k31^2) and the resistive loss peak k31^2 / (2 sqrt(1 - k31^2)) |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 

@@ -1,6 +1,6 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..006`
+**Owner of:** `RES-FPCM-001..009`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
@@ -90,3 +90,38 @@ operating range, within a documented but unvalidated range, outside the known
 operating limits, or physically unsupported - beyond a hard limit, or a quantity the
 material states no range for: nothing is extrapolated silently.
 *Verification:* `FpcmArchitecture.TheEnvelopeClassifiesEveryValueAndExtrapolatesNothing`.
+
+### RES-FPCM-007 — The mechanism framework
+
+The physics of a mechanism lives in `coupling/FpcmMechanisms` and is evaluated for one
+addressable cell from its control values: the result names the mechanism, the
+material and its revision, the fidelity, every property it changes with the kind of
+the change, its unit, values and relation, the assumptions, where each control value
+lies in the material's envelope, and a warning for every value outside the
+validated range. The catalogue's implemented mechanisms are exactly those with an
+evaluator; an interface is refused with what it misses. The constants come from the
+referenced tabulated piezoelectric material, each replaced by the material's own
+parameter of the same name when it states one (with its provenance).
+*Verification:* `FpcmMechanisms.OnlyMechanismsWithPhysicsAreImplemented`.
+
+### RES-FPCM-008 — Converse piezoelectric strain and prestress
+
+A thin poled layer between face electrodes with the potential difference V: the
+reduced-order field E3 = V / t (uniform, no fringing; the solved potential replaces
+it, RES-FPCM-010), the free strain S1 = S2 = d31 E3, S3 = d33 E3 (a geometric
+change), and, restrained in plane, the induced stress T1 = T2 = -d31 E3 / (s11 + s12)
+(biaxial) or -d31 E3 / s11 (a strip) - an effective change: the material's c^E does
+not change. Linear about the poled state.
+*Verification:* `FpcmMechanisms.TheConversePiezoelectricStrainAndPrestressAreTheClosedForms`.
+
+### RES-FPCM-009 — A shunt sets a layer's effective stiffness and damping
+
+A layer in uniaxial in-plane stress (the 31 mode) whose electrodes are closed by a
+passive shunt (open, short, a capacitance, a resistance, or both in parallel) has the
+effective modulus Y_eff = Y^E / (1 - k31^2 C^T / (C^T + C_s)), C^T = eps33^T A / t the
+free capacitance and C_s = Y_s / (j omega) the shunt's: from Y^E (short) to
+Y^E / (1 - k31^2) (open), complex with a resistance (loss factor
+k31^2 x / (1 + (1 - k31^2) x^2), x = omega R C^T, at most k31^2 / (2 sqrt(1 - k31^2))).
+An effective change: c^E does not change. A negative capacitance (an active circuit) is
+refused.
+*Verification:* `FpcmMechanisms.AShuntSetsTheLayersEffectiveStiffnessAndDamping`.
