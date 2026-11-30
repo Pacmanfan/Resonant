@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-099",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:55-05:00",
+  "created_utc": "2026-11-28T16:51:55+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VI \u2014 INTERFACES AND INTERPHASE ENGINEERING\n\nInterfaces are first-class physical objects.\n\nExtend the existing interface architecture.\n\n## 6.1 Interface definitions\n\nSupport:\n\n- Perfect bonding.\n- Finite normal stiffness.\n- Finite tangential stiffness.\n- Thermal contact resistance.\n- Electrical contact resistance.\n- Interfacial damping.\n- Slip.\n- Friction.\n- Debonding.\n- Cohesive failure where implemented.\n\n## 6.2 Interface properties\n\nAllow interface-specific properties:\n\n- Stiffness.\n- Conductance.\n- Resistance.\n- Friction coefficient.\n- Damping.\n- Strength.\n- Failure criteria.\n\nPreserve provenance and uncertainty.\n\n## 6.3 Interface physics\n\nWhere supported, calculate:\n\n- Stress transfer.\n- Displacement discontinuity.\n- Heat transfer.\n- Electrical transfer.\n- Interfacial energy.\n- Failure initiation.\n- Energy dissipation.\n\nDo not imply that a finite-stiffness interface is equivalent to perfect bonding.\n\n## 6.4 Interface visualization\n\nDisplay:\n\n- Interface location.\n- Interface type.\n- Property distribution.\n- Normal and tangential response.\n- Local stress.\n- Thermal gradients.\n- Contact or separation state.\n- Failure indicators where modeled.",
+  "file": "requests/inbox/2026-11-28-part-vi-interfaces-and-interph-req-chat-20261128-099.md",
+  "attachments": [],
+  "context": "Step 6 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Interface and interphase modeling. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "59887d041bcf6790de7a45774519cfa45eb41e0f8923d081acbcd132889a83ff",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: first-class",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Interfaces are first-class physical objects."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing interface architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow interface-specific properties:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 4
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000099"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T02:42:08.678727+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000099",
+        "at": "2026-11-30T02:42:05.537292+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "696226298b353de7e590ab3d331b5c7bdf31f730dc13fd0207893d73fe481f7d",
+        "test_runs": [
+          "20261129T211439-1295525"
+        ]
+      }
+    ]
+  }
+}
