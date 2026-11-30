@@ -1,13 +1,13 @@
 # WORK-000069: Explicit time limits for the core and GUI test groups
 
-**Status:** active
+**Status:** completed
 **Type:** process-change
 **Request:** requests/processing/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md
 **Requirements:** REQ-DEVOPS-046
 **Decision:** ADR-000249
-**Evidence:** VER-000097
+**Evidence:** VER-000097, VER-000110
 **Test-Suites:** scripts, audits, core, gui, cmake
-**Test-Run:** 20261129T220851-1856681
+**Test-Run:** 20261130T001713-3317495
 
 ## Scope
 
@@ -59,3 +59,4 @@ REQ-CHAT-20261129-002 -> REQ-DEVOPS-046 -> WORK-000069 -> evidence (pending)
 ## Transitions
 
 - 2026-11-29T15:51:41.462666+00:00 created in active by agent-dev-20261126151713-76f632
+- 2026-11-30T06:23:18.809534+00:00 active -> completed by agent-dev-20261126151713-76f632
