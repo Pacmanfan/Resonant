@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..030`
+**Owner of:** `RES-PGM-001..034`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -466,3 +466,55 @@ without gaps. The finite structure's transmission (the waveguide network of
 the same configuration) checks the prediction - it is computed, not inferred
 from the cell.
 *Verification:* `ProgrammableWaves.TheCellsDispersionPredictsTheFiniteStructuresStopBand` (a gap holding 1.02 f0 with the resonators open, none sealed; the three-resonator structure transmitting less than a fifth inside the gap than below it).
+
+### RES-PGM-031 — Configuration optimization
+
+The optimization framework optimizes the state of a programmable structure
+through the adapter `programmable`: a saved configuration (categorical),
+driven joint coordinates within their limits (continuous), connection,
+material and service states (categorical). A candidate is evaluated by the
+same configuration check and analyses as everywhere else - the plane-wave
+network's band-mean transmission per port, reflection and absorption, and
+the rigid-body transition from a stated configuration (energy, time,
+feasibility). A state that is not a physical configuration is an invalid
+design, never scored; "valid >= 1" and, with a transition, "transition
+feasible >= 1" are required constraints: no candidate bypasses the physical
+checks. A chosen candidate is promoted as the structure's current state.
+*Verification:* `ProgrammablePlanning.TheOptimizerChoosesConfigurationsOnTheirComputedResponses` (the redirecting configuration for the side port; the gates' coordinates by a sweep; the promotion).
+
+### RES-PGM-032 — Configuration sequence planning
+
+The cheapest sequence of configurations between two saved configurations is
+found by energy, time or number of steps over the transitions the transition
+mechanics find feasible (Dijkstra): every intermediate configuration is a
+checked configuration and every step a checked transition with its path; the
+direct transition's verdict and every evaluated transition with its reason
+are part of the plan; with no chain of feasible transitions the plan is
+infeasible.
+*Verification:* `ProgrammablePlanning.AnUnreachableTargetIsReachedThroughCheckedIntermediateConfigurations` (a straight and a diagonal move hitting a block; lift, slide over, lower).
+
+### RES-PGM-033 — Supervisory configuration selection
+
+A supervisor selects a configuration from a measured operating condition
+using a performance map of the configurations' computed objectives (from the
+wave analysis): it rates each available configuration by its worst objective
+over the estimate plus or minus a coverage of the sensor's stated
+uncertainty, sees the estimate after the tracking latency, and switches when
+the robust gain exceeds the hysteresis, the dwell has passed, no transition is
+in progress, the transition is feasible and within an energy budget, and the
+safety monitor is normal; a fault or shutdown sends the structure to its
+fallback. Every switch and every refused better choice is recorded with its
+reason.
+*Verification:* `ProgrammablePlanning.TheSupervisorSelectsAConfigurationFromTheMeasuredFrequency` (the switch after the latency; refused over the budget; a vaguer estimate a smaller robust gain; the fallback on a fault).
+
+### RES-PGM-034 — Control stability across configurations and gain scheduling
+
+A controller tuned for one configuration is checked in every configuration on
+that configuration's own plant: the lumped network of the configuration as a
+state model, analysed by the control module's linearized loop analysis
+(margins and the sampled loop's poles, with the sampling, the computation
+delay and the actuator). A gain schedule gives configurations their own
+gains; zero gains switch the controller off there (the passive fallback),
+whose stability is that of the structure's own modes. The statement is about
+the linearized loop only.
+*Verification:* `ProgrammablePlanning.AControllerStableInOneConfigurationIsUnstableInAnotherAndTheScheduleFallsBack` (velocity feedback with 1.5 ms of delay stable on the 20 Hz mount, unstable on the 200 Hz one; the schedule's passive fallback stable).

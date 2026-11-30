@@ -4,6 +4,7 @@
 #include "matter/Families.h"
 #include "matter/FieldConsistency.h"
 #include "matter/Hierarchy.h"
+#include "matter/Manufacturing.h"
 
 #include "laboratory/Sha256.h"
 #include "materials/Material.h"
@@ -478,6 +479,14 @@ json Architecture::toJson() const
             refs.push_back(referenceJson(r));
         j["references"] = refs;
     }
+    if (!transfers.empty()) {
+        json ts = json::array();
+        for (const auto& t : transfers)
+            ts.push_back({{"id", t.id}, {"source", t.source}, {"sourceKind", t.sourceKind}, {"property", t.property}, {"method", t.method},
+                          {"modelKey", t.modelKey}, {"region", t.region}, {"assigned", t.assigned}, {"validity", t.validity}, {"summary", t.summary},
+                          {"date", t.date}, {"note", t.note}});
+        j["transfers"] = ts;
+    }
     if (!history.empty()) {
         json hs = json::array();
         for (const auto& h : history)
@@ -718,6 +727,23 @@ Result<Architecture> Architecture::fromJson(const json& j)
             return R::failure(r.message());
         a.references.push_back(r.value());
     }
+    const json transfers = j.value("transfers", json::array());
+    for (const json& tj : transfers) {
+        Transfer t;
+        t.id = tj.value("id", std::string());
+        t.source = tj.value("source", std::string());
+        t.sourceKind = tj.value("sourceKind", std::string());
+        t.property = tj.value("property", std::string());
+        t.method = tj.value("method", std::string());
+        t.modelKey = tj.value("modelKey", std::string());
+        t.region = tj.value("region", std::string());
+        t.assigned = strings(tj, "assigned");
+        t.validity = tj.value("validity", std::string());
+        t.summary = objectOr(tj, "summary");
+        t.date = tj.value("date", std::string());
+        t.note = tj.value("note", std::string());
+        a.transfers.push_back(std::move(t));
+    }
     const json history = j.value("history", json::array());
     for (const json& h : history)
         a.history.push_back(revisionRecordFrom(h));
@@ -950,6 +976,16 @@ std::vector<Issue> validate(const Architecture& a, const Project* project)
     validateFeatures(a, project, out);
     validateHierarchy(a, project, out);
     validateFieldConsistency(a, out);
+    validateProcesses(a, out);
+    // A transfer names a region and the fields that hold what it assigned.
+    for (const auto& t : a.transfers) {
+        unique(t.id, "transfer");
+        if (!a.region(t.region))
+            error("unknown-region", t.id, "the transfer '" + t.id + "' assigns to the region '" + t.region + "', which does not exist");
+        for (const auto& fieldId : t.assigned)
+            if (std::none_of(a.materialFields.begin(), a.materialFields.end(), [&](const materials::MaterialField& f) { return f.id == fieldId; }))
+                error("transfer-without-field", t.id, "the transfer '" + t.id + "' names the material field '" + fieldId + "', which the architecture does not hold");
+    }
     // A function that states neither a measurable target nor an intent is a label (RES-FAM-038).
     for (const auto& support : functionSupport(a))
         if (support.status == "label")

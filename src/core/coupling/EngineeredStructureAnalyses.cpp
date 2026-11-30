@@ -4,6 +4,9 @@
 #include "acoustics/BlochModes.h"
 #include "acoustics/LayeredAcoustics.h"
 #include "accounting/Conservation.h"
+#include "electromagnetics/Conventions.h"
+#include "electromagnetics/Retrieval.h"
+#include "functional/EffectiveMaterial.h"
 #include "coupling/AccountingAdapters.h"
 #include "fdtd/StructureExperiment.h"
 #include "acoustics/GradedIndexDesign.h"
@@ -13,6 +16,7 @@
 #include "project/Project.h"
 
 #include <algorithm>
+#include <functional>
 #include <cmath>
 #include <numbers>
 #include <numeric>
@@ -703,7 +707,399 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
     return out;
 }
 
+functional::EffectiveProperty effectiveProperty(std::string domain, std::string key, std::string component, double value, std::string note)
+{
+    functional::EffectiveProperty p;
+    p.domain = std::move(domain);
+    p.key = std::move(key);
+    p.component = std::move(component);
+    p.value = value;
+    p.note = std::move(note);
+    return p;
+}
+
+// One cell of a chain as a transfer matrix in (p, v): its layers, with its lumped resonators as shunts
+// (v jumps by p Y / S across a resonator of acoustic admittance Y on a duct of cross-section S).
+Result<acoustics::TransferMatrix> chainCellMatrix(const metastructure::UnitCell& cell, const acoustics::StructureMaterials& materials, double frequency,
+                                                  double ductArea, bool lossless, double start = 0.0, std::vector<double>* breaks = nullptr)
+{
+    using MR = Result<acoustics::TransferMatrix>;
+    using namespace metastructure;
+    if (cell.lattice.dimensions != 1)
+        return MR::failure("the retrieval model needs a one-dimensional cell (a chain of layers, with or without lumped resonators)");
+    for (const CellRegion& r : cell.regions)
+        if (r.shape.kind != ShapeKind::Slab || r.treatment != "material")
+            return MR::failure("the retrieval model needs layer (slab) regions with materials; region '" + r.id + "' is not one");
+    const double a = cell.lattice.vectors[0].norm();
+    std::vector<double> cuts{0.0, 1.0};
+    for (const CellRegion& r : cell.regions) {
+        cuts.push_back(r.shape.from);
+        cuts.push_back(r.shape.to);
+    }
+    struct Shunt {
+        double at;
+        Complex admittance;
+    };
+    std::vector<Shunt> shunts;
+    const double w = 2.0 * kPi * frequency;
+    for (const EmbeddedResonator& e : cell.resonators) {
+        if (!(ductArea > 0.0))
+            return MR::failure("a cell with lumped resonators needs the duct's cross-section (settings.ductArea, m^2)");
+        const auto value = [&](const char* key) {
+            const auto it = e.parameters.find(key);
+            return it == e.parameters.end() ? 0.0 : it->second;
+        };
+        const CellRegion* region = cell.regionAt(e.position);
+        const acoustics::StructureMaterial* host = materials.find(region ? region->materialId : cell.matrixMaterialId);
+        if (!host)
+            return MR::failure("the fluid at resonator '" + e.id + "' was not resolved");
+        double mass = 0.0, compliance = 0.0, resistance = 0.0;
+        if (e.kind == "helmholtz") {
+            mass = host->density * value("neckLength") / value("neckArea");
+            compliance = value("cavityVolume") / host->bulkModulus();
+            resistance = value("resistance");
+        } else if (e.kind == "mass-spring" || e.kind == "membrane") {
+            const double area = value("area");
+            if (!(area > 0.0))
+                return MR::failure("resonator '" + e.id + "' needs the 'area' on which the pressure acts");
+            mass = value("mass") / (area * area);
+            compliance = area * area / value("stiffness");
+            resistance = value("damping") / (area * area);
+        } else {
+            return MR::failure("resonator '" + e.id + "' of kind '" + e.kind + "' is not a lumped element of this model");
+        }
+        if (!(mass > 0.0) || !(compliance > 0.0))
+            return MR::failure("resonator '" + e.id + "' has no positive acoustic mass and compliance");
+        resistance += value("lossFactor") * std::sqrt(mass / compliance);
+        if (lossless)
+            resistance = 0.0;
+        const double at = cell.lattice.wrap(cell.lattice.fractional(e.position)).x();
+        cuts.push_back(at);
+        shunts.push_back({at, 1.0 / Complex(resistance, w * mass - 1.0 / (w * compliance))});
+    }
+    std::sort(cuts.begin(), cuts.end());
+    cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
+    if (breaks)
+        *breaks = cuts;
+    // The same cell, walked from `start` once around: [start, 1) then [0, start).
+    start -= std::floor(start);
+    std::vector<double> walk;
+    for (double c : cuts)
+        if (c > start && c < 1.0)
+            walk.push_back(c);
+    for (double c : cuts)
+        if (c <= start)
+            walk.push_back(c + 1.0);
+    walk.insert(walk.begin(), start);
+    walk.push_back(start + 1.0);
+    walk.erase(std::unique(walk.begin(), walk.end(), [](double x, double y) { return std::abs(x - y) < 1e-14; }), walk.end());
+    cuts = walk;
+    acoustics::TransferMatrix m{Complex(1.0), Complex(0.0), Complex(0.0), Complex(1.0)};
+    for (size_t n = 0; n + 1 < cuts.size(); ++n) {
+        for (const Shunt& sh : shunts)
+            if (std::abs(sh.at - (cuts[n] - std::floor(cuts[n] + 1e-14))) < 1e-12 && n > 0)
+                m = acoustics::multiply(m, {Complex(1.0), Complex(0.0), sh.admittance / ductArea, Complex(1.0)});
+        const double mid = 0.5 * (cuts[n] + cuts[n + 1]);
+        const CellRegion* r = cell.regionAt(cell.lattice.position(Vec3(mid, 0, 0)));
+        const acoustics::StructureMaterial* fluid = materials.find(r ? r->materialId : cell.matrixMaterialId);
+        if (!fluid)
+            return MR::failure("a layer's material was not resolved");
+        m = acoustics::multiply(m, acoustics::layerTransferMatrix({(cuts[n + 1] - cuts[n]) * a, fluid->density, fluid->soundSpeed,
+                                                                   lossless ? 0.0 : fluid->attenuation}, frequency));
+    }
+    return m;
+}
+
+R evaluateEffectiveProperties(const FunctionalStructure& s, const Project& p, const Values& v, const ModelInfo& mi, JobContext*)
+{
+    using namespace metastructure;
+    const json& st = s.analysis.settings;
+    auto assembly = engineeredStructureOf(s, v);
+    if (!assembly)
+        return R::failure(assembly.message());
+    auto resolved = assembly.value().resolve();
+    if (!resolved)
+        return R::failure(resolved.message());
+    auto materials = engineeredStructureMaterials(s, p, resolved.value(), v);
+    if (!materials)
+        return R::failure(materials.message());
+    const UnitCell& cell = assembly.value().cell;
+    const acoustics::StructureMaterial background = backgroundOf(s, p, assembly.value(), materials.value(), v);
+    const double a = cell.lattice.vectors[0].norm();
+    const double maxRatio = number(st, "maxScaleRatio", v, 0.1);
+    if (!(maxRatio > 0.0) || maxRatio > 0.5)
+        return R::failure("maxScaleRatio must lie in (0, 0.5]");
+    AnalysisOutcome out;
+    out.solver = mi.id;
+    out.assumptions = mi.assumptions;
+    out.modelId = mi.id;
+    out.modelName = mi.name;
+    out.modelVersion = mi.version;
+    Values& x = out.metrics;
+    EffectiveMaterial e;
+    e.name = s.name + " (effective)";
+    json statement = json::object();
+    if (mi.id == kLongWaveEffectiveModel) {
+        acoustics::BlochOptions options;
+        const int d = cell.lattice.dimensions;
+        options.harmonics = whole(st, "harmonics", v, d == 1 ? 20 : 7, 1, 400);
+        options.bands = 2;
+        auto bloch = acoustics::BlochCell::create(cell, materials.value(), options);
+        if (!bloch)
+            return R::failure(bloch.message());
+        // Long waves: the compressibility of the cell is the mean of its parts (they share the pressure);
+        // the density follows from the speed of the lowest Bloch band along each translation.
+        const double modulus = 1.0 / bloch.value().meanCompressibility();
+        std::vector<double> speeds, densities;
+        for (int axis = 0; axis < std::min(d, 2); ++axis) {
+            auto speed = acoustics::longWaveSpeed(cell, materials.value(), cell.lattice.vectors[static_cast<size_t>(axis)].normalized(), options);
+            if (!speed)
+                return R::failure(speed.message());
+            speeds.push_back(speed.value());
+            densities.push_back(modulus / (speed.value() * speed.value()));
+        }
+        const double slowest = *std::min_element(speeds.begin(), speeds.end());
+        const double validTo = maxRatio * slowest / a;
+        // Evidence for the validity: how far the phase speed at the top of the range is from the long-wave speed.
+        const double q = 2.0 * kPi * maxRatio / a;
+        const double atLimit = 2.0 * kPi * bloch.value().frequencies(q * cell.lattice.vectors[0].normalized(), 1)[0] / q;
+        x["effective.bulkModulus"] = modulus;
+        x["effective.density"] = densities[0];
+        x["effective.densityAcross"] = densities.size() > 1 ? densities[1] : densities[0];
+        x["effective.soundSpeed"] = speeds[0];
+        x["effective.impedance"] = std::sqrt(densities[0] * modulus);
+        x["effective.index"] = background.soundSpeed / speeds[0];
+        x["effective.anisotropy"] = densities.size() > 1 ? densities[1] / densities[0] : 1.0;
+        x["effective.validTo"] = validTo;
+        x["effective.dispersionAtLimit"] = std::abs(atLimit - speeds[0]) / speeds[0];
+        x["effective.meanDensity"] = 1.0 / bloch.value().meanInverseDensity();
+        e.kind = "homogenized";
+        e.method = std::string(kLongWaveEffectiveModel) + " (Bloch long-wave limit)";
+        e.validFromHz = 0.0;
+        e.validToHz = validTo;
+        e.scaleRatio = maxRatio;
+        e.validity = "waves much longer than the cell (a / lambda_eff up to " + std::to_string(maxRatio) + "); below any resonance of the cell";
+        functional::EffectiveProperty density = effectiveProperty("acoustic", "density", "along the first translation", densities[0], "K_eff / c^2 of the lowest Bloch band at a small wavenumber");
+        functional::EffectiveProperty speed = effectiveProperty("acoustic", "soundSpeed", "along the first translation", speeds[0], "w / |k| of the lowest Bloch band at a small wavenumber");
+        e.properties = {density, speed};
+        if (densities.size() > 1) {
+            e.properties.push_back(effectiveProperty("acoustic", "density", "along the second translation", densities[1], "K_eff / c^2 along the second translation"));
+            e.properties.push_back(effectiveProperty("acoustic", "soundSpeed", "along the second translation", speeds[1], "w / |k| along the second translation"));
+        }
+        e.limitations = {"a local effective fluid for long waves only: near and above the first band edge the structure is not a material",
+                         "the density is direction dependent in general (a tensor); the bulk modulus is a scalar",
+                         "constituents as fluids: no shear waves; lossless",
+                         "the library holds one isotropic value: a saved material carries one principal component"};
+        statement = {{"negativeRetrievedDensity", json::array()}, {"negativeRetrievedBulkModulus", json::array()},
+                     {"note", "a long-wave limit has positive properties by construction; negative effective values can only come from a "
+                              "frequency-dependent retrieval near a resonance"}};
+        out.discretization = {{"model", "plane-wave Bloch expansion at a small wavenumber"}, {"harmonics", options.harmonics}};
+        for (const std::string& note : bloch.value().notes())
+            out.warnings.push_back(note);
+    } else {
+        // Retrieval from the complex reflection and transmission of N cells, by transfer matrices.
+        const int cells = whole(st, "cells", v, 4, 1, 400);
+        const double ductArea = number(st, "ductArea", v, 0.0);
+        const std::vector<double> f = frequenciesOf(s, st, v);
+        const bool lossless = st.value("lossless", false);
+        const acoustics::AcousticHalfSpace outside{background.density, background.soundSpeed};
+        // The retrieval describes a slab that looks the same from both sides. The cell is therefore started at a
+        // mirror plane: the middle of one of its pieces (for two layers A and B this is the cell A/2, B, A/2).
+        std::vector<double> breaks;
+        if (auto probe = chainCellMatrix(cell, materials.value(), f[f.size() / 2], ductArea, true, 0.0, &breaks); !probe)
+            return R::failure(probe.message());
+        double start = -1.0;
+        std::vector<double> candidates{0.0};
+        for (size_t n = 0; n + 1 < breaks.size(); ++n)
+            candidates.push_back(0.5 * (breaks[n] + breaks[n + 1]));
+        for (double candidate : candidates) {
+            auto probe = chainCellMatrix(cell, materials.value(), f[f.size() / 2], ductArea, true, candidate);
+            if (probe && std::abs(probe.value()[0] - probe.value()[3]) < 1e-9 * (std::abs(probe.value()[0]) + std::abs(probe.value()[3]))) {
+                start = candidate;
+                break;
+            }
+        }
+        if (start < 0.0)
+            return R::failure("the cell has no mirror plane across the chain: a slab of it reflects differently from its two sides, and one "
+                              "density and bulk modulus cannot describe it (the retrieval is for mirror-symmetric cells)");
+        out.assumptions.push_back("the slab is built from the cell started at its mirror plane (fractional position " + std::to_string(start) + ")");
+        const auto response = [&](int n, std::vector<Complex>& r, std::vector<Complex>& t) -> Status {
+            for (double frequency : f) {
+                auto one = chainCellMatrix(cell, materials.value(), frequency, ductArea, lossless, start);
+                if (!one)
+                    return Status::failure(one.message());
+                acoustics::TransferMatrix m{Complex(1.0), Complex(0.0), Complex(0.0), Complex(1.0)};
+                for (int i = 0; i < n; ++i)
+                    m = acoustics::multiply(m, one.value());
+                const double z0 = outside.impedance();
+                const Complex zin = (m[0] * z0 + m[1]) / (m[2] * z0 + m[3]);
+                const Complex reflection = (zin - z0) / (zin + z0);
+                r.push_back(reflection);
+                t.push_back((1.0 + reflection) / (m[0] + m[1] / z0));
+            }
+            return Status::success();
+        };
+        std::vector<Complex> r1, t1, r2, t2;
+        if (Status status = response(cells, r1, t1); !status.ok())
+            return R::failure(status.message());
+        if (Status status = response(2 * cells, r2, t2); !status.ok())
+            return R::failure(status.message());
+        auto first = retrieveAcousticSlab(f, r1, t1, cells * a, a, background.soundSpeed);
+        if (!first)
+            return R::failure(first.message());
+        auto second = retrieveAcousticSlab(f, r2, t2, 2 * cells * a, a, background.soundSpeed);
+        if (!second)
+            return R::failure(second.message());
+        out.warnings = first.value().warnings;
+        Curve dr = curve("densityReal", "Re rho_eff / rho0", "Frequency", "Hz", "Re rho_eff / rho0", "");
+        Curve di = curve("densityImaginary", "Im rho_eff / rho0", "Frequency", "Hz", "Im rho_eff / rho0", "");
+        Curve kr = curve("bulkModulusReal", "Re K_eff / K0", "Frequency", "Hz", "Re K_eff / K0", "");
+        Curve ki = curve("bulkModulusImaginary", "Im K_eff / K0", "Frequency", "Hz", "Im K_eff / K0", "");
+        Curve nr = curve("indexReal", "Re n", "Frequency", "Hz", "Re n", "");
+        Curve zm = curve("impedanceMagnitude", "|Z_eff / Z0|", "Frequency", "Hz", "|Z_eff / Z0|", "");
+        Curve zp = curve("impedancePhase", "arg Z_eff", "Frequency", "Hz", "arg Z_eff", "rad");
+        Curve un = curve("thicknessDifference", "Difference between the retrievals from N and 2N cells", "Frequency", "Hz", "|delta rho| + |delta K| (relative)", "");
+        json negativeDensity = json::array(), negativeModulus = json::array(), points = json::array();
+        double validTo = 0.0, worstInside = 0.0;
+        bool valid = true;
+        const auto intervals = [&](const std::function<bool(const coupling::AcousticRetrievedPoint&)>& negative, json& list) {
+            bool in = false;
+            double from = 0.0;
+            for (size_t n = 0; n < f.size(); ++n) {
+                const bool neg = negative(first.value().points[n]);
+                if (neg && !in)
+                    from = f[n];
+                if (!neg && in)
+                    list.push_back({from, f[n - 1]});
+                in = neg;
+            }
+            if (in)
+                list.push_back({from, f.back()});
+        };
+        for (size_t n = 0; n < f.size(); ++n) {
+            const AcousticRetrievedPoint& a1 = first.value().points[n];
+            const AcousticRetrievedPoint& a2 = second.value().points[n];
+            const double difference = std::abs(a1.density - a2.density) / std::max(1e-12, std::abs(a1.density)) +
+                                      std::abs(a1.bulkModulus - a2.bulkModulus) / std::max(1e-12, std::abs(a1.bulkModulus));
+            for (Curve* c : {&dr, &di, &kr, &ki, &nr, &zm, &zp, &un})
+                c->x.push_back(f[n]);
+            dr.y.push_back(a1.density.real());
+            di.y.push_back(a1.density.imag());
+            kr.y.push_back(std::clamp(a1.bulkModulus.real(), -50.0, 50.0));
+            ki.y.push_back(std::clamp(a1.bulkModulus.imag(), -50.0, 50.0));
+            nr.y.push_back(a1.index.real());
+            zm.y.push_back(std::abs(a1.impedance));
+            zp.y.push_back(std::arg(a1.impedance));
+            un.y.push_back(difference);
+            // The local range: from the lowest frequency up to the first point that is not local or not well conditioned.
+            if (valid && !a1.nonlocal && !a1.illConditioned && a1.passive && difference < 0.05) {
+                validTo = f[n];
+                worstInside = std::max(worstInside, difference);
+            } else {
+                valid = false;
+            }
+            points.push_back({{"frequencyHz", f[n]}, {"density", {a1.density.real(), a1.density.imag()}},
+                              {"bulkModulus", {a1.bulkModulus.real(), a1.bulkModulus.imag()}}, {"index", {a1.index.real(), a1.index.imag()}},
+                              {"impedance", {a1.impedance.real(), a1.impedance.imag()}}, {"passive", a1.passive},
+                              {"illConditioned", a1.illConditioned}, {"nonlocal", a1.nonlocal}, {"antiresonance", a1.antiresonance},
+                              {"cellOverWavelength", a1.cellOverWavelength}, {"thicknessDifference", difference}});
+        }
+        intervals([](const AcousticRetrievedPoint& q) { return q.density.real() < 0.0; }, negativeDensity);
+        intervals([](const AcousticRetrievedPoint& q) { return q.bulkModulus.real() < 0.0; }, negativeModulus);
+        out.curves = {dr, di, kr, ki, nr, zm, zp, un};
+        const AcousticRetrievedPoint& low = first.value().points.front();
+        x["effective.density"] = low.density.real() * background.density;
+        x["effective.densityAcross"] = x["effective.density"];
+        x["effective.bulkModulus"] = low.bulkModulus.real() * background.bulkModulus();
+        x["effective.soundSpeed"] = std::sqrt(x["effective.bulkModulus"] / x["effective.density"]);
+        x["effective.impedance"] = std::sqrt(x["effective.bulkModulus"] * x["effective.density"]);
+        x["effective.index"] = low.index.real();
+        x["effective.anisotropy"] = 1.0;
+        x["effective.validTo"] = validTo;
+        x["effective.dispersionAtLimit"] = worstInside;
+        x["effective.meanDensity"] = 0.0;
+        x["retrieval.negativeDensityIntervals"] = static_cast<double>(negativeDensity.size());
+        x["retrieval.negativeBulkModulusIntervals"] = static_cast<double>(negativeModulus.size());
+        e.kind = "retrieved";
+        e.method = std::string(kRetrievalEffectiveModel) + " (impedance and index from the reflection and transmission of " + std::to_string(cells) + " cells)";
+        e.validFromHz = f.front();
+        e.validToHz = validTo;
+        e.scaleRatio = first.value().points.front().cellOverWavelength * (validTo > 0.0 ? validTo / f.front() : 1.0);
+        e.validity = "plane waves along the chain; frequencies up to the first point where the retrieval is not local, not well conditioned, "
+                     "not passive, or differs by more than 5 % between " + std::to_string(cells) + " and " + std::to_string(2 * cells) + " cells";
+        functional::EffectiveProperty density = effectiveProperty("acoustic", "density", "along the chain", x["effective.density"], "rho0 n z at the lowest frequency");
+        functional::EffectiveProperty speed = effectiveProperty("acoustic", "soundSpeed", "along the chain", x["effective.soundSpeed"], "sqrt(K_eff / rho_eff) at the lowest frequency");
+        for (size_t n = 0; n < f.size() && f[n] <= validTo; ++n) {
+            const AcousticRetrievedPoint& q = first.value().points[n];
+            if (q.density.real() > 0.0 && q.bulkModulus.real() > 0.0) {
+                density.frequencyTable.emplace_back(f[n], q.density.real() * background.density);
+                speed.frequencyTable.emplace_back(f[n], std::sqrt(q.bulkModulus.real() * background.bulkModulus() / (q.density.real() * background.density)));
+            }
+        }
+        e.properties = {density, speed};
+        e.limitations = {"retrieved parameters describe the slab's reflection and transmission; they are effective, not local constitutive, values",
+                         "one-dimensional: plane waves along the chain", "negative retrieved values are reported with their intervals and are not stored in a material",
+                         "near a band edge or a Fabry-Perot zero the retrieval is ill-conditioned (flagged)"};
+        statement = {{"negativeRetrievedDensity", negativeDensity}, {"negativeRetrievedBulkModulus", negativeModulus},
+                     {"note", "these are negative RETRIEVED effective parameters of the slab: not negative local constitutive properties of any "
+                              "constituent, and not inferred from the slope of a dispersion curve; they occur where a resonance makes the "
+                              "cell respond out of phase"},
+                     {"uncertainty", {{"method", "difference between the retrievals from N and 2N cells"}, {"largestInsideValidity", worstInside}}}};
+        out.details["retrieval"] = points;
+        out.discretization = {{"model", "transfer matrices of N and 2N cells; impedance-and-index retrieval"}, {"cells", cells}, {"frequencies", f.size()}};
+    }
+    e.derivation = {{"structure", s.id}, {"analysis", kEffectivePropertiesAnalysis}, {"cell", cell.toJson()}, {"surroundingFluid", background.toJson()}};
+    const bool usable = e.validToHz > e.validFromHz || (e.validFromHz == 0.0 && e.validToHz > 0.0);
+    out.behaviour = "non-resonant";
+    out.details["fidelity"] = std::string(toString(mi.id == kLongWaveEffectiveModel ? Fidelity::Modal : Fidelity::AnalyticalUnitCell));
+    out.details["effectiveMaterial"] = usable ? e.toJson() : json(nullptr);
+    out.details["validity"] = {{"method", e.method}, {"validFromHz", e.validFromHz}, {"validToHz", e.validToHz}, {"assumptions", e.validity},
+                               {"geometry", "the unit cell of the structure, repeated"}, {"limitations", e.limitations},
+                               {"uncertainty", statement.value("uncertainty", json{{"method", "convergence of the Bloch bands"}, {"dispersionAtLimit", x["effective.dispersionAtLimit"]}})}};
+    out.details["negativeProperties"] = statement;
+    out.details["materials"] = materials.value().toJson();
+    out.details["representations"] = {{"constituents", materials.value().toJson()["materials"]}, {"unitCell", cell.toJson()},
+                                      {"periodic", {{"periodicity", "infinite-approximation"}}}, {"effective", usable ? e.toJson() : json(nullptr)},
+                                      {"equivalent", nullptr}};
+    if (!usable)
+        out.warnings.push_back("no frequency range was found in which the effective description is valid: no effective material is offered");
+    return out;
+}
+
 }  // namespace
+
+Result<AcousticRetrieval> retrieveAcousticSlab(const std::vector<double>& frequenciesHz, const std::vector<Complex>& reflection,
+                                               const std::vector<Complex>& transmission, double thickness, double cellSize, double soundSpeed)
+{
+    using RR = Result<AcousticRetrieval>;
+    if (!(soundSpeed > 0.0))
+        return RR::failure("the retrieval needs the sound speed of the surrounding fluid");
+    // The electromagnetic retrieval takes k0 = 2 pi f / c_light: the frequencies are scaled so that its k0 is the acoustic one.
+    std::vector<double> scaled;
+    for (double f : frequenciesHz)
+        scaled.push_back(f * em::kSpeedOfLight / soundSpeed);
+    auto retrieved = em::retrieveSlab(scaled, reflection, transmission, thickness, cellSize);
+    if (!retrieved)
+        return RR::failure(retrieved.message());
+    AcousticRetrieval out;
+    out.warnings = retrieved.value().warnings;
+    for (size_t n = 0; n < frequenciesHz.size(); ++n) {
+        const em::RetrievedPoint& q = retrieved.value().points[n];
+        AcousticRetrievedPoint a;
+        a.frequencyHz = frequenciesHz[n];
+        a.index = q.index;
+        a.impedance = q.impedance;
+        a.density = q.index * q.impedance;      // mu-like
+        a.bulkModulus = q.impedance / q.index;  // 1 / eps-like
+        a.passive = q.passive;
+        a.illConditioned = q.illConditioned;
+        a.nonlocal = q.nonlocal;
+        a.antiresonance = q.antiresonance;
+        a.cellOverWavelength = q.cellOverWavelength;
+        out.points.push_back(a);
+    }
+    return out;
+}
 
 Result<metastructure::Assembly> engineeredStructureOf(const FunctionalStructure& structure, const Values& parameters)
 {
@@ -879,6 +1275,41 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
                      {"sweep.bestFrequency", "Best frequency of the sweep", "Hz", "0 when no sweep was asked for"},
                      {"sweep.relativeBandwidth", "Relative bandwidth of the gain", "", "range above half the largest gain / best frequency"}};
         k.evaluate = evaluateStructureFocusing;
+        registry.add(std::move(k));
+    }
+    {
+        AnalysisKind k;
+        k.id = kEffectivePropertiesAnalysis;
+        k.title = "Effective properties of an acoustic structure";
+        k.description = "Effective density, bulk modulus, impedance and sound speed of a periodic structure, where a homogenized description "
+                        "is valid: from the long-wave limit of its Bloch waves, or retrieved from the reflection and transmission of a slab "
+                        "as functions of frequency, with the method, the validity range, the limitations and the uncertainty";
+        k.domains = {"acoustic"};
+        k.category = Category::EffectiveMedium;
+        k.mechanism = "waves much longer than the cells cannot resolve them: the structure answers like a fluid whose compressibility is the "
+                      "mean of its parts and whose density follows from how the fluid must flow around the inclusions; near a resonance of "
+                      "the cell the answer turns frequency dependent and can be out of phase, which a retrieval shows as negative values";
+        k.models = {ModelInfo{kLongWaveEffectiveModel, "Long-wave limit of the Bloch waves", "1", "modal",
+                              {"scale separation: the wavelength much longer than the cell", "fluids without loss; no resonance of the cell in the range",
+                               "density from the speed of the lowest band, direction by direction; bulk modulus from the mean compressibility"},
+                              "a / lambda_eff up to maxScaleRatio (0.1 by default); one- and two-dimensional cells", 0.5},
+                    ModelInfo{kRetrievalEffectiveModel, "Retrieval from the reflection and transmission of a slab", "1", "analytical",
+                              {"plane waves along a chain of layers, with lumped resonators as shunts on a duct of stated cross-section",
+                               "impedance-and-index retrieval with the branch fixed by phase continuity from the lowest frequency"},
+                              "one-dimensional cells; the lowest frequency must satisfy |Re n| k0 d < pi", 0.05}};
+        k.metrics = {{"effective.density", "Effective density", "kg/m^3", "along the first translation (long-wave), or at the lowest frequency (retrieval)"},
+                     {"effective.densityAcross", "Effective density along the second translation", "kg/m^3", ""},
+                     {"effective.bulkModulus", "Effective bulk modulus", "Pa", ""},
+                     {"effective.soundSpeed", "Effective sound speed", "m/s", "sqrt(K_eff / rho_eff)"},
+                     {"effective.impedance", "Effective impedance", "Pa s/m", "sqrt(rho_eff K_eff)"},
+                     {"effective.index", "Effective index", "", "sound speed of the surrounding fluid / effective sound speed"},
+                     {"effective.anisotropy", "Density anisotropy", "", "density along the second translation / along the first"},
+                     {"effective.validTo", "Valid up to", "Hz", "top of the range in which the effective description holds"},
+                     {"effective.dispersionAtLimit", "Deviation at the limit", "", "relative change of the phase speed at the top of the range (long-wave), or the largest difference between the retrievals from N and 2N cells inside it"},
+                     {"effective.meanDensity", "Density of long waves along layers", "kg/m^3", "1 / mean(1 / rho): the Reuss bound, for comparison"},
+                     {"retrieval.negativeDensityIntervals", "Intervals of negative retrieved density", "", ""},
+                     {"retrieval.negativeBulkModulusIntervals", "Intervals of negative retrieved bulk modulus", "", ""}};
+        k.evaluate = evaluateEffectiveProperties;
         registry.add(std::move(k));
     }
 }

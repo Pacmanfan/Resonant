@@ -66,6 +66,16 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
             ui_->statusLabel->setText(controller_->exportManifest(path) ? tr("Manifest written to %1").arg(QFileInfo(path).fileName())
                                                                         : tr("The manifest could not be written."));
     });
+    // The recording's line: one line that never makes the panel (and so the main window) taller or
+    // wider; the whole text is its tooltip.
+    ui_->recordingStatusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    ui_->recordingStatusLabel->setFixedHeight(ui_->recordingStatusLabel->fontMetrics().height() + 2);
+    // The recording profiles (RES-DEMO-020), or the window as it is.
+    ui_->recordingProfileCombo->addItem(tr("As the window is: its size, the wall clock"), QString());
+    for (const resonant::demo::RecordingProfile& p : resonant::demo::recordingProfiles()) {
+        ui_->recordingProfileCombo->addItem(tr("%1: %2 x %3, %4 fps, %5 clock").arg(qs(p.name)).arg(p.width).arg(p.height).arg(p.fps).arg(qs(p.clock)), qs(p.id));
+        ui_->recordingProfileCombo->setItemData(ui_->recordingProfileCombo->count() - 1, qs(p.purpose), Qt::ToolTipRole);
+    }
     updateButtons();
 }
 
@@ -76,6 +86,7 @@ void DemoStudioPanel::setController(DemoController* controller)
     controller_ = controller;
     connect(controller_, &DemoController::stateChanged, this, &DemoStudioPanel::updateButtons);
     connect(controller_, &DemoController::libraryReloaded, this, &DemoStudioPanel::refresh);
+    connect(controller_, &DemoController::recordingProgress, this, &DemoStudioPanel::updateRecordingStatus);
     connect(controller_, &DemoController::runStarted, this, [this] {
         showProfile();
         ui_->statusLabel->setText(tr("Running..."));
@@ -102,6 +113,7 @@ void DemoStudioPanel::setController(DemoController* controller)
         else if (!video.empty())
             text += tr(" No video: %1.").arg(QString::fromStdString(video.value("reason", std::string())));
         ui_->statusLabel->setText(text);
+        summarizeRecording();
     });
     connect(controller_, &DemoController::tourFinished, this, [this](const QString& status, const QString& message) {
         QString text = message.isEmpty() ? tr("Tour finished: %1. Manifest: %2").arg(status, QFileInfo(controller_->tourManifestPath()).fileName())
@@ -271,6 +283,103 @@ void DemoStudioPanel::applyOptions()
     controller_->setPacing(p == 0 ? DemoController::Pacing::WaitForNext : p == 1 ? DemoController::Pacing::FollowNarration : DemoController::Pacing::None);
     controller_->setVoice(ui_->voiceCheck->isChecked());
     controller_->setVideo(ui_->recordCheck->isChecked());
+    // A recording profile applies to a recorded run; the defaults come back when none is chosen.
+    const QString id = ui_->recordingProfileCombo->currentData().toString();
+    const resonant::demo::RecordingProfile* profile =
+        ui_->recordCheck->isChecked() && !id.isEmpty() ? resonant::demo::findRecordingProfile(id.toStdString()) : nullptr;
+    if (profile || profileApplied_)
+        controller_->setRecordingProfile(profile);
+    profileApplied_ = profile != nullptr;
+    controller_->setPackage(ui_->recordCheck->isChecked() && ui_->packageCheck->isChecked());
+}
+
+bool DemoStudioPanel::selectRecordingProfile(const QString& id)
+{
+    const int k = ui_->recordingProfileCombo->findData(id);
+    if (k < 0)
+        return false;
+    ui_->recordingProfileCombo->setCurrentIndex(k);
+    return true;
+}
+
+QString DemoStudioPanel::recordingProfile() const
+{
+    return ui_->recordingProfileCombo->currentData().toString();
+}
+
+void DemoStudioPanel::setPackage(bool on)
+{
+    ui_->packageCheck->setChecked(on);
+}
+
+QString DemoStudioPanel::recordingStatusText() const
+{
+    return recordingText_;
+}
+
+void DemoStudioPanel::setRecordingLine(const QString& text)
+{
+    recordingText_ = text;
+    const QStringList lines = text.split(QLatin1Char('\n'));
+    ui_->recordingStatusLabel->setText(lines.size() > 1 ? tr("%1 (%2 problem(s): see the tooltip)").arg(lines.front()).arg(lines.size() - 1) : text);
+    ui_->recordingStatusLabel->setToolTip(text);
+}
+
+void DemoStudioPanel::updateRecordingStatus()
+{
+    // What the recording is doing. While frames are taken on the frame clock the panel shows only what
+    // that clock decides (it may be in the picture, and the machine's speed would change its pixels);
+    // the wall-clock figures follow in the summary and on the command line.
+    if (!controller_)
+        return;
+    const DemoController::RecordingStatus& s = controller_->recordingStatus();
+    QStringList parts;
+    if (s.recording) {
+        parts << tr("Recording: frame %1 of about %2").arg(s.frame).arg(s.targetFrames) << tr("%1 s of picture").arg(s.pictureSeconds, 0, 'f', 1);
+        if (s.simulationSeconds >= 0.0)
+            parts << tr("simulated time %1 ms").arg(s.simulationSeconds * 1e3, 0, 'g', 4);
+        if (controller_->clock() == resonant::demo::RecordingClock::Wall)
+            parts << tr("%1 s elapsed").arg(s.recordingSeconds, 0, 'f', 0) << tr("%1 ms per frame").arg(s.renderMilliseconds, 0, 'f', 0);
+        parts << tr("%1 MB of frames").arg(static_cast<double>(s.outputBytes) / 1e6, 0, 'f', 1);
+    } else if (s.encoding)
+        parts << tr("Encoding the video: %1 %").arg(100.0 * s.encodedFraction, 0, 'f', 0) << tr("%1 MB").arg(static_cast<double>(s.outputBytes) / 1e6, 0, 'f', 1);
+    else
+        return;  // the summary of the finished recording stays
+    QString text = parts.join(QStringLiteral(" - "));
+    for (const QString& e : s.errors)
+        text += QLatin1Char('\n') + tr("Problem: %1").arg(e);
+    setRecordingLine(text);
+}
+
+void DemoStudioPanel::summarizeRecording()
+{
+    // The finished recording: frames, picture, how long it took, the checked video, the package, problems.
+    const nlohmann::json& r = controller_->lastRun().recording;
+    if (r.empty()) {
+        setRecordingLine(QString());
+        return;
+    }
+    const nlohmann::json d = r.value("diagnostics", nlohmann::json::object());
+    QString text = tr("Recorded %1 frames in %2 s (%3 ms per frame on average)")
+                       .arg(d.value("frames", 0))
+                       .arg(d.value("wallSeconds", 0.0), 0, 'f', 0)
+                       .arg(d.value("renderMillisecondsMean", 0.0), 0, 'f', 0);
+    const nlohmann::json& video = controller_->lastRun().video;
+    const nlohmann::json checked = video.value("validated", nlohmann::json::object());
+    if (video.value("status", std::string()) == "written")
+        text += checked.value("ok", false) ? tr("; the video was checked: %1 x %2, %3 fps, %4 s")
+                                                 .arg(checked["size"][0].get<int>())
+                                                 .arg(checked["size"][1].get<int>())
+                                                 .arg(checked.value("fps", 0.0))
+                                                 .arg(checked.value("seconds", 0.0), 0, 'f', 1)
+                                           : tr("; the video was not confirmed: %1").arg(qs(checked.value("reason", checked.value("problems", nlohmann::json::array()).dump())));
+    const nlohmann::json& package = controller_->lastRun().package;
+    if (!package.empty())
+        text += tr("; package: %1").arg(qs(package.value("status", std::string())));
+    text += QLatin1Char('.');
+    for (const auto& e : r.value("errors", nlohmann::json::array()))
+        text += QLatin1Char('\n') + tr("Problem: %1").arg(qs(e.get<std::string>()));
+    setRecordingLine(text);
 }
 
 void DemoStudioPanel::setPace(int pace)

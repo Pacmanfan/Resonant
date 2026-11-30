@@ -184,6 +184,7 @@ struct PhysicalCoupling {
     std::string kind;                 // a coupling kind of the catalog
     std::string from, to;             // node ids; `to` empty = to the ground or the surroundings
     nlohmann::json parameters = nlohmann::json::object();
+    std::string physicalRef;          // the physical relationship it stands for (a programmable structure's connection), may be empty
     friend bool operator==(const PhysicalCoupling&, const PhysicalCoupling&) = default;
 };
 

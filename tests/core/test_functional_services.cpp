@@ -41,9 +41,11 @@ struct Fixture {
         c.source = Interface::Grpc;
         return c;
     }
+    // Up to 120 s: a full-wave job takes about 8 s alone but over 30 s on a
+    // machine running several test suites at once (REQ-CHAT-20261129-014).
     bool waitForJobs()
     {
-        for (int k = 0; k < 3000; ++k) {
+        for (int k = 0; k < 12000; ++k) {
             if (!host.jobs().hasUnfinishedJobs()) {
                 session.collectFinishedJobs();
                 return true;

@@ -962,7 +962,7 @@ void WaveAnimationController::applyPresentation()
         d.sliceW = 0.5;
         d.showSliceU = false;
         d.showSliceV = false;
-        d.steps = 260;
+        d.steps = raySamples_;
         layer.setDisplay(d);
         render::MaterialGrid material;
         material.nu = r.plan.nx;
@@ -1188,6 +1188,16 @@ void WaveAnimationController::playSegment(const Segment& segment)
         timer_.start();
     if (segment_->seconds <= 0.0)
         advance(0.0);
+}
+
+void WaveAnimationController::setRaySamples(int samples)
+{
+    const int clamped = std::clamp(samples, 16, 1024);
+    if (clamped == raySamples_)
+        return;
+    raySamples_ = clamped;
+    if (active_)
+        applyPresentation();  // drawn again with the new number of samples
 }
 
 void WaveAnimationController::setFrameLocked(bool locked)

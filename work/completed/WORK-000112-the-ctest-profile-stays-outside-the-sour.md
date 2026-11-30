@@ -19,7 +19,7 @@ dir). It passed in the worktrees.
 **Cause.** Not a string-prefix match. `tools/verify_cmake_build.sh` made the
 private profile with `mktemp -d "${TMPDIR:-/tmp}/..."`. The test orchestrator
 gives each job a TMPDIR under the checkout's `tmp/tr/<run>/<job>/tmp` when that
-path is short enough for local sockets, which holds for `/home/dev/Resonant`.
+path is short enough for local sockets, which holds for the main checkout.
 For the longer worktree paths it falls back to the system's temp directory. In
 the main checkout the profile, and with it HOME, `$HOME/.qttest/share/...` and
 the script directory, lay inside the sources.

@@ -1,0 +1,32 @@
+{
+ "work": "WORK-000140",
+ "runs": [
+  {
+   "at": "2026-11-30T08:45:16.872956+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000140",
+   "request": "2026-11-28-10-5-uncertainty-visualization-req-chat-20261128-023.md",
+   "request_id": "REQ-CHAT-20261128-023",
+   "request_fingerprint": "d019ab32430ad99ff3ead2d51f0a793909124a081111fc6e87fc13384335bd54",
+   "request_code_paths": [
+    "src/core/visualization/UncertaintyDisplay.cpp",
+    "src/core/visualization/UncertaintyDisplay.h",
+    "tests/core/test_visualization_uncertainty.cpp"
+   ],
+   "test_runs": [
+    "20261130T033129-1144748"
+   ],
+   "evidence": [
+    "VER-000137"
+   ],
+   "head": "900a1f5cebf9cceae1a855688deadd5cf95d171b",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "63 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -91,6 +91,60 @@ process repeatability into an uncertain thickness for robust optimization. A
 design must then stay manufacturable for parts as made, with the required
 probability.
 
+
+## Process descriptions (REQ-CHAT-20261128-103)
+
+**Kinds.** Beside the kinds above there are material extrusion, vat
+photopolymerization, casting, composite layup and a user-defined process
+(RES-FAM-047). Each kind lists the constraints it can state. Powder-bed fusion
+can state an overhang limit and whether enclosed voids can be emptied;
+machining can state its smallest tool and reach, and no overhang limit; a
+user-defined process lists nothing and is held only to what it states.
+
+**Constraints** (`constraintKeys`, in the capabilities as `processConstraints`):
+
+| Constraint | Unit | Limits |
+|---|---|---|
+| `minFeatureSize`, `minWallThickness`, `minStrutDiameter`, `minLayerThickness` | m | the smallest feature, wall, strut, layer |
+| `maxLayerThickness`, `maxDimension` | m | the thickest layer, the largest part |
+| `maxAspectRatio` | 1 | height over width |
+| `minSelfSupportingAngle` | rad | the overhang limit: the smallest inclination from the layers that needs no support |
+| `maxBridgeLength` | m | the longest span made without support |
+| `supportsAllowed`, `emptiesEnclosedVoids` | flag | whether supports can be built and removed; whether a closed void can be emptied |
+| `minToolDiameter`, `maxToolDepthRatio` | m, 1 | tool access |
+| `roughness` | m | surface finish |
+| `repeatability`, `dimensionalTolerance` | 1, m | relative and absolute deviation of a dimension |
+| `materialClasses`, `substrateClasses`, `featureKinds` | list | what it makes, what it can be applied onto, which internal features |
+| `layerOrientations` | rad list | the in-plane orientations it places layers at |
+| `temperature`, `maxResidualStress` | K, Pa | process temperature, built-in stress limit |
+
+The build direction is a process parameter (`parameters.buildDirection`, in
+the object's frame). Values are the architecture's, with their `source`.
+
+A description is read as stated, not stated, or wrong:
+- a constraint of its kind that it does not state is **not assessed**;
+- a value of the wrong type or sign, an overhang limit beyond a right angle
+  and a zero build direction are errors of the validation;
+- a key that is no constraint is kept and warned about: a typing error would
+  otherwise never be checked.
+
+## What a process leaves in the material
+
+The `process-state` evaluation lists every process-induced effect with its
+basis (RES-FAM-048):
+
+| Effect | Basis here |
+|---|---|
+| residual stress at an interface | **simulated**: thermal mismatch on cooling from the process temperature (lamination theory) |
+| thermal distortion (curvature of the free stack) | **simulated** by the same model, when a process states its temperature |
+| porosity | metadata when the region states it, measured when a record does, otherwise not known |
+| anisotropy, microstructural variation | metadata or measured |
+| property variation | metadata: the process's stated repeatability |
+| interfacial stress stated on an interface | metadata or measured |
+
+There is no process simulation: no melt pool, cure, sintering or
+solidification model. A porosity or a microstructure is never predicted from a
+process.
 ## Records
 
 A manufacturing record keeps what was made:

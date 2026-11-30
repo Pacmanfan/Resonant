@@ -554,8 +554,13 @@ class WebPanel(BusBase):
         self.assertEqual([m["body"] for m in next_snapshot()["messages"]], ["live update"])
         # Pushed: with a long interval the stream still answers at once when a change is announced.
         self.srv.interval = 60
-        bus.send(self.root, A1, "all", "settle")                   # consumed by the wait that started at 0.1s
-        next_snapshot()
+        # Under load the stream's thread can reach its next wait only after the
+        # line above, and then waits 60 s: an unannounced change would go out
+        # after the read timeout. So "settle" is announced too; from its
+        # snapshot on, every wait of the stream is the 60 s one.
+        bus.send(self.root, A1, "all", "settle")
+        self.srv.notify_change()
+        self.assertEqual(next_snapshot()["messages"][-1]["body"], "settle")
         started = time.monotonic()
         bus.send(self.root, A1, "all", "pushed update")
         self.srv.notify_change()                                   # what the hub does on every announcement

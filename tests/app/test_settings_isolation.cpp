@@ -36,7 +36,11 @@ TEST(TestRunnerIsolation, ConcurrentRunsDoNotShareSettings)
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert(QStringLiteral("RESONANT_APP_TESTS_SETTINGS_PROBE"), QStringLiteral("the other run"));
     environment.insert(QStringLiteral("QT_QPA_PLATFORM"), QStringLiteral("offscreen"));
-    environment.remove(QStringLiteral("PROJECT_TEST_JUNIT"));
+    // The probe runs no case: it gets none of this run's runner-contract
+    // variables (a case list, a shard, a results file, a report).
+    for (const char* name : {"PROJECT_TEST_JUNIT", "PROJECT_TEST_RESULTS", "PROJECT_TEST_CASES", "PROJECT_TEST_SHARD",
+                             "PROJECT_TEST_LIST", "PROJECT_TEST_CASE_TIMEOUT"})
+        environment.remove(QString::fromLatin1(name));
     QProcess other;
     other.setProcessEnvironment(environment);
     other.start(QCoreApplication::applicationFilePath(), QStringList{});

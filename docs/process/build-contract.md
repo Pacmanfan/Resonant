@@ -95,7 +95,15 @@ Runners (direct use, PROJECT-SPECIFIC): selection flags accumulate
 (`<runner> --unit --integration` runs both), `--filter` repeats, per-case
 watchdogs, and the environment contract `PROJECT_TEST_SHARD`,
 `PROJECT_TEST_CASES`, `PROJECT_TEST_LIST`, `PROJECT_TEST_RESULTS`, implemented
-by the project's test framework (`<PROJECT_TEST_FRAMEWORK_HEADER>`).
+by the project's test framework (`tests/support/test_runner_contract.h`, used by
+the core and the GUI test programs; a case is `<test suite>/<test>`, and
+GoogleTest's `--gtest_filter` is their selection flag). The core suite runs
+as three shards and the GUI suite as three processes (ADR-000278: `app/gui` in
+two shards, `app/gui-demos` for the demonstration suites that share one cached
+calculation); the cases a registry entry names `load_sensitive` run alone after
+the parallel phase and must pass. The
+shards run at the same time only with enough workers: `--jobs 6` or more for a
+t2 run (the default is half the processors, at most 8).
 
 ## CI entry point
 

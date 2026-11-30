@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..026`
+**Owner of:** `RES-META-001..028`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -470,3 +470,61 @@ crystal, cannot show this, and the two formulations' frequencies are
 compared with their stated discretization errors. Standing-wave
 localization in a computed field is measured with the same measures.
 *Verification:* `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `StructureFocusingAnalysis.*` (`tests/core/test_structure_focusing_analysis.cpp`); `Localization.*` (`tests/core/test_localization.cpp`).
+
+### RES-META-027 — Effective acoustic properties, where a homogenized description is valid
+
+The analysis `acoustic.effective-properties` gives the effective density,
+bulk modulus, impedance and sound speed of a periodic acoustic structure by
+two methods, each stated with its assumptions. *Long-wave homogenization:*
+the bulk modulus from the mean compressibility of the cell and the density
+from the speed of the lowest Bloch band along each translation, so that the
+direction dependence of the density is reported (a square lattice of circles
+is isotropic, a rectangular one is not); valid for wavelengths long against
+the cell, up to a stated scale ratio, with the deviation of the phase speed
+at the top of the range as its measure. *Retrieval:* frequency-dependent
+complex density and bulk modulus from the complex reflection and
+transmission of a slab of N cells (transfer matrices of a chain of layers
+with lumped resonators as shunts), by the impedance-and-index retrieval with
+branch tracking already used for electromagnetic slabs; real and imaginary
+parts, magnitude and phase are given as curves; the difference between the
+retrievals from N and 2N cells is the stated uncertainty; points where the
+slab is not passive, not local or ill-conditioned are flagged. Intervals of
+negative retrieved density or bulk modulus are listed and labelled as
+negative retrieved effective parameters of the slab - not negative local
+constitutive properties, and never inferred from the slope of a dispersion
+curve. Every result carries its method, frequency interval, validity
+assumptions, applicable geometry, uncertainty and limitations, and an
+effective material is offered only inside the validity range (none when no
+range is found); negative values are reported, not stored. Not every
+periodic structure has a local effective medium, and the result says where
+this one stops having one.
+Validated against: a homogeneous slab (the retrieval returns its values);
+thickness-weighted means for layers; Rayleigh's closed form for rods; the
+closed form of the resonator-loaded duct (negative modulus between the
+resonance and `f0 sqrt(1 + V / (S a))`).
+*Verification:* `AcousticRetrieval.*`, `EffectiveProperties.*` (`tests/core/test_effective_acoustics.cpp`); `ReferenceResults.*`.
+
+### RES-META-028 — Design and inverse design with the existing optimization framework
+
+Engineered wave structures are designed with the optimization framework of
+`optimization.md`, through the adapter of functional structures; no second
+optimization engine exists. Design variables are the free parameters of the
+functional structure, which drive the structure's description through the
+analysis settings (cell dimensions, lattice spacing, inclusion geometry,
+resonator parameters, grading values, counts, orientation) with their bounds;
+derived parameters and manufacturing constraints are expressions of them.
+Objective quantities are the metrics of the analyses, each a defined
+physical quantity: band-gap edges, width and centre
+(`acoustic.periodic-bands`), transmitted and reflected power and
+transmission loss (`acoustic.structure-transmission`), gain, concentration
+ratio and target energy (`acoustic.structure-focusing`), effective
+properties (`acoustic.effective-properties`), and the cell's fill fraction
+as material usage. Inverse design states the desired behaviour as a target
+objective (a gap centred at a frequency, a transmission level, a focal
+measure). Several objectives give a set of non-dominated designs, and no
+single best is named. A design that cannot exist is an invalid design, not a
+number; candidates that violate a constraint are kept and marked.
+Verified by widening a gap within bounds and a wall constraint, by the
+inverse design of a gap's centre against the scaling law of the lattice
+constant, and by a front between gap width and material usage.
+*Verification:* `MetastructureOptimization.*` (`tests/core/test_metastructure_optimization.cpp`).
