@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034). The prompt's further parts are
-REQ-CHAT-20261128-018..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037). The prompt's further parts are
+REQ-CHAT-20261128-019..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -450,3 +450,36 @@ overlaid). For volumes, LIC is computed on slices.
 Streamlines, pathlines and streaklines are drawn as polylines in the line
 layer, coloured through a colour scale by speed or time of flight.
 *Verification:* `FlowRender.*`.
+
+
+## Isosurfaces and cross-sections (Part III.4; REQ-CHAT-20261128-018, ADR-000261)
+
+### RES-VIS-035 — Isosurfaces by marching tetrahedra
+
+Isosurfaces of a real scalar on a three-dimensional grid
+(`visualization::isosurfaces`) at one or several levels (nested surfaces,
+independent thresholds, one surface per frame of a series): every cell split
+into six tetrahedra along its main diagonal, so the surface is the exact,
+crack-free level set of the piecewise-linear interpolant; shared vertices,
+triangles oriented from the values above the level to those below, shading
+normals from the data's gradient; the geometry is never smoothed. Cells with a
+masked sample are left out and counted; nearest-sample and cell-constant data
+are refused.
+*Verification:* `VisualizationIsosurfaces.TheLevelSetOfALinearFieldIsItsExactPlane`,
+`VisualizationIsosurfaces.ASphereIsClosedOrientedAndFoundToSecondOrder`,
+`VisualizationIsosurfaces.MaskedCellsAreLeftOutAndWhatHasNoLevelSetIsRefused`.
+
+### RES-VIS-036 — Cross-sections and values on surfaces
+
+A cross-section reads a dataset on a planar grid of points by its own
+interpolation (masked where it has no value, never extrapolated), and another
+dataset can be read on an isosurface's vertices to colour it; both are derived
+datasets drawn like any other.
+*Verification:* `VisualizationIsosurfaces.CrossSectionsAndValuesOnASurfaceReadTheDataByItsInterpolation`.
+
+### RES-VIS-037 — Isosurfaces drawn, opaque or translucent
+
+Isosurfaces are drawn by the mesh layer with their shading normals, in one
+colour each (opaque or translucent, nested surfaces seen through each other)
+or coloured by a dataset read on them through the scalar-field layer.
+*Verification:* `IsosurfaceRender.*`.

@@ -859,7 +859,10 @@ prepared, 4 not implemented.
 | Tracers moved along streamlines by their time of flight (RES-VIS-032) | 1 | steady-flow tracers only |
 | Line integral convolution, static and animated (RES-VIS-033) | 1 | planar fields (volumes on slices); CPU, O(texels x kernel) |
 | Flow lines drawn, coloured by speed or time of flight (RES-VIS-034) | 2 | lines one pixel wide; not yet chosen from the existing panels (Part XIX) |
-| Isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-018..032) |
+| Isosurfaces by marching tetrahedra, several levels, oriented, gradient normals (RES-VIS-035) | 1 | about twice the triangles of marching cubes; never smoothed |
+| Cross-sections and values read on surfaces (RES-VIS-036) | 1 | per-sample uncertainty is not carried onto a cross-section |
+| Isosurfaces drawn, opaque or translucent (RES-VIS-037) | 2 | translucent surfaces are not depth-sorted per triangle; not yet chosen from the existing panels (Part XIX) |
+| Tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-019..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
