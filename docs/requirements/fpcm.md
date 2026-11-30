@@ -1,6 +1,6 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..009`
+**Owner of:** `RES-FPCM-001..012`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
@@ -125,3 +125,40 @@ k31^2 x / (1 + (1 - k31^2) x^2), x = omega R C^T, at most k31^2 / (2 sqrt(1 - k3
 An effective change: c^E does not change. A negative capacitance (an active circuit) is
 refused.
 *Verification:* `FpcmMechanisms.AShuntSetsTheLayersEffectiveStiffnessAndDamping`.
+
+### RES-FPCM-010 — The control field is solved, not assumed
+
+The potential and the electric field of a programmable region are solved from its
+electrodes' boundary conditions: the region of a piezoelectric material is a flat
+layered body (an optional elastic substrate, the piezoelectric layer of the region's
+thickness), its electrodes equipotential rectangles of the layer's top and bottom
+faces, each channel a driven terminal at its commanded voltage and the ground at
+0 V, and the coupled static problem of the piezoelectric solid (div (eps^S grad phi)
+= div (e S), E = -grad phi, with the elastic equilibrium) gives the potential at
+every node and the field in every element - the fringing at electrode edges, the
+decay beyond them and the coupling to the strain included. Each addressable cell
+reports the mean, minimum and maximum of its elements' field across the layer beside
+the reduced-order V / t of the electrodes over it (zero where no electrode pair
+makes one). A uniform field is never assumed between arbitrary electrodes.
+*Verification:* `FpcmElectrostatics.FullElectrodesGiveTheUniformFieldAndTheEnergyCloses`, `-ASegmentedElectrodeConcentratesTheFieldAndItDecaysBeyond`.
+
+### RES-FPCM-011 — The control energy and the limits of the field
+
+The channels' supplied work, 1/2 sum(V Q) charging from zero, is reported and checked
+against the body's stored elastic and dielectric energy (they agree to 1e-6 or the
+result says by how much they differ). Every channel's voltage is classified against the
+material's electric-potential range, because what the solve applies is a voltage
+whatever the channel otherwise commands (a shunt, for example), and against the
+channel's own limits. Channels outside the validated range are reported together,
+grouped by class. The largest field of any element, found at an electrode edge, is
+classified against the material's electric-field range, or reported as not stated.
+The result also carries the mesh nodes and the layer's element samples (field, strain
+and stress) for the visualization.
+*Verification:* as RES-FPCM-010.
+
+### RES-FPCM-012 — The solved field as the region's actual state
+
+A solved field becomes an "actual" state snapshot of the region (the state variable
+`electricField`, one value per cell), bound to the material's revision and naming the
+solver configuration that produced it.
+*Verification:* `FpcmElectrostatics.FullElectrodesGiveTheUniformFieldAndTheEnergyCloses`.

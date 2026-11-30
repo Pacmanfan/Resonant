@@ -831,6 +831,7 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), wi
 | The operating envelope and its four classes (RES-FPCM-006) | 2 | applied to stored values; no solver consults it yet |
 | The piezoelectric induced strain and prestress of a cell from its voltage, with the envelope's classification (RES-FPCM-007, -008) | 1 | material point, the reduced-order field V / t; compared with the closed forms d31 V / t and the restrained prestress |
 | The shunt-dependent stiffness and loss of a piezoelectric layer: open, short, capacitive, resistive (RES-FPCM-009) | 1 | the 31 mode of a thin layer; compared with the open-short ratio 1 / (1 - k31^2) and the resistive loss peak k31^2 / (2 sqrt(1 - k31^2)) |
+| The electric potential and field of a programmable region solved from its electrodes and channel voltages; per-cell fields against the reduced-order V / t; the channels' charge and energy (RES-FPCM-010..012) | 1 | the coupled static piezoelectric finite elements; full electrodes give V / t within 2 %; 1/2 sum V Q equals the stored energy within 1e-6 |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
