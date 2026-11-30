@@ -69,6 +69,7 @@ const std::vector<Reference>& registry()
     {"simulation", "em.analytical", "EmAntennas.ThinDipoleImpedanceAndPatternMatchTheClassicalValues", "closed-form", "", "induced-EMF dipole impedance 73.08 + j42.51 ohm, directivities"},
     {"simulation", "em.yee", "EmYee.PECCylinderScatteringMatchesTheSeriesSolutionAndConvergesWithRefinement", "closed-form", "", "Bessel/Hankel series of a PEC cylinder"},
     {"multiscale", "rve.thermal-conductivity", "MultiscaleDerivations.TheArrangementNotTheFractionSetsTheConductivity", "closed-form", "", "layered RVE: exact series and parallel conductivities"},
+    {"multiscale", "rve.elastic-stiffness", "MultiscaleElastic.TheStiffnessOfALaminateIsTheBackusAverageOfTheLibrarysValues", "closed-form", "", "layered cell: the Backus average of the stiffness"},
     {"multiscale", "atomistic.elastic-constants", "Atomistic.ElasticConstantsObeyCauchyAndGiveKittelsBulkModulus", "independent-implementation", "", "bulk modulus from brute-force lattice sums; Kittel's value"},
     {"multiscale", "atomistic.md-nve", "Atomistic.NveDynamicsConservesEnergyWithTheTimeStepSquared", "closed-form", "", "equipartition (mean temperature half the initial) besides energy conservation with dt^2"},
     {"functional", "em.cavity.rectangular", "FunctionalExamples.MicrowaveCavityMatchesTheClosedFormsAndLosses", "closed-form", "", "TE101 frequency, wall Q and fill Q"},

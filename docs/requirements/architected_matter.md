@@ -787,3 +787,26 @@ representation has nothing to resolve, and that is the answer. Resolved
 three-dimensional layered bodies remain the `layered-solid` analyses
 (RES-MECH-019), with their own mesh statement.
 *Verification:* `MatterServices.AFeaturesMicrostructureIsResolvedOrSaidNotToBe`.
+
+### RES-FAM-044 — Effective properties of an architecture's cells, as tensors
+
+The evaluation `homogenize` derives effective properties of the explicit model
+of a feature or region (RES-FAM-043):
+- **elastic:** the derivation of RES-MSC-019: the 6x6 stiffness, its symmetry,
+  engineering constants, density and wave speeds;
+- **thermal:** the effective conductivity tensor with its principal values,
+  by the potential homogenization (RES-MSC-006), with a stated conductivity
+  for an empty phase.
+
+The result is marked homogenized (RES-FAM-029) and carries the resolution of
+the model it came from. For a feature of a family, the family's own relation
+is given beside the computed value, with its validity (RES-FAM-036). Tensors
+stay tensors: a scalar is given only as a named component or as the isotropic
+average, with the warning that it discards the anisotropy.
+
+Already provided and unchanged: effective electrical conductivity and static
+permittivity of stored RVEs (RES-MSC-006), estimators with bounds for
+compositions (RES-FAM-008). Not provided: effective magnetic permeability and
+dynamic (frequency-dependent) effective properties of an explicit cell; wave
+structures have their own analyses (RES-META-015, -016).
+*Verification:* `MatterServices.AFeaturesCellIsHomogenizedAndComparedWithItsFamilysRelation`.

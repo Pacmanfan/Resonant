@@ -449,3 +449,45 @@ TEST(MatterServices, AFeaturesMicrostructureIsResolvedOrSaidNotToBe)
     EXPECT_NE(none.error().message.find("nothing explicit"), std::string::npos);
     EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
 }
+
+// REQ-CHAT-20261128-101 (RES-FAM-044): the effective properties of a feature's cell.
+TEST(MatterServices, AFeaturesCellIsHomogenizedAndComparedWithItsFamilysRelation)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    json doc = f.s.matter.architecture(f.local(), "arch-multi").value();
+    doc.erase("revision");
+    doc.erase("issues");
+    doc["features"] = json::array({{{"id", "core-lattice"},
+                                    {"kind", "lattice"},
+                                    {"region", "core"},
+                                    {"materialId", "mat-fam-al6061"},
+                                    {"shape", "strut-network"},
+                                    {"family", "cubic"},
+                                    {"dimensions",
+                                     {{"cellSize", {{"value", 4e-3}, {"unit", "m"}, {"provenance", "assumed"}}},
+                                      {"strutDiameter", {{"value", 9.9e-4}, {"unit", "m"}, {"provenance", "assumed"}}}}},
+                                    {"distribution", "periodic"}}});
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), doc));
+    const auto revision = f.s.project.get(f.local()).value().revision;
+
+    auto elastic = f.s.matter.evaluate(f.local(), "arch-multi", "homogenize", {{"feature", "core-lattice"}, {"property", "elastic"}, {"voxels", 16}});
+    ASSERT_TRUE(elastic) << elastic.error().message;
+    EXPECT_NE(elastic.value()["fidelity"].get<std::string>().find("homogenized"), std::string::npos);
+    EXPECT_EQ(elastic.value()["derivation"]["symmetry"]["class"], "cubic");
+    EXPECT_EQ(elastic.value()["derivation"]["tensor"].size(), 6u);
+    // The family's relation E / Es = rho / 3 beside the computed value, with its validity.
+    ASSERT_FALSE(elastic.value()["familyRelations"].empty());
+    const json relation = elastic.value()["familyRelations"][0];
+    EXPECT_NEAR(relation["computed"].get<double>(), relation["value"].get<double>(), 0.35 * relation["value"].get<double>());
+    EXPECT_FALSE(relation["validity"].get<std::string>().empty());
+
+    // Conduction needs the pores' conductivity; with it, the tensor is cubic (one principal value).
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-multi", "homogenize", {{"feature", "core-lattice"}, {"property", "thermal"}, {"voxels", 16}}));
+    auto thermal = f.s.matter.evaluate(f.local(), "arch-multi", "homogenize",
+                                       {{"feature", "core-lattice"}, {"property", "thermal"}, {"voxels", 16}, {"voidConductivity", 0.026}});
+    ASSERT_TRUE(thermal) << thermal.error().message;
+    EXPECT_EQ(thermal.value()["principal"]["symmetry"], "isotropic");
+    EXPECT_NEAR(thermal.value()["tensor"][0][0].get<double>(), thermal.value()["tensor"][2][2].get<double>(), 1e-6 * thermal.value()["tensor"][0][0].get<double>());
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-multi", "homogenize", {{"feature", "core-lattice"}, {"property", "magic"}}));
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+}

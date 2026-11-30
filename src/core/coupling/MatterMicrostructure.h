@@ -45,4 +45,13 @@ Result<MicrostructureModel> microstructureModel(const matter::Architecture& arch
 // (W/(m K)) for an empty phase - it has none of its own, and without one the solve is refused.
 Result<nlohmann::json> explicitMicrostructure(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
 
+// The effective properties of the same model (REQ-CHAT-20261128-101, RES-FAM-044):
+//   "property": "elastic"  the derivation rve.elastic-stiffness of the model (the full 6x6
+//                          tensor, its symmetry, engineering constants, density, waves)
+//   "property": "thermal"  the effective conductivity tensor by the potential homogenization,
+//                          with "voidConductivity" for an empty phase
+// The result is marked "homogenized" and carries the resolution of the model it came from
+// and, for a feature of a family, the family's own relation beside the computed value.
+Result<nlohmann::json> homogenizeMicrostructure(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
+
 }  // namespace resonant::coupling

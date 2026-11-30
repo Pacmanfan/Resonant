@@ -805,6 +805,11 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         if (!report)
             return invalid(report.message(), "options");
         out = report.value();
+    } else if (operation == "homogenize") {
+        auto report = coupling::homogenizeMicrostructure(a.value(), s_.project(), options);
+        if (!report)
+            return invalid(report.message(), "options");
+        out = report.value();
     } else if (operation == "hierarchy") {
         auto w = workspace(s_.project());
         if (!w)
@@ -832,7 +837,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize"};
     return ops;
 }
 

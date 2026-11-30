@@ -37,6 +37,7 @@ so they need no reference.
 | simulation | `em.analytical` | closed-form | `EmAntennas.ThinDipoleImpedanceAndPatternMatchTheClassicalValues` | induced-EMF dipole impedance 73.08 + j42.51 ohm, directivities |
 | simulation | `em.yee` | closed-form | `EmYee.PECCylinderScatteringMatchesTheSeriesSolutionAndConvergesWithRefinement` | Bessel/Hankel series of a PEC cylinder |
 | multiscale | `rve.thermal-conductivity` | closed-form | `MultiscaleDerivations.TheArrangementNotTheFractionSetsTheConductivity` | layered RVE: exact series and parallel conductivities |
+| multiscale | `rve.elastic-stiffness` | closed-form | `MultiscaleElastic.TheStiffnessOfALaminateIsTheBackusAverageOfTheLibrarysValues` | layered cell: the Backus average of the stiffness |
 | multiscale | `atomistic.elastic-constants` | independent-implementation | `Atomistic.ElasticConstantsObeyCauchyAndGiveKittelsBulkModulus` | bulk modulus from brute-force lattice sums; Kittel's value |
 | multiscale | `atomistic.md-nve` | closed-form | `Atomistic.NveDynamicsConservesEnergyWithTheTimeStepSquared` | equipartition (mean temperature half the initial) besides energy conservation with dt^2 |
 | functional | `em.cavity.rectangular` | closed-form | `FunctionalExamples.MicrowaveCavityMatchesTheClosedFormsAndLosses` | TE101 frequency, wall Q and fill Q |

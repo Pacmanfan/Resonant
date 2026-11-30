@@ -1,5 +1,7 @@
 #include "coupling/MatterMicrostructure.h"
 
+#include "coupling/MultiscaleDerivations.h"
+#include "materials/TensorAnalysis.h"
 #include "matter/ArchitectureElements.h"
 #include "matter/Families.h"
 #include "multiscale/PotentialHomogenization.h"
@@ -198,6 +200,131 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
     out["limitations"] = limitations;
     out["warnings"] = warnings;
     return out;
+}
+
+Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Project& project, const json& options)
+{
+    using R = Result<json>;
+    auto built = microstructureModel(a, project, options);
+    if (!built)
+        return R::failure(built.message());
+    const MicrostructureModel& model = built.value();
+    const std::string property = options.value("property", std::string("elastic"));
+    const int required = options.value("requiredVoxels", 4);
+    json out{{"source", model.source},
+             {"fidelity", "homogenized: an effective property of the cell replaces its geometry; no local stress, strain or flux inside the cell is given"}};
+    // The family's own relation beside the computed value, for a feature of a family.
+    const matter::Feature* feature = options.contains("feature") ? a.feature(options.value("feature", std::string())) : nullptr;
+    const matter::Family* family = feature ? matter::findFamily(feature->family) : nullptr;
+    const auto fractions = model.rve.volumeFractions();
+    const double solidFraction = fractions.size() > 1 ? fractions[1] : 1.0;
+    auto relation = [&](const std::string& what, double computedRelative) {
+        json rows = json::array();
+        if (family)
+            for (const auto& law : family->laws)
+                if (law.property == what)
+                    rows.push_back({{"expression", law.expression}, {"direction", law.direction}, {"value", law.at(solidFraction)},
+                                    {"computed", computedRelative}, {"validity", law.validity}, {"source", law.source}});
+        return rows;
+    };
+
+    if (property == "elastic") {
+        // The model as a transient representation of the multiscale derivation.
+        multiscale::Representation r;
+        r.id = "matter:" + a.id;
+        r.name = model.source;
+        r.scale = multiscale::Scale::Microstructure;
+        r.kind = "rve.voxel";
+        json data = json::array();
+        for (auto v : model.rve.phase)
+            data.push_back(static_cast<int>(v));
+        r.data = {{"rve",
+                   {{"generator", "voxels"}, {"voxels", model.rve.n}, {"size", model.rve.size}, {"phases", model.rve.phases}, {"data", data},
+                    {"periodic", model.rve.periodic}}},
+                  {"phaseMaterials", model.phaseMaterials}};
+        for (const auto& m : model.phaseMaterials)
+            if (m != "void" && !m.empty())
+                r.constituents.push_back(m);
+        for (const auto& m : model.phaseMaterials)
+            if (m.empty())
+                return R::failure("a phase of the model names no library material: its stiffness is missing, and none is assumed");
+        json settings = json::object();
+        for (const char* key : {"voidStiffnessRatio", "requiredVoxels", "tolerance", "solverTolerance"})
+            if (options.contains(key))
+                settings[key] = options[key];
+        auto derived = derive(r, project, "rve.elastic-stiffness", settings, nullptr);
+        if (!derived)
+            return R::failure(derived.message());
+        json d = derived.value();
+        d["inputs"].erase("rve");  // the voxels are the model's own: not repeated in the report
+        out["derivation"] = d;
+        // Relative to the solid: the stiffest phase's modulus.
+        double solidModulus = 0.0;
+        for (const auto& m : model.phaseMaterials)
+            if (m != "void")
+                if (const Material* material = project.materials.find(Id(m)))
+                    if (const PropertyValue* v = material->property(PhysicsDomain::Mechanical, "youngsModulus"))
+                        solidModulus = std::max(solidModulus, v->value);
+        if (solidModulus > 0.0)
+            out["familyRelations"] = relation("stiffness", d["engineeringConstants"]["E1"].get<double>() / solidModulus);
+        out["property"] = "elastic";
+        return out;
+    }
+    if (property == "thermal") {
+        std::vector<double> k(model.rve.phases.size(), 0.0);
+        double solid = 0.0;
+        for (size_t p = 0; p < k.size(); ++p) {
+            const std::string material = p < model.phaseMaterials.size() ? model.phaseMaterials[p] : std::string();
+            if (material == "void") {
+                if (!options.contains("voidConductivity") || !options["voidConductivity"].is_number() || !(options["voidConductivity"].get<double>() > 0.0))
+                    return R::failure("the empty phase '" + model.rve.phases[p] + "' has no conductivity of its own: state \"voidConductivity\" (still air: 0.026 W/(m K))");
+                k[p] = options["voidConductivity"].get<double>();
+                continue;
+            }
+            const Material* m = material.empty() ? nullptr : project.materials.find(Id(material));
+            if (!m)
+                return R::failure("the phase '" + model.rve.phases[p] + "' names no library material: its conductivity is missing, and none is assumed");
+            auto t = thermal::thermalMaterial(*m);
+            if (!t)
+                return R::failure("'" + m->name() + "': " + t.message());
+            k[p] = t.value().conductivity;
+            solid = std::max(solid, k[p]);
+        }
+        multiscale::PotentialProblem problem;
+        problem.n = model.rve.n;
+        problem.size = model.rve.size;
+        problem.periodic = model.rve.periodic;
+        for (auto phase : model.rve.phase)
+            problem.K.push_back(Eigen::Matrix3d::Identity() * k[phase]);
+        auto solved = multiscale::homogenize(problem, model.rve.periodic ? multiscale::Boundary::Periodic : multiscale::Boundary::Linear,
+                                             options.value("solverTolerance", 1e-9));
+        if (!solved)
+            return R::failure(solved.message());
+        const Eigen::Matrix3d K = solved.value().effective;
+        json tensor = json::array();
+        for (int i = 0; i < 3; ++i)
+            tensor.push_back({K(i, 0), K(i, 1), K(i, 2)});
+        out["property"] = "thermal";
+        out["tensor"] = tensor;
+        out["unit"] = "W/(m K)";
+        out["boundary"] = multiscale::toString(solved.value().boundary);
+        out["hillMandel"] = solved.value().hillMandel;
+        if (auto principal = materials::principalDirections(0.5 * (K + K.transpose()), 1e-6); principal)
+            out["principal"] = {{"values", {principal.value().values[0], principal.value().values[1], principal.value().values[2]}},
+                                {"symmetry", principal.value().symmetry}};
+        const multiscale::ResolutionReport resolution = multiscale::resolutionOf(model.rve, required);
+        out["resolution"] = resolution.toJson();
+        out["reliable"] = resolution.resolved;
+        json warnings = json::array();
+        if (!resolution.resolved)
+            warnings.push_back("the voxel model does not resolve every phase: the effective value is that of the voxel picture");
+        out["warnings"] = warnings;
+        if (solid > 0.0)
+            out["familyRelations"] = relation("conductivity", K(0, 0) / solid);
+        return out;
+    }
+    return R::failure("'" + property + "' is not homogenized here (elastic, thermal); electrical conductivity and static permittivity are the multiscale "
+                      "derivations of a stored representation");
 }
 
 }  // namespace resonant::coupling

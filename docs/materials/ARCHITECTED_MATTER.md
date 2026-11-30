@@ -434,6 +434,36 @@ An empty phase has no conductivity: state `voidConductivity` (still air:
 0.026 W/(m K)), or the solve is refused. Layered bodies are resolved in three
 dimensions by the `layered-solid` analyses, with their own mesh.
 
+## Effective properties of a cell (REQ-CHAT-20261128-101)
+
+The `homogenize` evaluation replaces the geometry of a feature's or a
+region's cell by an effective property (RES-FAM-044). Its result is marked
+homogenized and holds nothing inside the cell.
+
+| Property | Method | Result |
+|---|---|---|
+| elastic | the derivation `rve.elastic-stiffness`: six unit strains on the periodic voxel cell, trilinear finite elements (`mechanics/ElasticHomogenization`, RES-MECH-024, RES-MSC-019) | the 6x6 stiffness, its symmetry class, engineering constants, the isotropic (Hill) average, density, long-wavelength wave speeds and impedances |
+| thermal | the potential homogenization of the same cell (RES-MSC-006) | the conductivity tensor and its principal values |
+| electrical conductivity, static permittivity | the multiscale derivations of a stored RVE | tensors |
+
+- **Tensors stay tensors.** A laminate comes out transversely isotropic with
+  five constants, a cubic cell cubic with three. A scalar is a named component
+  or the isotropic average, with the warning that it discards the anisotropy.
+- **Reference.** A laminate's effective stiffness is the exact Backus average;
+  the solver matches it to 1e-6.
+- **Reliability is stated:** the resolution of the voxel model, the change
+  with the voxel size (generated RVEs), the energy consistency, and, with an
+  empty phase, the change when its stated small stiffness is ten times larger.
+- **A family's relation beside the computed value.** For the cubic lattice
+  with struts of a quarter of the cell, E / Es along an edge is computed within
+  a third of the first-order relation rho / 3: the struts are not slender.
+- **Waves are quasi-static.** The speeds follow from the stiffness and the
+  density. They hold for wavelengths much longer than the cell and far below
+  its first resonance; the scale-separation report decides.
+
+Not provided: effective magnetic permeability, and dynamic effective
+properties of an explicit cell.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.
