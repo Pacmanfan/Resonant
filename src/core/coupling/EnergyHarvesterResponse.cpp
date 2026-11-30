@@ -3,6 +3,8 @@
 #include "acoustics/SourceExcitation.h"
 #include "coupling/CavityResonators.h"
 #include "coupling/HandBell.h"
+#include "coupling/HarvesterMaterials.h"
+#include "coupling/HarvesterStructures.h"
 
 #include <Eigen/Dense>
 
@@ -29,9 +31,10 @@ json complexJson(Complex c)
     return {{"re", c.real()}, {"im", c.imag()}, {"abs", std::abs(c)}};
 }
 
-std::vector<ElectricBellSystem> cantileversOf(const HarvesterDevice& device)
+// The device's cantilevers: the first as the solvers see it (its architected layers resolved), then the cavity's others.
+std::vector<ElectricBellSystem> cantileversOf(const HarvesterDevice& device, const ElectricBellSystem& system)
 {
-    std::vector<ElectricBellSystem> all = {device.system};
+    std::vector<ElectricBellSystem> all = {system};
     for (const auto& s : device.cavityResonators)
         all.push_back(s);
     return all;
@@ -101,7 +104,8 @@ void fillIncident(const HarvesterDevice& device, double f, HarvesterHarmonicResu
     out.incidentPowerOnAperture = d.value().incidentPowerOnAperture;
 }
 
-Result<HarvesterHarmonicResult> solveBehindHelmholtz(const HarvesterDevice& device, double f, const HarvesterSolveOptions& options)
+Result<HarvesterHarmonicResult> solveBehindHelmholtz(const HarvesterDevice& device, const ElectricBellSystem& system, double f,
+                                                     const HarvesterSolveOptions& options)
 {
     using R = Result<HarvesterHarmonicResult>;
     const auto& spec = device.collector.helmholtz;
@@ -110,7 +114,7 @@ Result<HarvesterHarmonicResult> solveBehindHelmholtz(const HarvesterDevice& devi
         return R::failure("the Helmholtz collector: " + analysis.message());
     const auto& h = analysis.value();
     std::vector<CavityCantilever> beams;
-    for (const auto& s : cantileversOf(device)) {
+    for (const auto& s : cantileversOf(device, system)) {
         auto b = cavityCantilever(s);
         if (!b)
             return R::failure(b.message());
@@ -118,9 +122,9 @@ Result<HarvesterHarmonicResult> solveBehindHelmholtz(const HarvesterDevice& devi
     }
     const double w = 2.0 * kPi * f;
     // The blocked pressure at the mouth: twice the incident one in the rigid wall, with the incident wave's phase.
-    const acoustics::Excitation e = bellExcitation(device.system);
-    const acoustics::Medium medium = bellMedium(device.system);
-    const Complex pi = acoustics::excitationPressure(e, medium, f, device.system.resonator.faceCentre());
+    const acoustics::Excitation e = bellExcitation(system);
+    const acoustics::Medium medium = bellMedium(system);
+    const Complex pi = acoustics::excitationPressure(e, medium, f, system.resonator.faceCentre());
     auto state = solveCavitySteadyState(spec, beams, 2.0 * pi, f, options.resistancesAtFrequency);
     if (!state)
         return R::failure(state.message());
@@ -256,12 +260,13 @@ Result<HarvesterHarmonicResult> solveBehindHelmholtz(const HarvesterDevice& devi
     return out;
 }
 
-Result<HarvesterHarmonicResult> solveBehindFace(const HarvesterDevice& device, double f, const HarvesterSolveOptions& options)
+Result<HarvesterHarmonicResult> solveBehindFace(const HarvesterDevice& device, const ElectricBellSystem& system, double f,
+                                                const HarvesterSolveOptions& options)
 {
     using R = Result<HarvesterHarmonicResult>;
     BellSolveOptions bellOptions = options.bell;
     bellOptions.tolerances = options.tolerances;
-    auto bell = solveBellHarmonic(device.system, f, bellOptions);
+    auto bell = solveBellHarmonic(system, f, bellOptions);
     if (!bell)
         return R::failure(bell.message());
     const BellHarmonicResult& b = bell.value();
@@ -281,7 +286,7 @@ Result<HarvesterHarmonicResult> solveBehindFace(const HarvesterDevice& device, d
     out.loadPower = b.loadPower;
     out.otherElectricalLoss = b.terminalPower - b.loadPower;
     HarvesterResonatorResponse rr;
-    rr.id = device.system.id;
+    rr.id = system.id;
     rr.tipDisplacement = b.tipDisplacement;
     rr.tipVelocity = b.tipVelocity;
     rr.tipAcceleration = w * w * std::abs(b.tipDisplacement);
@@ -297,10 +302,10 @@ Result<HarvesterHarmonicResult> solveBehindFace(const HarvesterDevice& device, d
     rr.electrical = b.electricalEnergy;
     rr.maxStrain = b.maxStrain;
     double stiffest = 0.0;
-    for (const auto& l : device.system.resonator.layers)
+    for (const auto& l : system.resonator.layers)
         stiffest = std::max(stiffest, l.youngsModulus);
     rr.maxStress = b.maxStrain * stiffest;
-    if (auto d = describeBell(device.system); d.ok()) {
+    if (auto d = describeBell(system); d.ok()) {
         rr.shortCircuitHz = d.value().model.shortCircuitHz;
         rr.openCircuitHz = d.value().model.openCircuitHz;
     }
@@ -312,6 +317,225 @@ Result<HarvesterHarmonicResult> solveBehindFace(const HarvesterDevice& device, d
     out.assumptions = b.assumptions;
     out.warnings = b.warnings;
     out.bell = b;
+    out.ratios = harvesterRatios(device, out, out.warnings);
+    return out;
+}
+
+// Through an acoustic structure: the channel's mouth is the aperture (a baffled piston), the structure's two-port
+// carries the wave to the collector, whose input impedance closes it.
+Result<HarvesterHarmonicResult> solveThroughStructure(const HarvesterDevice& device, const ElectricBellSystem& system, double f,
+                                                      const HarvesterSolveOptions& options)
+{
+    using R = Result<HarvesterHarmonicResult>;
+    auto network = structureNetwork(device.structure, system.medium);
+    if (!network)
+        return R::failure(network.message());
+    const StructureNetwork& net = network.value();
+    std::vector<CavityCantilever> beams;
+    for (const auto& s : cantileversOf(device, system)) {
+        auto b = cavityCantilever(s);
+        if (!b)
+            return R::failure(b.message());
+        beams.push_back(b.take());
+    }
+    const double w = 2.0 * kPi * f;
+    const bool helmholtz = device.collector.kind == "helmholtz";
+    const auto& spec = device.collector.helmholtz;
+    // The collector's input impedance at the channel's end.
+    Complex Zt;
+    Complex Zq;  // the face's cantilever: (-w^2 m + j w c + k + j w theta^2 / (j w E + A)), its force per tip deflection
+    const CavityCantilever& b0 = beams.front();
+    if (helmholtz) {
+        auto unit = solveCavitySteadyState(spec, beams, Complex(1.0), f, options.resistancesAtFrequency, false);
+        if (!unit)
+            return R::failure(unit.message());
+        Zt = 1.0 / unit.value().U;
+    } else {
+        Zq = -w * w * b0.m + kJ * w * b0.c + b0.k + (b0.voltage ? kJ * w * b0.theta * b0.theta / (kJ * w * b0.E + b0.Au + b0.Ao) : Complex(0.0));
+        Zt = Zq / (kJ * w * b0.a * b0.a);
+    }
+    const acoustics::Excitation e = bellExcitation(system);
+    const acoustics::Medium medium = bellMedium(system);
+    const Complex pi = acoustics::excitationPressure(e, medium, f, system.resonator.faceCentre());
+    const Complex pb = 2.0 * pi;
+    const Complex Zrad = manipulators::bafflePistonImpedance(net.mouthRadius, f, system.medium.density, system.medium.soundSpeed);
+    const TwoPort T = structureTransfer(net, f);
+    const Complex Ut = pb / (T[0] * Zt + T[1] + Zrad * (T[2] * Zt + T[3]));
+    const Complex pt = Zt * Ut;
+    const Complex pa = T[0] * pt + T[1] * Ut, Ua = T[2] * pt + T[3] * Ut;
+    const StructureFlow flow = structureFlow(net, f, pt, Ut);
+
+    HarvesterHarmonicResult out;
+    out.frequency = f;
+    out.collector = device.collector.kind + " behind a " + device.structure.kind;
+    fillIncident(device, f, out);
+    out.blockedPressure = pb;
+    out.apertureVolumeVelocity = Ua;
+    out.apertureWork = 0.5 * std::real(pb * std::conj(Ua));
+    out.reradiated = 0.5 * Zrad.real() * std::norm(Ua);
+    out.absorbed = out.apertureWork - out.reradiated;
+    const double structureIn = 0.5 * std::real(pa * std::conj(Ua));
+    out.structureLoss = flow.dissipated;
+    double collectorIn = 0.0, intoCavity = 0.0, terminal = 0.0, kinetic = 0.0, elastic = 0.0, electricalStored = 0.0;
+    std::vector<Complex> q, V, I;
+    Complex pc;
+    if (helmholtz) {
+        auto st = solveCavitySteadyState(spec, beams, pt, f, options.resistancesAtFrequency, false);
+        if (!st)
+            return R::failure(st.message());
+        const auto& s = st.value();
+        collectorIn = 0.5 * std::real(pt * std::conj(s.U));  // the neck's work at its mouth, from the collector's own state
+        out.viscousLoss = 0.5 * s.Rv * std::norm(s.U);
+        out.viscousResistance = s.Rv;
+        pc = s.cavityPressure;
+        intoCavity = 0.5 * std::real(pc * std::conj(s.U));
+        out.acousticStored = 0.25 * s.M * std::norm(s.U) + 0.25 * s.C * std::norm(pc);
+        q = s.q;
+        V = s.V;
+        I = s.loadCurrent;
+        out.cavityPressure = pc;
+        out.cavityGain = std::abs(pi) > 0.0 ? std::abs(pc) / std::abs(pi) : 0.0;
+    } else {
+        const Complex q0 = b0.a * pt / Zq;
+        const Complex V0 = b0.voltage ? kJ * w * b0.theta * q0 / (kJ * w * b0.E + b0.Au + b0.Ao) : Complex(0.0);
+        q = {q0};
+        V = {V0};
+        I = {kJ * w * b0.theta * q0 - (b0.voltage ? kJ * w * b0.Cp * V0 : Complex(0.0))};
+    }
+    for (size_t i = 0; i < beams.size(); ++i) {
+        const CavityCantilever& b = beams[i];
+        HarvesterResonatorResponse rr;
+        rr.id = b.id;
+        rr.tipDisplacement = q[i];
+        rr.tipVelocity = kJ * w * q[i];
+        rr.tipAcceleration = w * w * std::abs(q[i]);
+        rr.voltage = V[i];
+        rr.current = I[i];
+        // The work of the pressure on the face: the cavity's behind the neck, the channel's end pressure on a face that closes it.
+        rr.mechanicalInput = helmholtz ? 0.5 * std::real(-b.a * pc * std::conj(rr.tipVelocity)) : 0.5 * std::real(b.a * pt * std::conj(rr.tipVelocity));
+        rr.structuralLoss = 0.5 * b.c * std::norm(rr.tipVelocity);
+        rr.transferred = 0.5 * std::real(b.theta * V[i] * std::conj(rr.tipVelocity));
+        terminal += 0.5 * std::real(V[i] * std::conj(I[i]));
+        rr.loadPower = 0.5 * b.Au * std::norm(V[i]);
+        rr.otherElectricalLoss = 0.5 * b.Ao * std::norm(V[i]);
+        rr.kinetic = 0.25 * b.m * std::norm(rr.tipVelocity);
+        rr.elastic = 0.25 * b.k * std::norm(q[i]);
+        rr.electrical = 0.25 * b.E * std::norm(V[i]);
+        rr.maxStrain = 3.0 * std::abs(q[i]) * b.outerFibre / (b.length * b.length);
+        rr.maxStress = rr.maxStrain * b.stiffest;
+        rr.shortCircuitHz = b.shortCircuitHz;
+        rr.openCircuitHz = b.openCircuitHz;
+        out.mechanicalInput += rr.mechanicalInput;
+        out.structuralLoss += rr.structuralLoss;
+        out.transferred += rr.transferred;
+        out.loadPower += rr.loadPower;
+        out.otherElectricalLoss += rr.otherElectricalLoss;
+        kinetic += rr.kinetic;
+        elastic += rr.elastic;
+        electricalStored += rr.electrical;
+        out.resonators.push_back(std::move(rr));
+    }
+    if (!helmholtz)
+        collectorIn = out.mechanicalInput;
+    // The available power of the channel's mouth: the baffled piston's.
+    out.availableKnown = true;
+    out.availablePower = std::norm(pb) / (8.0 * Zrad.real());
+    out.incidentPowerOnAperture = out.intensity * kPi * net.mouthRadius * net.mouthRadius;
+    for (const auto& el : net.elements)
+        if (w / system.medium.soundSpeed * std::max(el.inRadius, el.outRadius) > 1.84)
+            out.warnings.push_back("the " + el.kind + " is wider than a plane wave allows at this frequency (k a above 1.84, its first cross mode): the "
+                                   "plane-wave model does not hold");
+
+    using conversion::ConversionStage;
+    using conversion::EnergyForm;
+    const std::string model = "coupling/EnergyHarvesterResponse (reduced-order; the structure as plane-wave two-ports)";
+    ConversionStage aperture;
+    aperture.id = "aperture";
+    aperture.name = "The channel's mouth in the wall";
+    aperture.mechanism = "acoustic-collection";
+    aperture.model = model;
+    aperture.inputForm = EnergyForm::Acoustic;
+    aperture.outputForm = EnergyForm::Acoustic;
+    aperture.input = out.apertureWork;  // 1/2 Re(p_b U_a*)
+    aperture.output = structureIn;      // 1/2 Re(p_a U_a*)
+    aperture.otherOutputs = {{"sound re-radiated by the mouth", EnergyForm::Acoustic, out.reradiated}};
+    aperture.boundaryConditions = {"the mouth flush in a rigid wall: the blocked pressure twice the incident, the baffled piston's radiation impedance"};
+    ConversionStage structure;
+    structure.id = "structure";
+    structure.name = "Acoustic structure (" + device.structure.kind + ")";
+    structure.mechanism = "acoustic-propagation";
+    structure.model = model;
+    structure.inputForm = EnergyForm::Acoustic;
+    structure.outputForm = EnergyForm::Acoustic;
+    structure.input = flow.inflow;      // from the network's state at its mouth
+    structure.output = flow.outflow;    // 1/2 Re(p_t U_t*)
+    structure.dissipated = flow.dissipated;  // the side branches' losses, each at its branch
+    structure.assumptions = net.assumptions;
+    std::vector<ConversionStage> stages = {aperture, structure};
+    if (helmholtz) {
+        ConversionStage collector;
+        collector.id = "helmholtz-resonator";
+        collector.name = "Helmholtz resonator";
+        collector.mechanism = "acoustic-collection";
+        collector.model = model;
+        collector.inputForm = EnergyForm::Acoustic;
+        collector.outputForm = EnergyForm::Acoustic;
+        collector.input = collectorIn;
+        collector.output = intoCavity;
+        collector.dissipated = out.viscousLoss;
+        collector.storedPeak = 2.0 * out.acousticStored;
+        collector.boundaryConditions = {"the neck's mouth in the channel's end wall"};
+        stages.push_back(collector);
+    }
+    ConversionStage resonator;
+    resonator.id = "resonator";
+    resonator.name = "Mechanical resonator";
+    resonator.mechanism = "structural-resonance";
+    resonator.model = model;
+    resonator.inputForm = EnergyForm::Mechanical;
+    resonator.outputForm = EnergyForm::Mechanical;
+    resonator.input = out.mechanicalInput;
+    resonator.dissipated = out.structuralLoss;
+    resonator.output = out.transferred;
+    resonator.storedPeak = 2.0 * std::max(kinetic, elastic);
+    resonator.assumptions = beams.front().assumptions;
+    ConversionStage transducer;
+    transducer.id = "transducer";
+    transducer.name = "Piezoelectric transducer";
+    transducer.mechanism = "piezoelectric";
+    transducer.model = model;
+    transducer.inputForm = EnergyForm::Mechanical;
+    transducer.outputForm = EnergyForm::Electrical;
+    transducer.input = out.transferred;
+    transducer.output = terminal;
+    transducer.storedPeak = 2.0 * electricalStored;
+    ConversionStage loadStage;
+    loadStage.id = "electrical-load";
+    loadStage.name = "Electrical load";
+    loadStage.mechanism = "electrical-load";
+    loadStage.model = "conversion/LoadCircuit";
+    loadStage.inputForm = EnergyForm::Electrical;
+    loadStage.outputForm = EnergyForm::Electrical;
+    loadStage.input = terminal;
+    loadStage.output = out.loadPower;
+    loadStage.dissipated = out.otherElectricalLoss;
+    stages.push_back(resonator);
+    stages.push_back(transducer);
+    stages.push_back(loadStage);
+    out.chain.id = device.id + "-chain";
+    out.chain.title = device.name;
+    out.chain.rate = true;
+    out.chain.stages = stages;
+    out.report = conversion::evaluateChain(out.chain, options.tolerances);
+    out.verified = out.report.status == accounting::CheckStatus::Verified;
+    out.fidelity = HarvesterFidelity::PartiallyCoupled;
+    out.assumptions = net.assumptions;
+    out.assumptions.push_back("the channel's mouth radiates as a baffled piston (uniform velocity over it)");
+    if (helmholtz)
+        out.assumptions.push_back("the neck opens into the channel's end wall with its flanged end correction (the channel wider than the neck)");
+    else
+        out.assumptions.push_back("the cantilever's face closes the channel's end; its back faces a rigid, sealed space and no sound");
+    out.assumptions.insert(out.assumptions.end(), beams.front().assumptions.begin(), beams.front().assumptions.end());
     out.ratios = harvesterRatios(device, out, out.warnings);
     return out;
 }
@@ -373,6 +597,7 @@ json HarvesterHarmonicResult::toJson() const
                {{"apertureWork", quantity(apertureWork, "W")},
                 {"reradiated", quantity(reradiated, "W")},
                 {"viscousLoss", quantity(viscousLoss, "W")},
+                {"structureLoss", quantity(structureLoss, "W")},
                 {"absorbed", quantity(absorbed, "W")},
                 {"mechanicalInput", quantity(mechanicalInput, "W")},
                 {"structuralLoss", quantity(structuralLoss, "W")},
@@ -399,7 +624,12 @@ Result<HarvesterHarmonicResult> solveHarvesterHarmonic(const HarvesterDevice& de
     const double f = frequencyHz > 0.0 ? frequencyHz : device.system.source.frequency;
     if (!(f > 0.0) || !std::isfinite(f))
         return R::failure("the harmonic solution needs a positive frequency");
-    return device.collector.kind == "helmholtz" ? solveBehindHelmholtz(device, f, options) : solveBehindFace(device, f, options);
+    auto system = harvesterSystem(device);
+    if (!system)
+        return R::failure(system.message());
+    if (device.structure.kind != "none")
+        return solveThroughStructure(device, system.value(), f, options);
+    return device.collector.kind == "helmholtz" ? solveBehindHelmholtz(device, system.value(), f, options) : solveBehindFace(device, system.value(), f, options);
 }
 
 // --- resonance characterization ------------------------------------------------------------------
@@ -415,8 +645,11 @@ Result<HarvesterNaturalFrequencies> harvesterNaturalFrequencies(const HarvesterD
     using R = Result<HarvesterNaturalFrequencies>;
     if (Status v = device.validate(); !v)
         return R::failure(v.message());
+    auto system = harvesterSystem(device);
+    if (!system)
+        return R::failure(system.message());
     HarvesterNaturalFrequencies out;
-    for (const auto& s : cantileversOf(device)) {
+    for (const auto& s : cantileversOf(device, system.value())) {
         auto d = describeBell(s);
         if (!d)
             return R::failure(d.message());
@@ -433,7 +666,7 @@ Result<HarvesterNaturalFrequencies> harvesterNaturalFrequencies(const HarvesterD
         return R::failure(a.message());
     out.helmholtz = a.value().frequencyHz;
     std::vector<CavityCantilever> beams;
-    for (const auto& s : cantileversOf(device)) {
+    for (const auto& s : cantileversOf(device, system.value())) {
         auto b = cavityCantilever(s);
         if (!b)
             return R::failure(b.message());
@@ -745,9 +978,14 @@ Result<HarvesterTransientResult> solveHarvesterTransient(const HarvesterDevice& 
         return R::failure(v.message());
     if (!(options.duration > 0.0) || !std::isfinite(options.duration))
         return R::failure("a transient needs a positive duration");
+    if (device.structure.kind != "none")
+        return R::failure("a device with an acoustic structure is solved in the frequency domain: its two-ports are steady");
+    auto effective = harvesterSystem(device);
+    if (!effective)
+        return R::failure(effective.message());
     HarvesterTransientResult out;
     out.collector = device.collector.kind;
-    const ElectricBellSystem& s = device.system;
+    const ElectricBellSystem& s = effective.value();
     if (device.collector.kind != "helmholtz") {
         BellTransientOptions bo;
         bo.solve = options.bell;

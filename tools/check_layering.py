@@ -140,11 +140,13 @@ def violations():
     # coupling, the new physics in the domains. So are programmable structures (ADR-000258): the
     # description of components, joints, connections and configurations holds no physics. So are
     # field-programmable constitutive materials (REQ-CHAT-20261128-153): their mechanisms' equations
-    # are in the domains and their adapters in coupling.
+    # are in the domains and their adapters in coupling. So are distributed physical systems
+    # (REQ-CHAT-20261128-173): nodes, couplings and channels are a description; the coupling
+    # models' physics is computed in the domains, through coupling.
     for path in sorted(sum((list((ROOT / "src" / "core" / d).glob("*")) for d in ("optimization", "automation", "help", "demo", "plugins",
                                                                                 "multiphysics", "functional", "oscillators", "multiscale",
                                                                                 "materialstate", "accounting", "laboratory", "matter",
-                                                                                "programmable", "fpcm")), [])):
+                                                                                "programmable", "fpcm", "distributed")), [])):
         if path.suffix not in (".h", ".cpp"):
             continue
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

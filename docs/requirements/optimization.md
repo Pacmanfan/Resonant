@@ -182,8 +182,12 @@ tolerance or a normal distribution, absolute or relative, and a required
 source; stratified common samples for every design; the mean, mean plus k
 standard deviations or worst case as the robust score; the probability of
 meeting each hard constraint. Nominal and robust results are distinguished.
+A relative tolerance of a binding outside the design space is taken about that
+binding's present value, never about zero (amended by REQ-CHAT-20261128-118:
+before, such samples were silently the nominal design).
 *Verification:* `OptimizationRobust.StatisticsMatchKnownDistributions`,
-`OptimizationExamples.RobustDesignTradesNominalGainForTheWorstCaseOverTheBand`.
+`OptimizationExamples.RobustDesignTradesNominalGainForTheWorstCaseOverTheBand`,
+`HarvesterOptimization.ARobustEvaluationIsNotTheNominalOne`.
 
 ### RES-OPT-017 — Design-space exploration
 

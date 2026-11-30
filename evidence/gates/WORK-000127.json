@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000127",
+ "runs": [
+  {
+   "at": "2026-11-30T08:54:15.711378+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000127",
+   "request": "2026-11-28-4-electrically-responsive-mate-req-chat-20261128-154.md",
+   "request_id": "REQ-CHAT-20261128-154",
+   "request_fingerprint": "6b6e93bf62ad672fa31e4d21fa8b3cc5b2ebb7ad7c880b1d80e2007c7081e0d9",
+   "request_code_paths": [
+    "src/core/coupling/FpcmMechanisms.cpp",
+    "src/core/coupling/FpcmMechanisms.h",
+    "src/core/fpcm/Mechanisms.cpp",
+    "tests/core/test_fpcm_mechanisms.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T034502-1270105"
+   ],
+   "evidence": [
+    "VER-000141"
+   ],
+   "head": "da56bac765661357bd71148283be5bc705086921",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "23 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

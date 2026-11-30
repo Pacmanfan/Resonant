@@ -631,6 +631,35 @@ uncertainty and the limitations. An effective material
 (`details.effectiveMaterial`) is offered only inside the validity range, and
 none when no range is found; negative values are reported and not stored.
 
+### Design and inverse design
+
+An engineered structure is optimized with the optimization framework
+(`docs/requirements/optimization.md`) through the adapter of functional
+structures. Nothing is added to the framework.
+
+- **Design variables:** the free parameters of the functional structure.
+  They drive the description through the analysis setting `parameters`
+  (`{"lattice.a": "a", "region/inclusion/radius": "r"}`), so any parameter
+  key of a cell or an assembly can be a variable: cell dimensions, lattice
+  spacing, inclusion geometry, resonator values, grading values, counts,
+  orientation. A derived parameter is an expression of others
+  (`r = ratio * a`).
+- **Constraints:** expressions of the parameters (a wall of at least 3 mm:
+  `a - 2 * r >= 0.003`) and limits on metrics. Candidates that violate a
+  constraint are kept and marked.
+- **Objectives:** metrics of the analyses, each defined in the catalogue:
+  `gap.relativeWidth`, `gap.centre`, `transmission.mean`,
+  `transmission.meanLoss`, `focus.gain`, `focus.concentrationRatio`,
+  `effective.index`, `cell.fillFraction` (material usage), and the others.
+- **Inverse design:** the desired behaviour as a target objective, for
+  example a gap centred at 9 kHz. The test checks the result against the
+  scaling law (all frequencies scale with `1 / a` at a fixed radius ratio).
+- **Several objectives** give a set of non-dominated designs (gap width
+  against material usage); no single best is named.
+
+A design that cannot exist (rods wider than their cell) is reported as an
+invalid design, not evaluated to a number.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

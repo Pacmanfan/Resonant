@@ -21,6 +21,12 @@ resonant --run-tour standard-tour --demo-video --demo-output ~/recordings
 | `--run-tour <id>` | every stop of a tour, and with `--demo-video` one joined video |
 | `--demo-composition workspace` / `presentation` | the whole window, or the clean layout (viewport, narration, callouts and only the panels a step shows) |
 | `--demo-clock wall` / `frames` | frames taken by a timer at the time they were taken (the default), or by the frame scheduler at k / fps: the same frames on every run ("Deterministic recording") |
+| `--recording-profile <id>` | record with a profile: `preview`, `standard`, `high-quality`, `presentation`, `high-resolution` (`list` prints them) |
+| `--demo-crf <0..51>` / `--demo-bitrate <kbit/s>` | the picture's quality factor (lower is better), or a target bitrate instead |
+| `--demo-preset <name>` | the encoder's effort, `ultrafast` ... `veryslow` |
+| `--demo-antialiasing <0,2,4,8,16>` | samples per pixel of the 3D viewport (set when the window opens) |
+| `--demo-render-quality standard` / `high` | the volume rendering's samples along a ray |
+| `--demo-package` | also write a presentation package (`<run folder>/package/`) |
 | `--demo-output <folder>` | where run folders are written |
 
 **External programs**, used when installed and never bundled:
@@ -128,8 +134,9 @@ previous one is saved:
 - a calculation takes no time on the clock: the picture waits for its result;
 - a narration holds its step for a whole number of frames, and a delay or a
   pause is counted in frames too;
-- the Living Wave Engine's playback and the phase animation of a field move by
-  one frame's playback time per frame, from phase zero at the start;
+- the Living Wave Engine's playback, the Electric Bell's presentation and the
+  phase animation of a field move by one frame's playback time per frame, from
+  phase zero at the start;
 - every step is in at least one frame;
 - the narration is not played aloud during the run: the clips are placed in
   the video's sound track at their times on the clock;
@@ -188,6 +195,112 @@ be the same.
 | the starting state | the first frame shows the window as the run found it: start from a fresh application, as `--run-demo` does |
 
 Object ids that a step creates are random, and never part of a result.
+
+## Recording profiles and the video (RES-DEMO-020)
+
+```bash
+resonant --recording-profile list
+resonant --run-demo demo-b-acoustic-focusing --demo-video --recording-profile presentation \
+         --demo-package --demo-output ~/recordings
+```
+
+A profile sets the recording at once. A single option after it changes one
+setting; `--window-size` replaces the profile's size.
+
+| Profile | Picture | Rate | Encoder | Antialiasing | Rendering | Clock | Composition |
+|---|---|---|---|---|---|---|---|
+| `preview` | 1280 x 720 | 15 | crf 28, veryfast | none | standard | wall | workspace |
+| `standard` | 1920 x 1080 | 30 | crf 20, medium | 4 | standard | frames | workspace |
+| `high-quality` | 1920 x 1080 | 30 | crf 16, slow | 8 | high | frames | workspace |
+| `presentation` | 1920 x 1080 | 30 | crf 18, slow | 4 | high | frames | presentation |
+| `high-resolution` | 3840 x 2160 | 30 | crf 18, slow | 4 | high | frames | presentation |
+
+- **Size.** The window is made the picture's size for the recording and
+  given its size back afterwards; the picture is never scaled up. A window
+  that cannot be made that size (a screen too small for a real window) is
+  reported, and the frames have the window's size.
+- **Antialiasing** is the viewport's multisampling. It is chosen when the
+  window opens (`--recording-profile`, `--demo-antialiasing`). A run from
+  Demo Studio uses the window's own, and the manifest states which it had.
+- **Rendering quality** sets the samples along a ray of the volume rendering
+  (the Living Wave Engine): 260 standard, 520 high.
+- **The encoder.** `ffmpeg` with libx264 (H.264) and AAC, in MP4, from the
+  PATH or `RESONANT_FFMPEG`. It is an external program and is not bundled.
+  Without it the frames and clips are kept. `ffprobe` (from the same
+  package) checks the result.
+
+**Checked, not claimed.** After writing the video, `ffprobe` reads its
+streams. The codec, size, rate, duration and sound are compared with what was
+asked for, and the result is in the manifest (`video.validated`). The command
+prints it as `video checked: ...`. A profile is listed as working below only
+where that check passed:
+
+Validated on 2026-11-29 on one machine: an X virtual frame buffer (Xvfb) with Mesa 25.2.8 llvmpipe
+(software OpenGL 4.5 core), 16 cores, the application and ffmpeg each held to two cores at low priority
+while other builds ran. Each row is one run of a short narrated take with a field calculation;
+times are for that setting. The antialiasing in the viewport is read back from its framebuffer:
+this renderer gives at most 4 samples, so `high-quality` asks for 8 and draws with 4. The
+`presentation` bitrate is a target with a ceiling: a simple picture stays below it.
+
+| Profile | The video as checked by `ffprobe` | Antialiasing asked / in the viewport | Frames | Drawing and saving a frame | Recording | Encoding | Bitrate (picture and sound) | Result |
+|---|---|---|---|---|---|---|---|---|
+| `preview` | 1280 x 720, 15 fps, 7.20 s, h264 + aac | 0 / 0 | 97 on the wall clock | 53 ms | 7 s | 3 s | 355 kbit/s | **passed** |
+| `standard` | 1920 x 1080, 30 fps, 6.77 s, h264 + aac | 4 / 4 | 189 on the frame clock | 169 ms | 40 s | 18 s | 1012 kbit/s | **passed** |
+| `high-quality` | 1920 x 1080, 30 fps, 6.77 s, h264 + aac | 8 / 4 | 189 on the frame clock | 173 ms | 41 s | 27 s | 1285 kbit/s | **passed** |
+| `presentation` | 1920 x 1080, 30 fps, 6.77 s, h264 + aac | 4 / 4 | 189 on the frame clock | 164 ms | 39 s | 31 s | 2173 kbit/s | **passed** |
+| `high-resolution` | 3840 x 2160, 30 fps, 6.77 s, h264 + aac | 4 / 4 | 189 on the frame clock | 432 ms | 110 s | 81 s | 2514 kbit/s | **passed** |
+
+A size or rate not in this table, or any of them on another machine, has not been validated.
+
+**While it records**, Demo Studio and the command line report:
+- the current frame and about how many the run will take;
+- the picture's time and the wall-clock time;
+- the simulated time shown;
+- the time to draw and save a frame;
+- the encoding's progress and the output's size;
+- any error.
+
+The command line prints a line every two seconds at most. On the frame clock
+Demo Studio leaves out the wall-clock figures while frames are taken: it may
+be in the picture. The manifest's `recording` entry keeps everything: the
+profile, the size asked for and rendered, the rate, encoder, antialiasing,
+rendering quality, clock, composition, drawing times, encoding time, sizes
+and errors.
+
+**Stopping.** The video is written as `<demo id>.partial.mp4` and renamed when
+complete. A stopped or failed encoding removes that file, so a file named
+`<demo id>.mp4` is always complete. The frames and clips stay in the run
+folder.
+
+## The presentation package (RES-DEMO-020)
+
+`--demo-package`, or **With a presentation package** in Demo Studio, writes
+`<run folder>/package/`:
+
+| File | Content |
+|---|---|
+| `<demo id>.mp4`, `narration.srt` | the video, and the narration as subtitles under a name players do not load by themselves (the narration is already in the picture) |
+| `thumbnail.png` | a frame that shows a computed result (else the middle frame), 640 pixels wide |
+| `presentation.json` | the presentation's manifest (below) |
+| `run-manifest.json` | the run manifest, with the package recorded in it |
+| `results.md` | each step's caption, provenance and computed values; the exports with their SHA-256 |
+| `screenshots/`, `data/` | the run's screenshots and exported numbers |
+| `presenter-notes.md` | the demonstration's presenter notes and the notes of its steps (for the presenter, not the audience) |
+| `REPRODUCE.md` | the command line, the versions and SHA-256s it depends on, and how to compare a new run with this one |
+
+`presentation.json` (`resonant.presentation-package`) states:
+- the demonstration (id, name, version, SHA-256);
+- the application and solver versions;
+- the simulation configuration, the project, the datasets and seeds;
+- the visualization settings and the camera sequence;
+- the video's file, size, rate, duration, SHA-256 and check;
+- the recording's date and clock;
+- the provenance of each caption, and what the voice was;
+- the demonstration's limitations, and where runs can still differ.
+
+Every file is a copy. The package needs neither the run folder nor the
+application session, so it can be moved, archived or sent on its own. A run
+that did not complete gets no package, and its manifest says why.
 
 ## Exported numbers
 

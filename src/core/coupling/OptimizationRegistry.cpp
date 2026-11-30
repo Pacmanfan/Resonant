@@ -4,6 +4,7 @@
 #include "coupling/ElectricBellOptimization.h"
 #include "coupling/AdaptiveOptimization.h"
 #include "coupling/FunctionalAdapter.h"
+#include "coupling/HarvesterOptimization.h"
 #include "coupling/MatterAdapter.h"
 #include "coupling/ProgrammableOptimization.h"
 #include "electromagnetics/EmOptimization.h"
@@ -21,6 +22,7 @@ void registerOptimizationAdapters(optimization::AdapterRegistry& registry)
     registerAdaptiveOptimization(registry);
     registerBellOptimization(registry);
     registerProgrammableOptimization(registry);
+    registerHarvesterOptimization(registry);
 }
 
 }  // namespace resonant::coupling

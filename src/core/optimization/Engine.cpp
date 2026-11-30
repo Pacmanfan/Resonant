@@ -450,9 +450,13 @@ std::vector<Candidate> EvaluationService::evaluatePoints(const std::vector<Desig
                         double delta = z;
                         for (const UncertainParameter& u : problem_.robust.parameters)
                             if (u.binding == binding && u.relative) {
+                                // The design's value of the binding, or (a binding outside the design space) its present value:
+                                // a relative tolerance of a parameter the design does not vary is still a tolerance of its value.
                                 const auto b = problem_.space.bindings(point, &perturbationBase_);
                                 const auto it = b.find(binding);
-                                delta = z * std::abs(it == b.end() ? 0.0 : it->second);
+                                const auto base = perturbationBase_.find(binding);
+                                const double value = it != b.end() ? it->second : base != perturbationBase_.end() ? base->second : 0.0;
+                                delta = z * std::abs(value);
                             }
                         point.extra[binding] = delta;
                     }

@@ -15,7 +15,7 @@ const std::vector<Mechanism>& mechanisms()
         {"piezoelectric.induced-strain",
          "piezoelectric",
          "Converse piezoelectric strain and prestress",
-         "interface",
+         "implemented",
          {"electric-potential"},
          {"electric-field (from the electrodes' potentials)", "polarization (poled, fixed)"},
          {{"mechanical.strain", "geometric", "free: S = d E (the layer deforms; the shape changes)"},
@@ -23,22 +23,27 @@ const std::vector<Mechanism>& mechanisms()
          {"the electrostatic potential in the piezoelectric layers (electrode boundary conditions)", "linear elasticity of the layered body"},
          {"mechanics/PiezoelectricSolid: the coupled displacement-potential finite elements with electrodes (REQ-CHAT-20261128-065)",
           "mechanics/PiezoelectricMaterials: tabulated PZT and PVDF constants"},
-         {"the adapter from a programmable region and its electrodes to the solid (REQ-CHAT-20261128-154, -156)"},
-         "linear piezoelectricity: fields well below the coercive field, small strains, the poled state fixed",
+         {},
+         "linear piezoelectricity: fields well below the coercive field, small strains, the poled state fixed; at a material point with the "
+         "field uniform across a thin layer between full face electrodes (coupling/FpcmMechanisms) until the solved potential replaces it "
+         "(REQ-CHAT-20261128-155)",
          "REQ-CHAT-20261128-154"},
         {"piezoelectric.shunt-stiffness",
          "piezoelectric",
          "Electrically shunted piezoelectric stiffness",
-         "interface",
+         "implemented",
          {"shunt-impedance"},
          {"the electrodes' shunt (open, short, a capacitance)"},
          {{"mechanical.stiffness", "effective",
-           "the electrodes' charge condition: k = k_sc + theta^2 / (C_p + C_s), from short circuit (C_s infinite) to open circuit (C_s = 0); the "
-           "material's c^E is unchanged"}},
+           "the electrodes' charge condition: Y_eff = Y^E / (1 - k31^2 C^T / (C^T + C_s)) of the layer (k = k_sc + theta^2 / (C_p + C_s) of a "
+           "mode), from short circuit (C_s infinite) to open circuit (C_s = 0); the material's c^E is unchanged"},
+          {"mechanical.damping", "effective", "a resistive shunt dissipates: loss factor k31^2 x / (1 + (1 - k31^2) x^2), x = omega R C^T"}},
          {"the coupled structure-circuit system of each patch"},
          {"mechanics/TuningMechanisms: the capacitive shunt of one mode (REQ-CHAT-20261128-128)", "conversion/Transduction: the two-way coupled system"},
-         {"the distributed version: an array of shunted patches on a plate, each cell's stiffness from its own shunt (REQ-CHAT-20261128-154, -157)"},
-         "linear; the shunt varied continuously or switched at zero voltage (switching losses not modelled)",
+         {},
+         "the 31 mode of a thin layer in uniaxial in-plane stress at a material point (coupling/FpcmMechanisms): Y_eff = Y^E / (1 - k31^2 C^T / "
+         "(C^T + C_s)), complex with a resistive shunt; linear passive shunts (a negative capacitance is active, not modelled); switching at "
+         "zero voltage (switching losses not modelled)",
          "REQ-CHAT-20261128-154"},
         {"piezoelectric.prestress-stiffening",
          "piezoelectric",

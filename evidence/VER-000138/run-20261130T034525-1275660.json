@@ -1,0 +1,267 @@
+{
+ "run_id": "20261130T034525-1275660",
+ "runner_version": 2,
+ "started_at": "2026-11-30T08:45:26.925154+00:00",
+ "wall_seconds": 1.2,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/decisions/ADR-000267-energy-flow.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/requirements.txt",
+  "docs/requirements/visualization.md",
+  "docs/visualization/TECHNIQUES.md",
+  "requests/inbox/2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.json",
+  "requests/inbox/2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.md",
+  "requests/processing/2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.json",
+  "requests/processing/2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.md",
+  "src/core/visualization/EnergyFlow.cpp",
+  "src/core/visualization/EnergyFlow.h",
+  "tests/core/test_visualization_energy.cpp",
+  "work/active/WORK-000147-energy-flow-from-the-phasors-and-from-th.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "5aac4dc1cd0744e904da3eea51b79e376ec24ee4",
+ "describe": "5aac4dc",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 23,
+  "diff_sha256": "d2e354d5ae37688eb29f38ba9fe22f7b0abc477c6c9483f4d3473e8de618ed05",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "03b34babd7f3e27ad630738f4f0dc97a0f7c7bb470380a646e970c455fbd8865",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p28-viz/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.md",
+ "request_fingerprint": "961b5d8c1687a0aef636d2aa2888dc65a69fc3e963d33c096db3399429851010",
+ "request_code_paths": [
+  "src/core/visualization/EnergyFlow.cpp",
+  "src/core/visualization/EnergyFlow.h",
+  "tests/core/test_visualization_energy.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11437965813092887,
+   "wall": 0.11437965813092887,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.0684896598104388,
+   "wall": 1.0684896598104388,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.26441133790649474,
+   "wall": 0.26441133790649474,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11409913608804345,
+   "wall": 0.11409913608804345,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T033129-1144748 (2026-11-30T08:44:58)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000147"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T033129-1144748 (2026-11-30T08:44:58)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3145738821476698,
+   "wall": 0.3145738821476698,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/core/visualization/EnergyFlow.cpp (+1)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-25-1275660/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.07,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-25-1275660/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.26,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-25-1275660/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-25-1275660/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T033129-1144748 (2026-11-30T08:44:58)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T033129-1144748 (2026-11-30T08:44:58)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.31,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-25-1275660/005/output.log",
+   "cases": []
+  }
+ ]
+}

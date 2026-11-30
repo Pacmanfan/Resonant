@@ -19,6 +19,7 @@
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MultiscaleDerivations.h"
 #include "functional/Analysis.h"
+#include "fpcm/Mechanisms.h"
 #include "mechanics/Damage.h"
 #include "mechanics/Magnetostrictive.h"
 #include "multiscale/Representation.h"
@@ -107,6 +108,9 @@ const std::vector<Reference>& registry()
     {"conversion", "conversion.electric-bell-spatial", "ElectricBellSpatial.TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel", "independent-implementation", "", "the reduced-order chain at the same place in its own resonance; the beam formulas sigma = E c M / EI and p b L^4 / 8 EI; the narrow-beam and plate bounds of the first resonance; the fields against the terminal voltage and charge"},
     {"conversion", "coupling.surface-radiation.fdtd", "SurfaceRadiation.APulsatingSphereMatchesTheClosedFormInAmplitudePhaseAndPower", "closed-form", "", "the pulsating sphere j w rho a^2 U e^{-jk(r-a)}/(r(1 + jka)) and its power 2 pi a^2 rho c U^2 (ka)^2/(1 + (ka)^2); in the same file the oscillating sphere -j rho c U cos(theta) h1(kr)/h1'(ka) with its null, and the rigid wall's doubling of a pulsating hemisphere"},
     {"conversion", "conversion.hand-bell", "HandBell.TheRevolvedMeshRingsLikeAThinRing", "closed-form", "", "a thin ring's in-plane flexural modes w_n^2 = E I n^2 (n^2 - 1)^2 / (rho A R^4 (n^2 + 1)) for the revolved mesh and its eigensolver; the rigid-wall Hertz contact time 2.87 (m^2 / (R E*^2 v0))^(1/5) and the strike's energy balance (HandBell.TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor)"},
+    // Field-programmable materials (REQ-CHAT-20261128-154): every implemented mechanism.
+    {"fpcm", "piezoelectric.induced-strain", "FpcmMechanisms.TheConversePiezoelectricStrainAndPrestressAreTheClosedForms", "closed-form", "", "the free strain S1 = d31 V / t and the fully restrained in-plane prestress -d31 E V / ((1 - nu) t) of a thin layer"},
+    {"fpcm", "piezoelectric.shunt-stiffness", "FpcmMechanisms.AShuntSetsTheLayersEffectiveStiffnessAndDamping", "closed-form", "", "the open-to-short modulus ratio 1 / (1 - k31^2), the capacitive shunt between them, and the resistive loss peak k31^2 / (2 sqrt(1 - k31^2)) at omega R C^T sqrt(1 - k31^2) = 1"},
     {"conversion", "conversion.energy-harvester", "EnergyHarvesterResponse.TheCollectorAndTheCantileverResonateTogetherNotAtTheirOwnFrequencies", "closed-form", "", "the product of the coupled undamped frequencies w1^2 w2^2 = wH^2 k/m by hand; the hand bell's cavity chain steady state to 1e-9 (EnergyHarvesterResponse.BehindTheHelmholtzResonatorItIsTheCavityChainsSteadyState) and the transient settling on the steady state to 1 %"},
     {"coupling", "mechanics.structure-to-acoustic.rayleigh", "MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis", "closed-form", "", "baffled piston far field rho omega^2 w A/(2 pi r)"},
     {"material-state", "mechanics.j2.point", "Plasticity.ElasticThenHardeningAgainstTheBilinearLaw", "closed-form", "", "the bilinear law written in the test; tangent E H/(E+H)"},
@@ -296,6 +300,9 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
         offered["simulation"].insert(s.id);
     for (const auto& k : coupling::adaptiveStudyKinds())
         offered["adaptive"].insert(k.id);
+    for (const auto& m : fpcm::mechanisms())
+        if (m.status == "implemented")
+            offered["fpcm"].insert(m.id);
     // Physical computing (REQ-CHAT-20261128-144 on): every kind the catalog marks implemented.
     for (computing::CatalogSection section : computing::allCatalogSections())
         for (const auto& k : computing::kinds(section))

@@ -78,8 +78,8 @@ through coupling and induced prestress; it does not change the material's `c^E`.
 
 | Mechanism | Family | Change | Carried by | Status |
 |---|---|---|---|---|
-| Converse piezoelectric strain and prestress | piezoelectric | geometric (free), effective (restrained) | PiezoelectricSolid | implementable now (REQ-CHAT-20261128-154) |
-| Electrically shunted piezoelectric stiffness | piezoelectric | effective | TuningMechanisms, Transduction | implementable now (REQ-154, -157) |
+| Converse piezoelectric strain and prestress | piezoelectric | geometric (free), effective (restrained) | PiezoelectricSolid; `coupling/FpcmMechanisms` | implemented (REQ-CHAT-20261128-154) |
+| Electrically shunted piezoelectric stiffness | piezoelectric | effective | TuningMechanisms, Transduction; `coupling/FpcmMechanisms` | implemented (REQ-CHAT-20261128-154) |
 | Stiffening by field-induced prestress | piezoelectric | effective | a plate geometric-stiffness matrix | needs that matrix (REQ-156, -158) |
 | Ferroelectric domain switching | ferroelectric | intrinsic coupling, geometric remanent strain | - | needs a switching law |
 | Dielectric elastomer (Maxwell stress) | electroactive polymer | geometric, effective | - | needs large-deformation hyperelasticity |

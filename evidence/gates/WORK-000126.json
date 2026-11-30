@@ -1,0 +1,46 @@
+{
+ "work": "WORK-000126",
+ "runs": [
+  {
+   "at": "2026-11-30T08:10:12.765457+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000126",
+   "request": "2026-11-28-4-2-acoustic-metamaterial-inte-req-chat-20261128-116.md",
+   "request_id": "REQ-CHAT-20261128-116",
+   "request_fingerprint": "bf81bcac2c66bf99ff6e958a31d08bba309179032ab197c672dbe54216a0d034",
+   "request_code_paths": [
+    "src/core/coupling/CavityResonators.cpp",
+    "src/core/coupling/CavityResonators.h",
+    "src/core/coupling/EnergyHarvester.cpp",
+    "src/core/coupling/EnergyHarvester.h",
+    "src/core/coupling/EnergyHarvesterResponse.cpp",
+    "src/core/coupling/EnergyHarvesterResponse.h",
+    "src/core/coupling/HarvesterComparison.cpp",
+    "src/core/coupling/HarvesterComparison.h",
+    "src/core/coupling/HarvesterMaterials.cpp",
+    "src/core/coupling/HarvesterMaterials.h",
+    "src/core/coupling/HarvesterStructures.cpp",
+    "src/core/coupling/HarvesterStructures.h",
+    "src/core/manipulators/Horn.cpp",
+    "src/core/manipulators/Horn.h",
+    "tests/core/test_energy_harvester.cpp",
+    "tests/core/test_energy_harvester_response.cpp",
+    "tests/core/test_harvester_designs.cpp"
+   ],
+   "test_runs": [
+    "20261130T025509-770799"
+   ],
+   "evidence": [
+    "VER-000133"
+   ],
+   "head": "fe2c038472f8665ba47736ffacd13c62d8cfd44d",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "37 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
