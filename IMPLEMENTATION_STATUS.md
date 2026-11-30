@@ -922,7 +922,11 @@ prepared, 4 not implemented.
 | Wavelet scalograms (RES-VIS-054) | 1 | Morlet (omega0 = 6) only; direct convolution, O(n x scales x support) |
 | Modal assurance criterion (RES-VIS-055) | 1 | |
 | Analytical views drawn with their axes (RES-VIS-056) | 2 | the image widget samples per pixel on the CPU; not yet placed in the workspace (Part XIX) |
-| Uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-023..032) |
+| Uncertainty by source, combined only when asked (RES-VIS-057) | 1 | uncorrelated root-sum-square only |
+| Confidence bands, relative uncertainty, opacity from uncertainty (RES-VIS-058) | 1 | |
+| Sensitivities and influence rankings (RES-VIS-059) | 1 | two runs per parameter (central differences) |
+| Residuals between measurement and prediction (RES-VIS-060) | 1 | |
+| Energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-024..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
