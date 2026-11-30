@@ -1,0 +1,159 @@
+{
+ "work": "WORK-000071",
+ "runs": [
+  {
+   "at": "2026-11-29T19:27:56.338021+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000071",
+   "request": "2026-11-28-7-4-deterministic-recording-th-req-chat-20261128-041.md",
+   "request_id": "REQ-CHAT-20261128-041",
+   "request_fingerprint": "07cc73d1e93e2532449e7819230f19c2c2ce0838dab5957c284f0d1b2c176e59",
+   "request_code_paths": [
+    "src/app/AcousticController.cpp",
+    "src/app/AcousticController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MechanicsController.cpp",
+    "src/app/MechanicsController.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/Recording.cpp",
+    "src/core/demo/Recording.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T141637-1784340"
+   ],
+   "evidence": [
+    "VER-000077"
+   ],
+   "head": "8e7824fddb139d410589a8d91d0b2cca9d5276ed",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "27 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-11-29T22:59:22.086399+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000071",
+   "request": "2026-11-28-7-4-deterministic-recording-th-req-chat-20261128-041.md",
+   "request_id": "REQ-CHAT-20261128-041",
+   "request_fingerprint": "f6d3483020fa4418a93ea6b2e2efaa4cc4c1fdbd3181997e77e2b2eef75fc713",
+   "request_code_paths": [
+    "src/app/AcousticController.cpp",
+    "src/app/AcousticController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MechanicsController.cpp",
+    "src/app/MechanicsController.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/Recording.cpp",
+    "src/core/demo/Recording.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T141637-1784340",
+    "20261129T174021-3626617"
+   ],
+   "evidence": [
+    "VER-000077"
+   ],
+   "head": "f7895f0a6ce34606171041014fd5d9d3005ac7bb",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  },
+  {
+   "at": "2026-11-30T01:31:13.148342+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000071",
+   "request": "2026-11-28-7-4-deterministic-recording-th-req-chat-20261128-041.md",
+   "request_id": "REQ-CHAT-20261128-041",
+   "request_fingerprint": "fa2459f8ca8d422efe4831bc4a3dc2c44f38695665c77cbf2a1505d53b722f28",
+   "request_code_paths": [
+    "src/app/AcousticController.cpp",
+    "src/app/AcousticController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MechanicsController.cpp",
+    "src/app/MechanicsController.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/Recording.cpp",
+    "src/core/demo/Recording.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T141637-1784340",
+    "20261129T174021-3626617",
+    "20261129T201149-753374"
+   ],
+   "evidence": [
+    "VER-000077"
+   ],
+   "head": "07a281d7590006e60d35fd4b3e482a61b598172b",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "4 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 16
+  },
+  {
+   "at": "2026-11-30T06:12:20.115254+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000071",
+   "request": "2026-11-28-7-4-deterministic-recording-th-req-chat-20261128-041.md",
+   "request_id": "REQ-CHAT-20261128-041",
+   "request_fingerprint": "ddb3558418c370d80a7a3cc5c5cc784190d326d1713d1a52f0ec387369633774",
+   "request_code_paths": [
+    "src/app/AcousticController.cpp",
+    "src/app/AcousticController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MechanicsController.cpp",
+    "src/app/MechanicsController.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/Recording.cpp",
+    "src/core/demo/Recording.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_walkthrough.cpp",
+    "tests/core/test_demo_narration.cpp"
+   ],
+   "test_runs": [
+    "20261129T141637-1784340",
+    "20261129T174021-3626617",
+    "20261129T201149-753374",
+    "20261130T004237-3670937"
+   ],
+   "evidence": [
+    "VER-000077"
+   ],
+   "head": "bd349798cec79be98d9842a43363688b74bb3347",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 17
+  }
+ ]
+}

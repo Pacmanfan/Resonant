@@ -47,6 +47,9 @@ struct FieldSample {
 // `tolerance` (m): how far from a surface, a line or a planar grid a position may be and still
 // count as on it; 0 takes 1e-6 of the dataset's characteristic spacing.
 Result<FieldSample> sampleAt(const FieldDataset& dataset, std::size_t frame, const Vec3& position, double tolerance = 0.0);
+// The same for a dataset the caller has validated already (integrators read thousands of
+// samples of one dataset; validating a mesh each time would cost a pass over it per sample).
+Result<FieldSample> sampleValidated(const FieldDataset& dataset, std::size_t frame, const Vec3& position, double tolerance = 0.0);
 // A dataset on a sampled axis (a time series, a spectrum) read at an axis coordinate.
 Result<FieldSample> sampleAxisAt(const FieldDataset& dataset, std::size_t frame, double coordinate);
 

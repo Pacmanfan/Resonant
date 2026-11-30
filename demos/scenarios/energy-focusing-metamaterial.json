@@ -13,23 +13,23 @@
   {
    "id": "focusing-structure",
    "title": "A structure whose geometry focuses waves",
-   "status": "partial",
+   "status": "available",
    "capabilities": [
     {
      "kind": "simulation-solver",
      "id": "acoustic.fdtd"
     },
     {
-     "kind": "example",
-     "id": "advanced_acoustics/f-passive-focusing.resonant"
+     "kind": "functional-analysis",
+     "id": "acoustic.structure-focusing"
     },
     {
-     "kind": "example",
-     "id": "manipulators/c-acoustic-lens.resonant"
+     "kind": "functional-analysis",
+     "id": "acoustic.periodic-bands"
     }
    ],
-   "needed": "a periodic or graded metamaterial in the full-wave solver, validated where it is shown; passive focusing by lenses and reflectors exists, validated in 2D",
-   "request": "Prompts 28-29"
+   "needed": "",
+   "request": ""
   },
   {
    "id": "unit-cell-physics",
@@ -64,6 +64,10 @@
     {
      "kind": "example",
      "id": "advanced_acoustics/g-hybrid-focusing.resonant"
+    },
+    {
+     "kind": "functional-analysis",
+     "id": "acoustic.structure-focusing"
     }
    ],
    "needed": "",

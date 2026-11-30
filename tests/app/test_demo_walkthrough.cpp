@@ -5,6 +5,7 @@
 // sound track; a missing encoder reported; and a tour of several demonstrations.
 // The external tools (espeak-ng, ffmpeg) are used when installed; a test that needs one says
 // when it is skipped, and the behaviour without them is tested with the tools switched off.
+#include "AcousticController.h"
 #include "AnnotationOverlay.h"
 #include "DemoController.h"
 #include "DemoStudioPanel.h"
@@ -14,6 +15,8 @@
 #include "PythonSession.h"
 #include "ViewportWidget.h"
 #include "demo/Narration.h"
+#include "demo/Recording.h"
+#include "foundation/Version.h"
 #include "simulation/Job.h"
 
 #include <QDir>
@@ -29,6 +32,7 @@
 #include <QStatusBar>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 
 #include <gtest/gtest.h>
 
@@ -124,6 +128,12 @@ protected:
         window_->pythonSession().stop();
         window_->close();
         window_.reset();
+    }
+    // A fresh application window with this fixture's settings: a run that starts where another started.
+    void freshWindow()
+    {
+        TearDown();
+        SetUp();
     }
     DemoController& demos() { return window_->demos(); }
     NarrationOverlay& overlay() { return window_->narrationOverlay(); }
@@ -1104,4 +1114,109 @@ TEST_F(DemoWalkthroughTest, ABundledDemonstrationIsWalkedStepByStepFromDemoStudi
     EXPECT_TRUE(provenances.contains(QStringLiteral("idealized")));  // the model's idealization is on screen with its result
     for (const StepRun& s : demos().lastRun().steps)
         EXPECT_EQ(s.outcome, StepOutcome::Done) << s.id << ": " << s.message;
+}
+
+// The frame clock (RES-DEMO-019, REQ-CHAT-20261128-041): the same configuration, run from a fresh
+// application, gives the same frames at the same times with the same pictures and the same results -
+// also when every frame takes longer to render than it lasts (an offline render drops nothing).
+TEST_F(DemoWalkthroughTest, OnTheFrameClockTheSameConfigurationGivesTheSameFramesHoweverSlowlyTheyAreRendered)
+{
+    const json steps = {
+        {{"id", "open"}, {"action", "open-project"}, {"params", {{"path", kArray}}}, {"narration", "A planar array."}},
+        {{"id", "stage"}, {"action", "workspace"}, {"params", {{"panel", "viewport"}, {"only", true}, {"docks", json::array()}}}},
+        {{"id", "turn"}, {"action", "camera"}, {"params", {{"preset", "frame-all"}, {"yaw", 35}, {"pitch", 25}}}},
+        {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}},
+         {"narration", "Its field, calculated."}, {"caption", {{"text", "Field calculated in this run"}, {"provenance", "computed"}}}},
+        {{"id", "wave"}, {"action", "visualization"}, {"params", {{"domain", "acoustics"}, {"quantity", "instantaneous"}, {"animate", true}}},
+         {"narration", "The pressure swings."}},
+        {{"id", "still"}, {"action", "visualization"}, {"params", {{"domain", "acoustics"}, {"animate", false}}}}};
+    const double fps = 8.0;
+    const auto record = [&](bool slowly) {
+        window_->resize(800, 500);  // small frames: quick to draw and save
+        QTest::qWait(50);
+        demos().setFrameRate(fps);
+        demos().setClock(RecordingClock::Frames);
+        demos().setPacing(DemoController::Pacing::FollowNarration);
+        demos().setComposition(DemoController::Composition::Presentation);
+        QSignalSpy finished(&demos(), &DemoController::runFinished);
+        // Slower than real time: every frame takes longer to render than the eighth of a second it lasts.
+        const QMetaObject::Connection slow =
+            slowly ? QObject::connect(&demos(), &DemoController::frameCaptured, window_.get(), [] { QThread::msleep(100); }) : QMetaObject::Connection();
+        EXPECT_TRUE(demos().start(sequenceOf(steps)));
+        EXPECT_TRUE(waitUntil([&] { return finished.count() == 1; }, 240000));
+        QObject::disconnect(slow);
+        EXPECT_EQ(finished.value(0).value(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+        return std::pair{manifest(), readJson(runFolder() + QStringLiteral("/frames/frames.json"))};
+    };
+    const auto [first, firstFrames] = record(false);
+    const QString firstFolder = runFolder();
+    freshWindow();
+    const auto [second, frames] = record(true);
+    ASSERT_NE(runFolder(), firstFolder);
+
+    // Reproduced: frame for frame, picture for picture, result for result.
+    const RecordingComparison c = compareRecordings(first, firstFrames, second, frames);
+    std::string why;
+    for (const std::string& d : c.differences)
+        why += d + "\n";
+    EXPECT_TRUE(c.reproduced) << why;
+    ASSERT_GT(c.frames, 25);
+    EXPECT_EQ(c.identicalPictures, c.frames);
+    // Frame k at k / 8 s, exactly, and every frame says from where and what it showed.
+    const json& list = frames["frames"];
+    std::map<std::string, std::vector<size_t>> ofStep;
+    for (size_t k = 0; k < list.size(); ++k) {
+        EXPECT_EQ(list[k]["seconds"].get<double>(), static_cast<double>(k) / fps) << k;
+        EXPECT_TRUE(list[k].contains("camera") && list[k].contains("sha256")) << k;
+        ofStep[list[k]["step"].get<std::string>()].push_back(k);
+    }
+    EXPECT_EQ(second["frames"]["clock"], "frames");
+    // Rendered more slowly than real time, without dropping a frame: the same frames, only later.
+    const json timing = second["reproduction"]["timing"];
+    std::printf("[   NOTE   ] %zu frames (%.2f s of picture), rendered in %.1f s and, slowed, in %.1f s\n", list.size(), timing["seconds"].get<double>(),
+                first["reproduction"]["timing"]["wallSeconds"].get<double>(), timing["wallSeconds"].get<double>());
+    EXPECT_GT(timing["wallSeconds"].get<double>(), timing["seconds"].get<double>());
+    EXPECT_EQ(timing["frames"].get<size_t>(), list.size());
+    // Every step is in the picture: an instant one in exactly one frame, a narrated one for as long as its
+    // narration holds it. The calculation took time on the machine and none on the run's clock.
+    EXPECT_EQ(ofStep["stage"].size(), 1u);
+    EXPECT_EQ(ofStep["turn"].size(), 1u);
+    EXPECT_EQ(ofStep["still"].size(), 1u);
+    const json& stepsRun = second["steps"];
+    const double fieldStart = stepsRun[3]["narration"]["startSeconds"].get<double>(), waveStart = stepsRun[4]["narration"]["startSeconds"].get<double>();
+    EXPECT_DOUBLE_EQ(fieldStart, list[ofStep["field"].front()]["seconds"].get<double>());
+    EXPECT_DOUBLE_EQ(waveStart - fieldStart, ofStep["field"].size() / fps);
+    EXPECT_GE(waveStart - fieldStart, stepsRun[3]["narration"]["seconds"].get<double>());
+    EXPECT_GT(stepsRun[3]["seconds"].get<double>(), 0.0);  // the calculation's own time, on the machine
+    // The animation moved with the frames, the same way in both runs: consecutive pictures differ.
+    const std::vector<size_t>& wave = ofStep["wave"];
+    ASSERT_GE(wave.size(), 4u);
+    EXPECT_NE(list[wave[1]]["sha256"], list[wave[2]]["sha256"]);
+    EXPECT_NE(list[wave[2]]["sha256"], list[wave[3]]["sha256"]);
+
+    // What the run depends on.
+    const json r = second["reproduction"];
+    EXPECT_EQ(r["clock"]["name"], "frames");
+    EXPECT_EQ(r["configuration"]["sequence"]["sha256"].get<std::string>().size(), 64u);
+    EXPECT_EQ(r["configuration"]["composition"], "presentation");
+    EXPECT_EQ(r["application"]["version"], resonant::kApplicationVersion);
+    bool solver = false, project = false, keyframe = false, animated = false;
+    for (const auto& s : r["solvers"])
+        solver = solver || (s["domain"] == "acoustics" && !s["solver"].get<std::string>().empty() && !s["version"].get<std::string>().empty() &&
+                            s["results"].get<int>() >= 1);
+    for (const auto& d : r["datasets"])
+        project = project || (d["role"] == "project" && d["sha256"] == sha256OfFile(RESONANT_SOURCE_DIR "/" + std::string(kArray)));
+    for (const auto& k : r["camera"])
+        keyframe = keyframe || (k["step"] == "turn" && std::abs(k["camera"]["yaw"].get<double>() - 35.0) < 1e-9);
+    for (const auto& v : r["visualization"])
+        animated = animated || (v["step"] == "wave" && v["settings"]["animate"] == true);
+    EXPECT_TRUE(solver) << r["solvers"].dump();
+    EXPECT_TRUE(project) << r["datasets"].dump();
+    EXPECT_TRUE(keyframe) << r["camera"].dump();
+    EXPECT_TRUE(animated) << r["visualization"].dump();
+    EXPECT_TRUE(r["seeds"].is_array());
+    ASSERT_FALSE(r["nondeterminism"].empty());
+    EXPECT_NE(r["nondeterminism"].dump().find("dates"), std::string::npos);
+    // The animation follows its own timer again once the run is over.
+    EXPECT_FALSE(window_->acoustics().frameLocked());
 }

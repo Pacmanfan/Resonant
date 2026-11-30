@@ -24,6 +24,8 @@ inline constexpr const char* kPeriodicBandsAnalysis = "acoustic.periodic-bands";
 inline constexpr const char* kStructureTransmissionAnalysis = "acoustic.structure-transmission";
 inline constexpr const char* kFullWaveTransmissionModel = "acoustic.fdtd.plane-wave-experiment";
 inline constexpr const char* kLayeredTransmissionModel = "acoustic.layered.transfer-matrix";
+inline constexpr const char* kStructureFocusingAnalysis = "acoustic.structure-focusing";
+inline constexpr const char* kFullWaveFocusingModel = "acoustic.fdtd.focusing-experiment";
 inline constexpr const char* kPlaneWaveBlochModel = "acoustic.bloch.plane-wave";
 inline constexpr const char* kLayeredBlochModel = "acoustic.bloch.layered-transfer-matrix";
 

@@ -394,6 +394,26 @@ Result<Comparison> compareStates(const Structure& structure, const Configuration
         note(std::move(d));
     }
 
+    for (const Component& c : structure.components)
+        for (const auto& [key, p] : c.parameters) {
+            if (p.joint.empty())
+                continue;
+            const double va = parameterValue(c, key, a), vb = parameterValue(c, key, b);
+            if (std::abs(vb - va) <= tolerance * std::max(1.0, std::abs(va)))
+                continue;
+            Difference d;
+            d.category = "parameter";
+            d.item = c.id + "/" + key;
+            d.from = number(va);
+            d.to = number(vb);
+            d.magnitude = std::abs(vb - va);
+            d.unit = p.unit;
+            if (const Joint* j = structure.joint(p.joint); j && !j->mechanism.empty())
+                d.mechanisms.push_back(j->mechanism);
+            d.meaning = key + " of " + c.id + " set through joint " + p.joint;
+            note(std::move(d));
+        }
+
     for (const Component& c : structure.components) {
         const bool inA = a.stowed.count(c.id) == 0, inB = b.stowed.count(c.id) == 0;
         if (inA == inB)
