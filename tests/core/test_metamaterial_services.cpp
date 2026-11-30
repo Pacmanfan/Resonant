@@ -156,7 +156,7 @@ TEST(MetamaterialServices, AnalysesWithoutAnEffectiveMaterialAreRefused)
     const json list = kinds.value().is_array() ? kinds.value() : kinds.value().value("kinds", json::array());
     for (const json& k : list)
         effective += k.value("category", "") == "effective-medium" ? 1 : 0;
-    EXPECT_EQ(effective, 5);
+    EXPECT_EQ(effective, 6);  // five structure kinds, and acoustic.effective-properties (RES-META-027)
 }
 
 TEST(MetamaterialServices, AHomogenizedRegionReproducesTheExplicitLaminateInTheCoupledEngine)

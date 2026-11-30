@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-102",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:56-05:00",
+  "created_utc": "2026-11-28T16:51:56+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 4.4 Scale separation\n\nEvery homogenized result must include a validity assessment.\n\nEvaluate:\n\n- Feature-to-wavelength ratio.\n- Cell-size-to-component-size ratio.\n- Relevant excitation frequency.\n- Material contrast.\n- Resonant behavior.\n- Boundary effects.\n- Spatial grading.\n- Anisotropy.\n\nDo not assume classical local homogenization remains valid near strong resonances or when scale separation is inadequate.\n\n## 4.5 Multiscale transfer\n\nSupport a workflow in which:\n\n1. A detailed representative architecture is defined.\n2. The relevant physical model is solved at that scale.\n3. Effective properties are derived.\n4. Validity and uncertainty are assessed.\n5. The effective description is assigned to a larger component.\n6. Component-scale analysis is performed.\n7. Selected local regions can be returned to detailed analysis.\n\nPreserve the mapping between the detailed model and its derived material properties.\n\n## 4.6 Boundary and size effects\n\nIdentify when a representative-volume or unit-cell approximation may be inadequate.\n\nAccount for or report:\n\n- Boundary layers.\n- Finite cell count.\n- Surface effects.\n- Defects.\n- Grading.\n- Non-periodicity.\n- Localized modes.\n\nDo not assume that an infinite periodic model predicts every finite manufactured structure.",
+  "file": "requests/inbox/2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.md",
+  "attachments": [],
+  "context": "Step 9 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Multiscale transfer and validity reporting. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "e70b807c5a1720db7965f42c5c3f0983fe82106ddffd3a0a589affe8a780549e",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: must include",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Every homogenized result must include a validity assessment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature-to-wavelength ratio."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support a workflow in which:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000117"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:46:05.776535+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000117",
+        "at": "2026-11-30T07:46:03.432741+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "f50a4c21642c43eb67884a3e8a41e7614e6fb1d5038cbb2e577214df9728e2dd",
+        "test_runs": [
+          "20261130T024505-639706"
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1) — integrated wave-to-electrical conversion
 
-**Owner of:** `RES-REH-001..008`
+**Owner of:** `RES-REH-001..016`
 **Source:** REQ-CHAT-20261128-114 (Prompt 33, "Resonant Energy Harvester"; its stages are REQ-CHAT-20261128-115..122, which extend this document)
 **Refines:** `electric_bell.md` (the source, the layered cantilever, the transducer, the load network and the ledger are its stages, RES-BELL-002..015, -024..028), `energy_conversion.md` RES-CONV-001 (stages and ledgers), `adaptive_systems.md` RES-ADS-023 (REH-1A's baseline), `resonance.md` RES-RSN-006 (the Helmholtz resonator)
 **Decisions:** ADR-000276
@@ -157,3 +157,152 @@ parent and how it was derived. A kept revision is never overwritten, and a
 revision that names a parent that is not kept is refused. Damaged data is an
 error, never an empty workspace.
 *Verification:* `EnergyHarvester.AProjectKeepsItsDevicesAndRevisionsThroughSaveAndLoad`.
+
+## The coupled device (stage 2; REQ-CHAT-20261128-115)
+
+### RES-REH-009 — The coupled response, two-way, with every balance checked
+
+A device is solved from the incident wave to the load in the frequency domain.
+- **Behind a baffle or a housing** it is the Electric Bell's coupled chain,
+  reduced-order or modal (RES-BELL-011..013).
+- **Behind a Helmholtz resonator** the neck's air, the cavity and every
+  cantilever in the cavity's back wall are one linear system:
+  - each cantilever's swept volume loads the cavity, and the cavity's pressure
+    drives every cantilever (two-way);
+  - each cantilever's transducer drives its own load, and the voltage acts back.
+
+The solution reports:
+- the blocked pressure and the volume velocity at the aperture;
+- the cavity's pressure and its gain over the incident pressure;
+- each cantilever's tip displacement, velocity and acceleration, its voltage and
+  current, its root strain and stress;
+- every time-averaged power (the work at the aperture, the re-radiated, the
+  neck's viscous loss, the work on the cantilevers, their damping, the
+  piezoelectric transfer, the load and other electrical losses) and the stored
+  energies.
+
+The chain has four stages (the collector, the resonators, the transducer, the
+load). Each stage's balance and each join compares terms computed from
+different formulas, and the result is verified only when all close within
+their tolerances.
+
+The resonator's radiation and viscous resistances are taken at the solve's
+frequency, or at its own resonance as the transient takes them. In the latter
+case the solution is the hand bell's cavity chain's steady state.
+*Verification:* `EnergyHarvesterResponse.BehindTheHelmholtzResonatorItIsTheCavityChainsSteadyState`, `-EveryStageBalancesAndEveryJoinHolds`.
+
+### RES-REH-010 — Single tones, sweeps, bands and time-dependent excitation
+
+The excitation can be:
+- **a single tone:** the steady response at one frequency;
+- **a frequency response** over a range (a swept steady response): the curves of
+  the aperture's work, the cantilevers' input, the load's power, the tip
+  deflection, the voltage, the cavity's gain and the capture efficiency;
+- **a band of plane-wave noise:** a flat pressure spectral density between two
+  frequencies with a stated total RMS pressure. Its average powers are the
+  spectrum-weighted sums of the steady responses (the model is linear). Each line
+  carries its share of the mean-square pressure. The band's intensity is that of
+  a plane wave of the same RMS pressure. Only a plane wave makes such a band;
+- **a waveform in time:** the source's own tone from rest, tone burst or sweep
+  (RES-REH-014).
+*Verification:* `EnergyHarvesterResponse.ABandOfNoiseDeliversTheSpectrumWeightedPower`.
+
+### RES-REH-011 — Resonance characterization
+
+The device reports:
+- the undamped natural frequencies of its coupled system with the terminals
+  shorted and open;
+- beside them, the uncoupled resonances: the Helmholtz resonator with rigid walls
+  and each cantilever alone;
+- the frequencies where the load's power has its local maxima, refined between
+  grid points, the largest of them, and the frequency of the largest tip
+  deflection.
+
+The frequency of the most useful power is found from the coupled response. It is
+not assumed to be a natural frequency or the frequency of the largest
+displacement. Open terminals stiffen the cantilevers and raise the coupled
+modes: the electrical load changes the resonances it is attached to.
+*Verification:* `EnergyHarvesterResponse.TheCollectorAndTheCantileverResonateTogetherNotAtTheirOwnFrequencies` (the product of the squared coupled frequencies is the uncoupled one's by hand).
+
+### RES-REH-012 — Collection compared with the physical aperture
+
+Every solution states:
+- the incident intensity;
+- the power available to its aperture, and the incident power on the aperture's
+  physical area;
+- the effective collection area of its useful output: the load's power over the
+  incident intensity, an area to compare with the aperture's.
+
+No passive device absorbs more than the available power, at any frequency and
+with any load. The collector redistributes the wave's energy and creates none.
+*Verification:* `EnergyHarvesterResponse.NoPassiveDesignTakesMoreThanTheAvailablePower`, `-TheHelmholtzCollectorDeliversMoreThanTheBareFaceAndTheRatiosSayOfWhat`.
+
+### RES-REH-013 — Load matching
+
+A resistive load (with the load capacitance kept) is swept at one frequency. The
+sweep reports:
+- for each resistor: the load's power, the cantilevers' input, the work at the
+  aperture, the voltage and the conversion efficiency;
+- the most powerful and the most efficient point;
+- the optimum refined between the grid points;
+- the weak-coupling estimate 1/(ωC_p) beside it for comparison;
+- the conditions under which the optimum holds. It does not depend on the
+  incident level (the power goes with its square), but it moves with the
+  frequency, the collector's tuning and the cantilever's damping and coupling. An
+  optimum at an end of the swept range is said to possibly lie outside it.
+
+A rectifier has no steady sweep and is refused.
+*Verification:* `EnergyHarvesterResponse.TheMostPowerfulLoadIsFoundAndItsValidityIsStated`.
+
+### RES-REH-014 — In time
+
+A device is solved in time from rest under the source's waveform.
+- **Behind a Helmholtz resonator** it is the hand bell's cavity chain with one
+  cantilever and a linear load. Its driving pressure is twice the incident wave
+  at the mouth.
+- **Behind a baffle or a housing** it is the Electric Bell's transient, with every
+  load including the rectifier into storage.
+
+The run reports:
+- its time series: incident and cavity pressure, tip, voltage, load power;
+- its energies over the run: the work at the aperture, re-radiated, viscous,
+  structural, useful, other electrical, stored at the end;
+- the balance's residual and the chain's report.
+
+A tone switched on at t = 0 settles on the steady state. Several cantilevers in
+one cavity are solved in the frequency domain only, and their transient is
+refused.
+*Verification:* `EnergyHarvesterResponse.InTimeTheDeviceSettlesOnItsSteadyStateAndKeepsItsLedger`.
+
+### RES-REH-015 — Cantilevers coupled through one cavity
+
+A device may hold further cantilevers in the Helmholtz cavity's back wall, each
+with its own layers, transducer and load, in the device's medium. They are
+coupled to each other and to the neck's air through the cavity's pressure, which
+is modelled. They are not coupled structurally, and the device says so. Two
+identical cantilevers keep the cantilever's own frequency in their antisymmetric
+mode, which displaces no net volume.
+
+The following are refused:
+- further cantilevers outside a Helmholtz cavity;
+- faces larger together than the back wall;
+- a cantilever that does not fit;
+- a rectifier or a compliant support among them.
+*Verification:* `EnergyHarvesterResponse.TwoCantileversInOneCavityAreCoupledThroughItsAir`.
+
+### RES-REH-016 — Ratios that say what they are ratios of
+
+Every solution's ratios name their numerator, their denominator, their interval
+and their boundary:
+- **capture:** the cantilevers' input over the incident reference;
+- **conversion:** the piezoelectric transfer over the cantilevers' input;
+- **delivery:** the load's power over the transfer;
+- **overall:** the load's power over the incident reference;
+- **effective area:** an area, not an efficiency.
+
+Capture × conversion × delivery = overall. Referred to the available power the
+capture and overall ratios are efficiencies. Referred to the physical aperture
+they are ratios, may exceed one, and are not called efficiencies. They are
+unavailable, and the device says so, when the aperture's available power is not
+known.
+*Verification:* `EnergyHarvesterResponse.TheHelmholtzCollectorDeliversMoreThanTheBareFaceAndTheRatiosSayOfWhat`.

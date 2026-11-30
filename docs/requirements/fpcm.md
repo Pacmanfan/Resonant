@@ -1,0 +1,92 @@
+# Field-programmable constitutive materials (RES-FPCM)
+
+**Owner of:** `RES-FPCM-001..006`
+
+**Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
+materials: the audit, the architecture and the material-state foundation). The
+stages REQ-CHAT-20261128-154..162 extend this requirement file.
+**Decision:** ADR-000279. **Architecture:** `docs/architecture/FPCM_ARCHITECTURE.md`.
+
+**Builds on:** `architected_matter.md` (regions, sourced values, property fields,
+RES-FAM), `material_state.md` (state variables and point states, RES-DMS),
+`electric_bell.md` (the piezoelectric solid, RES-BELL-018), `adaptive_systems.md`
+(tuning mechanisms, RES-ADS-021), `programmable_structures.md` (configurations,
+RES-PGM).
+
+The rule behind every requirement here: **no property changes with a field unless a
+stated physical mechanism relates them**, and the kind of change - intrinsic,
+effective, geometric or configuration - is never conflated.
+
+### RES-FPCM-001 — The audit before the model
+
+Before the model, the existing infrastructure is audited and the result kept current
+in `docs/architecture/FPCM_ARCHITECTURE.md`: what is reused for what (matter,
+material state, the piezoelectric solid, the tuning mechanisms, the structural
+solvers, the coupled engine, optimization, the laboratory, visualization, the
+automation API, Demo Studio), what was not found and is not claimed, the dependency
+map, and which mechanisms the current solvers can carry and which need physics that
+does not exist yet. No competing material architecture, multiphysics engine or
+visualization is created: `src/core/fpcm` is a data module that includes no physics
+domain and no coupling.
+*Verification:* `layering/rules`; this page.
+
+### RES-FPCM-002 — A field-responsive material
+
+A field-responsive material references the material it is - a library material, a
+matter-architecture region or a tabulated piezoelectric material, with the revision it
+was taken at - and never copies it.
+It names its mechanism (RES-FPCM-004), its internal state variables (reversible,
+irreversible or history), the control inputs it responds to (each of a kind the
+mechanism has a relation for), the mechanism's parameters with their unit,
+provenance and uncertainty, its transition law (instantaneous - quasi-static,
+labelled so - first-order with a time constant, threshold, or hysteresis naming the
+model of its loop), its operating envelope (RES-FPCM-006) and its calibration (the
+laboratory calibration and datasets it rests on). Its content revision is a digest
+of its definition; the calibration's status is a record about it, not part of it.
+What does not fit is refused with the reason.
+*Verification:* `FpcmArchitecture.AMaterialIsAReferenceWithAMechanismAndItsStateIsSpatialAndRevisioned`, `-WhatDoesNotFitIsRefusedWithItsReason`.
+
+### RES-FPCM-003 — Kinds of change
+
+Every change a mechanism makes to a property is one of: intrinsic (the material's
+own constitutive response), effective (the apparent response through coupling,
+constraint, prestress or a circuit), geometric (the shape) or configuration
+(connectivity, `src/core/programmable`). A piezoelectric actuator's induced prestress
+and a shunted patch's stiffness are effective; free converse strain is geometric.
+*Verification:* `FpcmArchitecture.TheMechanismsCatalogueClaimsNoChangeWithoutAPhysicalRelation`.
+
+### RES-FPCM-004 — The mechanisms catalogue
+
+The catalogue lists, for every material family of Prompt 36 (piezoelectric,
+ferroelectric, electroactive polymer, liquid crystal, electrorheological,
+magnetostrictive, magnetic, thermal, phase change, electrochemical), the mechanism,
+the control inputs it responds to, its state variables, each property change with
+its kind and its physical relation, the solvers it needs, the infrastructure it
+builds on and what is missing. A mechanism is "implemented" only when its equations
+and its adapter exist and are tested; otherwise it is an "interface" and names what
+is missing. An interface is never presented as an implemented mechanism.
+*Verification:* `FpcmArchitecture.TheMechanismsCatalogueClaimsNoChangeWithoutAPhysicalRelation`.
+
+### RES-FPCM-005 — Programmable regions and their state
+
+A programmable region places a field-responsive material on a scene object or an
+architecture region, with its extent, a regular grid of addressable cells and its
+electrodes (rectangles on a face, each connected to a control channel or to the
+ground). A control channel names the control input it drives and its limits, which
+may not reach beyond the material's hard limits. The state of a region is kept as
+snapshots: one point state per cell, commanded, actual or measured (never mixed),
+each for one material revision and one model configuration, with the channel values
+that commanded it. A snapshot of another revision than the material's current one
+is stale and is reported, never reinterpreted. The workspace is stored in the
+project (extension `fpcm`) and survives saving and loading.
+*Verification:* `FpcmArchitecture.AMaterialIsAReferenceWithAMechanismAndItsStateIsSpatialAndRevisioned`, `-WhatDoesNotFitIsRefusedWithItsReason`.
+
+### RES-FPCM-006 — The operating envelope
+
+For each controlled or resulting quantity a material states its validated range, its
+documented (unvalidated) range and its hard limits (breakdown, depolarization,
+yield), each nested in the next. A value is classified as within the validated
+operating range, within a documented but unvalidated range, outside the known
+operating limits, or physically unsupported - beyond a hard limit, or a quantity the
+material states no range for: nothing is extrapolated silently.
+*Verification:* `FpcmArchitecture.TheEnvelopeClassifiesEveryValueAndExtrapolatesNothing`.

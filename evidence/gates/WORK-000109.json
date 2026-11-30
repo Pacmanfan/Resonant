@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000109",
+ "runs": [
+  {
+   "at": "2026-11-30T07:02:32.455851+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000109",
+   "request": "2026-11-28-5-3-energy-concentration-provi-req-chat-20261128-084.md",
+   "request_id": "REQ-CHAT-20261128-084",
+   "request_fingerprint": "8d64e697984be260596a61fc7a05e26fa90dc9fd049417f6a41ccb20275ba2e5",
+   "request_code_paths": [
+    "demos/scenarios/energy-focusing-metamaterial.json",
+    "src/core/acoustics/Localization.cpp",
+    "src/core/acoustics/Localization.h",
+    "src/core/coupling/EngineeredStructureAnalyses.cpp",
+    "src/core/coupling/EngineeredStructureAnalyses.h",
+    "src/core/fdtd/CavityExperiment.cpp",
+    "src/core/fdtd/CavityExperiment.h",
+    "tests/core/test_localization.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_structure_focusing_analysis.cpp"
+   ],
+   "test_runs": [
+    "20261130T015331-121057"
+   ],
+   "evidence": [
+    "VER-000116"
+   ],
+   "head": "5e8e3cea0ace4dc978619f058b81726625bfa24d",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

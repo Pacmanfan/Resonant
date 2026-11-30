@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-153",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:33-05:00",
+  "created_utc": "2026-11-28T17:40:33+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 36 \u2014 FIELD-PROGRAMMABLE CONSTITUTIVE MATERIALS\n## Spatially Adaptive Material Properties, Electromechanical Coupling, and Programmable Wave-Field Control\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Mission\n\nImplement a foundational new capability in RESONANT:\n\n**Field-Programmable Constitutive Materials (FPCM)**\n\nThis milestone introduces materials whose physical properties and internal states can be deliberately altered through externally applied fields and other controllable stimuli.\n\nThe objective is to move beyond designing materials with fixed constitutive properties.\n\nRESONANT must now support materials whose local physical behavior can change as a function of applied electrical fields, internal material state, mechanical loading, temperature, and time.\n\nThe material itself becomes a programmable engineering system.\n\nImagine an engineered plate containing hundreds or thousands of independently addressable regions. Applying different electrical potentials to selected regions changes their local electromechanical state, strain, prestress, effective stiffness, anisotropic response, or damping, depending on the physical mechanism.\n\nThe resulting spatial distribution of material properties changes how energy propagates through the structure.\n\nThis could enable:\n\n- Electrically controlled wave focusing.\n- Dynamically adjustable acoustic and elastic lenses.\n- Programmable waveguides.\n- Movable focal points.\n- Adaptive resonators.\n- Selective wave attenuation.\n- Reconfigurable interference patterns.\n- Direction-dependent energy routing.\n- Spatially programmable mechanical impedance.\n- Adaptive energy harvesting.\n- Field-controlled physical information processing.\n\nThe objective is not to create a collection of isolated demonstrations.\n\nBuild a reusable multiphysics architecture that allows RESONANT to understand, design, simulate, optimize, and eventually control field-responsive materials.\n\nThe first implementation should prioritize electrically controlled elastic-wave behavior.\n\nDo not claim a material property can be changed by an applied field unless an explicit physical mechanism supports that relationship.\n\n---\n\n# 1. Architectural Reconnaissance\n\nBefore implementation, perform a comprehensive audit of the existing codebase.\n\nInspect:\n\n- Functionally architected matter.\n- Multiscale material architecture.\n- Material regions, layers, and interfaces.\n- Anisotropic material properties.\n- Spatially graded material fields.\n- Piezoelectric constitutive models.\n- Electromechanical coupling.\n- Geometry-driven energy transformation.\n- Metamaterial unit cells and dispersion models.\n- Programmable and reconfigurable structures.\n- Nonlinear material behavior.\n- Dynamic material state.\n- Thermal and mechanical multiphysics.\n- Wave propagation solvers.\n- FDTD and finite-element capabilities where present.\n- Optimization and inverse design.\n- Experimental Laboratory.\n- Universal Scientific Visualization Engine.\n- Automation and MCP infrastructure.\n- Demo Studio.\n\nIdentify reusable infrastructure and genuine missing capabilities.\n\nDo not create a competing material architecture, multiphysics engine, or visualization system.\n\nProduce an architecture dependency map before making changes.\n\nExplicitly document which proposed material mechanisms can be implemented with current solvers and which require additional physics.\n\n---\n\n# 2. Field-Programmable Constitutive Material Architecture\n\nCreate a reusable architecture named:\n\n**Field-Programmable Constitutive Material System**\n\nThe architecture must separate the following concepts:\n\n1. Material identity and composition.\n2. Baseline constitutive properties.\n3. Internal material state.\n4. External control fields.\n5. State-transition mechanisms.\n6. Field-dependent constitutive response.\n7. Mechanical and electromagnetic coupling.\n8. Spatial distribution of material state.\n9. Temporal evolution.\n10. Physical constraints and operating limits.\n11. Measurement and calibration.\n12. Uncertainty and provenance.\n\nA material region must no longer be restricted to a fixed collection of material constants.\n\nIt must be capable of carrying a state-dependent constitutive model.\n\nIntroduce reusable representations for:\n\n- Field-responsive material.\n- Material region.\n- Material internal state.\n- Constitutive state model.\n- External control field.\n- Electrode and actuator geometry.\n- Material orientation field.\n- Local property field.\n- State-transition law.\n- Hysteresis model.\n- Relaxation model.\n- Switching dynamics.\n- Environmental conditions.\n- Operating envelope.\n- Calibration profile.\n- Material-state history.\n- Uncertainty model.\n\nEvery state must be associated with a specific material revision and model configuration.\n\nSupport spatially and temporally varying material states.\n\nThe architecture must work for individual regions, layered materials, graded materials, periodic structures, and complex architected materials.\n\n---\n\n# 3. Material-State and Constitutive Modeling\n\nMake constitutive behavior a function of material state rather than assuming all material properties are immutable.\n\nConceptually:\n\n\\[\n\\boldsymbol{\\sigma}\n=\n\\mathcal F(\n\\boldsymbol{\\varepsilon},\n\\mathbf E,\n\\mathbf q,\nT,\n\\dot{\\boldsymbol{\\varepsilon}},\nt\n)\n\\]\n\nwhere:\n\n- \\(\\boldsymbol{\\sigma}\\) is stress.\n- \\(\\boldsymbol{\\varepsilon}\\) is strain.\n- \\(\\mathbf E\\) is the applied electric field.\n- \\(\\mathbf q\\) represents internal material state.\n- \\(T\\) is temperature.\n- \\(\\dot{\\boldsymbol{\\varepsilon}}\\) is strain rate.\n- \\(t\\) is time.\n\nThis expression represents a general architectural objective, not a universal constitutive law.\n\nEach material mechanism must provide its own physically justified constitutive equations.\n\nSupport, where implemented:\n\n- Field-dependent elastic response.\n- Field-induced strain.\n- Field-induced prestress.\n- State-dependent anisotropy.\n- State-dependent damping.\n- State-dependent density or effective inertia where physically justified.\n- Field-dependent coupling coefficients.\n- Hysteretic material response.\n- Time-dependent relaxation.\n- Irreversible and reversible state changes.\n\nDistinguish carefully between:\n\n**Intrinsic material-property change:** The material's underlying constitutive response changes.\n\n**Effective property change:** The apparent response of a material or structure changes because of coupling, constraints, prestress, geometry, or boundary conditions.\n\n**Geometric change:** The structure physically changes shape.\n\n**Configuration change:** The connectivity or arrangement of structural components changes.\n\nThese mechanisms must not be conflated.\n\nFor example, a piezoelectric actuator can change the effective stiffness of a constrained structure through electromechanical coupling and induced prestress without necessarily changing the intrinsic elastic stiffness tensor of the material.\n\nThe architecture must represent these distinctions explicitly.\n\n---\n\n# 4. Electrically Responsive Material Families\n\nEstablish an extensible material-mechanism framework.\n\nDo not attempt to implement every material family at once.\n\nImplement physically defensible mechanisms using existing capabilities wherever possible.\n\n## 4.1 Piezoelectric and ferroelectric materials\n\nUse existing piezoelectric infrastructure as a primary starting point.\n\nSupport the appropriate constitutive relationships, including:\n\n\\[\n\\mathbf T\n=\n\\mathbf c^E\\mathbf S\n-\n\\mathbf e^T\\mathbf E\n\\]\n\n\\[\n\\mathbf D\n=\n\\mathbf e\\mathbf S\n+\n\\boldsymbol{\\epsilon}^S\\mathbf E\n\\]\n\nwhere:\n\n- \\(\\mathbf T\\) is stress.\n- \\(\\mathbf S\\) is strain.\n- \\(\\mathbf E\\) is electric field.\n- \\(\\mathbf D\\) is electric displacement.\n- \\(\\mathbf c^E\\) is the elastic stiffness tensor under constant electric field.\n- \\(\\mathbf e\\) is the piezoelectric coupling tensor.\n- \\(\\boldsymbol{\\epsilon}^S\\) is dielectric permittivity under constant strain.\n\nSupport electrical excitation and converse piezoelectric response.\n\nWhere supported, represent:\n\n- Polarization state.\n- Electromechanical coupling.\n- Field-induced strain.\n- Domain switching.\n- Hysteresis.\n- Remanent polarization.\n- Orientation-dependent coupling.\n\nDo not implement ferroelectric domain switching as a simple reversible voltage-to-stiffness lookup unless that approximation is explicitly justified and labeled.\n\nIf domain switching physics is unavailable, establish the appropriate model interface and document the missing capability.\n\n## 4.2 Electroactive polymers\n\nEstablish support for electroactive material models.\n\nWhere appropriate, represent electric-field-induced stress, strain, deformation, and changes in effective mechanical response.\n\nAccount for:\n\n- Dielectric properties.\n- Elastic properties.\n- Electrical loading.\n- Mechanical constraints.\n- Field distribution.\n- Electromechanical stability.\n- Breakdown limits.\n\nDo not assume all electroactive polymers share one constitutive model.\n\n## 4.3 Liquid-crystal-based responsive materials\n\nEstablish an architecture for field-dependent molecular director orientation.\n\nRepresent orientation as a spatially varying state variable.\n\nWhere supported, allow the material's anisotropic constitutive tensor to change with the director field.\n\nDistinguish molecular orientation changes from actual crystallographic grain rotation.\n\n## 4.4 Electrorheological materials\n\nEstablish a model interface for field-dependent rheological behavior.\n\nWhere supported, represent changes in effective viscosity, yield behavior, damping, or mechanical resistance.\n\nClearly identify the applicable mechanical and frequency ranges.\n\n## 4.5 Future material families\n\nProvide extension interfaces for:\n\n- Magnetically responsive materials.\n- Magnetostrictive materials.\n- Thermally responsive materials.\n- Phase-change materials.\n- Ionic and electrochemical responsive materials.\n- Other field-responsive engineered materials.\n\nDo not claim these mechanisms are implemented merely because an adapter interface exists.\n\n---\n\n# 5. Spatially Programmable Material Properties\n\nThis is a central capability.\n\nAllow the material's constitutive state to vary spatially.\n\nRepresent local fields such as:\n\n\\[\n\\mathbf C(\\mathbf r,t)\n\\]\n\n\\[\n\\boldsymbol{\\eta}(\\mathbf r,t)\n\\]\n\n\\[\n\\boldsymbol{\\theta}(\\mathbf r,t)\n\\]\n\nwhere these may represent appropriate spatial distributions of stiffness, damping, orientation, or other supported constitutive properties.\n\nThe precise fields must be determined by the material model.\n\nSupport:\n\n- Local stiffness variation.\n- Local anisotropy.\n- Local orientation.\n- Local damping.\n- Local coupling.\n- Graded constitutive response.\n- Discrete addressable regions.\n- Continuously varying property fields.\n- Spatially distributed material-state transitions.\n\nSupport multiple spatial resolutions:\n\n- Individual material cells.\n- Metamaterial unit cells.\n- Mesostructural regions.\n- Functional material regions.\n- Whole-device property distributions.\n\nMaintain consistency between material state, geometry, and numerical discretization.\n\nA property field must not be silently interpolated beyond the validity of its source model.\n\n---\n\n# 6. Electrical Control Field and Electrode Architecture\n\nIntroduce a reusable electrical control architecture.\n\nSupport:\n\n- Electrode geometry.\n- Electrode placement.\n- Electrode segmentation.\n- Addressable control regions.\n- Applied voltage.\n- Electrical boundary conditions.\n- Electric-field distribution.\n- Grounding and reference potentials.\n- Dielectric properties.\n- Electrical isolation.\n- Control channel identity.\n- Voltage limits.\n- Current limits where modeled.\n- Electrical power.\n- Control timing.\n\nWhere the existing solver supports it, calculate the electric field from the electrical boundary-value problem rather than treating voltage as a direct material-state input.\n\nFor an appropriate electrostatic model:\n\n\\[\n\\nabla\\cdot(\\boldsymbol{\\epsilon}\\nabla V)\n=\n-\\rho_f\n\\]\n\n\\[\n\\mathbf E=-\\nabla V\n\\]\n\nwhere \\(V\\) is electric potential, \\(\\boldsymbol{\\epsilon}\\) is permittivity, and \\(\\rho_f\\) is free charge density.\n\nDo not assume uniform electric fields between arbitrary electrode arrangements.\n\nAccount for field concentration, shielding, edge effects, and dielectric interfaces to the extent supported by the solver.\n\nWhere full electrostatic field solving is not available, implement a clearly labeled reduced-order control-field model with explicit validity limits.\n\nThe architecture must support local electrode control and independently configurable regions.\n\n---\n\n# 7. Multiphysics Coupling\n\nBuild the necessary coupling between:\n\n- Electrical control.\n- Material internal state.\n- Mechanical strain.\n- Mechanical stress.\n- Material stiffness.\n- Anisotropy.\n- Acoustic and elastic wave propagation.\n- Temperature.\n- Dissipation.\n- Geometry.\n\nThe architecture must support feedback between coupled physical systems when the selected models require it.\n\nFor example:\n\nElectrical field \u2192 electromechanical strain \u2192 prestress \u2192 changed mechanical response \u2192 altered elastic-wave propagation.\n\nAnother supported chain might be:\n\nElectrical field \u2192 internal orientation state \u2192 changed anisotropic constitutive tensor \u2192 altered wave propagation.\n\nDo not model these chains as independent post-processing steps when the underlying physics requires coupled solution.\n\nEstablish a coupling strategy that supports:\n\n- One-way coupling.\n- Sequential coupling.\n- Iterative coupling.\n- Fully coupled solution where available.\n\nReport which coupling method is being used.\n\nEvaluate numerical stability and convergence.\n\n---\n\n# 8. Programmable Elastic-Wave Engineering\n\nUse the new material architecture to implement a first major application:\n\n**Electrically Programmable Elastic-Wave Structures**\n\nDesign a parameterized structure containing independently addressable material regions.\n\nThe structure should support:\n\n- Controlled local stiffness or effective stiffness.\n- Spatially varying anisotropy.\n- Adjustable prestress.\n- Local electromechanical coupling.\n- Programmable damping where supported.\n- Configurable electrode layouts.\n- Time-dependent electrical control.\n\nUse existing elastic and mechanical wave solvers.\n\nInvestigate how local property changes affect:\n\n- Wave speed.\n- Mechanical impedance.\n- Reflection.\n- Transmission.\n- Refraction.\n- Scattering.\n- Interference.\n- Resonance.\n- Mode shapes.\n- Energy concentration.\n- Energy routing.\n\nDistinguish changes in material properties from changes in geometry and boundary conditions.\n\nDo not assume a change in stiffness necessarily produces a particular focusing effect. Calculate the resulting field.\n\n---\n\n# 9. Programmable Wave Focusing and Routing\n\nImplement the ability to design a material configuration that produces a specified wave-field objective.\n\nSupport objectives such as:\n\n- Focus energy at a specified location.\n- Move a focal point.\n- Create multiple focal regions.\n- Suppress energy in a selected region.\n- Route energy around an obstruction.\n- Create a temporary waveguide.\n- Concentrate energy along a line or surface.\n- Reduce transmission through a selected region.\n- Change the preferred propagation direction.\n\nDefine quantitative objective functions.\n\nExamples include:\n\nFocal concentration:\n\n\\[\nG_f =\n\\frac{\n\\text{energy in target region}\n}{\n\\text{incident energy or defined reference energy}\n}\n\\]\n\nEnergy suppression:\n\n\\[\nS =\n1-\n\\frac{\nE_{\\mathrm{target,configured}}\n}{\nE_{\\mathrm{target,baseline}}\n}\n\\]\n\nThe precise definitions must be appropriate to the simulated system and its energy boundaries.\n\nDo not use undefined or misleading terms such as focusing efficiency.\n\nSupport:\n\n- Target location.\n- Target size.\n- Desired frequency range.\n- Desired bandwidth.\n- Permitted field strength.\n- Material operating limits.\n- Electrical power limits.\n- Switching-time constraints.\n\nThe optimizer must search for physically achievable material-state and control-field configurations.\n\nIt must not directly assign the desired wave field as its solution.\n\n---\n\n# 10. Inverse Design and Control-Field Optimization\n\nIntegrate the architecture with existing optimization and inverse-design systems.\n\nAllow an engineer to specify a desired physical outcome and solve for a control configuration.\n\nOptimization variables may include:\n\n- Electrode voltage.\n- Electrode activation.\n- Local control-field distribution.\n- Material-state targets.\n- Orientation fields.\n- Local effective stiffness.\n- Damping.\n- Prestress.\n- Electrode segmentation.\n- Spatial control resolution.\n\nWhere appropriate, solve jointly for electrode design and applied control values.\n\nSupport multiobjective optimization involving:\n\n- Focal concentration.\n- Wave-routing accuracy.\n- Bandwidth.\n- Switching speed.\n- Electrical energy.\n- Material stress.\n- Thermal limits.\n- Robustness.\n- Manufacturing complexity.\n\nThe optimizer must respect the actual material model.\n\nIt must not select a material state that cannot be produced by the specified field and mechanism.\n\nProvide sensitivity analysis and robustness evaluation.\n\n---\n\n# 11. Dynamic Material State and Switching\n\nModel the time evolution of field-responsive material states.\n\nA commanded state change is not necessarily instantaneous.\n\nSupport, where physically justified:\n\n- Switching time.\n- Relaxation.\n- Hysteresis.\n- Remanence.\n- State retention.\n- Reversible transitions.\n- Irreversible transitions.\n- Fatigue.\n- Drift.\n- Cycling behavior.\n\nRepresent commanded, actual, and measured material states separately.\n\nFor a simple state model:\n\n\\[\n\\dot{\\mathbf q}\n=\n\\mathcal G(\n\\mathbf q,\\mathbf E,T,\\boldsymbol{\\sigma}\n)\n\\]\n\nThe actual function must be material-specific.\n\nSupport transient wave-field behavior during material-state transitions where the existing solver can resolve it.\n\nWhere only quasi-static state transitions are supported, label the result accordingly.\n\nDo not animate an instantaneous property change and present it as a validated dynamic switching model.\n\n---\n\n# 12. Electrical and Material Energy Accounting\n\nThis is essential.\n\nChanging a material's state may require energy, produce heat, or store recoverable energy.\n\nIntegrate with existing energy-accounting infrastructure.\n\nTrack:\n\n- Electrical input energy.\n- Electrical losses.\n- Stored electrical energy.\n- Electromechanical work.\n- Material internal energy where modeled.\n- Mechanical work.\n- Dissipation.\n- Thermal generation.\n- Recoverable energy.\n- Wave energy redirected or absorbed.\n\nUse a clearly defined accounting boundary.\n\nDistinguish the energy used to control the material from the energy being manipulated by the material.\n\nA passive or low-power control system must not be described as creating energy.\n\nFor cyclic operation, calculate the net energy cost of repeated state changes.\n\nWhere material-state energy is not fully modeled, disclose the missing terms and avoid presenting an incomplete balance as a complete energy budget.\n\n---\n\n# 13. Reliability and Operating Limits\n\nEstablish operating constraints for field-programmable materials.\n\nSupport appropriate limits for:\n\n- Electric-field strength.\n- Applied voltage.\n- Dielectric breakdown.\n- Temperature.\n- Mechanical stress.\n- Strain.\n- Fatigue.\n- Switching frequency.\n- Material degradation.\n- Hysteresis.\n- Repeated cycling.\n\nRepresent uncertainty in material parameters and state transitions.\n\nAllow Monte Carlo or sensitivity analysis where appropriate.\n\nReport whether a proposed control configuration is:\n\n- Within the validated operating envelope.\n- Within a documented but unvalidated range.\n- Outside known operating limits.\n- Physically unsupported.\n\nDo not silently extrapolate beyond validated material data.\n\n---\n\n# 14. Field-Programmable Materials Workspace\n\nCreate a dedicated workspace:\n\n**Field-Programmable Materials Studio**\n\nIntegrate it into existing RESONANT navigation.\n\nThe workspace should provide:\n\n### A. Material Mechanism Designer\n\nSelect a material family and its supported physical mechanism.\n\nDisplay the constitutive model, state variables, valid operating range, and model fidelity.\n\n### B. Material State Editor\n\nDefine baseline and field-dependent material states.\n\nAllow local and spatially varying state configuration.\n\n### C. Electrode and Control Designer\n\nDesign electrode geometry, segmentation, voltage configuration, and control channels.\n\n### D. Field Visualization\n\nDisplay electric potential and electric-field distribution where available.\n\n### E. Constitutive Property Visualization\n\nDisplay spatial distributions of stiffness, anisotropy, damping, prestress, and other supported properties.\n\n### F. Multiphysics Simulation\n\nRun coupled electrical, material-state, mechanical, and wave simulations.\n\n### G. Wave-Field Evaluation\n\nEvaluate the effect of the programmed material on propagation, focusing, scattering, resonance, and energy routing.\n\n### H. Inverse Design\n\nSpecify a desired wave-field objective and optimize the material-control configuration.\n\n### I. State Transition Designer\n\nDefine and evaluate changes between material configurations.\n\n### J. Validation and Provenance\n\nView calibration, uncertainty, operating limits, and validation status.\n\nReuse existing editors, panels, visualization, and simulation infrastructure.\n\nDo not create a monolithic interface.\n\n---\n\n# 15. Universal Scientific Visualization Integration\n\nUse the existing Universal Scientific Visualization Engine.\n\nProvide synchronized visualization of:\n\n1. Electrical control geometry.\n2. Applied potential.\n3. Electric-field distribution.\n4. Material internal state.\n5. Local constitutive-property distribution.\n6. Mechanical strain and stress.\n7. Wave propagation.\n8. Energy distribution.\n9. Material-state transitions.\n10. Measurement and uncertainty.\n\nSupport:\n\n- Spatial stiffness maps.\n- Anisotropy orientation glyphs.\n- Material-state fields.\n- Electric-field vectors.\n- Wave propagation.\n- Interference.\n- Dynamic focusing.\n- Energy-flow visualization.\n- Configuration comparison.\n- Time-synchronized playback.\n\nA user must be able to see how an electrical control input changes the material, and how that material change alters the wave field.\n\nThe visualization must be driven by actual simulation or measurement results.\n\n---\n\n# 16. Experimental Laboratory Integration\n\nExtend the Experimental Laboratory to support characterization and validation of field-responsive materials.\n\nSupport:\n\n- Material characterization.\n- Voltage-dependent response measurements.\n- Frequency-dependent measurements.\n- Hysteresis characterization.\n- Switching-time measurement.\n- Repeated cycling.\n- Temperature-dependent behavior.\n- Calibration.\n- Independent validation.\n- Measurement uncertainty.\n\nAllow imported measurement files.\n\nPreserve original measurements.\n\nUse calibration data to create new material revisions rather than silently altering existing models.\n\nSupport comparison between predicted and measured material response.\n\nWhere actual material samples or electrical test equipment are unavailable, complete the software architecture and use clearly labeled synthetic examples.\n\nDo not claim experimental validation from synthetic data.\n\n---\n\n# 17. Reference Application: Electrically Programmable Elastic-Wave Lens\n\nImplement a complete reference application:\n\n**EPEWL-1 \u2014 Electrically Programmable Elastic-Wave Lens**\n\nDesign a parameterized elastic-wave structure containing a spatial array of electrically addressable material regions.\n\nUse a physically supported field-responsive material mechanism.\n\nThe first implementation should use the most defensible mechanism supported by existing solvers and material models.\n\nIf a suitable piezoelectric model is available, investigate electromechanical control through induced strain and prestress.\n\nIf a validated field-dependent constitutive model is available, use it to demonstrate actual local property modulation.\n\nDo not invent intrinsic stiffness changes merely to create an impressive demonstration.\n\nThe reference application must demonstrate:\n\n1. A baseline material configuration.\n2. An applied electrical control configuration.\n3. The resulting material-state distribution.\n4. The resulting constitutive-property distribution.\n5. The resulting elastic-wave field.\n6. A quantitative comparison against baseline.\n7. A second electrical configuration.\n8. A different calculated wave-field response.\n9. Electrical control-energy accounting where supported.\n10. Material and solver limitations.\n\nImplement at least one defensible electrically controlled wave-field transformation.\n\nThe focal location should be adjustable through the control configuration if the selected physical mechanism supports it.\n\nIf moving a focal point is not physically achievable with the initial mechanism, demonstrate another valid effect and document the limitation.\n\nAll results must be calculated by the application.\n\nDo not hardcode desired focal patterns or expected outcomes.\n\n---\n\n# 18. Demo Studio Integration\n\nCreate:\n\n**Demo S \u2014 A Material That Changes Its Mind**\n\nThe demonstration should show:\n\n1. A conventional fixed-property material.\n2. The introduction of field-responsive material regions.\n3. Electrode layout.\n4. Applied electrical control.\n5. Internal material-state changes.\n6. Constitutive-property changes.\n7. Elastic-wave propagation.\n8. The resulting change in energy distribution.\n9. A second control configuration.\n10. Quantitative baseline comparison.\n11. Energy and operating-limit analysis.\n\nUse existing Demo Studio and cinematic presentation infrastructure.\n\nShow the control field, material state, and wave field in synchronized views.\n\nUse actual simulation outputs.\n\nClearly identify the demonstration as numerical simulation unless experimental data is genuinely available.\n\nThe demo must run unattended and produce its complete artifact manifest.\n\n---\n\n# 19. Automation and MCP\n\nExpose the architecture through existing automation infrastructure.\n\nSupport:\n\n- Creating field-programmable materials.\n- Selecting material mechanisms.\n- Configuring material states.\n- Defining spatial property fields.\n- Creating electrode layouts.\n- Setting electrical control conditions.\n- Calculating electric-field distributions.\n- Evaluating material response.\n- Running coupled simulations.\n- Evaluating wave-field behavior.\n- Running inverse design.\n- Performing sensitivity analysis.\n- Comparing configurations.\n- Creating Laboratory experiments.\n- Exporting reports and data.\n\nUse existing job management, cancellation, provenance, and service conventions.\n\nDocument stable schemas.\n\nDo not allow automation to bypass physical operating limits or model-fidelity restrictions.\n\n---\n\n# 20. Testing and Numerical Verification\n\nAdd comprehensive tests.\n\n### Material architecture\n- Material-state creation.\n- State serialization.\n- Constitutive model selection.\n- Provenance.\n- Spatial material regions.\n- Revision behavior.\n\n### Electrical control\n- Electrode geometry.\n- Potential boundary conditions.\n- Electric-field calculation.\n- Voltage limits.\n- Field distribution.\n- Control-region addressing.\n\n### Constitutive response\n- Field-induced strain.\n- Piezoelectric coupling.\n- State-dependent properties.\n- Anisotropy.\n- Orientation transformations.\n- Hysteresis where implemented.\n- Relaxation where implemented.\n\n### Multiphysics\n- Electrical-mechanical coupling.\n- Material-state evolution.\n- Prestress.\n- Wave propagation.\n- Energy balance.\n- Numerical stability.\n\n### Wave-field behavior\n- Baseline versus controlled configuration.\n- Focusing metrics.\n- Wave-routing objectives.\n- Reflection and transmission.\n- Resonance changes.\n- Configuration comparisons.\n\n### Optimization\n- Control-field constraints.\n- Physical feasibility.\n- Objective evaluation.\n- Sensitivity.\n- Reproducibility.\n\n### Energy and reliability\n- Electrical energy accounting.\n- Dissipation.\n- Switching limits.\n- Breakdown constraints.\n- Operating-envelope checks.\n\n### Integration\n- Field-Programmable Materials Studio.\n- Existing material systems.\n- Existing solvers.\n- Visualization.\n- Optimization.\n- Experimental Laboratory.\n- Automation and MCP.\n- Demo Studio.\n\n### Regression\n- Existing material workflows.\n- Piezoelectric simulations.\n- Metamaterial simulations.\n- Architected matter.\n- Programmable structures.\n- Existing energy accounting.\n- Existing demos.\n\nAdd GUI and end-to-end tests for the reference application.\n\nDo not require laboratory hardware for automated testing.\n\n---\n\n# 21. Documentation and Architectural Governance\n\nCreate or update:\n\n- Field-Programmable Constitutive Materials architecture.\n- Material-state model documentation.\n- Electrical control and electrode documentation.\n- Field-responsive material mechanism documentation.\n- Constitutive modeling documentation.\n- Multiphysics coupling documentation.\n- EPEWL-1 reference application.\n- Demo S documentation.\n- Experimental validation procedures.\n- API and MCP documentation.\n- Model-fidelity and limitations documentation.\n- `IMPLEMENTATION_STATUS.md`.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n\nRecord architectural decisions through ADRs.\n\nCreate appropriate WORK and VER records.\n\nExplicitly document:\n\n- What physical mechanisms are implemented.\n- Which material families are supported.\n- Which properties can actually change.\n- Which changes are intrinsic versus effective.\n- Which mechanisms are simulated versus experimentally validated.\n- Which proposed mechanisms remain future work.\n\nDo not mark an architecture extension complete merely because an interface or placeholder exists.\n\n---\n\n# 22. Implementation Strategy\n\nImplement in independently verifiable stages.\n\n**Stage 1 \u2014 Architecture Audit and Material-State Foundation**\n\nEstablish the field-programmable material model and integrate it with existing material architecture.\n\n**Stage 2 \u2014 Constitutive Mechanism Framework**\n\nCreate reusable mechanism interfaces and implement the first defensible field-responsive material mechanism.\n\n**Stage 3 \u2014 Electrical Control Architecture**\n\nImplement electrode, voltage, potential, and electric-field representations.\n\nUse a full electrostatic solver where available; otherwise implement a clearly labeled reduced-order model.\n\n**Stage 4 \u2014 Electromechanical Coupling**\n\nIntegrate electrical control with material response, strain, prestress, and supported constitutive changes.\n\n**Stage 5 \u2014 Spatially Programmable Properties**\n\nSupport local and continuously varying material states and constitutive-property fields.\n\n**Stage 6 \u2014 Elastic-Wave Integration**\n\nEvaluate how field-controlled material changes alter wave propagation and energy distribution.\n\n**Stage 7 \u2014 Inverse Design**\n\nOptimize electrical control configurations for desired physical outcomes.\n\n**Stage 8 \u2014 Workspace and Visualization**\n\nComplete Field-Programmable Materials Studio.\n\n**Stage 9 \u2014 EPEWL-1 Reference Application**\n\nImplement and validate the electrically programmable elastic-wave lens.\n\n**Stage 10 \u2014 Laboratory and Demo Integration**\n\nComplete validation workflows, Demo S, documentation, regression, and release checks.\n\nPrioritize one physically defensible, fully validated mechanism over numerous superficial material-family integrations.\n\n---\n\n# 23. Completion Criteria\n\nThis milestone is complete only when:\n\n- Field-programmable material architecture exists.\n- Material internal state is spatially and temporally represented.\n- Constitutive models can depend on supported control fields and material states.\n- At least one genuine field-responsive physical mechanism is implemented.\n- Electrical control and electrode configurations are represented.\n- The electric field is calculated or explicitly approximated with disclosed limitations.\n- Material response is coupled to existing mechanical and wave physics.\n- Spatially varying material properties can be evaluated.\n- At least one field-controlled elastic-wave transformation is demonstrated.\n- Baseline and controlled configurations can be quantitatively compared.\n- The inverse-design architecture can optimize physically achievable control configurations.\n- Operating limits and energy costs are represented to the extent supported.\n- Field-Programmable Materials Studio is functional.\n- Experimental Laboratory integration is available.\n- EPEWL-1 is reproducible.\n- Demo S runs unattended and produces its artifact manifest.\n- Automation and MCP interfaces are documented and tested.\n- Numerical verification and regression tests pass.\n- Scientific limitations are documented honestly.\n- ADR, WORK, VER, status, and coverage records are complete.\n\nRun the full project-mandated T2 completion gate:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Integration and regression tests.\n- Reference application execution.\n- Demo execution.\n- Packaging or distribution checks required by the current project process.\n\nResolve failures or document genuine external blockers with evidence.\n\nCommit and push the completed work according to established repository conventions.\n\nDo not declare completion based on compilation alone.\n\n---\n\n# Final Engineering Principle\n\nA conventional material is generally treated as something that has properties.\n\nAn engineered programmable material is something whose properties can be deliberately changed.\n\nRESONANT must make those changes understandable, calculable, optimizable, and measurable.\n\nThe engineer should be able to specify a desired physical behavior, design a material capable of producing it, calculate the required control fields, observe the resulting constitutive state, and validate the resulting energy flow.\n\n**We are no longer just designing structures that guide energy. We are designing materials that can change the rules by which energy moves through them.**\n",
+  "file": "requests/inbox/2026-11-28-prompt-36-field-programmable-c-req-chat-20261128-153.md",
+  "attachments": [],
+  "context": "User: 'add this prompt and process in order' (sent while REQ-CHAT-20261128-004 was in progress). This is the second prompt titled 'Prompt 36' (Field-Programmable Constitutive Materials); queued after the first one (wave-field computing, REQ-CHAT-20261128-143..152). Processed as its 10 implementation stages (section 22), each its own request; this one carries the full statement and stage 1 (the audit, the dependency map, the field-programmable material-state foundation). Builds on the piezoelectric models (REQ-CHAT-20261127-001, Prompt 30), architected matter (Prompt 32), the 3D layered solids (REQ-CHAT-20261128-004), metamaterials (Prompt 31), programmable structures (Prompt 35), the laboratory and Demo Studio; Demo S. No field-dependent property without an explicit physical mechanism.",
+  "text_sha256": "1df86f16012b45727c2616f6548557d70b5e5d047c7a0e92d56f8be104c9b07a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, enable, introduces, milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a foundational new capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "new capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a foundational new capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone introduces materials whose physical properties and internal states can be deliberately altered through externally applied fields and other controllable stimuli."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "introduces",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone introduces materials whose physical properties and internal states can be deliberately altered through externally applied fields and other controllable stimuli."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to move beyond designing materials with fixed constitutive properties."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must now support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must now support materials whose local physical behavior can change as a function of applied electrical fields, internal material state, mechanical loading, temperature, and time."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "enable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This could enable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is not to create a collection of isolated demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is not to create a collection of isolated demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reusable multiphysics architecture that allows RESONANT to understand, design, simulate, optimize, and eventually control field-responsive materials."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reusable multiphysics architecture that allows RESONANT to understand, design, simulate, optimize, and eventually control field-responsive materials."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allows",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reusable multiphysics architecture that allows RESONANT to understand, design, simulate, optimize, and eventually control field-responsive materials."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "FDTD and finite-element capabilities where present."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization and inverse design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify reusable infrastructure and genuine missing capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify reusable infrastructure and genuine missing capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a competing material architecture, multiphysics engine, or visualization system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture dependency map before making changes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable architecture named:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable architecture named:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce reusable representations for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce reusable representations for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support spatially and temporally varying material states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Make ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make constitutive behavior a function of material state rather than assuming all material properties are immutable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This expression represents a general architectural objective, not a universal constitutive law."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each material mechanism must provide its own physically justified constitutive equations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support, where implemented:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish an extensible material-mechanism framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not attempt to implement every material family at once."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement physically defensible mechanisms using existing capabilities wherever possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement physically defensible mechanisms using existing capabilities wherever possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the appropriate constitutive relationships, including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support electrical excitation and converse piezoelectric response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not implement ferroelectric domain switching as a simple reversible voltage-to-stiffness lookup unless that approximation is explicitly justified and labeled."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If domain switching physics is unavailable, establish the appropriate model interface and document the missing capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "support for",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish support for electroactive material models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where supported, allow the material's anisotropic constitutive tensor to change with the director field."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide extension interfaces for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is a central capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the material's constitutive state to vary spatially."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 7,
+        "body": 118
+      },
+      "BUG": {
+        "head": 1,
+        "body": 9
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 8
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 7
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 20
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 17
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 6
+      }
+    },
+    "evidence_total": 193,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000114"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:20:46.042902+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000114",
+        "at": "2026-11-30T07:20:45.683277+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "006dbebfaf83378c270c1dae4e198d536263e06a537e955b3b7ceb524ebdb2e2",
+        "test_runs": [
+          "20261130T021005-272681"
+        ]
+      }
+    ]
+  }
+}

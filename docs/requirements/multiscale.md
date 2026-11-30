@@ -200,3 +200,28 @@ The local fields of a periodic cell under a macroscopic gradient are given
 per voxel (the mean gradient and the flux), with the largest flux and where
 it is. Their averages are the macroscopic gradient and the effective flux.
 *Verification:* `MicrostructureResolution.ALayeredCellReportsItsDimensionsThicknessesAndInterfaces`, `-AStrutLatticeIsResolvedOnlyWithEnoughVoxelsAcrossItsStruts`, `-TheLocalFieldsOfALaminateAreTheSeriesAndParallelFields`, `-TheFieldInsideASphereApproachesTheMaxwellValueAsTheVoxelsShrink`.
+
+### RES-MSC-019 — The elastic stiffness of an RVE as a derivation
+
+The method `rve.elastic-stiffness` derives, from a periodic voxel RVE with
+isotropic phases of the library:
+- the effective stiffness tensor (RES-MECH-024) and its symmetry class;
+- engineering constants, and the isotropic (Hill) average of the tensor;
+- the density, and long-wavelength wave speeds and impedances along the axes,
+  marked quasi-static.
+
+The scalar properties it can assign are Young's modulus and Poisson's ratio by
+component, their isotropic average, and the density. When the tensor is not
+isotropic the document warns that the scalar discards the anisotropy.
+
+Its reliability is stated, never assumed:
+- the resolution of the voxel model (RES-MSC-018);
+- the change of the result with the voxel size, for generated RVEs;
+- the empty phase's stiffness: a stated small share of the stiffest phase's,
+  with the change of the result when it is ten times larger;
+- the energy consistency of the solution.
+
+The document is marked homogenized: it holds no stress or strain inside the
+cell. A phase may be `void`. A uniaxial phase, an RVE that is not periodic and
+a phase without a library material are refused.
+*Verification:* `MultiscaleElastic.TheStiffnessOfALaminateIsTheBackusAverageOfTheLibrarysValues`, `MultiscaleElastic.ALatticeCellWithAnEmptyPhaseAndWhatIsRefused`.

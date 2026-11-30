@@ -244,6 +244,30 @@ Status HarvesterDevice::validate() const
                                    std::to_string(r.width * 1e3).substr(0, 5) + " mm) does not fit in the cavity's back wall of radius " +
                                    std::to_string(h.cavityRadius * 1e3).substr(0, 5) + " mm");
     }
+    if (!cavityResonators.empty()) {
+        if (collector.kind != "helmholtz")
+            return Status::failure("further cantilevers sit in a Helmholtz cavity's back wall: the collector must be 'helmholtz'");
+        double area = r.length * r.width;
+        std::set<std::string> ids = {system.id};
+        for (const auto& c : cavityResonators) {
+            if (Status v = c.validate(); !v)
+                return Status::failure("a further cantilever: " + v.message());
+            if (c.id.empty() || !ids.insert(c.id).second)
+                return Status::failure("every cantilever in the cavity needs its own id");
+            if (!sameValue(c.medium.density, system.medium.density) || !sameValue(c.medium.soundSpeed, system.medium.soundSpeed))
+                return Status::failure("a further cantilever is in the device's medium");
+            if (c.resonator.rootStiffness > 0.0)
+                return Status::failure("a further cantilever is solved rigidly clamped: a support of finite stiffness is not solved with the cavity");
+            if (!c.circuit.linear())
+                return Status::failure("a further cantilever is solved with a linear load: the rectifier is not solved with the cavity");
+            if (0.5 * std::hypot(c.resonator.length, c.resonator.width) > collector.helmholtz.cavityRadius)
+                return Status::failure("the cantilever '" + c.id + "' does not fit in the cavity's back wall");
+            area += c.resonator.length * c.resonator.width;
+        }
+        const double wall = kPi * collector.helmholtz.cavityRadius * collector.helmholtz.cavityRadius;
+        if (area > wall)
+            return Status::failure("the cantilevers' faces together are larger than the cavity's back wall");
+    }
     std::set<int> layers;
     for (const auto& a : architecture) {
         if (a.layer < 0 || a.layer >= int(r.layers.size()))
@@ -276,6 +300,9 @@ json HarvesterDevice::toJson() const
     json src = json::array();
     for (const auto& s : sources)
         src.push_back({{"path", s.path}, {"basis", std::string(toString(s.basis))}, {"source", s.source}});
+    json cavity = json::array();
+    for (const auto& c : cavityResonators)
+        cavity.push_back(c.toJson());
     const auto& h = collector.helmholtz;
     return {{"format", kFormat},
             {"version", 1},
@@ -294,7 +321,8 @@ json HarvesterDevice::toJson() const
             {"structure", {{"kind", structure.kind}, {"parameters", structure.parameters}}},
             {"architecture", arch},
             {"boundary", {{"inflow", boundary.inflow}, {"incidentReference", boundary.incidentReference}, {"interval", boundary.interval}}},
-            {"parameterSources", src}};
+            {"parameterSources", src},
+            {"cavityResonators", cavity}};
 }
 
 Result<HarvesterDevice> HarvesterDevice::fromJson(const json& j)
@@ -348,6 +376,17 @@ Result<HarvesterDevice> HarvesterDevice::fromJson(const json& j)
         d.boundary.inflow = b.value("inflow", d.boundary.inflow);
         d.boundary.incidentReference = b.value("incidentReference", d.boundary.incidentReference);
         d.boundary.interval = b.value("interval", 0.0);
+        for (json further : j.value("cavityResonators", json::array())) {
+            // Their source and medium are the device's.
+            if (further.is_object()) {
+                further["source"] = j.at("system").value("source", json::object());
+                further["medium"] = j.at("system").value("medium", json::object());
+            }
+            auto cs = ElectricBellSystem::fromJson(further);
+            if (!cs.ok())
+                return R::failure("a further cantilever: " + cs.message());
+            d.cavityResonators.push_back(cs.take());
+        }
         for (const json& p : j.value("parameterSources", json::array())) {
             HarvesterParameterSource ps;
             ps.path = p.value("path", std::string());
