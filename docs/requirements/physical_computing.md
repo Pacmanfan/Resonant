@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..024`
+**Owner of:** `RES-PHC-001..030`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -325,3 +325,66 @@ tunable networks and actuator models; when a device's couplings name the connect
 programmable structure (`physicalRef`), the structure's mechanisms are the ones that change them.
 No second reconfiguration engine is introduced.
 *Verification:* `ComputingTopology.ATransitionCostsParametricWorkActuatorEnergySettlingAndMeasurement` (the tunable-network ledger and the actuator model), `tools/check_layering.py`.
+
+### RES-PHC-025 — The references of every operation
+
+A benchmark (REQ-CHAT-20261128-147) runs each of its operations on each of its configurations
+under its stated operating conditions and records which of the four references exist and why
+not: the analytical and digital references from the operation's catalog entry, the simulated
+output from the configuration's backend (with its computation class and solver), and the
+experimental output only where measured datasets are recorded for the configuration (none
+otherwise, stated). The accuracy is the run's comparison with its reference.
+*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference`.
+
+### RES-PHC-026 — Noise through the readout
+
+For an operation with a decoded value, the physical output is measured through the design's
+readout of its channel, with the noise model's sensor, phase, timing and quantization terms added
+to the sensor's own (in quadrature; a quantizer replaces the sensor's), repeated with independent
+seeds: the repeatability (the deviation of the decoded values) against its prediction
+sqrt(2/N) sigma times the decoding factor, the mean and its error, the normalized error
+|mean - reference| / 2 sigma and the output SNR. Excitation noise on an input gives the input's
+SNR and the deviation it adds to the output through the realized transfer. Without a readout of
+the output channel, repeatability and SNR are not computed, and the benchmark says so.
+*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference`.
+
+### RES-PHC-027 — Tolerances and the environment
+
+Component tolerances and coupling variation (the uncertainty model's parameters with their
+distributions, and the noise model's component spreads) are propagated by seeded Monte Carlo
+(the headline's mean, deviation, 95 % interval and range) and by the linear estimate from the
+normalized sensitivities; the two agree where the response is linear in the spreads. An
+environment source changes a parameter at its stated rate over the benchmark's condition span,
+and the headline's drift between the span's ends is reported.
+*Verification:* `ComputingBenchmark.TolerancesAndTheEnvironmentPropagateThroughTheModel` (f0 = sqrt(k/m) / 2 pi: the deviation and the drift against their closed forms).
+
+### RES-PHC-028 — Input perturbations
+
+The headline's change under a perturbation of each input by one percent of its range is
+reported with its derivative.
+*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference`.
+
+### RES-PHC-029 — Distinguishable states, not channel capacity
+
+The number of distinguishable output levels is computed from the measured (simulated)
+repeatability sigma over the output's range: levels equally spaced, decided by the nearest
+level, with the error probability per reading 2 (1 - 1/L) Q(spacing / 2 sigma); the largest L
+whose probability stays at or below the target is reported with its spacing, error probability
+and bits per reading. The figure states its noise model and decision rule and is never a
+Shannon capacity.
+*Verification:* `ComputingBenchmark.DistinguishableLevelsFollowTheirErrorProbability` (the formula against 20 000 seeded decisions).
+
+### RES-PHC-030 — Cost inside a stated system boundary
+
+The latency of an operation is the settling of the network to the operation's tolerance (tau ln(1 /
+tolerance)), the propagation, the readout window and the sensors' latency; the throughput its
+inverse. The energy per operation counts the physical network's supplied power over the
+operation time and every component the boundary includes, each only with a stated figure and its
+source (a power over the operation time, or an energy); a boundary whose components lack figures
+is incomplete and says which. The physical size, the hardware complexity (nodes, couplings,
+channels, sensors, converters), the calibration burden, the readout overhead and the
+reconfiguration overhead between the benchmark's configurations are reported. A digital system's
+latency and energy enter only when the benchmark states them with their source and the boundary is
+complete; otherwise no speed or energy comparison is made. No claim of being faster, cheaper or more
+accurate is made from anything else.
+*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` (an incomplete boundary makes no comparison), `ComputingBenchmark.TolerancesAndTheEnvironmentPropagateThroughTheModel` (the settling time against tau ln(1/tol); a complete boundary with stated digital figures).

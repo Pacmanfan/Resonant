@@ -439,6 +439,20 @@ std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSect
     implement(t[CatalogSection::Decoding], "spectral-features", kStage3, "the features of feature extraction");
     for (const char* id : {"analytical", "digital", "simulated"})
         implement(t[CatalogSection::ReferenceMethod], id, kStage3, "the references of the operations");
+    // REQ-CHAT-20261128-147: the benchmark, noise, precision and capacity.
+    for (const KindSpec& k : std::vector<KindSpec>(t[CatalogSection::Metric]))
+        implement(t[CatalogSection::Metric], k.id, kStage5, "computed by the benchmark from the runs (see its tests)");
+    implement(t[CatalogSection::Noise], "sensor", kStage5, "added in quadrature to the readout's sensor; the repeatability against sqrt(2/N) sigma");
+    implement(t[CatalogSection::Noise], "excitation", kStage5, "the input SNR and its deviation propagated through the realized transfer");
+    implement(t[CatalogSection::Noise], "quantization", kStage5, "the readout's quantizer (2 range / 2^bits)");
+    implement(t[CatalogSection::Noise], "phase", kStage5, "added to the sensor's phase-reference uncertainty");
+    implement(t[CatalogSection::Noise], "timing", kStage5, "added to the sensor's sampling jitter");
+    implement(t[CatalogSection::Noise], "environment", kStage5, "the centre's drift f0 (sqrt(1 + rate span / 2) - sqrt(1 - rate span / 2)) of a resonator");
+    implement(t[CatalogSection::Noise], "component", kStage5, "joins the Monte Carlo: the centre's deviation against the closed form");
+    implement(t[CatalogSection::Uncertainty], "monte-carlo", kStage5, "seeded samples; the deviation against the closed form of f0 = sqrt(k/m) / 2 pi");
+    implement(t[CatalogSection::Uncertainty], "linear", kStage5, "sensitivities times the parameters' deviations against the closed form");
+    for (const char* id : {"excitation", "actuation", "sensing", "digitization", "control", "electronics", "computation", "reconfiguration"})
+        implement(t[CatalogSection::BoundaryComponent], id, kStage5, "counted only with a stated figure and its source");
     return t;
 }
 
