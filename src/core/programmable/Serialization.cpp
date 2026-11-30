@@ -78,8 +78,11 @@ json componentJson(const Component& c)
     for (const MaterialState& m : c.materialStates)
         states.push_back({{"name", m.name}, {"material", materialJson(m.material)}, {"mechanism", m.mechanism}, {"meaning", m.meaning}});
     json parameters = json::object();
-    for (const auto& [key, p] : c.parameters)
+    for (const auto& [key, p] : c.parameters) {
         parameters[key] = {{"value", p.value}, {"unit", p.unit}};
+        if (!p.joint.empty())
+            parameters[key].update({{"joint", p.joint}, {"gain", p.gain}});
+    }
     return {{"id", c.id},
             {"name", c.name},
             {"kind", toString(c.kind)},
@@ -126,7 +129,7 @@ Component readComponent(const json& j)
             {m.at("name").get<std::string>(), readMaterial(m.value("material", json())), m.value("mechanism", ""), m.value("meaning", "")});
     const json parameters = j.value("parameters", json::object());
     for (const auto& [key, p] : parameters.items())
-        c.parameters[key] = {p.at("value").get<double>(), p.value("unit", "")};
+        c.parameters[key] = {p.at("value").get<double>(), p.value("unit", ""), p.value("joint", ""), p.value("gain", 0.0)};
     c.stowMechanism = j.value("stowMechanism", "");
     c.sceneObject = j.value("sceneObject", "");
     c.createdIn = j.value("createdIn", 0);
@@ -137,7 +140,8 @@ json jointJson(const Joint& j)
 {
     return {{"id", j.id},         {"name", j.name},   {"kind", toString(j.kind)}, {"parent", j.parent},
             {"child", j.child},   {"anchor", transformJson(j.anchor)},            {"axis", vec(j.axis)},
-            {"lower", j.lower},   {"upper", j.upper}, {"mechanism", j.mechanism}};
+            {"lower", j.lower},   {"upper", j.upper}, {"friction", j.friction}, {"damping", j.damping},
+            {"mechanism", j.mechanism}};
 }
 
 Joint readJoint(const json& j)
@@ -152,6 +156,8 @@ Joint readJoint(const json& j)
     x.axis = readVec(j.value("axis", json()), Vec3::UnitZ());
     x.lower = j.value("lower", 0.0);
     x.upper = j.value("upper", 0.0);
+    x.friction = j.value("friction", 0.0);
+    x.damping = j.value("damping", 0.0);
     x.mechanism = j.value("mechanism", "");
     return x;
 }
@@ -359,7 +365,18 @@ Result<Structure> structureFromJson(const json& document)
                                                for (json& c : d["connections"])
                                                    c["restLength"] = 0.0;
                                            return Status::success();
-                                       }}};
+                                       }},
+                                      // 2 -> 3: joint friction and damping (none in a version-2 structure).
+                                      {2, [](json& d) {
+                                           if (d.contains("joints") && d["joints"].is_array())
+                                               for (json& j : d["joints"]) {
+                                                   j["friction"] = 0.0;
+                                                   j["damping"] = 0.0;
+                                               }
+                                           return Status::success();
+                                       }},
+                                      // 3 -> 4: parameters may be driven by a joint (none in a version-3 structure).
+                                      {3, [](json&) { return Status::success(); }}};
     json migrated = document;
     std::vector<std::string> notes;
     if (Status st = migrateDocument(migrated, steps, kSchemaVersion, notes); !st)

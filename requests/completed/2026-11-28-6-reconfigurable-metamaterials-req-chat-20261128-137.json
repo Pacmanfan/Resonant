@@ -1,0 +1,201 @@
+{
+  "request_id": "REQ-CHAT-20261128-137",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:35-05:00",
+  "created_utc": "2026-11-28T16:53:35+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 6. Reconfigurable metamaterials\n\nExtend the metamaterial infrastructure from Milestone 31.\n\nThe objective is to support metamaterials whose effective behavior can be changed through physical reconfiguration.\n\nPrioritize acoustic and mechanical metamaterials.\n\nPotential architectures include:\n\n- Switchable resonant inclusions.\n- Rotating unit cells.\n- Repositionable internal masses.\n- Variable unit-cell geometry.\n- Adjustable internal stiffness.\n- Switchable mechanical coupling.\n- Reconfigurable lattice orientation.\n- Adjustable resonator spacing.\n- Variable boundary conditions.\n- Reconfigurable defect structures.\n\n## 6.1 Unit-cell state model\n\nA metamaterial unit cell must have a defined configuration state.\n\nIts state should include:\n\n- Geometry.\n- Internal resonators.\n- Material assignments.\n- Connection topology.\n- Boundary conditions.\n- Actuator positions.\n- Dynamic properties.\n\nAllow multiple validated configurations of the same unit-cell design.\n\n## 6.2 Configuration-dependent dispersion\n\nWhere the underlying periodic solver supports it, calculate dispersion relations for each configuration.\n\nCompare:\n\n- Band structures.\n- Bandgap locations.\n- Bandgap widths.\n- Propagation modes.\n- Group velocity.\n- Direction-dependent behavior.\n- Defect modes.\n\nShow how a physical configuration change alters the calculated dispersion.\n\nDo not infer dispersion changes from visual geometry alone.\n\n## 6.3 Finite-structure validation\n\nA change in unit-cell dispersion does not automatically establish how a finite device behaves.\n\nWhere feasible, validate reconfigured metamaterial designs using finite structures.\n\nCalculate:\n\n- Transmission.\n- Reflection.\n- Scattering.\n- Localization.\n- Wave redirection.\n- Focusing.\n- Energy distribution.\n\nExplicitly report when a result is based on an infinite periodic approximation rather than a finite structure.\n\n---\n\n# 7. Programmable waveguides and wave-field routing\n\nCreate a reusable framework for physically reconfigurable wave propagation paths.\n\nThe initial implementation should focus on acoustic and mechanical waves.\n\nSupport structures whose physical configuration can alter the propagation path.\n\nExamples include:\n\n- Adjustable acoustic channels.\n- Switchable waveguide branches.\n- Reconfigurable resonant paths.\n- Variable-aperture structures.\n- Mechanically redirected waveguides.\n- Switchable reflective boundaries.\n- Reconfigurable acoustic cavities.\n- Networks of coupled resonant channels.\n\nThe system should allow the user to define a desired propagation configuration and calculate the resulting physical response.\n\n## 7.1 Wave routing\n\nSupport a routing graph where branches can be enabled, disabled, or physically reconfigured.\n\nThe application must calculate:\n\n- Input and output fields.\n- Transmission through each route.\n- Reflection at interfaces.\n- Energy distribution.\n- Attenuation.\n- Cross-coupling.\n- Interference between paths.\n\nDo not represent wave routing as a purely logical switch when the actual mechanism changes geometry or boundary conditions.\n\n## 7.2 Reconfiguration comparison\n\nProvide side-by-side comparisons of the same structure in different configurations.\n\nDisplay the actual calculated field and transmission behavior.\n\nA user should be able to see how one physical system performs multiple functions through different configurations.",
+  "file": "requests/inbox/2026-11-28-6-reconfigurable-metamaterials-req-chat-20261128-137.md",
+  "attachments": [],
+  "context": "Stage 5 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Reconfigurable wave structures. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "23aa3bbefb5c79f269a9a59559b82e4caab5543bed7203d72a414e9f9b874f5c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the metamaterial infrastructure from Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the metamaterial infrastructure from Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to support metamaterials whose effective behavior can be changed through physical reconfiguration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Its state should include:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple validated configurations of the same unit-cell design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable framework for physically reconfigurable wave propagation paths."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable framework for physically reconfigurable wave propagation paths."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable framework for physically reconfigurable wave propagation paths."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support structures whose physical configuration can alter the propagation path."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The system should allow the user to define a desired propagation configuration and calculate the resulting physical response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support a routing graph where branches can be enabled, disabled, or physically reconfigured."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide side-by-side comparisons of the same structure in different configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A user should be able to see how one physical system performs multiple functions through different configurations."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 11
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 3
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 20,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000113"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T06:24:12.033145+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000113",
+        "at": "2026-11-30T06:24:04.662124+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8516cfd0a6796c088f92be6d50b8e90d94756892a2920a4bde670c789bb13fc1",
+        "test_runs": [
+          "20261130T011200-3946250"
+        ]
+      }
+    ]
+  }
+}

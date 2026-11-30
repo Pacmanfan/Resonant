@@ -1,0 +1,185 @@
+{
+  "request_id": "REQ-CHAT-20261128-073",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:22-05:00",
+  "created_utc": "2026-11-28T16:37:22+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XI \u2014 TESTING AND ACCEPTANCE\n\nImplement comprehensive tests.\n\n## 11.1 Physics tests\n\nTest:\n\n- Acoustic source behavior.\n- Acoustic-to-mechanical loading.\n- Mechanical resonance.\n- Piezoelectric constitutive relationships.\n- Electrode boundary conditions.\n- Electrical circuit response.\n- Two-way coupling where implemented.\n- Energy transfer.\n\n## 11.2 Energy tests\n\nVerify:\n\n- Conservation.\n- Internal transfer accounting.\n- Stored energy.\n- Dissipation.\n- Useful output.\n- Conversion efficiency.\n- Residual reporting.\n\n## 11.3 Integration tests\n\nTest the complete reference configuration from acoustic excitation through electrical load.\n\nTest multiple frequencies and electrical loads.\n\nTest transient and frequency-domain cases where supported.\n\n## 11.4 Visualization tests\n\nVerify that:\n\n- Acoustic field data reaches the renderer.\n- Mechanical displacement matches solver output.\n- Piezoelectric fields match computed quantities.\n- Electrical plots match circuit results.\n- All views share a consistent simulation timeline.\n\n## 11.5 Demonstration tests\n\nRun The Electric Bell through Demo Studio.\n\nVerify:\n\n- Every presentation step.\n- Camera transitions.\n- Visualization transitions.\n- Numerical callouts.\n- Timeline synchronization.\n- Screenshots.\n- Video export.\n- Recording manifest.\n\n## 11.6 Regression tests\n\nRun all relevant existing tests.\n\nPreserve all previous demonstration functionality.\n\n---\n\n# PART XII \u2014 ENGINEERING GOVERNANCE\n\nUse the established request-management framework.\n\nBreak implementation into independently verifiable requests.\n\nSuggested implementation order:\n\n1. Physical model architecture and requirements.\n2. Acoustic excitation and boundary coupling.\n3. Mechanical resonator reference model.\n4. Piezoelectric constitutive model.\n5. Electrical load and circuit coupling.\n6. Coupled solver integration.\n7. Energy accounting.\n8. Analytical validation.\n9. Spatially resolved extensions where feasible.\n10. Parameter exploration.\n11. Optimization integration.\n12. Visualization integration.\n13. Electric Bell workspace.\n14. Demo Studio presentation sequence.\n15. Video production.\n16. Experimental comparison.\n17. Documentation and final audits.\n\nFollow the established T2 verification requirements:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Completion gate.\n\nCommit and push completed requests according to project conventions.\n\nCreate appropriate ADR, WORK, and VER records.\n\nUpdate:\n\n- IMPLEMENTATION_STATUS.md.\n- DEMO_CATALOG.md.\n- Scientific model documentation.\n- User documentation.\n- Validation documentation.\n\nRecord all limitations.\n\nDo not mark the milestone complete merely because the demonstration video exists.\n\nThe physics, verification, and demonstration must all pass their respective acceptance criteria.\n\n---\n\n# FINAL ACCEPTANCE CRITERIA\n\nMilestone 30 is complete when:\n\n1. A reusable acoustic-to-mechanical-to-piezoelectric-to-electrical conversion architecture exists.\n2. A reference Electric Bell physical configuration is operational.\n3. Acoustic excitation produces a physically meaningful mechanical response.\n4. Mechanical response produces electrical output through a piezoelectric model.\n5. Electrical loading influences the response wherever two-way coupling is claimed.\n6. The electrical output is connected to a real modeled circuit or load.\n7. Energy transfer is accounted for across the modeled domains.\n8. Conservation residuals are calculated and reported.\n9. Analytical reference tests pass.\n10. Numerical convergence is demonstrated for the applicable models.\n11. The visualization engine displays actual physical fields.\n12. The Electric Bell workspace is integrated into the application.\n13. Parameter exploration is operational.\n14. The Electric Bell demonstration runs through Demo Studio.\n15. A complete demonstration video can be generated.\n16. The exported video has an accompanying reproducibility manifest.\n17. Experimental comparison is supported where suitable measurements exist.\n18. Scientific limitations and model fidelity are visible to the user.\n19. Existing regression tests pass.\n20. Documentation and evidence are complete.",
+  "file": "requests/inbox/2026-11-28-part-xi-testing-and-acceptance-req-chat-20261128-073.md",
+  "attachments": [],
+  "context": "Step 17 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Documentation and final audits. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "a075104779383f992a7f98137d35c7f5866971e78ae770ca6be5ad74fb9e0bd3",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement comprehensive tests."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the established request-management framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Coupled solver integration."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Visualization integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create appropriate ADR, WORK, and VER records."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not mark the milestone complete merely because the demonstration video exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "acceptance criteria",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The physics, verification, and demonstration must all pass their respective acceptance criteria."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Milestone 30 is complete when:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable acoustic-to-mechanical-to-piezoelectric-to-electrical conversion architecture exists."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 8
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 28,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000104"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T06:03:19.323463+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000104",
+        "at": "2026-11-30T06:03:18.987650+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "778cf220580f8d84f774013b217707a8f14ff884723e9bbeb94ababcff246678",
+        "test_runs": [
+          "20261130T003047-3548555"
+        ]
+      }
+    ]
+  }
+}

@@ -68,6 +68,17 @@ public:
     // with frames.json tying each frame to its time and step (REQ-CHAT-20261128-011).
     void setFrameRate(double framesPerSecond) { frameRate_ = framesPerSecond; }
     double frameRate() const { return frameRate_; }
+    // The clock the frames of the next runs follow (RES-DEMO-019). Wall (the default): a timer takes
+    // them at the rate, each stamped with the time it was taken. Frames: the frame scheduler - frame
+    // k is at k / rate on the run's clock, the next one is taken only when the previous one is saved,
+    // calculations take no time on that clock, holds and animations are counted in frames and the
+    // narration is not played aloud (it is in the video's sound track): the same configuration gives
+    // the same frames, on any machine, however slowly it renders them.
+    void setClock(resonant::demo::RecordingClock clock) { clock_ = clock; }
+    resonant::demo::RecordingClock clock() const { return clock_; }
+    // The frames captured so far in this run and the time on the run's clock.
+    int framesCaptured() const { return static_cast<int>(frameIndex_.size()); }
+    double runSeconds() const;
     // The caption the running step shows (with its provenance), empty between steps.
     QString currentCaption() const { return caption_; }
 
@@ -129,6 +140,8 @@ signals:
     void libraryReloaded();
     void narrationChanged(int index, const QString& text, const QString& provenance);
     void tourFinished(const QString& status, const QString& message);
+    // A frame was saved (its index in frames/frames.json and its time on the run's clock).
+    void frameCaptured(int index, double seconds);
 
 private:
     enum class Wait { None, Jobs, Python, Presenter, Narration, Video, Animation };
@@ -184,6 +197,17 @@ private:
     resonant::Status doExport(const nlohmann::json& p, const resonant::demo::DemoStep& step, nlohmann::json& result);
     void captureFrame(bool final = false);
     void finishFrames();
+    // The frame scheduler (RES-DEMO-019): whether the frames follow the frame clock in this run, the
+    // scheduler's tick, the holds it counts in frames, and what a run depends on.
+    bool frameClocked() const { return clock_ == resonant::demo::RecordingClock::Frames && frameRate_ > 0.0; }
+    void frameTick();
+    void nextAfterFrame();
+    void startHold(double seconds);
+    void stopHold();
+    double clockAt(std::chrono::steady_clock::time_point t) const;
+    nlohmann::json cameraPose() const;
+    void noteKeyframes(const resonant::demo::DemoStep& step);
+    void writeReproduction();
     bool beginRun(const nlohmann::json& p, QString& error);
     bool beginWorkflow(const nlohmann::json& p, QString& error);
     bool beginPython(const nlohmann::json& p, QString& error);
@@ -221,6 +245,17 @@ private:
     size_t consoleMark_ = 0;
     double frameRate_ = 0.0;
     QTimer frameTimer_;
+    resonant::demo::RecordingClock clock_ = resonant::demo::RecordingClock::Wall;
+    resonant::demo::FrameClock frameClock_;
+    QTimer frameTick_;               // the frame scheduler's
+    double stepStartSeconds_ = 0.0;  // when the running step began, on the run's clock
+    long long stepFirstFrame_ = 0;   // the frame clock when it began: a step is in at least one frame
+    bool owesFrame_ = false;         // the step is done and its frame is still to be taken
+    double holdUntil_ = -1.0;        // a hold counted in frames ends here (frame clock)
+    QSet<QString> resultsBefore_;    // the results that existed when the run began (their solvers are not the run's)
+    nlohmann::json keyframes_ = nlohmann::json::array();      // the camera after each step that moved it
+    nlohmann::json visualization_ = nlohmann::json::array();  // the visualization settings each step made
+    nlohmann::json datasets_ = nlohmann::json::array();       // the files the run read
     std::chrono::steady_clock::time_point runStart_;
     nlohmann::json frameIndex_ = nlohmann::json::array();
     QSize frameSize_;  // every frame has the window's size at the start of the run

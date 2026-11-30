@@ -20,6 +20,7 @@ resonant --run-tour standard-tour --demo-video --demo-output ~/recordings
 | `--demo-frames <fps>` | the frame rate (30 with `--demo-video` when not given) |
 | `--run-tour <id>` | every stop of a tour, and with `--demo-video` one joined video |
 | `--demo-composition workspace` / `presentation` | the whole window, or the clean layout (viewport, narration, callouts and only the panels a step shows) |
+| `--demo-clock wall` / `frames` | frames taken by a timer at the time they were taken (the default), or by the frame scheduler at k / fps: the same frames on every run ("Deterministic recording") |
 | `--demo-output <folder>` | where run folders are written |
 
 **External programs**, used when installed and never bundled:
@@ -56,8 +57,9 @@ viewport draws them, at the capture rate.
 
 **Timing.** A frame is placed at the time it was captured and a clip at the
 time its step began, so voice and picture agree even when a busy step delayed
-a capture. Check a recording on the machine that made it: a loaded machine
-captures fewer distinct frames.
+a capture. On the wall clock, check a recording on the machine that made it: a
+loaded machine captures fewer distinct frames. On the frame clock every frame
+is rendered, however long it takes.
 
 ## Set up
 
@@ -80,7 +82,9 @@ resonant --run-demo demo-b-acoustic-focusing --presenter --window-size 1920x1080
 - **Repeatability**: the same demonstration from a clean start calculates the
   same values; the run manifest records the profile and sequence versions,
   the application version, the project's SHA-256, the solver settings, every
-  step's outcome, result and time, screenshots and notes.
+  step's outcome, result and time, screenshots and notes. With
+  `--demo-clock frames` the frames are the same too ("Deterministic
+  recording").
 
 ## Frames at a fixed rate
 
@@ -109,6 +113,81 @@ ffmpeg -framerate 30 -i frames/frame-%06d.png -c:v libx264 -pix_fmt yuv420p demo
 
 A 60-90 second flagship needs 1 800-2 700 frames at 30 per second. The scenarios
 and what each still needs are in `DEMO_SCENARIOS.md`.
+
+## Deterministic recording (RES-DEMO-019)
+
+```bash
+resonant --run-demo demo-b-acoustic-focusing --demo-video --demo-clock frames \
+         --demo-composition presentation --window-size 1920x1080 --demo-output ~/recordings
+resonant --compare-demo-runs ~/recordings/<first run folder> ~/recordings/<second run folder>
+```
+
+**The frame clock.** With `--demo-clock frames` the frame scheduler takes the
+frames. Frame k is at k / fps, and the next frame is taken only when the
+previous one is saved:
+- a calculation takes no time on the clock: the picture waits for its result;
+- a narration holds its step for a whole number of frames, and a delay or a
+  pause is counted in frames too;
+- the Living Wave Engine's playback and the phase animation of a field move by
+  one frame's playback time per frame, from phase zero at the start;
+- every step is in at least one frame;
+- the narration is not played aloud during the run: the clips are placed in
+  the video's sound track at their times on the clock;
+- rendering takes no time from a step's limit.
+
+A machine slower than real time therefore renders the same frames, later.
+Nothing is dropped: the video plays at the rate, whatever the machine's speed.
+`frames: N on the frame clock (S s of picture), rendered in W s` is printed at
+the end.
+
+**The reproduction record.** `run-manifest.json` has a `reproduction` entry
+with what the run depends on:
+
+| Entry | Content |
+|---|---|
+| `clock` | `frames`, `wall` or `none`, the rate, what it means |
+| `configuration` | the sequence (id, version, SHA-256 of its content), the profile's SHA-256, the project file and its SHA-256, composition, pacing, voice, frame size |
+| `application` | name, version, Qt version, compiler, the build (a bundle's commit, else "development build") |
+| `solvers` | every solver that calculated a result in the run: domain, solver id, version, number of results, backend (full-wave) |
+| `datasets` | the files the run read (project, experiment data, supplied narration and sounds) with their SHA-256, and the datasets the profile names |
+| `seeds` | every seed in the project, by its path |
+| `camera`, `visualization` | the camera after each step that moved it; the visualization settings each step made |
+| `timing` | frames, the picture's duration, the wall time it took (not compared) |
+| `nondeterminism` | where another run can still differ |
+
+On the frame clock `frames/frames.json` also gives each frame its camera, the
+SHA-256 of its pixels and, while the wave experiment is shown, the simulated
+time.
+
+**Comparing two runs.** `--compare-demo-runs <first> <second>` reads both run
+folders and prints what differs. It compares:
+- the frames: their number, and each frame's time, step, caption, views,
+  camera, simulated time and picture;
+- the reproduction record, except its timing;
+- each step's outcome, result and narration.
+
+Dates, durations on the machine and speed measurements (`elapsedSeconds`,
+`solverSeconds`, `cellUpdatesPerSecond`, ..., and a panel's summary line such
+as `Solver time=0.031 s`) are not compared. The command
+exits with 0 when the second run reproduces the first, 1 when it does not and
+2 when a folder has no manifest. Recordings on the wall clock are compared
+too, but their frames carry no picture fingerprint, so they are never shown to
+be the same.
+
+**What can still differ**, and is said in the record when it applies:
+
+| Source | Why |
+|---|---|
+| the wall clock | frames are taken when the machine is ready |
+| dates, durations, speed | they are the machine's, recorded for information |
+| a panel that shows how long a calculation took, or the progress of one running in the background | its numbers change the panel's pixels |
+| a `python` step | it runs the user's code |
+| an experiment run | a live measurement is never the same twice |
+| a full-wave calculation on the GPU | it rounds differently from the processor; the backend is recorded with each result |
+| a configured voice engine | it may speak a line differently each time it synthesizes it; a cached line is the same clip |
+| the starting state | the first frame shows the window as the run found it: start from a fresh application, as `--run-demo` does |
+
+Object ids that a step creates are random, and never part of a result.
 
 ## Exported numbers
 
@@ -151,3 +230,6 @@ video holds that frame. One second of the video is then one second of
 playback, segments last as long as the sequence says, and the rate the overlay
 states is the video's. A machine that captures slowly gives fewer distinct
 frames, not a slower wave. See `docs/demos/LIVING_WAVE_ENGINE.md`.
+With `--demo-clock frames` (RES-DEMO-019) every frame is rendered instead:
+frame k is at k / fps and the playback moves by exactly `1 / fps` per frame,
+so no state is skipped, however slowly the machine draws.

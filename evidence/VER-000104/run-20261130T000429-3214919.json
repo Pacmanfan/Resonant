@@ -1,0 +1,229 @@
+{
+ "run_id": "20261130T000429-3214919",
+ "runner_version": 2,
+ "started_at": "2026-11-30T05:08:56.110880+00:00",
+ "wall_seconds": 266.7,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md",
+ "changed": [
+  "DECISIONS.md",
+  "docs/decisions/ADR-000204-technology-stack-and-dual-build-system.md",
+  "docs/decisions/ADR-000277-cmake-verified-periodically-on-master.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/application_foundation.md",
+  "requests/inbox/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.json",
+  "requests/inbox/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md",
+  "requests/processing/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.json",
+  "requests/processing/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md",
+  "scripts/test_manifest.json",
+  "work/active/WORK-000106-cmake-verified-periodically-on-master-no.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "a629d847744246da3966041438db641a7a951fef",
+ "describe": "a629d84",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 4,
+  "diff_sha256": "dbf8c478974dcb19dda388c88e14e0b86459c90df2935ecc7ab9c8db08c11d36",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "03b34babd7f3e27ad630738f4f0dc97a0f7c7bb470380a646e970c455fbd8865",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant/build/debug",
+ "jobs": 8,
+ "host": "dev",
+ "request": "2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md",
+ "request_fingerprint": "b19d309265d228f53b6abc05fea6dd86d20a671a5180c2462457d044f4d76011",
+ "request_code_paths": [
+  "scripts/test_manifest.json"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11654650396667421,
+   "wall": 0.11654650396667421,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.6963010639883578,
+   "wall": 1.6963010639883578,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000106"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.32191440113820136,
+   "wall": 0.32191440113820136,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000106"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11552598187699914,
+   "wall": 0.11552598187699914,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000106"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "scripts",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 266.6856300870422,
+   "wall": 266.6856300870422,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input scripts/test_manifest.json",
+    "requested by WORK-000106"
+   ],
+   "command": "python3 -m unittest discover -s scripts/tests",
+   "status": "PASS"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261129T235941-3135198 (2026-11-30T05:04:13)"
+   ],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/29-3214919/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.7,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/29-3214919/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.32,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/29-3214919/005/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/29-3214919/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "scripts/unit",
+   "status": "PASS",
+   "seconds": 266.69,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/29-3214919/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261129T235941-3135198 (2026-11-30T05:04:13)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}
