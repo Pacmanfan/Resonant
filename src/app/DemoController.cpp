@@ -32,6 +32,7 @@
 #include "ResourcePaths.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
+#include "render/Renderer.h"
 #include "BellPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
@@ -44,8 +45,11 @@
 
 #include <QApplication>
 #include <QCryptographicHash>
+#include <QElapsedTimer>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QOpenGLContext>
+#include <QOpenGLFunctions>
 #include <cmath>
 #include <map>
 #include <QDir>
@@ -247,6 +251,11 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     manifestPath_.clear();
     // The narration clips are ready before the run's clock starts: preparing them is not part of the picture.
     prepareNarration();
+    status_ = RecordingStatus{};
+    renderMsTotal_ = renderMsMax_ = 0.0;
+    progress_ = EncoderProgress{};
+    progressPending_.clear();
+    packagePath_.clear();
     // A presentation composition: the clean layout without the presenter's own bar, for this run.
     compositionApplied_ = false;
     if (composition_ == Composition::Presentation && !window_.presenterMode()) {
@@ -256,6 +265,23 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
         for (int k = 0; k < 3; ++k)
             QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);  // laid out before the first frame
     }
+    // A recording is made at its picture's size: the window is made that size for the run (RES-DEMO-020),
+    // after the composition (the panels of the whole workspace keep a window taller than 1080 pixels).
+    restoreSize_ = QSize();
+    const bool recording = video_ || frameRate_ > 0.0;
+    if (recording && recordingSize_.isValid() && window_.size() != recordingSize_ && !tourActive_) {
+        restoreSize_ = window_.size();
+        window_.resize(recordingSize_);
+        QElapsedTimer settling;  // the window system confirms a new size when it is ready
+        settling.start();
+        while (window_.size() != recordingSize_ && settling.elapsed() < 1000)
+            QApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 20);
+        for (int k = 0; k < 3; ++k)
+            QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);  // laid out at that size
+    }
+    if (recording && recordingSize_.isValid() && window_.size() != recordingSize_)
+        noteRecordingError(QStringLiteral("the window could not be made %1 x %2 (it is %3 x %4): the frames have the window's size")
+                               .arg(recordingSize_.width()).arg(recordingSize_.height()).arg(window_.width()).arg(window_.height()));
     if (video_ && frameRate_ <= 0.0) {
         frameRate_ = 30.0;  // a video needs frames
         frameRateFromVideo_ = true;
@@ -283,11 +309,16 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             window_.acoustics().setFrameLocked(true);
             window_.mechanics().setFrameLocked(true);
             window_.waveAnimation().setFrameLocked(true);
+            window_.bellPresentation().setFrameLocked(true);
+            status_.recording = true;
+            status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
             frameTick_.start(0);
         } else {
             frameTimer_.setTimerType(Qt::PreciseTimer);
             frameTimer_.start(static_cast<int>(std::lround(1000.0 / frameRate_)));
+            status_.recording = true;
+            status_.targetFrames = estimateFrames();
             captureFrame();
         }
     }
@@ -604,6 +635,7 @@ void DemoController::finishRun(const QString& status, const QString& message)
     run_.finishedUtc = utcNowIso8601();
     finishFrames();
     writeReproduction();
+    recordRecording();
     if (!caption_.isEmpty())
         window_.statusBar()->clearMessage();
     caption_.clear();
@@ -622,6 +654,15 @@ void DemoController::concludeRun()
         frameRate_ = 0.0;
         frameRateFromVideo_ = false;
     }
+    if (restoreSize_.isValid()) {
+        window_.resize(restoreSize_);  // the size the recording took the window from, before its panels come back
+        QElapsedTimer settling;
+        settling.start();
+        while (window_.size() != restoreSize_ && settling.elapsed() < 1000)
+            QApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 20);
+        restoreSize_ = QSize();
+    }
+    status_.recording = status_.encoding = false;
     if (compositionApplied_) {
         window_.setPresenterMode(false);  // the user's layout comes back
         compositionApplied_ = false;
@@ -629,10 +670,13 @@ void DemoController::concludeRun()
     // The field animations follow their own timers again (RES-DEMO-019).
     window_.acoustics().setFrameLocked(false);
     window_.mechanics().setFrameLocked(false);
+    window_.bellPresentation().setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
     exportManifest(manifestPath_);
+    writePackage();  // after the manifest it copies; it records itself in the manifest
+    emit recordingProgress();
     logInfo("demo", "finished " + run_.sequenceId + ": " + run_.status + (message.isEmpty() ? "" : " - " + message.toStdString()));
     emit runFinished(status, message);
     emit stateChanged();
@@ -1163,6 +1207,8 @@ void DemoController::captureFrame(bool final)
         return;
     const int index = static_cast<int>(frameIndex_.size());
     const QString name = QStringLiteral("frame-%1.png").arg(index, 6, 10, QLatin1Char('0'));
+    QElapsedTimer drawn;  // drawing and saving this frame (RES-DEMO-020)
+    drawn.start();
     QImage image = window_.grab().toImage();
     if (image.size() != frameSize_ && frameSize_.isValid()) {
         // A video needs one frame size: a window that changed size is scaled into the first frame's size, centred.
@@ -1174,7 +1220,14 @@ void DemoController::captureFrame(bool final)
         painter.end();
         image = canvas;
     }
-    image.save(QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/") + name));
+    const QString path = QDir(runDirectory_).absoluteFilePath(QStringLiteral("frames/") + name);
+    if (!image.save(path))
+        noteRecordingError(QStringLiteral("frame %1 could not be saved (is the disk full?)").arg(index));
+    const double drawing = static_cast<double>(drawn.nsecsElapsed()) * 1e-6;
+    status_.renderMilliseconds = drawing;
+    renderMsTotal_ += drawing;
+    renderMsMax_ = std::max(renderMsMax_, drawing);
+    status_.outputBytes += QFileInfo(path).size();
     const bool clocked = frameClocked();
     const double t = clocked ? frameClock_.now() : std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
     const std::string stepId = index_ < 0 ? std::string("start") : index_ >= stepCount() || final ? std::string("end") : sequence_.steps[static_cast<size_t>(index_)].id;
@@ -1206,7 +1259,12 @@ void DemoController::captureFrame(bool final)
     frameIndex_.push_back(frame);
     if (clocked)
         frameClock_.tick();
+    status_.frame = static_cast<int>(frameIndex_.size());
+    status_.pictureSeconds = t;
+    status_.recordingSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
+    status_.simulationSeconds = frame.contains("simulationSeconds") ? frame["simulationSeconds"].get<double>() : -1.0;
     emit frameCaptured(index, t);
+    emit recordingProgress();
 }
 
 void DemoController::finishFrames()
@@ -1277,7 +1335,8 @@ void DemoController::frameTick()
         frameTick_.start(0);
         return;
     }
-    const bool playing = wait_ == Wait::Animation && animation.segmentActive();
+    BellPresentationController& bell = window_.bellPresentation();
+    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive());
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
         return;
@@ -1286,8 +1345,10 @@ void DemoController::frameTick()
     // clock the action moves only frame by frame.
     const int limitLeft = timeout_.isActive() ? timeout_.remainingTime() : -1;
     const double frame = 1.0 / frameRate_;
-    if (playing)
+    if (playing && animation.segmentActive())
         animation.advance(frame);
+    if (playing && bell.segmentActive())
+        bell.advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
@@ -1336,6 +1397,304 @@ void DemoController::noteKeyframes(const DemoStep& step)
     for (const StepSound& sound : step.sounds)
         if (!sound.file.empty())  // a computed sound is this run's output (its step records it), not a dataset read
             datasets_.push_back({{"role", "supplied sound: " + sound.label}, {"file", sound.file}, {"sha256", sha256OfFile(resolve(qs(sound.file)).toStdString())}});
+}
+
+// --- recording quality, diagnostics and the package (RES-DEMO-020) ----------------------------
+
+void DemoController::setRecordingProfile(const RecordingProfile* profile)
+{
+    // A profile's settings at once; null: the defaults again (no frames unless a video asks for them).
+    recordingProfile_ = profile ? std::optional<RecordingProfile>(*profile) : std::nullopt;
+    frameRate_ = profile ? profile->fps : 0.0;
+    clock_ = profile ? recordingClockFromString(profile->clock).value_or(RecordingClock::Wall) : RecordingClock::Wall;
+    composition_ = profile && profile->composition == "presentation" ? Composition::Presentation : Composition::Workspace;
+    encoding_ = profile ? profile->encoder : EncoderSettings{};
+    recordingSize_ = profile ? QSize(profile->width, profile->height) : QSize();
+    setRenderQuality(profile ? profile->renderQuality : std::string("standard"));
+}
+
+void DemoController::setRenderQuality(const std::string& quality)
+{
+    if (volumeSamplesFor(quality) == 0)
+        return;
+    renderQuality_ = quality;
+    window_.waveAnimation().setRaySamples(volumeSamplesFor(quality));
+}
+
+QString DemoController::commandLine() const
+{
+    // The command line that runs this demonstration again with these settings, unattended.
+    QStringList a = {QStringLiteral("resonant")};
+    if (run_.tour.contains("id"))
+        a << QStringLiteral("--run-tour") << qs(run_.tour.value("id", std::string()));
+    else
+        a << QStringLiteral("--run-demo") << qs(run_.profileId.empty() ? run_.sequenceId : run_.profileId);
+    if (recordingProfile_)
+        a << QStringLiteral("--recording-profile") << qs(recordingProfile_->id);
+    if (video_)
+        a << QStringLiteral("--demo-video") << QStringLiteral("--demo-voice") << (voice_ ? QStringLiteral("auto") : QStringLiteral("off"));
+    if (frameRate_ > 0.0)
+        a << QStringLiteral("--demo-frames") << QString::number(frameRate_);
+    a << QStringLiteral("--demo-clock") << qs(std::string(toString(clock_))) << QStringLiteral("--demo-composition")
+      << (composition_ == Composition::Presentation ? QStringLiteral("presentation") : QStringLiteral("workspace"));
+    const QSize size = frameSize_.isValid() ? frameSize_ : window_.size();
+    a << QStringLiteral("--window-size") << QStringLiteral("%1x%2").arg(size.width()).arg(size.height());
+    if (video_) {
+        if (encoding_.bitrateKbps > 0)
+            a << QStringLiteral("--demo-bitrate") << QString::number(encoding_.bitrateKbps);
+        else
+            a << QStringLiteral("--demo-crf") << QString::number(encoding_.crf);
+        a << QStringLiteral("--demo-preset") << qs(encoding_.preset);
+    }
+    a << QStringLiteral("--demo-antialiasing") << QString::number(render::viewportSamples());
+    if (package_)
+        a << QStringLiteral("--demo-package");
+    a << QStringLiteral("--demo-output") << QStringLiteral("<folder>");
+    return a.join(QLatin1Char(' '));
+}
+
+int DemoController::estimateFrames() const
+{
+    // About how many frames the run takes: every step one, a narrated step its hold, an animation its
+    // segment. On the wall clock a calculation adds frames, so it is an estimate there.
+    if (frameRate_ <= 0.0)
+        return 0;
+    const FrameClock clock(frameRate_);
+    const double scale = window_.waveAnimation().segmentTimeScale();
+    long long frames = 2;  // the first and the last
+    for (int k = 0; k < stepCount(); ++k) {
+        const DemoStep& s = sequence_.steps[static_cast<size_t>(k)];
+        long long step = 1;
+        if (s.action == "animate" && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
+            step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / scale));
+        if (pacing_ == Pacing::FollowNarration && hasNarration(k))
+            step = std::max(step, clock.framesFor(holdSeconds(k)));
+        frames += step;
+    }
+    return static_cast<int>(frames);
+}
+
+void DemoController::noteRecordingError(const QString& text)
+{
+    status_.errors.append(text);
+    logWarning("demo", "recording: " + text.toStdString());
+    emit recordingProgress();
+}
+
+void DemoController::recordRecording()
+{
+    // What the recording was made with and how it went (RES-DEMO-020).
+    if (frameIndex_.empty() && !video_) {
+        run_.recording = json::object();
+        return;
+    }
+    json& r = run_.recording;
+    r = json::object();
+    r["profile"] = recordingProfile_ ? toJson(*recordingProfile_) : json("none: the settings as they were given");
+    r["size"] = {{"requested", recordingSize_.isValid() ? json::array({recordingSize_.width(), recordingSize_.height()}) : json("the window's")},
+                 {"rendered", json::array({frameSize_.width(), frameSize_.height()})}};
+    r["fps"] = frameRate_;
+    r["encoder"] = encoding_.bitrateKbps > 0 ? json{{"bitrateKbps", encoding_.bitrateKbps}, {"preset", encoding_.preset}, {"audioKbps", encoding_.audioKbps}}
+                                            : json{{"crf", encoding_.crf}, {"preset", encoding_.preset}, {"audioKbps", encoding_.audioKbps}};
+    // The antialiasing the viewport has, which is set when the window opens: the samples of the
+    // framebuffer it draws into (a QOpenGLWidget's own, bound by makeCurrent), read back.
+    int samples = -1;
+    ViewportWidget& viewport = window_.viewport();
+    if (viewport.context() && viewport.isValid()) {
+        viewport.makeCurrent();
+        GLint value = -1;
+        if (QOpenGLContext* current = QOpenGLContext::currentContext())
+            current->functions()->glGetIntegerv(GL_SAMPLES, &value);
+        viewport.doneCurrent();
+        samples = value;
+    }
+    r["antialiasing"] = {{"requested", recordingProfile_ ? recordingProfile_->antialiasing : render::viewportSamples()},
+                         {"viewport", samples < 0 ? json("unknown (no graphics context)") : json(samples)},
+                         {"note", "the viewport's antialiasing is chosen when the window opens (--recording-profile, --demo-antialiasing)"}};
+    r["renderQuality"] = {{"name", renderQuality_},
+                          {"volumeRaySamples", window_.waveAnimation().raySamples()}};
+    r["clock"] = std::string(toString(clock_));
+    r["composition"] = composition_ == Composition::Presentation ? "presentation" : "workspace";
+    const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
+    r["diagnostics"] = {{"frames", frameIndex_.size()},
+                        {"targetFrames", status_.targetFrames},
+                        {"renderMillisecondsMean", frameIndex_.empty() ? 0.0 : renderMsTotal_ / static_cast<double>(frameIndex_.size())},
+                        {"renderMillisecondsMax", renderMsMax_},
+                        {"wallSeconds", wall},
+                        {"frameBytes", status_.outputBytes}};
+    json errors = json::array();
+    for (const QString& e : status_.errors)
+        errors.push_back(e.toStdString());
+    r["errors"] = errors;
+}
+
+void DemoController::validateVideo(const QString& file)
+{
+    // The video's own streams against what was asked for: a size or rate is claimed only when the
+    // file has it (RES-DEMO-020).
+    json v = {{"ok", false}};
+    const QString beside = QFileInfo(qs(voicePlayer_->tools().encoder)).absoluteDir().absoluteFilePath(QStringLiteral("ffprobe"));
+    const QString probe = QFileInfo(beside).isExecutable() ? beside : qs(findProgram("ffprobe"));
+    if (probe.isEmpty()) {
+        v["reason"] = "ffprobe was not found: the video's streams were not checked";
+        run_.video["validated"] = v;
+        return;
+    }
+    QProcess p;
+    p.start(probe, {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
+                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt:format=duration"), QStringLiteral("-of"),
+                    QStringLiteral("json"), file});
+    if (!p.waitForFinished(30000)) {
+        p.kill();
+        v["reason"] = "ffprobe did not answer within 30 s";
+        run_.video["validated"] = v;
+        return;
+    }
+    const json info = json::parse(p.readAllStandardOutput().toStdString(), nullptr, false);
+    json video, audio;
+    if (info.is_object() && info.contains("streams"))
+        for (const json& stream : info["streams"])
+            (stream.value("codec_type", std::string()) == "video" ? video : audio) = stream;
+    const auto rate = [](const std::string& r) {
+        const size_t slash = r.find('/');
+        const double num = std::atof(r.substr(0, slash).c_str()), den = slash == std::string::npos ? 1.0 : std::atof(r.substr(slash + 1).c_str());
+        return den > 0.0 ? num / den : 0.0;
+    };
+    const double fps = video.is_object() ? rate(video.value("r_frame_rate", std::string("0"))) : 0.0;
+    double seconds = 0.0;
+    if (info.is_object() && info.contains("format") && info["format"].contains("duration"))
+        seconds = std::atof(info["format"].value("duration", std::string("0")).c_str());
+    const int w = video.is_object() ? video.value("width", 0) : 0, h = video.is_object() ? video.value("height", 0) : 0;
+    const json size = videoPlan_.value("size", json::array({0, 0}));
+    const double plannedFps = videoPlan_.value("fps", 0.0), plannedSeconds = videoPlan_.value("seconds", 0.0);
+    json problems = json::array();
+    if (!video.is_object() || video.value("codec_name", std::string()) != "h264")
+        problems.push_back("the picture is not H.264");
+    if (!size.is_array() || size.size() != 2 || w != size[0].get<int>() || h != size[1].get<int>())
+        problems.push_back("the picture is " + std::to_string(w) + " x " + std::to_string(h) + ", not the size asked for");
+    if (std::abs(fps - plannedFps) > 0.01)
+        problems.push_back("the rate is " + std::to_string(fps) + " frames per second, not " + std::to_string(plannedFps));
+    if (plannedFps > 0.0 && std::abs(seconds - plannedSeconds) > 1.0 / plannedFps + 0.1)
+        problems.push_back("it lasts " + std::to_string(seconds) + " s, not " + std::to_string(plannedSeconds) + " s");
+    if (videoPlan_.value("audio", false) != audio.is_object())
+        problems.push_back(audio.is_object() ? "it has a sound track that was not asked for" : "its sound track is missing");
+    v = {{"ok", problems.empty()},
+         {"by", "ffprobe"},
+         {"codec", video.is_object() ? video.value("codec_name", std::string()) : std::string()},
+         {"size", json::array({w, h})},
+         {"fps", fps},
+         {"seconds", seconds},
+         {"audio", audio.is_object() ? audio.value("codec_name", std::string()) : std::string("none")},
+         {"problems", problems}};
+    run_.video["validated"] = v;
+    for (const json& problem : problems)
+        noteRecordingError(QStringLiteral("the video was checked and ") + qs(problem.get<std::string>()));
+}
+
+void DemoController::writePackage()
+{
+    // The presentation package: copies of what an audience and a reviewer need, readable without the
+    // run folder or this session (RES-DEMO-020, Part XIII of Prompt 29).
+    if (!package_)
+        return;
+    if (stopRequested_) {
+        run_.package = {{"status", "not-written"}, {"reason", "stopped by the user"}};
+        exportManifest(manifestPath_);
+        return;
+    }
+    if (run_.status != "completed") {
+        run_.package = {{"status", "not-written"}, {"reason", "the run did not complete (" + run_.status + "): a package is made only of a completed run"}};
+        exportManifest(manifestPath_);
+        return;
+    }
+    const QDir run(runDirectory_);
+    const QString folder = run.absoluteFilePath(QStringLiteral("package"));
+    QDir(folder).removeRecursively();
+    QDir().mkpath(folder);
+    std::vector<std::string> files;
+    QStringList missing;
+    const auto copy = [&](const QString& from, const QString& to) {
+        QDir().mkpath(QFileInfo(QDir(folder).absoluteFilePath(to)).absolutePath());
+        if (QFile::copy(from, QDir(folder).absoluteFilePath(to)))
+            files.push_back(to.toStdString());
+        else
+            missing << to;
+    };
+    const auto write = [&](const QString& to, const std::string& content) {
+        QFile f(QDir(folder).absoluteFilePath(to));
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate) && f.write(QByteArray::fromStdString(content)) == static_cast<qint64>(content.size()))
+            files.push_back(to.toStdString());
+        else
+            missing << to;
+    };
+    if (run_.video.value("status", std::string()) == "written" && !videoPath_.isEmpty())
+        copy(videoPath_, QFileInfo(videoPath_).fileName());
+    // The subtitles under a name players do not load by themselves: the narration is already in the
+    // picture, and a player that found "<id>.srt" beside "<id>.mp4" would draw it a second time.
+    if (run_.captions.contains("file"))
+        copy(run.absoluteFilePath(qs(run_.captions.value("file", std::string()))), QStringLiteral("narration.srt"));
+    // A thumbnail: the last frame that shows a computed result, else the middle frame.
+    QString thumbnailFrame;
+    for (const json& f : frameIndex_)
+        if (f.value("caption", std::string()).rfind("[computed]", 0) == 0)
+            thumbnailFrame = qs(f.value("frame", std::string()));
+    if (thumbnailFrame.isEmpty() && !frameIndex_.empty())
+        thumbnailFrame = qs(frameIndex_[frameIndex_.size() / 2].value("frame", std::string()));
+    if (!thumbnailFrame.isEmpty()) {
+        const QImage image(run.absoluteFilePath(QStringLiteral("frames/") + thumbnailFrame));
+        if (!image.isNull() && image.scaledToWidth(std::min(640, image.width()), Qt::SmoothTransformation).save(QDir(folder).absoluteFilePath(QStringLiteral("thumbnail.png"))))
+            files.push_back("thumbnail.png");
+        else
+            missing << QStringLiteral("thumbnail.png");
+    }
+    for (const std::string& shot : run_.screenshots)
+        if (QFile::exists(run.absoluteFilePath(qs(shot))))
+            copy(run.absoluteFilePath(qs(shot)), QStringLiteral("screenshots/") + QFileInfo(qs(shot)).fileName());
+    for (const RunExport& e : run_.exports)
+        copy(run.absoluteFilePath(qs(e.file)), QStringLiteral("data/") + QFileInfo(qs(e.file)).fileName());
+    // The presenter's notes: the demonstration's notes file and the notes of its steps (not for the audience).
+    std::string notes;
+    if (profile_ && !profile_->notes.empty())
+        if (QFile f(resolve(qs(profile_->notes))); f.open(QIODevice::ReadOnly))
+            notes = f.readAll().toStdString();
+    if (!run_.notes.empty()) {
+        notes += (notes.empty() ? std::string("# Presenter notes\n") : std::string()) + "\n## Notes of the steps\n\n";
+        for (const std::string& n : run_.notes)
+            notes += "- " + n + "\n";
+    }
+    if (!notes.empty())
+        write(QStringLiteral("presenter-notes.md"), notes);
+    // The results and how to make the recording again.
+    const json manifest = toJson(run_);
+    write(QStringLiteral("results.md"), resultSummary(manifest));
+    write(QStringLiteral("REPRODUCE.md"), reproductionInstructions(manifest, run_.reproduction.value("commandLine", std::string())));
+    // The run manifest with the package recorded in it, then the presentation manifest.
+    files.push_back("run-manifest.json");
+    files.push_back("presentation.json");
+    json missingList = json::array();
+    for (const QString& m : missing)
+        missingList.push_back(m.toStdString());
+    run_.package = {{"status", missing.isEmpty() ? "written" : "written with gaps"},
+                    {"folder", "package"},
+                    {"files", files},
+                    {"missing", missingList},
+                    {"independent", "every file is a copy: the package needs neither the run folder nor the application session"}};
+    if (run_.video.value("status", std::string()) != "written")
+        run_.package["video"] = "none: " + run_.video.value("reason", std::string("no video was asked for"));
+    exportManifest(manifestPath_);
+    if (!QFile::copy(manifestPath_, QDir(folder).absoluteFilePath(QStringLiteral("run-manifest.json"))))
+        missing << QStringLiteral("run-manifest.json");
+    std::vector<std::string> limitations;
+    if (profile_) {
+        limitations = profile_->limitations;
+        for (const std::string& r : profile_->remaining)
+            limitations.push_back("not yet shown: " + r);
+    }
+    const json presentation = presentationManifest(toJson(run_), profile_ ? profile_->name : sequence_.name, limitations, files);
+    if (QFile f(QDir(folder).absoluteFilePath(QStringLiteral("presentation.json"))); f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        f.write(QByteArray::fromStdString(presentation.dump(2)));
+    packagePath_ = folder;
+    logInfo("demo", "presentation package written: " + std::to_string(files.size()) + " files");
 }
 
 void DemoController::writeReproduction()
@@ -1423,6 +1782,7 @@ void DemoController::writeReproduction()
     r["seeds"] = seeds;
     r["camera"] = keyframes_;
     r["visualization"] = visualization_;
+    r["commandLine"] = commandLine().toStdString();  // the command that makes a run like this one again
     const double wall = std::chrono::duration<double>(std::chrono::steady_clock::now() - runStart_).count();
     r["timing"] = {{"frames", frameIndex_.size()},
                    {"seconds", clocked ? frameClock_.timeOf(static_cast<long long>(frameIndex_.size()) - 1) : wall},
@@ -2341,7 +2701,12 @@ bool DemoController::beginVideo()
                                          sound.value("volume", 1.0), sound.value("fadeIn", 0.0), sound.value("fadeOut", 0.0)});
     }
     const QString name = qs(run_.profileId.empty() ? run_.sequenceId : run_.profileId) + QStringLiteral(".mp4");
-    request.output = name.toStdString();
+    // Written under a temporary name and renamed when complete: a stopped or failed encoding never
+    // leaves a file under the video's name (RES-DEMO-020).
+    const QString partial = QFileInfo(name).completeBaseName() + QStringLiteral(".partial.mp4");
+    request.output = partial.toStdString();
+    request.encoder = encoding_;
+    request.progress = true;
     request.silentTrack = voice_;  // a voiced tour joins videos: each has a sound track, silent if need be
     auto plan = planVideo(request);
     if (!plan)
@@ -2354,7 +2719,8 @@ bool DemoController::beginVideo()
     QStringList arguments;
     for (const std::string& a : plan.value().arguments)
         arguments.append(qs(a));
-    videoPlan_ = {{"file", request.output},
+    videoPlan_ = {{"file", name.toStdString()},
+                  {"writtenAs", partial.toStdString() + ", renamed when complete"},
                   {"seconds", plan.value().seconds},
                   {"frames", plan.value().frames},
                   {"fps", request.fps},
@@ -2362,22 +2728,36 @@ bool DemoController::beginVideo()
                   {"audio", plan.value().audio},
                   {"narrationClips", request.clips.size()},
                   {"encoder", "ffmpeg (H.264 video, AAC audio, MP4), run by the application"},
+                  {"encoding", encoding_.bitrateKbps > 0 ? json{{"bitrateKbps", encoding_.bitrateKbps}, {"preset", encoding_.preset}, {"audioKbps", encoding_.audioKbps}}
+                                                         : json{{"crf", encoding_.crf}, {"preset", encoding_.preset}, {"audioKbps", encoding_.audioKbps}}},
                   {"arguments", plan.value().arguments},
                   {"timing", "each captured frame at the time recorded in frames/frames.json; each narration clip at the time its step began"},
                   {"narration", "in the picture (the overlay is part of the captured window) and, where a clip exists, in the sound track"}};
     encoder_ = new QProcess(this);
     encoder_->setWorkingDirectory(runDirectory_);
-    encoder_->setProcessChannelMode(QProcess::MergedChannels);
+    encoder_->setProcessChannelMode(QProcess::SeparateChannels);  // progress on the output, errors on the error channel
     QProcess* process = encoder_;
+    const double seconds = plan.value().seconds;
+    connect(process, &QProcess::readyReadStandardOutput, this, [this, process, seconds] {
+        readEncoderProgress(process->readAllStandardOutput().toStdString(), progressPending_, progress_);
+        status_.encodedFraction = seconds > 0.0 ? std::clamp(progress_.seconds / seconds, 0.0, 1.0) : 0.0;
+        status_.outputBytes = progress_.bytes;
+        emit recordingProgress();
+    });
     connect(process, &QProcess::finished, this, [this, process](int code, QProcess::ExitStatus exit) {
-        videoFinished(code, exit != QProcess::NormalExit, QString::fromLocal8Bit(process->readAll()));
+        videoFinished(code, exit != QProcess::NormalExit, QString::fromLocal8Bit(process->readAllStandardError()));
     });
     connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
         if (error == QProcess::FailedToStart)
             videoFinished(-1, true, process->errorString());
     });
     wait_ = Wait::Video;
-    logInfo("demo", "assembling the video " + request.output + " (" + std::to_string(plan.value().frames) + " frames)");
+    status_.recording = false;
+    status_.encoding = true;
+    status_.outputBytes = 0;
+    encodeStart_ = std::chrono::steady_clock::now();
+    emit recordingProgress();
+    logInfo("demo", "assembling the video " + name.toStdString() + " (" + std::to_string(plan.value().frames) + " frames)");
     emit stateChanged();
     encoder_->start(qs(tools.encoder), arguments);
     return true;
@@ -2391,19 +2771,32 @@ void DemoController::videoFinished(int exitCode, bool crashed, const QString& er
     encoder_ = nullptr;
     wait_ = Wait::None;
     const QString file = QDir(runDirectory_).absoluteFilePath(qs(videoPlan_.value("file", std::string())));
+    const QString partial = QDir(runDirectory_).absoluteFilePath(QFileInfo(file).completeBaseName() + QStringLiteral(".partial.mp4"));
+    status_.encoding = false;
+    if (!run_.recording.empty())
+        run_.recording["diagnostics"]["encodeSeconds"] = std::chrono::duration<double>(std::chrono::steady_clock::now() - encodeStart_).count();
     if (stopRequested_) {
-        QFile::remove(file);  // never a half-written video
+        QFile::remove(partial);  // never a half-written video: the stopped encoding's file goes, the video's name was never used
         run_.video["status"] = "cancelled";
         run_.video["reason"] = "stopped by the user while the video was being assembled; the frames and narration clips are in the run folder";
-    } else if (exitCode == 0 && !crashed && QFileInfo(file).size() > 0) {
+    } else if (exitCode == 0 && !crashed && QFileInfo(partial).size() > 0 && !((!QFile::exists(file) || QFile::remove(file)) && QFile::rename(partial, file))) {
+        QFile::remove(partial);
+        run_.video["status"] = "failed";
+        run_.video["reason"] = "the encoded video could not be given its name (" + QFileInfo(file).fileName().toStdString() +
+                               "): the frames and narration clips are in the run folder";
+        noteRecordingError(qs(run_.video["reason"].get<std::string>()));
+    } else if (exitCode == 0 && !crashed && QFile::exists(file) && !QFile::exists(partial)) {
         run_.video = videoPlan_;
         run_.video["requested"] = true;
         run_.video["status"] = "written";
         run_.video["bytes"] = QFileInfo(file).size();
         run_.video["sha256"] = sha256OfFile(file.toStdString());
         videoPath_ = file;
+        status_.encodedFraction = 1.0;
+        status_.outputBytes = QFileInfo(file).size();
+        validateVideo(file);
     } else {
-        QFile::remove(file);
+        QFile::remove(partial);
         run_.video["status"] = "failed";
         run_.video["reason"] = "ffmpeg failed" + (errors.trimmed().isEmpty() ? std::string() : ": " + errors.trimmed().right(400).toStdString()) +
                                "; the frames and narration clips are in the run folder";

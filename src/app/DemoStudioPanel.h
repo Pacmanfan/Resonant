@@ -44,15 +44,26 @@ public:
     QStringList tourIds() const;
     bool selectTour(const QString& id);
     bool runTour(bool attended, bool presenter);
+    // Recording quality (RES-DEMO-020): the recording profile of a recorded run ("" : the window as it
+    // is), the presentation package, and the recording's diagnostics as the panel shows them.
+    bool selectRecordingProfile(const QString& id);
+    QString recordingProfile() const;
+    void setPackage(bool on);
+    QString recordingStatusText() const;
 
 private:
     void showProfile();
     void updateButtons();
     void markStep(int index, const QString& state);
     void applyOptions();
+    void updateRecordingStatus();
+    void summarizeRecording();
+    void setRecordingLine(const QString& text);
 
     std::unique_ptr<Ui::DemoStudioPanel> ui_;
     DemoController* controller_ = nullptr;
     std::function<bool()> confirm_;
     std::function<void(bool)> presenter_;
+    bool profileApplied_ = false;  // the controller has a profile from this panel
+    QString recordingText_;        // the recording's line, whole
 };
