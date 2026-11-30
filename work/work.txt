@@ -116,3 +116,4 @@ WORK-000095 | completed | Flow lines and LIC: streamlines, pathlines, streakline
 WORK-000120 | completed | Isosurfaces by marching tetrahedra, cross-sections and values on surfaces | completed/WORK-000120-isosurfaces-by-marching-tetrahedra-cross.md | RES-VIS-035, RES-VIS-036, RES-VIS-037 | VER-000114
 WORK-000121 | completed | Tensor fields: invariants, tensor glyphs and material anisotropy | completed/WORK-000121-tensor-fields-invariants-tensor-glyphs-a.md | RES-VIS-038, RES-VIS-039, RES-VIS-040, RES-VIS-041 | VER-000115
 WORK-000136 | completed | Remove the machine path from WORK-000112 | completed/WORK-000136-remove-the-machine-path-from-work-000112.md | RES-APP-019 | VER-000125
+WORK-000108 | completed | Core and GUI suites in three parallel shards; load-sensitive cases alone | completed/WORK-000108-core-and-gui-suites-in-three-parallel-sh.md | REQ-DEVOPS-046 | VER-000132

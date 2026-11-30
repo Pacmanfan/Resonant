@@ -8,6 +8,14 @@
 // the CMake verification): one run's save or clear then changes another's
 // (REQ-CHAT-20261129-012). Each process therefore keeps its settings in a
 // temporary directory of its own (RES-APP-019).
+//
+// It implements the runner contract of scripts/run_tests.py
+// (tests/support/test_runner_contract.h): a listing of the cases, a case list
+// or a shard to run, a result line per case and a watchdog per case. A listing
+// ends before the QApplication is made: the orchestrator lists the cases
+// without a display.
+#include "../support/test_runner_contract.h"
+
 #include "Application.h"
 
 #include <QApplication>
@@ -19,14 +27,13 @@
 #include <gtest/gtest.h>
 
 #include <cstdio>
-#include <cstdlib>
-#include <string>
 
 int main(int argc, char** argv)
 {
-    if (const char* report = std::getenv("PROJECT_TEST_JUNIT"); report && *report)
-        ::testing::GTEST_FLAG(output) = std::string("xml:") + report;
+    resonant_tests::junitBeforeInit();
     ::testing::InitGoogleTest(&argc, argv);
+    if (const int exitCode = resonant_tests::applyRunnerContract(argc, argv); exitCode >= 0)
+        return exitCode;
 
     QStandardPaths::setTestModeEnabled(true);
     const QTemporaryDir settings(QDir::tempPath() + QStringLiteral("/resonant-app-tests-XXXXXX"));
