@@ -1,0 +1,274 @@
+{
+ "run_id": "20261130T025748-808425",
+ "runner_version": 2,
+ "started_at": "2026-11-30T07:57:50.369692+00:00",
+ "wall_seconds": 1.7,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-part-x-advanced-analytical-vis-req-chat-20261128-022.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/decisions/ADR-000265-analytical-views.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/requirements.txt",
+  "docs/requirements/visualization.md",
+  "docs/visualization/TECHNIQUES.md",
+  "requests/inbox/2026-11-28-part-x-advanced-analytical-vis-req-chat-20261128-022.json",
+  "requests/inbox/2026-11-28-part-x-advanced-analytical-vis-req-chat-20261128-022.md",
+  "requests/processing/2026-11-28-part-x-advanced-analytical-vis-req-chat-20261128-022.json",
+  "requests/processing/2026-11-28-part-x-advanced-analytical-vis-req-chat-20261128-022.md",
+  "src/app/FieldImageWidget.cpp",
+  "src/app/FieldImageWidget.h",
+  "src/core/visualization/Analytical.cpp",
+  "src/core/visualization/Analytical.h",
+  "tests/app/test_analytical_render.cpp",
+  "tests/core/test_visualization_analytical.cpp",
+  "work/active/WORK-000139-analytical-views-phase-portraits-spectro.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "cf220663fa2c00f7dde612f979d097d6a012384f",
+ "describe": "cf22066",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 23,
+  "diff_sha256": "f115d60a49a53571ecfffb48a6702a68e9eda69529e6a87004a0510f44081047",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "03b34babd7f3e27ad630738f4f0dc97a0f7c7bb470380a646e970c455fbd8865",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p28-viz/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-part-x-advanced-analytical-vis-req-chat-20261128-022.md",
+ "request_fingerprint": "3843f89f7502a89a36cc4ceba13f246b5aafba3fb166691ef757aafe394ba8ac",
+ "request_code_paths": [
+  "src/app/FieldImageWidget.cpp",
+  "src/app/FieldImageWidget.h",
+  "src/core/visualization/Analytical.cpp",
+  "src/core/visualization/Analytical.h",
+  "tests/app/test_analytical_render.cpp",
+  "tests/core/test_visualization_analytical.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.114648322109133,
+   "wall": 0.114648322109133,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.576141290133819,
+   "wall": 1.576141290133819,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.31870670709758997,
+   "wall": 0.31870670709758997,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.1675544660538435,
+   "wall": 0.1675544660538435,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000139"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "requested by WORK-000139"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3699338820297271,
+   "wall": 0.3699338820297271,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/app/FieldImageWidget.cpp (+3)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-748-808425/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.58,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-748-808425/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.32,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-748-808425/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.17,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-748-808425/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.37,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-748-808425/005/output.log",
+   "cases": []
+  }
+ ]
+}

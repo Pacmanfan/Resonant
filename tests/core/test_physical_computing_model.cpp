@@ -169,15 +169,14 @@ TEST(PhysicalComputingModel, TheTaskDoesNotDependOnTheDeviceAndADeviceServesSeve
     const auto combine = realizability(d, "combine");
     EXPECT_TRUE(combine[0].possible);
     // The Helmholtz pair has one driven opening: two inputs need multiplexing, which it declares
-    // (frequency encoding), so it is possible in principle; its backend says when it runs.
+    // (frequency encoding), so it is possible.
     EXPECT_TRUE(combine[1].possible);
-    EXPECT_FALSE(combine[1].reasons.empty());
     // A device whose backend does not realize the operation says so.
     PhysicalComputingDesign other = d;
-    other.task.operations.push_back({"corr", "", "correlation", {"x", "x"}, {"y"}, json::object(), {}, {}});
-    const auto corr = realizability(other, "corr");
-    EXPECT_FALSE(corr[0].possible);
-    EXPECT_NE(corr[0].reasons.front().find("does not realize correlation"), std::string::npos);
+    other.task.operations.push_back({"gate", "", "threshold", {"x"}, {"y"}, json::object(), {}, {}});
+    const auto gate = realizability(other, "gate");
+    EXPECT_FALSE(gate[0].possible);
+    EXPECT_NE(gate[0].reasons.front().find("does not realize threshold"), std::string::npos);
     // The task's operations carry no device: removing every device leaves the task valid.
     PhysicalComputingDesign bare;
     bare.identity.id = "bare";
@@ -378,12 +377,15 @@ TEST(PhysicalComputingModel, TheCatalogStatesWhatRunsAndEveryUnitParses)
             EXPECT_TRUE(k.status == "implemented" || k.status == "specified") << k.id;
             EXPECT_TRUE(std::regex_match(k.stage, requestId)) << k.id << ": " << k.stage;
             EXPECT_FALSE(k.description.empty()) << k.id;
-            if (k.status == "implemented")
+            if (k.status == "implemented") {
                 EXPECT_FALSE(k.reference.empty()) << k.id << " runs and names no independent reference";
-            for (const ParameterSpec& p : k.parameters)
+            }
+            for (const ParameterSpec& p : k.parameters) {
                 // Placeholders ("@channel") are the context's unit; "dB" is a level ratio, not a dimension.
-                if ((p.type == "quantity" || p.type == "list") && p.unit.rfind("@", 0) != 0 && p.unit != "dB")
+                if ((p.type == "quantity" || p.type == "list") && p.unit.rfind("@", 0) != 0 && p.unit != "dB") {
                     EXPECT_TRUE(parseUnit(p.unit)) << k.id << "." << p.name << ": " << p.unit;
+                }
+            }
         }
     // Each backend names only kinds of the catalog.
     for (const KindSpec& b : kinds(CatalogSection::Backend)) {

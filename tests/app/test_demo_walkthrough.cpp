@@ -627,9 +627,13 @@ TEST_F(DemoWalkthroughTest, NarrationIsPlacedLevelledAndExportedAsSubtitles)
 
     // Subtitles: the narration text, on the run's clock, in SubRip.
     ASSERT_EQ(j["captions"]["status"], "written") << j["captions"].dump();
-    EXPECT_EQ(j["captions"]["file"], "walk.srt");
+    EXPECT_EQ(j["captions"]["file"], "narration.srt");
     EXPECT_EQ(j["captions"]["cues"], 2);
-    QFile srt(runFolder() + QStringLiteral("/walk.srt"));
+    // Never named after the video: a player would load "<id>.srt" or "<id>.subtitles.srt" beside
+    // "<id>.mp4" by itself and draw the narration a second time (REQ-CHAT-20261129-003).
+    EXPECT_FALSE(QFile::exists(runFolder() + QStringLiteral("/walk.srt")));
+    EXPECT_FALSE(QFile::exists(runFolder() + QStringLiteral("/walk.subtitles.srt")));
+    QFile srt(runFolder() + QStringLiteral("/narration.srt"));
     ASSERT_TRUE(srt.open(QIODevice::ReadOnly));
     const QStringList lines = QString::fromUtf8(srt.readAll()).split(QLatin1Char('\n'));
     ASSERT_GE(lines.size(), 7);

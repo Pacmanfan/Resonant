@@ -13,6 +13,12 @@
 //
 // The values are uploaded once (single precision); a new frame of the same geometry replaces
 // them in place; a change of scale, map or camera uploads nothing but the colour table.
+//
+// A complex scalar (harmonic phasors) is drawn as phase and magnitude together
+// (REQ-CHAT-20261128-020, RES-VIS-042): the real and imaginary parts are interpolated (the
+// phasor, never its phase, which wraps), and per fragment the hue is the phase (plus an offset,
+// wrapped to (-pi, pi]) through a cyclic map, the brightness the magnitude over its scale, and
+// optionally the opacity the magnitude too.
 #pragma once
 
 #include "GpuMesh.h"
@@ -28,13 +34,24 @@
 
 namespace resonant::render {
 
+// How a complex scalar is drawn.
+struct PhaseView {
+    visualization::ColorScale magnitude;  // resolved on |P|: its range (linear or logarithmic) sets the brightness
+    double phaseOffset = 0.0;             // rad, added to the phase before wrapping (a different reference)
+    bool opacityFromAmplitude = false;    // the opacity follows the brightness too
+};
+
 class ScalarFieldLayer final : public RenderLayer {
 public:
     // A real scalar dataset on a planar grid or a triangle / quadrilateral surface mesh, and the
-    // frame to show. Refused (and nothing drawn) otherwise, with the reason.
+    // frame to show; or a complex scalar there (drawn as phase and magnitude). Refused (and
+    // nothing drawn) otherwise, with the reason.
     Status setDataset(std::shared_ptr<const visualization::FieldDataset> dataset, std::size_t frame = 0);
     // A resolved scale (visualization::resolve) and its map.
     Status setScale(const visualization::ColorScale& resolved, const visualization::ColorMap& map);
+    // The phase-and-magnitude view of a complex dataset, with the cyclic map of the phase.
+    Status setPhaseView(const PhaseView& view, const visualization::ColorMap& cyclic);
+    bool complexMode() const { return complex_; }
     void setContours(const visualization::ContourSet& contours, const Eigen::Vector4f& color = Eigen::Vector4f(0.05f, 0.05f, 0.05f, 1.0f));
     void clear();
     void setVisible(bool visible) { visible_ = visible; }
@@ -61,12 +78,15 @@ private:
     std::size_t frame_ = 0;
     visualization::ColorScale scale_;
     visualization::ColorMap map_ = *visualization::findColorMap("viridis");
+    visualization::ColorMap phaseMap_ = *visualization::findColorMap("phase-circle");
     bool visible_ = true;
     bool geometryDirty_ = false, valuesDirty_ = false, tableDirty_ = true;
-    bool grid_ = false, hasMask_ = false;
+    bool grid_ = false, hasMask_ = false, complex_ = false;
+    PhaseView phase_;
     std::vector<LineBuffer::Vertex> contourVertices_;
     bool contoursDirty_ = false;
     int textureSize_[2] = {0, 0};
+    int textureChannels_ = 0;
     GLuint valueTexture_ = 0, maskTexture_ = 0, tableTexture_ = 0;
     GLuint vertexArray_ = 0, vertexBuffer_ = 0;
     GLsizei vertexCount_ = 0;

@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..026`
+**Owner of:** `RES-META-001..027`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -470,3 +470,36 @@ crystal, cannot show this, and the two formulations' frequencies are
 compared with their stated discretization errors. Standing-wave
 localization in a computed field is measured with the same measures.
 *Verification:* `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `StructureFocusingAnalysis.*` (`tests/core/test_structure_focusing_analysis.cpp`); `Localization.*` (`tests/core/test_localization.cpp`).
+
+### RES-META-027 — Effective acoustic properties, where a homogenized description is valid
+
+The analysis `acoustic.effective-properties` gives the effective density,
+bulk modulus, impedance and sound speed of a periodic acoustic structure by
+two methods, each stated with its assumptions. *Long-wave homogenization:*
+the bulk modulus from the mean compressibility of the cell and the density
+from the speed of the lowest Bloch band along each translation, so that the
+direction dependence of the density is reported (a square lattice of circles
+is isotropic, a rectangular one is not); valid for wavelengths long against
+the cell, up to a stated scale ratio, with the deviation of the phase speed
+at the top of the range as its measure. *Retrieval:* frequency-dependent
+complex density and bulk modulus from the complex reflection and
+transmission of a slab of N cells (transfer matrices of a chain of layers
+with lumped resonators as shunts), by the impedance-and-index retrieval with
+branch tracking already used for electromagnetic slabs; real and imaginary
+parts, magnitude and phase are given as curves; the difference between the
+retrievals from N and 2N cells is the stated uncertainty; points where the
+slab is not passive, not local or ill-conditioned are flagged. Intervals of
+negative retrieved density or bulk modulus are listed and labelled as
+negative retrieved effective parameters of the slab - not negative local
+constitutive properties, and never inferred from the slope of a dispersion
+curve. Every result carries its method, frequency interval, validity
+assumptions, applicable geometry, uncertainty and limitations, and an
+effective material is offered only inside the validity range (none when no
+range is found); negative values are reported, not stored. Not every
+periodic structure has a local effective medium, and the result says where
+this one stops having one.
+Validated against: a homogeneous slab (the retrieval returns its values);
+thickness-weighted means for layers; Rayleigh's closed form for rods; the
+closed form of the resonator-loaded duct (negative modulus between the
+resonance and `f0 sqrt(1 + V / (S a))`).
+*Verification:* `AcousticRetrieval.*`, `EffectiveProperties.*` (`tests/core/test_effective_acoustics.cpp`); `ReferenceResults.*`.

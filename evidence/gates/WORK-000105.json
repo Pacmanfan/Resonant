@@ -1,0 +1,40 @@
+{
+ "work": "WORK-000105",
+ "runs": [
+  {
+   "at": "2026-11-30T07:45:43.374967+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000105",
+   "request": "2026-11-28-4-2-homogenized-representation-req-chat-20261128-101.md",
+   "request_id": "REQ-CHAT-20261128-101",
+   "request_fingerprint": "b6104ae651920a1f817777c615db89d1681af779e16832832ed4eaa11aaf5f18",
+   "request_code_paths": [
+    "src/core/coupling/MatterMicrostructure.cpp",
+    "src/core/coupling/MatterMicrostructure.h",
+    "src/core/coupling/MultiscaleDerivations.cpp",
+    "src/core/mechanics/ElasticHomogenization.cpp",
+    "src/core/mechanics/ElasticHomogenization.h",
+    "src/core/multiscale/ModelCards.cpp",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_elastic_homogenization.cpp",
+    "tests/core/test_matter_services.cpp",
+    "tests/core/test_multiscale_elastic.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T022513-415434"
+   ],
+   "evidence": [
+    "VER-000121"
+   ],
+   "head": "40d7c3133fe08a6683b9d3c252725dac40b955cc",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "37 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

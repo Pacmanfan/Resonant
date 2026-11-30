@@ -443,3 +443,78 @@ TEST(VisualizationAdapters, AMolecularDynamicsTrajectoryIsRecordedOnRequestAndWr
     ASSERT_TRUE(back) << back.message();
     EXPECT_EQ(back.value().position(4, 17), d.value().position(4, 17));
 }
+
+TEST(VisualizationAdapters, LayeredInterfacesShowTheirStates)
+{
+    // Two layers joined by a finite-stiffness interface with strengths and a debonded patch.
+    mechanics::LayeredBody body;
+    body.name = "strip";
+    body.surface.kind = mechanics::ReferenceSurface::Kind::Plane;
+    body.surface.length = 0.2;
+    body.surface.width = 0.02;
+    body.layers = {steelLayer(0.004, 1), steelLayer(0.002, 1)};
+    mechanics::LayerInterface glue;
+    glue.name = "glue";
+    glue.mechanical = mechanics::InterfaceMechanics::FiniteStiffness;
+    glue.normalStiffness = 1e13;
+    glue.shearStiffness = 1e13;
+    glue.normalStrength = 20e6;
+    glue.shearStrength = 10e6;
+    glue.debonded = {{0.6, 1.0, 0.0, 1.0}};
+    glue.thermal = mechanics::InterfaceThermal::Perfect;
+    body.interfaces = {glue};
+    body.elementsU = 6;
+    body.elementsV = 1;
+    mechanics::LayeredSupports supports;
+    supports.clamped = {mechanics::BodyEdge::U0};
+    mechanics::LayeredLoads loads;
+    loads.edgeForces = {{mechanics::BodyEdge::U1, Vec3(0, 0, -100.0)}};
+    auto solved = mechanics::solveLayeredStatic(body, supports, loads);
+    ASSERT_TRUE(solved) << solved.message();
+    const auto r = std::make_shared<const mechanics::LayeredStaticResult>(solved.take());
+    ASSERT_FALSE(r->interfacePoints.empty());
+
+    auto sets = coupling::layeredInterfaceDatasets(r, {"glue"});
+    ASSERT_TRUE(sets) << sets.message();
+    const std::vector<vis::FieldDataset>& d = sets.value();
+    ASSERT_EQ(d.size(), 6u);  // state, normal and shear traction, opening, slip, failure index
+    const vis::FieldDataset& state = d[0];
+    EXPECT_EQ(state.geometry->regions.front().kind, "interface");
+    EXPECT_EQ(state.geometry->regions.front().label, "glue");
+    ASSERT_EQ(state.tupleCount(), r->interfacePoints.size());
+    bool debonded = false, bonded = false;
+    for (std::size_t i = 0; i < state.tupleCount(); ++i) {
+        const auto& p = r->interfacePoints[i];
+        EXPECT_EQ(state.categories[static_cast<std::size_t>(state.real(0, i))], p.state);
+        EXPECT_EQ(state.geometry->position(i), p.position);
+        debonded = debonded || p.state == "debonded";
+        bonded = bonded || p.state == "bonded";
+    }
+    EXPECT_TRUE(debonded && bonded);
+    // Tractions, opening and slip are the solver's own values, wrapped.
+    EXPECT_TRUE(d[1].frames[0].components[0].aliases(&r->interfacePoints.front().normalTraction));
+    EXPECT_EQ(d[1].metadata.quantity.unit, "Pa");
+    EXPECT_EQ(d[3].metadata.quantity.unit, "m");
+    for (std::size_t i = 0; i < state.tupleCount(); i += 5) {
+        EXPECT_EQ(d[2].real(0, i), r->interfacePoints[i].shearTraction);
+        EXPECT_EQ(d[4].real(0, i), r->interfacePoints[i].slip);
+        ASSERT_TRUE(r->interfacePoints[i].failureIndex.has_value());
+        EXPECT_EQ(d[5].real(0, i), *r->interfacePoints[i].failureIndex);
+    }
+    // A perfect bond shares its nodes: its points are bonded and do not open.
+    mechanics::LayeredBody bonded2 = body;
+    bonded2.interfaces[0].mechanical = mechanics::InterfaceMechanics::PerfectBonding;
+    bonded2.interfaces[0].debonded.clear();
+    auto plain = mechanics::solveLayeredStatic(bonded2, supports, loads);
+    ASSERT_TRUE(plain);
+    auto shared = coupling::layeredInterfaceDatasets(std::make_shared<const mechanics::LayeredStaticResult>(plain.take()));
+    ASSERT_TRUE(shared) << shared.message();
+    for (std::size_t i = 0; i < shared.value()[0].tupleCount(); ++i) {
+        EXPECT_EQ(shared.value()[0].categories[static_cast<std::size_t>(shared.value()[0].real(0, i))], "bonded");
+        EXPECT_EQ(shared.value()[3].real(0, i), 0.0);
+    }
+    // The layers of the mesh are regions of the kind "layer".
+    auto g = coupling::layeredGeometry(r, {"core", "skin"});
+    ASSERT_TRUE(g);
+    EXPECT_EQ(g.value()->regions[0].kind, "layer");
+}

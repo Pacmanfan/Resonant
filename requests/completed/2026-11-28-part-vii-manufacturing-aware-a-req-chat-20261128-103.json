@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-103",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:56-05:00",
+  "created_utc": "2026-11-28T16:51:56+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VII \u2014 MANUFACTURING-AWARE ARCHITECTURE\n\nConnect internal material architecture to actual manufacturing constraints.\n\nThe system should be able to distinguish an attractive numerical design from a design that can plausibly be manufactured.\n\n## 7.1 Manufacturing process descriptions\n\nSupport process metadata for relevant manufacturing methods, including:\n\n- Additive manufacturing.\n- Powder-bed fusion.\n- Material extrusion.\n- Vat photopolymerization.\n- Directed energy deposition.\n- Machining.\n- Casting.\n- Lamination.\n- Composite layup.\n- Sintering.\n- Other user-defined processes.\n\nDo not assume that every process supports every material or geometry.\n\n## 7.2 Manufacturing constraints\n\nRepresent:\n\n- Minimum feature size.\n- Minimum wall thickness.\n- Minimum strut diameter.\n- Overhang limits.\n- Build orientation.\n- Support requirements.\n- Tool access.\n- Surface finish.\n- Material compatibility.\n- Layer orientation.\n- Process-specific dimensional tolerances.",
+  "file": "requests/inbox/2026-11-28-part-vii-manufacturing-aware-a-req-chat-20261128-103.md",
+  "attachments": [],
+  "context": "Step 10 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Manufacturing process descriptions. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "fcb8c5a1d4a9bf2a9735c97f2311e9eb4270ce5116af90717c8a35b025076ab4",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Build, Support, feature, should be able to",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The system should be able to distinguish an attractive numerical design from a design that can plausibly be manufactured."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support process metadata for relevant manufacturing methods, including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Minimum feature size."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build orientation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support requirements."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000118"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:46:20.153008+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000118",
+        "at": "2026-11-30T07:46:17.565186+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8025348c00248054a6f18499f0ce7e98e5db32aff00f79c80aec61b0443af195",
+        "test_runs": [
+          "20261130T024507-640414"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,287 @@
+{
+ "run_id": "20261130T025723-799462",
+ "runner_version": 2,
+ "started_at": "2026-11-30T07:57:24.848258+00:00",
+ "wall_seconds": 1.6,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-part-ix-structural-and-materia-req-chat-20261128-021.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/decisions/ADR-000264-structures-and-materials.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/requirements.txt",
+  "docs/requirements/visualization.md",
+  "docs/visualization/DATA_MODEL.md",
+  "docs/visualization/TECHNIQUES.md",
+  "requests/inbox/2026-11-28-part-ix-structural-and-materia-req-chat-20261128-021.json",
+  "requests/inbox/2026-11-28-part-ix-structural-and-materia-req-chat-20261128-021.md",
+  "requests/processing/2026-11-28-part-ix-structural-and-materia-req-chat-20261128-021.json",
+  "requests/processing/2026-11-28-part-ix-structural-and-materia-req-chat-20261128-021.md",
+  "src/core/coupling/VisualizationAdapters.cpp",
+  "src/core/coupling/VisualizationAdapters.h",
+  "src/core/visualization/DataGeometry.cpp",
+  "src/core/visualization/DataGeometry.h",
+  "src/core/visualization/DatasetJson.cpp",
+  "src/core/visualization/ParticleDataset.cpp",
+  "src/core/visualization/ParticleDataset.h",
+  "src/core/visualization/Structures.cpp",
+  "src/core/visualization/Structures.h",
+  "tests/app/test_structure_render.cpp",
+  "tests/core/test_visualization_adapters.cpp",
+  "tests/core/test_visualization_structures.cpp",
+  "work/active/WORK-000137-structures-and-materials-outer-surfaces.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "4c97547d99a2619b40663b316dc0e786b73000e6",
+ "describe": "4c97547",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 32,
+  "diff_sha256": "e44c1fe21bac50490e9ece52f3ab304e7d205d058ee7874a09214f9db5cdc158",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "03b34babd7f3e27ad630738f4f0dc97a0f7c7bb470380a646e970c455fbd8865",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p28-viz/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-part-ix-structural-and-materia-req-chat-20261128-021.md",
+ "request_fingerprint": "ce932863adf8220a0cc817a0df69924d6640086e90498344ef3b22f2f3f5a19f",
+ "request_code_paths": [
+  "src/core/coupling/VisualizationAdapters.cpp",
+  "src/core/coupling/VisualizationAdapters.h",
+  "src/core/visualization/DataGeometry.cpp",
+  "src/core/visualization/DataGeometry.h",
+  "src/core/visualization/DatasetJson.cpp",
+  "src/core/visualization/ParticleDataset.cpp",
+  "src/core/visualization/ParticleDataset.h",
+  "src/core/visualization/Structures.cpp",
+  "src/core/visualization/Structures.h",
+  "tests/app/test_structure_render.cpp",
+  "tests/core/test_visualization_adapters.cpp",
+  "tests/core/test_visualization_structures.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.12178467400372028,
+   "wall": 0.12178467400372028,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.4451346918940544,
+   "wall": 1.4451346918940544,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.27041024388745427,
+   "wall": 0.27041024388745427,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.16883281501941383,
+   "wall": 0.16883281501941383,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000137"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "requested by WORK-000137"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3178549387957901,
+   "wall": 0.3178549387957901,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/core/coupling/VisualizationAdapters.cpp (+8)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-723-799462/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.45,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-723-799462/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.27,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-723-799462/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.17,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-723-799462/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T024514-641544 (2026-11-30T07:55:03)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.32,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-723-799462/005/output.log",
+   "cases": []
+  }
+ ]
+}

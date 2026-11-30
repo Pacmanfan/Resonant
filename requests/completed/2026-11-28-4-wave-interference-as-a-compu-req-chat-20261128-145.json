@@ -1,0 +1,281 @@
+{
+  "request_id": "REQ-CHAT-20261128-145",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:05-05:00",
+  "created_utc": "2026-11-28T17:31:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 4. Wave Interference as a Computational Operation\n\nImplement interference-based information processing as a first-class physical operation.\n\nFor compatible linear wave systems, support complex-valued superposition:\n\n\\[\nu(\\mathbf r,t)=\\sum_{i=1}^{N}u_i(\\mathbf r,t)\n\\]\n\nFor harmonic representations:\n\n\\[\nU(\\mathbf r,\\omega)=\\sum_{i=1}^{N}U_i(\\mathbf r,\\omega)\n\\]\n\nThe resulting physical intensity or energy must be calculated from the actual combined field, not by simply adding individual intensities.\n\nImplement:\n\n- Constructive interference.\n- Destructive interference.\n- Phase-dependent signal combination.\n- Multi-source superposition.\n- Spatial interference networks.\n- Interference-based channel combination.\n- Cancellation and suppression operations.\n- Weighted combinations where the physical system supports them.\n\nSupport complex-valued transfer relationships:\n\n\\[\n\\mathbf y(\\omega)=\\mathbf H(\\omega)\\mathbf x(\\omega)\n\\]\n\nwhere this representation is valid for the modeled system.\n\nClearly distinguish a numerically applied matrix from a matrix realized by physical propagation through an actual network.\n\nFor each operation, report:\n\n- Input representation.\n- Physical configuration.\n- Expected analytical or digital reference result.\n- Simulated or measured physical result.\n- Output error.\n- Phase error.\n- Amplitude error.\n- Energy balance.\n- Sensitivity to perturbations.\n\nThe architecture must be reusable for future wave-based computational operations.\n\n---\n\n# 5. Resonator Networks as Physical Processing Systems\n\nImplement networks of coupled resonators as reusable physical computational structures.\n\nSupport:\n\n- Individual resonators.\n- Coupled resonator pairs.\n- Linear resonator chains.\n- Resonator arrays.\n- Networked resonator topologies.\n- Tunable coupling.\n- Adjustable damping.\n- Frequency-selective response.\n- Multiple excitation and readout locations.\n\nUse physically defensible models.\n\nFor a simplified coupled mechanical system:\n\n\\[\n\\mathbf M\\ddot{\\mathbf q}\n+\\mathbf C\\dot{\\mathbf q}\n+\\mathbf K\\mathbf q\n=\\mathbf B\\mathbf u\n\\]\n\nSupport frequency-domain analysis where applicable:\n\n\\[\n\\left(\n-\\omega^2\\mathbf M+\nj\\omega\\mathbf C+\n\\mathbf K\n\\right)\\mathbf Q\n=\\mathbf B\\mathbf U\n\\]\n\nThe implementation must reuse existing mechanical and acoustic solvers wherever possible.\n\nProvide:\n\n- Network topology visualization.\n- Resonant modes.\n- Coupling strength.\n- Transfer functions.\n- Frequency response.\n- Transient response.\n- Cross-channel response.\n- Mode participation.\n- Sensitivity to parameter variation.\n\nAllow a physical network to be evaluated as a signal-processing system.\n\nExamples include:\n\n- Frequency-selective filtering.\n- Band separation.\n- Signal combination.\n- Signal suppression.\n- Resonant amplification.\n- Channel coupling.\n- Frequency-domain feature extraction.\n\nDo not call resonant amplification an increase in available energy.\n\nReport source energy, stored energy, dissipated energy, and output energy consistently.\n\n---\n\n# 6. Physical Filtering and Signal Transformation\n\nEstablish a reusable architecture for physical signal-processing operations.\n\nImplement the following initial operation families where existing physics supports them:\n\n### Frequency-selective filtering\n\nUse actual modeled or measured physical transfer functions.\n\nSupport passband, stopband, bandwidth, resonance frequency, attenuation, and phase response.\n\n### Multi-band separation\n\nUse resonator networks or other physically supported structures to separate frequency components.\n\n### Signal combination\n\nCombine multiple inputs through actual modeled interference and coupling.\n\n### Correlation\n\nImplement correlation as a defined signal-processing operation.\n\nWhere a physical correlator is claimed, implement a physical configuration and measurement procedure that produces the correlation result.\n\nOtherwise, label the result as digital analysis of physical measurements.\n\n### Delay and phase transformation\n\nSupport propagation delay, phase shift, and their effects on output signals.\n\n### Convolution\n\nSupport convolution as a computational operation.\n\nDo not claim that a physical structure performs convolution merely because a digital routine applies a convolution to its simulated output.\n\nIf a physical convolution implementation is attempted, define the input encoding, physical impulse response, output measurement, and valid operating conditions.\n\n### Feature extraction\n\nAllow physical networks to produce measurable features such as:\n\n- Resonance amplitudes.\n- Peak frequencies.\n- Phase relationships.\n- Channel response ratios.\n- Decay constants.\n- Modal participation.\n- Spectral energy distributions.\n\nKeep the underlying physical measurements available.\n\nThe system must never replace measured data with an opaque feature vector.",
+  "file": "requests/inbox/2026-11-28-4-wave-interference-as-a-compu-req-chat-20261128-145.md",
+  "attachments": [],
+  "context": "Stage 3 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): Linear physical processing: interference, transfer functions, resonator networks, filtering. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "00f6c611fb5a4064dbc45847fff0eb5fcb8dc86736fea7c434f9a1f49d930750",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, first-class",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based information processing as a first-class physical operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based information processing as a first-class physical operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "adding",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The resulting physical intensity or energy must be calculated from the actual combined field, not by simply adding individual intensities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support complex-valued transfer relationships:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must be reusable for future wave-based computational operations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement networks of coupled resonators as reusable physical computational structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement networks of coupled resonators as reusable physical computational structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support frequency-domain analysis where applicable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The implementation must reuse existing mechanical and acoustic solvers wherever possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow a physical network to be evaluated as a signal-processing system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish a reusable architecture for physical signal-processing operations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the following initial operation families where existing physics supports them:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support passband, stopband, bandwidth, resonance frequency, attenuation, and phase response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement correlation as a defined signal-processing operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where a physical correlator is claimed, implement a physical configuration and measurement procedure that produces the correlation result."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support propagation delay, phase shift, and their effects on output signals."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support convolution as a computational operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow physical networks to produce measurable features such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow physical networks to produce measurable features such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The system must never replace measured data with an opaque feature vector."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 21
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 25,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000119"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:47:52.880337+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000119",
+        "at": "2026-11-30T07:47:51.952473+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "063329a5d6b24297a4e1080a4af0dafe1402c03722a507299cc6c01264b673a3",
+        "test_runs": [
+          "20261130T023502-541219"
+        ]
+      }
+    ]
+  }
+}

@@ -588,6 +588,49 @@ defect in a finite crystal the decay is the energy leaking through the
 crystal's outer cells, so the quality factor grows with every row of
 cladding.
 
+### Effective properties (`coupling/EngineeredStructureAnalyses.h`)
+
+A periodic structure can be described as an effective fluid only where the
+wave cannot resolve its cells. The analysis `acoustic.effective-properties`
+offers two methods and says for each where it holds.
+
+**Long-wave homogenization** (`acoustic.effective.long-wave`). The parts of a
+cell share the pressure of a long wave, so the compressibility of the cell is
+the mean of theirs: `1 / K_eff = mean(1 / K)`. The density follows from the
+speed of the lowest Bloch band along each translation,
+`rho_eff = K_eff / c^2`: it depends on the direction in general (a tensor). A
+square lattice of circular rods is isotropic for long waves; a rectangular
+one is not, and both components are reported. Validity: wavelengths up to a
+stated scale ratio `a / lambda_eff` (0.1 by default), with the relative
+change of the phase speed at the top of that range as the measure of the
+error. A long-wave limit has positive properties by construction.
+
+**Retrieval** (`acoustic.effective.retrieval`). The complex reflection and
+transmission of a slab of `N` cells, referenced to its faces, give its index
+and impedance relative to the surrounding fluid, and from them
+`rho_eff / rho0 = n z` and `K_eff / K0 = z / n`, as functions of frequency.
+The retrieval is the one already used for electromagnetic slabs (the scalar
+wave problem is the same, with `p` for `E` and `v` for `H`), with its branch
+tracking by phase continuity and its flags: not passive, ill-conditioned,
+not local. The slab's response comes from transfer matrices of a chain of
+layers, with lumped resonators as shunts on a duct of stated cross-section.
+The difference between the retrievals from `N` and `2N` cells is the stated
+uncertainty: a material would not depend on the slab's thickness.
+
+**Negative values.** The retrieval lists the intervals in which the real
+part of the retrieved density or bulk modulus is negative. They are negative
+*retrieved effective* parameters of the slab. They are not negative local
+constitutive properties of any constituent, and they are never inferred from
+the slope of a dispersion curve. For the resonator-loaded duct the retrieved
+bulk modulus is negative between the resonance and `f0 sqrt(1 + V / (S a))`,
+as the closed form says.
+
+**What every result states:** the method, the frequency interval, the
+validity assumptions, the geometry it applies to (the cell, repeated), the
+uncertainty and the limitations. An effective material
+(`details.effectiveMaterial`) is offered only inside the validity range, and
+none when no range is found; negative values are reported and not stored.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

@@ -7,6 +7,14 @@
 
 namespace resonant::visualization {
 
+bool regionKindIsKnown(std::string_view kind)
+{
+    for (std::string_view k : {"", "layer", "coating", "grain", "inclusion", "pore", "phase", "interface", "domain"})
+        if (kind == k)
+            return true;
+    return false;
+}
+
 namespace {
 
 template <typename E, std::size_t N>
@@ -326,6 +334,9 @@ double Geometry::characteristicSpacing() const
 
 Status Geometry::validate() const
 {
+    for (const Region& r : regions)
+        if (!regionKindIsKnown(r.kind))
+            return Status::failure("region '" + r.id + "': unknown kind '" + r.kind + "' (layer, coating, grain, inclusion, pore, phase, interface, domain)");
     switch (kind) {
     case GeometryKind::Points:
         if (!points)

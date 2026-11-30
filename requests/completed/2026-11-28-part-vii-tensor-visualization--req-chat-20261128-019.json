@@ -1,0 +1,138 @@
+{
+  "request_id": "REQ-CHAT-20261128-019",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:11-05:00",
+  "created_utc": "2026-11-28T16:34:11+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VII \u2014 TENSOR VISUALIZATION\n\nImplement tensor-aware visualization.\n\n## 7.1 Tensor glyphs\n\nSupport:\n\n- Ellipsoids.\n- Principal-axis glyphs.\n- Tensor orientation glyphs.\n- Anisotropic glyphs.\n- Eigenvector representations.\n\n## 7.2 Principal quantities\n\nDisplay:\n\n- Principal values.\n- Principal directions.\n- Invariants.\n- Trace.\n- Determinant where applicable.\n- Von Mises stress as an explicitly derived quantity.\n- Other relevant derived tensor measures.\n\n## 7.3 Spatial tensor fields\n\nAllow tensor glyphs to be sampled throughout a structure.\n\nSupport density controls and selection of individual tensor components.\n\n## 7.4 Material anisotropy\n\nSupport visualizing directional material properties.\n\nFor example:\n\n- Directional thermal conductivity.\n- Anisotropic elasticity.\n- Dielectric anisotropy.\n- Magnetic anisotropy.\n- Diffusion tensors.\n\nThe rendering must preserve coordinate-system meaning.",
+  "file": "requests/inbox/2026-11-28-part-vii-tensor-visualization--req-chat-20261128-019.md",
+  "attachments": [],
+  "context": "Step 8 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Tensor visualization. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "9d456c3d4bb1830e007d2455d35c4774af0fa3c2c03d67aea8b0450cd9721dc9",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement tensor-aware visualization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow tensor glyphs to be sampled throughout a structure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support density controls and selection of individual tensor components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support visualizing directional material properties."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000121"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T06:59:13.691162+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000121",
+        "at": "2026-11-30T06:59:13.390898+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "479adac17a21e210a651c7ac711845d6679b62e88078127b95bdc1d5ecd7fcf5",
+        "test_runs": [
+          "20261130T014100-17703",
+          "20261130T015903-172515"
+        ]
+      }
+    ]
+  }
+}
