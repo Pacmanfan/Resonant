@@ -532,6 +532,62 @@ absorbed energy; the loss of a resonator's resistance in the resonator.
 The audit is also given as a ledger of the accounting framework and through
 the analysis `acoustic.structure-transmission`.
 
+### Measures of focusing (`acoustics/FocusMetrics.h`)
+
+Every measure is defined on a map of the time-averaged acoustic energy
+density and on regions that are part of the result.
+
+| Measure | Definition |
+|---|---|
+| energy density `w` | `|p|^2 / (4 K) + rho |v|^2 / 4`, with `v = -grad p / (j w rho)` (J/m^3) |
+| peak | the largest `w` over the search region |
+| focal position | the peak's position, refined by a parabola through the peak cell and its neighbours along x and y |
+| target integral | the sum of `w` over the cells whose centres lie in the target, times the cell area (J/m in two dimensions) |
+| target mean | the target integral over the area of those cells |
+| reference mean | the same mean over the reference region |
+| concentration ratio | target mean / reference mean |
+| peak ratio | peak / reference mean |
+| spot width (x, y) | full width at half maximum of `w` along the lines through the peak cell; flagged when `w` does not fall below half inside the map |
+| focal offset | focal position minus the target's centre |
+| gain | target mean with the structure / target mean of the run without it |
+| operating range | the frequencies around the best one at which the gain stays at or above half its largest value |
+
+A measure is refused when its region holds no cell of the field, or when the
+reference region holds no energy (a ratio would not be defined).
+
+The analysis `acoustic.structure-focusing` computes the measures for a
+functional structure. Its settings hold the structure, the frequency, the
+computed region, the source and the two regions; its result holds the
+measures, their definitions, the regions, the energy-density map, and the
+localization measures of that map.
+
+### Localization (`acoustics/Localization.h`, `fdtd/CavityExperiment.h`)
+
+| Measure | Definition |
+|---|---|
+| participation ratio | `PR = (sum w)^2 / (N sum w^2)` over the map's `N` cells: 1 when uniform; a Gaussian spot of width `sigma` gives `4 pi sigma^2 / S` |
+| localization region | the cells connected to the peak cell (sharing a side) where `w >= fraction * peak` (one half by default) |
+| equivalent radius | `sqrt(region area / pi)` |
+| region share | the sum of `w` in the region over its sum over the map |
+
+**Defect states** (`defectStates`): an `n x n` supercell of the crystal
+with its centre cell emptied (`pointDefectSupercell`), in the plane-wave
+Bloch model with `n` times the harmonics along each translation. Its states
+inside the host's complete gap - narrowed to where the crystal's own
+supercell has no state at the same truncation - are defect states; each is
+given with its frequency, the share of `|p|^2` in the defect's cell, the
+mean `|p|^2` in the supercell's outer ring of cells over that in the
+defect's cell, the measures above, and its spread over the supercell's G, X
+and M, which is the coupling of neighbouring defects.
+
+**Ring-down** (`cavityRingdown`): a Gaussian pulse covering the band of
+interest is sent from a point inside a finite structure in an open region;
+after the pulse has passed, the matrix pencil identifies what rings at the
+probe - frequency, decay rate, quality factor and their spread. For a
+defect in a finite crystal the decay is the energy leaking through the
+crystal's outer cells, so the quality factor grows with every row of
+cladding.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has
