@@ -61,7 +61,7 @@ Status restoreConfiguration(Structure& structure, const std::string& id, const s
 
 // One physical difference between two states.
 struct Difference {
-    std::string category;   // "joint", "displacement", "connection", "boundary", "material", "service"
+    std::string category;   // "joint", "displacement", "rotation", "connection", "boundary", "material", "parameter", "service"
     std::string item;       // the joint, component or connection id
     std::string from, to;   // the two values as text
     double magnitude = 0.0; // joint change, translation (m) or rotation (rad)

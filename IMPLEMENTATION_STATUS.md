@@ -805,6 +805,9 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-143..152), 
 | Material-state changes of components and effective properties of the finite structure (RES-PGM-024) | 2 | no homogenization of periodic lattices |
 | Manufacturing against stated constraints (process, feature size, clearance), joint-tolerance sensitivity, assembly order, material pairs, wear-sensitive interfaces (RES-PGM-025) | 2 | accessibility, assembly feasibility, actuator placement, material compatibility and service life are not assessed (no fatigue or wear model) |
 | Export of configurations as named faceted solids (STEP, STL) with the assembly document (RES-PGM-026) | 2 | no assembly tree, joint definitions or dynamic behaviour in the CAD file (listed with every export) |
+| Plane-wave waveguide networks in the acoustic domain: ducts with Kirchhoff wall losses, junctions, side Helmholtz resonators, series apertures, rigid, anechoic, open and stated terminations, sources; the complete power balance; the cut-off stated (RES-PGM-027) | 1 | below the first cross mode only; no junction mass or evanescent fields; linear acoustics |
+| Configuration-dependent wave propagation and routing from the components (channels, apertures, resonators) with joint-driven parameters, and the comparison of configurations (RES-PGM-028, -029) | 1 | the stated linear laws of driven parameters; frequency domain per configuration |
+| Reconfigurable unit cells: the Bloch dispersion and gaps per configuration (an infinite periodic approximation, labelled) checked by the finite structure's network (RES-PGM-030) | 2 | duct-and-Helmholtz cells only; the full-wave solver is not run on these structures |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
