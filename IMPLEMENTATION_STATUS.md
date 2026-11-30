@@ -746,6 +746,18 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), 
 | Views of adaptive studies: curves from the result's own numbers for every study kind, branches split by computed stability, Poincaré sections, one shared time with a read-out of every signal (RES-ADS-028) | 2 | data for the existing line plot; the visualization engine is not integrated: no 3D geometry, field, stress, strain or mode-shape display in step with the plots; no stability regions; dashed curves are drawn as points |
 | Adaptive Systems panel: a study from the kind's example, run, viewed, kept in the project; stored studies and views through the automation interface (RES-ADS-029) | 2 | the study is edited as JSON (no form per component, no block diagram); runs in the calling thread; results are not stored |
 
+## Programmable matter and reconfigurable wave structures (milestone 35) — `docs/requirements/programmable_structures.md`, `docs/architecture/PROGRAMMABLE_STRUCTURES_ARCHITECTURE.md`
+
+Each row is added by the stage that delivers it (REQ-CHAT-20261128-133..142), with its category (1 to 5). Stage 1 is a description: no physics is computed from it yet.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit, reuse map and architecture (RES-PGM-001, ADR-000258) | 1 | a document; it adds no capability |
+| The description of programmable structures: components with identity, frames, shapes, mass properties, referenced materials and material states, parameters with units; fixed, revolute and prismatic joints; connections whose states are physical engagements; mechanisms; sensors; the design kept apart from the current configuration (`src/core/programmable`, RES-PGM-002) | 2 | joint trees only: closed loops, contact and interference checks are not implemented yet (stage 2); mechanisms and sensors are described, not modelled - no actuator force, timing or energy (stage 3) |
+| Permanent identity, validated and revisioned design edits with their history (RES-PGM-003, -004) | 1 | edits through the core functions; no undoable command, service or editor yet (stage 8) |
+| Configurations with intent, content-keyed geometry, material and topology revisions, stale detection; save, restore, compare by physical differences with their mechanisms; forward kinematics; the record of state changes with fidelity (RES-PGM-005..007) | 2 | the comparison lists physical changes, not changes of behaviour: no analysis reads a configuration yet (stages 4 to 7); every state change so far is idealized (set by the designer) |
+| The versioned document and the project extension `programmable` (RES-PGM-008) | 1 | schema version 1 (no migration step exists yet); not exposed through the automation interface yet |
+
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
 | Capability | State | Notes |
