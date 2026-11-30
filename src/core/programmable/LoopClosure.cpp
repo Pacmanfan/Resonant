@@ -111,6 +111,14 @@ Result<std::vector<ConstraintResidual>> constraintResiduals(const Structure& s, 
     return out;
 }
 
+Result<Eigen::VectorXd> closureEquations(const Structure& s, const ConfigurationState& state)
+{
+    auto poses = placeComponents(s, state);
+    if (!poses)
+        return Result<Eigen::VectorXd>::failure(poses.message());
+    return rows(s, poses.value(), nullptr);
+}
+
 Result<Closure> closeLoops(const Structure& s, const ConfigurationState& guess, double tolerance)
 {
     using R = Result<Closure>;

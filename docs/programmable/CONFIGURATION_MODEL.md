@@ -104,15 +104,15 @@ and topology revisions before and after, and the fidelity:
 
 * `idealized` - the structure is placed in the state; the path is not
   modelled (every change made by the designer);
-* `kinematic`, `quasi-static`, `dynamic` - recorded by the transition
-  analyses (stage 3, REQ-CHAT-20261128-135) with their path.
+* `kinematic`, `dynamic` - recorded by a performed transition with its path
+  (`RECONFIGURATION_MECHANICS.md`); `quasi-static` is reserved and not produced.
 
 ## Persistence
 
 ```json
 {
   "format": "resonant.programmable-structure",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "id": "gate-demo", "name": "...", "revision": 13,
   "components": [{"id": "gate", "kind": "rigid-body", "frame": {...}, "shape": {...},
                   "mass": {...}, "material": {...}, "materialStates": [], "parameters": {},
@@ -130,7 +130,7 @@ and topology revisions before and after, and the fidelity:
 
 The schema version is brought forward by the project's migration mechanism
 (`migrateDocument`: version 1 -> 2 adds the constraints, allowances, envelope and
-rest lengths). A newer
+rest lengths; 2 -> 3 the joints' friction and damping). A newer
 schema is refused; a document that breaks the design rules is refused with the
 reasons. A project stores its structures in the extension `programmable`
 (format `resonant.programmable-structures`, version 1).
@@ -140,8 +140,9 @@ reasons. A project stores its structures in the extension `programmable`
 * Kinematics of joint trees; closed loops, contact and interference checks
   are in `JOINTS_AND_CONNECTIONS.md` (stage 2). Saved configurations and the
   current state must be physical configurations (`checkConfiguration`).
-* Mechanisms are described, not modelled: actuator physics, transition paths,
-  timing and energy come with stage 3.
+* Actuators, transition paths, timing and energy are in
+  `RECONFIGURATION_MECHANICS.md` (stage 3); the document is at schema version 3
+  (joint friction and damping).
 * No analysis reads a configuration yet: structural, wave, control and energy
   results come with stages 4 to 7. There is no workspace, service or API yet
   (stage 8).

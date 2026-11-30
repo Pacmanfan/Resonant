@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..014`
+**Owner of:** `RES-PGM-001..020`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -229,3 +229,92 @@ connections are springs and dampers, contact and controlled connections are
 refused as non-linear), so switching a connection changes the network the
 oscillator solvers analyse.
 *Verification:* `ProgrammableGeometry.EachConnectionStateHasItsMechanicalElement`, `ProgrammableGeometry.SwitchingAConnectionConservesMomentumAndAccountsForEnergy` (two latched bodies against their momentum and kinetic energies), `ProgrammableGeometry.AResonatorNetworkChangesWithItsConnections` (uncoupled f0, coupled f0 and sqrt((k + 2 kc)/m)/2 pi, locked one coordinate of mass 2m).
+
+### RES-PGM-015 — Actuators
+
+An actuator mechanism states its characteristic in its parameters - none is
+assumed: a linear drive (force N, speed m/s, acceleration m/s^2) for a
+prismatic joint, a rotary drive (torque N m, speed rad/s, acceleration
+rad/s^2) for a revolute joint, or a switch (switching time and energy) for
+connections and material states; with the efficiency when motoring, the
+fraction of braking power regenerated, holding and standby power, a
+continuous (thermal) force rating, a time constant and backlash. A missing or
+out-of-range value is refused. The command behaviour is the control module's
+actuator model (Milestone 34): the joint's range as saturation, the speed
+limit as the rate limit, the lag and the backlash. A manual mechanism is an
+operator's hand and a material mechanism a stated stimulus: their changes are
+idealized and marked so.
+*Verification:* `ProgrammableTransitions.AnActuatorStatesItsLimitsOrIsRefused`.
+
+### RES-PGM-016 — Transition planning
+
+A transition between two valid states is planned as physical actions:
+connections that end less engaged are released and material states change
+first (each in its mechanism's switching time, one item at a time per
+mechanism); the driven joints then move along trapezoidal velocity profiles
+(triangular when the stroke is too short) within each actuator's speed and
+acceleration limits, synchronized to finish together or one after another;
+connections that end more engaged are engaged and components put in or out of
+service last. A passive joint is never commanded: it moves through its closed
+loop or the plan is refused. Manual motions are linear over the phase and
+idealized: simulated, such a transition is kinematic - its path only, with no
+force, work or energy claimed for it. The plan gives the commanded state at
+every time; it never jumps.
+*Verification:* `ProgrammableTransitions.APlanIsTimedFromTheActuatorsLimitsAndSequencesItsSwitches` (0.1 m at 0.2 m/s and 1 m/s^2: 0.7 s; 0.02 m: 2 sqrt(d/a); a manual motion kinematic, without energy).
+
+### RES-PGM-017 — Transition mechanics and energy
+
+The transition's motion is the command through each actuator's model; passive
+joints follow the closed loops at every sample. The components are rigid
+bodies with their mass properties; the generalized forces follow Lagrange's
+equations - d/dt(M qdot) - dT/dq + dV/dq + friction - with gravity and the
+compliant connections in V, Coulomb and viscous joint friction and connection
+damping, projected onto the driven joints through the constraint Jacobian of
+closed loops. Each actuator's force or torque, speed, acceleration, power,
+work (motoring and braking), electrical energy (motoring / efficiency plus
+holding power), recovered energy and drive loss are reported; the balance
+actuator work = dT + dV_gravity + dV_elastic + friction + damping closes to
+the differencing error, reported as the residual. The energy stored in the
+new configuration and the energy dissipated in the transition are kept apart.
+*Verification:* `ProgrammableTransitions.TheForcesAndWorkOfAHorizontalMoveFollowFrictionAndInertia` (peak m a + F_c, work F_c d, motoring and braking energies of the trapezoid), `ProgrammableTransitions.LiftingWorksAgainstGravityAndAWeakActuatorCannotReachTheTarget` (m g d), `ProgrammableTransitions.ARotaryDriveLiftsAnArmByItsPotentialEnergy` (m g L, the starting torque m g L + I alpha), `ProgrammableTransitions.AFourBarTransitionClosesItsEnergyBalance` (the potential change from the Freudenstein angles).
+
+### RES-PGM-018 — Transition feasibility
+
+A target is reachable only when the motion stays within every actuator's
+force or torque, speed, acceleration and continuous rating, within the joint
+limits, free of interference along the path actually followed (checked
+between its samples), without straining a connection held rigid during the
+motion, with every passive joint of an open chain held by its friction, and
+when the actuators settle on the target within a time-out; otherwise every
+reason is reported and the structure is not moved. A feasible transition
+moves the structure (its record keeps the fidelity, duration and energy); a
+result cannot be performed from another state than its start.
+*Verification:* `ProgrammableTransitions.LiftingWorksAgainstGravityAndAWeakActuatorCannotReachTheTarget`, `ProgrammableTransitions.ALatchedPairCannotBeMovedAndASettledLatchEngagesWithoutImpact`.
+
+### RES-PGM-019 — Reconfiguration as a dynamic process
+
+The state is tracked through the transition at every sample. Engagements wait
+until the actuators have settled on the target, so a latch engages without
+relative velocity; a switch at an instant applies the switching rules of
+RES-PGM-014 to the sampled extension and relative velocity, with its impact
+loss and stated switching energy. A base on compliant mounts is rigid in the
+transition's dynamics; its response to the drives' reactions is computed
+afterwards on the lumped network of the moving state - a staged, one-way
+approximation, labelled - with its peak displacement and the vibration energy
+left after the transition. Elastic deformation of the components and
+time-dependent wave fields during the transition are not modelled and are
+stated.
+*Verification:* `ProgrammableTransitions.ALaggingActuatorDelaysTheEngagementUntilItSettles`, `ProgrammableTransitions.AMountedBaseRingsUnderTheDrivesReaction` (between F / k and twice it for the step of the drive's reaction).
+
+### RES-PGM-020 — Transition scheduling
+
+Transitions are triggered at a time, by a named signal - a measured
+condition, a resonance estimate, a controller output, an available energy -
+inside or outside a threshold or band for a hold time, or by a user command,
+from a stated configuration with a priority. The scheduler starts only a
+transition the transition model finds feasible (with its duration), one at a
+time, after a minimum dwell; a fault or shutdown of the control module's
+safety monitor sends the structure to its fallback configuration and holds
+every other transition. Refusals are recorded with their reason. The
+scheduler is logic over recorded signals and drives no hardware.
+*Verification:* `ProgrammableTransitions.TheSchedulerFiresOnSignalsCommandsAndTimeWithinItsLimits`, `ProgrammableTransitions.AVersionTwoDocumentGainsJointFriction` (schema version 3).

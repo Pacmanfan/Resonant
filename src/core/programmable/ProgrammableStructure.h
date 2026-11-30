@@ -31,7 +31,7 @@ namespace resonant::programmable {
 // The fixed world frame. Joints and connections may attach to it; it is not a component.
 inline constexpr const char* kGround = "ground";
 inline constexpr const char* kFormat = "resonant.programmable-structure";
-inline constexpr int kSchemaVersion = 2;  // 2: constraints, contact allowances, envelope, rest lengths
+inline constexpr int kSchemaVersion = 3;  // 2: constraints, contact allowances, envelope, rest lengths; 3: joint friction
 
 // What a component physically is: the kind tells the analyses which physical model maps it.
 enum class ComponentKind {
@@ -121,6 +121,8 @@ struct Joint {
     Transform anchor;         // the joint frame in the parent's frame
     Vec3 axis = Vec3::UnitZ();  // in the joint frame
     double lower = 0.0, upper = 0.0;  // limits of q (rad or m)
+    double friction = 0.0;    // Coulomb friction of the joint's bearing or guide (N m or N)
+    double damping = 0.0;     // viscous friction (N m s/rad or N s/m)
     std::string mechanism;    // the mechanism that drives it; "" = passive
 };
 
