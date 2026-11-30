@@ -396,6 +396,44 @@ its models.
 An analysis that does not represent a further model of an interface says so:
 the modal analyses warn that they do not include an interface's damping.
 
+## Explicit microstructure (REQ-CHAT-20261128-100)
+
+The `microstructure` evaluation resolves the internal geometry of a feature
+or a region directly, as a voxel model, and says what that model resolves
+(`multiscale/Resolution`, `coupling/MatterMicrostructure`; RES-MSC-018,
+RES-FAM-043).
+
+| Reported | Meaning |
+|---|---|
+| resolved dimensions | the size of the cell the voxels fill |
+| mesh resolution | the voxel edges |
+| phase thickness | the mean, over a phase's voxels, of the shortest chord through each voxel; also in voxels |
+| under-resolved share | the share of a phase's voxels thinner than the requirement |
+| interfaces | the pairs of phases in contact, with the area of voxel faces between them |
+| nominal feature | the feature's smallest stated dimension, in voxels |
+| local fields | on request: per phase the mean gradient and flux of steady conduction, the largest flux, where and in which phase |
+| limitations | what a voxel model cannot show |
+
+A phase is resolved when it is at least four voxels thick (the number is an
+option and is stated in the report). A model with a thinner phase is
+**under-resolved**: the report says so, names the phase, and its local fields
+carry the warning. It is never called resolved.
+
+```text
+core-lattice, cubic, struts 0.8 mm in a 4 mm cell
+  10 voxels per cell:  2.0 voxels across a strut   -> not resolved
+  40 voxels per cell:  8.0 voxels across a strut   -> resolved; flux concentrated in the struts
+```
+
+Local fields are sampled per voxel and are piecewise trilinear. The field
+inside a conducting sphere lies above the exact value and approaches it as the
+voxels shrink: 14 % above with 6 voxels across the sphere, 4 % with 18. A peak
+at a re-entrant corner does not converge.
+
+An empty phase has no conductivity: state `voidConductivity` (still air:
+0.026 W/(m K)), or the solve is refused. Layered bodies are resolved in three
+dimensions by the `layered-solid` analyses, with their own mesh.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

@@ -2,6 +2,9 @@
 #include "services/Services.h"
 
 #include "accounting/Conservation.h"
+#include "coupling/ElectricBellLaboratory.h"
+#include "coupling/ElectricBellStudies.h"
+#include "coupling/ElectricBellWorkspace.h"
 #include "coupling/LaboratoryModels.h"
 #include "coupling/LaboratoryStudies.h"
 #include "experiments/ExperimentProject.h"
@@ -781,6 +784,39 @@ Outcome<LabChange> LaboratoryService::applyCalibration(const CallContext& c, con
             ws.value().studies.push_back(copy);
             materialstate::storeWorkspace(p, ws.value());
             applied = {{"kind", "material-state-study"}, {"study", copy["id"]}};
+        } else if (model == coupling::kBellLabModel) {
+            // The Electric Bell (REQ-CHAT-20261128-072): a new system with the estimates and a kept
+            // revision that names the calibration; the configured system stays as it was. The
+            // measured setup's changes (a load, an amplitude) are not carried into the new system.
+            json base = cal.value("configuration", json::object());
+            base.erase("changes");
+            auto sys = coupling::bellLaboratorySystem(base, p);
+            if (!sys)
+                return invalid(sys.message(), "configuration");
+            std::map<std::string, double> estimates;
+            for (const auto& [id, v] : values)
+                estimates[id] = v.first;
+            auto calibrated = coupling::withBellLaboratoryParameters(sys.value(), estimates);
+            if (!calibrated)
+                return invalid(calibrated.message(), "parameters");
+            coupling::ElectricBellSystem copy = calibrated.take();
+            const std::string from = copy.id.empty() ? std::string("electric-bell") : copy.id;
+            copy.id = from + "-" + suffix;
+            copy.name = (copy.name.empty() ? from : copy.name) + " (calibrated " + date + ")";
+            auto bw = coupling::bellWorkspaceOf(p);
+            if (!bw)
+                return invalid(bw.message(), "project");
+            if (Status st = bw.value().put(copy); !st)
+                return invalid(st.message(), "system");
+            auto revision = coupling::makeRevision(copy.id, "calibrated " + date, copy, "",
+                                                   "calibration " + calibrationId + " to " + cal.value("datasets", json::array()).dump() + " (" +
+                                                       cal.value("method", std::string()) + ")");
+            if (!revision)
+                return invalid(revision.message(), "system");
+            if (Status st = bw.value().keep(revision.value()); !st)
+                return invalid(st.message(), "revision");
+            coupling::storeBellWorkspace(p, bw.value());
+            applied = {{"kind", "electric-bell-system"}, {"system", copy.id}, {"revision", copy.id}, {"from", from}};
         } else {
             return ServiceError::make(ErrorCode::FailedPrecondition,
                                       "nothing in the project holds the parameters of " + model + ": the calibration record keeps the values");

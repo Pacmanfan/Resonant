@@ -3,6 +3,7 @@
 
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MatterExploration.h"
+#include "coupling/MatterMicrostructure.h"
 #include "coupling/MatterSystems.h"
 #include "coupling/MatterVisualization.h"
 #include "geometry/StepWriter.h"
@@ -799,6 +800,11 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
                {"note", "An estimate, not a measurement. The 1 axis is the fibre direction; the layer's in-plane angle places it in the stack."}};
     } else if (operation == "anisotropy") {
         out = fam::anisotropyReport(a.value(), options);
+    } else if (operation == "microstructure") {
+        auto report = coupling::explicitMicrostructure(a.value(), s_.project(), options);
+        if (!report)
+            return invalid(report.message(), "options");
+        out = report.value();
     } else if (operation == "hierarchy") {
         auto w = workspace(s_.project());
         if (!w)
@@ -826,7 +832,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure"};
     return ops;
 }
 
