@@ -2,6 +2,8 @@
 // RES-PHC-017..020, ADR-000259).
 #include "coupling/ComputingOperations.h"
 
+#include "coupling/ComputingNonlinear.h"
+
 #include "computing/ComputingCatalog.h"
 #include "computing/ComputingDesign.h"
 #include "computing/Encoding.h"
@@ -879,7 +881,10 @@ const std::vector<std::string>& executedOperations(std::string_view backend)
                                                     "phase-shift", "convolution", "correlation", "feature-extraction", "cancellation"};
     static const std::vector<std::string> field = {"interference-combination", "cancellation", "weighted-combination", "linear-transform", "delay",
                                                    "phase-shift"};
+    static const std::vector<std::string> nonlinear = {"threshold", "hysteretic-memory"};
     static const std::vector<std::string> none;
+    if (backend == "mechanical.nonlinear-network")
+        return nonlinear;
     if (backend == "mechanical.lumped-network" || backend == "acoustic.helmholtz-network")
         return lumped;
     if (backend == "acoustic.free-field" || backend == "acoustic.fdtd")
@@ -897,6 +902,10 @@ Result<json> runComputingOperation(const computing::PhysicalComputingDesign& sou
     const computing::ComputationalOperation* op = design.operation(request.operation);
     if (!op)
         return R::failure("the task has no operation '" + request.operation + "'");
+    // A nonlinear network runs its own operations (REQ-CHAT-20261128-148).
+    if (const computing::Configuration* cfg = design.configuration(request.configuration))
+        if (const computing::PhysicalComputingDevice* dev = design.device(cfg->device); dev && dev->backend == "mechanical.nonlinear-network")
+            return runNonlinearOperation(design, request, job);
     auto model = buildComputingModel(design, request.configuration, request.model);
     if (!model)
         return R::failure(model.message());

@@ -239,6 +239,11 @@ const std::vector<Reference>& registry()
     {"computing", "boundaryComponents.electronics", "ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference", "delegates", "computing/metrics.latency", "a stated figure with its source, counted over the operation time"},
     {"computing", "boundaryComponents.computation", "ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference", "delegates", "computing/metrics.latency", "a stated figure with its source, counted over the operation time"},
     {"computing", "boundaryComponents.reconfiguration", "ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference", "delegates", "computing/metrics.latency", "a stated figure with its source, counted over the operation time"},
+    {"computing", "backends.mechanical.nonlinear-network", "ComputingNonlinear.TheSnapThroughElementHasTwoStatesABarrierAndASwitchingForce", "closed-form", "", "the wells +-sqrt(|k1|/k3), their eigenvalues, and the static switching force 2|k1|/3 sqrt(|k1|/3k3) approached by the slow loop"},
+    {"computing", "couplings.polynomial-spring", "ComputingNonlinear.TheSnapThroughElementHasTwoStatesABarrierAndASwitchingForce", "delegates", "computing/backends.mechanical.nonlinear-network", "built by the nonlinear backend"},
+    {"computing", "operations.threshold", "ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit", "closed-form", "", "the realized pulse threshold within 10 % of the static switching force; the decisions of a digital threshold"},
+    {"computing", "operations.hysteretic-memory", "ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit", "closed-form", "", "the states after a pulse sequence against a digital set-reset register"},
+    {"computing", "decodings.threshold", "ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit", "delegates", "computing/operations.threshold", "the nearest stable state"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;

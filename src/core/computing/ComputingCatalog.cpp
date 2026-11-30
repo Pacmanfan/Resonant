@@ -124,7 +124,8 @@ std::vector<KindSpec> operations()
         kind("threshold", "Threshold", "an output that switches when the input passes a level: realized by a nonlinear (bistable) element",
              {q("level", "@input", "the switching level, in the input's unit", false)}, kStage6,
              {{"inputs", 1}, {"outputs", 1}, {"references", {"digital"}}}),
-        kind("hysteretic-memory", "Hysteretic memory", "the state of a bistable system remembers the last input beyond a threshold", {}, kStage6,
+        kind("hysteretic-memory", "Hysteretic memory", "the state of a bistable system remembers the last input beyond a threshold",
+             {q("level", "@input", "the set and reset level (+level sets, -level resets), in the input's unit", false)}, kStage6,
              {{"inputs", 1}, {"outputs", 1}, {"references", {"digital"}}}),
     };
 }
@@ -165,6 +166,11 @@ std::vector<KindSpec> couplings()
              {}, kStage3, {{"domain", "acoustic"}, {"physical", true}}),
         kind("abstract", "Abstract connectivity", "a relation of the graph only: no element is built from it and no wave travels along it", {}, kStage4,
              {{"domain", "any"}, {"physical", false}}),
+        kind("polynomial-spring", "Polynomial spring",
+             "a nonlinear spring f = k1 x + k2 x^2 + k3 x^3 + k5 x^5 between two coordinates or to the ground (oscillators' polynomial-stiffness element); "
+             "k1 may be negative (a snap-through element: two wells when k3 > 0)",
+             {q("linear", "N/m", "k1"), q("quadratic", "N/m^2", "k2"), q("cubic", "N/m^3", "k3"), q("quintic", "N/m^5", "k5")}, kStage6,
+             {{"domain", "mechanical"}, {"physical", true}}),
     };
 }
 
@@ -343,9 +349,12 @@ std::vector<KindSpec> backends()
                               "feature-extraction", "phase-shift", "convolution", "correlation"}},
               {"solver", "oscillators::transferMatrix, oscillators::harmonicBalance, oscillators::integrate, oscillators::naturalModes"}}),
         kind("mechanical.nonlinear-network", "Nonlinear lumped network",
-             "oscillators::NonlinearNetwork integrated by dynamics::Integrator (RK4, Dormand-Prince 5(4))", {}, kStage6,
-             {{"domain", "mechanical"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::ReducedOrder)}, {"operations", {"threshold", "hysteretic-memory"}},
-              {"solver", "oscillators::NonlinearNetwork, dynamics::integrate"}}),
+             "oscillators::NonlinearNetwork with polynomial springs, integrated by Runge-Kutta 4; its stable states by dynamics::findEquilibrium; "
+             "driven by force pulses, read as the state it settles in", {}, kStage6,
+             {{"domain", "mechanical"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::ReducedOrder)},
+              {"nodes", {"mass-resonator", "mass"}}, {"couplings", {"spring", "damper", "polynomial-spring"}}, {"inputs", {"force"}},
+              {"outputs", {"displacement", "velocity"}}, {"operations", {"threshold", "hysteretic-memory"}},
+              {"solver", "oscillators::integrate (nonlinear), dynamics::findEquilibrium, the largest Lyapunov exponent"}}),
         kind("acoustic.helmholtz-network", "Helmholtz-resonator network",
              "Helmholtz resonators and cavities joined by necks as a lumped acoustic network (inertances, compliances, radiation and viscous resistances "
              "evaluated at each frequency; the elements of manipulators::HelmholtzSpec, the generalization of manipulators::coupledHelmholtz), solved "
@@ -453,6 +462,14 @@ std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSect
     implement(t[CatalogSection::Uncertainty], "linear", kStage5, "sensitivities times the parameters' deviations against the closed form");
     for (const char* id : {"excitation", "actuation", "sensing", "digitization", "control", "electronics", "computation", "reconfiguration"})
         implement(t[CatalogSection::BoundaryComponent], id, kStage5, "counted only with a stated figure and its source");
+    // REQ-CHAT-20261128-148: nonlinear physical computing.
+    implement(t[CatalogSection::Backend], "mechanical.nonlinear-network", kStage6,
+              "the double well's static switching force 2|k1|/3 sqrt(|k1|/3k3) approached by the slow loop; its wells' eigenvalues; a chaotic and a "
+              "periodic Duffing-Holmes response told apart by the Lyapunov exponent");
+    implement(t[CatalogSection::Coupling], "polynomial-spring", kStage6, "built by the nonlinear backend; see its reference");
+    implement(t[CatalogSection::Operation], "threshold", kStage6, "the realized threshold against the decisions of a digital threshold");
+    implement(t[CatalogSection::Operation], "hysteretic-memory", kStage6, "the states after a pulse sequence against a digital set-reset register");
+    implement(t[CatalogSection::Decoding], "threshold", kStage6, "the nearest stable state");
     return t;
 }
 

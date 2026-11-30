@@ -203,6 +203,11 @@ so they need no reference.
 | computing | `boundaryComponents.electronics` | delegates | `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` | delegates to `computing/metrics.latency`: a stated figure with its source, counted over the operation time (REQ-CHAT-20261128-147) |
 | computing | `boundaryComponents.computation` | delegates | `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` | delegates to `computing/metrics.latency`: a stated figure with its source, counted over the operation time (REQ-CHAT-20261128-147) |
 | computing | `boundaryComponents.reconfiguration` | delegates | `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` | delegates to `computing/metrics.latency`: a stated figure with its source, counted over the operation time (REQ-CHAT-20261128-147) |
+| computing | `backends.mechanical.nonlinear-network` | closed-form | `ComputingNonlinear.TheSnapThroughElementHasTwoStatesABarrierAndASwitchingForce` | the wells +-sqrt(|k1|/k3), their eigenvalues, and the static switching force 2|k1|/3 sqrt(|k1|/3k3) approached by the slow loop (REQ-CHAT-20261128-148) |
+| computing | `couplings.polynomial-spring` | delegates | `ComputingNonlinear.TheSnapThroughElementHasTwoStatesABarrierAndASwitchingForce` | delegates to `computing/backends.mechanical.nonlinear-network`: built by the nonlinear backend (REQ-CHAT-20261128-148) |
+| computing | `operations.threshold` | closed-form | `ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit` | the realized pulse threshold within 10 % of the static switching force; the decisions of a digital threshold (REQ-CHAT-20261128-148) |
+| computing | `operations.hysteretic-memory` | closed-form | `ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit` | the states after a pulse sequence against a digital set-reset register (REQ-CHAT-20261128-148) |
+| computing | `decodings.threshold` | delegates | `ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit` | delegates to `computing/operations.threshold`: the nearest stable state (REQ-CHAT-20261128-148) |
 
 ## Gaps
 
