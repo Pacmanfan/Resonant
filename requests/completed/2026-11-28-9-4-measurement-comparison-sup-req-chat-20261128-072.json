@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-072",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:22-05:00",
+  "created_utc": "2026-11-28T16:37:22+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 9.4 Measurement comparison\n\nSupport imported experimental data for:\n\n- Frequency response.\n- Displacement.\n- Voltage.\n- Current.\n- Output power.\n\nCompare measurements with simulation.\n\nReport residuals and uncertainty where available.\n\n## 9.5 Calibration\n\nAllow supported parameters to be calibrated from experimental data.\n\nMaintain the existing laboratory rules:\n\n- Original measurement files remain unchanged.\n- Calibration provenance is preserved.\n- Identifiability is reported.\n- Validation uses independent data.\n- Calibration is applied only through an explicit new material or model revision.",
+  "file": "requests/inbox/2026-11-28-9-4-measurement-comparison-sup-req-chat-20261128-072.md",
+  "attachments": [],
+  "context": "Step 16 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Experimental comparison. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "e3c9c1f953c8fcbc001f18235dbd35a2a2f66af772b5315516fea5d5f1ea7225",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support imported experimental data for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow supported parameters to be calibrated from experimental data."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000092"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T03:54:55.266475+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000092",
+        "at": "2026-11-30T03:54:54.958500+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a126a7d4a64fa4c3600309960e1dbacea03a1e6e6fae14cb783766b1313c8033",
+        "test_runs": [
+          "20261129T223315-2111787"
+        ]
+      }
+    ]
+  }
+}

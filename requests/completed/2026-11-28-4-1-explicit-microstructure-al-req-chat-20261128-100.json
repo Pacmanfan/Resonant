@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-100",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:55-05:00",
+  "created_utc": "2026-11-28T16:51:55+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 4.1 Explicit microstructure\n\nAllow a model to resolve internal material geometry directly.\n\nSupport local physical analysis where the selected solver and mesh can resolve the relevant features.\n\nReport:\n\n- Resolved dimensions.\n- Minimum feature size.\n- Mesh resolution.\n- Material interfaces.\n- Local field quantities.\n- Computational limitations.\n\nDo not claim that a microstructure is resolved when its geometry is below the effective numerical resolution.",
+  "file": "requests/inbox/2026-11-28-4-1-explicit-microstructure-al-req-chat-20261128-100.md",
+  "attachments": [],
+  "context": "Step 7 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Explicit microstructure analysis. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "2d1e440a082f0a2bf9018d3427b197d918b6c9eda4a6cb09ac93ac4fe3859a04",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Allow",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow a model to resolve internal material geometry directly."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support local physical analysis where the selected solver and mesh can resolve the relevant features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support local physical analysis where the selected solver and mesh can resolve the relevant features."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Minimum feature size."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000101"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T04:17:50.839678+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000101",
+        "at": "2026-11-30T04:17:49.100998+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "163090c99543fd645ccd556bd62438a786731bb97b2be8741ad9282dc060827b",
+        "test_runs": [
+          "20261129T224819-2251459"
+        ]
+      }
+    ]
+  }
+}

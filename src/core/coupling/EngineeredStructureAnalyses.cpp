@@ -3,12 +3,16 @@
 #include "acoustics/BlochAcoustics.h"
 #include "acoustics/BlochModes.h"
 #include "acoustics/LayeredAcoustics.h"
+#include "accounting/Conservation.h"
+#include "coupling/AccountingAdapters.h"
+#include "fdtd/StructureExperiment.h"
 #include "metastructure/Fidelity.h"
 #include "project/Project.h"
 
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <numeric>
 
 namespace resonant::coupling {
 
@@ -323,6 +327,193 @@ R evaluatePeriodicBands(const FunctionalStructure& s, const Project& p, const Va
     return out;
 }
 
+std::vector<double> frequenciesOf(const FunctionalStructure& s, const json& st, const Values& v)
+{
+    if (st.contains("frequenciesHz") && st["frequenciesHz"].is_array()) {
+        std::vector<double> f;
+        for (const json& x : st["frequenciesHz"])
+            f.push_back(x.get<double>());
+        return f;
+    }
+    const double lo = number(st, "frequencyLowHz", v, s.frequencyLow), hi = number(st, "frequencyHighHz", v, s.frequencyHigh);
+    const int n = whole(st, "frequencyPoints", v, 40, 2, 2000);
+    if (!(lo > 0.0) || !(hi > lo))
+        throw std::runtime_error("the analysis needs frequenciesHz, or a frequency range (frequencyLowHz < frequencyHighHz, or the structure's own range)");
+    std::vector<double> f;
+    for (int i = 0; i < n; ++i)
+        f.push_back(lo + (hi - lo) * i / (n - 1));
+    return f;
+}
+
+acoustics::StructureMaterial backgroundOf(const FunctionalStructure& s, const Project& p, const metastructure::Assembly& assembly,
+                                          const acoustics::StructureMaterials& materials, const Values& v)
+{
+    const json& st = s.analysis.settings;
+    const std::string id = st.value("background", assembly.cell.matrixMaterialId);
+    if (const acoustics::StructureMaterial* m = materials.find(id))
+        return *m;
+    const Material* library = acoustics::findStructureMaterial(p.materials, id);
+    if (!library)
+        throw std::runtime_error("the background material '" + id + "' is not in the project's library");
+    auto view = acoustics::acousticStructureMaterial(*library, number(st, "materialFrequencyHz", v, 0.0));
+    if (!view)
+        throw std::runtime_error(view.message());
+    return view.value();
+}
+
+R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, const Values& v, const ModelInfo& mi, JobContext* context)
+{
+    using namespace metastructure;
+    const json& st = s.analysis.settings;
+    auto assembly = engineeredStructureOf(s, v);
+    if (!assembly)
+        return R::failure(assembly.message());
+    auto resolved = assembly.value().resolve();
+    if (!resolved)
+        return R::failure(resolved.message());
+    auto materials = engineeredStructureMaterials(s, p, resolved.value(), v);
+    if (!materials)
+        return R::failure(materials.message());
+    const acoustics::StructureMaterial background = backgroundOf(s, p, assembly.value(), materials.value(), v);
+    const std::vector<double> f = frequenciesOf(s, st, v);
+    AnalysisOutcome out;
+    out.solver = mi.id;
+    out.assumptions = mi.assumptions;
+    out.modelId = mi.id;
+    out.modelName = mi.name;
+    out.modelVersion = mi.version;
+    std::vector<double> reflected, transmitted, remainder;
+    json energy = nullptr, ledger = nullptr, balance = nullptr, experiment = nullptr;
+    Values& x = out.metrics;
+    std::string fidelity;
+    if (mi.id == kLayeredTransmissionModel) {
+        // Every cell of the finite stack, with its gradings and defects, as layers.
+        std::vector<acoustics::AcousticLayer> layers;
+        for (int i = 0; i < assembly.value().counts[0]; ++i) {
+            auto cell = layersOf(resolved.value().cell(i), materials.value());
+            if (!cell)
+                return R::failure(cell.message());
+            for (acoustics::AcousticLayer l : cell.value()) {
+                const CellRegion* region = nullptr;
+                (void)region;
+                layers.push_back(l);
+            }
+        }
+        // layersOf drops attenuation (a Bloch relation is lossless); a finite stack keeps it.
+        size_t at = 0;
+        for (int i = 0; i < assembly.value().counts[0]; ++i) {
+            const UnitCell& cell = resolved.value().cell(i);
+            const double a = cell.lattice.vectors[0].norm();
+            double position = 0.0;
+            auto cellLayers = layersOf(cell, materials.value());
+            for (const acoustics::AcousticLayer& l : cellLayers.value()) {
+                const CellRegion* r = cell.regionAt(cell.lattice.position(Vec3((position + 0.5 * l.thickness) / a, 0, 0)));
+                layers[at++].attenuation = materials.value().find(r ? r->materialId : cell.matrixMaterialId)->attenuation;
+                position += l.thickness;
+            }
+        }
+        const acoustics::AcousticHalfSpace outside{background.density, background.soundSpeed};
+        for (double frequency : f) {
+            const acoustics::LayeredResponse r = acoustics::layeredResponse(layers, outside, outside, frequency);
+            reflected.push_back(r.reflectedPower);
+            transmitted.push_back(r.transmittedPower);
+            remainder.push_back(r.absorbedPower);
+        }
+        fidelity = std::string(toString(Fidelity::AnalyticalUnitCell));
+        out.discretization = {{"model", "transfer matrices of the finite stack"}, {"layers", layers.size()}};
+        out.assumptions.push_back("the remainder 1 - R - T is the power the layers' attenuation absorbs (plane waves: no other channel exists)");
+    } else {
+        fdtd::PlaneWaveOptions options;
+        options.frequenciesHz = f;
+        options.maxFrequencyHz = number(st, "maxFrequencyHz", v, 0.0);
+        options.pointsPerWavelength = number(st, "pointsPerWavelength", v, 16.0);
+        options.cellSize = number(st, "cellSize", v, 0.0);
+        options.duration = number(st, "duration", v, 0.0);
+        options.coupleResonators = st.value("coupleResonators", true);
+        options.background = background;
+        auto measured = fdtd::planeWaveResponse(assembly.value(), materials.value(), options, context);
+        if (!measured)
+            return R::failure(measured.message());
+        const fdtd::PlaneWaveSpectrum& m = measured.value();
+        reflected = m.reflectedPower;
+        transmitted = m.transmittedPower;
+        remainder = m.remainder;
+        out.warnings = m.warnings;
+        for (const std::string& a : m.assumptions)
+            out.assumptions.push_back(a);
+        experiment = m.toJson();
+        fidelity = std::string(toString(Fidelity::TransientSpatial));
+        out.discretization = {{"model", "staggered-grid FDTD, two runs"}, {"nx", m.nx}, {"ny", m.ny}, {"dx", m.dx}, {"dt", m.dt}, {"steps", m.steps},
+                              {"mirrorWalls", m.mirrorWalls}, {"crossModeCutoffHz", m.crossModeCutoffHz}};
+        x["experiment.residualEnergy"] = m.residualEnergyFraction;
+        x["experiment.crossModeCutoff"] = m.crossModeCutoffHz;
+        if (m.energy.available) {
+            const fdtd::PlaneWaveEnergy& e = m.energy;
+            energy = e.toJson();
+            x["energy.incident"] = e.incident;
+            x["energy.reflectedFraction"] = e.fraction(e.reflected);
+            x["energy.transmittedFraction"] = e.fraction(e.transmitted);
+            x["energy.absorbedFraction"] = e.fraction(e.absorbed);
+            x["energy.resonatorFraction"] = e.fraction(e.intoResonators);
+            x["energy.storedFraction"] = e.fraction(e.stored);
+            x["energy.residualFraction"] = e.fraction(e.residual);
+            auto l = fullWaveLedger(m, s.name);
+            if (l) {
+                ledger = l.value().toJson();
+                // The balance of the field and the resonators together, by the accounting framework.
+                accounting::AccountingSystem system;
+                system.id = "structure";
+                system.name = "Field and resonators between the measuring planes";
+                system.kind = accounting::SystemKind::ControlVolume;
+                system.members = {"field"};
+                if (m.resonators > 0)
+                    system.members.push_back("resonators");
+                const accounting::Check check = accounting::balance(l.value(), system, accounting::Family::Energy, accounting::Tolerances{});
+                balance = check.toJson();
+                x["energy.balanceVerified"] = check.status == accounting::CheckStatus::Verified ? 1.0 : 0.0;
+            }
+        }
+    }
+    // Scalars for objectives: the mean and the extremes of the transmission over the frequencies asked for.
+    double mean = 0.0, least = 1e300, most = 0.0, leastAt = 0.0;
+    for (size_t n = 0; n < f.size(); ++n) {
+        mean += transmitted[n];
+        most = std::max(most, transmitted[n]);
+        if (transmitted[n] < least) {
+            least = transmitted[n];
+            leastAt = f[n];
+        }
+    }
+    mean /= static_cast<double>(f.size());
+    x["transmission.mean"] = mean;
+    x["transmission.minimum"] = least;
+    x["transmission.minimumFrequency"] = leastAt;
+    x["transmission.maximum"] = most;
+    x["transmission.meanLoss"] = -10.0 * std::log10(std::max(mean, 1e-300));
+    x["reflection.mean"] = std::accumulate(reflected.begin(), reflected.end(), 0.0) / static_cast<double>(f.size());
+    x["remainder.mean"] = std::accumulate(remainder.begin(), remainder.end(), 0.0) / static_cast<double>(f.size());
+    x["structure.cells"] = static_cast<double>(assembly.value().cellCount());
+    const auto add = [&](const char* id, const char* title, const std::vector<double>& y) {
+        Curve c = curve(id, title, "Frequency", "Hz", "Power fraction", "");
+        c.x = f;
+        c.y = y;
+        out.curves.push_back(std::move(c));
+    };
+    add("transmitted", "Transmitted power fraction", transmitted);
+    add("reflected", "Reflected power fraction", reflected);
+    add("remainder", "Remainder 1 - R - T", remainder);
+    out.behaviour = least < 0.1 * most ? "mixed" : "broadband";
+    out.details = {{"fidelity", fidelity}, {"experiment", experiment}, {"energy", energy}, {"ledger", ledger}, {"balance", balance},
+                   {"materials", materials.value().toJson()},
+                   {"representations",
+                    {{"constituents", materials.value().toJson()["materials"]},
+                     {"unitCell", assembly.value().cell.toJson()},
+                     {"periodic", {{"periodicity", "finite"}, {"counts", assembly.value().counts}}},
+                     {"effective", nullptr},
+                     {"equivalent", nullptr}}}};
+    return out;
+}
+
 }  // namespace
 
 Result<metastructure::Assembly> engineeredStructureOf(const FunctionalStructure& structure, const Values& parameters)
@@ -418,6 +609,45 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
                      {"mode.participation", "Participation ratio of the mode", "", "(mean |p|^2)^2 / mean |p|^4 over the cell"},
                      {"mode.groupVelocity", "Group velocity of the mode", "m/s", "d w / d k along the wavevector"}};
         k.evaluate = evaluatePeriodicBands;
+        registry.add(std::move(k));
+    }
+    {
+        AnalysisKind k;
+        k.id = kStructureTransmissionAnalysis;
+        k.title = "Transmission through a finite acoustic structure";
+        k.description = "A plane wave through a finite structure: reflected and transmitted power fractions and their remainder as spectra, "
+                        "and where the energy of the pulse went (reflected, transmitted, absorbed, taken by resonators, stored), with the "
+                        "residual of the solver's energy audit";
+        k.domains = {"acoustic"};
+        k.category = Category::Propagation;
+        k.mechanism = "a finite structure reflects, transmits, absorbs and stores the energy of a wave; a periodic one reflects strongly "
+                      "where its cell has no propagating Bloch wave, and the more so the more cells it has";
+        k.models = {ModelInfo{kFullWaveTransmissionModel, "Full-wave plane-wave experiment with an energy audit", "1", "full-wave",
+                              {"two-dimensional; normal incidence; rigid duct walls at the structure's edges",
+                               "solids as fluids with their density and longitudinal speed: no shear waves"},
+                              "lattices whose translations lie along the axes; the cells per wavelength asked for are never lowered", 20.0},
+                    ModelInfo{kLayeredTransmissionModel, "Layered stack: transfer matrices", "1", "analytical",
+                              {"plane waves along the layers' normal", "fluid layers with their attenuation"},
+                              "one-dimensional structures made of layers, without lumped resonators", 0.01}};
+        k.metrics = {{"transmission.mean", "Mean transmitted power fraction", "", "mean of T over the frequencies asked for"},
+                     {"transmission.minimum", "Smallest transmitted power fraction", "", ""},
+                     {"transmission.minimumFrequency", "Frequency of the smallest transmission", "Hz", ""},
+                     {"transmission.maximum", "Largest transmitted power fraction", "", ""},
+                     {"transmission.meanLoss", "Mean transmission loss", "dB", "-10 log10 of the mean transmitted power fraction"},
+                     {"reflection.mean", "Mean reflected power fraction", "", ""},
+                     {"remainder.mean", "Mean remainder", "", "mean of 1 - R - T: absorption, stored energy and other orders"},
+                     {"structure.cells", "Cells of the structure", "", ""},
+                     {"experiment.residualEnergy", "Energy left in the grid", "", "energy at the end of the run over its largest value"},
+                     {"experiment.crossModeCutoff", "Cut-off of the first cross mode", "Hz", "c / (2 H) of the duct"},
+                     {"energy.incident", "Incident energy of the pulse", "J/m", "from the solver's audit of the empty duct"},
+                     {"energy.reflectedFraction", "Reflected energy", "", "fraction of the incident energy"},
+                     {"energy.transmittedFraction", "Transmitted energy", "", "fraction of the incident energy, every order"},
+                     {"energy.absorbedFraction", "Absorbed energy", "", "fraction of the incident energy lost to the fluids' attenuation"},
+                     {"energy.resonatorFraction", "Energy taken by resonators", "", "stored and dissipated, fraction of the incident energy"},
+                     {"energy.storedFraction", "Energy still in the structure", "", "field energy between the planes at the end"},
+                     {"energy.residualFraction", "Residual of the energy audit", "", "what the audit leaves unexplained, fraction of the incident energy"},
+                     {"energy.balanceVerified", "Energy balance verified", "", "1 when the accounting framework's balance of the ledger is verified"}};
+        k.evaluate = evaluateStructureTransmission;
         registry.add(std::move(k));
     }
 }

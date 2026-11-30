@@ -1,0 +1,40 @@
+{
+ "work": "WORK-000092",
+ "runs": [
+  {
+   "at": "2026-11-30T03:54:54.958500+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000092",
+   "request": "2026-11-28-9-4-measurement-comparison-sup-req-chat-20261128-072.md",
+   "request_id": "REQ-CHAT-20261128-072",
+   "request_fingerprint": "a126a7d4a64fa4c3600309960e1dbacea03a1e6e6fae14cb783766b1313c8033",
+   "request_code_paths": [
+    "demos/scenarios/electric-bell.json",
+    "examples/conversion/data/bell-voltage-run1.csv",
+    "examples/conversion/data/bell-voltage-run2.csv",
+    "src/core/coupling/ElectricBellLaboratory.cpp",
+    "src/core/coupling/ElectricBellLaboratory.h",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryModels.h",
+    "src/core/services/LaboratoryServices.cpp",
+    "tests/core/test_bell_laboratory.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T223315-2111787"
+   ],
+   "evidence": [
+    "VER-000099"
+   ],
+   "head": "b4b8307fa465f8649796d46e6d0a8c6d5b0de54d",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "25 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

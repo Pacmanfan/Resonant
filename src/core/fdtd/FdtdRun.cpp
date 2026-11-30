@@ -223,15 +223,24 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
         solver->addSource(s);
     }
 
+    if (!problem.energyBoxes.empty() && grid.compute.backend == compute::ComputeBackend::Cuda)
+        return {RunEnd::Kind::Invalid, "energy boxes are audited by the CPU reference only: choose the CPU backend for this run"};
     if (!problem.resonators.empty() && grid.compute.backend == compute::ComputeBackend::Cuda)
         return {RunEnd::Kind::Invalid, "lumped resonators are stepped by the CPU reference only: choose the CPU backend for this run"};
     for (const GridResonator& r : problem.resonators)
         if (const Status status = solver->addResonator(r); !status)
             return {RunEnd::Kind::Invalid, status.message()};
     FdtdSolver* const cpuSolver = solver.get();  // valid for the whole run: the stepper keeps the solver
+    for (const EnergyBox& b : problem.energyBoxes)
+        if (auto added = solver->addEnergyBox(b); !added)
+            return {RunEnd::Kind::Invalid, added.message()};
     out = RunOutput{};
     out.dt = grid.dt;
     out.resonatorFlow.assign(problem.resonators.size(), {});
+    for (const EnergyBox& b : problem.energyBoxes) {
+        out.energyBoxes.push_back({});
+        out.energyBoxes.back().label = b.label;
+    }
     std::vector<std::array<int, 3>> probeCells;
     std::vector<size_t> paddedProbes;
     for (const ProbeSpec& p : problem.probes) {
@@ -343,6 +352,11 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
                 return failed(n);
             out.energyTimes.push_back(t);
             out.energy.push_back(energy);
+            for (size_t b = 0; b < problem.energyBoxes.size(); ++b) {
+                const double stored = cpuSolver->boxEnergy(b);
+                out.energyBoxes[b].stored.push_back(stored);
+                out.energyBoxes[b].largestResidual = std::max(out.energyBoxes[b].largestResidual, std::abs(cpuSolver->energyAudit(b).residual(stored)));
+            }
             out.peakPressure = std::max(out.peakPressure, peak);
             out.steps = n;
             if (!std::isfinite(energy) || !stepper->finite()) {
@@ -363,6 +377,10 @@ RunEnd run(const Problem& problem, RunOutput& out, JobContext* context)
     }
     if (harmonicCount > 0 && !stepper->harmonic(out.harmonic, error))
         return failed(problem.steps);
+    for (size_t b = 0; b < problem.energyBoxes.size(); ++b) {
+        out.energyBoxes[b].audit = cpuSolver->energyAudit(b);
+        out.energyBoxes[b].finalStored = cpuSolver->boxEnergy(b);
+    }
     for (size_t r = 0; r < problem.resonators.size(); ++r) {
         out.resonatorEnergy.push_back(cpuSolver->resonatorEnergy(r));
         out.resonatorDissipated.push_back(cpuSolver->resonatorDissipated(r));

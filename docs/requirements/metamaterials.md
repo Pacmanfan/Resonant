@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..024`
+**Owner of:** `RES-META-001..025`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -405,3 +405,26 @@ a constant factor for every two rows of cladding. Not offered, and said:
 leakage through a finite cladding and propagation loss (the Bloch model is
 infinite and lossless), guides that are not straight rows.
 *Verification:* `GradedIndexDesign.*`, `StructureFocusing.*` (`tests/core/test_structure_focusing.cpp`); `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `WaveDirections.*` (`tests/core/test_wave_directions.cpp`); `WaveRedirection.*` (`tests/core/test_wave_redirection.cpp`); `Waveguides.*` (`tests/core/test_waveguides.cpp`).
+
+### RES-META-025 — Energy verification of full-wave runs on finite structures
+
+The full-wave solver audits the energy of any box of its region step by
+step: the work of the sources inside, the energy that left through each
+face, the energy absorbed by the attenuation of the fluids inside, the
+energy taken by lumped resonators inside and the energy stored, in the
+discrete form that follows from the scheme itself, so that the balance
+closes to rounding and its residual is a measure of the implementation, not
+of the discretization. For a finite structure the plane-wave experiment
+audits the box between its measuring planes and states where the incident
+energy of the pulse went: reflected, transmitted (in every scattering
+order), absorbed by materials, taken by resonators (stored and dissipated),
+still stored at the end, with the residual reported. Apparent attenuation is
+never booked as absorption by default: a stop band shows as reflected
+energy, an attenuating layer as absorbed energy, a resonator's loss in the
+resonator. The one assumption of the split into incident and reflected
+energy - that the incident energy is that of the empty duct - is stated. The
+audit is available as a ledger of the accounting framework (entities,
+exchanges, holdings, numerical residual) and through the analysis
+`acoustic.structure-transmission`. Verified against the closed-form flux of
+a plane wave and against the spectra of the same experiment.
+*Verification:* `EnergyAudit.*`, `StructureEnergy.*` (`tests/core/test_structure_energy.cpp`); `StructureTransmissionAnalysis.*` (`tests/core/test_structure_transmission_analysis.cpp`); `DemoScenarios.*`.

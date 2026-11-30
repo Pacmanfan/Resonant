@@ -142,6 +142,37 @@ struct GridResonator {
     double naturalFrequencyHz() const;
 };
 
+// A box of interior cells whose energy is audited step by step (RES-META-025):
+// [i0, i1) x [j0, j1) x [k0, k1). The audit is the discrete form of
+//
+//     d/dt (energy in the box) = work of the sources inside
+//                                - energy flux out through the box's faces
+//                                - power absorbed by the fluids inside
+//                                - power taken by lumped resonators inside ,
+//
+// derived from the scheme itself, so that it closes to rounding: with
+// P = (p(t) + p(t + dt)) / 2 the pressure of the cell inside a face and v the
+// face's normal velocity at t + dt/2, the energy that leaves through the face
+// in a step is exactly dt * area * v * P, when the energy of the box is the
+// potential energy of its cells plus the kinetic energy of the faces between
+// two of its cells (the solver's own energy(), restricted to the box).
+struct EnergyBox {
+    std::string label;
+    int i0 = 0, i1 = 0, j0 = 0, j1 = 0, k0 = 0, k1 = 1;
+};
+
+// Cumulative terms of a box since it was added: joules (3D) or joules per metre (2D).
+struct EnergyAudit {
+    double initial = 0.0;               // energy in the box when the audit started
+    std::array<double, 6> outflow{};    // energy that left through each face (Face order); negative: it came in
+    double absorbed = 0.0;              // dissipated by the attenuation of the fluids in the box
+    double sourceWork = 0.0;            // done on the field by the sources in the box
+    double intoResonators = 0.0;        // taken from the field by lumped resonators in the box
+    double totalOutflow() const { return outflow[0] + outflow[1] + outflow[2] + outflow[3] + outflow[4] + outflow[5]; }
+    // What the terms leave unexplained for an energy `stored` in the box now; zero for an exact audit.
+    double residual(double stored) const { return sourceWork - (stored - initial) - totalOutflow() - absorbed - intoResonators; }
+};
+
 class FdtdSolver {
 public:
     static Result<std::unique_ptr<FdtdSolver>> create(GridSpec spec);
@@ -159,6 +190,15 @@ public:
     // since the start: joules (3D) or joules per metre (2D).
     double resonatorEnergy(size_t n) const;
     double resonatorDissipated(size_t n) const { return resonators_[n].dissipated; }
+
+    // Starts auditing a box; returns its index. Fails for a box outside the region or empty.
+    Result<size_t> addEnergyBox(const EnergyBox& box);
+    size_t energyBoxCount() const { return boxes_.size(); }
+    const EnergyAudit& energyAudit(size_t n) const { return boxes_[n].audit; }
+    // Acoustic energy in a box now: its cells' potential energy and the kinetic energy of the faces between
+    // two of its cells.
+    double boxEnergy(const EnergyBox& box) const;
+    double boxEnergy(size_t n) const { return boxEnergy(boxes_[n].box); }
 
     // Advances pressure and velocity by one time step.
     void step();
@@ -230,6 +270,21 @@ private:
         double flow = 0.0, volume = 0.0, dissipated = 0.0;
     };
     std::vector<ActiveResonator> resonators_;
+    struct AuditedBox {
+        EnergyBox box;
+        EnergyAudit audit;
+        std::vector<size_t> lossyCells;  // padded indices of the cells with attenuation
+    };
+    std::vector<AuditedBox> boxes_;
+    std::vector<double> previousPressure_;  // p(t), kept while boxes are audited
+    struct Injection {
+        size_t cell;
+        double amount;   // pressure added to the cell this step
+        bool resonator;
+    };
+    std::vector<Injection> injections_;     // this step's source and resonator terms, in the order applied
+    bool inBox(const EnergyBox& box, size_t paddedCell) const;
+    void auditStep();
     void advanceResonatorFlow();  // U from t - dt/2 to t + dt/2, using p(t)
     void applyResonators();       // the cells give up U dt; q advances
     std::unique_ptr<compute::ThreadPool> pool_;
