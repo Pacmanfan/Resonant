@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 
 namespace resonant::demo {
@@ -38,6 +39,8 @@ Result<VideoPlan> planVideo(const VideoRequest& request)
     for (const AudioClip& c : request.clips)
         if (c.start < 0.0 || !(c.seconds > 0.0) || c.file.empty() || c.volume < 0.0 || c.fadeIn < 0.0 || c.fadeOut < 0.0)
             return R::failure("the narration clip of step '" + c.step + "' has no file, start or duration");
+    if (Status s = request.encoder.validate(); !s)
+        return R::failure(s.message());
 
     VideoPlan plan;
     double end = request.frames.back().seconds;
@@ -72,7 +75,10 @@ Result<VideoPlan> planVideo(const VideoRequest& request)
     plan.frameList += "file " + quoted(request.frames[at].file) + "\n";  // the format shows the last entry's duration only when it is repeated
 
     std::vector<std::string>& a = plan.arguments;
-    a = {"-y", "-hide_banner", "-loglevel", "error", "-nostdin", "-f", "concat", "-safe", "0", "-i", request.frameList};
+    a = {"-y", "-hide_banner", "-loglevel", "error", "-nostdin"};
+    if (request.progress)
+        a.insert(a.end(), {"-progress", "pipe:1", "-nostats"});  // key=value lines on the standard output
+    a.insert(a.end(), {"-f", "concat", "-safe", "0", "-i", request.frameList});
     for (const AudioClip& c : request.clips) {
         a.push_back("-i");
         a.push_back(c.file);
@@ -111,9 +117,16 @@ Result<VideoPlan> planVideo(const VideoRequest& request)
         a.insert(a.end(), {"-map", "[a]"});
     else if (silent)
         a.insert(a.end(), {"-map", "1:a"});
-    a.insert(a.end(), {"-c:v", "libx264", "-preset", "medium", "-crf", "20", "-r", number(request.fps, 3)});
+    const EncoderSettings& e = request.encoder;
+    a.insert(a.end(), {"-c:v", "libx264", "-preset", e.preset});
+    if (e.bitrateKbps > 0)  // a target bitrate, with the peaks it may reach
+        a.insert(a.end(), {"-b:v", std::to_string(e.bitrateKbps) + "k", "-maxrate", std::to_string(e.bitrateKbps * 3 / 2) + "k", "-bufsize",
+                           std::to_string(e.bitrateKbps * 2) + "k"});
+    else
+        a.insert(a.end(), {"-crf", std::to_string(e.crf)});
+    a.insert(a.end(), {"-r", number(request.fps, 3)});
     if (plan.audio)
-        a.insert(a.end(), {"-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2"});
+        a.insert(a.end(), {"-c:a", "aac", "-b:a", std::to_string(e.audioKbps) + "k", "-ar", "44100", "-ac", "2"});
     a.insert(a.end(), {"-t", number(plan.seconds, 3), "-movflags", "+faststart", request.output});
     return plan;
 }
@@ -190,6 +203,139 @@ std::vector<std::string> joinArguments(const std::string& listFile, const std::s
         a.push_back("-an");
     a.insert(a.end(), {"-movflags", "+faststart", output});
     return a;
+}
+
+// --- the encoder and recording profiles (RES-DEMO-020) -----------------------------------------
+
+namespace {
+const std::vector<std::string>& presets()
+{
+    static const std::vector<std::string> p = {"ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow"};
+    return p;
+}
+}  // namespace
+
+Status EncoderSettings::validate() const
+{
+    if (crf < 0 || crf > 51)
+        return Status::failure("the quality factor (crf) is between 0 (lossless) and 51");
+    if (bitrateKbps < 0 || bitrateKbps > 400000)
+        return Status::failure("a video bitrate is between 1 and 400 000 kbit/s (0: the quality factor decides)");
+    if (std::find(presets().begin(), presets().end(), preset) == presets().end())
+        return Status::failure("the encoder preset '" + preset + "' is not one of ultrafast, superfast, veryfast, faster, fast, medium, slow, slower, veryslow");
+    if (audioKbps < 32 || audioKbps > 512)
+        return Status::failure("the sound's bitrate is between 32 and 512 kbit/s");
+    return Status::success();
+}
+
+void readEncoderProgress(const std::string& chunk, std::string& pending, EncoderProgress& progress)
+{
+    pending += chunk;
+    size_t start = 0;
+    for (size_t end = pending.find('\n'); end != std::string::npos; end = pending.find('\n', start)) {
+        const std::string line = pending.substr(start, end - start);
+        start = end + 1;
+        const size_t eq = line.find('=');
+        if (eq == std::string::npos)
+            continue;
+        const std::string key = line.substr(0, eq), value = line.substr(eq + 1);
+        char* rest = nullptr;
+        if (key == "frame")
+            progress.frames = std::strtoll(value.c_str(), &rest, 10);
+        else if (key == "out_time_us" || key == "out_time_ms")  // both are microseconds in ffmpeg
+            progress.seconds = std::max(0.0, std::strtod(value.c_str(), &rest) * 1e-6);
+        else if (key == "total_size")
+            progress.bytes = std::max(0LL, std::strtoll(value.c_str(), &rest, 10));
+        else if (key == "progress")
+            progress.done = value.rfind("end", 0) == 0;
+    }
+    pending.erase(0, start);
+}
+
+Status RecordingProfile::validate() const
+{
+    if (id.empty())
+        return Status::failure("a recording profile needs an id");
+    if (width < 320 || height < 240 || width > 7680 || height > 4320 || width % 2 != 0 || height % 2 != 0)
+        return Status::failure("a recording's picture is between 320 x 240 and 7680 x 4320 pixels, with even sides");
+    if (!(fps >= 1.0 && fps <= 60.0))
+        return Status::failure("a recording's rate is between 1 and 60 frames per second");
+    if (Status s = encoder.validate(); !s)
+        return s;
+    if (antialiasing != 0 && antialiasing != 2 && antialiasing != 4 && antialiasing != 8 && antialiasing != 16)
+        return Status::failure("antialiasing is 0, 2, 4, 8 or 16 samples per pixel");
+    if (volumeSamplesFor(renderQuality) == 0)
+        return Status::failure("the rendering quality is 'standard' or 'high'");
+    if (!recordingClockFromString(clock))
+        return Status::failure("the clock is 'wall' or 'frames'");
+    if (composition != "workspace" && composition != "presentation")
+        return Status::failure("the composition is 'workspace' or 'presentation'");
+    return Status::success();
+}
+
+const std::vector<RecordingProfile>& recordingProfiles()
+{
+    // Validated on the machine they were written on, as the documentation's table says: a profile is
+    // a set of settings, not a promise that every machine renders it.
+    static const std::vector<RecordingProfile> profiles = [] {
+        std::vector<RecordingProfile> p;
+        const auto add = [&p](std::string id, std::string name, std::string purpose, int w, int h, double fps, EncoderSettings e, int aa,
+                              std::string quality, std::string clock, std::string composition) {
+            p.push_back({std::move(id), std::move(name), std::move(purpose), w, h, fps, std::move(e), aa, std::move(quality), std::move(clock),
+                         std::move(composition)});
+        };
+        // The clean layout in every profile: the main window with all its panels is taller than 1080
+        // pixels, so the whole workspace cannot be a 720p or 1080p picture (--demo-composition workspace
+        // still records it, at the size the window can have).
+        add("preview", "Preview", "a quick look at a take: small, fast to encode, on the wall clock", 1280, 720, 15.0, {28, 0, "veryfast", 96}, 0,
+            "standard", "wall", "presentation");
+        add("standard", "Standard", "1080p, every frame rendered, a balanced quality factor", 1920, 1080, 30.0, {20, 0, "medium", 160}, 4,
+            "standard", "frames", "presentation");
+        add("high-quality", "High quality", "1080p with a lower quality factor, more antialiasing and the finer volume rendering", 1920, 1080, 30.0,
+            {16, 0, "slow", 192}, 8, "high", "frames", "presentation");
+        add("presentation", "Presentation", "1080p for an audience and for sharing: a fixed bitrate (a predictable size for players and slides)",
+            1920, 1080, 30.0, {18, 8000, "slow", 192}, 4, "high", "frames", "presentation");
+        add("high-resolution", "High resolution", "4K (3840 x 2160) in the presentation layout; rendering and encoding take much longer", 3840,
+            2160, 30.0, {18, 0, "slow", 192}, 4, "high", "frames", "presentation");
+        return p;
+    }();
+    return profiles;
+}
+
+const RecordingProfile* findRecordingProfile(std::string_view id)
+{
+    for (const RecordingProfile& p : recordingProfiles())
+        if (p.id == id)
+            return &p;
+    return nullptr;
+}
+
+nlohmann::json toJson(const RecordingProfile& p)
+{
+    nlohmann::json encoder = {{"codec", "H.264 (libx264), AAC sound, MP4"}, {"preset", p.encoder.preset}, {"audioKbps", p.encoder.audioKbps}};
+    if (p.encoder.bitrateKbps > 0)
+        encoder["bitrateKbps"] = p.encoder.bitrateKbps;
+    else
+        encoder["crf"] = p.encoder.crf;
+    return {{"id", p.id},
+            {"name", p.name},
+            {"purpose", p.purpose},
+            {"size", nlohmann::json::array({p.width, p.height})},
+            {"fps", p.fps},
+            {"encoder", encoder},
+            {"antialiasing", p.antialiasing},
+            {"renderQuality", p.renderQuality},
+            {"clock", p.clock},
+            {"composition", p.composition}};
+}
+
+int volumeSamplesFor(std::string_view renderQuality)
+{
+    if (renderQuality == "standard")
+        return 260;  // what the wave experiment draws with on screen
+    if (renderQuality == "high")
+        return 520;
+    return 0;
 }
 
 // --- deterministic recording (RES-DEMO-019) ------------------------------------------------
@@ -382,6 +528,136 @@ RecordingComparison compareRecordings(const nlohmann::json& manifestA, const nlo
     c.moreDifferences = out.total - static_cast<long long>(out.lines.size());
     c.differences = std::move(out.lines);
     return c;
+}
+
+// --- the presentation package (RES-DEMO-020) -------------------------------------------------
+
+namespace {
+std::string text(const nlohmann::json& j, const char* key, const std::string& otherwise = std::string())
+{
+    return j.is_object() && j.contains(key) && j[key].is_string() ? j[key].get<std::string>() : otherwise;
+}
+// A value as one line of Markdown: numbers and strings as they are, anything else as compact JSON.
+std::string inline_(const nlohmann::json& v)
+{
+    std::string t = v.is_string() ? v.get<std::string>() : v.dump();
+    for (char& c : t)
+        if (c == '\n' || c == '|')
+            c = ' ';
+    return t.size() > 240 ? t.substr(0, 237) + "..." : t;
+}
+}  // namespace
+
+nlohmann::json presentationManifest(const nlohmann::json& run, const std::string& name, const std::vector<std::string>& limitations,
+                                    const std::vector<std::string>& files)
+{
+    const nlohmann::json r = member(run, "reproduction"), video = member(run, "video");
+    const std::string id = text(run, "profile").empty() ? text(run, "sequence") : text(run, "profile");
+    nlohmann::json provenance = nlohmann::json::array();
+    for (const auto& step : member(run, "steps"))
+        if (step.contains("caption"))
+            provenance.push_back({{"step", text(step, "id")}, {"caption", text(member(step, "caption"), "text")},
+                                  {"provenance", text(member(step, "caption"), "provenance")}});
+    nlohmann::json picture = {{"file", text(video, "file")}, {"size", member(video, "size")}, {"fps", member(video, "fps")}, {"seconds", member(video, "seconds")},
+                              {"frames", member(video, "frames")}, {"bytes", member(video, "bytes")}, {"sha256", text(video, "sha256")}};
+    if (video.contains("validated"))
+        picture["validated"] = video["validated"];
+    return {{"format", "resonant.presentation-package"},
+            {"version", 1},
+            {"demonstration", {{"id", id}, {"name", name}, {"sequence", text(run, "sequence")}, {"version", text(run, "sequenceVersion")},
+                               {"sha256", text(member(member(r, "configuration"), "sequence"), "sha256")}}},
+            {"application", r.contains("application") ? r["application"] : nlohmann::json{{"version", text(run, "applicationVersion")}}},
+            {"solvers", member(r, "solvers")},
+            {"simulation", member(run, "simulation")},
+            {"project", member(run, "project")},
+            {"datasets", member(r, "datasets")},
+            {"seeds", member(r, "seeds")},
+            {"visualization", member(r, "visualization")},
+            {"camera", member(r, "camera")},
+            {"video", picture},
+            {"recording", member(run, "recording")},
+            {"clock", member(r, "clock")},
+            {"recordedUtc", text(run, "startedUtc")},
+            {"finishedUtc", text(run, "finishedUtc")},
+            {"status", text(run, "status")},
+            {"provenance",
+             {{"captions", provenance},
+              {"voice", text(member(run, "narration"), "statement", "no narration")},
+              {"applicationOutput", text(run, "applicationOutput")}}},
+            {"limitations", limitations},
+            {"nondeterminism", member(r, "nondeterminism")},
+            {"files", files},
+            {"independent", "every file of this package is a copy: it does not refer to the run folder or to a running application"}};
+}
+
+std::string resultSummary(const nlohmann::json& run)
+{
+    const std::string id = text(run, "profile").empty() ? text(run, "sequence") : text(run, "profile");
+    std::string md = "# " + id + ": the results of the run\n\n";
+    md += "Recorded " + text(run, "startedUtc") + " with Resonant " + text(run, "applicationVersion") + "; the run " + text(run, "status") +
+          (text(run, "message").empty() ? std::string(".") : ": " + text(run, "message") + ".") + "\n\n";
+    md += "Every number below was calculated by the application in this run, unless its provenance says otherwise "
+          "(idealized, synthetic, measured or explanatory).\n\n";
+    md += "| Step | Outcome | Caption | Provenance |\n|---|---|---|---|\n";
+    for (const auto& step : member(run, "steps"))
+        md += "| " + text(step, "id") + " | " + text(step, "outcome") + " | " + inline_(text(member(step, "caption"), "text")) + " | " +
+              text(member(step, "caption"), "provenance", "-") + " |\n";
+    md += "\n## What each step calculated or checked\n";
+    bool any = false;
+    for (const auto& step : member(run, "steps")) {
+        const nlohmann::json result = member(step, "result");
+        if (!result.is_object() || result.empty())
+            continue;
+        any = true;
+        md += "\n### " + text(step, "id") + " (" + text(step, "action") + ")\n\n";
+        for (const auto& [key, value] : result.items())
+            if (!isMachineMeasurement(key))
+                md += "- " + key + ": " + inline_(value) + "\n";
+    }
+    if (!any)
+        md += "\nNo step recorded a result.\n";
+    const nlohmann::json exports = member(run, "exports");
+    if (exports.is_array() && !exports.empty()) {
+        md += "\n## Exported numbers\n\n| File | Method | SHA-256 |\n|---|---|---|\n";
+        for (const auto& e : exports)
+            md += "| " + text(e, "file") + " | " + text(e, "method") + " | " + text(e, "sha256") + " |\n";
+    }
+    md += "\n## Narration\n\n" + text(member(run, "narration"), "statement", "The run had no narration.") + "\n";
+    return md;
+}
+
+std::string reproductionInstructions(const nlohmann::json& run, const std::string& commandLine)
+{
+    const nlohmann::json r = member(run, "reproduction");
+    const nlohmann::json app = member(r, "application"), configuration = member(r, "configuration");
+    std::string md = "# Making this recording again\n\n";
+    md += "1. Use Resonant " + text(app, "version", text(run, "applicationVersion")) + " (" + text(app, "build", "build not recorded") + ", Qt " +
+          text(app, "qt", "?") + ").\n";
+    md += "2. Use the same demonstration: sequence `" + text(member(configuration, "sequence"), "id", text(run, "sequence")) + "` version " +
+          text(member(configuration, "sequence"), "version", text(run, "sequenceVersion")) + ", SHA-256 " +
+          text(member(configuration, "sequence"), "sha256", "not recorded") + ".\n";
+    const nlohmann::json project = member(configuration, "project");
+    if (project.is_object())
+        md += "3. With the project `" + text(project, "file") + "`, SHA-256 " + text(project, "sha256") + ".\n";
+    else
+        md += "3. The demonstration opens no project of its own.\n";
+    md += "4. Start a fresh application and run:\n\n        " + commandLine + "\n\n";
+    md += "5. Compare the new run folder with this recording's run folder:\n\n"
+          "        resonant --compare-demo-runs <this run folder> <the new run folder>\n\n"
+          "   It prints what differs, and exits with 0 when the new run reproduces this one.\n\n";
+    md += "## What it depends on\n\n";
+    md += "- Clock: " + text(member(r, "clock"), "statement", "not recorded") + "\n";
+    for (const auto& s : member(r, "solvers"))
+        md += "- Solver: " + text(s, "domain") + " " + text(s, "solver") + " version " + text(s, "version") +
+              (s.contains("backend") ? " (" + text(s, "backend") + ")" : std::string()) + "\n";
+    for (const auto& d : member(r, "datasets"))
+        md += "- Data (" + text(d, "role") + "): " + (d.contains("file") ? text(d, "file") + ", SHA-256 " + text(d, "sha256") : text(d, "name")) + "\n";
+    for (const auto& s : member(r, "seeds"))
+        md += "- Seed " + text(s, "path") + " = " + inline_(member(s, "value")) + "\n";
+    md += "\n## Where a new run can still differ\n\n";
+    for (const auto& n : member(r, "nondeterminism"))
+        md += "- " + (n.is_string() ? n.get<std::string>() : n.dump()) + "\n";
+    return md;
 }
 
 }  // namespace resonant::demo

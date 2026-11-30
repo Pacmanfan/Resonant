@@ -239,6 +239,11 @@ struct DemoRun {
     // configuration with its SHA-256s, the application and solver versions, the datasets, the seeds,
     // the camera keyframes and visualization settings, and where runs can still differ.
     nlohmann::json reproduction = nlohmann::json::object();
+    // What the recording was made with and how it went (RES-DEMO-020): the profile, the picture's size
+    // asked for and rendered, the rate, the encoder, antialiasing, rendering quality, clock and
+    // composition, and the diagnostics (frames, drawing time, encoding, size, errors).
+    nlohmann::json recording = nlohmann::json::object();
+    nlohmann::json package = nlohmann::json::object();  // the presentation package, or why there is none
 };
 nlohmann::json toJson(const DemoRun& run);
 

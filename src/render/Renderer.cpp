@@ -6,7 +6,23 @@
 #include <QOpenGLVersionFunctionsFactory>
 #include <QSurfaceFormat>
 
+#include <algorithm>
+
 namespace resonant::render {
+
+namespace {
+int gViewportSamples = 4;
+}
+
+void setViewportSamples(int samples)
+{
+    gViewportSamples = std::clamp(samples, 0, 16);
+}
+
+int viewportSamples()
+{
+    return gViewportSamples;
+}
 
 QSurfaceFormat requiredSurfaceFormat()
 {
@@ -15,7 +31,7 @@ QSurfaceFormat requiredSurfaceFormat()
     format.setVersion(4, 5);
     format.setProfile(QSurfaceFormat::CoreProfile);
     format.setDepthBufferSize(24);
-    format.setSamples(4);
+    format.setSamples(gViewportSamples);
     return format;
 }
 

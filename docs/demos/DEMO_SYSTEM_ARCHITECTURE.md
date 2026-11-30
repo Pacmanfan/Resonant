@@ -1,6 +1,6 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..019. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252.
+**Requirements:** RES-DEMO-001..020. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280.
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
@@ -8,7 +8,8 @@ demos/tours/               tours: several demonstrations in sequence
 src/core/demo/Demo         formats: profile, sequence, run manifest; validation; library; SHA-256
 src/core/demo/Narration    the voice of a narration: source order, voice command, WAV duration, cache names
 src/core/demo/Recording    the video: frame list and encoder arguments from frames and clips;
-                           the frame clock; two recordings compared
+                           the frame clock; two recordings compared; the encoder's settings
+                           and progress; recording profiles; the presentation package's texts
 src/core/demo/Tour         tours: format, optional stops, the introduction step
 src/app/DemoController     the engine: runs steps with the application's commands, waits for events;
                            narration pacing, Back, clips, video assembly, tours
@@ -17,7 +18,9 @@ src/app/NarrationVoice     runs the voice command, espeak-ng and the audio playe
 src/app/DemoStudioPanel    Demo Studio (forms/DemoStudioPanel.ui)
 src/app/PresenterOverlay   the presenter bar (forms/PresenterOverlay.ui)
 src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, --demo-frames,
-                           --demo-clock, --compare-demo-runs, --capture-screenshots,
+                           --demo-clock, --compare-demo-runs, --recording-profile, --demo-crf,
+                           --demo-bitrate, --demo-preset, --demo-antialiasing,
+                           --demo-render-quality, --demo-package, --capture-screenshots,
                            --run-workflow, --presenter, --window-size
 tools/narration/           voice commands for local speech engines (none bundled)
 ```
@@ -84,6 +87,18 @@ frames. The run's time (`runSeconds()`) is that clock, so narration and sound
 times, holds, subtitles and the video's frame list all follow it. The
 manifest's `reproduction` entry records what a run depends on, and
 `compareRecordings` checks two runs against each other (`--compare-demo-runs`).
+
+**Recording quality** (RES-DEMO-020). A `RecordingProfile` (`src/core/demo/Recording`)
+names the picture's size, rate, encoder settings, antialiasing, rendering
+quality, clock and composition. `DemoController` applies it, sizes the window
+for the run and records what was used (`recording`). The encoder runs with
+`-progress pipe:1`; `readEncoderProgress` turns its lines into the progress
+that Demo Studio and the command line show. The video is written under a
+temporary name and checked by `ffprobe`. `writePackage` copies what a
+presentation needs into `package/`; its texts (`presentationManifest`,
+`resultSummary`, `reproductionInstructions`) are core functions over the run
+manifest. The viewport's antialiasing is a property of its OpenGL format:
+`render::setViewportSamples` sets it before the window opens.
 
 ## Data safety
 

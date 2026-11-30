@@ -1,0 +1,225 @@
+{
+  "request_id": "REQ-CHAT-20261128-116",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:58-05:00",
+  "created_utc": "2026-11-28T16:51:58+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 4.2 Acoustic metamaterial integration\n\nReuse Milestone 31.\n\nPermit an acoustic metamaterial to be placed upstream of, around, or integrated with the mechanical resonator.\n\nSupport only the structures and physics actually implemented.\n\nPotential configurations include:\n\n- Periodic resonant inclusions.\n- Locally resonant structures.\n- Acoustic bandgap structures.\n- Defect modes.\n- Graded periodic structures.\n- Waveguiding and focusing arrangements.\n\nCalculate the effects on the incident field and the energy delivered to the mechanical interface.\n\nCompare the metamaterial configuration with a geometrically and materially documented conventional reference.\n\nDo not assume that a visually concentrated field necessarily produces increased useful electrical power. That must be demonstrated by the coupled model.\n\n# 6. Architected material integration\n\nReuse Milestone 32 as the material architecture foundation.\n\nThe resonator must be constructible from architected material definitions rather than being limited to a single homogeneous material.\n\nSupport, where implemented:\n\n- Cellular and lattice structures.\n- Layered materials.\n- Composite architectures.\n- Functionally graded structures.\n- Anisotropic materials.\n- Local stiffness variation.\n- Local density variation.\n- Engineered damping distributions.\n- Embedded or attached transducer regions.\n- Interface and interphase properties.\n\nThe user should be able to explore how the architecture affects:\n\n- Resonance frequency.\n- Modal shape.\n- Mechanical impedance.\n- Stress concentration.\n- Mechanical energy storage.\n- Damping.\n- Piezoelectric strain distribution.\n- Electrical output.\n\nWhere a homogenized model is used, clearly identify its scale-separation assumptions and validity range.\n\nWhere an explicit microstructure model is available, preserve the relationship between its geometry, material properties, and resulting response.\n\nDo not silently substitute homogenized properties for an explicit microstructure calculation.\n\n## 6.1 Material design comparison\n\nCreate a reusable comparison workflow for:\n\n1. Conventional homogeneous resonator.\n2. Layered resonator.\n3. Functionally graded resonator.\n4. Cellular or lattice resonator.\n5. Resonator with an engineered metamaterial interface.\n\nNot every design must be supported by the same solver fidelity.\n\nEach comparison must report the actual model fidelity and any excluded effects.\n\n# 15. Design comparison: conventional versus engineered\n\nCreate a standard comparison workflow that demonstrates whether engineered structures actually improve the device.\n\nThe baseline comparison must include at least:\n\n**Design A \u2014 Conventional resonator**\n\nA straightforward resonant acoustic collector with a conventional mechanical structure and piezoelectric transducer.\n\n**Design B \u2014 Architected resonator**\n\nA resonator using an engineered material architecture.\n\n**Design C \u2014 Metamaterial-assisted resonator**\n\nA resonator incorporating a supported acoustic focusing or metamaterial structure.\n\n**Design D \u2014 Integrated optimized design**\n\nAn optimized combination of acoustic geometry, material architecture, mechanical resonance, transducer placement, and electrical load.\n\nThe comparison must use equivalent incident conditions, consistent output definitions, and clearly documented model settings.\n\nReport:\n\n- Incident acoustic power.\n- Captured mechanical power.\n- Electrical output power.\n- Overall efficiency.\n- Operating bandwidth.\n- Device mass.\n- Peak stress.\n- Useful energy over a defined interval.\n- Model fidelity.\n- Numerical energy residual.\n\nThe results should make it possible to identify whether a gain comes from:\n\n- Better acoustic collection.\n- Improved mechanical coupling.\n- Higher electromechanical conversion.\n- Better load matching.\n- Reduced losses.\n- A combination of these effects.\n\nDo not attribute an improvement to a component unless the comparison isolates or otherwise supports that conclusion.",
+  "file": "requests/inbox/2026-11-28-4-2-acoustic-metamaterial-inte-req-chat-20261128-116.md",
+  "attachments": [],
+  "context": "Step 3 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Material and metamaterial integration. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "2e03224aeef55ef7be3c77a89fde26f4ba5fc65dba47ab18cb3d388c91267e6a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Milestone, Reuse, integration",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "4.2 Acoustic metamaterial integration"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support only the structures and physics actually implemented."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse Milestone 32 as the material architecture foundation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse Milestone 32 as the material architecture foundation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support, where implemented:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to explore how the architecture affects:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable comparison workflow for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable comparison workflow for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a standard comparison workflow that demonstrates whether engineered structures actually improve the device."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The baseline comparison must include at least:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrated optimized design**"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "An optimized combination of acoustic geometry, material architecture, mechanical resonance, transducer placement, and electrical load."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The comparison must use equivalent incident conditions, consistent output definitions, and clearly documented model settings."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "make it possible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The results should make it possible to identify whether a gain comes from:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 11
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 7
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 26,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000126"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:10:13.115415+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000126",
+        "at": "2026-11-30T08:10:12.765457+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "bf81bcac2c66bf99ff6e958a31d08bba309179032ab197c672dbe54216a0d034",
+        "test_runs": [
+          "20261130T025509-770799"
+        ]
+      }
+    ]
+  }
+}

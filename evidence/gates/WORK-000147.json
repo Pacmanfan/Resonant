@@ -1,0 +1,33 @@
+{
+ "work": "WORK-000147",
+ "runs": [
+  {
+   "at": "2026-11-30T08:45:34.023232+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000147",
+   "request": "2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.md",
+   "request_id": "REQ-CHAT-20261128-024",
+   "request_fingerprint": "961b5d8c1687a0aef636d2aa2888dc65a69fc3e963d33c096db3399429851010",
+   "request_code_paths": [
+    "src/core/visualization/EnergyFlow.cpp",
+    "src/core/visualization/EnergyFlow.h",
+    "tests/core/test_visualization_energy.cpp"
+   ],
+   "test_runs": [
+    "20261130T033129-1144748",
+    "20261130T034525-1275660"
+   ],
+   "evidence": [
+    "VER-000138"
+   ],
+   "head": "5aac4dc1cd0744e904da3eea51b79e376ec24ee4",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "61 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

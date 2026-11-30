@@ -22,6 +22,7 @@
 #include "RuntimeDiagnostics.h"
 #include "demo/Demo.h"
 #include "demo/Recording.h"
+#include "render/Renderer.h"
 #include "foundation/Log.h"
 #include "foundation/Version.h"
 
@@ -43,6 +44,9 @@
 #include <atomic>
 #include <csignal>
 #include <memory>
+
+#include <QElapsedTimer>
+#include <QSurfaceFormat>
 
 #include <cstdio>
 
@@ -187,6 +191,39 @@ int main(int argc, char** argv)
                        "differs and exits (status 0 when the second reproduces the first)."),
         QStringLiteral("first run folder"));
     parser.addOption(compareRunsOption);
+    // Recording quality and the presentation package (RES-DEMO-020).
+    const QCommandLineOption recordingProfileOption(
+        QStringLiteral("recording-profile"),
+        QStringLiteral("With --run-demo or --run-tour: record with a profile - preview, standard, high-quality, presentation or "
+                       "high-resolution (size, rate, encoder, antialiasing, rendering quality, clock, composition); the options below change "
+                       "single settings. 'list' prints the profiles and exits."),
+        QStringLiteral("profile"));
+    parser.addOption(recordingProfileOption);
+    const QCommandLineOption demoCrfOption(QStringLiteral("demo-crf"),
+                                           QStringLiteral("H.264's quality factor of the video, 0 (lossless) to 51; lower is better and larger (20)."),
+                                           QStringLiteral("crf"));
+    parser.addOption(demoCrfOption);
+    const QCommandLineOption demoBitrateOption(QStringLiteral("demo-bitrate"),
+                                               QStringLiteral("A target bitrate of the video in kbit/s instead of the quality factor."),
+                                               QStringLiteral("kbps"));
+    parser.addOption(demoBitrateOption);
+    const QCommandLineOption demoPresetOption(
+        QStringLiteral("demo-preset"), QStringLiteral("The encoder's effort: ultrafast ... medium ... veryslow (slower: smaller for the same quality)."),
+        QStringLiteral("preset"));
+    parser.addOption(demoPresetOption);
+    const QCommandLineOption demoAntialiasingOption(QStringLiteral("demo-antialiasing"),
+                                                    QStringLiteral("Samples per pixel of the 3D viewport's antialiasing: 0, 2, 4 (the default), 8 or 16."),
+                                                    QStringLiteral("samples"));
+    parser.addOption(demoAntialiasingOption);
+    const QCommandLineOption demoRenderQualityOption(
+        QStringLiteral("demo-render-quality"),
+        QStringLiteral("'standard' or 'high': the samples along a ray of the volume rendering (the Living Wave Engine)."), QStringLiteral("quality"));
+    parser.addOption(demoRenderQualityOption);
+    const QCommandLineOption demoPackageOption(
+        QStringLiteral("demo-package"),
+        QStringLiteral("With --run-demo: also write a presentation package (<run folder>/package): the video, subtitles, a thumbnail, the "
+                       "manifests, the results, screenshots, presenter notes and how to make the recording again."));
+    parser.addOption(demoPackageOption);
     const QCommandLineOption presenterOption(QStringLiteral("presenter"), QStringLiteral("Start in presenter mode (with --run-demo: present it)."));
     parser.addOption(presenterOption);
     const QCommandLineOption livingWaveOption(
@@ -276,6 +313,35 @@ int main(int argc, char** argv)
         return report.failures() == 0 ? 0 : 1;
     }
 
+    // --recording-profile (RES-DEMO-020): the profiles, or the one to record with. Its antialiasing is the
+    // viewport's, chosen before the window opens.
+    const resonant::demo::RecordingProfile* recordingProfile = nullptr;
+    if (parser.isSet(recordingProfileOption)) {
+        const QString id = parser.value(recordingProfileOption);
+        if (id == QLatin1String("list")) {
+            for (const resonant::demo::RecordingProfile& p : resonant::demo::recordingProfiles())
+                std::printf("%-16s %4d x %-4d %2.0f fps  %s, %s, antialiasing %d, %s rendering, %s clock, %s - %s\n", p.id.c_str(), p.width, p.height,
+                            p.fps, p.encoder.bitrateKbps > 0 ? (std::to_string(p.encoder.bitrateKbps) + " kbit/s").c_str() : ("crf " + std::to_string(p.encoder.crf)).c_str(),
+                            p.encoder.preset.c_str(), p.antialiasing, p.renderQuality.c_str(), p.clock.c_str(), p.composition.c_str(), p.purpose.c_str());
+            return 0;
+        }
+        recordingProfile = resonant::demo::findRecordingProfile(id.toStdString());
+        if (!recordingProfile) {
+            std::fprintf(stderr, "no recording profile '%s' (--recording-profile list shows them)\n", qPrintable(id));
+            return 2;
+        }
+    }
+    if (parser.isSet(demoAntialiasingOption) || recordingProfile) {
+        bool ok = true;
+        const int samples = parser.isSet(demoAntialiasingOption) ? parser.value(demoAntialiasingOption).toInt(&ok) : recordingProfile->antialiasing;
+        if (!ok || (samples != 0 && samples != 2 && samples != 4 && samples != 8 && samples != 16)) {
+            std::fprintf(stderr, "--demo-antialiasing is 0, 2, 4, 8 or 16 samples per pixel\n");
+            return 2;
+        }
+        resonant::render::setViewportSamples(samples);
+        QSurfaceFormat::setDefaultFormat(resonant::render::requiredSurfaceFormat());
+    }
+
     // --compare-demo-runs <first> <second>: two recordings of a demonstration compared (RES-DEMO-019); no main window.
     if (parser.isSet(compareRunsOption)) {
         const QString first = parser.value(compareRunsOption);
@@ -333,7 +399,9 @@ int main(int argc, char** argv)
             const QStringList wh = parser.value(windowSizeOption).split(QLatin1Char('x'));
             if (wh.size() == 2)
                 window.resize(wh[0].toInt(), wh[1].toInt());
-        } else if (automated)
+        } else if (recordingProfile && automated)
+            window.resize(recordingProfile->width, recordingProfile->height);  // the picture's size (RES-DEMO-020)
+        else if (automated)
             window.resize(1600, 1000);
         window.show();
         // --check-projects: every example project opens in this application (RES-DIST-010).
@@ -541,6 +609,12 @@ int main(int argc, char** argv)
             DemoController& demos = window.demos();
             if (parser.isSet(demoOutputOption))
                 demos.setOutputDirectory(QDir(parser.value(demoOutputOption)).absolutePath());
+            // A recording profile first (RES-DEMO-020); the single options below change its settings.
+            if (recordingProfile) {
+                demos.setRecordingProfile(recordingProfile);
+                if (parser.isSet(windowSizeOption))
+                    demos.setRecordingSize(QSize());  // the window as --window-size made it
+            }
             if (parser.isSet(demoFramesOption)) {
                 const double fps = parser.value(demoFramesOption).toDouble();
                 if (!(fps > 0.0 && fps <= 60.0)) {
@@ -549,7 +623,7 @@ int main(int argc, char** argv)
                 }
                 demos.setFrameRate(fps);
             }
-            {
+            if (!recordingProfile || parser.isSet(demoCompositionOption)) {
                 const QString composition = parser.value(demoCompositionOption);
                 if (composition != QLatin1String("workspace") && composition != QLatin1String("presentation")) {
                     std::fprintf(stderr, "--demo-composition is 'workspace' or 'presentation'\n");
@@ -559,12 +633,54 @@ int main(int argc, char** argv)
                                                                                  : DemoController::Composition::Workspace);
             }
             // --demo-clock: the wall clock, or the frame scheduler (RES-DEMO-019).
-            if (const auto clock = resonant::demo::recordingClockFromString(parser.value(demoClockOption).toStdString()); clock)
-                demos.setClock(*clock);
-            else {
-                std::fprintf(stderr, "--demo-clock is 'wall' or 'frames'\n");
-                return 2;
+            if (!recordingProfile || parser.isSet(demoClockOption)) {
+                if (const auto clock = resonant::demo::recordingClockFromString(parser.value(demoClockOption).toStdString()); clock)
+                    demos.setClock(*clock);
+                else {
+                    std::fprintf(stderr, "--demo-clock is 'wall' or 'frames'\n");
+                    return 2;
+                }
             }
+            // The encoder and the rendering quality (RES-DEMO-020).
+            {
+                resonant::demo::EncoderSettings encoding = demos.encoding();
+                bool ok = true;
+                if (parser.isSet(demoCrfOption))
+                    encoding.crf = parser.value(demoCrfOption).toInt(&ok);
+                if (ok && parser.isSet(demoBitrateOption))
+                    encoding.bitrateKbps = parser.value(demoBitrateOption).toInt(&ok);
+                if (parser.isSet(demoPresetOption))
+                    encoding.preset = parser.value(demoPresetOption).toStdString();
+                if (const resonant::Status s = encoding.validate(); !ok || !s) {
+                    std::fprintf(stderr, "%s\n", ok ? s.message().c_str() : "--demo-crf and --demo-bitrate take a whole number");
+                    return 2;
+                }
+                demos.setEncoding(encoding);
+                if (parser.isSet(demoRenderQualityOption)) {
+                    const int samples = resonant::demo::volumeSamplesFor(parser.value(demoRenderQualityOption).toStdString());
+                    if (samples == 0) {
+                        std::fprintf(stderr, "--demo-render-quality is 'standard' or 'high'\n");
+                        return 2;
+                    }
+                    demos.setRenderQuality(parser.value(demoRenderQualityOption).toStdString());
+                }
+                demos.setPackage(parser.isSet(demoPackageOption));
+            }
+            // What a recording is doing, every two seconds at most.
+            auto shown = std::make_shared<QElapsedTimer>();
+            shown->start();
+            QObject::connect(&demos, &DemoController::recordingProgress, &window, [&demos, shown] {
+                const DemoController::RecordingStatus& s = demos.recordingStatus();
+                if (shown->elapsed() < 2000 || (!s.recording && !s.encoding))
+                    return;
+                shown->restart();
+                if (s.encoding)
+                    std::printf("encoding: %.0f %%, %.1f MB\n", 100.0 * s.encodedFraction, static_cast<double>(s.outputBytes) / 1e6);
+                else
+                    std::printf("recording: frame %d of about %d, %.1f s of picture, %.0f s elapsed, %.0f ms per frame\n", s.frame, s.targetFrames,
+                                s.pictureSeconds, s.recordingSeconds, s.renderMilliseconds);
+                std::fflush(stdout);
+            });
             // --demo-video: the narration sets the pace, is in the picture and is spoken (RES-DEMO-015).
             const bool video = parser.isSet(demoVideoOption);
             if (video) {
@@ -582,8 +698,17 @@ int main(int argc, char** argv)
                 if (!video)
                     return true;
                 const bool written = videoRecord.value("status", std::string()) == "written";
-                if (written)
+                if (written) {
                     std::printf("video: %s\n", qPrintable(file));
+                    // Checked, not assumed (RES-DEMO-020): what the file itself holds.
+                    const nlohmann::json checked = videoRecord.value("validated", nlohmann::json::object());
+                    if (checked.value("ok", false))
+                        std::printf("video checked: %s %d x %d, %.3g fps, %.2f s, sound %s\n", checked.value("codec", std::string()).c_str(),
+                                    checked["size"][0].get<int>(), checked["size"][1].get<int>(), checked.value("fps", 0.0), checked.value("seconds", 0.0),
+                                    checked.value("audio", std::string()).c_str());
+                    else
+                        std::printf("video not checked or not as asked: %s\n", checked.dump().c_str());
+                }
                 else
                     std::printf("video: not written - %s\n", videoRecord.value("reason", std::string("no reason recorded")).c_str());
                 return written;
@@ -597,6 +722,8 @@ int main(int argc, char** argv)
                 // On the frame clock: how many frames, how long they last, and how long they took to render.
                 const nlohmann::json clock = demos.lastRun().reproduction.value("clock", nlohmann::json::object());
                 const nlohmann::json timing = demos.lastRun().reproduction.value("timing", nlohmann::json::object());
+                if (!demos.packagePath().isEmpty())
+                    std::printf("package: %s\n", qPrintable(demos.packagePath()));
                 if (clock.value("name", std::string()) == "frames")
                     std::printf("frames: %lld on the frame clock (%.2f s of picture), rendered in %.1f s\n", timing.value("frames", 0LL),
                                 timing.value("seconds", 0.0), timing.value("wallSeconds", 0.0));

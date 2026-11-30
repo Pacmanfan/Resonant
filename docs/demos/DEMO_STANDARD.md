@@ -251,7 +251,9 @@ still being written are optional stops.
   are not levelled live. Supplied sounds are not played live; computed sounds
   are, through their own player beside the voice.
 - Subtitles are a separate `.srt` file; they are not embedded in the video.
-- Recording profiles are planned (REQ-CHAT-20261128-042).
+- Recording profiles, the checked video, diagnostics and the presentation
+  package: `VIDEO_PRODUCTION_GUIDE.md` (RES-DEMO-020). The profiles are
+  validated on one machine only (its table).
 - The video is as large as the window. Set the window size for the format you
   need (`--window-size`), and check the result: a size is not claimed as
   supported until a recording at that size was watched.

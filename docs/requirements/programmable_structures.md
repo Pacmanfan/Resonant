@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..034`
+**Owner of:** `RES-PGM-001..037`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -518,3 +518,48 @@ gains; zero gains switch the controller off there (the passive fallback),
 whose stability is that of the structure's own modes. The statement is about
 the linearized loop only.
 *Verification:* `ProgrammablePlanning.AControllerStableInOneConfigurationIsUnstableInAnotherAndTheScheduleFallsBack` (velocity feedback with 1.5 ms of delay stable on the 20 Hz mount, unstable on the 200 Hz one; the schedule's passive fallback stable).
+
+### RES-PGM-035 — Transition energy in the accounting framework
+
+Every simulated transition has a ledger of the unified accounting framework
+with its boundary stated - inside the structure, its drives and switches;
+outside the electrical supply at their terminals, the heat sink, the acoustic
+source and the loads: the supply's electrical input to each drive, the energy
+regenerated into it, each drive's mechanical work on the structure and its
+braking work back, the drive losses, joint friction, connection damping,
+impacts, the stated switching energies, and the structure's kinetic,
+gravitational and elastic energy before and after, with the differencing
+residual as the stated numerical error. The framework's first-law check of
+the whole system closes; energy stored in the new configuration and energy
+dissipated in the transition are separate terms.
+*Verification:* `ProgrammableEnergy.ATransitionLedgerBalancesInTheAccountingFramework`.
+
+### RES-PGM-036 — Operating energy and the cost of keeping a configuration
+
+Keeping a configuration costs the holding power of each drive whose joint is
+away from its home coordinate and is not held by an engaged rigid connection
+(a latch instead of the drive), of each switch whose connection is engaged,
+and the standby power of every actuator - all stated characteristics. An
+operating ledger of a waveguide configuration over an interval holds the
+incident acoustic energy, the reflected, transmitted (per port) and absorbed
+energy (resonators, apertures, walls, each its own term) and the holding and
+standby energy; its first-law check closes. A harvesting configuration's
+useful output is the power into its load connection (a damper standing for
+the electrical load) times a stated conversion efficiency, from the
+configuration's lumped network; in steady state the force supplies exactly
+what the dampers absorb.
+*Verification:* `ProgrammableEnergy.KeepingAConfigurationCostsWhatItsDrivesAndSwitchesDraw`, `ProgrammableEnergy.AnOperatingLedgerAccountsForEveryWattOfTheWaveguide`, `ProgrammableEnergy.AReconfigurableHarvesterIsJudgedOnItsNetUsefulEnergy`.
+
+### RES-PGM-037 — Reconfiguration economics
+
+For an operating condition that alternates between two conditions of a stated
+dwell, a reconfiguring design (A for the first, B for the second, back again)
+is compared with staying in A on net useful energy - useful output minus the
+holding and standby energy and the energy of both transitions, with no output
+counted during a transition: energy and time per transition, net energy per
+cycle and over the cycles, the break-even dwell
+(E_AB + E_BA + P_B2 (t_AB + t_BA)) / (P_B2 - P_A2 - (h_B - h_A)), the dwell
+periods of the gain that pay one round trip, and a verdict; with no net gain
+reconfiguring never pays. A larger instantaneous output is not called more
+efficient without the energy needed to reach and keep the state.
+*Verification:* `ProgrammableEnergy.AReconfigurableHarvesterIsJudgedOnItsNetUsefulEnergy` (the break-even dwell's closed form; a dwell below it does not pay).

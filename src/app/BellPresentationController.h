@@ -122,6 +122,11 @@ public:
     void playSegment(const Segment& segment);
     bool segmentActive() const { return segment_.has_value(); }
     void advance(double playbackSeconds);
+    // While frame-locked (a recording on the frame clock, RES-DEMO-019) the playback does not follow
+    // its timer: the recording's frame scheduler moves it with advance(), one frame's playback time at
+    // a time, so a segment lasts as many frames as it is written to last.
+    void setFrameLocked(bool locked) { frameLocked_ = locked; }
+    bool frameLocked() const { return frameLocked_; }
     // Plays segments this many times faster (tests, rehearsals); changes no result and no time shown.
     double segmentTimeScale() const { return segmentTimeScale_; }
     void setSegmentTimeScale(double scale) { segmentTimeScale_ = scale > 0.0 ? scale : 1.0; }
@@ -219,6 +224,7 @@ private:
     resonant::render::CameraPose segmentStart_;
     double segmentFieldStart_ = 0.0;
     QTimer timer_;
+    bool frameLocked_ = false;
     QElapsedTimer clockTimer_;
     QElapsedTimer sceneShown_;  // since the scene or its focus last changed: the overlay fades in
 };

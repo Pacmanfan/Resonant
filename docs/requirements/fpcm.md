@@ -1,6 +1,6 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..006`
+**Owner of:** `RES-FPCM-001..016`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
@@ -90,3 +90,116 @@ operating range, within a documented but unvalidated range, outside the known
 operating limits, or physically unsupported - beyond a hard limit, or a quantity the
 material states no range for: nothing is extrapolated silently.
 *Verification:* `FpcmArchitecture.TheEnvelopeClassifiesEveryValueAndExtrapolatesNothing`.
+
+### RES-FPCM-007 — The mechanism framework
+
+The physics of a mechanism lives in `coupling/FpcmMechanisms` and is evaluated for one
+addressable cell from its control values: the result names the mechanism, the
+material and its revision, the fidelity, every property it changes with the kind of
+the change, its unit, values and relation, the assumptions, where each control value
+lies in the material's envelope, and a warning for every value outside the
+validated range. The catalogue's implemented mechanisms are exactly those with an
+evaluator; an interface is refused with what it misses. The constants come from the
+referenced tabulated piezoelectric material, each replaced by the material's own
+parameter of the same name when it states one (with its provenance).
+*Verification:* `FpcmMechanisms.OnlyMechanismsWithPhysicsAreImplemented`.
+
+### RES-FPCM-008 — Converse piezoelectric strain and prestress
+
+A thin poled layer between face electrodes with the potential difference V: the
+reduced-order field E3 = V / t (uniform, no fringing; the solved potential replaces
+it, RES-FPCM-010), the free strain S1 = S2 = d31 E3, S3 = d33 E3 (a geometric
+change), and, restrained in plane, the induced stress T1 = T2 = -d31 E3 / (s11 + s12)
+(biaxial) or -d31 E3 / s11 (a strip) - an effective change: the material's c^E does
+not change. Linear about the poled state.
+*Verification:* `FpcmMechanisms.TheConversePiezoelectricStrainAndPrestressAreTheClosedForms`.
+
+### RES-FPCM-009 — A shunt sets a layer's effective stiffness and damping
+
+A layer in uniaxial in-plane stress (the 31 mode) whose electrodes are closed by a
+passive shunt (open, short, a capacitance, a resistance, or both in parallel) has the
+effective modulus Y_eff = Y^E / (1 - k31^2 C^T / (C^T + C_s)), C^T = eps33^T A / t the
+free capacitance and C_s = Y_s / (j omega) the shunt's: from Y^E (short) to
+Y^E / (1 - k31^2) (open), complex with a resistance (loss factor
+k31^2 x / (1 + (1 - k31^2) x^2), x = omega R C^T, at most k31^2 / (2 sqrt(1 - k31^2))).
+An effective change: c^E does not change. A negative capacitance (an active circuit) is
+refused.
+*Verification:* `FpcmMechanisms.AShuntSetsTheLayersEffectiveStiffnessAndDamping`.
+
+### RES-FPCM-010 — The control field is solved, not assumed
+
+The potential and the electric field of a programmable region are solved from its
+electrodes' boundary conditions: the region of a piezoelectric material is a flat
+layered body (an optional elastic substrate, the piezoelectric layer of the region's
+thickness), its electrodes equipotential rectangles of the layer's top and bottom
+faces, each channel a driven terminal at its commanded voltage and the ground at
+0 V, and the coupled static problem of the piezoelectric solid (div (eps^S grad phi)
+= div (e S), E = -grad phi, with the elastic equilibrium) gives the potential at
+every node and the field in every element - the fringing at electrode edges, the
+decay beyond them and the coupling to the strain included. Each addressable cell
+reports the mean, minimum and maximum of its elements' field across the layer beside
+the reduced-order V / t of the electrodes over it (zero where no electrode pair
+makes one). A uniform field is never assumed between arbitrary electrodes.
+*Verification:* `FpcmElectrostatics.FullElectrodesGiveTheUniformFieldAndTheEnergyCloses`, `-ASegmentedElectrodeConcentratesTheFieldAndItDecaysBeyond`.
+
+### RES-FPCM-011 — The control energy and the limits of the field
+
+The channels' supplied work, 1/2 sum(V Q) charging from zero, is reported and checked
+against the body's stored elastic and dielectric energy (they agree to 1e-6 or the
+result says by how much they differ). Every channel's voltage is classified against the
+material's electric-potential range, because what the solve applies is a voltage
+whatever the channel otherwise commands (a shunt, for example), and against the
+channel's own limits. Channels outside the validated range are reported together,
+grouped by class. The largest field of any element, found at an electrode edge, is
+classified against the material's electric-field range, or reported as not stated.
+The result also carries the mesh nodes and the layer's element samples (field, strain
+and stress) for the visualization.
+*Verification:* as RES-FPCM-010.
+
+### RES-FPCM-012 — The solved field as the region's actual state
+
+A solved field becomes an "actual" state snapshot of the region (the state variable
+`electricField`, one value per cell), bound to the material's revision and naming the
+solver configuration that produced it.
+*Verification:* `FpcmElectrostatics.FullElectrodesGiveTheUniformFieldAndTheEnergyCloses`.
+
+### RES-FPCM-013 — Coupling strategies stated
+
+Every result states how its physics is coupled. The electrical and mechanical
+fields of a piezoelectric region are solved together (monolithically, the coupled
+static piezoelectric finite elements); a cell's response evaluated from its field
+is one-way (the response does not act back on the field); couplings that are
+sequential or iterative say so where they are used.
+*Verification:* `FpcmElectrostatics.*`, `FpcmPropertyFields.*`.
+
+### RES-FPCM-014 — Switching: commanded, actual and the drive
+
+A commanded state is not the actual one. The actual voltage of a piezoelectric
+channel of capacitance C follows the command through its drive's output resistance
+R (tau = R C, or R = tau / C from the material's first-order law):
+V(t) = V2 + (V1 - V2) exp(-t / tau), with the settling time to 1 % (tau ln 100).
+An instantaneous law is labelled quasi-static; threshold and hysteresis laws need a
+switching mechanism with a model and are refused.
+*Verification:* `FpcmSwitching.TheStateFollowsTheCommandThroughTheDriveAndTheEnergyCloses`.
+
+### RES-FPCM-015 — The energy of control
+
+The energy used to control the material is kept apart from the energy the material
+manipulates. For a step, the supply's work, the drive's dissipation and the layer's
+stored change are integrated from the samples and checked against their closed forms
+(C V2 (V2 - V1), 1/2 C (V2 - V1)^2, 1/2 C (V2^2 - V1^2) over a full transition), and
+as a chain of two stages - the drive and the layer - whose join closes. A full cycle
+0 -> V -> 0 costs C V^2, all dissipated (an energy-recovering drive could return up
+to 1/2 C V^2; not modelled); at a switching frequency f the average power is
+f C V^2 and, with a stated thermal resistance, the temperature rise P R_th.
+*Verification:* `FpcmSwitching.TheStateFollowsTheCommandThroughTheDriveAndTheEnergyCloses`, `-ACycleCostsCVSquaredAndItsLimitsAreChecked`.
+
+### RES-FPCM-016 — Limits and uncertainty
+
+The switching frequency, the number of cycles and the temperature rise are
+classified in the material's envelope (unsupported where no range is stated). A
+property of a mechanism's response is propagated from the parameters' stated
+uncertainties by Monte Carlo (normal distributions, a fixed seed, reproducible):
+its mean, standard deviation and 95 % interval; samples outside the model's
+validity are not counted, and a parameter set without uncertainties is refused.
+*Verification:* `FpcmSwitching.ACycleCostsCVSquaredAndItsLimitsAreChecked`, `-APropertysSpreadFollowsItsParametersUncertainty`.

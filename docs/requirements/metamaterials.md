@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..027`
+**Owner of:** `RES-META-001..028`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -503,3 +503,28 @@ thickness-weighted means for layers; Rayleigh's closed form for rods; the
 closed form of the resonator-loaded duct (negative modulus between the
 resonance and `f0 sqrt(1 + V / (S a))`).
 *Verification:* `AcousticRetrieval.*`, `EffectiveProperties.*` (`tests/core/test_effective_acoustics.cpp`); `ReferenceResults.*`.
+
+### RES-META-028 — Design and inverse design with the existing optimization framework
+
+Engineered wave structures are designed with the optimization framework of
+`optimization.md`, through the adapter of functional structures; no second
+optimization engine exists. Design variables are the free parameters of the
+functional structure, which drive the structure's description through the
+analysis settings (cell dimensions, lattice spacing, inclusion geometry,
+resonator parameters, grading values, counts, orientation) with their bounds;
+derived parameters and manufacturing constraints are expressions of them.
+Objective quantities are the metrics of the analyses, each a defined
+physical quantity: band-gap edges, width and centre
+(`acoustic.periodic-bands`), transmitted and reflected power and
+transmission loss (`acoustic.structure-transmission`), gain, concentration
+ratio and target energy (`acoustic.structure-focusing`), effective
+properties (`acoustic.effective-properties`), and the cell's fill fraction
+as material usage. Inverse design states the desired behaviour as a target
+objective (a gap centred at a frequency, a transmission level, a focal
+measure). Several objectives give a set of non-dominated designs, and no
+single best is named. A design that cannot exist is an invalid design, not a
+number; candidates that violate a constraint are kept and marked.
+Verified by widening a gap within bounds and a wall constraint, by the
+inverse design of a gap's centre against the scaling law of the lattice
+constant, and by a front between gap width and material usage.
+*Verification:* `MetastructureOptimization.*` (`tests/core/test_metastructure_optimization.cpp`).

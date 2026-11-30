@@ -112,6 +112,44 @@ public:
     void setComposition(Composition composition) { composition_ = composition; }
     Composition composition() const { return composition_; }
     QString runDirectory() const { return runDirectory_; }
+    // Recording quality (RES-DEMO-020). The encoder: H.264's quality factor or a bitrate, the effort,
+    // the sound's bitrate. A recording profile sets at once the rate, the clock, the composition, the
+    // encoder, the volume's rendering quality and the picture's size (the window is made that size for
+    // a recording and given back afterwards); later setters change single settings. Null: the
+    // defaults again. The viewport's antialiasing is fixed when the window opens (--recording-profile
+    // or --demo-antialiasing set it); a run states the one it had.
+    void setEncoding(const resonant::demo::EncoderSettings& encoding) { encoding_ = encoding; }
+    const resonant::demo::EncoderSettings& encoding() const { return encoding_; }
+    void setRecordingProfile(const resonant::demo::RecordingProfile* profile);
+    const resonant::demo::RecordingProfile* recordingProfile() const { return recordingProfile_ ? &*recordingProfile_ : nullptr; }
+    void setRecordingSize(QSize size) { recordingSize_ = size; }  // invalid: the window as it is
+    // The volume rendering's samples along a ray: "standard" (as on screen) or "high".
+    void setRenderQuality(const std::string& quality);
+    const std::string& renderQuality() const { return renderQuality_; }
+    QSize recordingSize() const { return recordingSize_; }
+    // A presentation package of the next completed runs, in <run folder>/package: the video, the
+    // subtitles, a thumbnail, the run and presentation manifests, the results, the screenshots and
+    // exports, the presenter notes and how to make the recording again - copies, so it needs neither
+    // the run folder nor this session.
+    void setPackage(bool on) { package_ = on; }
+    bool package() const { return package_; }
+    QString packagePath() const { return packagePath_; }
+    // What a recording is doing (recordingProgress()), for Demo Studio and the command line.
+    struct RecordingStatus {
+        bool recording = false, encoding = false;
+        int frame = 0;                    // frames taken
+        int targetFrames = 0;             // about how many the run takes (from its narration and animations)
+        double recordingSeconds = 0.0;    // since the run began, on the wall clock
+        double pictureSeconds = 0.0;      // the time of the last frame, on the run's clock
+        double simulationSeconds = -1.0;  // the simulated time shown (the wave experiment); -1: none
+        double renderMilliseconds = 0.0;  // drawing and saving the last frame
+        double encodedFraction = 0.0;     // of the video, while it is encoded
+        qint64 outputBytes = 0;           // the frames so far, then the video
+        QStringList errors;
+    };
+    const RecordingStatus& recordingStatus() const { return status_; }
+    // The command line that makes a run like the last one again (its reproduction instructions).
+    QString commandLine() const;
     // The narration on screen (empty: none) and its provenance.
     QString currentNarration() const { return narration_; }
     // Back: shows the previous narrated step again. Its view actions run again; a calculation
@@ -142,6 +180,8 @@ signals:
     void tourFinished(const QString& status, const QString& message);
     // A frame was saved (its index in frames/frames.json and its time on the run's clock).
     void frameCaptured(int index, double seconds);
+    // The recording's status changed (a frame, the encoder's progress, an error).
+    void recordingProgress();
 
 private:
     enum class Wait { None, Jobs, Python, Presenter, Narration, Video, Animation };
@@ -208,6 +248,12 @@ private:
     nlohmann::json cameraPose() const;
     void noteKeyframes(const resonant::demo::DemoStep& step);
     void writeReproduction();
+    // Recording quality, diagnostics, the checked video and the package (RES-DEMO-020).
+    int estimateFrames() const;
+    void noteRecordingError(const QString& text);
+    void recordRecording();
+    void validateVideo(const QString& file);
+    void writePackage();
     bool beginRun(const nlohmann::json& p, QString& error);
     bool beginWorkflow(const nlohmann::json& p, QString& error);
     bool beginPython(const nlohmann::json& p, QString& error);
@@ -256,6 +302,18 @@ private:
     nlohmann::json keyframes_ = nlohmann::json::array();      // the camera after each step that moved it
     nlohmann::json visualization_ = nlohmann::json::array();  // the visualization settings each step made
     nlohmann::json datasets_ = nlohmann::json::array();       // the files the run read
+    resonant::demo::EncoderSettings encoding_;
+    std::optional<resonant::demo::RecordingProfile> recordingProfile_;
+    QSize recordingSize_;     // the window's size for a recording (a profile's); invalid: as it is
+    QSize restoreSize_;       // the size a recording took the window from
+    std::string renderQuality_ = "standard";
+    bool package_ = false;
+    QString packagePath_;
+    RecordingStatus status_;
+    resonant::demo::EncoderProgress progress_;
+    std::string progressPending_;
+    double renderMsTotal_ = 0.0, renderMsMax_ = 0.0;
+    std::chrono::steady_clock::time_point encodeStart_;
     std::chrono::steady_clock::time_point runStart_;
     nlohmann::json frameIndex_ = nlohmann::json::array();
     QSize frameSize_;  // every frame has the window's size at the start of the run
