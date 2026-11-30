@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261128-041",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:00-05:00",
+  "created_utc": "2026-11-28T16:36:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 7.4 Deterministic recording\n\nThe recording system must be able to reproduce the same demonstration from the same configuration.\n\nSupport:\n\n- Fixed simulation parameters.\n- Controlled random seeds where applicable.\n- Deterministic simulation playback where supported.\n- Stable camera keyframes.\n- Stable visualization configurations.\n- Fixed output timing.\n- Recorded application version.\n- Recorded solver version.\n- Recorded dataset identifiers.\n\nWhere simulation nondeterminism exists, document it.\n\n## 7.5 Frame accuracy\n\nDo not rely exclusively on wall-clock timing.\n\nThe recording engine must support simulation-time-based frame capture.\n\nWhere a simulation is slower than real time, it should be possible to render the sequence offline without dropping scientific states.\n\nImplement a controlled frame scheduler.",
+  "file": "requests/inbox/2026-11-28-7-4-deterministic-recording-th-req-chat-20261128-041.md",
+  "attachments": [],
+  "context": "Step 9 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Frame scheduler and deterministic capture. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "1f9d5dfafac9b23e873f554037ff7bb60a3f9bf115fd8e1fddff5830ee89b434",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "BUG",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests BUG: request statement is framed as bug: reproduce)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "reproduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The recording system must be able to reproduce the same demonstration from the same configuration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The recording system must be able to reproduce the same demonstration from the same configuration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "BUG",
+        "where": "body",
+        "phrase": "Fixed",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Fixed simulation parameters."
+      },
+      {
+        "category": "BUG",
+        "where": "body",
+        "phrase": "Fixed",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Fixed output timing."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The recording engine must support simulation-time-based frame capture."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "slower",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where a simulation is slower than real time, it should be possible to render the sequence offline without dropping scientific states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a controlled frame scheduler."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 1,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 9,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000071"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T19:28:12.376802+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000071",
+        "at": "2026-11-29T19:27:56.338021+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "07cc73d1e93e2532449e7819230f19c2c2ce0838dab5957c284f0d1b2c176e59",
+        "test_runs": [
+          "20261129T141637-1784340"
+        ]
+      }
+    ]
+  }
+}
