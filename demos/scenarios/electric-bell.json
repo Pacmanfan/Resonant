@@ -185,7 +185,7 @@
   },
   "simulation-measurement-comparison": {
    "status": "missing",
-   "how": "no measured bell exists; a comparison needs a measured file of a real bell (never synthetic data presented as a measurement)"
+   "how": "the laboratory model conversion.electric-bell compares, calibrates and validates against imported measurements (REQ-CHAT-20261128-072, tested on synthetic data labelled so); no measured bell exists, so a comparison needs a measured file of a real bell (never synthetic data presented as a measurement)"
   },
   "energy-accounting": {
    "status": "available",
