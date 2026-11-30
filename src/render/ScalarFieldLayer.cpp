@@ -1,7 +1,9 @@
 #include "ScalarFieldLayer.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <complex>
 
 namespace resonant::render {
 
@@ -16,15 +18,18 @@ layout(location = 2) in vec2 inNatural;
 layout(location = 3) in float inQuad;
 layout(location = 4) in float inValid;
 layout(location = 5) in vec2 inCoord;
+layout(location = 6) in vec4 inCornersIm;
 uniform mat4 uViewProjection;
 out vec4 vCorners;
 out vec2 vNatural;
 out float vQuad;
 out float vValid;
 out vec2 vCoord;
+out vec4 vCornersIm;
 void main()
 {
     vCorners = inCorners;
+    vCornersIm = inCornersIm;
     vNatural = inNatural;
     vQuad = inQuad;
     vValid = inValid;
@@ -39,6 +44,7 @@ in vec2 vNatural;
 in float vQuad;
 in float vValid;
 in vec2 vCoord;
+in vec4 vCornersIm;
 uniform int uMode;            // 0: grid texture, 1: mesh vertices
 uniform sampler2D uValues;
 uniform sampler2D uMask;
@@ -58,26 +64,52 @@ uniform float uOpacity;
 uniform int uCategories;
 uniform int uStops;
 uniform int uQualitative;
+uniform int uComplex;
+uniform float uPhaseOffset;
+uniform int uAmplitudeOpacity;
 out vec4 outColor;
+float bilinear(vec4 c)
+{
+    float s = vNatural.x, t = vNatural.y;
+    return 0.25 * ((1.0 - s) * (1.0 - t) * c.x + (1.0 + s) * (1.0 - t) * c.y + (1.0 + s) * (1.0 + t) * c.z + (1.0 - s) * (1.0 + t) * c.w);
+}
 void main()
 {
     float v;
+    float im = 0.0;
     float valid;
     if (uMode == 0) {
-        v = texture(uValues, vCoord).r;
+        vec2 stored = texture(uValues, vCoord).rg;
+        v = stored.r;
+        im = stored.g;
         valid = uHasMask != 0 ? texture(uMask, vCoord).r : 1.0;
     } else {
         if (vQuad > 0.5) {
-            float s = vNatural.x, t = vNatural.y;
-            v = 0.25 * ((1.0 - s) * (1.0 - t) * vCorners.x + (1.0 + s) * (1.0 - t) * vCorners.y + (1.0 + s) * (1.0 + t) * vCorners.z
-                        + (1.0 - s) * (1.0 + t) * vCorners.w);
+            v = bilinear(vCorners);
+            im = bilinear(vCornersIm);
         } else {
             v = vCorners.x;
+            im = vCornersIm.x;
         }
         valid = vValid;
     }
     if (valid < uMaskLimit)
         discard;
+    if (uComplex != 0) {
+        const float pi = 3.14159265358979;
+        float magnitude = length(vec2(v, im));
+        float phase = atan(im, v) + uPhaseOffset;
+        float hue = fract((phase + pi) / (2.0 * pi));
+        float b;
+        if (uLogarithmic != 0)
+            b = magnitude > 0.0 && uMaximum > uMinimum ? log(magnitude / uMinimum) / log(uMaximum / uMinimum) : 0.0;
+        else
+            b = uMaximum > uMinimum ? (magnitude - uMinimum) / (uMaximum - uMinimum) : 1.0;
+        b = clamp(b, 0.0, 1.0);
+        vec3 c = texture(uTable, hue * (255.0 / 256.0) + 0.5 / 256.0).rgb;
+        outColor = vec4(c * b, uAmplitudeOpacity != 0 ? uOpacity * b : uOpacity);
+        return;
+    }
     if ((uHasBelow != 0 && v < uBelow) || (uHasAbove != 0 && v > uAbove))
         discard;
     float t;
@@ -107,6 +139,7 @@ struct Vertex {
     float quad;
     float valid;
     float coord[2];
+    float cornersIm[4];
 };
 
 Vertex vertexAt(const Vec3& p)
@@ -144,8 +177,8 @@ Status ScalarFieldLayer::setDataset(std::shared_ptr<const vis::FieldDataset> dat
     const vis::FieldDataset& d = *dataset;
     if (Status s = d.validate(); !s)
         return s;
-    if (d.layout.rank != 0 || d.complex)
-        return Status::failure("the layer draws a real scalar: derive one first (a magnitude, a component, a phase, a level)");
+    if (d.layout.rank != 0)
+        return Status::failure("the layer draws a scalar: derive one first (a magnitude, a component, a phase, a level)");
     if (frame >= d.frames.size())
         return Status::failure("the dataset has no frame " + std::to_string(frame));
     const vis::Geometry& g = *d.geometry;
@@ -167,6 +200,22 @@ Status ScalarFieldLayer::setDataset(std::shared_ptr<const vis::FieldDataset> dat
     }
     const bool sameGeometry = dataset_ && dataset_->geometry == d.geometry && dataset_->association == d.association &&
                               dataset_->metadata.interpolation == d.metadata.interpolation;
+    if (d.complex && !d.categories.empty())
+        return Status::failure("categories are not complex");
+    if (d.complex && !complex_) {
+        // A first view: the magnitude from zero to its largest valid value.
+        double largest = 0.0;
+        for (std::size_t t = 0; t < d.tupleCount(); ++t)
+            if (d.valid(t) && std::isfinite(std::abs(d.value(frame, t))))
+                largest = std::max(largest, std::abs(d.value(frame, t)));
+        phase_ = PhaseView{};
+        phase_.magnitude.automaticRange = false;
+        phase_.magnitude.minimum = 0.0;
+        phase_.magnitude.maximum = largest > 0.0 ? largest : 1.0;
+    }
+    if (complex_ != d.complex)
+        tableDirty_ = true;  // the table is the phase's cyclic map in the complex view
+    complex_ = d.complex;
     dataset_ = std::move(dataset);
     frame_ = frame;
     valuesDirty_ = true;
@@ -184,7 +233,27 @@ Status ScalarFieldLayer::setScale(const vis::ColorScale& resolved, const vis::Co
         return Status::failure("a logarithmic scale starts above zero: resolve the scale first");
     scale_ = resolved;
     map_ = map;
-    tableDirty_ = true;
+    tableDirty_ = tableDirty_ || !complex_;
+    return Status::success();
+}
+
+Status ScalarFieldLayer::setPhaseView(const PhaseView& view, const vis::ColorMap& cyclic)
+{
+    if (Status s = view.magnitude.validate(); !s)
+        return s;
+    if (Status s = cyclic.validate(); !s)
+        return s;
+    if (cyclic.kind != vis::ColorMapKind::Cyclic)
+        return Status::failure("the phase is drawn through a cyclic map (the colour map '" + cyclic.id + "' is " + std::string(vis::toString(cyclic.kind)) + ")");
+    if (view.magnitude.scaling == vis::Scaling::Symmetric)
+        return Status::failure("a magnitude is not signed: its scale is linear or logarithmic");
+    if (view.magnitude.scaling == vis::Scaling::Logarithmic && !(view.magnitude.minimum > 0.0))
+        return Status::failure("a logarithmic scale starts above zero: resolve the scale first");
+    if (!std::isfinite(view.phaseOffset))
+        return Status::failure("the phase offset is not finite");
+    phase_ = view;
+    phaseMap_ = cyclic;
+    tableDirty_ = tableDirty_ || complex_;
     return Status::success();
 }
 
@@ -215,9 +284,9 @@ bool ScalarFieldLayer::initialize(QOpenGLFunctions_4_5_Core& gl, ShaderLibrary& 
     gl_->glCreateVertexArrays(1, &vertexArray_);
     gl_->glCreateBuffers(1, &vertexBuffer_);
     gl_->glVertexArrayVertexBuffer(vertexArray_, 0, vertexBuffer_, 0, sizeof(Vertex));
-    const GLint sizes[6] = {3, 4, 2, 1, 1, 2};
+    const GLint sizes[7] = {3, 4, 2, 1, 1, 2, 4};
     GLuint offset = 0;
-    for (GLuint a = 0; a < 6; ++a) {
+    for (GLuint a = 0; a < 7; ++a) {
         gl_->glEnableVertexArrayAttrib(vertexArray_, a);
         gl_->glVertexArrayAttribBinding(vertexArray_, a, 0);
         gl_->glVertexArrayAttribFormat(vertexArray_, a, sizes[a], GL_FLOAT, GL_FALSE, offset);
@@ -234,15 +303,16 @@ bool ScalarFieldLayer::initialize(QOpenGLFunctions_4_5_Core& gl, ShaderLibrary& 
 void ScalarFieldLayer::uploadTable()
 {
     tableDirty_ = false;
+    const vis::ColorMap& map = complex_ ? phaseMap_ : map_;
     std::vector<float> table(256 * 3);
     for (int j = 0; j < 256; ++j) {
-        const vis::Rgb c = map_.stops.empty() ? vis::Rgb{} : map_.at(j / 255.0);
+        const vis::Rgb c = map.stops.empty() ? vis::Rgb{} : map.at(j / 255.0);
         table[static_cast<std::size_t>(3 * j)] = static_cast<float>(c.r);
         table[static_cast<std::size_t>(3 * j + 1)] = static_cast<float>(c.g);
         table[static_cast<std::size_t>(3 * j + 2)] = static_cast<float>(c.b);
     }
     gl_->glTextureSubImage1D(tableTexture_, 0, 0, 256, GL_RGB, GL_FLOAT, table.data());
-    const GLint filter = map_.kind == vis::ColorMapKind::Qualitative ? GL_NEAREST : GL_LINEAR;
+    const GLint filter = map.kind == vis::ColorMapKind::Qualitative ? GL_NEAREST : GL_LINEAR;
     gl_->glTextureParameteri(tableTexture_, GL_TEXTURE_MIN_FILTER, filter);
     gl_->glTextureParameteri(tableTexture_, GL_TEXTURE_MAG_FILTER, filter);
     ++tableUploads_;
@@ -270,25 +340,33 @@ void ScalarFieldLayer::upload()
             c[static_cast<std::size_t>(axes[1])] = static_cast<std::size_t>(j);
             return cells ? c[0] + cu * (c[1] + cv * c[2]) : grid.index(static_cast<int>(c[0]), static_cast<int>(c[1]), static_cast<int>(c[2]));
         };
-        std::vector<float> values(static_cast<std::size_t>(w) * static_cast<std::size_t>(h));
-        std::vector<std::uint8_t> valid(values.size(), 255);
+        const std::size_t channels = d.complex ? 2 : 1;
+        std::vector<float> values(static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * channels);
+        std::vector<std::uint8_t> valid(values.size() / channels, 255);
         bool masked = false;
         for (int j = 0; j < h; ++j)
             for (int i = 0; i < w; ++i) {
                 const std::size_t t = tupleOf(i, j), texel = static_cast<std::size_t>(i) + static_cast<std::size_t>(w) * static_cast<std::size_t>(j);
-                values[texel] = static_cast<float>(d.real(frame_, t));
+                if (d.complex) {
+                    const std::complex<double> z = d.value(frame_, t);
+                    values[2 * texel] = static_cast<float>(z.real());
+                    values[2 * texel + 1] = static_cast<float>(z.imag());
+                } else {
+                    values[texel] = static_cast<float>(d.real(frame_, t));
+                }
                 if (!d.valid(t)) {
                     valid[texel] = 0;
                     masked = true;
                 }
             }
-        if (geometryDirty_ || textureSize_[0] != w || textureSize_[1] != h) {
+        if (geometryDirty_ || textureSize_[0] != w || textureSize_[1] != h || textureChannels_ != static_cast<int>(channels)) {
             if (valueTexture_)
                 gl_->glDeleteTextures(1, &valueTexture_);
             if (maskTexture_)
                 gl_->glDeleteTextures(1, &maskTexture_);
             gl_->glCreateTextures(GL_TEXTURE_2D, 1, &valueTexture_);
-            gl_->glTextureStorage2D(valueTexture_, 1, GL_R32F, w, h);
+            gl_->glTextureStorage2D(valueTexture_, 1, channels == 2 ? GL_RG32F : GL_R32F, w, h);
+            textureChannels_ = static_cast<int>(channels);
             gl_->glCreateTextures(GL_TEXTURE_2D, 1, &maskTexture_);
             gl_->glTextureStorage2D(maskTexture_, 1, GL_R8, w, h);
             const GLint filter = (!cells && d.metadata.interpolation == vis::Interpolation::Linear) ? GL_LINEAR : GL_NEAREST;
@@ -318,7 +396,7 @@ void ScalarFieldLayer::upload()
             ++geometryUploads_;
         }
         gl_->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        gl_->glTextureSubImage2D(valueTexture_, 0, 0, 0, w, h, GL_RED, GL_FLOAT, values.data());
+        gl_->glTextureSubImage2D(valueTexture_, 0, 0, 0, w, h, channels == 2 ? GL_RG : GL_RED, GL_FLOAT, values.data());
         gl_->glPixelStorei(GL_UNPACK_ALIGNMENT, 1);  // rows of single bytes are not padded
         gl_->glTextureSubImage2D(maskTexture_, 0, 0, 0, w, h, GL_RED, GL_UNSIGNED_BYTE, valid.data());
         gl_->glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
@@ -332,23 +410,28 @@ void ScalarFieldLayer::upload()
         for (std::size_t c = 0; c < m.cellCount(); ++c) {
             const bool quad = m.types[c] == vis::CellType::Quad;
             const int nodes = quad ? 4 : 3;
-            float corners[4] = {0, 0, 0, 0};
+            float corners[4] = {0, 0, 0, 0}, cornersIm[4] = {0, 0, 0, 0};
             bool allValid = true;
             for (int k = 0; k < nodes; ++k) {
-                corners[k] = static_cast<float>(cells ? d.real(frame_, c) : d.real(frame_, m.node(c, k)));
+                const std::complex<double> z = d.value(frame_, cells ? c : m.node(c, k));
+                corners[k] = static_cast<float>(z.real());
+                cornersIm[k] = static_cast<float>(z.imag());
                 allValid = allValid && (cells ? d.valid(c) : d.valid(m.node(c, k)));
             }
             const auto pushVertex = [&](int k) {
                 Vertex v = vertexAt((*m.points)[m.node(c, k)]);
                 if (quad && !cells) {
-                    for (int q = 0; q < 4; ++q)
+                    for (int q = 0; q < 4; ++q) {
                         v.corners[q] = corners[q];
+                        v.cornersIm[q] = cornersIm[q];
+                    }
                     v.natural[0] = static_cast<float>(kQuadNatural[k][0]);
                     v.natural[1] = static_cast<float>(kQuadNatural[k][1]);
                     v.quad = 1.0f;
                     v.valid = allValid ? 1.0f : 0.0f;
                 } else {
                     v.corners[0] = cells ? corners[0] : corners[k];
+                    v.cornersIm[0] = cells ? cornersIm[0] : cornersIm[k];
                     v.valid = cells || quad ? (allValid ? 1.0f : 0.0f) : (d.valid(m.node(c, k)) ? 1.0f : 0.0f);
                 }
                 vertices.push_back(v);
@@ -385,16 +468,20 @@ void ScalarFieldLayer::draw(const RenderContext& context)
     const bool linear = dataset_->association == vis::Association::Point && dataset_->metadata.interpolation == vis::Interpolation::Linear;
     // Linear filtering blends the validity of neighbouring samples: anything short of fully valid touches a masked sample.
     program->setUniformValue("uMaskLimit", grid_ && linear ? 0.999f : 0.5f);
-    program->setUniformValue("uMinimum", static_cast<float>(scale_.minimum));
-    program->setUniformValue("uMaximum", static_cast<float>(scale_.maximum));
-    program->setUniformValue("uLogarithmic", scale_.scaling == vis::Scaling::Logarithmic ? 1 : 0);
+    const vis::ColorScale& scale = complex_ ? phase_.magnitude : scale_;
+    program->setUniformValue("uComplex", complex_ ? 1 : 0);
+    program->setUniformValue("uPhaseOffset", static_cast<float>(phase_.phaseOffset));
+    program->setUniformValue("uAmplitudeOpacity", phase_.opacityFromAmplitude ? 1 : 0);
+    program->setUniformValue("uMinimum", static_cast<float>(scale.minimum));
+    program->setUniformValue("uMaximum", static_cast<float>(scale.maximum));
+    program->setUniformValue("uLogarithmic", scale.scaling == vis::Scaling::Logarithmic ? 1 : 0);
     program->setUniformValue("uCyclic", map_.kind == vis::ColorMapKind::Cyclic ? 1 : 0);
     program->setUniformValue("uBands", scale_.bands);
     program->setUniformValue("uHasBelow", scale_.below ? 1 : 0);
     program->setUniformValue("uHasAbove", scale_.above ? 1 : 0);
     program->setUniformValue("uBelow", static_cast<float>(scale_.below.value_or(0.0)));
     program->setUniformValue("uAbove", static_cast<float>(scale_.above.value_or(0.0)));
-    program->setUniformValue("uOpacity", static_cast<float>(scale_.opacity));
+    program->setUniformValue("uOpacity", static_cast<float>(scale.opacity));
     program->setUniformValue("uCategories", static_cast<int>(dataset_->categories.size()));
     program->setUniformValue("uStops", static_cast<int>(map_.stops.size()));
     program->setUniformValue("uQualitative", map_.kind == vis::ColorMapKind::Qualitative ? 1 : 0);
@@ -403,7 +490,7 @@ void ScalarFieldLayer::draw(const RenderContext& context)
         gl_->glBindTextureUnit(1, maskTexture_);
     }
     gl_->glBindTextureUnit(2, tableTexture_);
-    const bool translucent = scale_.opacity < 1.0;
+    const bool translucent = scale.opacity < 1.0 || (complex_ && phase_.opacityFromAmplitude);
     if (translucent) {
         gl_->glEnable(GL_BLEND);
         gl_->glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);  // the frame stays opaque

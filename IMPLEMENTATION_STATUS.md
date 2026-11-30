@@ -882,7 +882,12 @@ prepared, 4 not implemented.
 | Tensor glyphs: ellipsoids and principal axes, signs kept (RES-VIS-039) | 1 | repeated principal values: directions masked |
 | Material anisotropy: directional surfaces and Young's modulus (RES-VIS-040) | 1 | |
 | The instanced tensor-glyph layer (RES-VIS-041) | 2 | not yet chosen from the existing panels (Part XIX) |
-| Wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-020..032) |
+| Phase and magnitude drawn together, phase offset, opacity from amplitude, the phase legend (RES-VIS-042) | 2 | scalars only (a vector's component or polarization is chosen first); not yet chosen from the existing panels (Part XIX) |
+| Wavefronts as zero crossings of the instantaneous field (RES-VIS-043) | 1 | |
+| Interference, standing waves, nodes and antinodes (RES-VIS-044) | 1 | one frequency |
+| Local wave vector and phase speed; group speed from two frequencies (RES-VIS-045) | 1 | central differences on grids (the discrete wavenumber sin(k h) / h) |
+| Propagation animation from the phasors; superposition in time (RES-VIS-046) | 1 | |
+| Structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-021..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 

@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041). The prompt's further parts are
-REQ-CHAT-20261128-020..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046). The prompt's further parts are
+REQ-CHAT-20261128-021..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -520,3 +520,48 @@ stated Voigt order; unstable (not positive definite) stiffnesses refused.
 instancing, each placed and shaped from its centre, axes and radii, coloured
 by the signed normal component through a diverging map.
 *Verification:* `TensorGlyphRender.*`.
+
+
+## Waves and phase (Part VIII; REQ-CHAT-20261128-020, ADR-000263)
+
+### RES-VIS-042 — Phase by hue, magnitude by brightness, amplitude by opacity
+
+The complex-field layer draws a phase-and-magnitude view of harmonic phasors:
+hue from the phase through a cyclic map (the isoluminant phase circle),
+brightness from the magnitude over a stated scale, and optionally opacity from
+the amplitude; the phase reference can be shifted (a phase offset) and the
+wrapping to (-pi, pi] is the data model's. Its legend states all three.
+*Verification:* `WaveRender.PhaseAndMagnitudeAreDrawnTogether`.
+
+### RES-VIS-043 — Wavefronts and phase fronts
+
+Wavefronts at an instant are the zero crossings of the instantaneous field
+Re{P e^{j omega t}} - contour lines on a plane, isosurfaces in a volume - so
+every phase front is drawn where the solver's phasors put it, reflected,
+refracted and diffracted waves included; amplitude envelopes are the
+magnitude.
+*Verification:* `VisualizationWaves.WavefrontsAreTheZeroCrossingsOfTheInstantaneousField`.
+
+### RES-VIS-044 — Interference, standing waves, nodes and antinodes
+
+The superposition of fields at one frequency and the interference factor
+|sum P_i|^2 / sum |P_i|^2 (1: none, above: constructive, below: destructive;
+refused for different frequencies); a standing-wave profile along a path with
+its nodes, antinodes and standing-wave ratio.
+*Verification:* `VisualizationWaves.CounterPropagatingWavesInterfereWithNodesWhereTheClosedFormSaysSo`.
+
+### RES-VIS-045 — Phase and group velocity, never one from the other
+
+The local wave vector k = -grad(arg P) = -Im(grad P / P) under e^{+j omega t}
+(without unwrapping) and the phase speed omega / |k|; the group speed only from
+the field at two frequencies ((omega_b - omega_a) / (|k_b| - |k_a|)), refused
+from one.
+*Verification:* `VisualizationWaves.ThePlaneWavesLocalWaveVectorAndPhaseSpeed`.
+
+### RES-VIS-046 — Propagation animation from the data
+
+A frequency-domain animation is the instantaneous field at phases over one
+period (a time series with its times); several frequency components are
+superposed in time from their own phasors; a time-domain record (the full-wave
+solver's snapshots) plays as it was recorded.
+*Verification:* `VisualizationWaves.AnimationAndSuperpositionInTimeUseEachComponentsOwnPhasors`.
