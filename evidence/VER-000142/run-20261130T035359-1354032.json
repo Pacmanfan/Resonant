@@ -1,0 +1,264 @@
+{
+ "run_id": "20261130T035359-1354032",
+ "runner_version": 2,
+ "started_at": "2026-11-30T08:54:01.777923+00:00",
+ "wall_seconds": 1.8,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-6-electrical-control-field-and-req-chat-20261128-155.md",
+ "changed": [
+  "IMPLEMENTATION_STATUS.md",
+  "docs/requirements/fpcm.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-11-28-6-electrical-control-field-and-req-chat-20261128-155.json",
+  "requests/inbox/2026-11-28-6-electrical-control-field-and-req-chat-20261128-155.md",
+  "requests/processing/2026-11-28-6-electrical-control-field-and-req-chat-20261128-155.json",
+  "requests/processing/2026-11-28-6-electrical-control-field-and-req-chat-20261128-155.md",
+  "src/core/coupling/FpcmElectrostatics.cpp",
+  "src/core/coupling/FpcmElectrostatics.h",
+  "tests/core/test_fpcm_electrostatics.cpp",
+  "work/active/WORK-000128-electrodes-potentials-and-the-solved-con.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "da56bac765661357bd71148283be5bc705086921",
+ "describe": "da56bac",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 8,
+  "diff_sha256": "8c59a96134059f60208f7c0208cf1fa55ee83f48410119dc61f74c69830cf14d",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "03b34babd7f3e27ad630738f4f0dc97a0f7c7bb470380a646e970c455fbd8865",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p30-bell/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-6-electrical-control-field-and-req-chat-20261128-155.md",
+ "request_fingerprint": "574b45484430652103939a0d9f41adebeffe60cf18d7dc62d086afaa5f15d788",
+ "request_code_paths": [
+  "src/core/coupling/FpcmElectrostatics.cpp",
+  "src/core/coupling/FpcmElectrostatics.h",
+  "tests/core/test_fpcm_electrostatics.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.1710654350463301,
+   "wall": 0.1710654350463301,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.62774154311046,
+   "wall": 1.62774154311046,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000128"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3235952849499881,
+   "wall": 0.3235952849499881,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000128"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3712543409783393,
+   "wall": 0.3712543409783393,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000128"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T034502-1270105 (2026-11-30T08:53:33)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000128"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T030822-931345 (2026-11-30T08:23:22)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p30-bell/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T030822-931345 (2026-11-30T08:23:22)"
+   ],
+   "reasons": [
+    "input src/core/coupling/FpcmElectrostatics.cpp (+1)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.17,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-1354032/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.63,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-1354032/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.32,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-1354032/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.37,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-59-1354032/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T034502-1270105 (2026-11-30T08:53:33)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T030822-931345 (2026-11-30T08:23:22)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T030822-931345 (2026-11-30T08:23:22)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}
