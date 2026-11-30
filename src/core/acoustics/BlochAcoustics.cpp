@@ -4,6 +4,7 @@
 
 #include <Eigen/Eigenvalues>
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -109,10 +110,25 @@ Status BlochOptions::validate(int dimensions) const
     const int limit = dimensions == 1 ? 400 : dimensions == 2 ? 16 : 5;
     if (harmonics < 1 || harmonics > limit)
         return Status::failure("harmonics: 1 to " + std::to_string(limit) + " for a " + std::to_string(dimensions) + "-dimensional cell");
-    const double basis = std::pow(2.0 * harmonics + 1.0, dimensions);
+    // A truncation set per translation may be longer along one of them, as long as the basis stays small.
+    const int axisLimit = dimensions == 1 ? 400 : dimensions == 2 ? 60 : 12;
+    double basis = 1.0;
+    int largest = 0;
+    for (int axis = 0; axis < dimensions; ++axis) {
+        const int n = harmonicsOn(axis);
+        if (n < 1 || n > axisLimit)
+            return Status::failure("harmonicsAlong: 1 to " + std::to_string(axisLimit) + " per translation for a " + std::to_string(dimensions) +
+                                   "-dimensional cell");
+        basis *= 2.0 * n + 1.0;
+        largest = std::max(largest, n);
+    }
+    const double basisLimit = dimensions == 1 ? 801.0 : dimensions == 2 ? 1089.0 : 1331.0;
+    if (basis > basisLimit)
+        return Status::failure("the truncation gives " + std::to_string(static_cast<long>(basis)) + " plane waves; at most " +
+                               std::to_string(static_cast<long>(basisLimit)) + " for a " + std::to_string(dimensions) + "-dimensional cell");
     if (bands < 1 || bands > basis)
         return Status::failure("bands: 1 to the number of plane waves (" + std::to_string(static_cast<long>(basis)) + ")");
-    if (samplesPerAxis != 0 && samplesPerAxis < 8 * harmonics)
+    if (samplesPerAxis != 0 && samplesPerAxis < 8 * largest)
         return Status::failure("samplesPerAxis must be at least 8 per harmonic, or the coefficients alias");
     if (samplesPerAxis > 16384)
         return Status::failure("samplesPerAxis: at most 16384");
@@ -154,7 +170,11 @@ Result<BlochCell> BlochCell::create(const UnitCell& cell, const StructureMateria
             return R::failure("interface '" + i.id + "' is '" + i.condition + "': the plane-wave Bloch model applies continuity at every interface");
     if (lossy)
         out.notes_.push_back("attenuation is ignored: the bands are those of the lossless cell");
-    const int n = options.samplesPerAxis > 0 ? options.samplesPerAxis : (d == 1 ? 4096 : d == 2 ? 256 : 48);
+    // The default sampling keeps at least 8 samples per harmonic of the longest truncation.
+    int longest = 0;
+    for (int axis = 0; axis < d; ++axis)
+        longest = std::max(longest, options.harmonicsOn(axis));
+    const int n = options.samplesPerAxis > 0 ? options.samplesPerAxis : (d == 1 ? 4096 : std::max(d == 2 ? 256 : 48, 8 * longest));
     const int n2 = d > 1 ? n : 1, n3 = d > 2 ? n : 1;
     std::vector<double> density(static_cast<size_t>(n) * static_cast<size_t>(n2) * static_cast<size_t>(n3)), inverseDensity(density.size()),
         compressibility(density.size());
@@ -173,11 +193,12 @@ Result<BlochCell> BlochCell::create(const UnitCell& cell, const StructureMateria
             }
     out.lattice_ = cell.lattice;
     out.harmonics_ = options.harmonics;
-    const int N = options.harmonics;
+    const int N1 = options.harmonicsOn(0), N2 = d > 1 ? options.harmonicsOn(1) : 0, N3 = d > 2 ? options.harmonicsOn(2) : 0;
+    const int N = std::max({N1, N2, N3});
     const auto b = cell.lattice.reciprocal();
-    for (int m3 = (d > 2 ? -N : 0); m3 <= (d > 2 ? N : 0); ++m3)
-        for (int m2 = (d > 1 ? -N : 0); m2 <= (d > 1 ? N : 0); ++m2)
-            for (int m1 = -N; m1 <= N; ++m1) {
+    for (int m3 = -N3; m3 <= N3; ++m3)
+        for (int m2 = -N2; m2 <= N2; ++m2)
+            for (int m1 = -N1; m1 <= N1; ++m1) {
                 out.basis_.push_back({m1, m2, m3});
                 out.g_.push_back(m1 * b[0] + m2 * b[1] + m3 * b[2]);
             }
@@ -271,8 +292,16 @@ Result<metastructure::BandStructure> acousticBandStructure(const UnitCell& cell,
             out.frequencies[b][p] = f[b];
     }
     const int d = cell.lattice.dimensions;
-    out.method = std::string(kBlochModelId) + ": " + std::to_string(bloch.basisSize()) + " plane waves (" + std::to_string(options.harmonics) +
-                 " harmonics per translation), " + (d == 1 ? "inverse rule for the density" : "Galerkin (upper bounds)");
+    std::string truncation = std::to_string(options.harmonics) + " harmonics per translation";
+    if (options.harmonicsOn(0) != options.harmonics || (d > 1 && options.harmonicsOn(1) != options.harmonics) ||
+        (d > 2 && options.harmonicsOn(2) != options.harmonics)) {
+        truncation = "harmonics " + std::to_string(options.harmonicsOn(0));
+        for (int axis = 1; axis < d; ++axis)
+            truncation += " x " + std::to_string(options.harmonicsOn(axis));
+        truncation += " along the translations";
+    }
+    out.method = std::string(kBlochModelId) + ": " + std::to_string(bloch.basisSize()) + " plane waves (" + truncation + "), " +
+                 (d == 1 ? "inverse rule for the density" : "Galerkin (upper bounds)");
     out.fidelity = std::string(metastructure::toString(metastructure::Fidelity::Modal));
     out.assumptions = {"the cell repeated without end (Bloch-Floquet); a finite structure approaches this away from its ends",
                        "div((1/rho) grad p) + (w^2/K) p = 0: fluids, no flow, no loss, properties independent of frequency",
@@ -287,7 +316,15 @@ Result<metastructure::BandStructure> acousticBandStructure(const UnitCell& cell,
         coarse.harmonics = std::max(2, static_cast<int>(std::lround(0.7 * options.harmonics)));
         if (coarse.harmonics == options.harmonics)
             --coarse.harmonics;
-        coarse.bands = std::min(options.bands, static_cast<int>(std::pow(2.0 * coarse.harmonics + 1.0, d)));
+        int coarseBasis = 1;
+        for (int axis = 0; axis < 3; ++axis) {
+            if (options.harmonicsAlong[static_cast<size_t>(axis)] > 0)
+                coarse.harmonicsAlong[static_cast<size_t>(axis)] =
+                    std::max(2, static_cast<int>(std::lround(0.7 * options.harmonicsAlong[static_cast<size_t>(axis)])));
+            if (axis < d)
+                coarseBasis *= 2 * coarse.harmonicsOn(axis) + 1;
+        }
+        coarse.bands = std::min(options.bands, coarseBasis);
         auto coarseCell = BlochCell::create(cell, materials, coarse);
         if (coarseCell) {
             double worst = 0.0, largest = 0.0;
@@ -304,7 +341,8 @@ Result<metastructure::BandStructure> acousticBandStructure(const UnitCell& cell,
             }
             out.convergence = worst;
             out.convergenceBasis = "largest relative change of a band at the path's nodes between " + std::to_string(coarse.harmonics) + " and " +
-                                   std::to_string(options.harmonics) + " harmonics per translation";
+                                   std::to_string(options.harmonics) + " harmonics per translation" +
+                                   (options.harmonicsAlong == std::array<int, 3>{0, 0, 0} ? "" : " (each translation's own truncation scaled alike)");
             if (worst > 0.02)
                 out.warnings.push_back("the bands changed by " + std::to_string(100.0 * worst) + " % between the two truncations: raise the harmonics");
         }
