@@ -1,10 +1,10 @@
 # Adaptive Resonant Systems: Nonlinear Dynamics, Resonance Tracking, Feedback Control and Adaptive Energy Capture
 
-**Owner of:** `RES-ADS-001..029`
+**Owner of:** `RES-ADS-001..032`
 **Source:** REQ-CHAT-20261128-123 (Prompt 34, "Adaptive Resonant Systems"); its parts REQ-CHAT-20261128-124..132 extend this document
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-010 (Duffing and Mathieu interfaces); `accounting.md` (energy ledgers of lumped networks)
 **Decisions:** ADR-000244
-**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`, `docs/physics/ADAPTIVE_SYSTEMS.md`, `docs/physics/ADAPTIVE_ENERGY_HARVESTING.md`, `docs/optimization/ADAPTIVE_SYSTEM_OPTIMIZATION.md`, `docs/physics/ADAPTIVE_SYSTEM_VIEWS.md`
+**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`, `docs/physics/ADAPTIVE_SYSTEMS.md`, `docs/physics/ADAPTIVE_ENERGY_HARVESTING.md`, `docs/optimization/ADAPTIVE_SYSTEM_OPTIMIZATION.md`, `docs/physics/ADAPTIVE_SYSTEM_VIEWS.md`, `docs/physics/ARS_1_REFERENCE_STUDY.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-ADS-001 — Audit and reuse
@@ -389,3 +389,42 @@ studies and the views of a result. A study that cannot run shows the
 model's message and no view of an earlier run. The study is edited as JSON;
 the panel runs it in the calling thread.
 *Verification:* `AdaptivePanelTest.AStudyFromTheExampleIsRunAndDrawnFromItsOwnNumbers`, `AdaptivePanelTest.TimeBasedViewsShareOneTime`, `AdaptivePanelTest.AStudyIsKeptInTheProjectAndAFailedRunShowsNothing`, `AdaptiveServices.StudiesAreKeptInTheProjectAndViewsComeFromAResult`.
+
+### RES-ADS-030 — ARS-1, the reference study, computed when it runs
+
+The study kind `ars-1` runs REH-1A as a fixed linear, a passive nonlinear,
+an actively tuned and an adaptive coupled-array harvester under one
+documented environment (a steady interval, a drift, an abrupt change with
+an amplitude step, a seeded broadband component) and reports for each case
+the tracking error, the peak displacement, the useful, control and net
+energy, the time in band, adjustments, losses of lock, saturation time and
+the ledger residual. Every number of the table is a metric of that case's
+run; nothing is entered by hand. Case D is refused without coupling between
+its resonators. Peak stress is not computed and is given no number. The
+result states that it is a simulation without measurement and not
+experimentally validated.
+*Verification:* `AdaptiveReferenceStudy.TheFourCasesShareOneEnvironmentAndTheTableIsTheRunsOwn`.
+
+### RES-ADS-031 — The study's answers follow from its numbers
+
+The answers to the study's questions are built from the run: nonlinear
+against fixed and tuned against fixed on net energy, the cost of adaptation
+as the tuned case's control energy by term, the adaptive designs against the
+passive baseline, each stated either way. A loop that costs more than it
+gains yields "no". Stability is reported as what the simulated record shows
+and says that no margin is computed and nothing is claimed beyond the
+conditions simulated. Questions that need the sweeps are stated as not
+evaluated when the sweeps were not run.
+*Verification:* `AdaptiveReferenceStudy.TheAnswersFollowFromTheNumbers`, `AdaptiveReferenceStudy.ACostlyLoopTurnsTheAnswerAndRefusalsAreStated`.
+
+### RES-ADS-032 — Sensitivity, drift rate and break-even of ARS-1
+
+At depth `full` the study repeats the four cases under stated variations
+of damping, stiffness and sensor noise, one at a time, and reports each
+case's range of net energy as a sensitivity over a finite set, not a
+probability; covers the drift span in decreasing times and reports the
+fastest drift rate that met a stated criterion; and finds, among stated
+drift spans, the smallest at which the tuned harvester nets more than the
+fixed one, together with the control power above which it nets less. With
+no drift the tuned harvester is reported as not worthwhile.
+*Verification:* `AdaptiveReferenceStudy.TheFullDepthAddsSensitivityDriftRateAndBreakEven`.

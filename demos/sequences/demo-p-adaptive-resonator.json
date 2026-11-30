@@ -1,0 +1,336 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-p-adaptive-resonator",
+ "sequenceVersion": "1",
+ "name": "P. The Adaptive Resonator",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the adaptive-systems example",
+   "params": {
+    "path": "examples/adaptive/ars-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "A resonator answers strongly at one frequency. This demonstration asks what happens when the world does not stay at that frequency."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Adaptive Systems panel",
+   "params": {
+    "panel": "adaptive",
+    "docks": [
+     "adaptive"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "fixed",
+   "action": "run",
+   "description": "Scene 1 - the fixed resonator: its frequency response at small amplitude",
+   "params": {
+    "what": "adaptive.study",
+    "study": "1-fixed-response"
+   },
+   "timeoutSeconds": 120,
+   "narration": "First, a conventional resonator, driven gently.",
+   "caption": {
+    "text": "Calculated in this run: its frequency response at small amplitude. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "fixed-view",
+   "action": "show",
+   "description": "The response follows the linear prediction",
+   "params": {
+    "panel": "adaptive",
+    "view": "response"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Swept up and swept down, the response is the same curve, and it lies on the linear prediction.",
+   "caption": {
+    "text": "A fixed resonator at small amplitude: one response curve, on the linear prediction. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   },
+   "screenshot": "adaptive-fixed-response.png"
+  },
+  {
+   "id": "nonlinear",
+   "action": "run",
+   "description": "Scene 2 - nonlinear behaviour: the response as the excitation grows",
+   "params": {
+    "what": "adaptive.study",
+    "study": "2-nonlinear-response"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now the drive grows. The spring stiffens as it stretches.",
+   "caption": {
+    "text": "Calculated in this run: the response as the excitation grows. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "nonlinear-view",
+   "action": "show",
+   "description": "Amplitude over force above the linear resonance",
+   "params": {
+    "panel": "adaptive",
+    "view": "response"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The amplitude no longer grows in proportion to the force. At one force it jumps to a larger response: a hardening resonator.",
+   "caption": {
+    "text": "A hardening resonator: the response leaves the linear prediction and jumps between branches. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "hysteresis",
+   "action": "run",
+   "description": "Scene 3 - hysteresis: sweeps up and down in frequency",
+   "params": {
+    "what": "adaptive.study",
+    "study": "3-hysteresis"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Sweep the frequency up, then down.",
+   "caption": {
+    "text": "Calculated in this run: sweeps up and down in frequency. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "hysteresis-view",
+   "action": "show",
+   "description": "Two stable branches and the unstable one between the folds",
+   "params": {
+    "panel": "adaptive",
+    "view": "response"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Going up, the response stays on the upper branch and falls off late. Coming down, it jumps up early. Between the two folds there are two stable responses, and an unstable one the resonator never stays on, drawn as points.",
+   "caption": {
+    "text": "Hysteresis: the sweep up and the sweep down differ between the two computed folds; the unstable branch is drawn as points. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   },
+   "screenshot": "adaptive-hysteresis.png"
+  },
+  {
+   "id": "environment",
+   "action": "run",
+   "description": "Scene 4 - a changing environment: the excitation drifts",
+   "params": {
+    "what": "adaptive.study",
+    "study": "4-changing-environment"
+   },
+   "timeoutSeconds": 180,
+   "narration": "A harvester on a vibrating base. The excitation frequency drifts upwards.",
+   "caption": {
+    "text": "Calculated in this run: the excitation drifts. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "environment-view",
+   "action": "show",
+   "description": "The excitation leaves the fixed resonance",
+   "params": {
+    "panel": "adaptive",
+    "view": "resonance"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The fixed harvester's resonance stays where it was built. The excitation moves away from it, and the output falls.",
+   "caption": {
+    "text": "The excitation drifts away from a fixed resonance. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "tracking",
+   "action": "run",
+   "description": "Scene 5 - resonance tracking: a sensor and a frequency estimate",
+   "params": {
+    "what": "adaptive.study",
+    "study": "5-resonance-tracking"
+   },
+   "timeoutSeconds": 120,
+   "narration": "To follow the excitation we must first measure it. A sensor signal, with noise, goes to a tracker.",
+   "caption": {
+    "text": "Calculated in this run: a sensor and a frequency estimate. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "tracking-view",
+   "action": "show",
+   "description": "The estimated frequency with the model's truth",
+   "params": {
+    "panel": "adaptive",
+    "view": "frequency"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The estimate follows the true frequency. Where the tracker cannot stand behind a number, it gives none.",
+   "caption": {
+    "text": "A tracked frequency against the simulated signal's known frequency; estimates without support are not drawn. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "quality-view",
+   "action": "show",
+   "description": "Signal quality and confidence",
+   "params": {
+    "panel": "adaptive",
+    "view": "quality"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each estimate carries its signal-to-noise ratio and a confidence. The loop acts only on estimates it can trust.",
+   "caption": {
+    "text": "Signal-to-noise ratio and confidence of each estimate. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "adaptive",
+   "action": "run",
+   "description": "Scene 6 - feedback control: the loop is switched on",
+   "params": {
+    "what": "adaptive.study",
+    "study": "6-adaptive-resonator"
+   },
+   "timeoutSeconds": 180,
+   "narration": "Now the loop is closed: tracker, decision, actuator.",
+   "caption": {
+    "text": "Calculated in this run: the loop is switched on. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "control-view",
+   "action": "show",
+   "description": "The command and the actuator's state",
+   "params": {
+    "panel": "adaptive",
+    "view": "tuning"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The controller commands a new stiffness. The actuator follows with its own lag and its rate limit.",
+   "caption": {
+    "text": "Controller command and actuator state; the actuator has a lag, a rate limit and a range. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "adaptation-view",
+   "action": "show",
+   "description": "Scene 7 - physical adaptation: the resonance moves",
+   "params": {
+    "panel": "adaptive",
+    "view": "frequencies"
+   },
+   "timeoutSeconds": 60,
+   "narration": "This is the physical change: the resonance of the structure itself moves. Each marker is one adjustment, checked afterwards against the output it produced.",
+   "caption": {
+    "text": "The resonance of the tuned resonator, the excitation and the estimate; markers are the adjustments. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "performance-view",
+   "action": "show",
+   "description": "Scene 8 - adaptive performance: the output while following",
+   "params": {
+    "panel": "adaptive",
+    "view": "power"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The tuned resonator stays on its peak while the excitation drifts.",
+   "caption": {
+    "text": "Output power of the tuned resonator while the excitation drifts. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   },
+   "screenshot": "adaptive-following.png"
+  },
+  {
+   "id": "energy-view",
+   "action": "show",
+   "description": "Scene 9 - energy accounting: gross output, control consumption, net",
+   "params": {
+    "panel": "adaptive",
+    "view": "energy"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Following is not free. The sensor, the electronics and the actuator consume energy. What counts is the net: generated minus consumed.",
+   "caption": {
+    "text": "Gross electrical output, control consumption and net energy over time, from the run's energy ledger. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "ars",
+   "action": "run",
+   "description": "Scene 10 - the engineering conclusion: four designs under one environment",
+   "params": {
+    "what": "adaptive.study",
+    "study": "ars-1"
+   },
+   "timeoutSeconds": 300,
+   "narration": "Finally, four designs under the same changing excitation: fixed, passive nonlinear, actively tuned, and an adaptive array.",
+   "caption": {
+    "text": "Calculated in this run: four designs under one environment. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "ars-view",
+   "action": "show",
+   "description": "Net energy of the four cases",
+   "params": {
+    "panel": "adaptive",
+    "view": "net-energy"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The comparison is on net energy, and the answers in the summary are built from these numbers, whichever way they fall.",
+   "caption": {
+    "text": "Net energy of the fixed (A), passive nonlinear (B), actively tuned (C) and adaptive array (D) designs under one environment. Simulated: a lumped model computed by this run; no measurement.",
+    "provenance": "idealized"
+   },
+   "screenshot": "adaptive-ars-1.png"
+  },
+  {
+   "id": "export",
+   "action": "export",
+   "description": "Write the reference study's result into the run folder",
+   "params": {
+    "method": "AdaptiveSystemsService/RunAdaptiveStudy",
+    "request": {
+     "study": {
+      "kind": "ars-1",
+      "depth": "cases"
+     }
+    },
+    "file": "ars-1-result.json"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The complete result, with its configuration and seed, is written next to the run's manifest."
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "Adaptation helps when the excitation moves by more than the resonator's bandwidth and the loop costs less than it gains. With a steady excitation or a costly loop, the fixed resonator wins. All of it was simulated; nothing was measured.",
+   "params": {
+    "text": "Adaptation helps when the excitation moves by more than the resonator's bandwidth and the loop costs less than it gains. With a steady excitation or a costly loop, the fixed resonator wins. All of it was simulated; nothing was measured."
+   },
+   "timeoutSeconds": 60,
+   "narration": "Adaptation helps when the excitation moves by more than the resonator's bandwidth and the loop costs less than it gains. With a steady excitation or a costly loop, the fixed resonator wins. All of it was simulated; nothing was measured.",
+   "caption": {
+    "text": "Adaptation helps when the excitation moves by more than the resonator's bandwidth and the loop costs less than it gains. With a steady excitation or a costly loop, the fixed resonator wins. All of it was simulated; nothing was measured.",
+    "provenance": "explanatory"
+   }
+  }
+ ]
+}

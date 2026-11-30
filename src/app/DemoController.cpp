@@ -6,6 +6,7 @@
 
 #include "AcousticController.h"
 #include "AcousticsPanel.h"
+#include "AdaptivePanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
 #include "EmPanel.h"
@@ -80,6 +81,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("mechanics"), QStringLiteral("mechanicsDock")},   {QStringLiteral("em"), QStringLiteral("emDock")},
         {QStringLiteral("experiments"), QStringLiteral("experimentsDock")}, {QStringLiteral("optimization"), QStringLiteral("optimizationDock")},
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
+        {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -847,6 +849,16 @@ Status DemoController::doShow(const json& p)
         } else
             return Status::failure("results of '" + domain + "' cannot be chosen by index");
     }
+    // The Adaptive Systems panel (REQ-CHAT-20261128-132): a view of its result, and the time shared by its time-based views.
+    if (panel == QLatin1String("adaptive") && p.contains("view")) {
+        AdaptivePanel& adaptive = window_.adaptivePanel();
+        const QString view = qs(str(p, "view"));
+        if (!adaptive.viewChoices().contains(view))
+            return Status::failure("the adaptive result has no view '" + view.toStdString() + "'");
+        adaptive.selectView(view);
+        if (p.contains("time") && p["time"].is_number())
+            adaptive.setTime(p["time"].get<double>());
+    }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
         if (!window_.emPanel().calculatePattern() || !window_.emPanel().showPattern3D())
             return Status::failure("the 3D pattern could not be shown: " + window_.emPanel().patternText().toStdString());
@@ -1448,6 +1460,20 @@ bool DemoController::beginRun(const json& p, QString& error)
             error = QStringLiteral("the experiment did not start: ") + x.statusText();
         collect = [this] { return json{{"status", window_.experimentsPanel().statusText().toStdString()},
                                        {"measurements", window_.experimentsPanel().measurementCount()}}; };
+    } else if (what == "adaptive.study") {
+        // A study stored in the project, run by the Adaptive Systems panel within this call (REQ-CHAT-20261128-132).
+        AdaptivePanel& adaptive = window_.adaptivePanel();
+        started = adaptive.runStored(qs(str(p, "study")));
+        if (!started)
+            error = QStringLiteral("the adaptive study did not run: ") + adaptive.statusText();
+        collect = [this] {
+            const AdaptivePanel& panel = window_.adaptivePanel();
+            json views = json::array();
+            for (const QString& view : panel.viewChoices())
+                views.push_back(view.toStdString());
+            return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
+                        {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
     } else {
         error = QStringLiteral("unknown run '%1'").arg(qs(what));
         return false;
