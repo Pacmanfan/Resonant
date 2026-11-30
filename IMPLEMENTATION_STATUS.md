@@ -930,7 +930,13 @@ prepared, 4 not implemented.
 | Energy pathways from the accounting report (RES-VIS-062) | 1 | as complete as the ledger it reads |
 | Multiphysics conversion chains as one pathway (RES-VIS-063) | 1 | |
 | Conservation with its residual and status (RES-VIS-064) | 1 | |
-| Probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-025..032) |
+| The universal probe (RES-VIS-065) | 1 | point location on meshes is brute force |
+| Profiles along paths (RES-VIS-066) | 1 | |
+| Linked views (RES-VIS-067) | 1 | the state object; the views that listen to it are Part XIX |
+| The timeline (RES-VIS-068) | 1 | |
+| Comparisons of runs (RES-VIS-069) | 1 | series only at the same instants |
+| Measurement tools (RES-VIS-070) | 1 | |
+| Layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-026..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 

@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064). The prompt's further parts are
-REQ-CHAT-20261128-025..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070). The prompt's further parts are
+REQ-CHAT-20261128-026..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -720,3 +720,50 @@ computed for them; a report per instant gives the pathway in time.
 Initial, final, transferred, dissipated and stored energy and the conservation
 residual with the report's balance status, as numbers next to the drawing.
 *Verification:* `VisualizationEnergy.ThePathwayOfAnAccountingReport`.
+
+
+## Interactive exploration (Part XII; REQ-CHAT-20261128-025, ADR-000268)
+
+### RES-VIS-065 — A universal probe
+
+One position (and time) read in every dataset shown: coordinates, units,
+scalar values, vector and tensor components with their labels, magnitude and
+phase of complex values, the instant read (a recorded frame, or interpolated in
+time when asked, and said so), the stated uncertainty and the data source; a
+dataset without a value there says why.
+*Verification:* `VisualizationExploration.AProbeReadsEveryDatasetWithItsUnitsAndSource`.
+
+### RES-VIS-066 — Profiles along paths
+
+A dataset sampled along straight lines, polylines and paths on surfaces at a
+step, at a time, by the data's interpolation; points without a value counted.
+*Verification:* the same test.
+
+### RES-VIS-067 — Linked views
+
+One shared state - time, frequency, selection, probe position - with
+listeners: every view linked to it is told of each change.
+*Verification:* `VisualizationExploration.LinkedViewsAndTheTimelineStayInStep`.
+
+### RES-VIS-068 — A universal timeline
+
+Play, pause, stop, reverse, step forward and backward (to the recorded
+instants), scrub, speed, loop and bookmarks, advanced deterministically by the
+playback time given, driving every linked view.
+*Verification:* the same test.
+
+### RES-VIS-069 — Comparisons
+
+The difference of two datasets (two runs, before and after optimization or
+calibration, simulation and measurement): the second read on the first's
+samples by its own interpolation and converted to the first's unit, masked
+where either has no value; two series instant by instant when recorded at the
+same instants (refused otherwise); overlays are two layers of one stack.
+*Verification:* `VisualizationExploration.DifferencesAndMeasurementsAgreeWithClosedForms`.
+
+### RES-VIS-070 — Measurement tools in physical units
+
+Distance, angle, planar polygon area, the volume enclosed by a closed triangle
+surface, and the line integral (f dl, F . dl), surface flux and volume integral
+of a field where they are defined.
+*Verification:* the same test.
