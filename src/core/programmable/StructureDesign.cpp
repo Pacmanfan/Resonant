@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <map>
 #include <set>
 #include <sstream>
@@ -199,6 +200,8 @@ ValidationReport validateDesign(const Structure& s)
         identity(x.id, "a sensor");
     for (const Configuration& c : s.configurations)
         identity(c.id, "a configuration");
+    for (const GeometricConstraint& c : s.constraints)
+        identity(c.id, "a constraint");
 
     auto isEnd = [&](const std::string& id) { return id == kGround || s.component(id) != nullptr; };
     auto mechanismExists = [&](const std::string& item, const std::string& id) {
@@ -304,6 +307,8 @@ ValidationReport validateDesign(const Structure& s)
             error(c.id, "joins a component to itself");
         if (!finite(c.pointA) || !finite(c.pointB))
             error(c.id, "the attachment points must be finite");
+        if (!std::isfinite(c.restLength) || c.restLength < 0)
+            error(c.id, "the rest length is finite and not negative");
         if (c.states.empty())
             error(c.id, "a connection has at least one state");
         if (c.states.size() > 1 && c.mechanism.empty())
@@ -336,6 +341,30 @@ ValidationReport validateDesign(const Structure& s)
             }
         }
     }
+
+    for (const GeometricConstraint& c : s.constraints) {
+        if (!isEnd(c.a) || !isEnd(c.b))
+            error(c.id, "constrains an unknown component");
+        if (c.a == c.b)
+            error(c.id, "constrains a component to itself");
+        if (!finite(c.pointA) || !finite(c.pointB) || !finite(c.axisA) || !finite(c.axisB) || !std::isfinite(c.value))
+            error(c.id, "points, axes and value must be finite");
+        if ((c.kind == ConstraintKind::Angle && !(c.axisA.norm() > 1e-12)) ||
+            ((c.kind == ConstraintKind::Angle || c.kind == ConstraintKind::PointOnLine || c.kind == ConstraintKind::Contact)
+             && !(c.axisB.norm() > 1e-12)))
+            error(c.id, "the constraint needs non-zero axes");
+        if (c.kind == ConstraintKind::Distance && !(c.value > 0))
+            error(c.id, "a distance constraint needs a positive distance (two points together are a coincidence)");
+        if (c.kind == ConstraintKind::Angle && !(c.value >= 0 && c.value <= std::numbers::pi))
+            error(c.id, "an angle constraint's angle is between 0 and pi");
+    }
+    for (const ContactAllowance& a : s.allowances) {
+        if (!s.component(a.a) || !s.component(a.b) || a.a == a.b)
+            error(a.a + "|" + a.b, "a contact allowance joins two different components of the design");
+    }
+    if (s.envelope && (!finite(s.envelope->lower) || !finite(s.envelope->upper)
+                       || !(s.envelope->lower.array() < s.envelope->upper.array()).all()))
+        error("envelope", "the envelope needs finite bounds with lower < upper on every axis");
 
     for (const Mechanism& m : s.mechanisms) {
         if (m.kind == MechanismKind::Actuator && m.actuatorModel.empty())
@@ -562,6 +591,34 @@ Result<std::string> addSensor(Structure& structure, Sensor sensor)
     return id;
 }
 
+Result<std::string> addConstraint(Structure& structure, GeometricConstraint constraint)
+{
+    if (constraint.id.empty())
+        constraint.id = generatedId(structure, "constraint");
+    if (hasId(structure, constraint.id) || structure.retiredIds.count(constraint.id))
+        return Result<std::string>::failure("add constraint refused: " + constraint.id + ": the id is in use or retired");
+    Structure candidate = structure;
+    const std::string id = constraint.id;
+    candidate.constraints.push_back(std::move(constraint));
+    if (Status st = commit(structure, std::move(candidate), "add constraint", {id}); !st)
+        return Result<std::string>::failure(st.message());
+    return id;
+}
+
+Status addAllowance(Structure& structure, const ContactAllowance& allowance)
+{
+    Structure candidate = structure;
+    candidate.allowances.push_back(allowance);
+    return commit(structure, std::move(candidate), "allow contact", {allowance.a + "|" + allowance.b});
+}
+
+Status setEnvelope(Structure& structure, const std::optional<Envelope>& envelope)
+{
+    Structure candidate = structure;
+    candidate.envelope = envelope;
+    return commit(structure, std::move(candidate), envelope ? "set envelope" : "remove envelope", {"envelope"});
+}
+
 Status removeItem(Structure& structure, const std::string& id)
 {
     std::vector<std::string> users;
@@ -581,6 +638,12 @@ Status removeItem(Structure& structure, const std::string& id)
     for (const Sensor& x : structure.sensors)
         if (x.target == id)
             users.push_back(x.id);
+    for (const GeometricConstraint& c : structure.constraints)
+        if (c.a == id || c.b == id)
+            users.push_back(c.id);
+    for (const ContactAllowance& a : structure.allowances)
+        if (a.a == id || a.b == id)
+            users.push_back("allowance " + a.a + "|" + a.b);
     if (!users.empty()) {
         std::string list;
         for (const std::string& u : users)
@@ -594,7 +657,7 @@ Status removeItem(Structure& structure, const std::string& id)
         return items.size() != before;
     };
     const bool removed = drop(candidate.components) || drop(candidate.joints) || drop(candidate.connections)
-                         || drop(candidate.mechanisms) || drop(candidate.sensors);
+                         || drop(candidate.mechanisms) || drop(candidate.sensors) || drop(candidate.constraints);
     if (!removed)
         return Status::failure("remove refused: " + id + " is not an item of the design (configurations are removed with removeConfiguration)");
     candidate.retiredIds.insert(id);

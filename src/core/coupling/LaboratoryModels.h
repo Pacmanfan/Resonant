@@ -31,6 +31,9 @@
 //                                         voltage, the photocurrent from a stated spectrum
 //   thermal.layered-conduction            steady one-dimensional conduction through layers: the
 //                                         temperature or its gradient over the position
+//   conversion.electric-bell              the Electric Bell's terminal voltage, load current or power,
+//                                         or tip displacement or velocity over frequency
+//                                         (coupling/ElectricBellLaboratory, REQ-CHAT-20261128-072)
 // Each states the quantity of its axis, so a sweep's axis is checked as well as its values.
 
 #include "experiments/ExperimentTypes.h"

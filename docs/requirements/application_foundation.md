@@ -188,7 +188,21 @@ operations are reported, never swallowed.
 
 GoogleTest suites cover the core without a display or an OpenGL context,
 and the rendering and application layers separately on a display.
-*Verification:* suite `core` (tier t1), suite `app` (tier t2).
+
+Test runs that overlap (another worktree's, the CMake verification's)
+never share their settings or application data (amended by
+REQ-CHAT-20261129-012). Qt's test mode puts the application's settings
+under `$HOME/.qttest`, one location for every run on the machine, so each
+application-test process keeps its settings in a directory of its own, and
+the CMake verification runs CTest with a private home and private XDG
+directories of its own run, outside the source tree (a user's files kept
+under the home never land among the sources; the user's Python packages
+stay importable).
+*Verification:* suite `core` (tier t1), suite `app` (tier t2);
+`TestRunnerIsolation.ConcurrentRunsDoNotShareSettings` (a second copy of
+the runner, started while the first holds a value, clears and writes its
+settings as every run does at start; the first run's value survives);
+suite `cmake` (`tools/verify_cmake_build.sh`).
 
 ### RES-APP-020 — Honest status
 
