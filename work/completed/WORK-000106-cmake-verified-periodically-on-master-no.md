@@ -1,12 +1,13 @@
 # WORK-000106: CMake verified periodically on master, not in each ticket's t2; batching small tickets
 
-**Status:** active
+**Status:** completed
 **Type:** process-change
 **Request:** requests/processing/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md
 **Requirements:** REQ-DEVOPS-046
 **Decision:** ADR-000277
-**Evidence:** pending
+**Evidence:** VER-000104
 **Test-Suites:** scripts, audits
+**Test-Run:** 20261130T000429-3214919
 
 ## Scope
 
@@ -49,6 +50,20 @@ approved there, are REQ-CHAT-20261129-014.
 - `run_tests.py --plan --tier t2` on a source change no longer selects
   `cmake/build_and_ctest`, and `--plan --tier t3` still does (checked below).
 
+## Results
+
+- `run_tests.py --plan --tier t2` on this request: 6 jobs, no
+  `cmake/build_and_ctest`. `--plan --tier t3` still lists it.
+- Run `20261130T000429-3214919` (t2, affected scope: scripts and audits): PASS.
+- The first attempt, `20261129T235941-3135198`, failed only in the known
+  load-sensitive scripts case
+  `test_agent_coordination.WebPanel.test_the_event_stream_sends_a_snapshot_and_again_when_a_message_arrives`
+  (a socket read timed out). It passes alone and in the rerun. Classification:
+  FLAKY / ENVIRONMENTAL. Its scheduling is being fixed under REQ-CHAT-20261129-014.
+- Master's CMake suite currently fails one case from the main checkout
+  (REQ-CHAT-20261129-015, a bug outside this change). Its fix must pass the first
+  periodic master run.
+
 ## Regression impact and documentation
 
 - **Impact.** No test is skipped, weakened or quarantined. The CMake build moves
@@ -64,3 +79,4 @@ REQ-CHAT-20261129-013 -> REQ-DEVOPS-046 -> WORK-000106 -> evidence (pending)
 ## Transitions
 
 - 2026-11-30T04:22:19.694320+00:00 created in active by agent-dev-20261129231049-54b815
+- 2026-11-30T05:09:19.906790+00:00 active -> completed by agent-dev-20261129231049-54b815
