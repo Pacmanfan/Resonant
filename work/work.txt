@@ -93,3 +93,4 @@ WORK-000089 | completed | Particles: views of recorded frames, encodings by attr
 WORK-000090 | completed | The Electric Bell in the interface: service, API, MCP and panel | completed/WORK-000090-the-electric-bell-in-the-interface-servi.md | RES-BELL-031 | VER-000087
 WORK-000091 | completed | ARS-1, the adaptive-resonance reference study, and Demo P | completed/WORK-000091-ars-1-the-adaptive-resonance-reference-s.md | RES-ADS-030, RES-ADS-031, RES-ADS-032 | VER-000089
 WORK-000094 | completed | Programmable structures stage 1: audit, design definition, configurations, identity | completed/WORK-000094-programmable-structures-stage-1-audit-de.md | RES-PGM-001, RES-PGM-002, RES-PGM-003, RES-PGM-004, RES-PGM-005, RES-PGM-006, RES-PGM-007, RES-PGM-008 | VER-000092
+WORK-000093 | completed | Overlapping test runs keep their settings apart | completed/WORK-000093-overlapping-test-runs-keep-their-setting.md | RES-APP-019 | VER-000098
