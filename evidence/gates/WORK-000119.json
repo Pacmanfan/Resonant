@@ -1,0 +1,44 @@
+{
+ "work": "WORK-000119",
+ "runs": [
+  {
+   "at": "2026-11-30T07:47:51.952473+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000119",
+   "request": "2026-11-28-4-wave-interference-as-a-compu-req-chat-20261128-145.md",
+   "request_id": "REQ-CHAT-20261128-145",
+   "request_fingerprint": "063329a5d6b24297a4e1080a4af0dafe1402c03722a507299cc6c01264b673a3",
+   "request_code_paths": [
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/computing/References.cpp",
+    "src/core/computing/References.h",
+    "src/core/coupling/ComputingBackends.cpp",
+    "src/core/coupling/ComputingBackends.h",
+    "src/core/coupling/ComputingOperations.cpp",
+    "src/core/coupling/ComputingOperations.h",
+    "src/core/manipulators/Helmholtz.cpp",
+    "src/core/manipulators/Helmholtz.h",
+    "src/core/oscillators/TransferMatrix.cpp",
+    "src/core/oscillators/TransferMatrix.h",
+    "tests/core/test_computing_operations.cpp",
+    "tests/core/test_physical_computing_model.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tests/core/test_transfer_matrix.cpp"
+   ],
+   "test_runs": [
+    "20261130T023502-541219"
+   ],
+   "evidence": [
+    "VER-000124"
+   ],
+   "head": "3bbba9f49f6b1c51797f377f02b721f955c5abd3",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "39 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

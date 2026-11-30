@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..012`
+**Owner of:** `RES-PHC-001..020`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -174,3 +174,105 @@ uncertainty agrees with the deviation of the decoded values over seeded repetiti
 cross-channel measurement gives the complex ratio of two sensors at a frequency with the
 uncertainty of its magnitude and phase.
 *Verification:* `ComputingEncoding.TheDecodedUncertaintyIsTheDeviationSeededNoiseGives`, `ComputingReadout.AnEncodedValueIsRecoveredThroughSensorsWithItsUncertainty`, `ComputingReadout.TimingJitterAndThePhaseReferenceAddThePhaseNoiseTheyState`.
+
+### RES-PHC-013 — Backends on the existing solvers
+
+A configuration of a device becomes a model of an existing solver through its backend
+(REQ-CHAT-20261128-145): `mechanical.lumped-network` builds an `oscillators::Network` from
+mass-spring resonators, masses, springs and dampers (forces in; displacements or velocities
+out); `acoustic.helmholtz-network` builds Helmholtz resonators and cavities joined by necks
+(RES-PHC-015); `acoustic.free-field` superposes point sources with `acoustics::propagationMatrix`
+(a volume velocity Q gives j w rho Q e^{-jkr} / (4 pi r)); `acoustic.fdtd` puts the same sources
+and points on a three-dimensional FDTD grid (`fdtd::run`) and reads the harmonic pressure at the
+points. A configuration's parameter values, switched-off couplings and channels in use are
+applied; an abstract coupling builds nothing. Every result carries a computation record: the
+lumped and free-field models are reduced-order or analytical and list what they omit, the FDTD
+is a simulation. The free-field and FDTD backends model the same devices, so one can check the
+other.
+*Verification:* `ComputingBackends.TheMechanicalModelIsTheNetworkOfItsNodesCouplingsAndConfiguration`, `ComputingBackends.TheFullWaveFieldAgreesWithTheFreeFieldSuperposition`.
+
+### RES-PHC-014 — The transfer matrix of a lumped network
+
+`oscillators::transferMatrix` solves (K - w^2 M + j w C(w)) Q = B U for every input column with one
+factorization per frequency and returns H(w) = diag((j w)^d) Cy Q between chosen inputs (the
+generalized force of each, B) and outputs (the output each coordinate makes, Cy, with the
+derivative order d of a displacement, velocity or acceleration). The damping may be a function of
+the frequency. An undamped resonance is refused. The harmonic response to one input vector
+balances the supplied power against the dissipation by mechanism (`harmonicBalance`, the same
+numbers as `drivenResponse`).
+*Verification:* `TransferMatrix.OneResonatorIsTheClosedFormReceptanceMobilityAndAccelerance`, `TransferMatrix.TwoCoupledResonatorsFollowTheirClosedFormAndAreReciprocal`, `TransferMatrix.ThePowerBalanceClosesAndFrequencyDependentDampingIsUsed`.
+
+### RES-PHC-015 — Networks of Helmholtz resonators
+
+The Helmholtz backend generalizes `manipulators::coupledHelmholtz` to any number of resonators
+and cavities: the coordinates are the volumes moved through the necks (a resonator's own neck
+into its cavity, a connecting neck from one cavity to another or to the outside), the stiffness
+is sum_n (rho c^2 / V_n) a_n a_n^T over the cavities with a_n the net inflow of cavity n, the
+inertances are rho L_eff / S with the end corrections of the lumped model, and the radiation and
+viscous resistances are evaluated at each frequency of a transfer function (frozen at a reference
+frequency in time-domain runs, stated). The input is a driving (blocked) pressure at an open
+mouth; the outputs are cavity pressures. The model states its validity (ka, kL, the cavity's size
+against the wavelength) and its omitted effects (higher cavity modes, mutual radiation, thermal
+losses, nonlinear losses).
+*Verification:* `ComputingBackends.AHelmholtzNetworkReproducesTheSingleAndCoupledResonatorModels`.
+
+### RES-PHC-016 — Interference from the combined field
+
+Coherent inputs are superposed by the physics: the output of a combination is the response to
+all inputs together, and its intensity is |sum p_i|^2 of the combined field, shown with the sum of
+the parts' intensities and the interference term; the combined run is checked against the sum
+of the single-input runs (linearity). The full-wave FDTD field agrees with the free-field
+superposition to within its stated discretization (5 % in magnitude, 0.1 rad in phase at 17
+cells per wavelength), including the near-cancellation where two paths differ by half a
+wavelength.
+*Verification:* `ComputingBackends.TheFullWaveFieldAgreesWithTheFreeFieldSuperposition`, `ComputingOperations.InterferenceCombinesTheInputsWithTheWeightsTheGeometryRealizes`.
+
+### RES-PHC-017 — Digital references and error metrics
+
+Every executed operation has a digital or analytical reference computed from the encoded
+inputs (`computing/References.h`): weighted sums, superposition with its interference term, the
+second-order band-pass j f B / (f0^2 - f^2 + j f B) and its prewarped bilinear biquad, band
+energies, convolution, correlation; and the metrics absolute, relative, RMS, relative RMS,
+amplitude and phase error and correlation coefficient. A reference is labelled digital: it
+predicts a physical computation and never stands in for one.
+*Verification:* the operations' tests compare their physical outputs with these references.
+
+### RES-PHC-018 — Combination and cancellation with the weights a configuration realizes
+
+A weighted combination, an interference combination or a cancellation encodes its inputs as
+carriers of one frequency on their channels and reads the output channel. A run with each input
+alone gives the physical weight the configuration realizes for it (its response relative to the
+first input's); the output is decoded on the first input's scale and compared with sum w_i v_i
+(for a cancellation, v1 - v2, with the suppression in dB against the first input alone). The
+weights are whatever the physics gives: equal paths realize equal weights, a half-wavelength
+path difference realizes a phase of pi with the amplitude ratio of the two path lengths, so the
+cancellation is as deep as |1 - r1 / r2| and no deeper.
+*Verification:* `ComputingOperations.InterferenceCombinesTheInputsWithTheWeightsTheGeometryRealizes`.
+
+### RES-PHC-019 — Filtering, band separation, delay, phase, transforms, convolution, correlation
+
+A frequency-selective filter is characterized from the realized transfer function (peak, -3 dB
+edges, bandwidth, stop-band attenuation at half and twice the centre, phase at the peak) against
+the second-order band-pass of the requested centre and bandwidth; test tones (synthetic, stated)
+are sent through the network in time and read past fourteen time constants over a window that
+holds whole periods of every tone, against the phasor prediction. A band separation gives the
+separation matrix and the crosstalk. Delay and phase shift are read from the realized transfer
+(group delay, phase). A linear transform reports the matrix the network realizes, kept apart from
+the same matrix applied numerically. A convolution is the network's response in time to a signal
+compared with the digital convolution of the signal with the network's own impulse response, with
+its valid conditions stated (linear, zero initial state, resolved band). A correlation of physical
+outputs is digital analysis of physical measurements: a hybrid computation, never a physical
+correlator. A backend that does not execute an operation refuses it; nothing is substituted.
+*Verification:* `ComputingOperations.ASingleResonatorIsTheSecondOrderBandPassItsReferenceDescribes`, `ComputingOperations.AResonatorArraySeparatesBands`, `ComputingOperations.DelayPhaseAndCorrelationAreReadFromTheRealizedResponse`, `ComputingOperations.TheRealizedMatrixIsKeptApartFromTheNumericOne`, `ComputingOperations.ANetworkConvolvesItsInputWithItsOwnImpulseResponse`, `ComputingOperations.WhatABackendDoesNotExecuteIsRefusedNotSubstituted`.
+
+### RES-PHC-020 — Features with their measurements, energy and sensitivity
+
+Feature extraction reports the peak frequencies, resonance amplitudes and phases of each output,
+the phase relations and channel ratios at the peaks, the decay constants and modal participation
+of the model's modes and the spectral energy distribution of each output, with the transfer
+samples they come from; the peaks are checked against the model's eigenvalues. Changing the
+configuration changes the operation (a coupled pair shows two resonances where an uncoupled one
+shows one). Every run reports the energy balance of its physical part (a resonant gain is a
+larger response, never more energy than is supplied) and, when asked, the normalized sensitivity
+of its headline result to each physical parameter of the device under a +1 % change.
+*Verification:* `ComputingOperations.ChangingTheConfigurationChangesTheOperation`, `ComputingOperations.ASingleResonatorIsTheSecondOrderBandPassItsReferenceDescribes` (the centre's sensitivities +1/2 to the stiffness and -1/2 to the mass).

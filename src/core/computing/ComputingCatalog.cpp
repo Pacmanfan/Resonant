@@ -339,32 +339,37 @@ std::vector<KindSpec> backends()
              {}, kStage3,
              {{"domain", "mechanical"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::ReducedOrder)}, {"nodes", {"mass-resonator", "mass"}}, {"couplings", {"spring", "damper"}},
               {"inputs", {"force"}}, {"outputs", {"displacement", "velocity"}},
-              {"operations", {"weighted-combination", "linear-transform", "frequency-selective-filter", "band-separation", "feature-extraction", "delay",
-                              "phase-shift"}},
-              {"solver", "oscillators::drivenResponse, oscillators::integrate, oscillators::naturalModes"}}),
+              {"operations", {"weighted-combination", "cancellation", "linear-transform", "frequency-selective-filter", "band-separation",
+                              "feature-extraction", "phase-shift", "convolution", "correlation"}},
+              {"solver", "oscillators::transferMatrix, oscillators::harmonicBalance, oscillators::integrate, oscillators::naturalModes"}}),
         kind("mechanical.nonlinear-network", "Nonlinear lumped network",
              "oscillators::NonlinearNetwork integrated by dynamics::Integrator (RK4, Dormand-Prince 5(4))", {}, kStage6,
              {{"domain", "mechanical"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::ReducedOrder)}, {"operations", {"threshold", "hysteretic-memory"}},
               {"solver", "oscillators::NonlinearNetwork, dynamics::integrate"}}),
         kind("acoustic.helmholtz-network", "Helmholtz-resonator network",
-             "Helmholtz resonators and cavities joined by necks as a lumped acoustic network (inertances, compliances, radiation and viscous resistances; "
-             "manipulators::HelmholtzSpec, the generalization of manipulators::coupledHelmholtz), solved by the lumped-network solver",
-             {}, kStage8,
+             "Helmholtz resonators and cavities joined by necks as a lumped acoustic network (inertances, compliances, radiation and viscous resistances "
+             "evaluated at each frequency; the elements of manipulators::HelmholtzSpec, the generalization of manipulators::coupledHelmholtz), solved "
+             "by the lumped-network solver; driven by a pressure at an open mouth, read as cavity pressures",
+             {}, kStage3,
              {{"domain", "acoustic"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::ReducedOrder)}, {"nodes", {"helmholtz-resonator", "acoustic-cavity"}},
-              {"couplings", {"acoustic-neck"}}, {"inputs", {"pressure", "volume-velocity"}}, {"outputs", {"pressure", "volume-velocity"}},
-              {"operations", {"frequency-selective-filter", "band-separation", "weighted-combination", "cancellation", "feature-extraction"}},
-              {"solver", "manipulators::analyzeHelmholtz, oscillators::drivenResponse"}}),
+              {"couplings", {"acoustic-neck"}}, {"inputs", {"pressure"}}, {"outputs", {"pressure"}},
+              {"operations", {"weighted-combination", "cancellation", "linear-transform", "frequency-selective-filter", "band-separation",
+                              "feature-extraction", "phase-shift", "convolution", "correlation"}},
+              {"solver", "manipulators Helmholtz elements, oscillators::transferMatrix, oscillators::integrate"}}),
         kind("acoustic.free-field", "Free-field superposition",
              "point sources in a homogeneous medium superposed at one frequency (acoustics::FieldEvaluator with the free-field model)", {}, kStage3,
              {{"domain", "acoustic"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::FrequencyDomainSpatial)}, {"nodes", {"source-point", "field-point"}},
               {"couplings", {"acoustic-path"}}, {"inputs", {"volume-velocity"}}, {"outputs", {"pressure"}},
-              {"operations", {"interference-combination", "cancellation", "weighted-combination"}}, {"solver", "acoustics::FieldEvaluator"}}),
+              {"operations", {"interference-combination", "cancellation", "weighted-combination", "linear-transform", "delay", "phase-shift"}},
+              {"solver", "acoustics::propagationMatrix (free-field model)"}}),
         kind("acoustic.fdtd", "Full-wave acoustic FDTD",
-             "the staggered-grid acoustic FDTD solver (fdtd::prepare, fdtd::run) on a project region: the field in space and time, independent of the "
-             "lumped and free-field models",
+             "the staggered-grid acoustic FDTD solver (fdtd::run) on a three-dimensional grid around the sources and points of a free-field device: "
+             "the field in space and time, with the harmonic amplitude at the points; an independent check of the free-field model",
              {}, kStage3,
-             {{"domain", "acoustic"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::TransientSpatial)}, {"inputs", {"volume-velocity"}}, {"outputs", {"pressure"}},
-              {"operations", {"interference-combination", "cancellation", "frequency-selective-filter"}}, {"solver", "fdtd::run"}}),
+             {{"domain", "acoustic"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::TransientSpatial)}, {"nodes", {"source-point", "field-point"}},
+              {"couplings", {"acoustic-path"}}, {"inputs", {"volume-velocity"}}, {"outputs", {"pressure"}},
+              {"operations", {"interference-combination", "cancellation", "weighted-combination", "linear-transform", "delay", "phase-shift"}},
+              {"solver", "fdtd::run"}}),
     };
 }
 
@@ -401,6 +406,39 @@ std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSect
     implement(t[CatalogSection::Sensor], "linear", kStage2,
               "the discrete first-order low-pass at its closed form, quantization to the LSB, the noise, jitter and phase-reference deviations against "
               "their stated values, calibration recovering the gain and phase");
+    // REQ-CHAT-20261128-145: linear physical processing on the lumped and field backends.
+    implement(t[CatalogSection::Backend], "mechanical.lumped-network", kStage3,
+              "the transfer matrix against the closed forms of one and two coupled resonators, reciprocity, and the transient integrator against the "
+              "phasor solution");
+    implement(t[CatalogSection::Backend], "acoustic.helmholtz-network", kStage3,
+              "one resonator against analyzeHelmholtz (frequency, Q); two against manipulators::coupledHelmholtz; the power balance");
+    implement(t[CatalogSection::Backend], "acoustic.free-field", kStage3, "the closed-form monopole superposition j w rho Q e^{-jkr} / 4 pi r");
+    implement(t[CatalogSection::Backend], "acoustic.fdtd", kStage3, "the full-wave field against the free-field closed form at the same points");
+    for (const char* id : {"mass-resonator", "mass", "helmholtz-resonator", "acoustic-cavity", "source-point", "field-point"})
+        implement(t[CatalogSection::Node], id, kStage3, "built by its backend; see the backend's reference");
+    for (const char* id : {"spring", "damper", "acoustic-neck", "acoustic-path"})
+        implement(t[CatalogSection::Coupling], id, kStage3, "built by its backend; see the backend's reference");
+    implement(t[CatalogSection::Coupling], "abstract", kStage3, "accepted and never built into a model");
+    for (const char* id : {"force", "displacement", "velocity", "volume-velocity", "pressure"})
+        implement(t[CatalogSection::ChannelQuantity], id, kStage3, "the inputs and outputs of the backends");
+    implement(t[CatalogSection::Representation], "signal", kStage3, "the sampled inputs of filters and convolutions");
+    const std::string combination = "the decoded combination against sum w_i v_i; the intensity of the combined field against the closed-form superposition";
+    implement(t[CatalogSection::Operation], "weighted-combination", kStage3, combination);
+    implement(t[CatalogSection::Operation], "interference-combination", kStage3, combination + "; the FDTD against the free field");
+    implement(t[CatalogSection::Operation], "cancellation", kStage3, "the suppression at a half-wavelength path difference against the closed form");
+    implement(t[CatalogSection::Operation], "linear-transform", kStage3, "the realized matrix against the same matrix applied numerically");
+    implement(t[CatalogSection::Operation], "frequency-selective-filter", kStage3,
+              "a single resonator's mobility against the second-order band-pass; the time response against the harmonic prediction");
+    implement(t[CatalogSection::Operation], "band-separation", kStage3, "the separation matrix of a resonator array against the resonators' closed forms");
+    implement(t[CatalogSection::Operation], "delay", kStage3, "the group delay r / c of a free-field path");
+    implement(t[CatalogSection::Operation], "phase-shift", kStage3, "the phase of a resonator at a frequency against its closed form");
+    implement(t[CatalogSection::Operation], "convolution", kStage3, "the time response against the digital convolution with the network's impulse response");
+    implement(t[CatalogSection::Operation], "correlation", kStage3, "digital analysis of physical outputs (hybrid): the peak lag of two outputs");
+    implement(t[CatalogSection::Operation], "feature-extraction", kStage3, "the response's peaks against the model's eigenvalues");
+    implement(t[CatalogSection::Decoding], "peak-frequency", kStage3, "the response's peaks against the model's eigenvalues");
+    implement(t[CatalogSection::Decoding], "spectral-features", kStage3, "the features of feature extraction");
+    for (const char* id : {"analytical", "digital", "simulated"})
+        implement(t[CatalogSection::ReferenceMethod], id, kStage3, "the references of the operations");
     return t;
 }
 
