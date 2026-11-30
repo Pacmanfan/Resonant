@@ -5,8 +5,9 @@
 **Request:** requests/processing/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md
 **Requirements:** REQ-DEVOPS-046
 **Decision:** ADR-000249
-**Evidence:** pending
+**Evidence:** VER-000097
 **Test-Suites:** scripts, audits, core, gui, cmake
+**Test-Run:** 20261129T220851-1856681
 
 ## Scope
 
@@ -28,6 +29,22 @@ suite reached under the load of several parallel tracks.
 - The scripts' own tests: `scripts/tests/test_run_tests.py` reads and validates
   the manifest.
 - t2 on this request.
+
+## Results
+
+- Run `20261129T214209-1563470` (t2, affected scope, fresh build of the main
+  checkout): audits, core/unit (1261 cases), cmake/build_and_ctest and layering
+  PASS. scripts/unit had one ERROR, in
+  `test_agent_coordination.WebPanel.test_the_event_stream_sends_a_snapshot_and_again_when_a_message_arrives`:
+  a socket read timed out while the machine ran two other t2 runs (load average
+  11-13). The case is unrelated to this change. It passed three times out of three
+  when run alone, and the whole scripts suite passed in the rerun. Classification:
+  FLAKY / ENVIRONMENTAL. A proposal to mark this case load-sensitive is left to
+  the owner, because it is a further change to the protected manifest.
+- Run `20261129T220851-1856681` (scripts suite rerun): PASS.
+- Earlier attempts in the main checkout went STALE or failed to link because
+  other tracks published new sources during the build. They were rebuilt after
+  `make qmake_all`, and those attempts are not linked.
 
 ## Regression impact and documentation
 

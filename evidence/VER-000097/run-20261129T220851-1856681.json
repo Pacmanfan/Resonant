@@ -1,0 +1,80 @@
+{
+ "run_id": "20261129T220851-1856681",
+ "runner_version": 2,
+ "started_at": "2026-11-30T03:13:37.585568+00:00",
+ "wall_seconds": 285.7,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
+ "changed": [
+  "DECISIONS.md",
+  "docs/decisions/ADR-000249-test-group-time-limits-for-parallel-tracks.md",
+  "docs/decisions/decisions.txt",
+  "requests/inbox/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.json",
+  "requests/inbox/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
+  "requests/processing/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.json",
+  "requests/processing/2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
+  "scripts/test_manifest.json",
+  "work/active/WORK-000069-explicit-time-limits-for-the-core-and-gu.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "3879245044845ddb7872bf8b553f5c52a1b74a7c",
+ "describe": "3879245",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 1,
+  "diff_sha256": "582ad52f0a5fab8d96d9df726e8d0337059659a844b7aa1b4c9cffa5407d845a",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "9d04dd2a1f0be5c7f6aa7a35780b6378c4e14432843063a69aad151d2d15448e",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant/build/debug",
+ "jobs": 8,
+ "host": "dev",
+ "request": "2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
+ "request_fingerprint": "c3dddf9173b54d7802e587a6c04695ed1fa76d6081947a91d8bca9cf71fbdda0",
+ "request_code_paths": [
+  "scripts/test_manifest.json"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "scripts",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 285.7025641310029,
+   "wall": 285.7025641310029,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input scripts/test_manifest.json",
+    "requested by WORK-000069"
+   ],
+   "command": "python3 -m unittest discover -s scripts/tests",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "scripts/unit",
+   "status": "PASS",
+   "seconds": 285.7,
+   "rc": 0,
+   "detail": "",
+   "log": "/home/dev/Resonant/tmp/tr/51-1856681/001/output.log",
+   "cases": []
+  }
+ ]
+}

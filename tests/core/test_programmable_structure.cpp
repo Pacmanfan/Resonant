@@ -93,6 +93,7 @@ Structure gateStructure()
     latch.id = "gate-latch";
     latch.a = "gate";
     latch.b = "channel";
+    latch.pointB = Vec3(0.1, 0.1, 0);  // the hole in the channel the pin enters with the gate at its stroke's end
     latch.states = {{"open", Engagement::Disconnected, 0, 0, 0, "the latch pin is withdrawn"},
                     {"locked", Engagement::Rigid, 0, 0, 0, "the latch pin is in the gate's hole"}};
     latch.mechanism = "latch-solenoid";

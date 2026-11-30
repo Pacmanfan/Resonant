@@ -29,6 +29,7 @@ so they need no reference.
 | matter | `layered-solid` | closed-form | `LayeredSolid.ThickCylinderUnderInternalPressureMatchesLame` | plane-strain Lame solution |
 | matter | `layered-solid-thermal` | closed-form | `LayeredSolid.RadialConductionThroughACoatedPipeMatchesTheLogarithmicProfile` | cylindrical conduction with a contact resistance |
 | matter | `piezoelectric-solid` | closed-form | `PiezoelectricSolid.AFreePlateUnderVoltageStrainsByItsD33AndD31` | uniform-field piezoelectric solution: -d33 V, -d31 V L/t, the charge |
+| matter | `interface-response` | independent-implementation | `InterfaceResponse.InterfacialDampingAgainstTheComplexSeriesStiffness` | the complex series stiffness of springs and dashpots |
 | simulation | `acoustic.freefield.analytical` | closed-form | `AcousticPropagation.SingleSourceSphericalSpreading` | point-source amplitude A (1 m)/r |
 | simulation | `acoustic.reflector.kirchhoff` | closed-form | `ReflectorModel.LargeFlatRigidPlateActsAsAnImageSource` | the mirror-image point source exp(-jkr)/r |
 | simulation | `acoustic.fdtd` | closed-form | `FdtdPropagation.LineSourceIn2DFollowsTheHankelFunction` | 2D line source (rho S/4)|H0(2)(kr)| |
@@ -96,6 +97,7 @@ so they need no reference.
 | lab | `functional.metric` | closed-form | `ReferenceResults.AFunctionalMetricPredictionIsTheHelmholtzClosedForm` | f0 = (c/2 pi) sqrt(S/(V Leff)) of the example resonator |
 | lab | `matter.stack-metric` | closed-form | `ReferenceResults.AStackMetricPredictionIsTheSeriesResistanceClosedForm` | temperature drop q (sum t/k + R_c) of the coated wall |
 | lab | `magnetic.magnetostrictive-harvester` | independent-implementation | `ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations` | the lumped parameters from the rod's data and an RK4 integration of the coupled equations to steady state |
+| lab | `conversion.electric-bell` | closed-form | `ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand` | the model is the chain's harmonic solution (BellLaboratory.TheModelIsTheChainsHarmonicSolution, with I = V/R and P = V^2/2R), whose reference is the chain written out by hand |
 | conversion | `conversion.magnetostrictive` | independent-implementation | `ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations` | the lumped parameters from the rod's data and an RK4 integration of the coupled equations |
 | coupling | `thermal.temperature-to-thermal-properties` | none | - | experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet |
 | adaptive | `nonlinear-transient` | closed-form | `NonlinearNetwork.DuffingFreePeriodMatchesTheEllipticIntegralHardeningAndSoftening` | the exact periods 4 K(m) / W of the free Duffing oscillator (cn solution) and 4 sqrt(L/g) K(sin^2(theta0/2)) of the pendulum; adaptive-system study kinds (REQ-CHAT-20261128-123) |

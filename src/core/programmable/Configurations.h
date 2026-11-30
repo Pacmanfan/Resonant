@@ -21,6 +21,9 @@ Mat4 jointMotion(const Joint& joint, double q);
 // world(child) = world(parent) * anchor * motion(q) * frame. Fails for an invalid state or
 // a design whose joint tree is not a tree.
 Result<std::map<std::string, Mat4>> worldPoses(const Structure& structure, const ConfigurationState& state);
+// The same without the state rules (joint limits are not checked): for solvers that probe
+// coordinates, never for a stored configuration. Every movable joint needs a coordinate.
+Result<std::map<std::string, Mat4>> placeComponents(const Structure& structure, const ConfigurationState& state);
 
 // Content keys (FNV-1a 64 of a canonical document, 16 hex digits). The design key covers
 // the design definition; the geometry revision of a state covers the shapes, frames and
@@ -39,16 +42,18 @@ std::optional<std::string> matchingConfiguration(const Structure& structure, con
                                                  double tolerance = 1e-12);
 
 // Saves the current state under a new configuration id (refused when the id exists or is
-// retired, or the state is invalid). The configuration records the design revision.
+// retired, or the state is not a physical configuration: programmable/ConfigurationCheck).
+// The configuration records the design revision.
 Status saveConfiguration(Structure& structure, const std::string& id, const std::string& name,
                          const std::string& intent);
-// Adds a configuration with an explicit state (validated; the current state is unchanged).
+// Adds a configuration with an explicit state (checked as a physical configuration; the
+// current state is unchanged).
 Status defineConfiguration(Structure& structure, Configuration configuration);
 // Removes a saved configuration (its id is retired). The transition history keeps its id.
 Status removeConfiguration(Structure& structure, const std::string& id);
 
-// Sets the current state as the designer: the structure is placed in the state, it does not
-// move there. The change is recorded as an idealized transition caused by the designer; a
+// Sets the current state as the designer (refused when the state is not a physical
+// configuration): the structure is placed in the state, it does not move there. The change is recorded as an idealized transition caused by the designer; a
 // physically planned transition is recorded by the transition analyses with its fidelity.
 Status setCurrentState(Structure& structure, const ConfigurationState& state, const std::string& cause = "designer");
 // Sets the current state to a saved configuration (refused when it is stale).

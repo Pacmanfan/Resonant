@@ -34,8 +34,10 @@ struct ValidationReport {
 // name items that exist), the joint tree (one parent joint per component, no cycles, a unit
 // axis, ordered limits, rigid frames without scale), connection states with the physical
 // parameters their engagement needs (a switchable connection names what switches it; a
-// controlled state needs an actuator), units that parse, and a current state valid for
-// the present design.
+// controlled state needs an actuator; a rest length is finite and not negative), constraints
+// between items that exist with non-zero axes and values in range, allowances between
+// components, an envelope with lower < upper, units that parse, and a current state valid
+// for the present design.
 ValidationReport validateDesign(const Structure& structure);
 
 // The state rules: every movable joint has a finite coordinate within its limits and no
@@ -66,8 +68,12 @@ Result<std::string> addConnection(Structure& structure, Connection connection);
 Status replaceConnection(Structure& structure, const Connection& connection);
 Result<std::string> addMechanism(Structure& structure, Mechanism mechanism);
 Result<std::string> addSensor(Structure& structure, Sensor sensor);
-// Removes a component, joint, connection, mechanism or sensor; refused while anything
-// refers to it. The id is retired.
+Result<std::string> addConstraint(Structure& structure, GeometricConstraint constraint);
+Status addAllowance(Structure& structure, const ContactAllowance& allowance);
+// Sets (or, with nullopt, removes) the envelope the structure must stay inside.
+Status setEnvelope(Structure& structure, const std::optional<Envelope>& envelope);
+// Removes a component, joint, connection, mechanism, sensor or constraint; refused while
+// anything refers to it. The id is retired.
 Status removeItem(Structure& structure, const std::string& id);
 
 }  // namespace resonant::programmable

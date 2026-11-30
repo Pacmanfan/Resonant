@@ -188,6 +188,16 @@ Compatibility checkStack(const Architecture& a, const Stack& stack, const Solver
             else if (m->kind == "cohesive-zone")
                 warn("bonded-below-strength", in->id, "the cohesive interface '" + in->id + "' is treated as bonded: valid while its traction stays below the strength");
         }
+        // A further model of a physics the analysis reads (interfacial damping beside a
+        // bonding model) that it does not represent: said, never silently dropped.
+        for (const auto& physics : needed) {
+            const InterfaceModel* governing = in->modelFor(physics);
+            for (const auto& m : in->models) {
+                const InterfaceModelKind* k = findInterfaceModelKind(m.kind);
+                if (&m != governing && k && k->physics == physics && !cap.acceptsInterface(m.kind))
+                    warn("interface-model-not-used", in->id, "the " + m.kind + " model of '" + in->id + "' is not represented by " + cap.title + ": its result does not include it");
+            }
+        }
         // Models of physics the analysis does not read are reported, not used.
         for (const auto& m : in->models) {
             const InterfaceModelKind* k = findInterfaceModelKind(m.kind);

@@ -741,3 +741,49 @@ The validation refuses, and never repairs:
   axis than the thickness;
 - a jump in a field that requires continuity, with where it is.
 *Verification:* `MatterGrading.InconsistentFieldsAndSetsAreRefusedWithTheNumericalAndThePhysicalReason`, `TensorAnalysis.AnInvalidTensorIsRefusedWithTheNumericalFindingAndItsPhysicalMeaning`; `MaterialFields.*` (invalid tensor fields refused).
+
+### RES-FAM-042 — Interfaces respond: stiffness, jumps, energy and dissipation
+
+The analysis `interface-response` solves a stack through its thickness with
+its interfaces as they are declared (RES-MECH-023):
+- perfect and perfect bonding; finite stiffness; sliding; frictional contact;
+- a cohesive zone, as bonded with its initiation index (nothing evolves);
+- interfacial damping, a model kind of its own that accompanies a
+  finite-stiffness model.
+
+It reports every metric beside the same stack perfectly bonded, and says in
+words when the interfaces are not perfect bonds. Each interface parameter it
+used is listed with its provenance and uncertainty, and the uncertainty of the
+interface stiffnesses is carried to the stack's stiffness. The stored energy
+of an interface is compared with its adhesion energy when one is stated.
+
+An analysis that does not represent a further model of an interface (the
+damping beside a bonding model) says so. An interface without a mechanical
+model is refused: none is assumed perfect.
+
+Already provided, and unchanged: thermal and electrical contact resistance
+with their jumps (RES-FAM-009, -011), tractions, states and initiation indices
+in three dimensions (RES-MECH-020), interfaces and their models in the 3D
+material view (RES-FAM-025).
+*Verification:* `MatterInterfaceResponse.ACompliantInterfaceSoftensTheStackAndIsSaidNotToBeAPerfectBond`, `MatterInterfaceResponse.InterfacialDampingCohesiveInitiationAndContact`; `ReferenceResults` (the registry entry of `interface-response`).
+
+### RES-FAM-043 — Explicit microstructure: resolved, or said not to be
+
+The evaluation `microstructure` builds the explicit voxel model of a feature
+(the cell of its family) or of a region (the voxel RVE its microstructure
+names) and reports, marked as resolved fidelity (RES-FAM-029):
+- the source of the voxels, the phases with their materials and fractions;
+- the resolution report of RES-MSC-018;
+- the feature's smallest stated dimension in voxels, and whether the model
+  resolves it;
+- on request, the local fields of steady conduction: per phase the mean
+  gradient and flux, the largest flux with its position and phase, and the
+  concentration against the mean flux, sampled per voxel.
+
+A model that does not resolve a phase says so in its warnings, and its local
+fields carry that warning. An empty phase has no conductivity of its own: the
+solve is refused until one is stated. A region without an explicit
+representation has nothing to resolve, and that is the answer. Resolved
+three-dimensional layered bodies remain the `layered-solid` analyses
+(RES-MECH-019), with their own mesh statement.
+*Verification:* `MatterServices.AFeaturesMicrostructureIsResolvedOrSaidNotToBe`.

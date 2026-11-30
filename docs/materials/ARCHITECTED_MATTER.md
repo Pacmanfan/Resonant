@@ -356,6 +356,84 @@ constants; the physical range of a field's property; a field's unit against
 the property's dimension; orientations; and continuity where a field requires
 it. Nothing is repaired.
 
+## How interfaces respond (REQ-CHAT-20261128-099)
+
+The analysis `interface-response` loads a stack through its thickness with a
+uniform normal and shear stress, layers and interfaces in series
+(`mechanics/InterfaceResponse`, RES-MECH-023, RES-FAM-042):
+
+| Interface model | In the series model |
+|---|---|
+| perfect, perfect bonding | no displacement jump (an explicit idealization) |
+| finite stiffness | a spring layer: jumps sigma / k_n and tau / k_s |
+| sliding | carries pressure, no shear: the stack carries no shear |
+| frictional contact | no tension; shear up to mu p: sticking below, slipping above |
+| cohesive zone | bonded; the initiation index (max(sigma, 0) / N)^2 + (tau / S)^2 is reported, nothing evolves |
+| interfacial damping | the loss factor of a finite-stiffness interface: k (1 + i eta) |
+
+What it reports:
+- the series stiffness beside the same stack with every interface perfect, as
+  a ratio, and in words when the interfaces are not perfect bonds;
+- at each interface, the displacement jump, the stored energy, the energy
+  dissipated per cycle and its share of the stack's stored energy;
+- the loss factor from the complex series compliance, with its first-order
+  form (the strain-energy method) for comparison;
+- the contact state under the stated stresses;
+- each interface parameter with its provenance and uncertainty, and the
+  uncertainty of the stack's stiffness that follows from the interfaces';
+- the stored energy of an interface over its adhesion energy, when one is
+  stated.
+
+It is one-dimensional. Edge effects, bending and non-uniform contact pressure
+are the three-dimensional solid's (`layered-solid`,
+`../mechanics/LAYERED_SOLIDS.md`), which reports tractions, states and
+initiation indices point by point. Thermal and electrical contact resistances
+are solved by the `thermal`, `electrical` and `layered-solid-thermal`
+analyses, with their temperature and potential jumps
+(`INTERFACE_ENGINEERING.md`). The 3D material view draws each interface with
+its models.
+
+An analysis that does not represent a further model of an interface says so:
+the modal analyses warn that they do not include an interface's damping.
+
+## Explicit microstructure (REQ-CHAT-20261128-100)
+
+The `microstructure` evaluation resolves the internal geometry of a feature
+or a region directly, as a voxel model, and says what that model resolves
+(`multiscale/Resolution`, `coupling/MatterMicrostructure`; RES-MSC-018,
+RES-FAM-043).
+
+| Reported | Meaning |
+|---|---|
+| resolved dimensions | the size of the cell the voxels fill |
+| mesh resolution | the voxel edges |
+| phase thickness | the mean, over a phase's voxels, of the shortest chord through each voxel; also in voxels |
+| under-resolved share | the share of a phase's voxels thinner than the requirement |
+| interfaces | the pairs of phases in contact, with the area of voxel faces between them |
+| nominal feature | the feature's smallest stated dimension, in voxels |
+| local fields | on request: per phase the mean gradient and flux of steady conduction, the largest flux, where and in which phase |
+| limitations | what a voxel model cannot show |
+
+A phase is resolved when it is at least four voxels thick (the number is an
+option and is stated in the report). A model with a thinner phase is
+**under-resolved**: the report says so, names the phase, and its local fields
+carry the warning. It is never called resolved.
+
+```text
+core-lattice, cubic, struts 0.8 mm in a 4 mm cell
+  10 voxels per cell:  2.0 voxels across a strut   -> not resolved
+  40 voxels per cell:  8.0 voxels across a strut   -> resolved; flux concentrated in the struts
+```
+
+Local fields are sampled per voxel and are piecewise trilinear. The field
+inside a conducting sphere lies above the exact value and approaches it as the
+voxels shrink: 14 % above with 6 voxels across the sphere, 4 % with 18. A peak
+at a re-entrant corner does not converge.
+
+An empty phase has no conductivity: state `voidConductivity` (still air:
+0.026 W/(m K)), or the solve is refused. Layered bodies are resolved in three
+dimensions by the `layered-solid` analyses, with their own mesh.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

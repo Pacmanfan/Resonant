@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-082",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:04-05:00",
+  "created_utc": "2026-11-28T16:39:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 5.2 Focusing\n\nImplement physically based wave-focusing structures.\n\nSupport:\n\n- Geometric focusing.\n- Phase-gradient focusing.\n- Graded-index focusing.\n- Resonant focusing where justified.\n- Engineered scattering structures.\n\nAllow the engineer to specify:\n\n- Source location.\n- Target location.\n- Operating frequency.\n- Target region.\n- Desired focus size.\n- Working distance.\n\nCalculate the resulting field rather than assuming that the target receives the desired energy.\n\n## 5.4 Wave redirection\n\nSupport structures that redirect wave propagation.\n\nCalculate:\n\n- Incident direction.\n- Reflected direction.\n- Transmitted direction.\n- Local energy flow.\n- Angular distribution.\n\nDistinguish wavefront direction from energy-flow direction when the physics requires it.\n\n## 5.5 Waveguiding\n\nSupport engineered structures that confine or guide waves along selected paths.\n\nWhere supported, analyze:\n\n- Guided modes.\n- Leakage.\n- Propagation loss.\n- Dispersion.\n- Coupling between adjacent guides.",
+  "file": "requests/inbox/2026-11-28-5-2-focusing-implement-physica-req-chat-20261128-082.md",
+  "attachments": [],
+  "context": "Step 9 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Wave propagation through engineered structures. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "a37ee50fc3bcf597d5378b57f7e0fb1be83db9a6a1280ea486495933c5a7d3ee",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement physically based wave-focusing structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the engineer to specify:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support structures that redirect wave propagation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support engineered structures that confine or guide waves along selected paths."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000097"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T02:37:51.776357+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000097",
+        "at": "2026-11-30T02:37:51.456046+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d8d26cc1d3cf8dd3c01519b5d13492c698bed95b1de5622c7c5e2b53778eaf93",
+        "test_runs": [
+          "20261129T211440-1295334"
+        ]
+      }
+    ]
+  }
+}

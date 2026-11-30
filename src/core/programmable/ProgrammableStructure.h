@@ -31,7 +31,7 @@ namespace resonant::programmable {
 // The fixed world frame. Joints and connections may attach to it; it is not a component.
 inline constexpr const char* kGround = "ground";
 inline constexpr const char* kFormat = "resonant.programmable-structure";
-inline constexpr int kSchemaVersion = 1;
+inline constexpr int kSchemaVersion = 2;  // 2: constraints, contact allowances, envelope, rest lengths
 
 // What a component physically is: the kind tells the analyses which physical model maps it.
 enum class ComponentKind {
@@ -92,7 +92,8 @@ struct Component {
     std::string name;
     ComponentKind kind = ComponentKind::RigidBody;
     // The component frame: in its parent joint's frame when a joint moves it, in the world
-    // frame otherwise (the component is then fixed to the ground).
+    // frame otherwise. A component without a joint is placed, not attached: a joint or a
+    // connection to the ground attaches it.
     Transform frame;
     Shape shape;
     MassProperties mass;
@@ -143,8 +144,39 @@ struct Connection {
     std::string a, b;                  // components or kGround
     Vec3 pointA = Vec3::Zero();        // attachment point in a's frame
     Vec3 pointB = Vec3::Zero();        // attachment point in b's frame
+    double restLength = 0.0;           // m: the points' distance at which a compliant state stores nothing
     std::vector<ConnectionState> states;
     std::string mechanism;             // what switches it; "" = it has one state
+};
+
+// A geometric constraint between two components (or a component and the ground): the
+// closure of a kinematic loop, or a contact (programmable/LoopClosure states the equations).
+enum class ConstraintKind { Coincident, Distance, PointOnLine, Angle, Contact };
+
+struct GeometricConstraint {
+    std::string id;
+    std::string name;
+    ConstraintKind kind = ConstraintKind::Coincident;
+    std::string a, b;                  // components or kGround
+    Vec3 pointA = Vec3::Zero();        // in a's frame
+    Vec3 pointB = Vec3::Zero();        // in b's frame
+    Vec3 axisA = Vec3::UnitX();        // angle: a's axis
+    Vec3 axisB = Vec3::UnitX();        // angle: b's axis; point-on-line: the line; contact: the normal
+    double value = 0.0;                // distance (m), angle (rad), contact gap (m)
+    std::string meaning;
+};
+
+// Two components whose shapes are designed to touch or nest (a gate in its guide): their
+// pair is not checked for interference.
+struct ContactAllowance {
+    std::string a, b;
+    std::string reason;
+};
+
+// The space the structure must stay inside (world axes), when it has one.
+struct Envelope {
+    Vec3 lower = Vec3::Zero();
+    Vec3 upper = Vec3::Zero();
 };
 
 // What physically drives a change. An actuator mechanism names the actuator model of the
@@ -228,6 +260,9 @@ struct Structure {
     std::vector<Connection> connections;
     std::vector<Mechanism> mechanisms;
     std::vector<Sensor> sensors;
+    std::vector<GeometricConstraint> constraints;
+    std::vector<ContactAllowance> allowances;
+    std::optional<Envelope> envelope;
     std::vector<Configuration> configurations;
     ConfigurationState current;         // the state the structure is in now
     std::string currentConfiguration;   // the saved configuration it was last set to ("" = none)
@@ -240,6 +275,7 @@ struct Structure {
     const Connection* connection(const std::string& id) const;
     const Mechanism* mechanism(const std::string& id) const;
     const Configuration* configuration(const std::string& id) const;
+    const GeometricConstraint* constraint(const std::string& id) const;
     // The joint that moves a component, or nullptr when it is fixed to the ground.
     const Joint* parentJoint(const std::string& componentId) const;
     // Whether any item or configuration has this id.
@@ -252,11 +288,13 @@ std::string toString(JointKind kind);
 std::string toString(Engagement engagement);
 std::string toString(MechanismKind kind);
 std::string toString(TransitionFidelity fidelity);
+std::string toString(ConstraintKind kind);
 std::optional<ComponentKind> componentKindFromString(const std::string& text);
 std::optional<ShapeKind> shapeKindFromString(const std::string& text);
 std::optional<JointKind> jointKindFromString(const std::string& text);
 std::optional<Engagement> engagementFromString(const std::string& text);
 std::optional<MechanismKind> mechanismKindFromString(const std::string& text);
 std::optional<TransitionFidelity> transitionFidelityFromString(const std::string& text);
+std::optional<ConstraintKind> constraintKindFromString(const std::string& text);
 
 }  // namespace resonant::programmable
