@@ -643,6 +643,9 @@ inline uint32_t rotr(uint32_t x, int n) { return (x >> n) | (x << (32 - n)); }
 
 std::string sha256OfFile(const std::filesystem::path& file)
 {
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(file, error))
+        return {};  // a folder or nothing: no digest (reading a folder would throw)
     std::ifstream in(file, std::ios::binary);
     if (!in)
         return {};

@@ -1320,7 +1320,8 @@ void DemoController::noteKeyframes(const DemoStep& step)
         datasets_.push_back({{"role", "recorded narration (supplied)"}, {"file", step.narration.audio},
                              {"sha256", sha256OfFile(resolve(qs(step.narration.audio)).toStdString())}});
     for (const StepSound& sound : step.sounds)
-        datasets_.push_back({{"role", "supplied sound: " + sound.label}, {"file", sound.file}, {"sha256", sha256OfFile(resolve(qs(sound.file)).toStdString())}});
+        if (!sound.file.empty())  // a computed sound is this run's output (its step records it), not a dataset read
+            datasets_.push_back({{"role", "supplied sound: " + sound.label}, {"file", sound.file}, {"sha256", sha256OfFile(resolve(qs(sound.file)).toStdString())}});
 }
 
 void DemoController::writeReproduction()
