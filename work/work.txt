@@ -123,3 +123,4 @@ WORK-000120 | completed | Isosurfaces by marching tetrahedra, cross-sections and
 WORK-000121 | completed | Tensor fields: invariants, tensor glyphs and material anisotropy | completed/WORK-000121-tensor-fields-invariants-tensor-glyphs-a.md | RES-VIS-038, RES-VIS-039, RES-VIS-040, RES-VIS-041 | VER-000115
 WORK-000123 | completed | Effective acoustic properties: long-wave homogenization and retrieval with validity | completed/WORK-000123-effective-acoustic-properties-long-wave.md | RES-META-027 | VER-000126
 WORK-000136 | completed | Remove the machine path from WORK-000112 | completed/WORK-000136-remove-the-machine-path-from-work-000112.md | RES-APP-019 | VER-000125
+WORK-000138 | completed | Design and inverse design of engineered structures with the optimization framework | completed/WORK-000138-design-and-inverse-design-of-engineered.md | RES-META-028 | VER-000135
