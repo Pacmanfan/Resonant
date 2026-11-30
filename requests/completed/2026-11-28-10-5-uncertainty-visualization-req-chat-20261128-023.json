@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-023",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:12-05:00",
+  "created_utc": "2026-11-28T16:34:12+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 10.5 Uncertainty visualization\n\nThis is a major requirement.\n\nSupport visualization of:\n\n- Confidence intervals.\n- Prediction envelopes.\n- Variance fields.\n- Standard deviation.\n- Uncertainty volumes.\n- Spatial confidence maps.\n- Measurement uncertainty.\n- Model uncertainty.\n- Parameter uncertainty.\n\nPossible techniques:\n\n- Transparency.\n- Color intensity.\n- Uncertainty envelopes.\n- Error bars.\n- Confidence contours.\n- Uncertainty bands.\n\nDo not conflate different sources of uncertainty.\n\n## 10.6 Sensitivity visualization\n\nSupport:\n\n- Parameter sensitivity maps.\n- Spatial sensitivity.\n- Local sensitivity.\n- Global sensitivity results where available.\n- Parameter influence rankings.\n\n## 10.7 Residual visualization\n\nSupport experimental versus predicted comparisons.\n\nDisplay:\n\n- Measurement values.\n- Predicted values.\n- Residual fields.\n- Relative error.\n- Normalized residuals.\n- Spatial disagreement.\n- Frequency-dependent disagreement.\n\nEnsure zero or near-zero denominators are handled correctly.",
+  "file": "requests/inbox/2026-11-28-10-5-uncertainty-visualization-req-chat-20261128-023.md",
+  "attachments": [],
+  "context": "Step 12 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Uncertainty and sensitivity visualization. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "4c3c05b81e6e47b210c8b16fe7d5f289acbb7fab846e5e03c7ce96e7b9e60227",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support visualization of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support experimental versus predicted comparisons."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000140"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:45:17.305010+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000140",
+        "at": "2026-11-30T08:45:16.872956+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d019ab32430ad99ff3ead2d51f0a793909124a081111fc6e87fc13384335bd54",
+        "test_runs": [
+          "20261130T033129-1144748"
+        ]
+      }
+    ]
+  }
+}

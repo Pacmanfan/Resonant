@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-148",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:05-05:00",
+  "created_utc": "2026-11-28T17:31:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 8. Nonlinear Physical Computing\n\nExtend the architecture to support nonlinear physical information processing using Milestone 34's nonlinear dynamics foundation.\n\nDo not assume that nonlinear behavior automatically provides useful computation.\n\nInvestigate and implement appropriate operations using:\n\n- Nonlinear resonators.\n- Amplitude-dependent frequency response.\n- Coupled nonlinear oscillators.\n- Nonlinear transfer characteristics.\n- Threshold behavior.\n- Bistable systems.\n- Hysteresis.\n- Mode interactions.\n\nFor supported models, evaluate:\n\n- Operating range.\n- Input-output relationships.\n- Stability.\n- Repeatability.\n- Sensitivity.\n- Hysteresis.\n- Noise tolerance.\n- Initial-condition dependence.\n\nClearly distinguish a deterministic nonlinear response from a chaotic response.\n\nWhere chaos is present, report the limits of reproducibility and prediction.\n\nDo not claim computational advantages based solely on nonlinear complexity.",
+  "file": "requests/inbox/2026-11-28-8-nonlinear-physical-computing-req-chat-20261128-148.md",
+  "attachments": [],
+  "context": "Stage 6 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): Nonlinear physical computing extensions. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "e2534f52f1d2d348421e3519b36d48cec9e508b88777bc6bcf6a8e5a39855da9",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the architecture to support nonlinear physical information processing using Milestone 34's nonlinear dynamics foundation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the architecture to support nonlinear physical information processing using Milestone 34's nonlinear dynamics foundation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provides",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not assume that nonlinear behavior automatically provides useful computation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Investigate and implement appropriate operations using:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000141"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:41:48.093791+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000141",
+        "at": "2026-11-30T08:41:47.804925+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "f6072766190f3d18947d9e62833fb33757ebe280920c09e0224d94331a0f9b38",
+        "test_runs": [
+          "20261130T033309-1159331"
+        ]
+      }
+    ]
+  }
+}

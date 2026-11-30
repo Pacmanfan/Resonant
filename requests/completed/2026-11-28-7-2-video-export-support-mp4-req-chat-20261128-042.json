@@ -1,0 +1,201 @@
+{
+  "request_id": "REQ-CHAT-20261128-042",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:00-05:00",
+  "created_utc": "2026-11-28T16:36:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 7.2 Video export\n\nSupport:\n\n- MP4.\n- H.264.\n- Appropriate high-quality encoding settings.\n- Configurable frame rate.\n- Configurable resolution.\n- Audio where available.\n\nInvestigate FFmpeg integration or another appropriate encoding solution.\n\nAvoid bundling unnecessary dependencies.\n\nDocument external dependency requirements.\n\n## 7.3 Recording quality\n\nSupport configurable recording profiles:\n\n- Preview.\n- Standard.\n- High quality.\n- Presentation.\n- High resolution.\n\nProvide controls for:\n\n- Resolution.\n- Frame rate.\n- Bitrate or quality factor.\n- Encoding quality.\n- Antialiasing.\n- Rendering quality.\n\nSupport 1080p as a minimum presentation target and investigate 4K recording.\n\nDo not claim a resolution or frame rate is supported without successful validation on the tested hardware.\n\n## 7.6 Recording diagnostics\n\nDisplay:\n\n- Current frame.\n- Target frame count.\n- Recording time.\n- Simulation time.\n- Rendering time.\n- Encoding progress.\n- Output size.\n- Errors.\n\nSupport cancellation without corrupting the output.\n\n# PART XIII \u2014 VIDEO EXPORT AND PRESENTATION PACKAGES\n\nEach completed recording should be accompanied by a machine-readable manifest.\n\nInclude:\n\n- Demonstration ID.\n- Demonstration version.\n- Application version.\n- Solver versions.\n- Simulation configuration.\n- Dataset references.\n- Visualization configuration.\n- Camera sequence.\n- Output resolution.\n- Frame rate.\n- Duration.\n- Recording date.\n- Data provenance.\n- Scientific limitations.\n\nSupport export of a complete presentation package containing:\n\n- Video.\n- Captions.\n- Thumbnail.\n- Demonstration manifest.\n- Scientific result summary.\n- Relevant screenshots.\n- Presenter notes.\n- Reproduction instructions.\n\nEnsure video exports are independent of the live application session once completed.",
+  "file": "requests/inbox/2026-11-28-7-2-video-export-support-mp4-req-chat-20261128-042.md",
+  "attachments": [],
+  "context": "Step 10 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Video encoding and export. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "c1062385dcd165cee9a9ac3ca8de4cb04b7b6a1aabf26b2869b17e436efb6be9",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "frame rate",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Configurable frame rate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable frame rate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable resolution."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Investigate FFmpeg integration or another appropriate encoding solution."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable recording profiles:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurable recording profiles:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide controls for:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Frame rate",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Frame rate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support 1080p as a minimum presentation target and investigate 4K recording."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support cancellation without corrupting the output."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Frame rate",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Frame rate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support export of a complete presentation package containing:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 5
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 2
+      }
+    },
+    "evidence_total": 22,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000131"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:32:02.970693+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000131",
+        "at": "2026-11-30T08:31:57.527021+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0e3312cfda0605d48b071c3fab429cc43d16e631420b4d76a3482c96e93570f0",
+        "test_runs": [
+          "20261130T032324-1066731"
+        ]
+      }
+    ]
+  }
+}

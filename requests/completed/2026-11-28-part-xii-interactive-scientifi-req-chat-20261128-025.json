@@ -1,0 +1,194 @@
+{
+  "request_id": "REQ-CHAT-20261128-025",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:12-05:00",
+  "created_utc": "2026-11-28T16:34:12+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XII \u2014 INTERACTIVE SCIENTIFIC EXPLORATION\n\nThe visualization engine must be interactive.\n\n## 12.1 Field probes\n\nImplement a universal field probe.\n\nSelecting a location must display all available physical quantities at that point.\n\nInclude:\n\n- Coordinates.\n- Units.\n- Scalar values.\n- Vector components.\n- Tensor components.\n- Complex magnitude and phase.\n- Time.\n- Uncertainty.\n- Data source.\n\n## 12.2 Probe trajectories\n\nAllow users to define a path through a field.\n\nGenerate plots of physical quantities along that path.\n\nSupport:\n\n- Straight lines.\n- Arbitrary paths.\n- Polyline paths.\n- Surface paths where appropriate.\n- Time-dependent sampling.\n\n## 12.3 Linked views\n\nImplement coordinated views.\n\nExamples:\n\n- 3D viewport linked to 2D slices.\n- Field probe linked to numerical plots.\n- Geometry selection linked to material properties.\n- Simulation time linked to all visible views.\n- Frequency selection linked to field visualization.\n- Measurement selection linked to residual maps.\n\n## 12.4 Comparison\n\nSupport:\n\n- Two simulation runs.\n- Multiple simulation runs.\n- Before and after optimization.\n- Before and after calibration.\n- Simulation versus measurement.\n\nProvide overlay and difference modes.\n\n## 12.5 Time controls\n\nProvide a universal timeline.\n\nSupport:\n\n- Play.\n- Pause.\n- Stop.\n- Reverse where supported.\n- Step forward.\n- Step backward.\n- Time scrubbing.\n- Playback speed.\n- Loop.\n- Time bookmarks.\n\nAll linked visualizations must remain temporally synchronized.\n\n## 12.6 Measurement tools\n\nSupport:\n\n- Distance.\n- Angle.\n- Area.\n- Volume.\n- Coordinate measurement.\n- Field magnitude.\n- Line integral where mathematically appropriate.\n- Surface integral where mathematically appropriate.\n- Volume integral where mathematically appropriate.\n\nUse physical units.",
+  "file": "requests/inbox/2026-11-28-part-xii-interactive-scientifi-req-chat-20261128-025.md",
+  "attachments": [],
+  "context": "Step 14 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Interactive probes and linked views. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "8e2dabd1b2868dae369696d090921844e7f33f9ec3ba2d38fe31c1e3a10bb80c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Allow, Generate, Implement, Provide",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a universal field probe."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must display",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Selecting a location must display all available physical quantities at that point."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to define a path through a field."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate plots of physical quantities along that path."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement coordinated views."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Before and after optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide overlay and difference modes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a universal timeline."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 11
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 12,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000148"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:45:46.370492+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000148",
+        "at": "2026-11-30T08:45:46.093713+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5b6484809d1bf3cf013c40449cce015cbdb666c0d8804299a1a860dbb99edddf",
+        "test_runs": [
+          "20261130T033129-1144748",
+          "20261130T034538-1279471"
+        ]
+      }
+    ]
+  }
+}

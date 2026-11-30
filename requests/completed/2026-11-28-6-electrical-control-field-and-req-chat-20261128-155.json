@@ -1,0 +1,145 @@
+{
+  "request_id": "REQ-CHAT-20261128-155",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:33-05:00",
+  "created_utc": "2026-11-28T17:40:33+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 6. Electrical Control Field and Electrode Architecture\n\nIntroduce a reusable electrical control architecture.\n\nSupport:\n\n- Electrode geometry.\n- Electrode placement.\n- Electrode segmentation.\n- Addressable control regions.\n- Applied voltage.\n- Electrical boundary conditions.\n- Electric-field distribution.\n- Grounding and reference potentials.\n- Dielectric properties.\n- Electrical isolation.\n- Control channel identity.\n- Voltage limits.\n- Current limits where modeled.\n- Electrical power.\n- Control timing.\n\nWhere the existing solver supports it, calculate the electric field from the electrical boundary-value problem rather than treating voltage as a direct material-state input.\n\nFor an appropriate electrostatic model:\n\n\\[\n\\nabla\\cdot(\\boldsymbol{\\epsilon}\\nabla V)\n=\n-\\rho_f\n\\]\n\n\\[\n\\mathbf E=-\\nabla V\n\\]\n\nwhere \\(V\\) is electric potential, \\(\\boldsymbol{\\epsilon}\\) is permittivity, and \\(\\rho_f\\) is free charge density.\n\nDo not assume uniform electric fields between arbitrary electrode arrangements.\n\nAccount for field concentration, shielding, edge effects, and dielectric interfaces to the extent supported by the solver.\n\nWhere full electrostatic field solving is not available, implement a clearly labeled reduced-order control-field model with explicit validity limits.\n\nThe architecture must support local electrode control and independently configurable regions.",
+  "file": "requests/inbox/2026-11-28-6-electrical-control-field-and-req-chat-20261128-155.md",
+  "attachments": [],
+  "context": "Stage 3 of 10 of the second Prompt 36 (REQ-CHAT-20261128-153, field-programmable constitutive materials): Electrical control: electrodes, potentials, the electric field. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "06dd6623e94d09a5118871ba549a99a201d76bf31ff3c9c22f9d85879ae76c89",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Introduce, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable electrical control architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable electrical control architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where full electrostatic field solving is not available, implement a clearly labeled reduced-order control-field model with explicit validity limits."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must support local electrode control and independently configurable regions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must support local electrode control and independently configurable regions."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 9,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000128"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:54:35.999196+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000128",
+        "at": "2026-11-30T08:54:34.503726+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "574b45484430652103939a0d9f41adebeffe60cf18d7dc62d086afaa5f15d788",
+        "test_runs": [
+          "20261130T035359-1354032"
+        ]
+      }
+    ]
+  }
+}

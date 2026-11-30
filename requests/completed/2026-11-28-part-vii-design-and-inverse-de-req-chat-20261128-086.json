@@ -1,0 +1,225 @@
+{
+  "request_id": "REQ-CHAT-20261128-086",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:04-05:00",
+  "created_utc": "2026-11-28T16:39:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VII \u2014 DESIGN AND INVERSE DESIGN\n\nMake metamaterial engineering a first-class design activity.\n\n## 7.1 Design objectives\n\nAllow the user to define goals such as:\n\n- Focus at a target location.\n- Maximize target-region energy density.\n- Minimize transmission through a protected region.\n- Create a band gap.\n- Shift a resonant frequency.\n- Increase bandwidth.\n- Redirect a wave.\n- Minimize structural mass.\n- Reduce material usage.\n- Maximize a specified concentration metric.\n\n## 7.2 Design variables\n\nSupport optimization of:\n\n- Unit-cell dimensions.\n- Lattice spacing.\n- Inclusion geometry.\n- Resonator dimensions.\n- Material assignment.\n- Grading profiles.\n- Layer thickness.\n- Defect placement.\n- Cell orientation.\n\n## 7.3 Objective functions\n\nProvide reusable objective functions.\n\nExamples:\n\n- Band-gap width.\n- Focal concentration ratio.\n- Target-region integrated energy.\n- Transmission coefficient.\n- Reflection coefficient.\n- Attenuation.\n- Frequency response.\n- Mass.\n- Stress constraints.\n\nEnsure objective functions use clearly defined physical quantities.\n\n## 7.4 Multi-objective optimization\n\nSupport trade-offs between:\n\n- Focusing performance.\n- Bandwidth.\n- Mass.\n- Manufacturing complexity.\n- Mechanical strength.\n- Material usage.\n- Frequency robustness.\n\nPreserve non-dominated design alternatives.\n\n## 7.5 Inverse design\n\nAllow users to specify desired wave behavior and optimize the structure toward it.\n\nFor example:\n\n- Desired focal position.\n- Desired operating frequency.\n- Desired band gap.\n- Desired transmission attenuation.\n- Desired spatial energy distribution.\n\nUse the existing optimization architecture.\n\nDo not introduce a separate optimization engine.",
+  "file": "requests/inbox/2026-11-28-part-vii-design-and-inverse-de-req-chat-20261128-086.md",
+  "attachments": [],
+  "context": "Step 13 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Metamaterial optimization integration. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "492660a06501d33248497b4f8a4eef9908c0ffb4ac400edcb29be141c0a47ea4",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: DESIGN, Make , first-class",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "DESIGN",
+        "strength": "strong",
+        "note": "",
+        "sentence": "DESIGN AND INVERSE DESIGN"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Make ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make metamaterial engineering a first-class design activity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make metamaterial engineering a first-class design activity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to define goals such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a band gap."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support optimization of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support optimization of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable objective functions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable objective functions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable objective functions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Ensure objective functions use clearly defined physical quantities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support trade-offs between:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to specify desired wave behavior and optimize the structure toward it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to specify desired wave behavior and optimize the structure toward it."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the existing optimization architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce a separate optimization engine."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 10
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 17,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000138"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:33:28.644932+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000138",
+        "at": "2026-11-30T08:33:28.222263+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "7b9bc9aa8451d745da52d116c658d3ad2d4d565c4c4b451031a5b516b7656550",
+        "test_runs": [
+          "20261130T032500-1081080"
+        ]
+      }
+    ]
+  }
+}

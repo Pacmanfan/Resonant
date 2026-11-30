@@ -1,0 +1,154 @@
+{
+  "request_id": "REQ-CHAT-20261128-150",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:05-05:00",
+  "created_utc": "2026-11-28T17:31:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 15. Reference Application: A Reconfigurable Acoustic Processing Network\n\nImplement a complete reference study:\n\n**RAPN-1 \u2014 Reconfigurable Acoustic Physical Processing Network**\n\nThis should be the first end-to-end demonstration of the new capability.\n\nDesign a parameterized acoustic network consisting of:\n\n- Multiple acoustic resonators.\n- Defined coupling paths.\n- Configurable boundary conditions.\n- Input excitation channels.\n- Output measurement channels.\n- Optional reconfigurable connections.\n- Optional tunable resonant elements.\n\nThe network must be based on actual supported acoustic models.\n\nBegin with a small network whose behavior can be understood and independently verified.\n\nImplement at least three operations, selected according to what the existing solvers can defensibly support:\n\n1. Frequency-selective filtering.\n2. Multi-input interference-based combination or cancellation.\n3. Multi-channel frequency-response feature extraction.\n\nFor each operation:\n\n- Define the computational task.\n- Define the physical network.\n- Define input encoding.\n- Define excitation.\n- Calculate the physical response.\n- Measure the output.\n- Decode the result.\n- Calculate the digital reference.\n- Compare results.\n- Report error and uncertainty.\n\nDemonstrate at least two distinct physical network configurations.\n\nWhere appropriate, demonstrate that changing the physical configuration changes the computational operation.\n\nThe reference study must be reproducible from a clean project state.\n\nDo not hardcode the expected outputs.\n\nAll reported outputs must come from actual model execution.",
+  "file": "requests/inbox/2026-11-28-15-reference-application-a-rec-req-chat-20261128-150.md",
+  "attachments": [],
+  "context": "Stage 8 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): RAPN-1 reference application. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "5cf69521fd359084f2d90d41f599b3edd9a25bbddddbe00e1393feb375fdd09e",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a complete reference study:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "end-to-end",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This should be the first end-to-end demonstration of the new capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "new capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This should be the first end-to-end demonstration of the new capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design a parameterized acoustic network consisting of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable boundary conditions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement at least three operations, selected according to what the existing solvers can defensibly support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Multi-channel frequency-response feature extraction."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 6
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 12,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000143"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T09:13:38.227843+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000143",
+        "at": "2026-11-30T09:13:37.889004+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "30aad767bafd5a867eb68b693292022c98e90c2c2b59ae657f8c6b51cf8b94db",
+        "test_runs": [
+          "20261130T033309-1159331",
+          "20261130T041216-1547478"
+        ]
+      }
+    ]
+  }
+}

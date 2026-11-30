@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-173",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:52-05:00",
+  "created_utc": "2026-11-28T17:47:52+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 38 \u2014 DISTRIBUTED PHYSICAL INTELLIGENCE AND COOPERATIVE WAVE SYSTEMS\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Mission\n\nImplement the next major engineering capability in RESONANT:\n\n**Distributed Physical Intelligence and Cooperative Wave Systems.**\n\nRESONANT has developed the foundations for engineered wave propagation, architected matter, field-programmable constitutive materials, adaptive resonant systems, reconfigurable structures, and physical information processing.\n\nThe next step is to make these capabilities work together across multiple physically distinct systems.\n\nA single programmable material or physical processing network can alter how energy propagates through itself. A distributed physical system goes further: multiple networks must coordinate their behavior, exchange information, respond to local conditions, and collectively achieve an objective that no individual subsystem could achieve as effectively on its own.\n\nConsider a collection of spatially separated acoustic structures. Each has its own sensors, actuators, programmable material regions, resonators, and local controller. Each can alter its local response, but the overall objective requires cooperation: one node receives a signal, another redirects it, a third suppresses an unwanted frequency, and others adapt their configurations as the environment changes.\n\nThe system should be able to determine how these nodes should cooperate, what information they need, how their physical coupling affects one another, and whether their combined behavior actually achieves the intended result.\n\nThis is not merely distributed software control. It is the engineering of **cooperative physical systems whose collective behavior emerges from interacting physical networks and coordinated local decisions.**\n\nBuild this as a reusable architectural capability, not a one-off acoustic demonstration.\n\n---\n\n# 1. Architectural reconnaissance \u2014 understand what already exists\n\nBefore implementing anything, perform a thorough audit of the current RESONANT architecture.\n\nInspect and document the existing capabilities relevant to this milestone:\n\n- Field-Programmable Constitutive Material System.\n- Programmable Structures and reconfigurable geometry.\n- Programmable metamaterials and wave-field engineering.\n- Physical Computational Systems Framework.\n- Nonlinear dynamics and adaptive resonant systems.\n- Acoustic and elastic wave solvers.\n- Resonator networks and coupled oscillators.\n- Material-state evolution and control-field models.\n- Sensors, actuators, and measurement models.\n- Feedback control and state estimation.\n- Energy accounting.\n- Optimization and inverse design.\n- Experimental Laboratory.\n- Scientific Visualization Engine.\n- Demo Studio and presentation infrastructure.\n- Automation APIs, MCP interfaces, and workflow systems.\n\nIdentify reusable models, services, data structures, solvers, visualization components, and existing limitations.\n\nDo not duplicate existing functionality.\n\nIdentify the smallest architectural extensions needed to support distributed physical systems.\n\nCreate an explicit dependency map showing how the new capability uses the existing architecture.\n\nDocument:\n- What already works.\n- What can be extended directly.\n- What requires a new abstraction.\n- What is currently only partially implemented.\n- What cannot yet be modeled with sufficient physical fidelity.\n\nDo not begin implementation until this audit has established a coherent design.\n\n# 2. Establish the Distributed Physical Systems Framework\n\nCreate a reusable architecture for modeling collections of interacting physical subsystems.\n\nThe framework must represent a distributed system as a collection of independently identifiable physical nodes connected through explicitly modeled physical and informational relationships.\n\nA node may represent:\n\n- A programmable acoustic structure.\n- An elastic-wave processing unit.\n- A resonator assembly.\n- A field-programmable material region.\n- A programmable metamaterial.\n- A physical signal-processing network.\n- A sensor or measurement station.\n- An actuator or energy-conversion subsystem.\n- A more complex physical assembly containing several of these elements.\n\nEach node must have a well-defined physical identity and state.\n\nAt minimum, represent:\n\n**Physical identity**\n- Unique identifier.\n- Node type and physical domain.\n- Geometry and spatial position.\n- Material architecture.\n- Physical boundary conditions.\n- Connection interfaces.\n- Model fidelity and solver dependencies.\n\n**Internal physical state**\n- Displacement and velocity fields where applicable.\n- Pressure and particle velocity for acoustic systems.\n- Stress and strain where applicable.\n- Temperature.\n- Material internal state.\n- Resonator states.\n- Electrical state.\n- Stored and dissipated energy.\n- Operating conditions.\n\n**Local intelligence and control**\n- Local measurements.\n- Estimated state.\n- Local objectives.\n- Available control actions.\n- Control policies.\n- Actuator limits.\n- Decision history.\n- Communication state.\n- Local operating mode.\n\n**System-level relationships**\n- Physical coupling to other nodes.\n- Information exchange channels.\n- Shared environmental influences.\n- Dependencies and constraints.\n- Cooperative objectives.\n- Coordination responsibilities.\n\nA distributed system must not be represented merely as a graph of named components. It must connect the graph to actual physical models.\n\n## 2.1 Separate physical coupling from information exchange\n\nThis distinction is fundamental.\n\nCreate separate, explicitly typed relationships.\n\n**Physical coupling** describes actual physical interaction:\n\n- Acoustic propagation between nodes.\n- Elastic wave transmission.\n- Mechanical connections.\n- Shared structures or substrates.\n- Electrical connections.\n- Thermal coupling.\n- Electromagnetic coupling where supported.\n- Near-field interactions where physically modeled.\n\n**Information exchange** describes the transmission of measurements, estimates, commands, or coordination messages:\n\n- Sensor measurements.\n- Local state estimates.\n- Target and objective information.\n- Control recommendations.\n- Configuration proposals.\n- Synchronization messages.\n- Health and fault notifications.\n\nA physical wave traveling between two nodes is not automatically an information message. A digital message sent between controllers is not automatically physical coupling.\n\nThe architecture must make both relationships visible and independently configurable.\n\nA system may have:\n- Physical coupling without digital communication.\n- Digital communication without meaningful physical coupling.\n- Both.\n- Neither, if nodes are independent.\n\nDo not conflate these cases.\n\n# 3. Physical coupling between distributed systems\n\nImplement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms.\n\nStart with acoustic coupling and reuse existing acoustic propagation infrastructure wherever possible.\n\nSupport, where the underlying solvers permit:\n\n- Direct acoustic propagation between nodes.\n- Reflection and scattering.\n- Transmission through intervening structures.\n- Resonant coupling.\n- Frequency-dependent transmission.\n- Phase relationships.\n- Interference.\n- Attenuation and dissipation.\n- Environmental propagation effects.\n- Delays and travel times.\n- Coupling through shared physical structures.\n\nExtend the architecture to elastic and mechanical coupling where existing capabilities support it.\n\nFor every physical connection, define:\n- Source and destination interfaces.\n- Coupling mechanism.\n- Geometry and propagation path.\n- Frequency dependence.\n- Directionality.\n- Attenuation.\n- Phase and delay.\n- Relevant boundary conditions.\n- Energy transfer.\n- Model fidelity.\n\nA coupling relationship must have a physical interpretation and, wherever possible, a quantitative model.\n\n## 3.1 Network-level wave propagation\n\nCreate a network-level representation of physical wave propagation.\n\nThe framework should be able to answer questions such as:\n\n- How much energy reaches each node?\n- Which nodes contribute to a focal region?\n- How do phase differences influence cooperative focusing?\n- Which paths dominate transmission?\n- Where does energy reflect or become dissipated?\n- How does changing one node's material state affect other nodes?\n- How do multiple nodes interfere?\n- Does a configuration improve the intended field distribution or simply move energy elsewhere?\n\nDo not assume that independent node responses can always be added without accounting for coupling.\n\nWhere a linear frequency-domain approximation is appropriate, support network relationships of the general form:\n\n\\[\n\\mathbf{y}(\\omega)\n=\n\\mathbf{H}_{\\mathrm{network}}(\\omega)\n\\mathbf{x}(\\omega)\n\\]\n\nThe network transfer operator must be constructed from the physical subsystem and coupling models, not from arbitrary user-supplied gains masquerading as physical behavior.\n\nFor coupled systems, account for feedback between nodes where applicable.\n\nWhere nonlinear or transient interactions invalidate a simple transfer-matrix approach, use the appropriate time-domain or coupled-system formulation.\n\nExplicitly report when a network-level result uses a reduced-order approximation rather than a fully coupled spatial simulation.\n\n# 4. Distributed sensing and local state estimation\n\nA cooperative system needs to understand its own state.\n\nImplement a reusable local sensing and state-estimation architecture.\n\nSupport:\n- Local pressure and acoustic measurements.\n- Displacement and acceleration.\n- Strain and stress measurements where available.\n- Temperature.\n- Electrical voltage and current.\n- Resonant frequency estimates.\n- Phase and amplitude measurements.\n- Material-state estimates.\n- Actuator position and status.\n- Node health and operating conditions.\n\nSensors must have realistic measurement characteristics.\n\nRepresent:\n- Sampling rate.\n- Measurement bandwidth.\n- Noise.\n- Resolution.\n- Bias.\n- Calibration.\n- Drift.\n- Latency.\n- Saturation.\n- Dropout and failure.\n- Uncertainty.\n\nSeparate true physical state from measured state and estimated state.\n\nA node must not have perfect knowledge of the entire network unless that information is actually available through a modeled communication or measurement process.\n\nWhere supported, integrate existing state-estimation techniques:\n- Kalman filtering.\n- Extended Kalman filtering.\n- Unscented Kalman filtering.\n- Other suitable estimation methods.\n\nDo not add an algorithm merely to expand a feature list. Each estimator must have a clearly defined state model, observation model, assumptions, and validation.\n\nAllow local estimates to be compared against the actual simulated state so estimation error can be measured.\n\n# 5. Distributed control and cooperative decision-making\n\nBuild a reusable architecture for local and network-level control.\n\nA distributed physical system should not require every decision to originate from a central controller.\n\nSupport several coordination architectures.\n\n**Centralized**\n- A central controller observes the network and issues commands.\n- Local nodes execute assigned actions.\n- Centralized coordination provides a useful baseline.\n\n**Hierarchical**\n- Local controllers manage individual nodes.\n- Regional controllers coordinate groups of nodes.\n- A supervisory controller manages system-wide objectives.\n\n**Decentralized**\n- Each node makes decisions using local measurements and permitted messages from neighboring nodes.\n- Nodes coordinate without relying on a continuously available central controller.\n\n**Hybrid**\n- Local autonomy operates continuously.\n- Higher-level coordination provides objectives and constraints.\n- A supervisory controller can intervene when necessary.\n\nThese must be actual execution models with different information and control dependencies, not merely different labels in a UI.\n\n## 5.1 Local control policies\n\nEach node should be able to operate using a defined local policy.\n\nExamples:\n- Maintain a target resonance.\n- Maximize local transmission within a frequency band.\n- Minimize reflection.\n- Maintain a desired phase relationship.\n- Reduce unwanted vibration.\n- Maintain a material state within operating limits.\n- Route energy toward a designated interface.\n- Suppress a local unwanted response.\n- Maintain a specified temperature or electrical condition.\n\nPolicies must declare:\n- Required measurements.\n- Required estimated state.\n- Available actuators.\n- Objective function.\n- Constraints.\n- Update rate.\n- Control law.\n- Communication dependencies.\n- Failure behavior.\n\nIntegrate the existing adaptive-control infrastructure rather than building an unrelated control framework.\n\n## 5.2 Cooperative objectives\n\nCreate system-level objectives that can be distributed across nodes.\n\nExamples:\n- Focus energy at a shared target.\n- Improve transmission along a selected route.\n- Suppress energy in a protected region.\n- Maintain a specified field distribution.\n- Maximize useful energy capture across multiple harvesting nodes.\n- Reduce unwanted resonant coupling.\n- Maintain a target frequency response.\n- Reconfigure a network to accommodate a changing environment.\n\nA cooperative objective must be measurable.\n\nFor example, an acoustic focusing objective might include:\n- Target-region pressure or intensity.\n- Focal-region size.\n- Sidelobe levels.\n- Unwanted-region exposure.\n- Energy delivered to the target.\n- Energy dissipated.\n- Control energy consumed.\n\nDo not treat an abstract optimization score as proof of physical performance.\n\n# 6. Physical communication and wave-mediated coordination\n\nThis is a particularly important capability.\n\nExplore the possibility of nodes communicating through the physical wave fields they already generate and receive.\n\nExamples include:\n- Acoustic signaling between nodes.\n- Mechanical vibration as a communication channel.\n- Resonant frequency signatures.\n- Phase-coded signals.\n- Amplitude-coded signals.\n- Frequency-selective signaling.\n- Modulated waveforms.\n- Physical responses that encode local state.\n\nBuild a reusable communication-channel abstraction that can model:\n\n- Signal generation.\n- Encoding.\n- Propagation.\n- Channel attenuation.\n- Interference.\n- Noise.\n- Delay.\n- Bandwidth.\n- Signal detection.\n- Decoding.\n- Error rate.\n- Communication energy.\n\nDistinguish physical communication from digital communication.\n\nA digital controller message can be used as a reference channel, but it must not be represented as a physical acoustic or mechanical communication mechanism.\n\nWhere a node uses the physical environment to communicate, the simulation must account for the actual wave channel.\n\nDo not claim that a system has developed emergent physical communication merely because two nodes exchange ordinary software messages.\n\n## 6.1 Communication protocols\n\nImplement a small set of reusable message types:\n\n- Measurement.\n- State estimate.\n- Synchronization.\n- Objective update.\n- Control proposal.\n- Configuration update.\n- Health status.\n- Fault notification.\n- Acknowledgment.\n\nSupport:\n- Message timestamps.\n- Sequence identifiers.\n- Expiration.\n- Delivery failure.\n- Duplicate handling.\n- Latency.\n- Packet loss where appropriate.\n- Stale information detection.\n\nKeep protocol design independent from the physical channel implementation.\n\nThis will allow the same distributed system to be studied using digital, acoustic, mechanical, or hybrid communication.\n\n# 7. Synchronization, timing, and coordination stability\n\nDistributed physical systems are sensitive to timing.\n\nImplement a reusable synchronization model.\n\nRepresent:\n- Local clocks.\n- Clock offset.\n- Clock drift.\n- Synchronization uncertainty.\n- Update intervals.\n- Communication latency.\n- Actuator response time.\n- Sensor acquisition time.\n- Physical propagation delay.\n\nSupport synchronized and asynchronous operation.\n\nInvestigate the consequences of imperfect synchronization for:\n- Cooperative focusing.\n- Phase-controlled interference.\n- Coupled resonator operation.\n- Distributed filtering.\n- Adaptive control.\n- Physical communication.\n\nFor phase-sensitive acoustic cooperation, calculate the effect of timing error on phase alignment.\n\nDo not assume ideal global time unless the simulation explicitly configures it.\n\n## 7.1 Network stability\n\nInvestigate stability at both local and network levels.\n\nSupport analysis of:\n- Local controller stability.\n- Coupled-system stability.\n- Synchronization stability.\n- Delayed feedback.\n- Oscillatory coordination.\n- Loss of communication.\n- Control saturation.\n- Unstable configuration transitions.\n\nWhere mathematical assumptions permit, use eigenvalue analysis, linearized models, or appropriate stability criteria.\n\nFor nonlinear systems, distinguish local stability results from global claims.\n\nThe application must identify cases where stability has not been established.\n\n# 8. Cooperative field-programmable materials\n\nIntegrate the Field-Programmable Constitutive Material System into distributed operation.\n\nEach node may contain material regions with independently controlled constitutive states.\n\nThe system should be able to coordinate these regions across multiple nodes.\n\nExamples:\n- One node changes local stiffness to alter wave transmission.\n- Another adjusts anisotropy to redirect propagation.\n- A third modifies damping to suppress an unwanted response.\n- A fourth changes its resonant configuration to improve energy capture.\n\nThese changes must follow the actual modeled physical mechanisms.\n\nThe control chain must remain explicit:\n\n\\[\n\\text{Control input}\n\\rightarrow\n\\text{Material internal state}\n\\rightarrow\n\\text{Constitutive response}\n\\rightarrow\n\\text{Physical network response}\n\\]\n\nDo not directly map a controller command to an arbitrary wave-field modification.\n\nInclude:\n- Material switching time.\n- Hysteresis.\n- Energy required for state changes.\n- Electrical or other control energy.\n- Thermal effects.\n- Material limits.\n- Reversibility.\n- Fatigue or degradation where modeled.\n- Uncertainty in material response.\n\nInvestigate whether coordinated material-state changes can improve network-level performance compared with independently optimized nodes.\n\nThis should be one of the principal research questions of the milestone.\n\n# 9. Fault tolerance, resilience, and graceful degradation\n\nA distributed system should be studied under imperfect conditions.\n\nImplement fault models for:\n- Sensor failure.\n- Actuator failure.\n- Node shutdown.\n- Communication loss.\n- Delayed information.\n- Stale measurements.\n- Material-state failure.\n- Reduced actuator authority.\n- Local controller instability.\n- Physical coupling degradation.\n\nSupport:\n- Fault detection.\n- Fault isolation.\n- Node health assessment.\n- Local fallback operation.\n- Reconfiguration around failed nodes.\n- Degraded but safe operating modes.\n- Recovery and reconnection.\n\nA network should be able to answer:\n\n- Can the objective still be achieved if one node fails?\n- Which nodes are critical?\n- How much performance is lost?\n- Can remaining nodes compensate?\n- What additional control energy is required?\n- Does the system become unstable during recovery?\n\nDistinguish simulated fault tolerance from verified physical reliability.\n\nDo not claim that a system is fault tolerant simply because it can remove a node from a graph.\n\nThe remaining network must be recalculated using its actual physical and control models.\n\n# 10. Distributed optimization and emergent system behavior\n\nExtend the existing optimization infrastructure to support distributed objectives.\n\nSupport:\n- Centralized optimization as a baseline.\n- Distributed optimization where mathematically appropriate.\n- Hierarchical optimization.\n- Local objective decomposition.\n- Multiobjective tradeoffs.\n- Communication-constrained optimization.\n- Robust optimization.\n- Uncertainty-aware optimization.\n- Reconfiguration planning.\n\nAllow comparison of:\n- Independent node optimization.\n- Centralized network optimization.\n- Cooperative decentralized optimization.\n\nMeasure:\n- Objective quality.\n- Convergence.\n- Computation time.\n- Communication overhead.\n- Control energy.\n- Sensitivity to initial conditions.\n- Sensitivity to uncertainty.\n- Robustness to node failure.\n\nDo not assume that a distributed optimizer will always outperform a centralized one.\n\nReport when decentralized optimization is slower, less accurate, or unable to converge.\n\n## 10.1 Emergent behavior\n\nCreate a carefully defined framework for investigating emergent behavior.\n\nA system-level behavior may be considered emergent when the collective response cannot be adequately understood by considering isolated node behavior alone.\n\nExamples:\n- Cooperative focusing.\n- Collective suppression of a frequency band.\n- Distributed resonant response.\n- Adaptive redistribution of energy.\n- Self-organized phase relationships.\n- Network-level reconfiguration.\n\nDo not use the term emergence as marketing language.\n\nFor every claimed emergent effect, provide:\n- The local rules.\n- The physical coupling.\n- The communication assumptions.\n- The initial conditions.\n- The observed collective result.\n- A comparison against isolated-node behavior.\n- A reproducible test.\n\n# 11. Network-level energy accounting\n\nExtend energy accounting to distributed physical systems.\n\nThe framework must distinguish:\n\n**Physical energy**\n- Energy entering the network.\n- Energy transferred between nodes.\n- Energy stored in nodes.\n- Energy delivered to useful targets.\n- Energy dissipated in materials.\n- Energy lost during propagation.\n- Energy reflected or radiated out of the modeled boundary.\n\n**Control and coordination energy**\n- Sensor energy where relevant.\n- Actuator energy.\n- Electrical material-control energy.\n- Communication energy.\n- Computation energy when included in the system boundary.\n- Energy consumed during synchronization.\n- Energy consumed during reconfiguration.\n\n**Recovered energy**\n- Recovered mechanical energy.\n- Electrical energy harvested.\n- Energy returned through regenerative actuation where modeled.\n\nPrevent double-counting energy transferred between nodes.\n\nDefine clear system boundaries and reporting intervals.\n\nA system that delivers more energy to a target but consumes substantially more control energy must not automatically be described as more efficient.\n\nReport:\n- Gross useful energy.\n- Control overhead.\n- Net useful energy where the accounting boundary supports it.\n- Total losses.\n- Stored energy changes.\n- Conservation residual.\n- Efficiency under an explicitly defined boundary.\n\n# 12. Distributed physical intelligence and learning\n\nEstablish an architecture that can accommodate more sophisticated adaptive behavior without prematurely introducing unsupported artificial intelligence claims.\n\nSupport a progression of control sophistication:\n\n1. Fixed local control rules.\n2. State-dependent local control.\n3. Cooperative rule-based coordination.\n4. Model-based predictive control.\n5. Optimization-driven adaptation.\n6. Learning-based policies where suitable training and validation data exist.\n\nEvery policy must declare:\n- Inputs.\n- Outputs.\n- State dependencies.\n- Training or calibration requirements.\n- Operating envelope.\n- Constraints.\n- Failure behavior.\n- Validation status.\n\nWhere learning-based approaches are introduced, compare them against deterministic baselines.\n\nDo not use a black-box policy when a validated physical or mathematical model is sufficient.\n\nDo not call a network intelligent simply because it contains an AI component.\n\nThe scientific contribution is the interaction of physical systems, local state, communication, and coordinated behavior.\n\n# 13. Distributed Physical Systems Studio\n\nCreate a dedicated workspace for constructing and investigating distributed physical systems.\n\nThe workspace should integrate naturally with existing RESONANT project and simulation workflows.\n\n## 13.1 Network editor\n\nProvide a visual editor that allows users to:\n\n- Add physical nodes.\n- Define node types.\n- Position nodes in space.\n- Connect physical interfaces.\n- Define communication channels.\n- Configure coupling models.\n- Assign local sensors and actuators.\n- Define local controllers.\n- Create network-level objectives.\n- Configure environmental conditions.\n- Configure timing and synchronization.\n- Set node operating states.\n\nClearly distinguish physical connections from information connections.\n\nProvide filtering and visibility controls so complex networks remain understandable.\n\n## 13.2 Node inspection\n\nSelecting a node should expose:\n- Geometry.\n- Materials.\n- Internal state.\n- Constitutive configuration.\n- Sensor data.\n- Actuator state.\n- Local controller.\n- Local objective.\n- Communication status.\n- Physical coupling.\n- Energy balance.\n- Model fidelity.\n\nUsers should be able to inspect the node without losing the network-level context.\n\n## 13.3 Network operation\n\nProvide controls to:\n- Initialize.\n- Start.\n- Pause.\n- Step.\n- Resume.\n- Stop.\n- Reset.\n- Introduce faults.\n- Change environmental conditions.\n- Modify objectives.\n- Reconfigure nodes.\n- Compare operating strategies.\n\nFor time-dependent simulations, distinguish physical simulation time from wall-clock execution time.\n\n## 13.4 Network analysis\n\nProvide network-level views of:\n- Physical connectivity.\n- Information connectivity.\n- Coupling strength.\n- Signal paths.\n- Propagation delay.\n- Node health.\n- Synchronization.\n- Energy transfer.\n- Objective performance.\n- Fault impact.\n\nThe workspace must remain usable for both small research models and larger distributed systems.\n\n# 14. Scientific visualization\n\nIntegrate the distributed framework with the Universal Scientific Visualization Engine.\n\nProvide coordinated visualizations for:\n\n**Physical network**\n- Three-dimensional node arrangement.\n- Physical coupling paths.\n- Information channels.\n- Directionality and propagation delay.\n- Node operating state.\n\n**Wave-field behavior**\n- Pressure fields.\n- Particle velocity.\n- Phase relationships.\n- Interference.\n- Energy propagation.\n- Focal regions.\n- Reflection and scattering.\n\n**Material state**\n- Spatially varying constitutive state.\n- Programmable stiffness and anisotropy.\n- Material orientation where physically meaningful.\n- Switching and transition history.\n- Control-field distributions.\n\n**Distributed control**\n- Local control outputs.\n- Objective convergence.\n- State estimates.\n- Communication latency.\n- Synchronization error.\n- Fault propagation and recovery.\n\n**Energy accounting**\n- Node-level energy balances.\n- Inter-node transfer.\n- Network-level Sankey diagrams.\n- Control overhead.\n- Useful output.\n- Losses and residuals.\n\nProvide synchronized timelines and linked inspection.\n\nUsers should be able to select a node and see its local state in the context of the full network.\n\nDo not represent information flow as physical energy flow or vice versa.\n\nAll visualizations must be driven by actual simulation results.\n\n# 15. Experimental Laboratory integration\n\nDistributed physical systems must be testable against real measurements.\n\nExtend the Experimental Laboratory so users can:\n\n- Import measurements from multiple physical nodes.\n- Associate measurements with network nodes and interfaces.\n- Align timestamps.\n- Estimate synchronization offsets.\n- Compare local measurements with predicted states.\n- Compare network-level field predictions with measured results.\n- Calibrate node-specific parameters.\n- Evaluate communication-channel models.\n- Assess coupling-model accuracy.\n- Identify discrepancies between isolated and coupled models.\n\nSupport measurement uncertainty, calibration history, provenance, and independent validation.\n\nWhere multiple physical nodes have been measured, preserve the identity and timing of each measurement source.\n\nDo not merge asynchronous measurements into a fictional synchronized dataset without recording the alignment method and uncertainty.\n\nCreate explicit validation reports for:\n- Individual node behavior.\n- Physical coupling.\n- Communication behavior.\n- Cooperative system performance.\n\n# 16. Reference application \u2014 Cooperative Acoustic Network CAN-1\n\nImplement a substantial reference application:\n\n**CAN-1 \u2014 Cooperative Acoustic Network**\n\nThe purpose is to demonstrate multiple spatially separated acoustic nodes cooperating to achieve a shared acoustic field objective.\n\nThis must be a reusable, parameterized study, not a hardcoded presentation.\n\n## 16.1 Physical configuration\n\nCreate a network of at least four independently identifiable acoustic nodes.\n\nEach node should contain a configurable combination of:\n- Acoustic interface.\n- Resonant structure.\n- Field-programmable material region, where supported.\n- Local sensor.\n- Local actuator or controllable boundary.\n- Local control policy.\n- Communication interface.\n\nArrange the nodes in a spatial environment with an explicitly defined target region.\n\nThe environment must support meaningful acoustic propagation between nodes.\n\n## 16.2 Required experiments\n\nImplement at least these experiments.\n\n**Experiment A \u2014 Independent operation**\n\nEach node operates independently.\n\nMeasure:\n- Local performance.\n- Network-wide field distribution.\n- Energy delivered to the target.\n- Unwanted field regions.\n- Total energy losses.\n\nThis establishes the baseline.\n\n**Experiment B \u2014 Centralized coordination**\n\nA central controller coordinates the nodes to improve the shared objective.\n\nCompare the resulting field against independent operation.\n\n**Experiment C \u2014 Decentralized cooperation**\n\nNodes coordinate using local information and permitted communication with neighboring nodes.\n\nMeasure:\n- Objective performance.\n- Convergence.\n- Communication overhead.\n- Sensitivity to latency.\n- Sensitivity to information loss.\n\n**Experiment D \u2014 Material-state cooperation**\n\nWhere the available FPCM models support it, allow nodes to change local constitutive states to alter the network's collective response.\n\nDemonstrate the actual chain from control input to material state to physical response.\n\nCompare against an equivalent system with fixed material states.\n\n**Experiment E \u2014 Fault and recovery**\n\nDisable one node or introduce a communication failure.\n\nMeasure:\n- Degradation.\n- Recovery behavior.\n- Reconfiguration.\n- Additional control effort.\n- Final objective performance.\n\n**Experiment F \u2014 Synchronization sensitivity**\n\nIntroduce clock offset, drift, and communication delay.\n\nMeasure how synchronization errors affect cooperative field behavior.\n\n## 16.3 Quantitative results\n\nEvery experiment must report measurable outcomes.\n\nInclude:\n- Target-region pressure or intensity.\n- Focal-region dimensions where applicable.\n- Field uniformity or concentration.\n- Sidelobe levels.\n- Unwanted-region exposure.\n- Frequency response.\n- Energy delivered to the target.\n- Energy dissipated.\n- Control overhead.\n- Network-level conservation residual.\n- Communication latency.\n- Synchronization error.\n- Optimization convergence.\n- Fault-recovery performance.\n\nUse actual solver outputs.\n\nDo not hardcode desired outcomes into the reference application.\n\nIf a particular experiment cannot yet be supported by a validated physical model, mark it as deferred rather than substituting an invented result.\n\n# 17. Demo Studio \u2014 Demo U: A Cooperative Physical Network\n\nCreate a flagship Demo Studio presentation:\n\n**Demo U \u2014 A Cooperative Physical Network**\n\nThe presentation should demonstrate the transition from isolated physical nodes to coordinated distributed behavior.\n\nSuggested sequence:\n\n1. Introduce the four-node acoustic network.\n2. Inspect each node's physical construction and local capabilities.\n3. Run independent operation.\n4. Display the resulting field.\n5. Introduce centralized coordination.\n6. Show the improvement or tradeoff in network-level performance.\n7. Switch to decentralized coordination.\n8. Show the local information available to each node.\n9. Introduce communication latency.\n10. Demonstrate the effect of imperfect synchronization.\n11. Enable field-programmable material behavior where supported.\n12. Show the actual material-state changes and their effect on propagation.\n13. Disable one node.\n14. Demonstrate fault detection and recovery.\n15. Compare energy accounting across operating strategies.\n16. Present the final network-level analysis.\n\nThe demo must use the actual CAN-1 reference application and its real simulation results.\n\nUse the existing Demo Studio's presentation timeline, camera system, scientific visualization, annotations, and video-production infrastructure.\n\nDo not build a separate demonstration engine.\n\nThe presentation should make the central idea clear:\n\n**The network's collective physical behavior is more capable than the isolated behavior of its individual components.**\n\nBut only claim improvements demonstrated by the actual results.\n\n# 18. Automation and programmatic interfaces\n\nExpose the distributed physical systems framework through the existing automation architecture.\n\nProvide reusable APIs and MCP tools for:\n\n- Creating a distributed physical system.\n- Adding and configuring nodes.\n- Defining physical couplings.\n- Defining information channels.\n- Configuring sensors and actuators.\n- Assigning local control policies.\n- Defining cooperative objectives.\n- Configuring synchronization.\n- Running distributed simulations.\n- Introducing faults.\n- Comparing coordination strategies.\n- Inspecting node states.\n- Inspecting network state.\n- Retrieving energy accounting.\n- Retrieving validation results.\n- Exporting reproducible studies.\n\nKeep API behavior consistent with existing RESONANT services.\n\nDo not expose UI-only operations as the only way to use the new capability.\n\n# 19. Numerical integrity and model fidelity\n\nThis milestone introduces additional complexity because local models, physical coupling, communication, and control all interact.\n\nEstablish explicit numerical and scientific safeguards.\n\nFor every model, identify:\n- Governing equations.\n- Assumptions.\n- Boundary conditions.\n- Spatial resolution.\n- Temporal resolution.\n- Solver method.\n- Coupling method.\n- Stability constraints.\n- Convergence criteria.\n- Model fidelity.\n- Known limitations.\n\nFor coupled transient simulations, investigate:\n- Time-step compatibility.\n- Coupling stability.\n- Numerical energy drift.\n- Synchronization of subsystem solvers.\n- Propagation-delay accuracy.\n- Accumulated approximation error.\n\nFor frequency-domain network models, document assumptions about linearity, stationarity, and coupling.\n\nProvide independent checks against simpler analytical or reduced-order models where possible.\n\nUse appropriate convergence tests and conservation checks.\n\nA visually impressive result is not sufficient evidence of a correct distributed simulation.\n\n# 20. Testing requirements\n\nAdd comprehensive tests across the new architecture.\n\n## Core tests\n\n- Node identity and lifecycle.\n- Physical network construction.\n- Information network construction.\n- Separation of physical and informational relationships.\n- Coupling-model behavior.\n- Node state propagation.\n- Local sensing.\n- State estimation.\n- Local controller operation.\n- Cooperative objectives.\n- Synchronization.\n- Communication latency.\n- Message loss and stale information.\n- Fault detection.\n- Recovery.\n- Distributed optimization.\n- Energy accounting.\n- Model-fidelity reporting.\n\n## Physics tests\n\n- Acoustic propagation between nodes.\n- Phase-sensitive interference.\n- Coupled resonator behavior.\n- Frequency-dependent coupling.\n- Material-state-dependent propagation.\n- Conservation across connected nodes.\n- Isolated-node versus coupled-network comparisons.\n\nUse analytical solutions and independently constructed reference cases wherever possible.\n\n## Integration tests\n\n- Four-node CAN-1 construction.\n- Independent operation.\n- Centralized coordination.\n- Decentralized coordination.\n- Material-state cooperation.\n- Fault recovery.\n- Synchronization sensitivity.\n- Energy accounting.\n- Experimental Laboratory data association.\n- Automation and MCP operations.\n- Demo U execution.\n\n## GUI tests\n\nTest:\n- Network creation.\n- Node editing.\n- Connection creation.\n- Physical versus informational connection display.\n- Node inspection.\n- Local and global objectives.\n- Simulation controls.\n- Network analysis.\n- Fault injection.\n- Visualization synchronization.\n- Save and reload.\n\n## Regression tests\n\nRun all relevant existing tests.\n\nDo not weaken or delete existing tests to make the new implementation pass.\n\nInvestigate the known flaky cancellation test `Jobs/RunningJobIsCancelledPromptly` if it affects the full test suite.\n\n# 21. Documentation and engineering governance\n\nCreate or update:\n\n- Distributed Physical Systems architecture documentation.\n- Physical coupling model documentation.\n- Information-channel documentation.\n- Distributed control architecture.\n- Synchronization and timing documentation.\n- Fault-tolerance documentation.\n- Model-fidelity documentation.\n- CAN-1 reference application documentation.\n- Demo U documentation.\n- API and MCP documentation.\n- Numerical validation report.\n- Test coverage report.\n\nUpdate:\n- `IMPLEMENTATION_STATUS.md`\n- `DEMO_CATALOG.md`\n- Relevant architecture indexes.\n- Feature coverage documentation.\n- Relevant user documentation.\n\nCreate the required:\n- ADR.\n- WORK record.\n- VER evidence record.\n\nFollow the existing request, ticket, and evidence conventions.\n\nDo not invent request identifiers. Use the project's established intake and allocation process.\n\n# 22. Implementation strategy\n\nWork in carefully staged increments.\n\n**Stage 1 \u2014 Architecture and physical network foundation**\n- Complete reconnaissance.\n- Define node and network abstractions.\n- Separate physical and informational relationships.\n- Establish physical coupling interfaces.\n- Implement basic network construction and persistence.\n\n**Stage 2 \u2014 Coupled physical models**\n- Implement acoustic coupling.\n- Connect existing acoustic solvers.\n- Establish network-level field calculation.\n- Validate energy transfer and phase behavior.\n\n**Stage 3 \u2014 Local sensing and control**\n- Implement sensor and state-estimation abstractions.\n- Integrate local controllers.\n- Implement centralized and decentralized coordination.\n- Add timing and communication models.\n\n**Stage 4 \u2014 FPCM integration**\n- Connect material-state control to distributed operation.\n- Implement cooperative material-state experiments.\n- Validate constitutive and wave-field consequences.\n\n**Stage 5 \u2014 Resilience and optimization**\n- Implement fault models.\n- Implement recovery strategies.\n- Add distributed optimization and performance comparisons.\n- Add network-level energy accounting.\n\n**Stage 6 \u2014 Workspace and visualization**\n- Build the Distributed Physical Systems Studio.\n- Integrate network editing and inspection.\n- Implement coordinated visualizations.\n- Add reproducible experiment management.\n\n**Stage 7 \u2014 CAN-1 and Demo U**\n- Complete the reference application.\n- Run all required experiments.\n- Produce validated quantitative reports.\n- Build Demo U using existing Demo Studio infrastructure.\n\n**Stage 8 \u2014 Validation and completion**\n- Run core, GUI, integration, CMake, and CTest validation.\n- Run relevant audits.\n- Complete the full T2 completion gate.\n- Update all records and documentation.\n- Commit and push completed work according to repository conventions.\n\nIf the full milestone cannot be completed in one implementation cycle, preserve the staged architecture and report exactly what is complete, what remains, and what is deferred.\n\nDo not claim completion based on a partial implementation.\n\n# 23. Definition of done\n\nThis milestone is complete only when:\n\n1. RESONANT has a reusable Distributed Physical Systems Framework.\n2. Physical coupling and information exchange are modeled separately.\n3. Multiple independently identifiable physical nodes can be constructed.\n4. Nodes can interact through actual modeled physical mechanisms.\n5. Local sensing and state estimation are represented explicitly.\n6. Centralized and decentralized coordination can be compared.\n7. Communication latency and synchronization errors affect results where relevant.\n8. Field-programmable material states can participate in cooperative behavior where supported.\n9. Faults can be introduced and their physical and operational consequences evaluated.\n10. Network-level energy accounting is implemented.\n11. Distributed optimization can be evaluated against appropriate baselines.\n12. The Distributed Physical Systems Studio is functional.\n13. The CAN-1 reference application runs reproducibly.\n14. Demo U uses real CAN-1 simulation results.\n15. Automation and MCP interfaces expose the major capabilities.\n16. Numerical and physical validation is documented.\n17. Tests pass, including the relevant T2 completion gate.\n18. Documentation, ADR, WORK, and VER records are complete.\n19. Implementation status and demo coverage are accurate.\n20. The work is committed and pushed according to project conventions.\n\n# 24. Scientific and architectural principles\n\nThroughout this milestone, preserve these principles:\n\n- Physical coupling is not the same as software communication.\n- Local knowledge is not global knowledge.\n- A distributed system is not automatically decentralized.\n- Coordination does not guarantee improved performance.\n- Physical waves must obey the modeled propagation physics.\n- Material-state changes must follow real constitutive mechanisms.\n- Synchronization errors and delays must have consequences.\n- Energy transferred between nodes must not be counted twice.\n- Fault tolerance must be demonstrated through recalculated physical behavior.\n- Emergent behavior must be reproducible and quantitatively demonstrated.\n- Simulation, measurement, and experimental validation must remain distinguishable.\n- Model limitations must be visible to the user.\n\nDo not introduce unnecessary external dependencies.\n\nDo not create placeholder controls that appear functional but have no meaningful implementation.\n\nDo not substitute a graph visualization for physical network simulation.\n\nDo not hide reduced-order approximations behind polished presentation.\n\nThe objective is not to make RESONANT appear more sophisticated. It is to make its underlying engineering capabilities more sophisticated.\n\n---\n\n# Final vision\n\nRESONANT has progressed from designing individual wave fields to engineering materials that can change their constitutive behavior, structures that can reconfigure themselves, and physical networks that can process information.\n\nThis milestone introduces a new scale of engineering.\n\nWe are now designing collections of physical systems that can sense their environments, understand their local conditions, communicate, adapt, and cooperate.\n\nA single node may be limited. A coordinated network can exhibit capabilities that no individual node possesses.\n\nThe deeper question is no longer simply how to control a physical structure.\n\nIt is:\n\n**How do we engineer a collection of physical systems whose interactions allow the entire network to behave as one coordinated, adaptive physical intelligence?**\n\nBuild the scientific and engineering foundation that allows RESONANT to investigate that question rigorously.\n",
+  "file": "requests/inbox/2026-11-28-prompt-38-distributed-physical-req-chat-20261128-173.md",
+  "attachments": [],
+  "context": "User: 'add and process in order' (sent while REQ-CHAT-20261128-004 was in progress). Queued after Prompt 37 (REQ-CHAT-20261128-163..172). Processed as its 8 implementation stages (section 22), each its own request; this one carries the full statement and stage 1 (the audit, the dependency map, node and network abstractions, physical coupling separate from information exchange, persistence). Builds on the acoustic solvers, Prompt 34's control and estimation, Prompt 35's programmable structures, the field-programmable materials (-153..162), the physical-computing framework (-143..152, -163..172), the accounting, the laboratory and Demo Studio; CAN-1 and Demo U. The flaky cancellation test it mentions was fixed by REQ-CHAT-20261128-003 (ADR-000231).",
+  "text_sha256": "0c292b52855fc393266468212daac01977f96f95d2cedd3ef597b0f9f9a66cfc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, capabilities, capability, objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the next major engineering capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the next major engineering capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The next step is to make these capabilities work together across multiple physically distinct systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A distributed physical system goes further: multiple networks must coordinate their behavior, exchange information, respond to local conditions, and collectively achieve an objective that no individua"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each can alter its local response, but the overall objective requires cooperation: one node receives a signal, another redirects it, a third suppresses an unwanted frequency, and others adapt their co"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The system should be able to determine how these nodes should cooperate, what information they need, how their physical coupling affects one another, and whether their combined behavior actually achie"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build this as a reusable architectural capability, not a one-off acoustic demonstration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build this as a reusable architectural capability, not a one-off acoustic demonstration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build this as a reusable architectural capability, not a one-off acoustic demonstration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implementing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Before implementing anything, perform a thorough audit of the current RESONANT architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect and document the existing capabilities relevant to this milestone:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect and document the existing capabilities relevant to this milestone:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Physical Computational Systems Framework."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization and inverse design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify reusable models, services, data structures, solvers, visualization components, and existing limitations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an explicit dependency map showing how the new capability uses the existing architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "new capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an explicit dependency map showing how the new capability uses the existing architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable architecture for modeling collections of interacting physical subsystems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable architecture for modeling collections of interacting physical subsystems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The framework must represent a distributed system as a collection of independently identifiable physical nodes connected through explicitly modeled physical and informational relationships."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Local objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Cooperative objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create separate, explicitly typed relationships."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Target and objective information."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "make both relationships visible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must make both relationships visible and independently configurable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must make both relationships visible and independently configurable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Start with acoustic coupling and reuse existing acoustic propagation infrastructure wherever possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support, where the underlying solvers permit:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the architecture to elastic and mechanical coupling where existing capabilities support it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the architecture to elastic and mechanical coupling where existing capabilities support it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a network-level representation of physical wave propagation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The framework should be able to answer questions such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The framework should be able to answer questions such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "added",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not assume that independent node responses can always be added without accounting for coupling."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable local sensing and state-estimation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable local sensing and state-estimation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 4,
+        "body": 189
+      },
+      "BUG": {
+        "head": 0,
+        "body": 30
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 24
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 9
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 1
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 25
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 42
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 5
+      }
+    },
+    "evidence_total": 329,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000145"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:58:58.849136+00:00",
+    "by": "agent-dev-20261129232431-8704f6",
+    "gates": [
+      {
+        "work": "WORK-000145",
+        "at": "2026-11-30T08:58:48.834018+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "be62067f19efff87d99ed451da8dd8bdba00ac3f1ba394c0beecb83bafb29e54",
+        "test_runs": [
+          "20261130T035337-1349876"
+        ]
+      }
+    ]
+  }
+}

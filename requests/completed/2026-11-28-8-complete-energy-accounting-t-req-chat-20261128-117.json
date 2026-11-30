@@ -1,0 +1,193 @@
+{
+  "request_id": "REQ-CHAT-20261128-117",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:58-05:00",
+  "created_utc": "2026-11-28T16:51:58+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 8. Complete energy accounting\n\nThis is a mandatory core feature.\n\nRESONANT must calculate a complete energy ledger across the device.\n\nDefine the control volume and its boundaries before calculating efficiency.\n\nTrack, where supported:\n\n- Incident acoustic energy.\n- Reflected acoustic energy.\n- Transmitted acoustic energy.\n- Absorbed acoustic energy.\n- Mechanical energy transferred into the resonator.\n- Stored mechanical energy.\n- Mechanical dissipation.\n- Piezoelectric conversion.\n- Electrical energy delivered to the load.\n- Electrical energy retained in modeled storage.\n- Electrical losses.\n- Residual numerical imbalance.\n\nInternal energy transfers must not be double-counted as additional energy sources.\n\nThe application must distinguish:\n\n- Energy.\n- Power.\n- Energy density.\n- Power density.\n- Instantaneous values.\n- Time-averaged values.\n- Integrated values over a defined interval.\n\nFor a transient simulation, calculate energy over a consistent time interval.\n\nFor harmonic steady-state simulations, calculate average power using the correct RMS or cycle-averaged quantities.\n\n## 8.1 Efficiency definitions\n\nDo not display a single unlabeled efficiency percentage.\n\nProvide clearly defined metrics, including where calculable:\n\n**Acoustic capture efficiency**\n\n\\[\n\\eta_{\\mathrm{capture}} =\n\\frac{P_{\\mathrm{mechanical\\ input}}}\n{P_{\\mathrm{incident\\ acoustic}}}\n\\]\n\n**Electromechanical conversion efficiency**\n\n\\[\n\\eta_{\\mathrm{conversion}} =\n\\frac{P_{\\mathrm{electrical\\ output}}}\n{P_{\\mathrm{mechanical\\ input}}}\n\\]\n\n**Overall useful efficiency**\n\n\\[\n\\eta_{\\mathrm{overall}} =\n\\frac{P_{\\mathrm{useful\\ electrical}}}\n{P_{\\mathrm{incident\\ acoustic}}}\n\\]\n\nThe precise numerator and denominator must correspond to the actual control-volume boundaries and modeled losses.\n\nIf a term cannot be calculated reliably, mark the metric unavailable rather than substituting an estimate without disclosure.\n\n## 8.2 Conservation diagnostics\n\nImplement automated checks for:\n\n- Energy imbalance.\n- Missing energy pathways.\n- Double-counted transfers.\n- Inconsistent simulation intervals.\n- Unit mismatches.\n- Unphysical negative dissipation.\n- Numerical instability.\n\nDisplay the residual as both an absolute quantity and a normalized quantity where meaningful.\n\nSet acceptance tolerances based on the solver, discretization, and numerical method. Do not invent a universal tolerance that every model must satisfy.\n\nA model that fails its conservation checks must not be presented as a validated design result.\n\n# 10. Bandwidth and operating environment\n\nA practical energy harvester must work under a defined operating environment.\n\nProvide a frequency-response study covering the user-selected operating range.\n\nDisplay:\n\n- Incident acoustic power.\n- Mechanical response.\n- Piezoelectric output.\n- Electrical load power.\n- Overall efficiency.\n- Resonant frequencies.\n- Useful operating bandwidth.\n- Performance degradation away from resonance.\n\nSupport comparison of:\n\n1. A single tuned resonator.\n2. Multiple tuned resonators.\n3. Coupled resonators.\n4. Metamaterial-assisted configurations.\n\nWhere a bandwidth metric is reported, define its threshold and measurement basis.\n\nFor example, a user-selected fraction of peak electrical output may define a useful operating band. Do not use a bandwidth number without identifying the threshold.\n\nThe application should help answer an important engineering question:\n\n**Is the device a narrowband resonant collector, or has the architecture meaningfully expanded its useful operating range?**\n\n---\n\n# 11. Multi-device arrays\n\nExtend the design to arrays of energy harvesters.\n\nSupport configurations such as:\n\n- Linear arrays.\n- Planar arrays.\n- Repeated unit-cell arrays.\n- Multiple resonators with different tuning frequencies.\n- Spatially distributed harvesters.\n\nWhere the acoustic model supports it, calculate mutual acoustic interactions, interference, and shadowing.\n\nWhere mechanical or electrical coupling is modeled, include those interactions explicitly.\n\nDo not assume independent outputs can always be added. The model must account for interactions that materially affect the result.\n\nProvide array-level metrics:\n\n- Total incident energy.\n- Total useful electrical output.\n- Per-element output.\n- Spatial output distribution.\n- Array efficiency.\n- Mass and volume.\n- Variation between elements.\n\nThis capability should be architecturally reusable for future engineered acoustic surfaces and distributed energy-capture structures.",
+  "file": "requests/inbox/2026-11-28-8-complete-energy-accounting-t-req-chat-20261128-117.md",
+  "attachments": [],
+  "context": "Step 4 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Energy accounting and analysis. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "31c3364dfeca1341e3f07c322ef427b039ba632f7874a1f9ed0096fc80bc1eb9",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: feature",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is a mandatory core feature."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide clearly defined metrics, including where calculable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement automated checks for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a frequency-response study covering the user-selected operating range."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Performance",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Performance degradation away from resonance."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support comparison of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the design to arrays of energy harvesters."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurations such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "added",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not assume independent outputs can always be added."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide array-level metrics:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This capability should be architecturally reusable for future engineered acoustic surfaces and distributed energy-capture structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This capability should be architecturally reusable for future engineered acoustic surfaces and distributed energy-capture structures."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 10
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 20,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000144"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:49:56.649468+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000144",
+        "at": "2026-11-30T08:49:56.359315+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "490e1a09d9db299254e9e95af45fde3201d4771f5879921ea29bbef1b64ae833",
+        "test_runs": [
+          "20261130T034104-1229641"
+        ]
+      }
+    ]
+  }
+}
