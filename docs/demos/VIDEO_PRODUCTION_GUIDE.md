@@ -45,7 +45,7 @@ program explicitly; the value `none` switches it off.
 | `frames/video-frames.txt` | which frame the video shows when |
 | `narration/NNN-<step>.wav` | each narrated step's clip |
 | `sounds/NNN-<n>.wav` | a step's other sounds (supplied material, copied) |
-| `<demo id>.srt` | the narration as SubRip subtitles on the video's clock |
+| `narration.srt` | the narration as SubRip subtitles on the video's clock, under a name players do not load by themselves (the narration is already in the picture) |
 
 **What is in a frame.** The window as the application drew it: the 3D
 viewport, the plots, tables and numerical panels that are on screen, the

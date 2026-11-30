@@ -188,8 +188,12 @@ narration is not spoken.
   never a supplied file. A computed sound that the run did not write fails its
   step.
 - **Subtitles.** A recording, and any run that follows its narration, writes
-  `<demo id>.srt` (SubRip) beside the video: each narration from when it
-  began to when it ended. A recorded tour writes `<tour id>.srt`.
+  `narration.srt` (SubRip) beside the video: each narration from when it
+  began to when it ended. A recorded tour writes one for the whole tour. The
+  file is never named after the video. A player such as VLC loads
+  `<id>.srt` or `<id>.subtitles.srt` beside `<id>.mp4` by itself, and would
+  draw the narration a second time, large, over the picture that already
+  shows it.
 - **Notes.** Presenter notes may come in parts (talking points, explanation,
   key results, warnings, suggested narration duration). They are shown to the
   presenter in Demo Studio and behind **Notes** in the presenter bar, and are

@@ -70,6 +70,7 @@ const std::vector<Reference>& registry()
     {"simulation", "em.analytical", "EmAntennas.ThinDipoleImpedanceAndPatternMatchTheClassicalValues", "closed-form", "", "induced-EMF dipole impedance 73.08 + j42.51 ohm, directivities"},
     {"simulation", "em.yee", "EmYee.PECCylinderScatteringMatchesTheSeriesSolutionAndConvergesWithRefinement", "closed-form", "", "Bessel/Hankel series of a PEC cylinder"},
     {"multiscale", "rve.thermal-conductivity", "MultiscaleDerivations.TheArrangementNotTheFractionSetsTheConductivity", "closed-form", "", "layered RVE: exact series and parallel conductivities"},
+    {"multiscale", "rve.elastic-stiffness", "MultiscaleElastic.TheStiffnessOfALaminateIsTheBackusAverageOfTheLibrarysValues", "closed-form", "", "layered cell: the Backus average of the stiffness"},
     {"multiscale", "atomistic.elastic-constants", "Atomistic.ElasticConstantsObeyCauchyAndGiveKittelsBulkModulus", "independent-implementation", "", "bulk modulus from brute-force lattice sums; Kittel's value"},
     {"multiscale", "atomistic.md-nve", "Atomistic.NveDynamicsConservesEnergyWithTheTimeStepSquared", "closed-form", "", "equipartition (mean temperature half the initial) besides energy conservation with dt^2"},
     {"functional", "em.cavity.rectangular", "FunctionalExamples.MicrowaveCavityMatchesTheClosedFormsAndLosses", "closed-form", "", "TE101 frequency, wall Q and fill Q"},
@@ -106,6 +107,7 @@ const std::vector<Reference>& registry()
     {"conversion", "conversion.electric-bell-spatial", "ElectricBellSpatial.TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel", "independent-implementation", "", "the reduced-order chain at the same place in its own resonance; the beam formulas sigma = E c M / EI and p b L^4 / 8 EI; the narrow-beam and plate bounds of the first resonance; the fields against the terminal voltage and charge"},
     {"conversion", "coupling.surface-radiation.fdtd", "SurfaceRadiation.APulsatingSphereMatchesTheClosedFormInAmplitudePhaseAndPower", "closed-form", "", "the pulsating sphere j w rho a^2 U e^{-jk(r-a)}/(r(1 + jka)) and its power 2 pi a^2 rho c U^2 (ka)^2/(1 + (ka)^2); in the same file the oscillating sphere -j rho c U cos(theta) h1(kr)/h1'(ka) with its null, and the rigid wall's doubling of a pulsating hemisphere"},
     {"conversion", "conversion.hand-bell", "HandBell.TheRevolvedMeshRingsLikeAThinRing", "closed-form", "", "a thin ring's in-plane flexural modes w_n^2 = E I n^2 (n^2 - 1)^2 / (rho A R^4 (n^2 + 1)) for the revolved mesh and its eigensolver; the rigid-wall Hertz contact time 2.87 (m^2 / (R E*^2 v0))^(1/5) and the strike's energy balance (HandBell.TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor)"},
+    {"conversion", "conversion.energy-harvester", "EnergyHarvesterResponse.TheCollectorAndTheCantileverResonateTogetherNotAtTheirOwnFrequencies", "closed-form", "", "the product of the coupled undamped frequencies w1^2 w2^2 = wH^2 k/m by hand; the hand bell's cavity chain steady state to 1e-9 (EnergyHarvesterResponse.BehindTheHelmholtzResonatorItIsTheCavityChainsSteadyState) and the transient settling on the steady state to 1 %"},
     {"coupling", "mechanics.structure-to-acoustic.rayleigh", "MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis", "closed-form", "", "baffled piston far field rho omega^2 w A/(2 pi r)"},
     {"material-state", "mechanics.j2.point", "Plasticity.ElasticThenHardeningAgainstTheBilinearLaw", "closed-form", "", "the bilinear law written in the test; tangent E H/(E+H)"},
     {"material-state", "mechanics.j2.bar", "Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress", "closed-form", "", "the analytic two-segment bar P(u), first yield and residual displacement"},
@@ -220,7 +222,7 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
         for (const auto& k : computing::kinds(section))
             if (k.status == "implemented")
                 offered["computing"].insert(std::string(computing::toString(section)) + "." + k.id);
-    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell", "conversion.electric-bell-spatial", "coupling.surface-radiation.fdtd", "conversion.hand-bell"};
+    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell", "conversion.electric-bell-spatial", "coupling.surface-radiation.fdtd", "conversion.hand-bell", "conversion.energy-harvester"};
 
     const std::set<std::string> tests = testsInThisBinary();
     std::map<std::string, const Reference*> byKey;

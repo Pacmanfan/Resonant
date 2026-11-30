@@ -19,6 +19,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include <array>
 #include <optional>
 #include <string>
 #include <vector>
@@ -33,6 +34,37 @@ struct ProcessKind {
 };
 const std::vector<ProcessKind>& processKinds();
 const ProcessKind* findProcessKind(const std::string& id);
+
+// The constraints a process description may state (REQ-CHAT-20261128-103,
+// RES-FAM-047): each with its unit and what it limits. Values are the
+// architecture's, with their source; none is given here.
+struct ConstraintKey {
+    std::string key, unit;
+    std::string type;  // number, list, flag
+    std::string title, meaning;
+};
+const std::vector<ConstraintKey>& constraintKeys();
+const ConstraintKey* findConstraintKey(const std::string& key);
+
+// A process as it is described: what it states with its source, what its kind
+// would have it state and it does not, and what is wrong with the description
+// (a key that is no constraint, a value of the wrong type or sign, a build
+// direction that is not a direction).
+struct ProcessDescription {
+    std::string process, kind, category;
+    nlohmann::json stated = nlohmann::json::array();        // [{key, value, unit, title}]
+    std::vector<std::string> notStated;                     // constraints of its kind it does not state: not assessed
+    std::vector<Issue> issues;
+    std::string source;                                     // where its values come from, when stated
+    nlohmann::json buildDirection;                          // [x, y, z] in the object's frame, when stated
+    nlohmann::json toJson() const;
+};
+ProcessDescription describeProcess(const Process& process);
+// Errors and warnings of the processes' descriptions; called by validate().
+void validateProcesses(const Architecture& architecture, std::vector<Issue>& out);
+
+// The build direction a process states (parameters.buildDirection), as a unit vector.
+std::optional<std::array<double, 3>> buildDirectionOf(const Process& process);
 
 // A residual stress at an interface (computed by the lamination analysis from the
 // process temperature), passed in so that this module needs no mechanics.
