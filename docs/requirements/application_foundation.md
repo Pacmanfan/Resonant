@@ -17,7 +17,7 @@ in Debug and Release, with compiler warnings enabled and none suppressed for
 Resonant's own code, and launches. Subsystems are separate modules: core
 (foundation, scene, geometry, materials, commands, project, simulation),
 render, app. The core data model does not depend on Qt or OpenGL.
-*Verification:* suites `core`, `app`, `cmake` (`tools/verify_cmake_build.sh`), `layering` (`tools/check_layering.py`).
+*Verification:* suites `core`, `app`, `cmake` (`tools/verify_cmake_build.sh`; tier t3 and periodically on master, ADR-000277), `layering` (`tools/check_layering.py`).
 
 ### RES-APP-002 — Workspace
 

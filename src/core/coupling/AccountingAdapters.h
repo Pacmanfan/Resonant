@@ -18,6 +18,7 @@
 //   materialStateLedger  a material-state run's work, stored energy by form, dissipation, latent
 //                        heat, entropy and the hysteron check
 
+#include "fdtd/StructureExperiment.h"
 #include "accounting/AccountingLedger.h"
 #include "electromagnetics/LayeredMedia.h"
 #include "oscillators/LumpedNetwork.h"
@@ -50,5 +51,11 @@ Result<accounting::Ledger> evolutionLedger(const nlohmann::json& evolution);
 Result<accounting::Ledger> radiationLedger(const em::LayeredSolution& solution, double area, int points, double tolerance);
 // `temperature`: the temperature of an isothermal mechanical model's surroundings (K), for its entropy.
 Result<accounting::Ledger> materialStateLedger(const nlohmann::json& run, double temperature = 293.15);
+
+// The energy of a plane-wave pulse through a finite structure in the full-wave solver (RES-META-025): the
+// incident wave, the reflected and transmitted waves, the heat of the fluids' attenuation, the lumped
+// resonators (what they hold and what their resistance dissipated) and the field between the measuring
+// planes, per metre of depth. The audit's residual is the ledger's stated numerical error.
+Result<accounting::Ledger> fullWaveLedger(const fdtd::PlaneWaveSpectrum& experiment, const std::string& title);
 
 }  // namespace resonant::coupling

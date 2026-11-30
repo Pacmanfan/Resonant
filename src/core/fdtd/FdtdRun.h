@@ -46,6 +46,7 @@ struct Problem {
     std::vector<GridSource> sources;
     std::vector<ProbeSpec> probes;
     std::vector<GridResonator> resonators;  // lumped resonators coupled to cells (CPU backend only)
+    std::vector<EnergyBox> energyBoxes;     // boxes whose energy balance is audited (CPU backend only)
     long steps = 0;
     Recording recording;
 };
@@ -78,6 +79,16 @@ struct RunOutput {
     // (n + 1/2) dt), and at the end the energy stored and the energy dissipated in the resistance.
     std::vector<std::vector<double>> resonatorFlow;
     std::vector<double> resonatorEnergy, resonatorDissipated;
+    // Audited boxes, in the order of the problem: the energy stored in each at the energy sample times, the
+    // cumulative terms at the end, and the largest |residual| seen at a sample time.
+    struct BoxRecord {
+        std::string label;
+        std::vector<double> stored;
+        EnergyAudit audit;
+        double finalStored = 0.0;
+        double largestResidual = 0.0;
+    };
+    std::vector<BoxRecord> energyBoxes;
     double peakPressure = 0.0;                      // largest |p| seen in the region at a sampled instant
     double elapsedSeconds = 0.0;
     double cellUpdatesPerSecond = 0.0;
