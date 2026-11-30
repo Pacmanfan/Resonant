@@ -339,6 +339,28 @@ struct Reference {
     std::string note;
 };
 
+// --- multiscale transfer (REQ-CHAT-20261128-102, RES-FAM-046) -----------------------------------
+
+// The mapping between a detailed model and the effective description derived from
+// it and assigned to a region: what was homogenized, by which method, in which
+// state of the model (its key), what was assigned, and how valid the homogenized
+// description is there. Kept so that the effective description can be traced back
+// and so that a changed detailed model makes it stale.
+struct Transfer {
+    std::string id;
+    std::string source;      // the feature or region whose explicit model was homogenized
+    std::string sourceKind;  // feature, region
+    std::string property;    // elastic, thermal
+    std::string method;      // the derivation or solver
+    std::string modelKey;    // the content key of the voxel model it came from
+    std::string region;      // the region the effective description was assigned to
+    std::vector<std::string> assigned;  // the material fields that hold it
+    std::string validity;    // the verdict of the scale-separation assessment
+    nlohmann::json summary = nlohmann::json::object();  // effective values, resolution, reliability, uncertainty
+    std::string date;
+    std::string note;
+};
+
 // --- the architecture ---------------------------------------------------------------------------
 
 struct Architecture {
@@ -367,6 +389,9 @@ struct Architecture {
     // only when present.
     std::string level;
     std::vector<Reference> references;
+    // Effective descriptions derived from detailed models and assigned to regions
+    // (REQ-CHAT-20261128-102). Written only when present.
+    std::vector<Transfer> transfers;
     std::string provenance = "unstated";
     std::string note;
 

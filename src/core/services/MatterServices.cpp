@@ -810,6 +810,15 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         if (!report)
             return invalid(report.message(), "options");
         out = report.value();
+    } else if (operation == "scale-separation" || operation == "finite-cells" || operation == "transfer") {
+        auto report = operation == "scale-separation" ? coupling::scaleSeparationOf(a.value(), s_.project(), options)
+                      : operation == "finite-cells"   ? coupling::finiteCellStudy(a.value(), s_.project(), options)
+                                                      : coupling::transferPlan(a.value(), s_.project(), options);
+        if (!report)
+            return invalid(report.message(), "options");
+        out = report.value();
+    } else if (operation == "transfers") {
+        out = coupling::transferStatus(a.value(), s_.project());
     } else if (operation == "hierarchy") {
         auto w = workspace(s_.project());
         if (!w)
@@ -837,7 +846,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers"};
     return ops;
 }
 

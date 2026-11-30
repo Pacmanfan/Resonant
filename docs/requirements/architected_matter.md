@@ -810,3 +810,61 @@ compositions (RES-FAM-008). Not provided: effective magnetic permeability and
 dynamic (frequency-dependent) effective properties of an explicit cell; wave
 structures have their own analyses (RES-META-015, -016).
 *Verification:* `MatterServices.AFeaturesCellIsHomogenizedAndComparedWithItsFamilysRelation`.
+
+### RES-FAM-045 — The validity of every homogenized description
+
+A homogenized description comes with an assessment of the separation of
+scales it rests on. Each criterion gives its ratio, the thresholds it was held
+against and a status (satisfied, marginal, violated, not assessed):
+- the wavelength of the excitation over the cell size;
+- the cells across the smallest dimension of the component;
+- the excitation frequency over the first resonance of the cell;
+- the grading length over the cell size;
+- the contrast of the phases, and the anisotropy of the effective property
+  (what a scalar would discard);
+- whether the structure is the periodic one the cell stands for.
+
+The verdict is the worst assessed criterion. A criterion whose input is not
+known is not assessed, and says what is missing: the validity is then not
+established. Classical local homogenization is not assumed valid near a
+resonance of the cell or when the wave resolves the cell: both are reported
+as invalid, with the reason. The thresholds are conventions and are stated
+with the result. Every assessment says what an infinite periodic model leaves
+out: boundary layers, a finite number of cells, surface effects, defects and
+localized modes.
+
+The cell size and the periodicity are read from the feature, and the
+component size from its host region's extent where that gives one. Each input
+states where it came from.
+
+How far a finite block of cells is from the periodic medium is computed: the
+apparent conductivity of N x N x N cells under the uniform-gradient and the
+uniform-flux conditions, beside the periodic value, with the share of cells
+at a surface.
+*Verification:* `ScaleSeparation.*`; `MatterTransfer.TheValidityOfAHomogenizedCellWhereItIsUsed`, `MatterTransfer.AFiniteBlockOfCellsLiesBetweenItsTwoApparentValuesAndTheGapClosesWithTheCount`.
+
+### RES-FAM-046 — The multiscale transfer, from the cell to the component and back
+
+The transfer of an effective description to a region is a documented path:
+1. a detailed model is defined (a feature's family cell, or a region's RVE);
+2. it is solved at that scale;
+3. effective properties are derived (RES-FAM-044);
+4. their validity where they will be used and their reliability are assessed;
+5. they are assigned to a region as computed material fields, with the
+   provenance homogenized, in a new revision of the architecture
+   (RES-FAM-032);
+6. the component-scale analyses read those fields (RES-FAM-021);
+7. a place of the component is returned to the detailed model: the
+   macroscopic gradient found there is applied to the cell, and its local
+   fields are given (RES-FAM-043).
+
+The mapping is kept in a transfer record: the source, the property, the
+method, the content key of the detailed model, the region, the fields that
+hold what was assigned, the verdict of the validity assessment and a summary
+of the result with its reliability. A transfer is current while the detailed
+model is unchanged, and is reported stale otherwise.
+
+A description whose validity assessment is invalid is not transferred, unless
+that is explicitly accepted. The plan of a transfer changes nothing: it is
+accepted by deriving a revision, and the source architecture stays as it was.
+*Verification:* `MatterTransfer.FromACellToAnEffectiveRegionToAComponentAnalysisAndBack` (the three-dimensional conduction through the wall against the series sum with the transferred k_zz, and the cell's mean flux under the gradient found there); `MatterServices.AnEffectiveDescriptionIsTransferredOnlyAsAnAcceptedRevision`.
