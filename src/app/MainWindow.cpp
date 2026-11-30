@@ -27,6 +27,8 @@
 #include "ElectricBellPanel.h"
 #include "AdaptiveController.h"
 #include "AdaptivePanel.h"
+#include "PhysicalComputingController.h"
+#include "PhysicalComputingPanel.h"
 #include "LaboratoryController.h"
 #include "LaboratoryPanel.h"
 #include "MatterController.h"
@@ -127,6 +129,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui_->menuPanels->addAction(ui_->accountingDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->electricBellDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->adaptiveDock->toggleViewAction());
+    ui_->menuPanels->addAction(ui_->physicalComputingDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->laboratoryDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->matterDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->pythonConsoleDock->toggleViewAction());
@@ -180,6 +183,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectAccounting();
     connectElectricBell();
     connectAdaptive();
+    connectPhysicalComputing();
     connectLaboratory();
     connectMatter();
     connectAutomation();
@@ -214,6 +218,7 @@ MainWindow::MainWindow(QWidget* parent)
     tabifyDockWidget(ui_->materialScalesDock, ui_->materialStateDock);
     tabifyDockWidget(ui_->materialStateDock, ui_->accountingDock);
     tabifyDockWidget(ui_->accountingDock, ui_->adaptiveDock);
+    tabifyDockWidget(ui_->adaptiveDock, ui_->physicalComputingDock);
     tabifyDockWidget(ui_->accountingDock, ui_->laboratoryDock);
     tabifyDockWidget(ui_->accountingDock, ui_->electricBellDock);
     tabifyDockWidget(ui_->laboratoryDock, ui_->matterDock);
@@ -675,6 +680,17 @@ AccountingPanel& MainWindow::accountingPanel()
 AdaptivePanel& MainWindow::adaptivePanel()
 {
     return *ui_->adaptivePanel;
+}
+
+PhysicalComputingPanel& MainWindow::physicalComputingPanel()
+{
+    return *ui_->physicalComputingPanel;
+}
+
+void MainWindow::connectPhysicalComputing()
+{
+    physicalComputing_ = new PhysicalComputingController(controller_, this);
+    ui_->physicalComputingPanel->setController(physicalComputing_);
 }
 
 void MainWindow::connectAdaptive()

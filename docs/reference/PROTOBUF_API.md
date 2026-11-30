@@ -30,7 +30,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
-- [PhysicalComputingService](#physicalcomputingservice) (2 methods)
+- [PhysicalComputingService](#physicalcomputingservice) (9 methods)
 - [ProjectService](#projectservice) (8 methods)
 - [ResonanceService](#resonanceservice) (1 method)
 - [ResultsService](#resultsservice) (4 methods)
@@ -327,11 +327,18 @@ Optimization problems, runs and their recording in the project.
 
 ## PhysicalComputingService
 
-Physical information processing (Prompt 36): designs of physical systems that process information through waves, resonance and coupling. The task is stated apart from the device; every result names its computation class (physical, simulated, reduced-order, digital, hybrid). Describing and validating read and change nothing of the project, and no method substitutes a digital computation for a physical simulation.
+Physical information processing (Prompt 36): designs of physical systems that process information through waves, resonance and coupling. The task is stated apart from the device; every result names its computation class (physical, simulated, reduced-order, digital, hybrid). Designs can be kept in the project; runs read and change nothing of it, and no method substitutes a digital computation for a physical simulation.
 
 | Method | Request | Response | Description |
 |---|---|---|---|
+| `DeletePhysicalComputingDesign` | `DeletePhysicalComputingDesignRequest` | `DeletePhysicalComputingDesignResponse` | Removes a stored design (one undoable step); an unknown id is refused. |
 | `DescribePhysicalComputing` | `DescribePhysicalComputingRequest` | `DescribePhysicalComputingResponse` | The catalog of physical computing with an example design. |
+| `GetPhysicalComputingResult` | `GetPhysicalComputingResultRequest` | `GetPhysicalComputingResultResponse` | The result of a finished job. |
+| `GetPhysicalComputingViews` | `GetPhysicalComputingViewsRequest` | `GetPhysicalComputingViewsResponse` | The views of a result: curves from its own numbers and the pipeline of the operation's stages. |
+| `ListPhysicalComputingDesigns` | `ListPhysicalComputingDesignsRequest` | `ListPhysicalComputingDesignsResponse` | The designs kept in the project (extension physical-computing). |
+| `RunPhysicalComputing` | `RunPhysicalComputingRequest` | `RunPhysicalComputingResponse` | Runs a request and returns its result; nothing of the project changes. A request a backend does not execute is refused. |
+| `SetPhysicalComputingDesign` | `SetPhysicalComputingDesignRequest` | `SetPhysicalComputingDesignResponse` | Keeps a valid design in the project, replacing the one with the same id (one undoable step). |
+| `StartPhysicalComputingJob` | `StartPhysicalComputingJobRequest` | `StartPhysicalComputingJobResponse` | Runs a request as a job (progress and cancellation as every job); its result is kept in the session. |
 | `ValidatePhysicalComputingDesign` | `ValidatePhysicalComputingDesignRequest` | `ValidatePhysicalComputingDesignResponse` | Validates a design against the catalog and itself; a document that is not a design is refused. |
 
 ## ProjectService
@@ -1356,6 +1363,20 @@ Deletes objects with their children, in one undoable step.
 | `expected_revisions` | repeated `DeleteObjectsRequest.ExpectedRevisionsEntry` | object id -> expected revision (optional per object) |
 
 ### DeleteObjectsResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### DeletePhysicalComputingDesignRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `design_id` | `string` |  |
+
+### DeletePhysicalComputingDesignResponse
 
 | Field | Type | Description |
 |---|---|---|
@@ -2543,6 +2564,34 @@ field: empty for the geometry, or one of the view's fields (see the matter capab
 | `header` | `ResponseHeader` |  |
 | `object` | `SceneObject` |  |
 
+### GetPhysicalComputingResultRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `result_id` | `string` |  |
+
+### GetPhysicalComputingResultResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `document` | `google.protobuf.Struct` |  |
+
+### GetPhysicalComputingViewsRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `result` | `google.protobuf.Struct` | A result of RunPhysicalComputing or of a job (format resonant.physical-computing-result). |
+
+### GetPhysicalComputingViewsResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `views` | `google.protobuf.Struct` | {"views": [{"id", "title", "xLabel", "xUnit", "yLabel", "yUnit", "curves", "markers", ...}], "pipeline": [{"stage", "meaning", "views"}]}: plot data from the result's own numbers. |
+
 ### GetPhysicalSystemRequest
 
 | Field | Type | Description |
@@ -3187,6 +3236,19 @@ Requests and responses of the laboratory (REQ-CHAT-20261126-023, RES-LAB-017). T
 | `header` | `ResponseHeader` |  |
 | `runs` | repeated `OptimizationRunSummary` |  |
 
+### ListPhysicalComputingDesignsRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### ListPhysicalComputingDesignsResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `designs` | repeated `google.protobuf.Struct` |  |
+
 ### ListPhysicalSystemsRequest
 
 | Field | Type | Description |
@@ -3795,6 +3857,20 @@ How a result was produced (docs/reference/PROTOBUF_API.md "Provenance").
 | `header` | `ResponseHeader` |  |
 | `job` | `Job` |  |
 
+### RunPhysicalComputingRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `spec` | `google.protobuf.Struct` | {"kind": operation / benchmark / compare / topology / transition / characterize / field, "design" (inline) or "designId" (stored), and the kind's fields (the catalog's "requests"). |
+
+### RunPhysicalComputingResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` | Format resonant.physical-computing-result: the request, the design's content key and the result, whose physical and reference parts carry their computation records. |
+
 ### SaveAccountingRecordRequest
 
 | Field | Type | Description |
@@ -4024,6 +4100,22 @@ The definition (format resonant.electric-bell) with an id.
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### SetPhysicalComputingDesignRequest
+
+A valid design (it is validated as ValidatePhysicalComputingDesign validates it); its id names it.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `design` | `google.protobuf.Struct` |  |
+
+### SetPhysicalComputingDesignResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### SetPhysicalSystemRequest
 
 | Field | Type | Description |
@@ -4196,6 +4288,20 @@ Starts a problem's run as a job; the run is recorded in the project when it comp
 | `max_evaluations` | `int32` |  |
 
 ### StartOptimizationResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `job` | `Job` |  |
+
+### StartPhysicalComputingJobRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `spec` | `google.protobuf.Struct` |  |
+
+### StartPhysicalComputingJobResponse
 
 | Field | Type | Description |
 |---|---|---|

@@ -2,7 +2,9 @@ syntax = "proto3";
 package resonant.v1;
 
 import "google/protobuf/struct.proto";
+import "resonant/v1/common/jobs.proto";
 import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
 
 message DescribePhysicalComputingRequest { RequestHeader header = 1; }
 message DescribePhysicalComputingResponse {
@@ -30,14 +32,69 @@ message ValidatePhysicalComputingDesignResponse {
   google.protobuf.Struct result = 2;
 }
 
+message ListPhysicalComputingDesignsRequest { RequestHeader header = 1; }
+message ListPhysicalComputingDesignsResponse { ResponseHeader header = 1; repeated google.protobuf.Struct designs = 2; }
+
+// A valid design (it is validated as ValidatePhysicalComputingDesign validates it); its id names it.
+message SetPhysicalComputingDesignRequest { RequestHeader header = 1; google.protobuf.Struct design = 2; }
+message SetPhysicalComputingDesignResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeletePhysicalComputingDesignRequest { RequestHeader header = 1; string design_id = 2; }
+message DeletePhysicalComputingDesignResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message RunPhysicalComputingRequest {
+  RequestHeader header = 1;
+  // {"kind": operation | benchmark | compare | topology | transition | characterize | field,
+  //  "design" (inline) or "designId" (stored), and the kind's fields (the catalog's "requests").
+  google.protobuf.Struct spec = 2;
+}
+message RunPhysicalComputingResponse {
+  ResponseHeader header = 1;
+  // Format resonant.physical-computing-result: the request, the design's content key and the
+  // result, whose physical and reference parts carry their computation records.
+  google.protobuf.Struct result = 2;
+}
+
+message StartPhysicalComputingJobRequest { RequestHeader header = 1; google.protobuf.Struct spec = 2; }
+message StartPhysicalComputingJobResponse { ResponseHeader header = 1; Job job = 2; }
+
+message GetPhysicalComputingResultRequest { RequestHeader header = 1; string result_id = 2; }
+message GetPhysicalComputingResultResponse { ResponseHeader header = 1; google.protobuf.Struct document = 2; }
+
+message GetPhysicalComputingViewsRequest {
+  RequestHeader header = 1;
+  // A result of RunPhysicalComputing or of a job (format resonant.physical-computing-result).
+  google.protobuf.Struct result = 2;
+}
+message GetPhysicalComputingViewsResponse {
+  ResponseHeader header = 1;
+  // {"views": [{"id", "title", "xLabel", "xUnit", "yLabel", "yUnit", "curves", "markers", ...}],
+  //  "pipeline": [{"stage", "meaning", "views"}]}: plot data from the result's own numbers.
+  google.protobuf.Struct views = 2;
+}
+
 // Physical information processing (Prompt 36): designs of physical systems that process
 // information through waves, resonance and coupling. The task is stated apart from the
 // device; every result names its computation class (physical, simulated, reduced-order,
-// digital, hybrid). Describing and validating read and change nothing of the project, and no
-// method substitutes a digital computation for a physical simulation.
+// digital, hybrid). Designs can be kept in the project; runs read and change nothing of it,
+// and no method substitutes a digital computation for a physical simulation.
 service PhysicalComputingService {
   // The catalog of physical computing with an example design.
   rpc DescribePhysicalComputing(DescribePhysicalComputingRequest) returns (DescribePhysicalComputingResponse);
   // Validates a design against the catalog and itself; a document that is not a design is refused.
   rpc ValidatePhysicalComputingDesign(ValidatePhysicalComputingDesignRequest) returns (ValidatePhysicalComputingDesignResponse);
+  // The designs kept in the project (extension physical-computing).
+  rpc ListPhysicalComputingDesigns(ListPhysicalComputingDesignsRequest) returns (ListPhysicalComputingDesignsResponse);
+  // Keeps a valid design in the project, replacing the one with the same id (one undoable step).
+  rpc SetPhysicalComputingDesign(SetPhysicalComputingDesignRequest) returns (SetPhysicalComputingDesignResponse);
+  // Removes a stored design (one undoable step); an unknown id is refused.
+  rpc DeletePhysicalComputingDesign(DeletePhysicalComputingDesignRequest) returns (DeletePhysicalComputingDesignResponse);
+  // Runs a request and returns its result; nothing of the project changes. A request a backend does not execute is refused.
+  rpc RunPhysicalComputing(RunPhysicalComputingRequest) returns (RunPhysicalComputingResponse);
+  // Runs a request as a job (progress and cancellation as every job); its result is kept in the session.
+  rpc StartPhysicalComputingJob(StartPhysicalComputingJobRequest) returns (StartPhysicalComputingJobResponse);
+  // The result of a finished job.
+  rpc GetPhysicalComputingResult(GetPhysicalComputingResultRequest) returns (GetPhysicalComputingResultResponse);
+  // The views of a result: curves from its own numbers and the pipeline of the operation's stages.
+  rpc GetPhysicalComputingViews(GetPhysicalComputingViewsRequest) returns (GetPhysicalComputingViewsResponse);
 }

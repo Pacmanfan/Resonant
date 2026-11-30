@@ -8,6 +8,7 @@
 #pragma once
 
 #include "acoustics/FieldGrid.h"
+#include "computing/PhysicalComputing.h"
 #include "foundation/Transform.h"
 #include "materials/Material.h"
 #include "multiphysics/PhysicalSystem.h"
@@ -778,7 +779,27 @@ public:
     // result that lists its issues.
     Outcome<nlohmann::json> validate(const CallContext& c, const nlohmann::json& design);
 
+    // REQ-CHAT-20261128-149, RES-PHC-038, RES-PHC-039: designs kept in the project extension
+    // "physical-computing" (setting and deleting are single undoable steps; a stored design is
+    // valid), requests (coupling/ComputingRequests.h) run in the calling thread or as a job with
+    // cancellation, their results, and their views (plot data and the pipeline of stages).
+    Outcome<nlohmann::json> designs(const CallContext& c);
+    Outcome<Mutation> setDesign(const CallContext& c, const nlohmann::json& design);
+    Outcome<Mutation> deleteDesign(const CallContext& c, const std::string& id);
+    // request: {"kind", "design" (inline) or "designId" (stored), ...}.
+    Outcome<nlohmann::json> run(const CallContext& c, const nlohmann::json& request);
+    Outcome<JobView> start(const CallContext& c, const nlohmann::json& request);
+    Outcome<nlohmann::json> result(const CallContext& c, const std::string& resultId);
+    // {"views": [...], "pipeline": [...]} of a result of run or start.
+    Outcome<nlohmann::json> views(const CallContext& c, const nlohmann::json& result);
+
+    static constexpr const char* kExtension = "physical-computing";
+    static constexpr const char* kResultKind = "physical-computing";
+
 private:
+    Result<computing::PhysicalComputingDesign> designOf(const nlohmann::json& request) const;
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
     Session& s_;
 };
 

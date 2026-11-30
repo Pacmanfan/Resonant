@@ -1,0 +1,52 @@
+{
+ "work": "WORK-000142",
+ "runs": [
+  {
+   "at": "2026-11-30T09:13:31.139992+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000142",
+   "request": "2026-11-28-12-physical-information-proces-req-chat-20261128-149.md",
+   "request_id": "REQ-CHAT-20261128-149",
+   "request_fingerprint": "86dc91485a0fdd0cb4c3a03a50f58feb81491a872aad21861887c9fd4244d2a8",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_physical_computing_api.py",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/PhysicalComputingController.cpp",
+    "src/app/PhysicalComputingController.h",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/app/PhysicalComputingPanel.h",
+    "src/app/forms/MainWindow.ui",
+    "src/app/forms/PhysicalComputingPanel.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingViews.cpp",
+    "src/core/coupling/ComputingViews.h",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_physical_computing_panel.cpp",
+    "tests/core/test_computing_requests.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261130T033309-1159331",
+    "20261130T040753-1483284"
+   ],
+   "evidence": [
+    "VER-000147"
+   ],
+   "head": "be5ae260de0b0ca16e079e1698fa81785cb9f077",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "42 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

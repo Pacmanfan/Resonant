@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>PhysicalComputingPanel</class>
+ <widget class="QWidget" name="PhysicalComputingPanel">
+  <layout class="QVBoxLayout" name="layout">
+   <item>
+    <layout class="QHBoxLayout" name="designRow">
+     <item><widget class="QComboBox" name="designCombo"><property name="toolTip"><string>The designs kept in the project</string></property></widget></item>
+     <item><widget class="QPushButton" name="exampleButton"><property name="text"><string>Example</string></property></widget></item>
+     <item><widget class="QPushButton" name="validateButton"><property name="text"><string>Validate</string></property></widget></item>
+     <item><widget class="QPushButton" name="saveButton"><property name="text"><string>Keep</string></property></widget></item>
+     <item><widget class="QPushButton" name="deleteButton"><property name="text"><string>Delete</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <widget class="QWidget" name="designTab">
+      <attribute name="title"><string>Design</string></attribute>
+      <layout class="QVBoxLayout" name="designLayout">
+       <item><widget class="QLabel" name="designHint"><property name="text"><string>Operations, physical network, encodings, excitations, readouts, references and benchmarks of one design (JSON, checked against the catalog)</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="designText"/></item>
+       <item><widget class="QListWidget" name="issuesList"/></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="runTab">
+      <attribute name="title"><string>Run</string></attribute>
+      <layout class="QVBoxLayout" name="runLayout">
+       <item>
+        <layout class="QHBoxLayout" name="runRow">
+         <item><widget class="QComboBox" name="kindCombo"/></item>
+         <item><widget class="QPushButton" name="runButton"><property name="text"><string>Run</string></property></widget></item>
+         <item><widget class="QComboBox" name="viewCombo"/></item>
+        </layout>
+       </item>
+       <item><widget class="QPlainTextEdit" name="requestText"><property name="maximumHeight"><number>120</number></property></widget></item>
+       <item><widget class="PlotWidget" name="plot"/></item>
+       <item><widget class="QLabel" name="noteLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="resultText"><property name="readOnly"><bool>true</bool></property><property name="maximumHeight"><number>140</number></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="provenanceTab">
+      <attribute name="title"><string>Provenance</string></attribute>
+      <layout class="QVBoxLayout" name="provenanceLayout">
+       <item><widget class="QPlainTextEdit" name="provenanceText"><property name="readOnly"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>PlotWidget</class><extends>QWidget</extends><header>PlotWidget.h</header><container>0</container></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

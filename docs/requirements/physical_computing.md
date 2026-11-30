@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..035`
+**Owner of:** `RES-PHC-001..039`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -437,3 +437,44 @@ displacements it was derived for; no contact, no distributed modes) and claims a
 memory only where the states, the loop and the noise test show them. No computational advantage
 is claimed because a response is nonlinear or complex.
 *Verification:* the characterization's statement and the operations' records (reduced-order, with their omitted effects).
+
+### RES-PHC-036 — Requests as one entry for every client
+
+Every computation of physical computing is a request of one kind - operation, benchmark,
+compare, topology, transition, characterize, field - with its fields, on an inline design or one
+kept in the project (REQ-CHAT-20261128-149). Unknown kinds and fields are refused. A result
+(format `resonant.physical-computing-result`) repeats its request and the design's content key.
+*Verification:* `ComputingRequests.EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused`.
+
+### RES-PHC-037 — Views from the result's own numbers
+
+The views of a result are plot data built from its numbers only (the application's line-plot
+model): the combined output with each input's part, the decoded value against the digital
+reference, requested and realized weights, the error; transfer magnitude and phase with the
+second-order reference and the peaks; the convolution against its digital counterpart; pulses and
+states; a transition's envelope with its markers; a nonlinear loop. A pipeline lists the
+operation's stages - input, physical field, network state, measured output, decoded result,
+digital reference, error - with the views of each. The wave field of a free-field configuration is
+computed on a plane by the acoustic field evaluator for the encoded inputs and handed to the
+visualization engine as a dataset; nothing is drawn that a solver did not produce.
+*Verification:* `ComputingRequests.ViewsComeFromTheResultAndTheFieldFromTheSolver`.
+
+### RES-PHC-038 — The service, the automation API and MCP
+
+PhysicalComputingService keeps designs in the project extension `physical-computing` (setting
+and deleting are single undoable steps; a stored design is valid), runs requests in the calling
+thread or as jobs with the existing progress and cancellation, returns a job's result and the
+views of a result. The methods are in the protobuf contract (documented), the Python client and
+MCP. No method substitutes a digital computation for a physical simulation: a request a backend
+does not execute is refused.
+*Verification:* `PhysicalComputingService.DesignsAreKeptRequestsRunAndJobsFinish`, `python/tests/test_physical_computing_api.py`.
+
+### RES-PHC-039 — The Physical Computing Studio
+
+The Physical Computing Studio (**Panels > Physical Computing Studio**) is the workspace: a design
+started from the catalog's example, validated with each issue's place, kept in the project and
+found again; requests of every kind run on it; the views of the result in the operation's order;
+the computation records of the physical and the digital parts; the provenance (content keys,
+configuration, request). It is one panel of the main window, with the help page
+`concepts.physical-computing`.
+*Verification:* `PhysicalComputingPanelTest.TheExampleIsValidatedRunAndDrawnFromItsOwnNumbers`, `PhysicalComputingPanelTest.ADesignIsKeptInTheProjectAndARefusedRequestShowsNothing`.
