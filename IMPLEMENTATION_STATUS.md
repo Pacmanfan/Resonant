@@ -854,7 +854,12 @@ prepared, 4 not implemented.
 | Particle encodings: colour, size, opacity by density, direction, trails, display limit (RES-VIS-027) | 1 | density opacity counts neighbours on a uniform bin grid |
 | The instanced particle layer: sphere impostors, discs, points, streaks, trails, GPU-timed draws (RES-VIS-028) | 2 | not yet chosen from the existing panels (Part XIX); performance measured in Part XVI |
 | Particle inspection and ray picking (RES-VIS-029) | 1 | picking tests every particle of the view |
-| Streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-017..032) |
+| Streamlines (RK4, Dormand-Prince 5(4)), seeds, termination reasons, time of flight (RES-VIS-030) | 1 | point location on meshes is brute force |
+| Pathlines and streaklines from a time series of a velocity (RES-VIS-031) | 1 | linear in time between frames |
+| Tracers moved along streamlines by their time of flight (RES-VIS-032) | 1 | steady-flow tracers only |
+| Line integral convolution, static and animated (RES-VIS-033) | 1 | planar fields (volumes on slices); CPU, O(texels x kernel) |
+| Flow lines drawn, coloured by speed or time of flight (RES-VIS-034) | 2 | lines one pixel wide; not yet chosen from the existing panels (Part XIX) |
+| Isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-018..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
