@@ -338,6 +338,8 @@ void FdtdSolver::applyResonators()
     for (ActiveResonator& r : resonators_) {
         px_[r.cell] -= r.sink * r.flow;
         p_[r.cell] -= r.sink * r.flow;
+        if (!boxes_.empty())
+            injections_.push_back({r.cell, -r.sink * r.flow, true});
         r.volume += spec_.dt * r.flow;
     }
 }
@@ -498,6 +500,8 @@ void FdtdSolver::applySources()
         s.previous = w;
         px_[s.cell] += s.scale * s.integral;
         p_[s.cell] += s.scale * s.integral;
+        if (!boxes_.empty())
+            injections_.push_back({s.cell, s.scale * s.integral, false});
     }
 }
 
@@ -505,9 +509,15 @@ void FdtdSolver::step()
 {
     updateVelocity();  // v from t - dt/2 to t + dt/2, using p(t)
     advanceResonatorFlow();  // lumped resonators: U from t - dt/2 to t + dt/2, using p(t)
+    if (!boxes_.empty()) {
+        previousPressure_ = p_;
+        injections_.clear();
+    }
     updatePressure();  // p from t to t + dt, using v(t + dt/2)
     applySources();
     applyResonators();
+    if (!boxes_.empty())
+        auditStep();
     ++step_;
 }
 
@@ -522,6 +532,149 @@ std::array<double, 3> FdtdSolver::velocity(int i, int j, int k) const
         v[2] = 0.5 * (vz_[c] + vz_[c + static_cast<size_t>(nx_) * static_cast<size_t>(ny_)]);
     }
     return v;
+}
+
+Result<size_t> FdtdSolver::addEnergyBox(const EnergyBox& box)
+{
+    using R = Result<size_t>;
+    if (box.i0 < 0 || box.j0 < 0 || box.k0 < 0 || box.i1 > spec_.nx || box.j1 > spec_.ny || box.k1 > spec_.nz || box.i0 >= box.i1 ||
+        box.j0 >= box.j1 || box.k0 >= box.k1)
+        return R::failure("the energy box '" + box.label + "' is empty or lies outside the region");
+    AuditedBox a;
+    a.box = box;
+    for (int k = box.k0; k < box.k1; ++k)
+        for (int j = box.j0; j < box.j1; ++j)
+            for (int i = box.i0; i < box.i1; ++i) {
+                const size_t c = index(i + padLo_[0], j + padLo_[1], k + padLo_[2]);
+                if (kappa_[material_[c]] != 0.0 && loss_[material_[c]] < 1.0)
+                    a.lossyCells.push_back(c);
+            }
+    a.audit.initial = boxEnergy(box);
+    boxes_.push_back(std::move(a));
+    return boxes_.size() - 1;
+}
+
+bool FdtdSolver::inBox(const EnergyBox& box, size_t cell) const
+{
+    const int i = static_cast<int>(cell % static_cast<size_t>(nx_)) - padLo_[0];
+    const int j = static_cast<int>((cell / static_cast<size_t>(nx_)) % static_cast<size_t>(ny_)) - padLo_[1];
+    const int k = static_cast<int>(cell / (static_cast<size_t>(nx_) * static_cast<size_t>(ny_))) - padLo_[2];
+    return i >= box.i0 && i < box.i1 && j >= box.j0 && j < box.j1 && k >= box.k0 && k < box.k1;
+}
+
+double FdtdSolver::boxEnergy(const EnergyBox& box) const
+{
+    const double cellVolume = spec_.is2D() ? spec_.dx * spec_.dx : spec_.dx * spec_.dx * spec_.dx;
+    const size_t count = spec_.materials.size();
+    const size_t strideZ = static_cast<size_t>(nx_) * static_cast<size_t>(ny_);
+    const auto faceEnergy = [&](double v, size_t lower, size_t upper) {
+        const double coefficient = faceCoefficient_[material_[lower] * count + material_[upper]];
+        if (coefficient <= 0.0)
+            return 0.0;
+        return spec_.dt / (spec_.dx * coefficient) * v * (v - coefficient * (p_[upper] - p_[lower]));
+    };
+    double total = 0.0;
+    for (int kk = box.k0; kk < box.k1; ++kk)
+        for (int jj = box.j0; jj < box.j1; ++jj) {
+            const int j = jj + padLo_[1], k = kk + padLo_[2];
+            double row = 0.0;
+            for (int ii = box.i0; ii < box.i1; ++ii) {
+                const int i = ii + padLo_[0];
+                const size_t c = index(i, j, k);
+                const CellMaterial& m = spec_.materials[material_[c]];
+                if (m.isFluid())
+                    row += p_[c] * p_[c] / m.bulkModulus();
+                if (ii > box.i0)
+                    row += faceEnergy(vx_[static_cast<size_t>(i) + static_cast<size_t>(nx_ + 1) * (static_cast<size_t>(j) + static_cast<size_t>(ny_) * static_cast<size_t>(k))],
+                                      c - 1, c);
+                if (jj > box.j0)
+                    row += faceEnergy(vy_[static_cast<size_t>(i) + static_cast<size_t>(nx_) * (static_cast<size_t>(j) + static_cast<size_t>(ny_ + 1) * static_cast<size_t>(k))],
+                                      c - static_cast<size_t>(nx_), c);
+                if (!spec_.is2D() && kk > box.k0)
+                    row += faceEnergy(vz_[c], c - strideZ, c);
+            }
+            total += row;
+        }
+    return 0.5 * cellVolume * total;
+}
+
+void FdtdSolver::auditStep()
+{
+    // Called after the fields were stepped: p_ is p(t + dt), previousPressure_ is p(t), the velocities are at t + dt/2.
+    const bool twoD = spec_.is2D();
+    const double cellVolume = twoD ? spec_.dx * spec_.dx : spec_.dx * spec_.dx * spec_.dx;
+    const double faceArea = cellVolume / spec_.dx;
+    const size_t strideZ = static_cast<size_t>(nx_) * static_cast<size_t>(ny_);
+    const auto mean = [&](size_t c) { return 0.5 * (p_[c] + previousPressure_[c]); };
+    for (AuditedBox& a : boxes_) {
+        const EnergyBox& b = a.box;
+        std::array<double, 6> out{};
+        for (int kk = b.k0; kk < b.k1; ++kk) {
+            const int k = kk + padLo_[2];
+            for (int jj = b.j0; jj < b.j1; ++jj) {
+                const int j = jj + padLo_[1];
+                const size_t rowV = static_cast<size_t>(nx_ + 1) * (static_cast<size_t>(j) + static_cast<size_t>(ny_) * static_cast<size_t>(k));
+                const int lo = b.i0 + padLo_[0], hi = b.i1 + padLo_[0];
+                out[XMin] -= vx_[rowV + static_cast<size_t>(lo)] * mean(index(lo, j, k));
+                out[XMax] += vx_[rowV + static_cast<size_t>(hi)] * mean(index(hi - 1, j, k));
+            }
+            for (int ii = b.i0; ii < b.i1; ++ii) {
+                const int i = ii + padLo_[0];
+                const size_t slabV = static_cast<size_t>(nx_) * static_cast<size_t>(ny_ + 1) * static_cast<size_t>(k);
+                const int lo = b.j0 + padLo_[1], hi = b.j1 + padLo_[1];
+                out[YMin] -= vy_[slabV + static_cast<size_t>(nx_) * static_cast<size_t>(lo) + static_cast<size_t>(i)] * mean(index(i, lo, k));
+                out[YMax] += vy_[slabV + static_cast<size_t>(nx_) * static_cast<size_t>(hi) + static_cast<size_t>(i)] * mean(index(i, hi - 1, k));
+            }
+        }
+        if (!twoD)
+            for (int jj = b.j0; jj < b.j1; ++jj)
+                for (int ii = b.i0; ii < b.i1; ++ii) {
+                    const int i = ii + padLo_[0], j = jj + padLo_[1];
+                    const int lo = b.k0 + padLo_[2], hi = b.k1 + padLo_[2];
+                    out[ZMin] -= vz_[index(i, j, lo)] * mean(index(i, j, lo));
+                    out[ZMax] += vz_[index(i, j, hi - 1) + strideZ] * mean(index(i, j, hi - 1));
+                }
+        for (size_t f = 0; f < 6; ++f)
+            a.audit.outflow[f] += spec_.dt * faceArea * out[f];
+        // Per cell with attenuation, a source or a resonator: with p' the pressure before the loss factor L
+        // and the injections s of this step, and G = V (p(t) - p') / K the volume the cell gave to its faces
+        // times ... (the divergence term of the update),
+        //   absorbed    = V (1 - L^2) p'^2 / (2 K) + G (1 - L) p' / 2
+        //   source work = V (2 p* s + s^2) / (2 K) + G s / 2,        p* the pressure before the injection.
+        const auto injected = [&](size_t cell) {
+            double sum = 0.0;
+            for (const Injection& n : injections_)
+                if (n.cell == cell)
+                    sum += n.amount;
+            return sum;
+        };
+        for (size_t c : a.lossyCells) {
+            const std::uint8_t m = material_[c];
+            const double loss = loss_[m], modulus = spec_.materials[m].bulkModulus();
+            const double before = (p_[c] - injected(c)) / loss;
+            const double g = cellVolume * (previousPressure_[c] - before) / modulus;
+            a.audit.absorbed += cellVolume * (1.0 - loss * loss) * before * before / (2.0 * modulus) + 0.5 * g * (1.0 - loss) * before;
+        }
+        // Injections in the order they were applied; `after` walks back from the final pressure.
+        for (size_t n = injections_.size(); n-- > 0;) {
+            const Injection& s = injections_[n];
+            if (!inBox(b, s.cell))
+                continue;
+            const std::uint8_t m = material_[s.cell];
+            const double loss = loss_[m], modulus = spec_.materials[m].bulkModulus();
+            double later = 0.0;  // injections applied to this cell after this one
+            for (size_t q = n + 1; q < injections_.size(); ++q)
+                if (injections_[q].cell == s.cell)
+                    later += injections_[q].amount;
+            const double star = p_[s.cell] - later - s.amount;  // the pressure before this injection
+            const double g = cellVolume * (previousPressure_[s.cell] - (p_[s.cell] - injected(s.cell)) / loss) / modulus;
+            const double work = cellVolume * (2.0 * star * s.amount + s.amount * s.amount) / (2.0 * modulus) + 0.5 * g * s.amount;
+            if (s.resonator)
+                a.audit.intoResonators -= work;
+            else
+                a.audit.sourceWork += work;
+        }
+    }
 }
 
 double FdtdSolver::energy() const

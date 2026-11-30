@@ -40,9 +40,33 @@ struct PlaneWaveOptions {
     acoustics::StructureMaterial background;  // the fluid of the duct outside the structure
     int absorbingCells = 20;
     bool coupleResonators = true;        // attach the cells' lumped resonators (structureResonators)
+    bool energyBalance = true;           // audit the energy between the measuring planes (CPU backend)
     int snapshots = 0;                   // pressure snapshots of the run with the structure
     compute::ComputeOptions compute;
     Status validate() const;
+};
+
+// The energy of the whole pulse, from the solver's audit of the box between the two measuring planes
+// (FdtdGrid.h EnergyAudit): joules per metre of depth. The audit of the box closes to rounding; the split of
+// what crossed the front plane into incident and reflected energy takes the incident energy from the run of
+// the empty duct (the same pulse), which is the one assumption of the table.
+//
+//     incident = reflected + transmitted + absorbed + into resonators + stored at the end (+ residual)
+//
+// "transmitted" is everything that left through the rear plane, in every scattering order; "absorbed" is the
+// attenuation of the fluids; "into resonators" is what the lumped resonators hold and have dissipated.
+struct PlaneWaveEnergy {
+    bool available = false;           // false on a backend without the audit (stated in the warnings)
+    double incident = 0.0;
+    double reflected = 0.0, transmitted = 0.0, absorbed = 0.0;
+    double intoResonators = 0.0, resonatorStored = 0.0, resonatorDissipated = 0.0;
+    double stored = 0.0;              // field energy between the planes when the run ended
+    double sideWalls = 0.0;           // through the duct's side faces (zero for rigid walls)
+    double residual = 0.0;            // what the audit of the box leaves unexplained
+    double largestResidual = 0.0;     // its largest magnitude during the run
+    double emptyDuctLoss = 0.0;       // incident - transmitted of the empty duct: the attenuation of the background, if any
+    double fraction(double part) const { return incident > 0.0 ? part / incident : 0.0; }
+    nlohmann::json toJson() const;
 };
 
 struct PlaneWaveSpectrum {
@@ -50,6 +74,8 @@ struct PlaneWaveSpectrum {
     std::vector<Complex> reflection, transmission;  // pressure amplitude ratios of the plane-wave order
     std::vector<double> reflectedPower, transmittedPower;
     std::vector<double> remainder;                  // 1 - R - T
+    std::vector<double> incidentPower;              // |incident|^2 at each frequency, relative to the largest: the pulse's spectrum
+    PlaneWaveEnergy energy;                         // the whole pulse, from the solver's audit
     double crossModeCutoffHz = 0.0;                 // c / (2 H); 0 for a one-dimensional structure (no cross modes carried)
     bool mirrorWalls = false;                       // the duct stands for a structure repeated across y
     double residualEnergyFraction = 0.0;            // energy left in the grid at the end over its largest value
