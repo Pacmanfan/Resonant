@@ -100,3 +100,4 @@ WORK-000093 | completed | Overlapping test runs keep their settings apart | comp
 WORK-000099 | completed | Add the through-thickness response of non-ideal interfaces: stiffness, jumps, energy, damping, contact | completed/WORK-000099-add-the-through-thickness-response-of-no.md | RES-MECH-023, RES-FAM-042 | VER-000095
 WORK-000092 | completed | The Electric Bell in the laboratory: comparison and calibration | completed/WORK-000092-the-electric-bell-in-the-laboratory-comp.md | RES-BELL-032, RES-BELL-033 | VER-000099
 WORK-000101 | completed | Add explicit microstructure: what a voxel model resolves, and its local fields | completed/WORK-000101-add-explicit-microstructure-what-a-voxel.md | RES-MSC-018, RES-FAM-043 | VER-000100
+WORK-000106 | active | CMake verified periodically on master, not in each ticket's t2; batching small tickets | active/WORK-000106-cmake-verified-periodically-on-master-no.md | REQ-DEVOPS-046 | pending

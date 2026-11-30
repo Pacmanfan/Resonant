@@ -35,8 +35,9 @@ installed and the session cannot install packages.
 3. **The development-control system builds through qmake.** `devsys.json`
    keeps `build.system: qmake` (root project `project.pro`, tree
    `build/debug`), which also gives the test orchestrator its affected-test
-   selection from the qmake project graph. CMake is verified by the `cmake` test suite in tier
-   t2 (`tools/verify_cmake_build.sh`): it builds a separate tree
+   selection from the qmake project graph. CMake is verified by the `cmake` test suite
+   (`tools/verify_cmake_build.sh`; in tier t3 and periodically on master since ADR-000277,
+   in tier t2 before): it builds a separate tree
    (`build/cmake-debug`) and runs CTest.
 4. **GoogleTest is vendored.** `third_party/googletest` holds the
    GoogleTest 1.17.0 sources (BSD-3-Clause), compiled by both build
@@ -63,7 +64,8 @@ installed and the session cannot install packages.
   sets equal, and the `cmake` suite builds and tests the CMake tree.
 * The vendored GoogleTest adds about 1.5 MB of third-party source.
 * The completion gate's build is the qmake build; a CMake-only breakage is
-  caught by the `cmake` suite of the gate's t2 run.
+  caught by the `cmake` suite: in the gate's t2 run until ADR-000277, since then
+  by its periodic run on master and by t3 before a release.
 
 ## Rejected
 
