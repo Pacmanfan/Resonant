@@ -4,6 +4,7 @@
 #include "computing/ComputingDesign.h"
 #include "coupling/ComputingBenchmark.h"
 #include "coupling/ComputingNonlinear.h"
+#include "coupling/ComputingReferenceStudy.h"
 #include "coupling/ComputingTopology.h"
 #include "coupling/ComputingViews.h"
 
@@ -26,6 +27,7 @@ const std::map<std::string, std::set<std::string>>& fields()
                         "tolerance", "output", "before", "after"}},
         {"characterize", {"configuration", "noiseRms", "noiseTrials", "basinGrid", "driveAmplitude", "driveFrequency", "lyapunovPeriods", "seed"}},
         {"field", {"configuration", "frequency", "inputs", "samples", "margin"}},
+        {"study", {"study"}},
     };
     return f;
 }
@@ -67,7 +69,8 @@ json computingRequestCatalog()
         {"topology", "the physical graph of a configuration with the model's coupling coefficients and effective transfer"},
         {"transition", "a change between two configurations by an actuator under the operating drive: ledger, settling, cost"},
         {"characterize", "the states, loop, threshold, noise tolerance, basins and chaos of a nonlinear configuration"},
-        {"field", "the pressure field of a free-field configuration on a plane, as a visualization dataset"}};
+        {"field", "the pressure field of a free-field configuration on a plane, as a visualization dataset"},
+        {"study", "a reference study of the design (rapn-1): its operations on its configurations, checks, measurement, answers"}};
     for (const auto& [k, f] : fields())
         kinds.push_back({{"kind", k}, {"fields", std::vector<std::string>(f.begin(), f.end())}, {"meaning", meaning.at(k)}});
     return {{"requests", kinds}, {"resultFormat", kComputingResultFormat}};
@@ -128,6 +131,10 @@ Result<json> runComputingRequest(const computing::PhysicalComputingDesign& desig
             o.lyapunovPeriods = r.value("lyapunovPeriods", 300.0);
             o.seed = r.value("seed", 1);
             out = characterizeNonlinear(design, r.value("configuration", std::string()), o, job);
+        } else if (kind == "study") {
+            if (r.value("study", std::string()) != "rapn-1")
+                return R::failure("the reference study is 'rapn-1'");
+            out = runRapnStudy(design, job);
         } else {
             std::map<std::string, std::complex<double>> in;
             if (r.contains("inputs") && r["inputs"].is_object())

@@ -1,0 +1,801 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-rapn-1",
+  "name": "rapn-1",
+  "createdUtc": "2026-11-29T00:00:00Z",
+  "modifiedUtc": "2026-11-29T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "rapn-cavity-1",
+    "type": "geometry",
+    "name": "Cavity 1",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      -0.05
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.03,
+      "height": 0.06
+     }
+    }
+   },
+   {
+    "id": "rapn-mouth-1",
+    "type": "geometry",
+    "name": "Mouth 1",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      -0.01
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.008,
+      "height": 0.02
+     }
+    }
+   },
+   {
+    "id": "rapn-cavity-2",
+    "type": "geometry",
+    "name": "Cavity 2",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.085,
+      0.0,
+      -0.0525
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.025,
+      "height": 0.05
+     }
+    }
+   },
+   {
+    "id": "rapn-cavity-3",
+    "type": "geometry",
+    "name": "Cavity 3",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.087,
+      -0.0525
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.022,
+      "height": 0.045
+     }
+    }
+   },
+   {
+    "id": "rapn-cavity-4",
+    "type": "geometry",
+    "name": "Cavity 4",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.17,
+      0.0,
+      -0.055
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.03,
+      "height": 0.06
+     }
+    }
+   },
+   {
+    "id": "rapn-mouth-4",
+    "type": "geometry",
+    "name": "Mouth 4",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.17,
+      0.0,
+      -0.0125
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.007,
+      "height": 0.025
+     }
+    }
+   },
+   {
+    "id": "rapn-neck-12",
+    "type": "geometry",
+    "name": "Neck 1-2",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.045,
+      0.0,
+      -0.0525
+     ],
+     "rotation": [
+      0.0,
+      1.5707963267948966,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.005,
+      "height": 0.03
+     }
+    }
+   },
+   {
+    "id": "rapn-neck-13",
+    "type": "geometry",
+    "name": "Neck 1-3 (removable plug)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.0475,
+      -0.0525
+     ],
+     "rotation": [
+      1.5707963267948966,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.004,
+      "height": 0.035
+     }
+    }
+   },
+   {
+    "id": "rapn-neck-42",
+    "type": "geometry",
+    "name": "Neck 4-2",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.125,
+      0.0,
+      -0.0525
+     ],
+     "rotation": [
+      0.0,
+      1.5707963267948966,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.005,
+      "height": 0.03
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "physical-computing": {
+   "format": "resonant.physical-computing-workspace",
+   "version": 1,
+   "designs": [
+    {
+     "format": "resonant.physical-computing",
+     "version": 1,
+     "id": "rapn-1",
+     "revision": 1,
+     "parentKey": "",
+     "name": "RAPN-1 - Reconfigurable Acoustic Physical Processing Network",
+     "description": "the reference study of physical computing: a small Helmholtz-resonator network whose behaviour can be understood and checked",
+     "provenance": {
+      "origin": "authored",
+      "author": "resonant",
+      "tool": "",
+      "created": "2026-11-29T00:00:00Z",
+      "derivedFrom": [],
+      "note": "illustrative dimensions chosen for resonances in the audio band; synthetic, not taken from hardware"
+     },
+     "task": {
+      "id": "rapn-task",
+      "name": "RAPN-1 operations",
+      "description": "three operations the network can defensibly perform: band selection, cancellation of a second input at the readout cavity, and the frequency-response features of three channels",
+      "representations": [
+       {
+        "id": "x",
+        "kind": "signal"
+       },
+       {
+        "id": "y",
+        "kind": "signal"
+       },
+       {
+        "id": "a",
+        "kind": "real-scalar",
+        "minimum": -1.0,
+        "maximum": 1.0,
+        "resolution": 0.01
+       },
+       {
+        "id": "b",
+        "kind": "real-scalar",
+        "minimum": -1.0,
+        "maximum": 1.0,
+        "resolution": 0.01
+       },
+       {
+        "id": "s",
+        "kind": "real-scalar",
+        "minimum": -2.0,
+        "maximum": 2.0
+       }
+      ],
+      "operations": [
+       {
+        "id": "filter",
+        "name": "Band selection at cavity 2",
+        "kind": "frequency-selective-filter",
+        "inputs": [
+         "x"
+        ],
+        "outputs": [
+         "y"
+        ],
+        "parameters": {
+         "filterType": "band-pass",
+         "centerFrequency": 250.0,
+         "bandwidth": 30.0
+        },
+        "precision": {
+         "metric": "relative-rms",
+         "tolerance": 0.2
+        },
+        "references": [
+         "analytical",
+         "digital",
+         "simulated"
+        ]
+       },
+       {
+        "id": "cancel",
+        "name": "Cancel input 4 against input 1 in cavity 2",
+        "kind": "cancellation",
+        "inputs": [
+         "a",
+         "b"
+        ],
+        "outputs": [
+         "s"
+        ],
+        "parameters": {
+         "frequency": 200.0
+        },
+        "precision": {
+         "metric": "absolute-error",
+         "tolerance": 0.05
+        },
+        "references": [
+         "analytical",
+         "simulated"
+        ]
+       },
+       {
+        "id": "features",
+        "name": "Frequency-response features of three cavities",
+        "kind": "feature-extraction",
+        "inputs": [
+         "x"
+        ],
+        "outputs": [
+         "y"
+        ],
+        "references": [
+         "digital",
+         "simulated"
+        ]
+       }
+      ]
+     },
+     "devices": [
+      {
+       "id": "rapn",
+       "name": "RAPN-1 network",
+       "backend": "acoustic.helmholtz-network",
+       "description": "four Helmholtz resonators: two open mouths driven by loudspeakers, two closed cavities read by microphones, joined by three necks",
+       "network": {
+        "nodes": [
+         {
+          "id": "h1",
+          "name": "Resonator 1",
+          "kind": "helmholtz-resonator",
+          "physicalRef": "rapn-cavity-1",
+          "parameters": {
+           "cavityRadius": 0.03,
+           "cavityLength": 0.06,
+           "neckRadius": 0.008,
+           "neckLength": 0.02,
+           "flanged": true,
+           "opening": "outside"
+          }
+         },
+         {
+          "id": "h2",
+          "name": "Resonator 2",
+          "kind": "helmholtz-resonator",
+          "physicalRef": "rapn-cavity-2",
+          "parameters": {
+           "cavityRadius": 0.025,
+           "cavityLength": 0.05,
+           "neckRadius": 0.006,
+           "neckLength": 0.015,
+           "flanged": true,
+           "opening": "closed"
+          }
+         },
+         {
+          "id": "h3",
+          "name": "Resonator 3",
+          "kind": "helmholtz-resonator",
+          "physicalRef": "rapn-cavity-3",
+          "parameters": {
+           "cavityRadius": 0.022,
+           "cavityLength": 0.045,
+           "neckRadius": 0.006,
+           "neckLength": 0.015,
+           "flanged": true,
+           "opening": "closed"
+          }
+         },
+         {
+          "id": "h4",
+          "name": "Resonator 4",
+          "kind": "helmholtz-resonator",
+          "physicalRef": "rapn-cavity-4",
+          "parameters": {
+           "cavityRadius": 0.03,
+           "cavityLength": 0.06,
+           "neckRadius": 0.007,
+           "neckLength": 0.025,
+           "flanged": true,
+           "opening": "outside"
+          }
+         }
+        ],
+        "couplings": [
+         {
+          "id": "n12",
+          "name": "Neck 1-2",
+          "kind": "acoustic-neck",
+          "from": "h1",
+          "to": "h2",
+          "parameters": {
+           "radius": 0.005,
+           "length": 0.03
+          },
+          "physicalRef": "rapn-neck-12"
+         },
+         {
+          "id": "n13",
+          "name": "Neck 1-3 (removable plug)",
+          "kind": "acoustic-neck",
+          "from": "h1",
+          "to": "h3",
+          "parameters": {
+           "radius": 0.004,
+           "length": 0.035
+          },
+          "physicalRef": "rapn-neck-13"
+         },
+         {
+          "id": "n42",
+          "name": "Neck 4-2",
+          "kind": "acoustic-neck",
+          "from": "h4",
+          "to": "h2",
+          "parameters": {
+           "radius": 0.005,
+           "length": 0.03
+          },
+          "physicalRef": "rapn-neck-42"
+         }
+        ],
+        "inputs": [
+         {
+          "id": "m1",
+          "name": "Mouth 1",
+          "node": "h1",
+          "quantity": "pressure",
+          "limits": {
+           "maximumAmplitude": 2.0,
+           "lowFrequency": 50.0,
+           "highFrequency": 2000.0
+          }
+         },
+         {
+          "id": "m4",
+          "name": "Mouth 4",
+          "node": "h4",
+          "quantity": "pressure",
+          "limits": {
+           "maximumAmplitude": 2.0,
+           "lowFrequency": 50.0,
+           "highFrequency": 2000.0
+          }
+         }
+        ],
+        "outputs": [
+         {
+          "id": "p1",
+          "name": "Cavity 1",
+          "node": "h1",
+          "quantity": "pressure"
+         },
+         {
+          "id": "p2",
+          "name": "Cavity 2",
+          "node": "h2",
+          "quantity": "pressure"
+         },
+         {
+          "id": "p3",
+          "name": "Cavity 3",
+          "node": "h3",
+          "quantity": "pressure"
+         }
+        ]
+       },
+       "encodings": [
+        {
+         "kind": "amplitude",
+         "channels": [
+          "m1",
+          "m4"
+         ],
+         "limits": {
+          "maximumAmplitude": 2.0,
+          "lowFrequency": 50.0,
+          "highFrequency": 2000.0
+         }
+        },
+        {
+         "kind": "frequency",
+         "channels": [
+          "m1"
+         ],
+         "limits": {
+          "maximumAmplitude": 2.0,
+          "lowFrequency": 50.0,
+          "highFrequency": 2000.0
+         }
+        }
+       ],
+       "limitations": [
+        "lumped model: cavities and necks small against the wavelength (below about 1 kHz here)",
+        "the driving pressure is the blocked pressure at a baffled mouth; the loudspeakers are not modelled",
+        "illustrative dimensions: no RAPN-1 has been built or measured"
+       ]
+      }
+     ],
+     "configurations": [
+      {
+       "id": "A",
+       "name": "Three cavities coupled",
+       "device": "rapn"
+      },
+      {
+       "id": "B",
+       "name": "Cavity 3 plugged off",
+       "device": "rapn",
+       "disabledCouplings": [
+        "n13"
+       ],
+       "description": "neck 1-3 closed by its plug"
+      },
+      {
+       "id": "C",
+       "name": "Neck 1-2 lengthened",
+       "device": "rapn",
+       "couplingParameters": {
+        "n12": {
+         "length": 0.045
+        }
+       },
+       "description": "a sliding sleeve lengthens neck 1-2 by 15 mm"
+      }
+     ],
+     "encodings": [
+      {
+       "id": "ea",
+       "kind": "amplitude",
+       "representation": "a",
+       "device": "rapn",
+       "channels": [
+        "m1"
+       ],
+       "parameters": {
+        "referenceAmplitude": 1.0,
+        "signed": true,
+        "carrierFrequency": 200.0
+       }
+      },
+      {
+       "id": "eb",
+       "kind": "amplitude",
+       "representation": "b",
+       "device": "rapn",
+       "channels": [
+        "m4"
+       ],
+       "parameters": {
+        "referenceAmplitude": 1.0,
+        "signed": true,
+        "carrierFrequency": 200.0
+       }
+      }
+     ],
+     "readouts": [
+      {
+       "id": "mics",
+       "name": "Cavity microphones",
+       "device": "rapn",
+       "sensors": [
+        {
+         "id": "mic1",
+         "channel": "p1",
+         "kind": "linear",
+         "parameters": {
+          "noiseRms": 0.002,
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "range": 20.0
+         }
+        },
+        {
+         "id": "mic2",
+         "channel": "p2",
+         "kind": "linear",
+         "parameters": {
+          "noiseRms": 0.002,
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "range": 20.0
+         }
+        },
+        {
+         "id": "mic3",
+         "channel": "p3",
+         "kind": "linear",
+         "parameters": {
+          "noiseRms": 0.002,
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "range": 20.0
+         }
+        }
+       ],
+       "sampling": {
+        "rate": 16000.0,
+        "duration": 0.2
+       },
+       "decoding": "amplitude"
+      }
+     ],
+     "noiseModels": [
+      {
+       "id": "room",
+       "seed": 2,
+       "sources": [
+        {
+         "kind": "excitation",
+         "target": "m4",
+         "parameters": {
+          "rms": 0.001
+         }
+        }
+       ]
+      }
+     ],
+     "uncertaintyModels": [
+      {
+       "id": "manufacture",
+       "method": "monte-carlo",
+       "samples": 60,
+       "seed": 9,
+       "parameters": [
+        {
+         "path": "coupling:n12.radius",
+         "distribution": "normal",
+         "spread": 0.01
+        },
+        {
+         "path": "coupling:n42.radius",
+         "distribution": "normal",
+         "spread": 0.01
+        }
+       ]
+      }
+     ],
+     "benchmarks": [
+      {
+       "id": "cancel-bench",
+       "operations": [
+        "cancel"
+       ],
+       "configurations": [
+        "A",
+        "C"
+       ],
+       "metrics": [
+        "absolute-error",
+        "repeatability",
+        "snr",
+        "latency",
+        "energy"
+       ],
+       "repeats": 60,
+       "seed": 4,
+       "conditions": {
+        "temperature": "20 degC (air density and sound speed of the medium)"
+       },
+       "boundary": {
+        "included": [
+         "excitation",
+         "sensing",
+         "digitization"
+        ],
+        "figures": {
+         "excitation": {
+          "value": 0.5,
+          "unit": "W",
+          "source": "illustrative loudspeaker amplifier figure"
+         },
+         "sensing": {
+          "value": 0.05,
+          "unit": "W",
+          "source": "illustrative microphone bias figure"
+         },
+         "digitization": {
+          "value": 0.2,
+          "unit": "W",
+          "source": "illustrative converter figure"
+         }
+        },
+        "note": "illustrative figures, labelled as such"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

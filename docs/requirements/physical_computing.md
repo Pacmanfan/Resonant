@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..039`
+**Owner of:** `RES-PHC-001..042`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -478,3 +478,36 @@ the computation records of the physical and the digital parts; the provenance (c
 configuration, request). It is one panel of the main window, with the help page
 `concepts.physical-computing`.
 *Verification:* `PhysicalComputingPanelTest.TheExampleIsValidatedRunAndDrawnFromItsOwnNumbers`, `PhysicalComputingPanelTest.ADesignIsKeptInTheProjectAndARefusedRequestShowsNothing`.
+
+### RES-PHC-040 — RAPN-1, the reference application
+
+RAPN-1, the Reconfigurable Acoustic Physical Processing Network (REQ-CHAT-20261128-150), is a
+design kept in `examples/computing/rapn-1.resonant`: four Helmholtz resonators (two open mouths
+driven by loudspeaker pressures, two closed cavities read by microphones) joined by three necks,
+with three configurations - all coupled, the neck to cavity 3 plugged, the neck to cavity 2
+lengthened by a sleeve - and three operations: band selection at cavity 2, cancellation of the
+second input against the first in cavity 2, and the frequency-response features of three cavities.
+Its dimensions are illustrative and labelled so; no RAPN-1 has been built or measured. The study
+runs from the file (a clean project state) and repeats exactly.
+*Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.
+
+### RES-PHC-041 — The study's results come from its runs
+
+The study runs every operation on every configuration and reports the headline, the operation's
+precision metric against its tolerance and whether the configuration realizes the operation;
+what changing the configuration changes (the band's centre moves when the sleeve lengthens the
+neck; plugging the neck to cavity 3 silences it and halves the resonances); for each configuration
+the operating frequency at which its two paths to cavity 2 come closest to cancelling, found from
+its realized transfer, and the cancellation there; and the answers to its questions, built from
+these numbers. Nothing is entered by hand.
+*Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.
+
+### RES-PHC-042 — The study's checks and measurement
+
+The study checks each open resonator's lumped resonance against the plane-wave stepped-duct model
+(an independent model of the same resonator; within 5 %), the time integration against the phasor
+solution of the same model, and the power balance of every harmonic run; and it measures the
+cancellation through the cavity microphones (the benchmark: repeatability, SNR, distinguishable
+levels, cost inside its stated boundary). It states its limits: a lumped acoustic model, modelled
+loudspeakers and microphones, and no full-wave model of the network's geometry.
+*Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.

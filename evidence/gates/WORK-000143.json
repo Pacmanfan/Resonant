@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000143",
+ "runs": [
+  {
+   "at": "2026-11-30T09:13:37.889004+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000143",
+   "request": "2026-11-28-15-reference-application-a-rec-req-chat-20261128-150.md",
+   "request_id": "REQ-CHAT-20261128-150",
+   "request_fingerprint": "30aad767bafd5a867eb68b693292022c98e90c2c2b59ae657f8c6b51cf8b94db",
+   "request_code_paths": [
+    "examples/computing/rapn-1.resonant",
+    "src/core/coupling/ComputingReferenceStudy.cpp",
+    "src/core/coupling/ComputingReferenceStudy.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "tests/core/test_computing_reference_study.cpp",
+    "tests/core/test_computing_requests.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T033309-1159331",
+    "20261130T041216-1547478"
+   ],
+   "evidence": [
+    "VER-000148"
+   ],
+   "head": "f64c788fb11d6ad8a003582193590e71cff6f622",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "18 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}
