@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037). The prompt's further parts are
-REQ-CHAT-20261128-019..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041). The prompt's further parts are
+REQ-CHAT-20261128-020..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -483,3 +483,40 @@ Isosurfaces are drawn by the mesh layer with their shading normals, in one
 colour each (opaque or translucent, nested surfaces seen through each other)
 or coloured by a dataset read on them through the scalar-field layer.
 *Verification:* `IsosurfaceRender.*`.
+
+
+## Tensors (Part VII; REQ-CHAT-20261128-019, ADR-000262)
+
+### RES-VIS-038 — Invariants as named derivations
+
+The invariants I1 (trace), I2 ((I1^2 - tr T^2) / 2) and I3 (determinant) in the
+quantity's unit to the k-th power, and the norm of the deviator, join the
+derived quantities (von Mises, principal values and directions, trace): each a
+named derivation, invariant under rotation.
+*Verification:* `VisualizationTensors.InvariantsOfADiagonalTensorAndTheirInvarianceUnderRotation`.
+
+### RES-VIS-039 — Tensor glyphs that keep the signs
+
+Tensor glyphs (`visualization::tensorGlyphs`) at sampled points (stride,
+minimum fraction) of a real symmetric tensor field: ellipsoids or three
+principal axes along the eigenvectors (a right-handed frame in the dataset's
+frame), half-axes |lambda| x a stated scale, the signed principal values kept
+(tension and compression drawn apart by the colour of the normal component
+n^T T n on the glyph, never folded into a magnitude).
+*Verification:* `VisualizationTensors.GlyphAxesFollowTheEigenvectorsAndKeepTheSigns`.
+
+### RES-VIS-040 — Material anisotropy
+
+Directional surfaces of material tensors: n^T K n over all directions for
+second-order properties (conductivity, permittivity, permeability, diffusion),
+and the directional Young's modulus 1 / (a^T S a) of a 6 x 6 stiffness in a
+stated Voigt order; unstable (not positive definite) stiffnesses refused.
+*Verification:* `VisualizationTensors.TheDirectionalPropertyOfAConductivityPeaksAtItsPrincipalValues`,
+`VisualizationTensors.TheDirectionalYoungsModulusOfIsotropicAndCubicSolids`.
+
+### RES-VIS-041 — Tensor glyphs drawn
+
+`render::TensorGlyphLayer` draws ellipsoids and principal-axis glyphs with
+instancing, each placed and shaped from its centre, axes and radii, coloured
+by the signed normal component through a diverging map.
+*Verification:* `TensorGlyphRender.*`.

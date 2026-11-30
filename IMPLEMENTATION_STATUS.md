@@ -862,7 +862,11 @@ prepared, 4 not implemented.
 | Isosurfaces by marching tetrahedra, several levels, oriented, gradient normals (RES-VIS-035) | 1 | about twice the triangles of marching cubes; never smoothed |
 | Cross-sections and values read on surfaces (RES-VIS-036) | 1 | per-sample uncertainty is not carried onto a cross-section |
 | Isosurfaces drawn, opaque or translucent (RES-VIS-037) | 2 | translucent surfaces are not depth-sorted per triangle; not yet chosen from the existing panels (Part XIX) |
-| Tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-019..032) |
+| Tensor invariants and the deviator norm as named derivations (RES-VIS-038) | 1 | |
+| Tensor glyphs: ellipsoids and principal axes, signs kept (RES-VIS-039) | 1 | repeated principal values: directions masked |
+| Material anisotropy: directional surfaces and Young's modulus (RES-VIS-040) | 1 | |
+| The instanced tensor-glyph layer (RES-VIS-041) | 2 | not yet chosen from the existing panels (Part XIX) |
+| Wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-020..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
