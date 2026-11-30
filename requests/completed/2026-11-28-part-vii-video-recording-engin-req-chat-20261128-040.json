@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-040",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:00-05:00",
+  "created_utc": "2026-11-28T16:36:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VII \u2014 VIDEO RECORDING ENGINE\n\nThis is one of the most important deliverables.\n\nImplement native demonstration video capture.\n\n## 7.1 Recording architecture\n\nCapture actual application output.\n\nThe recording system should support:\n\n- 3D viewport.\n- Scientific plots.\n- Numerical panels.\n- Presentation annotations.\n- Multiple coordinated views.\n- Camera movements.\n- Visualization transitions.\n\nWhere feasible, provide both full-workspace recording and a clean presentation composition.",
+  "file": "requests/inbox/2026-11-28-part-vii-video-recording-engin-req-chat-20261128-040.md",
+  "attachments": [],
+  "context": "Step 8 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Native recording architecture. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "f2798bd789d8e3da627237bd821ecd644f76ead26b3161bd3e163298e073c9df",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: deliverables",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "deliverables",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is one of the most important deliverables."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement native demonstration video capture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The recording system should support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where feasible, provide both full-workspace recording and a clean presentation composition."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000062"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T11:27:15.678990+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000062",
+        "at": "2026-11-29T11:27:15.362190+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "402199461077c3a6f94234d0d08a210226cff535405bb8a6ead88310ed6a9360",
+        "test_runs": [
+          "20261129T061332-2280869"
+        ]
+      }
+    ]
+  }
+}

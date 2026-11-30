@@ -16,8 +16,15 @@
 
 #include "RenderLayer.h"
 
+#include "foundation/Result.h"
+#include "visualization/FieldDataset.h"
+#include "visualization/TransferFunction.h"
+
+#include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
+#include <string>
 #include <vector>
 
 namespace resonant::render {
@@ -70,7 +77,26 @@ struct VolumeDisplay {
     // Slices through the box, as fractions in [0, 1] of each axis.
     bool showSliceU = false, showSliceV = false, showSliceW = false;
     double sliceU = 0.5, sliceV = 0.5, sliceW = 0.5;
-    int steps = 220;               // samples along the longest ray: visual quality only
+    int steps = 220;               // samples along the longest ray: visual quality only; 0: twice the samples along the box's diagonal
+    // A transfer function (REQ-CHAT-20261128-015; visualization/TransferFunction): when set, the
+    // field's colour and opacity come from its table over the normalized value instead of the
+    // fixed signed / magnitude scales, with the opacity per metre of ray.
+    struct Transfer {
+        std::vector<std::array<float, 4>> table;  // 256 RGBA over the normalized value
+        double minimum = 0.0, maximum = 1.0;      // the values at the ends of the table
+        bool logarithmic = false;
+        double density = 50.0;          // extinction per metre at table opacity 1
+        double brightness = 1.0;        // emission relative to the colour
+        double gradientResponse = 0.0;  // 0..1: opacity weighted by the normalized gradient magnitude
+    };
+    std::optional<Transfer> transfer;
+    // Clipping (box coordinates [0, 1]^3, and world planes n . x + d >= 0 kept, at most six):
+    // applied to the volume and the slices alike.
+    Eigen::Vector3d clipMin = Eigen::Vector3d::Zero(), clipMax = Eigen::Vector3d::Ones();
+    std::vector<Eigen::Vector4d> clipPlanes;
+    // With a transfer function: bricks of 8^3 samples whose values the table makes fully
+    // transparent are stepped over (the image is the same, the rays shorter).
+    bool skipEmptySpace = true;
 };
 
 class VolumeLayer final : public RenderLayer {
@@ -78,6 +104,14 @@ public:
     // Sets (or clears, with an empty grid) the field. A grid of the same size
     // as the current one replaces the texture's contents in place.
     void setField(const ScalarFieldGrid& grid);
+    // A real scalar dataset of the data model on a three-dimensional grid, frame `frame`. Packed
+    // single-precision values are uploaded from the dataset's own memory; other types are
+    // converted once. A grid larger than the GPU's 3D-texture limit is shown at a level of detail
+    // (every n-th sample), stated in notes().
+    Status setDataset(std::shared_ptr<const visualization::FieldDataset> dataset, std::size_t frame = 0);
+    const std::vector<std::string>& notes() const { return notes_; }
+    // GPU memory the layer's textures hold (bytes).
+    std::size_t gpuBytes() const;
     void setMaterial(const MaterialGrid& material);
     void setDisplay(const VolumeDisplay& display) { display_ = display; }
     const VolumeDisplay& display() const { return display_; }
@@ -97,6 +131,8 @@ public:
 
 private:
     void uploadField();
+    void uploadBricks();
+    void uploadTransfer();
     void uploadMaterial();
     void setCommonUniforms(QOpenGLShaderProgram& program);
 
@@ -107,6 +143,15 @@ private:
     bool fieldDirty_ = false, materialDirty_ = false;
     int textureSize_[3] = {0, 0, 0};
     GLuint fieldTexture_ = 0, materialTexture_ = 0;
+    GLuint transferTexture_ = 0, brickTexture_ = 0, rangeTexture_ = 0;
+    int bricks_[3] = {0, 0, 0};
+    bool bricksDirty_ = false;
+    std::vector<std::array<float, 4>> uploadedTable_;
+    std::shared_ptr<const visualization::FieldDataset> dataset_;
+    std::shared_ptr<const std::vector<float>> converted_;  // the dataset's values as float when they are not packed float
+    std::vector<std::string> notes_;
+    int maxTextureSize_ = 2048;
+    bool nearest_ = false;  // the dataset's values are nearest-sample (voxels): no trilinear filtering
     GLuint vertexArray_ = 0, vertexBuffer_ = 0;
     int allocations_ = 0, uploads_ = 0;
     bool volumeAvailable_ = true;
@@ -120,5 +165,9 @@ Eigen::Vector3f materialColor(float level);
 // The opacity (per unit of the box's diagonal, before the overall density) the
 // volume gives a normalized magnitude: zero at zero, increasing.
 float volumeOpacity(float normalizedMagnitude, float exponent);
+
+// The layer's form of a transfer function: its 256-entry table through the map, its range and
+// scaling, density, brightness and gradient response.
+VolumeDisplay::Transfer displayTransfer(const visualization::TransferFunction& transfer, const visualization::ColorMap& map);
 
 }  // namespace resonant::render

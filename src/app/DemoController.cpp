@@ -6,6 +6,7 @@
 
 #include "AcousticController.h"
 #include "AcousticsPanel.h"
+#include "AdaptivePanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
 #include "EmPanel.h"
@@ -30,6 +31,7 @@
 #include "PythonSession.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
+#include "BellPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
 #include "coupling/WorkflowActions.h"
@@ -79,6 +81,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("mechanics"), QStringLiteral("mechanicsDock")},   {QStringLiteral("em"), QStringLiteral("emDock")},
         {QStringLiteral("experiments"), QStringLiteral("experimentsDock")}, {QStringLiteral("optimization"), QStringLiteral("optimizationDock")},
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
+        {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -108,13 +111,16 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             window_.controller().cancelJob(id);
         if (pythonRequest_ != 0)
             window_.pythonSession().interrupt();
-        if (wait_ == Wait::Animation)
+        if (wait_ == Wait::Animation) {
             window_.waveAnimation().cancel();
+            window_.bellPresentation().cancel();
+        }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
     connect(&frameTimer_, &QTimer::timeout, this, [this] { captureFrame(); });
     voicePlayer_ = new NarrationVoice(this);
+    soundPlayer_ = new NarrationVoice(this);  // a step's computed sound, beside the narration (REQ-CHAT-20261128-048)
     holdTimer_.setSingleShot(true);
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
     connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
@@ -308,11 +314,37 @@ void DemoController::runStep()
         if (!v.reason.isEmpty())
             record.narration["reason"] = v.reason.toStdString();
     }
+    QString missingSound;
     if (static_cast<size_t>(index_) < sounds_.size() && !sounds_[static_cast<size_t>(index_)].empty()) {
         record.sounds = sounds_[static_cast<size_t>(index_)];
-        for (json& sound : record.sounds)
+        for (json& sound : record.sounds) {
+            if (sound.value("source", std::string()) == "computed") {
+                // A computed sound: the demonstration's calculation wrote it into the run folder in an earlier step
+                // (RES-DEMO-017, RES-BELLDEMO-009). Not there is an error of the step, never a silent omission.
+                const std::string output = sound.value("output", std::string());
+                const QString file = QDir(runDirectory_).absoluteFilePath(qs(output));
+                auto seconds = QFileInfo::exists(file) ? wavSeconds(file.toStdString()) : Result<double>::failure("no earlier step wrote it into the run folder");
+                if (!seconds) {
+                    missingSound = QStringLiteral("the computed sound %1 cannot be played: %2").arg(qs(output), qs(seconds.message()));
+                    sound["reason"] = missingSound.toStdString();
+                    continue;
+                }
+                sound["file"] = output;
+                sound["seconds"] = seconds.value();
+                // Application output of this run: which step wrote it and its digest.
+                for (auto e = run_.exports.rbegin(); e != run_.exports.rend(); ++e)
+                    if (e->file == output) {
+                        sound["by"] = e->step;
+                        sound["sha256"] = e->sha256;
+                        break;
+                    }
+                if (!sound.contains("sha256"))
+                    sound["sha256"] = sha256OfFile(file.toStdString());
+                sound["applicationOutput"] = true;
+            }
             if (sound.contains("file"))
                 sound["startSeconds"] = std::chrono::duration<double>(stepStart_ - runStart_).count() + sound.value("offset", 0.0);
+        }
     }
     run_.steps.push_back(record);
     if (const std::string notes = notesText(step); !notes.empty())
@@ -323,8 +355,13 @@ void DemoController::runStep()
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
     showAnnotations(index_);
+    playComputedSounds(run_.steps.back().sounds);
     emit stepStarted(index_);
     emit stateChanged();
+    if (!missingSound.isEmpty()) {
+        finishStep(false, missingSound);
+        return;
+    }
     const json& p = step.params;
     json result = json::object();
     Status status = Status::success();
@@ -388,6 +425,10 @@ void DemoController::runStep()
         return;
     } else if (a == "animate") {
         if (!beginAnimate(p, step, error))
+            finishStep(false, error);
+        return;
+    } else if (a == "bell") {
+        if (!beginBell(p, step, error))
             finishStep(false, error);
         return;
     }
@@ -465,6 +506,10 @@ void DemoController::completeStep(bool ok, const QString& text, json result)
 void DemoController::finishRun(const QString& status, const QString& message)
 {
     clearWait();
+    if (status != QLatin1String("completed")) {
+        window_.waveAnimation().cancel();  // a calculation the run started in the background ends with it
+        soundPlayer_->stop();
+    }
     holdTimer_.stop();
     wait_ = Wait::None;
     pending_.reset();
@@ -617,6 +662,7 @@ void DemoController::stop()
         return;
     }
     stopRequested_ = true;
+    soundPlayer_->stop();
     if (wait_ == Wait::Video) {
         if (encoder_)
             encoder_->kill();  // its end concludes the run; the partial file is removed
@@ -653,7 +699,9 @@ void DemoController::stop()
     }
     if (wait_ == Wait::Animation) {
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
-        if (!window_.waveAnimation().isPreparing()) {
+        window_.bellPresentation().cancel();
+        const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
+        if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
             finishStep(false, QStringLiteral("stopped by the user"));
         }
@@ -800,6 +848,16 @@ Status DemoController::doShow(const json& p)
             window_.electromagnetics().display(index);
         } else
             return Status::failure("results of '" + domain + "' cannot be chosen by index");
+    }
+    // The Adaptive Systems panel (REQ-CHAT-20261128-132): a view of its result, and the time shared by its time-based views.
+    if (panel == QLatin1String("adaptive") && p.contains("view")) {
+        AdaptivePanel& adaptive = window_.adaptivePanel();
+        const QString view = qs(str(p, "view"));
+        if (!adaptive.viewChoices().contains(view))
+            return Status::failure("the adaptive result has no view '" + view.toStdString() + "'");
+        adaptive.selectView(view);
+        if (p.contains("time") && p["time"].is_number())
+            adaptive.setTime(p["time"].get<double>());
     }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
         if (!window_.emPanel().calculatePattern() || !window_.emPanel().showPattern3D())
@@ -1018,9 +1076,10 @@ Status DemoController::doExport(const json& p, const DemoStep& step, json& resul
 
 void DemoController::captureFrame(bool final)
 {
-    // A recorded presentation moves by exactly one frame's playback time per captured frame.
+    // A recorded presentation moves by the time since the previous captured frame, which is how long the video
+    // holds that frame: the presentation runs on the video's clock and its stated playback rate is the video's.
     if (running_ && frameRate_ > 0.0 && window_.waveAnimation().frameLocked())
-        window_.waveAnimation().advance(1.0 / frameRate_);
+        window_.waveAnimation().advanceToFrame();
     if ((!running_ && !final) || frameRate_ <= 0.0)
         return;
     const int index = static_cast<int>(frameIndex_.size());
@@ -1401,6 +1460,20 @@ bool DemoController::beginRun(const json& p, QString& error)
             error = QStringLiteral("the experiment did not start: ") + x.statusText();
         collect = [this] { return json{{"status", window_.experimentsPanel().statusText().toStdString()},
                                        {"measurements", window_.experimentsPanel().measurementCount()}}; };
+    } else if (what == "adaptive.study") {
+        // A study stored in the project, run by the Adaptive Systems panel within this call (REQ-CHAT-20261128-132).
+        AdaptivePanel& adaptive = window_.adaptivePanel();
+        started = adaptive.runStored(qs(str(p, "study")));
+        if (!started)
+            error = QStringLiteral("the adaptive study did not run: ") + adaptive.statusText();
+        collect = [this] {
+            const AdaptivePanel& panel = window_.adaptivePanel();
+            json views = json::array();
+            for (const QString& view : panel.viewChoices())
+                views.push_back(view.toStdString());
+            return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
+                        {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
     } else {
         error = QStringLiteral("unknown run '%1'").arg(qs(what));
         return false;
@@ -1504,6 +1577,7 @@ VoiceTools DemoController::voiceTools() const
 void DemoController::setVoiceTools(const VoiceTools& tools)
 {
     voicePlayer_->setTools(tools);
+    soundPlayer_->setTools(tools);
 }
 
 bool DemoController::hasNarration(int index) const
@@ -1527,6 +1601,18 @@ void DemoController::prepareNarration()
     for (size_t k = 0; k < sequence_.steps.size(); ++k) {
         int number = 0;
         for (const StepSound& sound : sequence_.steps[k].sounds) {
+            if (!sound.output.empty()) {
+                // A computed sound is written by the run itself: it is found when its step begins.
+                json item = {{"label", sound.label}, {"source", "computed"}, {"offset", sound.offset}, {"output", sound.output}};
+                if (sound.volume != 1.0)
+                    item["volume"] = sound.volume;
+                if (sound.fadeIn != 0.0)
+                    item["fadeIn"] = sound.fadeIn;
+                if (sound.fadeOut != 0.0)
+                    item["fadeOut"] = sound.fadeOut;
+                sounds_[k].push_back(item);
+                continue;
+            }
             json item = {{"label", sound.label}, {"source", "supplied"}, {"offset", sound.offset}};
             const QString relative = QStringLiteral("sounds/%1-%2.wav").arg(k + 1, 3, 10, QLatin1Char('0')).arg(++number);
             const QString file = QDir(runDirectory_).absoluteFilePath(relative);
@@ -1712,6 +1798,24 @@ void DemoController::showNarration(int index)
     emit narrationChanged(index, narration_, provenance);
 }
 
+void DemoController::playComputedSounds(const json& sounds)
+{
+    // A live walk-through plays the step's computed sounds (a recording mixes them into its sound track instead);
+    // through their own player, so a narration does not cut them off.
+    if (video_ || !(attended_ || pacing_ == Pacing::FollowNarration))
+        return;
+    for (const json& sound : sounds) {
+        if (sound.value("source", std::string()) != "computed" || !sound.contains("file"))
+            continue;
+        const QString clip = QDir(runDirectory_).absoluteFilePath(qs(sound.value("file", std::string())));
+        const int token = voiceToken_;
+        QTimer::singleShot(static_cast<int>(1000.0 * std::max(0.0, sound.value("offset", 0.0))), this, [this, clip, token] {
+            if (running_ && token == voiceToken_)
+                soundPlayer_->play(clip);
+        });
+    }
+}
+
 void DemoController::showAnnotations(int index)
 {
     // A step's callouts are shown with the step and go when the next step begins.
@@ -1848,6 +1952,11 @@ void DemoController::replayStep()
         window_.showHelp(qs(str(step.params, "topic")));
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
+    else if (a == "bell" && str(step.params, "op") == "show") {
+        json shown;
+        bool waits = false;
+        status = window_.bellPresentation().demoStep(step.params, runDirectory_, shown, waits);
+    }
     if (!status)
         logWarning("demo", step.id + " (shown again): " + status.message());
     emit stepFinished(index_, true, tr("shown again"));
@@ -2153,6 +2262,59 @@ bool DemoController::beginAnimate(const json& p, const DemoStep& step, QString& 
     }
     wait_ = Wait::Animation;
     timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    const std::string op = str(p, "op");
+    const auto finish = [this, result, op](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message, result, op] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            json r = result;
+            r["status"] = window_.waveAnimation().statusText().toStdString();
+            if (op == "prepare" || op == "await")
+                r["configurations"] = window_.waveAnimation().origins();  // computed in this run, or loaded from the cache
+            finishStep(ok, message, r);
+        });
+    };
+    if (op == "prepare")
+        connections_.append(connect(&animation, &WaveAnimationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.waveAnimation().statusText());
+        }));
+    else if (op == "await")
+        connections_.append(connect(&animation, &WaveAnimationController::awaitFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : QStringLiteral("the calculation ended without the results this step waits for: ") + window_.waveAnimation().statusText());
+        }));
+    else
+        connections_.append(connect(&animation, &WaveAnimationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- the Electric Bell's presentation (a separate block: see BellPresentationController) ---
+
+bool DemoController::beginBell(const json& p, const DemoStep& step, QString& error)
+{
+    BellPresentationController& bell = window_.bellPresentation();
+    json result = json::object();
+    bool waits = false;
+    if (Status s = bell.demoStep(p, runDirectory_, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (result.value("exported", false)) {
+        RunExport e;
+        e.step = step.id;
+        e.file = result.value("file", std::string());
+        e.method = result.value("method", std::string());
+        e.sha256 = result.value("sha256", std::string());
+        e.bytes = result.value("bytes", std::uint64_t{0});
+        run_.exports.push_back(e);
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
     const auto finish = [this, result](bool ok, const QString& message) {
         // From the event loop, so the last frame is on screen before the next step starts.
         QTimer::singleShot(0, this, [this, ok, message, result] {
@@ -2160,15 +2322,15 @@ bool DemoController::beginAnimate(const json& p, const DemoStep& step, QString& 
                 return;
             wait_ = Wait::None;
             json r = result;
-            r["status"] = window_.waveAnimation().statusText().toStdString();
+            r["status"] = window_.bellPresentation().statusText().toStdString();
             finishStep(ok, message, r);
         });
     };
-    if (str(p, "op") == "prepare")
-        connections_.append(connect(&animation, &WaveAnimationController::preparationFinished, this, [this, finish](bool ok) {
-            finish(ok, ok ? QString() : window_.waveAnimation().statusText());
+    if (str(p, "op") == "await")
+        connections_.append(connect(&bell, &BellPresentationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.bellPresentation().statusText());
         }));
     else
-        connections_.append(connect(&animation, &WaveAnimationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+        connections_.append(connect(&bell, &BellPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
     return true;
 }

@@ -1,0 +1,53 @@
+{
+ "work": "WORK-000088",
+ "runs": [
+  {
+   "at": "2026-11-29T21:56:37.717125+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000088",
+   "request": "2026-11-28-14-scientific-visualization-in-req-chat-20261128-131.md",
+   "request_id": "REQ-CHAT-20261128-131",
+   "request_fingerprint": "e105b24e1e89d220a45242dbe70f2449debfc84eb7321683485cca47b4c281a5",
+   "request_code_paths": [
+    "proto/resonant/v1/adaptive/adaptive_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_adaptive_api.py",
+    "src/app/AdaptiveController.cpp",
+    "src/app/AdaptiveController.h",
+    "src/app/AdaptivePanel.cpp",
+    "src/app/AdaptivePanel.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/forms/AdaptivePanel.ui",
+    "src/app/forms/MainWindow.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/AdaptiveStudies.cpp",
+    "src/core/coupling/AdaptiveStudies.h",
+    "src/core/coupling/AdaptiveStudySupport.h",
+    "src/core/coupling/AdaptiveTemplates.cpp",
+    "src/core/coupling/AdaptiveViews.cpp",
+    "src/core/coupling/AdaptiveViews.h",
+    "src/core/services/AdaptiveServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_adaptive_panel.cpp",
+    "tests/core/test_adaptive_studies.cpp",
+    "tests/core/test_adaptive_views.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T163949-3046489"
+   ],
+   "evidence": [
+    "VER-000086"
+   ],
+   "head": "fb2a402dd13dd61b45d10716a33fe3a26146d0fd",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "34 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

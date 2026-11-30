@@ -40,6 +40,7 @@
 
 #include <Eigen/Core>
 
+#include <array>
 #include <complex>
 #include <map>
 #include <optional>
@@ -98,6 +99,23 @@ struct PiezoelectricBody {
     Status validate() const;
 };
 
+// The fields of one element at its centre (REQ-CHAT-20261128-065): strain and stress in
+// every element; electric field, electric displacement and polarization in the
+// piezoelectric ones (zero elsewhere). World axes, Voigt order xx yy zz xy yz zx with
+// engineering shear strains. A static result has real values (zero imaginary parts), a
+// harmonic one complex amplitudes.
+struct PiezoElementField {
+    int layer = 0;
+    bool piezoelectric = false;
+    std::array<double, 3> parameter{};  // (u, v, s)
+    Vec3 centre = Vec3::Zero();
+    Eigen::Matrix<std::complex<double>, 6, 1> strain = Eigen::Matrix<std::complex<double>, 6, 1>::Zero();
+    Eigen::Matrix<std::complex<double>, 6, 1> stress = Eigen::Matrix<std::complex<double>, 6, 1>::Zero();  // Pa: c^E S - e^T E
+    Eigen::Matrix<std::complex<double>, 3, 1> electricField = Eigen::Matrix<std::complex<double>, 3, 1>::Zero();         // V/m: -grad phi
+    Eigen::Matrix<std::complex<double>, 3, 1> electricDisplacement = Eigen::Matrix<std::complex<double>, 3, 1>::Zero();  // C/m^2: e S + eps^S E
+    Eigen::Matrix<std::complex<double>, 3, 1> polarization = Eigen::Matrix<std::complex<double>, 3, 1>::Zero();          // C/m^2: D - eps_0 E
+};
+
 struct PiezoTerminalResult {
     std::complex<double> voltage, charge, current;  // static: real; harmonic: amplitudes (current = j omega charge)
 };
@@ -109,6 +127,7 @@ struct PiezoStaticResult {
     std::map<std::string, PiezoTerminalResult> terminals;
     double maxDisplacement = 0.0;
     double storedEnergy = 0.0;      // J: the electric enthalpy's elastic and dielectric parts, 1/2 (u^T K u + phi^T K_phiphi phi)
+    std::vector<PiezoElementField> elements;  // the fields at each element's centre
     std::string fidelity;
     std::vector<std::string> assumptions;
 };
@@ -135,6 +154,8 @@ struct PiezoHarmonicSettings {
 struct PiezoHarmonicResult {
     LayeredMesh mesh;
     Eigen::VectorXcd displacement;  // full mechanical dofs, amplitudes relative to the base
+    std::vector<std::complex<double>> potential;  // V per node (0 for nodes outside the piezoelectric layers)
+    std::vector<PiezoElementField> elements;      // the fields at each element's centre, amplitudes
     std::map<std::string, PiezoTerminalResult> terminals;
     double inputPower = 0.0;        // W: the base excitation's and applied loads' work, and the driven terminals' supply
     double dampingPower = 0.0;      // W in the structural loss

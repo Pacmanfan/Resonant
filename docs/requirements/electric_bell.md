@@ -1,7 +1,7 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..015`
-**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073)
+**Owner of:** `RES-BELL-001..031`
+**Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009, two-way since -011
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
 **Documents:** `docs/physics/ELECTRIC_BELL.md`
@@ -361,3 +361,327 @@ harmonic solution, the fourth-order step error for linear transients, the
 switching resolution for the rectifier. A balance outside its tolerance is a
 failed verification and is shown as one; the numbers are not renormalized.
 *Verification:* `ElectricBellAccounting.DiagnosticsGiveTheBalancesTermsAndTheToleranceWithItsReason`, `-EveryRequestedPathwayHasItsPlaceOrIsOutsideTheBoundary`, `-ARectifierStoresEnergyAndTheLedgerSaysHowWellItCloses`, `-EveryEnergyPathwayIsAccountedForAndTheChainIsVerified`, `ElectricBellResponse.PowerPeaksInLoadAndFrequencyAndTheBestEfficiencyIsElsewhere`.
+
+
+### RES-BELL-016 — Analytical validation and numerical convergence on the user's design
+
+A validation report is computed for any design, check by check, each with
+its reference, the expected and computed value, the error, the tolerance and
+a pass or fail:
+- **analytical:** the forced response against the scalar closed form of one
+  mode; the free decay of the damped resonator against the damped harmonic
+  oscillator; the charge on shorted electrodes; the open-circuit voltage;
+  the open- against the short-circuit resonance; the power in the resistor;
+- **convergence:** time-step refinement (fourth order or better in the
+  energy residual); the spatial resolution of the face's load (its
+  quadrature refined); modal truncation; mesh refinement where the model has
+  a mesh (the reduced-order and modal models have none, and say so);
+- **conservation:** the balance of the steady state and of the transient,
+  and of the rectifier where there is one.
+
+A check that does not apply to a design (no resistor, no electrical state, an
+attenuating medium for the transient, no mesh) is listed as not applicable
+with the reason. The coupling convergence is the partitioned iteration of
+RES-BELL-017. A failed check is reported as failed with its numbers.
+*Verification:* `ElectricBellValidation.TheReferencePassesEveryCheckWithItsNumbers`, `-ChecksThatDoNotApplyAreNamedAndOtherDesignsAreValidatedToo`.
+
+### RES-BELL-017 — Independent verification
+
+Selected results are verified by a second formulation, never by the same
+calculation run twice:
+- the frequency-domain solution against the time-domain integration;
+- the direct coupled solve against the partitioned iteration between
+  structure and circuit;
+- the load and the radiation, computed separately, against the absorption
+  cross-section they must give together;
+- the lumped resonator against the Euler-Bernoulli closed form, and the
+  modal resonator against the beam's characteristic equations.
+
+Each solver, model and coupling the milestone adds names its reference in
+the registry of independent references. No measurement of a real device
+exists; none is implied, and any reference dataset made from the model is
+labelled synthetic.
+*Verification:* `ElectricBellValidation.TheReferencePassesEveryCheckWithItsNumbers`, `ReferenceResults.EverySolverAnalysisModelAndCouplingHasAnIndependentReference`.
+
+
+### RES-BELL-018 — The resonator resolved in space
+
+The resonator is also solved as a three-dimensional piezoelectric body by the
+existing finite-element formulation: displacement at every node of every
+layer, the electric potential in the transducer layer, electrodes as
+equipotential faces, and the load on the terminals, solved together.
+- **Modes:** short- and open-circuit frequencies and the coupling they imply.
+- **Driven solution:** the displacement field, the electric potential at
+  every node, the terminal voltage, current and charge, and the powers with
+  their balance, under the source's blocked pressure.
+- **Fields at every element:** strain and stress in every layer; electric
+  field, electric displacement and polarization (D − ε₀E) in the transducer
+  layer; as amplitudes of the driven solution, and for a static solution
+  with open electrodes under the same pressure amplitude. The fields agree
+  with the terminals: the electric field through the transducer integrates
+  to the terminal voltage, the electric displacement over the electrode to
+  the terminal charge.
+- **Geometry:** the body's frame is the resonator's: x along the beam from
+  the clamped root, y across, z along the exposed face's normal from the
+  shielded back face. The frame is reported with the result and places the
+  body in the scene, where the source and its field are. A partial electrode
+  is carried into the body.
+
+The load is a uniform pressure, the blocked pressure at the middle of the
+face. This is declared; the field's non-uniformity is reported and a field
+that varies by more than a stated limit is refused. The air is not solved
+around the structure and the face's radiation is not in this solution, so
+the result is labelled spatially resolved, never fully coupled spatial
+multiphysics.
+
+Refused: a transducer material without a tabulated tensor, a bimorph, a
+capacitive load or rectifier, a compliant support, a tip mass.
+*Verification:* `ElectricBellSpatial.TheFiniteElementModesLieBetweenTheNarrowBeamAndThePlateBounds`, `-TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel`, `-TheStaticStressAndPotentialFollowTheBeamFormulas`, `-TheFieldsInTheLayersAgreeWithTheTerminalsAndTheFrame`, `-WhatTheFiniteElementModelCannotRepresentIsRefused`.
+
+### RES-BELL-019 — The source's field in space
+
+The prescribed source's sound pressure is sampled on a grid as an acoustic
+field result, with the image source of a baffle. Points behind the mounting
+plane are marked as not calculated. The field is that of the source; the
+resonator does not scatter or radiate into it, and the result says so.
+*Verification:* `ElectricBellSpatial.TheSourcesFieldIsSampledInSpaceWithTheBafflesImage`.
+
+### RES-BELL-020 — Parameter sweeps
+
+Any numeric parameter of the system is swept by its path: the drive
+frequency, the resonator's dimensions, a layer's thickness, the electrode's
+span, the load resistance and capacitance, the damping, the fluid. The
+transducer's material is swept by name. Every point gives the design's
+figures of merit: tip deflection, voltage, current, load power, input power,
+conversion efficiency, capture ratio, strain and stress, resonances,
+coupling, mass and piezoelectric volume.
+
+A sweep either keeps the drive frequency fixed or re-tunes it to each
+design's power resonance, and says which. A value the definition refuses
+becomes an invalid point with its reason, and the sweep continues. The point
+of highest power and the point of highest efficiency are both marked; they
+are not assumed to coincide.
+*Verification:* `ElectricBellStudies.TheMetricsOfTheReferenceAreThoseOfItsSolution`, `-ALoadSweepHasDifferentOptimaForPowerAndEfficiency`, `-SweepsOfGeometryDampingFrequencyAndMaterial`.
+
+### RES-BELL-021 — Resonance exploration
+
+The frequency response gives the tip deflection, voltage, load power,
+efficiency and phase over a range, with the displacement resonance, the
+power resonance, the peak power, the half-power bandwidth and the quality
+factor. The exploration computes it with the terminals open, shorted and
+loaded: the two limits of the resonance and where the load puts it. A range
+that does not contain a resonance reports none.
+*Verification:* `ElectricBellStudies.TheFrequencyResponseGivesResonanceBandwidthAndPhase`.
+
+### RES-BELL-022 — Design revisions and their comparison
+
+A revision holds a design, its solver settings, its results, the revision it
+came from and its provenance (original, manual edit, sweep, optimization). A
+project keeps its bell systems and revisions through save and load. A kept
+revision is never overwritten. A revision's results are recomputed when it
+is read: a stored number is never trusted over the model.
+
+The comparison of two revisions lists the parameters that differ (numeric
+and not), the solver settings that differ, and every result of both.
+*Verification:* `ElectricBellStudies.RevisionsKeepTheOriginalAndTheComparisonListsWhatChanged`, `-AProjectKeepsItsSystemsAndRevisionsThroughSaveAndLoad`.
+
+### RES-BELL-023 — Optimization of the design
+
+The bell is a design in the existing optimization framework, through an
+adapter registered with the others.
+- **Variables:** the drive frequency, the resonator's dimensions, each
+  layer's thickness and properties, the damping, the electrode's span, the
+  load. The transducer's material is a categorical variable over tabulated
+  ceramics. The source's place and strength, the fluid and signs are not
+  design variables.
+- **Quantities:** load power, conversion efficiency, capture ratio, voltage,
+  current, tip deflection, strain and stress, drive and resonance
+  frequencies, coupling, mass, piezoelectric volume, and on request the
+  half-power bandwidth and quality factor.
+- **Operating point:** each design is evaluated at its own power resonance,
+  or at the system's stated drive frequency.
+- **Trade-offs:** several objectives give a Pareto front; nothing is folded
+  into one score. The most powerful and the most efficient load are found
+  separately and differ.
+- **Manufacturing limits:** a stated minimum layer thickness, maximum length,
+  strain and mass become a constraint every problem must hold. In report
+  mode a violating design is evaluated and flagged. Relaxing the limits
+  silently is refused.
+- **Provenance:** every candidate records the model, the adapter and the
+  design snapshot. A chosen design is written into a project and kept as a
+  revision that names the optimization it came from.
+
+An optimized design is a prediction of the model, and every evaluation says
+so.
+*Verification:* `ElectricBellOptimization.TheAdapterOffersTheDesignAndItsFiguresOfMerit`, `-TheMostPowerfulAndTheMostEfficientLoadDiffer`, `-PowerAgainstMassGivesAParetoFront`, `-StatedLimitsAreRequiredAndTheMaterialIsAChoice`.
+
+### RES-BELL-024 — A hand bell and its modes
+
+The Electric Bell starts from a real bell: a hand bell, a bronze shell of
+revolution held at its crown by the handle. Its profile is illustrative (about
+100 mm across the lip, the wall thickening towards the lip) and its constants
+typical of bell metal (E = 100 GPa, ν = 0.34, ρ = 8600 kg/m³); both are
+labelled as such, and no particular bell is copied. The shell is meshed with
+the layered solid's 20-node elements (a surface of revolution) and its modes
+come from the finite-element eigenproblem. Each mode is classified by its
+kind (bending, torsional, axial), its nodal diameters n and nodal circles m,
+and degenerate pairs are kept as pairs. The meshing and the eigensolver are
+checked against a thin ring's closed form, and the bell's modes against mesh
+refinement.
+*Verification:* `HandBell.TheRevolvedMeshRingsLikeAThinRing`, `-TheReferenceBellsModesAreClassifiedAndConverge`.
+
+### RES-BELL-025 — The clapper's strike
+
+The clapper, a steel ball, strikes the inside of the lip at a stated speed.
+The Hertz contact force F = K d^(3/2) acts between the ball and the bell's
+modal motion until they separate; the bell then rings freely with a stated
+modal damping, labelled as assumed. The contact force in time, its duration
+and peak, and the energies are reported: the clapper's kinetic energy in, its
+rebound energy, the energy left in the bell and the residual. Against a
+nearly rigid bell the contact time is Hertz's for a ball on a rigid wall.
+*Verification:* `HandBell.TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor`.
+
+### RES-BELL-026 — The bell's sound from its own surface
+
+The ringing bell radiates from its own vibrating surface into the air. The
+full-wave solver holds the bell as a rigid body on its grid and receives the
+surface's normal velocity as volume-velocity sources in the fluid cells next
+to both faces of the wall; a rigid wall carries the resonator's face. The
+method is validated on a pulsating sphere (amplitude, phase and power against
+the closed form), an oscillating sphere (the dipole's null) and a monopole on
+a rigid wall (the doubling). For each kept partial a harmonic run gives the
+complex transfer from its modal velocity to the pressure at the resonator's
+face and at a listener, and the radiated power two ways (the flux through a
+box around the bell and the surface's own work). Seconds of ringing are the
+sum of the partials, each from the end of the contact and the travel time:
+valid for lightly damped, separated modes, and stated. The grid resolves the
+bell's radius by at least six cells (its multipole modes make the staircase
+error first order in the cell size); every partial is run again on a grid 1.4
+times coarser, and the change between the two resolutions is the stated
+uncertainty of every radiated number - the pressure at the face and at the
+listener (the RMS change of the signal) and the radiated energy. The listener's
+pressure is written as audio (16-bit WAV, provenance computed, its full scale
+stated in pascals). A face on the bell's axis hears only its n = 0 modes, so
+the bell hangs beside the face.
+*Verification:* `SurfaceRadiation.APulsatingSphereMatchesTheClosedFormInAmplitudePhaseAndPower`, `-AnOscillatingSphereRadiatesTheDipoleWithItsNullAtNinetyDegrees`, `-ARigidWallDoublesTheMonopoleStandingOnIt`, `-AShellThinnerThanACellIsReportedAndInvalidInputIsRefused`, `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`.
+
+### RES-BELL-027 — The bell drives the chain
+
+The bell's sound on the resonator's face drives the existing coupled
+transient of the cantilever, transducer and load: a blocked pressure given in
+time (uniform over the face, linear between samples) replaces the prescribed
+source, and what belongs to a prescribed source (its power, the incident
+sound, the capture ratio) is not claimed. The cantilever is retuned to the
+bell's prime, the lowest (2,0) partial, and the change of length is stated.
+The ledger runs from the strike to the load: the clapper's energy, the
+energy left in the bell, what the bell radiates and what its damping takes,
+the work of the sound on the face and the energy in the load. The coupling is
+one-way: the air does not act back on the bell, and the resonator's
+absorption is not taken from the bell's sound.
+*Verification:* `ElectricBellResponse.AGivenPressureDrivesTheChainAsTheSourceWould`, `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`.
+
+### RES-BELL-028 — A Helmholtz resonator between the bell and the cantilever
+
+Owner's decision: the chain is bell → sound → Helmholtz resonator →
+piezoelectric cantilever → load. The resonator's mouth is flush in the wall
+where the cantilever's face was; its cylindrical cavity lies behind the wall,
+and the cantilever forms part of the cavity's back wall. The existing lumped
+model (`manipulators/Helmholtz`: end corrections, radiation and viscous
+losses) and the cantilever are solved together in time from the bell's
+blocked pressure at the mouth, two-way: the cavity's pressure follows the
+net volume entering it, through the neck and swept by the cantilever's face,
+and drives the cantilever (REQ-CHAT-20261129-011 corrected the first,
+one-way junction, which created energy). By default the neck is 5 mm in
+radius and 10 mm long, the cavity 15 mm in radius, its length the one that
+gives the load the most power at the partial the cantilever is tuned to (the
+bell's prime), the cantilever acting back. The ledger gains the sound's work
+at the mouth, the resonator's re-radiation, the neck's viscous loss, its
+stored energy and its work on the cantilever's face; the chain's report
+checks every join between two numbers computed independently, and the load
+never receives more than the sound delivered at the mouth. The cantilever is
+reduced-order and the load linear: a rectifier is refused in this path.
+*Verification:* `HandBell.TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain`, `-WithoutTheHelmholtzResonatorTheLoadReceivesLess`, `-TheResonatorAndTheCantileverInTimeMatchTheSteadySolution`.
+
+### RES-BELL-029 — The bell's data in the visualization engine
+
+The bell's results reach the Milestone 28 visualization data model
+(`src/core/visualization`) as datasets, each computed by the bell's own
+solvers and stating its quantity, unit, frame, time, sampling,
+interpolation, precision, provenance and assumptions; nothing is shown that
+was not computed:
+- **acoustic:** the prescribed source's pressure with the baffle's image as
+  harmonic phasors on a grid (volume, isosurfaces, slices, wavefronts by
+  phase), the pressure at instants from switch-on (the propagating front,
+  then the steady field), the time-averaged intensity as vectors;
+- **mechanical:** the resonator's undeformed mesh with its layers and the
+  electrode's outline, the displacement at every node (the physical
+  amplitude; a display that scales it says by how much), strain and stress
+  per element, the time-averaged strain energy density, and the modal
+  model's mode shapes on the same mesh (shapes, not amplitudes);
+- **piezoelectric:** the electric potential at every node, the electric
+  field, electric displacement and polarization in the transducer layer,
+  the charge density on the electrode;
+- **electrical:** voltage, current, instantaneous power, average power since
+  switch-on and stored energy in time, and the load response (power and
+  voltage against the load resistance);
+- **energy:** the ledger's terms in time - the sound's work, the re-radiated
+  sound, the structural and diode losses, the piezoelectric transfer, the
+  useful energy, the stored energy and the balance residual.
+
+For the struck hand bell (RES-BELL-024..028) a scene of its own: the bell
+where it hangs, its ringing displacement at instants after the strike
+(physical size), its partials' shapes, its sound around it at the same
+instants (each point from its travel time), the pressure at the
+resonator's mouth, in its cavity and at the listener in time, and the chain's
+electrical and energy records; the radiated numbers carry their
+two-resolution uncertainty.
+
+The resonator's fields are computed in its body frame and carried into the
+world frame by its rigid transform, so the source, the field and the
+structure are in one place. A design the spatially resolved model cannot
+represent is refused with the reason; its fields are never drawn from
+another model.
+*Verification:* `ElectricBellVisualization.EveryDomainIsComputedByTheBellsSolversOnOneTimeline`, `-DomainsCanBeIsolatedAndTheFrameFollowsTheSystem`, `-TheStruckBellsSceneShowsItsRingingItsSoundAndTheChain`.
+
+### RES-BELL-030 — One coordinated scene
+
+The datasets form one scene grouped by domain in the order of the chain
+(acoustic, mechanical, piezoelectric, electrical, energy). Every harmonic
+dataset shares the steady state's frequency and the e^{+jωt} convention, so
+an animation at phase ωt shows them in step; every record shares the
+transient's time axis from switch-on. A domain can be taken alone or all
+together, and the scene's catalogue lists every dataset with its domain,
+quantity, time, frame, provenance and the displays it suits. The model
+fidelity of each part is stated: spatially resolved for the mechanical and
+piezoelectric fields, reduced-order for the electrical and energy records.
+*Verification:* `ElectricBellVisualization.EveryDomainIsComputedByTheBellsSolversOnOneTimeline`, `-DomainsCanBeIsolatedAndTheFrameFollowsTheSystem`.
+
+### RES-BELL-031 — The Electric Bell in the interface
+
+The bell is part of the existing application, not a separate one:
+- **Service:** `ElectricBellService` gives the catalog (operations with
+  their options, parameters by path, tabulated materials, circuits,
+  fidelities, the reference system), the systems and revisions a project
+  keeps, every evaluation by name (describe, parameters, acoustic load,
+  modes, harmonic, transient, metrics, frequency response, resonance
+  exploration, sweeps, validation, spatial, pressure field, ledger,
+  comparison, scene; the struck hand bell's modes, strike and ringing
+  with its Helmholtz resonator), and the undoable changes: storing and deleting a
+  system, keeping a revision. An evaluation changes nothing in the project;
+  a change by parameter path is applied to a copy. Every result names the
+  fidelity that computed it.
+- **Automation and MCP:** the same operations through the automation API
+  and its Python client, at the read and modify levels.
+- **Workspace panel (Panels > Electric Bell):** the project's systems and a
+  guided setup of the reference; the main parameters (source frequency,
+  amplitude and height, resonator length and width, layer thicknesses,
+  piezoelectric material, electrode length, load and its elements), with
+  the fluid, mounting, damping and poling in a folded advanced group;
+  solver controls (analysis, model fidelity, modes, radiation, duration);
+  the results with the efficiency's numerator and denominator; the energy
+  pathways and the balance with its tolerance; the validation report; the
+  visualization scene by domain. A change is applied as an undoable change
+  of the project and the model is run again by the user.
+- **Example:** `examples/conversion/electric-bell.resonant` holds the
+  reference system.
+*Verification:* `ElectricBellOperations.*`, `ElectricBellServices.*`, `ElectricBellPanelTest.TheGuidedSetupRunsTheReferenceAndARerunShowsAChange`, `-ValidationAndTheSceneByDomain`, `python/tests/test_electric_bell_api.py`.

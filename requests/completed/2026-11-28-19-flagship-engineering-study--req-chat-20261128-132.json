@@ -1,0 +1,393 @@
+{
+  "request_id": "REQ-CHAT-20261128-132",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:52:01-05:00",
+  "created_utc": "2026-11-28T16:52:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 19. Flagship engineering study\n\nCreate a reproducible reference study:\n\n**ARS-1 \u2014 Adaptive Resonance Under Variable Excitation**\n\nThe study should use the REH-1A adaptive energy harvester where supported.\n\nDefine a changing excitation environment with documented frequency and amplitude variation.\n\nCompare:\n\n**Case A \u2014 Fixed linear resonator**\n\nA conventional fixed-parameter baseline.\n\n**Case B \u2014 Passive nonlinear resonator**\n\nA resonator with amplitude-dependent behavior.\n\n**Case C \u2014 Actively tuned resonator**\n\nA resonator with a physical tuning parameter and feedback controller.\n\n**Case D \u2014 Adaptive resonator array**\n\nMultiple resonators with coordinated operation, where coupling is actually modeled.\n\nFor each case, calculate and compare:\n\n- Frequency tracking error.\n- Mechanical response.\n- Electrical output.\n- Useful energy.\n- Control energy.\n- Net energy.\n- Operating bandwidth.\n- Stability.\n- Peak stress.\n- Sensitivity to uncertainty.\n\nThe study must answer:\n\n1. Does nonlinear behavior improve performance?\n2. Does active tuning improve performance?\n3. What is the energy cost of adaptation?\n4. Does the controller remain stable under changing conditions?\n5. How quickly can the system follow frequency drift?\n6. Is the adaptive design actually better than the passive baseline?\n7. Under what environmental conditions does adaptation cease to be worthwhile?\n\nThe results must come from the actual application.\n\nDo not hardcode results into the study.\n\n---\n\n# 20. Demo Studio integration\n\nCreate a flagship demonstration:\n\n**Demo P \u2014 The Adaptive Resonator**\n\nThe demonstration should communicate the progression from fixed physical behavior to intelligent adaptation.\n\nSuggested sequence:\n\n**Scene 1 \u2014 The fixed resonator**\n\nIntroduce a conventional resonator and its frequency response.\n\n**Scene 2 \u2014 Nonlinear behavior**\n\nIncrease excitation amplitude and show the resulting nonlinear response.\n\nDemonstrate hardening or softening behavior using actual calculated data.\n\n**Scene 3 \u2014 Hysteresis**\n\nPerform upward and downward frequency sweeps and show the resulting response branches where present.\n\n**Scene 4 \u2014 Changing environment**\n\nIntroduce a changing excitation frequency.\n\nShow the fixed resonator moving away from its optimal operating condition.\n\n**Scene 5 \u2014 Resonance tracking**\n\nIntroduce the sensor and resonance-tracking system.\n\nShow its estimated frequency and confidence.\n\n**Scene 6 \u2014 Feedback control**\n\nActivate the controller and show its control output.\n\n**Scene 7 \u2014 Physical adaptation**\n\nShow the modeled tuning mechanism changing the resonator's physical operating condition.\n\n**Scene 8 \u2014 Adaptive performance**\n\nShow the system following the changing environment.\n\n**Scene 9 \u2014 Energy accounting**\n\nCompare gross electrical output, control energy consumption, and net useful energy.\n\n**Scene 10 \u2014 Engineering conclusion**\n\nCompare fixed, passive nonlinear, and actively adaptive designs.\n\nExplain the conditions under which adaptation helps and where it does not.\n\nThe demonstration must use actual simulation data.\n\nIntegrate with the existing Demo Studio timeline, cinematic camera system, visualization sequencing, and video export.\n\nClearly label simulated data.\n\nInclude a reproducibility manifest and documented limitations.\n\n---\n\n# 21. Testing and verification\n\nAdd rigorous automated tests.\n\n## 21.1 Nonlinear dynamics\n\nTest:\n\n- Linear limit of the Duffing model.\n- Hardening behavior.\n- Softening behavior.\n- Free response.\n- Forced response.\n- Damping behavior.\n- Energy behavior.\n- Sensitivity to integration step.\n- Agreement with reference solutions.\n\n## 21.2 Nonlinear resonance\n\nTest:\n\n- Frequency sweeps.\n- Amplitude dependence.\n- Hysteresis.\n- Multiple response branches where applicable.\n- Stability classification.\n- Bifurcation detection against reference cases.\n\n## 21.3 Coupled systems\n\nTest:\n\n- Two-resonator coupling.\n- Energy transfer.\n- Mode splitting.\n- Uncoupled limit.\n- Parameter sensitivity.\n- Conservation and dissipation.\n\n## 21.4 Resonance tracking\n\nTest:\n\n- Stationary sinusoidal input.\n- Frequency drift.\n- Amplitude changes.\n- Noise.\n- Broadband excitation.\n- Multiple tones.\n- Abrupt frequency changes.\n- Invalid signal conditions.\n\nVerify tracking error, latency, and confidence behavior.\n\n## 21.5 Feedback control\n\nTest:\n\n- PID tracking.\n- Saturation.\n- Anti-windup.\n- Disturbance rejection.\n- State-space control.\n- Observability and controllability checks.\n- Stability diagnostics.\n- Actuator limits.\n- Sensor loss.\n\n## 21.6 Adaptive energy harvester\n\nTest:\n\n- Fixed baseline.\n- Passive nonlinear configuration.\n- Active tuning.\n- Control energy accounting.\n- Net energy calculation.\n- Frequency drift response.\n- Stability under environmental variation.\n- Comparison with independent reference calculations.\n\n## 21.7 GUI and automation\n\nTest:\n\n- Model creation.\n- Parameter editing.\n- Controller configuration.\n- Sensor configuration.\n- Simulation execution.\n- Visualization synchronization.\n- Project persistence.\n- API and MCP workflows.\n- Optimization.\n- Laboratory integration.\n- Demo P execution.\n\nTests must verify numerical correctness, not merely successful execution.\n\n# 22. Documentation and governance\n\nCreate or update:\n\n- Nonlinear dynamics architecture.\n- Nonlinear constitutive model documentation.\n- Duffing oscillator reference documentation.\n- Nonlinear resonance analysis guide.\n- Bifurcation and stability documentation.\n- Resonance-tracking documentation.\n- Control-system architecture.\n- Controller mathematical references.\n- Sensor and state-estimation documentation.\n- Adaptive energy-harvesting documentation.\n- Safety and operating constraints.\n- ARS-1 reference study.\n- Demo P documentation.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n- `IMPLEMENTATION_STATUS.md`.\n\nCreate the appropriate ADR, WORK item, and VER evidence record using established project conventions.\n\nMaintain the project's existing licensing, packaging, and release governance.\n\n# 24. Completion criteria\n\nThis milestone is complete only when:\n\n1. A reusable nonlinear dynamics framework exists.\n2. The Duffing oscillator is implemented and validated.\n3. Hardening and softening behavior are demonstrated.\n4. Nonlinear frequency-response analysis is available.\n5. Hysteresis is demonstrated where applicable.\n6. Stability analysis is available for supported systems.\n7. Coupled nonlinear resonators can be modeled.\n8. Resonance tracking operates on actual signals.\n9. Tracking confidence and error are reported.\n10. A reusable controller architecture exists.\n11. PID control is implemented and tested.\n12. State-space control is implemented if supported by the selected scope.\n13. Sensors and actuators have explicit models.\n14. Adaptive physical parameters are modeled with realistic constraints.\n15. The adaptive energy harvester is integrated with REH-1.\n16. Gross output and control energy are accounted for separately.\n17. Net useful energy is calculated correctly.\n18. Fixed and adaptive designs can be compared under equivalent conditions.\n19. Joint physical and control optimization is available.\n20. Experimental validation workflows are integrated.\n21. Visualization uses actual calculated data.\n22. ARS-1 is reproducible.\n23. Demo P executes from a clean state.\n24. Core, GUI, CMake build, CTest, and relevant audits pass.\n25. The formal T2 completion gate passes.\n26. ADR, WORK, VER, and project documentation are complete.\n27. The work is committed and pushed according to project conventions.\n\nDo not declare the milestone complete while mandatory criteria remain unfulfilled.\n\nClearly report partial implementations and deferred capabilities.",
+  "file": "requests/inbox/2026-11-28-19-flagship-engineering-study--req-chat-20261128-132.md",
+  "attachments": [],
+  "context": "Step 10 of 10 of Prompt 34 (REQ-CHAT-20261128-123, adaptive resonant systems: nonlinear dynamics, resonance tracking, feedback control): ARS-1 study, Demo P and completion. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "1983a8d1c94467333140de4a674387d59cdb99968491ebf1a44fb677a373301a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: study)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Flagship engineering study"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reproducible reference study:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reproducible reference study:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The study should use the REH-1A adaptive energy harvester where supported."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The study should use the REH-1A adaptive energy harvester where supported."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Compare:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For each case, calculate and compare:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The study must answer:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "What is",
+        "strength": "strong",
+        "note": "",
+        "sentence": "What is the energy cost of adaptation?"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Does the",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Does the controller remain stable under changing conditions?"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not hardcode results into the study."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a flagship demonstration:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a conventional resonator and its frequency response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a changing excitation frequency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the sensor and resonance-tracking system."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Compare gross electrical output, control energy consumption, and net useful energy."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Compare fixed, passive nonlinear, and actively adaptive designs."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Explain",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Explain the conditions under which adaptation helps and where it does not."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration must use actual simulation data."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the existing Demo Studio timeline, cinematic camera system, visualization sequencing, and video export."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add rigorous automated tests."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Sensitivity to integration step."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Comparison with independent reference calculations."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Laboratory integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "ARS-1 reference study."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature coverage reports."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the appropriate ADR, WORK item, and VER evidence record using established project conventions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone is complete only when:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable nonlinear dynamics framework exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable nonlinear dynamics framework exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable controller architecture exists."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Joint physical and control optimization is available."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "audits",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Core, GUI, CMake build, CTest, and relevant audits pass."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not declare the milestone complete while mandatory criteria remain unfulfilled."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Clearly report partial implementations and deferred capabilities."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 19
+      },
+      "BUG": {
+        "head": 1,
+        "body": 11
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 11
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 13
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 63,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000091"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T23:23:23.858794+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000091",
+        "at": "2026-11-29T23:23:13.754664+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5919fb149c6de399c5b310b5093b789a3bb8adc549b6fdb59e6ec71d5385094a",
+        "test_runs": [
+          "20261129T175855-3783741"
+        ]
+      }
+    ]
+  }
+}

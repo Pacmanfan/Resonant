@@ -1,0 +1,112 @@
+{
+  "request_id": "REQ-CHAT-20261129-006",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-11-29T13:26:38-05:00",
+  "created_utc": "2026-11-29T18:26:38+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "I would have expected to see an actual bell being struck. This is not what we agreed on",
+  "file": "requests/inbox/2026-11-29-i-would-have-expected-to-see-a-req-chat-20261129-006.md",
+  "attachments": [],
+  "context": "Owner's reaction on watching Demonstration I (demo-i-electric-bell, REQ-CHAT-20261128-070, commit 3a941a7) live: it starts from a prescribed point monopole at 224 Hz and states 'the bell's shell is not modelled'. REQ-CHAT-20261128-048 (Demonstration I, still in the inbox) begins 'Introduce the bell geometry', and demos/scenarios/electric-bell.json lists as missing: the bell's geometry as a project, radiation from a curved vibrating body, the bell's shell as the source. Required: a real bell (geometry), struck (contact force), ringing with its calculated modes, radiating its sound into the air from its own surface, and that sound driving the existing resonator -> piezoelectric -> load chain; shown and heard in the demonstration; fidelity levels stated; no invented physics.",
+  "text_sha256": "7732ad5aec6ea837fef6cf7a34fa16d96174e33c41962c0d57aa9da979ba4203",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "BUG",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests BUG: request statement is framed as bug: is not)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "is not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is not what we agreed on"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000080"
+    ]
+  },
+  "follow_ups": [
+    {
+      "timestamp": "2026-11-29T19:35:11.649982+00:00",
+      "text": "Should the struck-bell demo include a Helmholtz resonator between the bell and the cantilever, tuned to a bell partial so it amplifies the sound before it reaches the cantilever? Owner's answer: Yes, include it (bell -> sound -> Helmholtz resonator -> piezoelectric cantilever -> load).",
+      "attachments": []
+    }
+  ],
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T19:40:08.897470+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000080",
+        "at": "2026-11-29T19:40:08.642311+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d7696cb6093eb1eb9fcb1f9b734268b869814f89968f17c4a177c84d5515a3e6",
+        "test_runs": [
+          "20261129T142737-1883232"
+        ]
+      }
+    ]
+  }
+}

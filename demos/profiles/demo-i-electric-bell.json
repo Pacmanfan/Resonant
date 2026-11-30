@@ -1,0 +1,57 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-i-electric-bell",
+ "name": "I. The Electric Bell",
+ "description": "Multiphysics energy conversion: a hand bell struck by its clapper - its modes, the strike, its ringing heard as computed sound, the sound leaving its surface (full-wave), a Helmholtz resonator, a piezoelectric cantilever, the voltage and energy in a load, and the ledger from the clapper to the load, every number calculated in the run.",
+ "audience": "everyone: the flagship multiphysics energy-conversion demonstration",
+ "domain": "cross-domain",
+ "status": "available",
+ "project": "examples/conversion/electric-bell.resonant",
+ "workspace": "viewport",
+ "requires": [],
+ "data": [],
+ "sequence": "demos/sequences/demo-i-electric-bell.json",
+ "expected": [
+  "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 µs of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
+  "the bell's partials with their nodal diameters and circles (325 Hz, the 793 Hz prime, 2179 Hz) and their decay",
+  "the bell's sound at a listener, computed in this run and played (hand-bell-listener.wav in the run folder)",
+  "the sound leaving the bell's surface (a full-wave run per partial) with its grid uncertainty; the pressure at the resonator's mouth",
+  "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 kΩ load",
+  "the ledger from the clapper's energy to the load, and the same strike fed to three other designs",
+  "electric-bell-report.json in the run folder"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-i-electric-bell.md",
+ "durationMinutes": 4.0,
+ "completion": [
+  "every step done",
+  "every narrated number agrees with the run's calculation",
+  "the strike's and every chain's energy balance within tolerance",
+  "the radiated numbers carry their grid uncertainty",
+  "the report and the bell's sound exported"
+ ],
+ "limitations": [
+  "an illustrative bronze hand-bell profile (no particular bell is copied); the modal damping is assumed, not measured",
+  "the bell's sound is the sum of its six most strongly struck partials, each radiated by its own full-wave run; the radiated numbers carry the change between two grid resolutions as their uncertainty",
+  "one-way air coupling: the air does not act back on the bell",
+  "the Helmholtz resonator is a lumped model; the cavity and the cantilever in its back wall are drawn from the resonator's definition",
+  "the cantilever is reduced-order: one lumped bending mode, a lumped transducer and circuit",
+  "strain, field and charge along the beam are reconstructed from the lumped state with the bending-layer constants of the model",
+  "linear piezoelectricity without dielectric loss; equipotential electrodes; the clapper's rod, the handle's look, the leads and the resistor are drawn schematically",
+  "handbook constants of an illustrative design (PZT-5A batches differ by 10-20 %); nothing was measured",
+  "the bell's deformation, the clapper's indentation and the beam's deflection are drawn larger than calculated, by the factors on screen"
+ ],
+ "remaining": [],
+ "story": {
+  "problem": "Show that the application can follow energy from a struck bell through the air, a resonator, a structure, a piezoelectric material and a circuit - and account for every part of it.",
+  "configure": "An illustrative 100 mm bronze hand bell struck by a 7.1 g steel clapper at 1 m/s, hanging 120 mm above a wall; a Helmholtz resonator in the wall tuned to the bell's prime; a brass and PZT-5A cantilever in its cavity, retuned to the prime and wired to a 36 kOhm resistor.",
+  "calculate": "The bell's shell modes and the clapper's Hertz contact, its free ringing, each partial's sound by a full-wave run (and again on a coarser grid for the uncertainty), the resonator, the coupled cantilever, transducer and circuit driven by it, and the ledger of the whole strike.",
+  "meaning": "Almost all of a strike's energy stays in the bronze as heat; a tiny part becomes sound, and the tuned resonator and cantilever turn a share of that into electrical energy.",
+  "inspect": "Watch the clapper strike, the bell ring in its modes and its sound leave it; listen to the computed ringing; follow the resonator, the cantilever, the voltage and the ledger; compare other designs.",
+  "value": "The same bell, chain, ledger and checks apply to any design the user enters: the demonstration is an ordinary project.",
+  "assumptions": "Illustrative bell, assumed damping, one-way air coupling, lumped resonator, reduced-order cantilever, handbook constants; nothing measured."
+ }
+}

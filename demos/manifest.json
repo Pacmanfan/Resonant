@@ -150,7 +150,42 @@
     "four captured views: the focus, the comparison, the engineering and the analytical mode"
    ],
    "screenshots": [],
-   "steps": 35
+   "steps": 37
+  },
+  {
+   "id": "demo-i-electric-bell",
+   "name": "I. The Electric Bell",
+   "status": "available",
+   "project": "examples/conversion/electric-bell.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 µs of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
+    "the bell's partials with their nodal diameters and circles (325 Hz, the 793 Hz prime, 2179 Hz) and their decay",
+    "the bell's sound at a listener, computed in this run and played (hand-bell-listener.wav in the run folder)",
+    "the sound leaving the bell's surface (a full-wave run per partial) with its grid uncertainty; the pressure at the resonator's mouth",
+    "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 kΩ load",
+    "the ledger from the clapper's energy to the load, and the same strike fed to three other designs",
+    "electric-bell-report.json in the run folder"
+   ],
+   "screenshots": [],
+   "steps": 49
+  },
+  {
+   "id": "demo-p-adaptive-resonator",
+   "name": "P. The Adaptive Resonator",
+   "status": "available",
+   "project": "examples/adaptive/ars-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the fixed resonator's response on the linear prediction, then hardening and two branches between the folds of the sweeps up and down",
+    "a drifting excitation: the fixed resonator falls off its peak, the tracker's estimate with its uncertainty, the loop retuning the tuning spring",
+    "gross output, control consumption and net energy of the designs, and ARS-1's four cases with its answers, all computed in the run",
+    "the ARS-1 result written into the run folder"
+   ],
+   "screenshots": [],
+   "steps": 22
   }
  ]
 }

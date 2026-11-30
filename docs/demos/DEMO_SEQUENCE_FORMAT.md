@@ -45,6 +45,16 @@ A sound is supplied material (a recording, music): the label is required and
 the manifest names it as supplied. It is placed `offset` seconds after its
 step begins and is heard in recordings.
 
+A **computed sound** (REQ-CHAT-20261128-048) names `output` instead of `file`:
+`{"output": "<name>.wav", "label": "what computed it", "offset": 0.3}` is a WAV
+file that the demonstration's own calculation wrote into the run folder in an
+earlier step of the same run (the struck bell's ringing at a listener, written
+by the `bell` action's `sound` operation). The label is required; `output` is a
+relative `.wav` path in the run folder; a sound is either supplied or computed,
+not both. The manifest names it `computed`. It is mixed into recordings like a
+supplied sound and is played in a live walk-through. A computed sound that no
+earlier step wrote fails its step: it is never left out silently.
+
 **Annotations** (REQ-CHAT-20261128-040) are callouts the step shows over the
 window while it lasts: `"annotations": [{"x": 0.5, "y": 0.3, "text": "the
 focus", "anchor": "viewport"}]`. `x` and `y` are fractions of the anchor
@@ -97,7 +107,7 @@ with the step in the run manifest.
 | `presenter` | `on` | presenter mode on or off |
 | `expect` | the checks | checks the state |
 | `export` | `method` (a read-only method of the automation contract, `Service/Method`), `request` (its JSON), `file` (a plain name in the run folder) | writes the response as JSON into the run folder; the manifest lists the file with its SHA-256. A method that changes the project is refused |
-| `animate` | `op` and its parameters, for the project's wave experiment (`docs/demos/LIVING_WAVE_ENGINE.md`): `prepare` (`backend`: project, cpu, cuda or fastest; `frequencyScale`) calculates every configuration without a current result and waits for it; `present` (`mode`: cinematic, engineering, analytical; `quantity`: pressure, peak, exposure; `layout`: single, side-by-side; `configuration`; `materialOpacity`; `field`; `cutAway`; `crossSection`; `choreography`; `timeMs`, `timeFraction` or `timeEvent`; `camera` with `yaw`, `pitch`, `distance`, `target`) sets what is shown; `play` (`seconds` of playback; `fromMs`/`toMs`, `fromFraction`/`toFraction` or `fromEvent`/`toEvent`; `camera`) plays a piece of simulated time while the camera eases to the pose, and waits for it; `export` (`file`) writes the experiment's report into the run folder; `expect` (`maxEnergyResidual`) checks that both runs are current, comparable and passive; `close` leaves the presentation | events are what the run recorded: `start`, `end`, `target-peak`, `arrival:<probe object id>`. While frames are captured, each frame advances the presentation by one frame's playback time. An exported report is listed in the manifest with its SHA-256 |
+| `animate` | `op` and its parameters, for the project's wave experiment (`docs/demos/LIVING_WAVE_ENGINE.md`): `prepare` (`backend`: project, cpu, cuda or fastest; `frequencyScale`; `wait`: false starts the calculations in the background and ends the step; `cache`: false refuses the session's cache) calculates every configuration without a current result, the one shown first ahead of the others, taking a result of exactly the same configuration from the session's cache; `await` (`configurations`: ids or roles, all by default) waits until those have current results and records where each came from; `move` (`seconds`, `camera`) eases the camera without needing a result; `present` (`mode`: cinematic, engineering, analytical; `quantity`: pressure, peak, exposure; `layout`: single, side-by-side; `configuration`; `materialOpacity`; `field`; `cutAway`; `crossSection`; `choreography`; `timeMs`, `timeFraction` or `timeEvent`; `camera` with `yaw`, `pitch`, `distance`, `target`) sets what is shown; `play` (`seconds` of playback; `fromMs`/`toMs`, `fromFraction`/`toFraction` or `fromEvent`/`toEvent`; `camera`; `backwards`: true to allow a span that runs back in time) plays a piece of simulated time while the camera eases to the pose, and waits for it; `export` (`file`) writes the experiment's report into the run folder; `expect` (`maxEnergyResidual`) checks that both runs are current, comparable and passive; `close` leaves the presentation | events are what the run recorded: `start`, `end`, `target-peak`, `arrival:<probe object id>`. While frames are captured, each frame advances the presentation by the time since the previous frame (the time the video holds it), so a recording plays at the rate the overlay states. An exported report is listed in the manifest with its SHA-256 |
 
 ## Checks (`expect`)
 

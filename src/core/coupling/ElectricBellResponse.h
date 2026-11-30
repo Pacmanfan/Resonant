@@ -111,7 +111,7 @@ struct BellTransientOptions {
 
 struct BellTransientSample {
     double time = 0.0;
-    double pressure = 0.0;       // Pa, incident, at the middle of the face
+    double pressure = 0.0;       // Pa at the middle of the face: incident (the system's source), or blocked (a given pressure)
     double force = 0.0;          // N, the first mode's generalized force
     double tipDisplacement = 0.0, tipVelocity = 0.0;
     double voltage = 0.0, storageVoltage = 0.0;
@@ -146,6 +146,18 @@ struct BellTransientResult {
     nlohmann::json toJson(bool withSamples = true) const;
 };
 Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system, const BellTransientOptions& options);
+
+// The face's blocked pressure given in time by a source the chain does not model itself (a
+// struck bell's sound, REQ-CHAT-20261129-006): uniform over the face, linear between samples,
+// zero outside them. The system's own source is not used, except its frequency for the face's
+// narrow-band radiation resistance.
+struct BellPressureInput {
+    std::vector<double> time, pressure;  // s (increasing), Pa
+    std::string origin;                  // what computed it
+    Status validate() const;
+    double at(double t) const;
+};
+Result<BellTransientResult> solveBellTransient(const ElectricBellSystem& system, const BellTransientOptions& options, const BellPressureInput& blocked);
 
 // --- the ledger and its diagnostics (REQ-CHAT-20261128-063, RES-BELL-014, -015) -----------
 

@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-065",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:37:21-05:00",
+  "created_utc": "2026-11-28T16:37:21+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 4.2 Spatially resolved model\n\nWhere supported by the existing architecture, implement spatially resolved acoustic and structural fields.\n\nSupport:\n\n- Spatial pressure distribution.\n- Structural displacement.\n- Strain.\n- Stress.\n- Piezoelectric polarization response.\n- Electric potential.\n- Electric field.\n\nPreserve geometry and coordinate-system consistency.",
+  "file": "requests/inbox/2026-11-28-4-2-spatially-resolved-model-w-req-chat-20261128-065.md",
+  "attachments": [],
+  "context": "Step 9 of 17 of Prompt 30 (REQ-CHAT-20261128-057, the Electric Bell): Spatially resolved extensions where feasible. Extends the existing coupled engine, energy ledger, laboratory, visualization engine and Demo Studio; no second ledger or framework.",
+  "text_sha256": "c51103baec52441f663eecdf2e929060df2ee24d00054288691613d48f69afb0",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where supported by the existing architecture, implement spatially resolved acoustic and structural fields."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000074"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-29T17:17:33.778149+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000074",
+        "at": "2026-11-29T17:17:33.499061+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9762475199d71d0e44c353d2cf8fcf2be71914396631228546b034b00142cb7e",
+        "test_runs": [
+          "20261129T120541-597039"
+        ]
+      }
+    ]
+  }
+}

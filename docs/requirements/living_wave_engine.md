@@ -5,7 +5,7 @@ reference study LWE-1, the animated display of transient full-wave results
 (volume, material, slices, playback, camera moves, overlay) and the measured
 comparison of two configurations of a structure.
 
-**Request:** REQ-CHAT-20261128-182 (Prompt 39). **Decision:** ADR-000245.
+**Request:** REQ-CHAT-20261128-182 (Prompt 39); REQ-CHAT-20261129-001 (the faster cut). **Decisions:** ADR-000245, ADR-000250.
 
 **Builds on:** `full_wave_acoustics.md` (the acoustic FDTD solver, RES-FULLWAVE),
 `wave_manipulators.md` (objects as material cells), `automation.md` (Demo
@@ -104,10 +104,19 @@ simulation's and is stated on screen.
 Simulated time, playback time and the solver's wall-clock time are kept
 apart and shown. Play, pause, restart, step to the next or previous recorded
 instant, a time slider and a speed: the speed changes how fast recorded
-instants are shown and nothing else. Playback ends on the final state. A
-recording advances the presentation by exactly one frame's playback time per
-captured frame.
-*Verification:* the same test; `LivingWaveEngineUi.ASegmentMovesTheCameraTheSameWayEveryTimeAndCanBeSwitchedOff`.
+instants are shown and nothing else. Playback ends on the final state.
+
+The overlay's playback line states the true rate at every moment: the
+simulated time one second of playback shows, during a demonstration's
+segment as during free play, including any demonstration tempo
+(`RESONANT_WAVE_PLAYBACK_SCALE`), and that simulated time stands still while
+only the camera moves. A recording advances the presentation by the time
+between its captured frames, which is the time the video holds each frame, so
+one second of the video is one second of playback and the stated rate is the
+video's rate however fast frames are captured; a slow capture gives fewer
+distinct frames, not a slower wave (REQ-CHAT-20261129-001, ADR-000250).
+*Verification:* the same test; `LivingWaveEngineUi.ASegmentMovesTheCameraTheSameWayEveryTimeAndCanBeSwitchedOff`;
+`LivingWaveEngineUi.ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock`.
 
 ### RES-LWE-008 — Material, inside and comparison
 
@@ -145,7 +154,16 @@ current again. Source frequency, source amplitude and target position can be
 changed from the panel as undoable edits. A calculation states its plan
 before it starts, shows its progress and can be cancelled; the last valid
 results are kept.
-*Verification:* `LivingWaveEngineUi.AChangedParameterMakesTheResultsStaleAndTheLastValidOnesStay`.
+
+Calculations run ahead of the presentation: the configuration shown first
+(the engineered one) is calculated first, and a demonstration may start them
+in the background (`prepare` with `wait: false`) and wait later only for the
+configurations a step needs (`await`), so the viewer watches the opening
+instead of a progress bar. A step that needs a result that is not ready waits
+for it and says so; nothing is shown before it exists. The material display
+levels of every configuration use one scale whatever order they finish in.
+*Verification:* `LivingWaveEngineUi.AChangedParameterMakesTheResultsStaleAndTheLastValidOnesStay`;
+`LivingWaveEngineUi.ADemonstrationCalculatesInTheBackgroundAndAwaitsOnlyWhatItNeeds`.
 
 ### RES-LWE-012 — The demonstration
 
@@ -159,9 +177,33 @@ the runs are comparable and passive, exports the report with its checksum and
 captures four views. It is started from the Tools menu entry "THE LIVING WAVE
 ENGINE" or the panel's button, and from the command line like every
 demonstration. Stopping it cancels its calculation.
+
+It is paced for watching (REQ-CHAT-20261129-001): both calculations start in
+the background as its first steps open the study and glide over the scene, the
+narration runs while the camera and the wave move, its segments last about as
+long as their narration, and a narrated recording runs about three minutes. A
+segment never plays simulated time backwards unless it says so (`backwards`).
 *Verification:* `LivingWaveEngineUi.TheDemonstrationRunsFromTheInterfaceAndRecordsItsReportAndCaptures`,
 `LivingWaveEngineUi.StoppingTheDemonstrationCancelsItsCalculation`,
 `LivingWaveEngineUi.TheExperimentIsLaunchedFromTheInterfaceAndAProjectWithoutOneSaysSo`.
+
+### RES-LWE-014 — A result cache of the session, and the origin of every result shown
+
+A completed calculation is kept in a cache of the running application, keyed
+by everything the result depends on: the project with the configuration
+applied (geometry, materials, source, grid and solver settings), the
+frequency scale, the requested backend and the application's version and
+build. A later calculation of exactly that key, in a repeated demonstration or
+after reopening the study, adopts the kept result at once instead of solving
+again; any difference in the key calculates anew. At most four results are
+kept. Every result states its origin: "computed in this run" (with when, how
+long and on which backend) or "loaded from a cached computation of the same
+configuration (key ...)", with the time it was originally computed, in the
+overlay of every mode, the panel, the report and the steps of a demonstration
+(`await` records each configuration's origin in the run manifest). A
+demonstration can refuse the cache (`prepare` with `cache: false`). Nothing is
+kept on disk.
+*Verification:* `LivingWaveEngineUi.ARepeatedCalculationOfTheSameConfigurationIsLoadedFromTheCacheAndSaysSo`.
 
 ### RES-LWE-013 — The solver is referenced in three dimensions
 
@@ -180,4 +222,6 @@ within 3 %.
 Elastic waves, shear, viscous or thermal losses; a manufacturable
 microstructure for the layers; measured data; separated reflected and
 transmitted energy; isosurfaces; occlusion of the volume by scene objects;
-video encoding inside the application.
+video encoding inside the application; a result cache that outlives the
+application; a recording rendered offline, frame by frame, independent of how
+fast the machine captures (REQ-CHAT-20261128-041).

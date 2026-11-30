@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-133",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:35-05:00",
+  "created_utc": "2026-11-28T16:53:35+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 35 \u2014 PROGRAMMABLE MATTER AND RECONFIGURABLE WAVE STRUCTURES\n## Physically Reconfigurable Architectures, Dynamic Geometry, Switchable Connectivity, and Adaptive Wave-Field Engineering\n\n**Project:** RESONANT \u2014 Wave Field Engineering Studio  \n**Milestone:** 35  \n**Type:** Major physical architecture and multiphysics engineering capability  \n**Priority:** Foundational expansion\n\n---\n\n# 1. Mission\n\nImplement a general-purpose **Programmable Matter and Reconfigurable Wave Structures** engineering capability in RESONANT.\n\nThis milestone moves beyond static engineered materials and adaptive resonators.\n\nThe objective is to enable users to design physical structures whose geometry, connectivity, internal architecture, mechanical properties, and wave-propagation behavior can be deliberately changed during operation.\n\nA conventional material has a defined geometry and set of physical properties.\n\nAn architected material uses geometry and internal structure to create engineered behavior.\n\nAn adaptive material changes its response through controlled physical or material-state changes.\n\nA programmable structure goes further: its physical configuration can be deliberately changed to produce different functional states.\n\nExamples include:\n\n- Mechanical structures that change shape.\n- Acoustic structures that redirect waves.\n- Resonator networks that change connectivity.\n- Metamaterials with switchable unit cells.\n- Lattices with reconfigurable stiffness.\n- Structures that alter their mechanical boundary conditions.\n- Waveguides whose paths can be physically changed.\n- Arrays that change their coupling topology.\n- Structures that switch between different operating modes.\n\nRESONANT must provide the tools to design, simulate, compare, optimize, and validate these systems.\n\nThe central engineering question is:\n\n**Can we design a physical architecture whose behavior can be intentionally reprogrammed by changing its geometry, connectivity, material state, or mechanical configuration?**\n\nThis must be a genuine physical engineering capability.\n\nA structure changing color or switching between predefined visualizations is not programmable matter.\n\nA simulation parameter changing without a corresponding physical mechanism is not a reconfigurable structure.\n\nEvery configuration change must have an explicit physical meaning, a defined mechanism, and a calculable effect on the system.\n\n---\n\n# 2. Architectural reconnaissance\n\nBefore implementation, perform a thorough audit of the existing RESONANT architecture.\n\nInspect:\n\n1. Architected Matter from Milestone 32.\n2. Metamaterial and wave-field engineering from Milestone 31.\n3. Adaptive Resonant Systems from Milestone 34.\n4. Nonlinear dynamics and coupled resonator models.\n5. Mechanical geometry and structural simulation.\n6. Mesh generation and geometry revision systems.\n7. Dynamic material-state infrastructure.\n8. Functionally graded and anisotropic materials.\n9. Interface and contact models.\n10. Acoustic propagation and waveguide infrastructure.\n11. Electromechanical and piezoelectric models.\n12. Actuator and controller architecture.\n13. Optimization and inverse design.\n14. Experimental Laboratory.\n15. Universal Scientific Visualization Engine.\n16. Demo Studio and cinematic presentation.\n17. Project serialization and versioning.\n18. Manufacturing constraints and CAD export capabilities.\n\nProduce an architecture map showing which capabilities can be reused.\n\nIdentify missing capabilities in:\n\n- Dynamic geometry.\n- Reconfigurable topology.\n- Mechanical joints and connections.\n- Switchable interfaces.\n- Actuator-driven configuration changes.\n- Configuration-dependent material properties.\n- Dynamic mesh updates.\n- Configuration-dependent wave propagation.\n- Reconfiguration energy accounting.\n- State transition validation.\n\nDo not create a parallel architecture for functionality that already exists.\n\nVerify actual implementation and test coverage rather than assuming that a feature is operational because its name appears in the codebase.\n\n---\n\n# 3. Core architectural concept: programmable physical configuration\n\nIntroduce a reusable data model for programmable physical structures.\n\nA programmable structure must have a defined set of physical configurations and a mechanism for transitioning between them.\n\nRepresent the structure as a combination of:\n\n- Physical geometry.\n- Material architecture.\n- Structural components.\n- Connections and interfaces.\n- Actuators.\n- Sensors.\n- Configuration states.\n- Permitted transitions.\n- Control rules.\n- Physical constraints.\n\nThe system must distinguish between a structure's design definition and its current physical configuration.\n\nFor example, a reconfigurable acoustic lattice may have one design definition but several operational states:\n\n- State A: straight-through propagation.\n- State B: redirected propagation.\n- State C: localized resonant response.\n- State D: high-stiffness mechanical configuration.\n\nThese states must correspond to actual modeled physical arrangements.\n\n## 3.1 Configuration model\n\nCreate a versioned configuration model containing:\n\n- Configuration identifier.\n- Geometry revision.\n- Material revision.\n- Connection topology.\n- Actuator positions.\n- Joint states.\n- Boundary conditions.\n- Active and inactive components.\n- Configuration constraints.\n- Expected physical behavior.\n- Transition requirements.\n\nConfiguration states must be reproducible and serializable.\n\nA user must be able to save a configuration, restore it, compare it with another configuration, and identify the physical changes responsible for differences in behavior.\n\n## 3.2 Configuration transitions\n\nA transition must describe how the structure moves from one physical state to another.\n\nRecord:\n\n- Initial state.\n- Target state.\n- Actuation mechanism.\n- Required movement.\n- Transition duration.\n- Actuator limits.\n- Mechanical work.\n- Energy consumption.\n- Intermediate configurations.\n- Constraints and collision checks.\n- Transition completion criteria.\n\nDo not assume that a structure can teleport between configurations.\n\nIf the transition path is not modeled, identify it as an idealized configuration change rather than a physically simulated transition.\n\n---\n\n# 4. Reconfigurable geometry\n\nImplement infrastructure for geometry that can change during operation.\n\nThe first implementation should prioritize geometries and mechanisms compatible with existing RESONANT structural and mesh systems.\n\nSupport, where feasible:\n\n- Hinged components.\n- Sliding components.\n- Rotating elements.\n- Telescoping structures.\n- Adjustable linkages.\n- Foldable structures.\n- Deployable lattices.\n- Variable-angle members.\n- Repositionable resonators.\n- Reconfigurable boundaries.\n- Mechanically adjustable apertures.\n\nThe geometry system must maintain:\n\n- Component identity.\n- Local and global coordinate systems.\n- Geometric constraints.\n- Joint relationships.\n- Connection integrity.\n- Collision information.\n- Material assignments.\n- Configuration history.\n\n## 4.1 Geometry continuity\n\nConfiguration changes must preserve component identity and provenance.\n\nDo not treat every new configuration as an unrelated replacement geometry.\n\nThe application should understand that a particular beam, resonator, hinge, or unit cell remains the same physical component as it moves.\n\n## 4.2 Geometric constraints\n\nSupport appropriate constraints such as:\n\n- Fixed joints.\n- Revolute joints.\n- Prismatic joints.\n- Slider constraints.\n- Distance constraints.\n- Angular constraints.\n- Linkage constraints.\n- Contact constraints where supported.\n\nA constraint must be represented mathematically and enforced by the relevant solver.\n\nDo not merely draw connection symbols.\n\n## 4.3 Collision and interference\n\nImplement geometric interference checks for configuration transitions.\n\nDetect:\n\n- Component intersections.\n- Invalid joint movement.\n- Self-collision.\n- Boundary violations.\n- Impossible configurations.\n\nWhere continuous collision detection is unavailable, identify the limitations of discrete checks.\n\nAn invalid intermediate configuration must not be silently accepted as a valid physical transition.\n\n---\n\n# 5. Reconfigurable connectivity and topology\n\nPhysical structure is defined not only by geometry, but also by how components connect.\n\nImplement a general connectivity model for reconfigurable structures.\n\nSupport:\n\n- Fixed connections.\n- Switchable connections.\n- Mechanical couplings.\n- Contact-dependent connections.\n- Locking mechanisms.\n- Releasable connections.\n- Variable coupling strength where physically supported.\n- Reconfigurable resonator networks.\n\nRepresent the connection network explicitly.\n\nThe system must distinguish between:\n\n- A component that exists but is disconnected.\n- A component that is mechanically connected.\n- A component that is in contact but not bonded.\n- A component with a compliant connection.\n- A component with a rigid connection.\n- A component with an actively controlled connection.\n\n## 5.1 Switchable coupling\n\nAllow selected connections to change between supported states.\n\nExamples include:\n\n- Locked and unlocked.\n- Coupled and uncoupled.\n- High stiffness and low stiffness.\n- Contact and separation.\n- Mechanically engaged and disengaged.\n\nThe physical meaning of every state must be defined.\n\nFor example, changing a coupling spring coefficient is valid only if the model identifies the mechanism responsible for that change.\n\nWhere a connection changes discontinuously, define how the solver handles the transition and any associated energy or momentum effects.\n\n## 5.2 Topology analysis\n\nProvide tools to inspect the connectivity graph.\n\nDisplay:\n\n- Nodes.\n- Components.\n- Connections.\n- Active and inactive edges.\n- Connected components.\n- Paths through the structure.\n- Changes between configurations.\n\nCalculate topology-related metrics where meaningful.\n\nPotential metrics include:\n\n- Number of connected components.\n- Connectivity degree.\n- Path availability.\n- Network redundancy.\n- Effective connectivity.\n- Coupling distribution.\n\nDo not confuse graph connectivity with mechanical stiffness or wave transmission. Those require the appropriate physical analysis.\n\n---\n\n# 6. Reconfigurable metamaterials\n\nExtend the metamaterial infrastructure from Milestone 31.\n\nThe objective is to support metamaterials whose effective behavior can be changed through physical reconfiguration.\n\nPrioritize acoustic and mechanical metamaterials.\n\nPotential architectures include:\n\n- Switchable resonant inclusions.\n- Rotating unit cells.\n- Repositionable internal masses.\n- Variable unit-cell geometry.\n- Adjustable internal stiffness.\n- Switchable mechanical coupling.\n- Reconfigurable lattice orientation.\n- Adjustable resonator spacing.\n- Variable boundary conditions.\n- Reconfigurable defect structures.\n\n## 6.1 Unit-cell state model\n\nA metamaterial unit cell must have a defined configuration state.\n\nIts state should include:\n\n- Geometry.\n- Internal resonators.\n- Material assignments.\n- Connection topology.\n- Boundary conditions.\n- Actuator positions.\n- Dynamic properties.\n\nAllow multiple validated configurations of the same unit-cell design.\n\n## 6.2 Configuration-dependent dispersion\n\nWhere the underlying periodic solver supports it, calculate dispersion relations for each configuration.\n\nCompare:\n\n- Band structures.\n- Bandgap locations.\n- Bandgap widths.\n- Propagation modes.\n- Group velocity.\n- Direction-dependent behavior.\n- Defect modes.\n\nShow how a physical configuration change alters the calculated dispersion.\n\nDo not infer dispersion changes from visual geometry alone.\n\n## 6.3 Finite-structure validation\n\nA change in unit-cell dispersion does not automatically establish how a finite device behaves.\n\nWhere feasible, validate reconfigured metamaterial designs using finite structures.\n\nCalculate:\n\n- Transmission.\n- Reflection.\n- Scattering.\n- Localization.\n- Wave redirection.\n- Focusing.\n- Energy distribution.\n\nExplicitly report when a result is based on an infinite periodic approximation rather than a finite structure.\n\n---\n\n# 7. Programmable waveguides and wave-field routing\n\nCreate a reusable framework for physically reconfigurable wave propagation paths.\n\nThe initial implementation should focus on acoustic and mechanical waves.\n\nSupport structures whose physical configuration can alter the propagation path.\n\nExamples include:\n\n- Adjustable acoustic channels.\n- Switchable waveguide branches.\n- Reconfigurable resonant paths.\n- Variable-aperture structures.\n- Mechanically redirected waveguides.\n- Switchable reflective boundaries.\n- Reconfigurable acoustic cavities.\n- Networks of coupled resonant channels.\n\nThe system should allow the user to define a desired propagation configuration and calculate the resulting physical response.\n\n## 7.1 Wave routing\n\nSupport a routing graph where branches can be enabled, disabled, or physically reconfigured.\n\nThe application must calculate:\n\n- Input and output fields.\n- Transmission through each route.\n- Reflection at interfaces.\n- Energy distribution.\n- Attenuation.\n- Cross-coupling.\n- Interference between paths.\n\nDo not represent wave routing as a purely logical switch when the actual mechanism changes geometry or boundary conditions.\n\n## 7.2 Reconfiguration comparison\n\nProvide side-by-side comparisons of the same structure in different configurations.\n\nDisplay the actual calculated field and transmission behavior.\n\nA user should be able to see how one physical system performs multiple functions through different configurations.\n\n---\n\n# 8. Reconfigurable mechanical lattices and structures\n\nExtend architected matter to support structures whose mechanical behavior changes through reconfiguration.\n\nPotential configurations include:\n\n- Variable lattice orientation.\n- Adjustable cell angles.\n- Switchable braces.\n- Reconfigurable load paths.\n- Variable stiffness networks.\n- Deployable beams.\n- Folding structures.\n- Adjustable support conditions.\n- Repositionable masses.\n- Mechanically switchable resonators.\n\nCalculate the configuration-dependent:\n\n- Stiffness.\n- Mass distribution.\n- Natural frequencies.\n- Mode shapes.\n- Static deformation.\n- Forced response.\n- Stress and strain.\n- Buckling behavior where supported.\n- Mechanical energy storage.\n- Damping.\n\n## 8.1 Reconfigurable load paths\n\nA structure may have multiple configurations that distribute loads differently.\n\nImplement a comparison workflow showing:\n\n- Load distribution.\n- Stress concentration.\n- Deformation.\n- Strain energy.\n- Reaction forces.\n- Structural efficiency.\n\nThe user must be able to identify which configuration is best for a selected load case and why.\n\n## 8.2 Structural validity\n\nReconfiguration may create new stress concentrations, weak connections, or unstable states.\n\nEach configuration must be independently evaluated.\n\nA configuration that is valid for wave propagation is not necessarily structurally safe.\n\nDo not assume that a configuration validated under one loading condition remains valid under another.\n\n---\n\n# 9. Physical actuation and transition mechanics\n\nIntegrate the actuator architecture from Milestone 34.\n\nA programmable structure needs a physical mechanism to change its state.\n\nSupport actuator models appropriate to the available physics.\n\nPotential mechanisms include:\n\n- Linear actuators.\n- Rotary actuators.\n- Piezoelectric actuators.\n- Electromagnetic actuators where supported.\n- Shape-memory material models where supported.\n- Mechanical locking mechanisms.\n- Controlled preload systems.\n- Motor-driven mechanisms.\n\nEach actuator must expose:\n\n- Input.\n- Output force or torque.\n- Travel or rotation range.\n- Speed.\n- Acceleration limits.\n- Power consumption.\n- Efficiency.\n- Mechanical constraints.\n- Thermal or electrical limits where modeled.\n- Failure and saturation behavior where supported.\n\nDo not model an actuator as an instantaneous position change unless the simulation explicitly identifies that as an idealized assumption.\n\n## 9.1 Transition energy\n\nCalculate the work required to change configurations.\n\nInclude:\n\n- Actuator work.\n- Mechanical losses.\n- Friction where modeled.\n- Elastic energy changes.\n- Gravitational potential changes where relevant.\n- Electrical energy consumed.\n- Energy recovered during transitions where the model supports regeneration.\n\nDistinguish between energy stored in the new configuration and energy dissipated during the transition.\n\nA structure that requires energy to reconfigure must account for that energy.\n\n## 9.2 Transition feasibility\n\nDetermine whether the target configuration is physically reachable under actuator limits.\n\nCheck:\n\n- Required force.\n- Required torque.\n- Required displacement.\n- Required time.\n- Collision constraints.\n- Joint limits.\n- Structural limits.\n- Actuator saturation.\n\nIf a target configuration is unreachable, report why.\n\n---\n\n# 10. Reconfiguration as a dynamic process\n\nImplement a staged capability for simulating the transition itself.\n\nA configuration transition may involve:\n\n- Moving components.\n- Changing contact conditions.\n- Engaging or disengaging connections.\n- Changing boundary conditions.\n- Changing internal mass positions.\n- Changing stiffness or damping.\n- Reconfiguring wave paths.\n\nWhere supported, simulate the transition as a time-dependent physical process.\n\nTrack the structure's state throughout the transition.\n\nDo not assume the system instantly reaches its new steady-state response.\n\n## 10.1 Transient effects\n\nInvestigate the physical consequences of reconfiguration:\n\n- Transient vibration.\n- Mechanical shock.\n- Excitation of structural modes.\n- Transient wave generation.\n- Energy redistribution.\n- Contact impacts.\n- Resonance changes.\n- Temporary loss of structural stability.\n\nWhere a complete transition simulation is unavailable, use a documented staged approximation.\n\n## 10.2 Transition scheduling\n\nAllow transitions to be scheduled or triggered based on:\n\n- Time.\n- Measured environmental conditions.\n- Resonance estimates.\n- Controller outputs.\n- Energy thresholds.\n- User commands.\n\nUse the existing automation and control architecture.\n\nThe transition scheduler must respect physical constraints and controller safety limits.\n\n---\n\n# 11. Programmable matter and material state\n\nExtend the architected matter system to support configuration-dependent material behavior.\n\nDistinguish between:\n\n- Geometric reconfiguration.\n- Topological reconfiguration.\n- Material-state changes.\n- Changes in effective constitutive properties.\n\nThese are different physical mechanisms and must not be conflated.\n\nPotential material mechanisms include:\n\n- Reversible stiffness changes.\n- Phase-dependent properties where modeled.\n- Shape-memory behavior.\n- Magnetically or electrically controlled material states where supported.\n- Switchable damping.\n- Controlled preload.\n- Reversible contact and interface behavior.\n\nThe initial implementation should prioritize mechanisms compatible with existing structural and material models.\n\n## 11.1 Effective material properties\n\nCalculate configuration-dependent effective properties where the model supports them.\n\nPotential outputs include:\n\n- Effective stiffness.\n- Effective density.\n- Effective damping.\n- Anisotropy.\n- Directional response.\n- Effective acoustic properties.\n- Effective wave propagation behavior.\n\nWhere homogenization is used, document the assumptions and scale limitations.\n\nDo not claim that changing a unit-cell geometry automatically produces a particular effective property without calculation.\n\n---\n\n# 12. Configuration planning and optimization\n\nExtend optimization to handle discrete and continuous configuration choices.\n\nA programmable structure may have:\n\n- Continuous variables, such as beam length or actuator position.\n- Discrete variables, such as locked/unlocked connections.\n- Categorical variables, such as selected configuration modes.\n- Time-dependent variables, such as transition schedules.\n\nThe optimization architecture must support the actual problem type.\n\n## 12.1 Objectives\n\nSupport engineering objectives such as:\n\n- Maximize transmission through a selected path.\n- Minimize transmission through a selected path.\n- Redirect a wave toward a target region.\n- Maximize focal concentration.\n- Shift a bandgap.\n- Maximize structural stiffness.\n- Minimize structural mass.\n- Minimize peak stress.\n- Maximize resonant response.\n- Maximize useful energy capture.\n- Minimize reconfiguration energy.\n- Minimize transition time.\n- Maximize operating flexibility.\n\n## 12.2 Constraints\n\nSupport:\n\n- Geometric limits.\n- Joint constraints.\n- Collision avoidance.\n- Actuator limits.\n- Structural limits.\n- Material limits.\n- Manufacturing constraints.\n- Minimum feature sizes.\n- Maximum transition energy.\n- Maximum transition time.\n- Configuration stability.\n- Required connectivity.\n\n## 12.3 Configuration sequence optimization\n\nWhere feasible, optimize not only the final configuration but also the sequence of configurations.\n\nFor example, a wave-routing structure may need to move through intermediate states to reach a target configuration safely.\n\nThe optimizer should consider:\n\n- Transition cost.\n- Transition time.\n- Intermediate collision.\n- Mechanical loading.\n- Actuator limits.\n- Transient response.\n- Final operating performance.\n\nDo not present a sequence as feasible unless the intermediate states have been checked.\n\n---\n\n# 13. Control and intelligent reconfiguration\n\nIntegrate with Milestone 34's adaptive control architecture.\n\nCreate a reusable reconfiguration controller.\n\nThe controller should be able to:\n\n1. Observe the current system state.\n2. Identify the current configuration.\n3. Evaluate the operating objective.\n4. Select a valid target configuration.\n5. Plan a transition.\n6. Check constraints.\n7. Issue actuator commands.\n8. Monitor the transition.\n9. Confirm the resulting configuration.\n10. Evaluate whether the new configuration improved performance.\n\nSupport manual, scheduled, and automated reconfiguration.\n\n## 13.1 Supervisory control\n\nImplement supervisory logic for selecting between operating modes.\n\nFor example, a reconfigurable acoustic structure might select a different wave path based on the measured source frequency.\n\nThe controller must account for:\n\n- Sensor uncertainty.\n- Tracking latency.\n- Configuration availability.\n- Transition time.\n- Transition energy.\n- Actuator state.\n- Structural constraints.\n- Performance tradeoffs.\n\n## 13.2 Control stability\n\nEvaluate the interaction between control and changing physical configurations.\n\nA controller tuned for one configuration may not be stable or effective in another.\n\nWhere appropriate, support:\n\n- Configuration-specific controllers.\n- Gain scheduling.\n- Supervisory controller selection.\n- Transition-aware control.\n- Safe fallback states.\n\nDo not assume one controller is valid for every physical configuration.\n\n---\n\n# 14. Energy accounting for programmable structures\n\nThis is mandatory.\n\nEvery reconfigurable device must account for the energy associated with changing and operating its configuration.\n\nTrack, where supported:\n\n- Incident energy.\n- Useful output energy.\n- Actuator energy.\n- Energy consumed during transitions.\n- Mechanical energy stored.\n- Mechanical energy dissipated.\n- Energy recovered during reconfiguration.\n- Electrical conversion losses.\n- Control-system consumption.\n- Standby consumption.\n- Residual numerical imbalance.\n\nFor an energy-harvesting application, calculate net useful energy after all modeled control and reconfiguration costs.\n\nA programmable structure must not be considered more efficient merely because it produces a larger instantaneous output while ignoring the energy needed to reach that state.\n\n## 14.1 Reconfiguration economics\n\nProvide metrics including:\n\n- Energy per transition.\n- Time per transition.\n- Energy cost per configuration.\n- Useful output per operating interval.\n- Net energy over repeated configuration cycles.\n- Break-even operating duration.\n- Number of cycles required to recover transition energy.\n\nDefine all measurement boundaries.\n\nThe system should help answer:\n\n**Does the ability to reconfigure the structure provide enough performance improvement to justify the energy and complexity required to change its physical state?**\n\n---\n\n# 15. Manufacturing and physical realization\n\nA programmable structure must be manufacturable or have its manufacturing limitations clearly identified.\n\nReuse the manufacturing infrastructure from Milestone 32.\n\nSupport descriptions of:\n\n- Components.\n- Joints.\n- Bearings.\n- Hinges.\n- Sliding interfaces.\n- Locking mechanisms.\n- Actuators.\n- Wiring and electrical interfaces.\n- Flexible sections.\n- Replaceable components.\n- Assembly sequence.\n\n## 15.1 Manufacturing constraints\n\nEvaluate:\n\n- Minimum feature size.\n- Clearances.\n- Joint accessibility.\n- Assembly feasibility.\n- Actuator placement.\n- Material compatibility.\n- Print or machining orientation where supported.\n- Tolerance sensitivity.\n- Wear-sensitive interfaces.\n\nDistinguish between a geometrically valid design and a manufacturable design.\n\n## 15.2 Tolerance and wear\n\nWhere supported, investigate the effects of:\n\n- Manufacturing tolerance.\n- Joint clearance.\n- Backlash.\n- Friction.\n- Wear.\n- Fatigue.\n- Repeated configuration cycles.\n\nDo not imply that a mechanism has a validated service life without an appropriate fatigue or wear model.\n\n## 15.3 CAD export\n\nExtend existing CAD export capabilities where appropriate.\n\nA reconfigurable design should be exportable with:\n\n- Component identities.\n- Geometry.\n- Assembly relationships.\n- Configuration identifiers.\n- Joint definitions where supported.\n- Manufacturing metadata.\n\nIf a format cannot preserve dynamic behavior or assembly constraints, document the loss of information.\n\n---\n\n# 16. Scientific visualization\n\nIntegrate fully with the Universal Scientific Visualization Engine.\n\nDo not create a separate rendering architecture.\n\nThe user must be able to inspect both the current physical configuration and the process of changing between configurations.\n\nProvide:\n\n**Geometry**\n- Current configuration.\n- Previous configuration.\n- Target configuration.\n- Intermediate geometry.\n- Joint motion.\n- Component displacement.\n- Collision and clearance visualization.\n\n**Connectivity**\n- Active connections.\n- Disabled connections.\n- Coupling strength where calculated.\n- Connectivity graph.\n- Topology changes.\n\n**Mechanical response**\n- Deformation.\n- Stress.\n- Strain.\n- Mode shapes.\n- Natural frequencies.\n- Energy distribution.\n\n**Wave behavior**\n- Acoustic pressure.\n- Particle velocity.\n- Acoustic intensity.\n- Wave propagation.\n- Transmission and reflection.\n- Focusing.\n- Localization.\n- Dispersion and bandgaps where supported.\n\n**Control and actuation**\n- Actuator commands.\n- Actuator positions.\n- Transition progress.\n- Sensor readings.\n- Controller state.\n- Configuration state.\n\n**Energy accounting**\n- Transition energy.\n- Stored energy.\n- Dissipation.\n- Useful output.\n- Net energy.\n\n## 16.1 Configuration comparison\n\nProvide a synchronized comparison view.\n\nAllow the user to compare two or more configurations of the same physical design.\n\nDisplay:\n\n- Geometry differences.\n- Connectivity differences.\n- Material-state differences.\n- Resonance changes.\n- Wave-field changes.\n- Structural performance.\n- Energy performance.\n\n## 16.2 Transition playback\n\nProvide simulation-time-based playback of reconfiguration.\n\nThe visual representation must follow the actual modeled transition.\n\nDo not interpolate geometry merely to make a transition look smooth if that interpolation does not correspond to the physical mechanism.\n\nClearly distinguish a visual transition preview from a physically simulated transition.\n\n---\n\n# 17. Dedicated Programmable Structures workspace\n\nCreate a coherent workspace for designing reconfigurable physical systems.\n\nSuggested sections:\n\n1. **Structure** \u2014 define the base geometry and component architecture.\n2. **Materials** \u2014 assign architected and configuration-dependent materials.\n3. **Connections** \u2014 define joints, links, interfaces, and switchable coupling.\n4. **Configurations** \u2014 define valid physical states.\n5. **Actuation** \u2014 configure physical mechanisms.\n6. **Transitions** \u2014 define and validate transition paths.\n7. **Wave Engineering** \u2014 configure acoustic or mechanical wave behavior.\n8. **Simulation** \u2014 run structural, dynamic, and wave analyses.\n9. **Control** \u2014 configure automated reconfiguration.\n10. **Optimization** \u2014 optimize configuration and transition strategy.\n11. **Manufacturing** \u2014 inspect manufacturability and export geometry.\n12. **Validation** \u2014 compare simulated behavior with experimental measurements.\n\nThe workspace must integrate with existing geometry, materials, simulation, and optimization tools.\n\nAvoid duplicating those tools inside a new application-specific subsystem.\n\nThe workflow should support:\n\n1. Design a base structure.\n2. Define its reconfigurable components.\n3. Define valid configurations.\n4. Specify physical transition mechanisms.\n5. Simulate each configuration.\n6. Simulate transitions where supported.\n7. Compare wave and mechanical behavior.\n8. Optimize the configuration strategy.\n9. Validate against measurements.\n10. Export a reproducible engineering design.\n\n---\n\n# 18. Automation and API integration\n\nExpose programmable structure functionality through the existing service and automation architecture.\n\nProvide appropriate API and MCP operations for:\n\n- Creating programmable structures.\n- Adding components.\n- Defining joints.\n- Defining connections.\n- Creating configurations.\n- Validating configurations.\n- Planning transitions.\n- Simulating transitions.\n- Calculating configuration-dependent properties.\n- Running wave propagation analysis.\n- Comparing configurations.\n- Optimizing configuration sequences.\n- Exporting geometry and results.\n\nAutomation must use the same validation and constraint logic as the GUI.\n\nIt must not be possible to bypass physical constraints simply by calling an API directly.\n\nAll operations must preserve:\n\n- Structure revision.\n- Configuration identifier.\n- Geometry revision.\n- Material revision.\n- Connection topology.\n- Actuator configuration.\n- Solver configuration.\n- Simulation results.\n- Transition history.\n\n---\n\n# 19. Experimental validation\n\nIntegrate with the Experimental Laboratory.\n\nThe capability should be experimentally testable using appropriate physical measurements.\n\nPotential measurements include:\n\n- Component position.\n- Joint angle.\n- Actuator displacement.\n- Actuator force.\n- Structural vibration.\n- Acoustic pressure.\n- Wave transmission.\n- Resonant frequency.\n- Electrical power.\n- Transition time.\n- Energy consumption.\n\nRecord:\n\n- Measurement source.\n- Sensor calibration.\n- Units.\n- Sampling rate.\n- Time synchronization.\n- Sensor placement.\n- Environmental conditions.\n- Measurement uncertainty.\n- Configuration state during acquisition.\n\nSupport comparison of measured and predicted responses for each configuration.\n\nWhere a physical transition is measured, preserve its time history rather than reducing it to only initial and final configurations.\n\nMaintain strict separation between:\n\n- Calibration measurements.\n- Independent validation measurements.\n- Synthetic examples.\n- Simulated data.\n- Actual experimental data.\n\nDo not describe a structure as experimentally validated without appropriate measurements.\n\n---\n\n# 20. Flagship engineering application\n\nCreate a complete reference application:\n\n**PWS-1 \u2014 Programmable Acoustic Wave Structure**\n\nThe reference design should demonstrate a physical structure that can change its acoustic response through mechanical reconfiguration.\n\nThe design should use supported existing acoustic, mechanical, metamaterial, and control capabilities.\n\nA suitable reference architecture is a reconfigurable lattice or waveguide containing movable resonant elements and switchable connections.\n\nThe structure should have at least three meaningfully different configurations.\n\nFor example:\n\n**Configuration A \u2014 Direct transmission**\n\nA relatively unobstructed propagation path.\n\n**Configuration B \u2014 Resonant attenuation**\n\nA configuration that introduces resonant interaction and reduces transmission over a defined frequency range.\n\n**Configuration C \u2014 Redirected propagation**\n\nA physically reconfigured geometry that changes the propagation path.\n\nThese are engineering objectives, not predetermined results.\n\nThe application must calculate the actual behavior of each configuration.\n\nFor every state, report:\n\n- Geometry.\n- Connectivity.\n- Material assignments.\n- Boundary conditions.\n- Resonance characteristics.\n- Wave transmission.\n- Reflection.\n- Energy distribution.\n- Structural response.\n- Configuration limitations.\n- Model fidelity.\n\n## 20.1 Reconfiguration study\n\nRun a reproducible study comparing the three configurations.\n\nWhere supported, include the transition between them.\n\nCalculate:\n\n- Transition duration.\n- Actuator work.\n- Energy consumption.\n- Transient structural response.\n- Wave-field changes.\n- Final operating performance.\n\nThe study must establish whether the structure can physically reach the intended configurations under the modeled constraints.\n\n---\n\n# 21. Flagship demonstration\n\nCreate a Demo Studio demonstration:\n\n**Demo Q \u2014 Matter That Reconfigures**\n\nThe demonstration should communicate the difference between a static material, an adaptive resonator, and a physically reconfigurable structure.\n\nSuggested sequence:\n\n**Scene 1 \u2014 Static structure**\n\nIntroduce a conventional fixed acoustic structure and its wave response.\n\n**Scene 2 \u2014 Architected matter**\n\nShow how internal geometry changes its physical response.\n\n**Scene 3 \u2014 Adaptive resonator**\n\nIntroduce a resonator whose dynamic properties can be controlled.\n\n**Scene 4 \u2014 Programmable structure**\n\nReveal the reconfigurable components, joints, and connection topology.\n\n**Scene 5 \u2014 Configuration A**\n\nCalculate and display the first wave-propagation state.\n\n**Scene 6 \u2014 Physical transition**\n\nShow the modeled actuators and mechanical transition.\n\nDisplay the actual transition energy and time.\n\n**Scene 7 \u2014 Configuration B**\n\nCalculate the new wave response.\n\n**Scene 8 \u2014 Configuration C**\n\nShow a different physical configuration and its resulting wave behavior.\n\n**Scene 9 \u2014 Configuration comparison**\n\nCompare transmission, reflection, resonance, structural response, and energy consumption.\n\n**Scene 10 \u2014 Engineering conclusion**\n\nDemonstrate how one physical structure can perform different functions through deliberate reconfiguration.\n\nThe demonstration must use actual outputs from the application.\n\nDo not hardcode numerical performance claims or generate fictional field behavior.\n\nUse the existing Demo Studio timeline, camera system, visualization sequencing, and video export.\n\nClearly identify simulated results and model limitations.\n\n---\n\n# 22. Testing and scientific verification\n\nThis milestone must have rigorous engineering verification.\n\n## 22.1 Geometry and configuration\n\nTest:\n\n- Configuration creation.\n- Configuration serialization.\n- Configuration restoration.\n- Component identity preservation.\n- Geometry validity.\n- Joint constraints.\n- Configuration comparison.\n- Invalid configuration rejection.\n\n## 22.2 Connectivity and topology\n\nTest:\n\n- Connection creation.\n- Connection removal.\n- Switchable connection states.\n- Connectivity graph correctness.\n- Connected-component analysis.\n- Topology changes.\n- Mechanical interpretation of connection states.\n\n## 22.3 Reconfiguration mechanics\n\nTest:\n\n- Joint movement.\n- Actuator travel.\n- Actuator limits.\n- Transition feasibility.\n- Collision detection.\n- Transition timing.\n- Transition energy.\n- Invalid intermediate states.\n\n## 22.4 Structural physics\n\nTest:\n\n- Static response in multiple configurations.\n- Modal response.\n- Forced response.\n- Configuration-dependent stiffness.\n- Configuration-dependent mass.\n- Stress and strain.\n- Boundary-condition changes.\n\n## 22.5 Wave physics\n\nTest:\n\n- Transmission changes.\n- Reflection changes.\n- Frequency-response changes.\n- Configuration-dependent resonance.\n- Waveguide routing where implemented.\n- Metamaterial dispersion where supported.\n- Energy conservation.\n\nUse analytical or independently established reference cases wherever feasible.\n\n## 22.6 Control and actuation\n\nTest:\n\n- Configuration selection.\n- Transition planning.\n- Actuator command generation.\n- Constraint enforcement.\n- Sensor feedback.\n- Transition completion.\n- Failed transition handling.\n- Safe fallback behavior.\n\n## 22.7 Energy accounting\n\nTest:\n\n- Actuator energy.\n- Mechanical work.\n- Dissipation.\n- Stored energy changes.\n- Recovered energy where supported.\n- Net useful energy.\n- Conservation residual.\n\n## 22.8 GUI and automation\n\nTest:\n\n- Structure creation.\n- Configuration editing.\n- Joint editing.\n- Transition execution.\n- Wave analysis.\n- Configuration comparison.\n- Project persistence.\n- Automation and MCP workflows.\n- Export.\n- Demo Q execution from a clean state.\n\nTests must verify actual physical and numerical behavior, not simply successful method execution.\n\n---\n\n# 23. Fidelity, limitations, and scientific honesty\n\nEvery capability must identify its actual physical and numerical fidelity.\n\nUse explicit classifications such as:\n\n- Geometric configuration only.\n- Kinematic transition.\n- Dynamic mechanical transition.\n- Quasi-static reconfiguration.\n- Fully simulated transition.\n- Static wave analysis.\n- Configuration-dependent wave analysis.\n- Time-dependent wave analysis.\n- Homogenized material model.\n- Explicit unit-cell model.\n- Finite-structure model.\n- Experimentally calibrated.\n- Independently validated.\n\nA kinematic model must not be presented as a dynamic mechanical simulation.\n\nA static wave solution for two configurations must not be presented as a time-dependent wave simulation during reconfiguration.\n\nA graph-level connection change must not be presented as a fully modeled physical contact transition.\n\nA visualized actuator must not be represented as physically modeled unless its forces, motion, and energy are included.\n\nIf a capability is not supported, clearly state that limitation.\n\n**A smaller physically correct programmable structure is preferable to an impressive but fictional simulation of programmable matter.**\n\n---\n\n# 24. Architecture and implementation requirements\n\nThe capability must be reusable across future applications.\n\nCreate or extend appropriate domain models and services for:\n\n- Programmable structures.\n- Reconfigurable components.\n- Geometric constraints.\n- Joints.\n- Switchable connections.\n- Configuration states.\n- Configuration transitions.\n- Actuator models.\n- Transition planning.\n- Configuration-dependent physical properties.\n- Reconfiguration energy accounting.\n- Configuration comparison.\n\nKeep domain models independent of the GUI and visualization implementation.\n\nReuse existing:\n\n- Geometry infrastructure.\n- Material architecture.\n- Mechanical solvers.\n- Acoustic solvers.\n- Control systems.\n- Optimization.\n- Laboratory.\n- Visualization.\n\nSupport versioned project serialization.\n\nPreserve component identity and revision history.\n\nDo not silently change the interpretation of existing projects when introducing configuration-aware data models.\n\nProvide explicit migration and compatibility handling where necessary.\n\nAvoid rebuilding the geometry or simulation architecture to accommodate this milestone.\n\n---\n\n# 25. Documentation and governance\n\nCreate or update:\n\n- Programmable structure architecture.\n- Configuration data model documentation.\n- Joint and connection model documentation.\n- Reconfiguration mechanics.\n- Actuator model documentation.\n- Transition energy accounting.\n- Reconfigurable metamaterial documentation.\n- Programmable waveguide documentation.\n- Manufacturing and assembly documentation.\n- Fidelity and limitation documentation.\n- PWS-1 reference study.\n- Demo Q documentation.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n- `IMPLEMENTATION_STATUS.md`.\n\nCreate the appropriate ADR, WORK item, and VER evidence record using established project conventions.\n\nUpdate the project roadmap with capabilities that are explicitly deferred.\n\nDo not mark placeholders or planned extensions as completed features.\n\n---\n\n# 26. Implementation sequence\n\nImplement this milestone in controlled stages.\n\n**Stage 1 \u2014 Architecture and configuration model**\n\n- Audit existing systems.\n- Define programmable structure architecture.\n- Implement versioned configuration states.\n- Preserve component identity.\n\n**Stage 2 \u2014 Geometry and connectivity**\n\n- Implement supported joints.\n- Implement switchable connections.\n- Add geometric constraints.\n- Add configuration validation.\n- Add collision checks.\n\n**Stage 3 \u2014 Actuation and transition mechanics**\n\n- Integrate actuator models.\n- Implement transition planning.\n- Calculate actuator work.\n- Add transition feasibility checks.\n\n**Stage 4 \u2014 Reconfigurable mechanical structures**\n\n- Integrate configuration-dependent structural models.\n- Add static and modal analysis.\n- Add forced response.\n- Verify configuration-dependent behavior.\n\n**Stage 5 \u2014 Reconfigurable wave structures**\n\n- Integrate acoustic and mechanical wave models.\n- Implement configuration-dependent propagation.\n- Add waveguide routing where supported.\n- Extend metamaterial configuration analysis.\n\n**Stage 6 \u2014 Control and optimization**\n\n- Integrate Milestone 34 control infrastructure.\n- Implement configuration selection.\n- Add transition-aware control.\n- Optimize configuration and transition strategies.\n\n**Stage 7 \u2014 Energy accounting**\n\n- Account for transition energy.\n- Calculate operating energy.\n- Calculate net useful energy.\n- Verify conservation.\n\n**Stage 8 \u2014 Workspace and visualization**\n\n- Implement the Programmable Structures workspace.\n- Add configuration comparison.\n- Add transition playback.\n- Integrate scientific visualization.\n\n**Stage 9 \u2014 Reference study and demonstration**\n\n- Implement PWS-1.\n- Create Demo Q.\n- Generate engineering reports and reproducibility manifests.\n\n**Stage 10 \u2014 Verification and completion**\n\n- Complete automated tests.\n- Run all relevant audits.\n- Resolve regressions.\n- Complete documentation and evidence.\n- Pass the full T2 completion gate.\n\nIf full dynamic reconfiguration is beyond the current solver architecture, deliver a validated kinematic or quasi-static foundation first, clearly labeled, and preserve the architecture for subsequent dynamic implementation.\n\nDo not simulate physical effects that are not actually modeled.\n\n---\n\n# 27. Completion criteria\n\nThis milestone is complete only when:\n\n1. A reusable programmable structure data model exists.\n2. Physical configuration states can be created and saved.\n3. Component identity survives configuration changes.\n4. Supported joints and connections are modeled.\n5. Configuration validity is checked.\n6. Switchable connectivity is operational.\n7. Supported actuators can change physical configurations.\n8. Transition feasibility is evaluated.\n9. Transition energy is calculated where modeled.\n10. Multiple configurations can be simulated independently.\n11. Configuration-dependent structural response is available.\n12. Configuration-dependent wave response is available.\n13. Reconfigurable metamaterial behavior is calculated where supported.\n14. A configuration comparison workflow exists.\n15. Reconfiguration can be controlled through the existing control architecture.\n16. Optimization can evaluate configuration choices.\n17. Energy accounting includes reconfiguration costs.\n18. Manufacturing constraints are integrated.\n19. Project persistence preserves configuration and transition history.\n20. The visualization engine displays actual configuration and simulation data.\n21. PWS-1 is reproducible.\n22. Demo Q executes from a clean state.\n23. Core, GUI, CMake build, CTest, and relevant audits pass.\n24. The formal T2 completion gate passes.\n25. ADR, WORK, VER, and documentation are complete.\n26. The work is committed and pushed according to project conventions.\n\nDo not declare completion while mandatory criteria remain unfulfilled.\n\nReport partial implementations and deferred capabilities honestly.\n\n---\n\n# 28. Final engineering objective\n\nThis milestone represents a fundamental expansion of the RESONANT concept.\n\nWe are no longer limited to designing a physical structure with a particular geometry and studying how it behaves.\n\nWe are designing structures that can change their physical configuration to produce different behaviors.\n\nA single structure may be able to:\n\n- Redirect a wave.\n- Suppress a frequency range.\n- Change its resonant modes.\n- Alter its stiffness.\n- Change its load paths.\n- Reconfigure its connectivity.\n- Modify its effective material properties.\n- Adapt its function to changing conditions.\n\nBut each change must have a physical mechanism, a valid transition, an energy cost, and a measurable consequence.\n\nThe ambition is to make physical architecture itself programmable.\n\nNot through software alone, but through engineered matter whose geometry, topology, and dynamic properties can be deliberately changed.\n\n**RESONANT should become an environment where we can design not only what a physical structure is, but what it can become, how it gets there, and what it can do in each state.**\n",
+  "file": "requests/inbox/2026-11-28-prompt-35-programmable-matter--req-chat-20261128-133.md",
+  "attachments": [],
+  "context": "User: 'add this ticket and process in order' (sent while REQ-CHAT-20261128-002 was in progress). Queued after Prompt 34 (REQ-CHAT-20261128-123..132). Processed as the prompt's 10 implementation stages (section 26), each its own request; this one carries the full statement and stage 1 (reconnaissance, the programmable-structure architecture, versioned configuration states, component identity). Builds on Prompt 31's metamaterials (-074..093), Prompt 32's architected matter (-094..113), Prompt 34's actuators and control (-123..132) and the laboratory; Demo Q. A validated kinematic or quasi-static foundation first, labelled, if full dynamic reconfiguration is beyond the solvers.",
+  "text_sha256": "ecf0e7a6687d2e8ece37d1dd9bb58df305731edd19cefa221b144530e5fcf16b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: create, enable, milestone, objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wave Field Engineering Studio **Milestone:** 35 **Type:** Major physical architecture and multiphysics engineering capability **Priority:** Foundational expansion"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wave Field Engineering Studio **Milestone:** 35 **Type:** Major physical architecture and multiphysics engineering capability **Priority:** Foundational expansion"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general-purpose **Programmable Matter and Reconfigurable Wave Structures** engineering capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general-purpose **Programmable Matter and Reconfigurable Wave Structures** engineering capability in RESONANT."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone moves beyond static engineered materials and adaptive resonators."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to enable users to design physical structures whose geometry, connectivity, internal architecture, mechanical properties, and wave-propagation behavior can be deliberately changed dur"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "enable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to enable users to design physical structures whose geometry, connectivity, internal architecture, mechanical properties, and wave-propagation behavior can be deliberately changed dur"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "An architected material uses geometry and internal structure to create engineered behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must provide the tools to design, simulate, compare, optimize, and validate these systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This must be a genuine physical engineering capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Architected Matter from Milestone 32."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Metamaterial and wave-field engineering from Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Adaptive Resonant Systems from Milestone 34."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization and inverse design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Manufacturing constraints and CAD export capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture map showing which capabilities can be reused."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture map showing which capabilities can be reused."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify missing capabilities in:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a parallel architecture for functionality that already exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Verify actual implementation and test coverage rather than assuming that a feature is operational because its name appears in the codebase."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable data model for programmable physical structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable data model for programmable physical structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a versioned configuration model containing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A user must be able to save a configuration, restore it, compare it with another configuration, and identify the physical changes responsible for differences in behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement infrastructure for geometry that can change during operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support, where feasible:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate constraints such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement geometric interference checks for configuration transitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general connectivity model for reconfigurable structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow selected connections to change between supported states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide tools to inspect the connectivity graph."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the metamaterial infrastructure from Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the metamaterial infrastructure from Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to support metamaterials whose effective behavior can be changed through physical reconfiguration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Its state should include:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple validated configurations of the same unit-cell design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable framework for physically reconfigurable wave propagation paths."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable framework for physically reconfigurable wave propagation paths."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable framework for physically reconfigurable wave propagation paths."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 4,
+        "body": 162
+      },
+      "BUG": {
+        "head": 0,
+        "body": 19
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 15
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 10
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 15
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 41
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 4
+      }
+    },
+    "evidence_total": 270,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000094"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T00:58:43.824060+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000094",
+        "at": "2026-11-30T00:58:35.323902+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0b65475c6c9f70f5e71efb9332340cd7fbdcc45ac7aaaf28e11ff72cfb3b8afe",
+        "test_runs": [
+          "20261129T194019-474124"
+        ]
+      }
+    ]
+  }
+}

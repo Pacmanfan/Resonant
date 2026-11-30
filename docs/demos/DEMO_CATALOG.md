@@ -21,7 +21,9 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
-| V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 35 | 5 |
+| V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
+| I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
+| P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | `examples/adaptive/ars-1.resonant` | 22 | 8 |
 
 ## A. Resonant overview
 
@@ -114,3 +116,21 @@ The flagship: a computed ultrasonic burst crosses a graded sphere and a uniform 
 - **Assumptions:** Linear acoustics; the layers are idealized lossless effective fluids (no microstructure, nothing measured); the sphere in steps of one cell; the design target is the paraxial geometric image.
 - **Measured in a run:** the peak pressure and where it is, the target region's pressure and exposure, the spot's width, sidelobes and the energy's residual for both configurations, with their ratios, in `lwe-1-report.json`; four captured views.
 - **Steps:** open → layout → prepare → stage → material → establish → open-up → inside → close-up → source → generation → approach → cut-for-entry → penetration → close-again → focusing → shot-focus → wide → peak-map → peak-orbit → compare → comparison → compare-peak → comparison-peak → shot-compare → engineering → engineering-hold → shot-engineering → analytical → analytical-hold → shot-analytical → check → export → final → panel
+
+## I. The Electric Bell
+
+The multiphysics energy-conversion flagship: a hand bell is struck by its clapper; its modes, the strike, its ringing (heard, as calculated), its sound leaving its surface, a Helmholtz resonator tuned to its prime, a piezoelectric cantilever in the resonator's cavity, the energy in a resistor, the ledger from the clapper to the load, other designs fed the same strike and the conclusion are calculated in the run, and every number the narration states is checked against the calculation. Started from Tools, *THE ELECTRIC BELL*, as well as from Demo Studio. Details, numbers and limitations: `docs/demos/ELECTRIC_BELL_DEMO.md`.
+
+- **Problem:** Show that the application can follow energy from a struck bell through the air, a resonator, a structure, a piezoelectric material and a circuit - and account for every part of it.
+- **Calculated:** The bell's shell modes and the clapper's Hertz contact, its free ringing, each partial's sound by a full-wave run (and on a coarser grid for the uncertainty), the resonator, the cantilever, transducer and circuit driven by it, the ledger of the strike, and three other designs fed the same strike.
+- **Assumptions:** An illustrative bell with assumed damping, one-way air coupling, a lumped resonator, a reduced-order cantilever, handbook constants; nothing measured.
+- **Measured in a run:** the strike (44.7 µs, 446 N, 73 % of the clapper's 3.53 mJ into the bell), the partials and their decay, the sound at the resonator's mouth with its grid uncertainty, the resonator's gain, the cantilever's deflection and voltage, the energy in the 36 kΩ load and the ledger, in `electric-bell-report.json`; the bell's sound in `hand-bell-listener.wav`.
+
+## P. The Adaptive Resonator
+
+From a fixed resonator to one that follows its environment, in ten scenes on the Adaptive Systems panel: the fixed resonator's response, the hardening response as the drive grows, hysteresis between sweeps up and down, a drifting excitation, resonance tracking with its uncertainty, the retuning loop and its control output, the tuning spring changing the resonance, the energy account and the engineering conclusion from ARS-1. Every number is computed in the run from the studies stored in the example project. Details and limitations: `docs/physics/ARS_1_REFERENCE_STUDY.md`.
+
+- **Problem:** Show when adapting a resonator to a changing excitation pays, and when it does not, on net energy.
+- **Calculated:** Frequency and amplitude sweeps of the nonlinear resonator, REH-1A under a drift, the tracker's estimates, the retuning loop with its control energy, and ARS-1's four cases (fixed, passive nonlinear, actively tuned, adaptive coupled array) with the answers built from their numbers.
+- **Assumptions:** Lumped models of the existing cantilever harvester; the acoustic stage is not modelled (the base acceleration is given); an idealized stiffness actuator unless a mechanism is named; peak stress is not computed; nothing measured, not experimentally validated.
+- **Measured in a run:** nothing is measured; the ARS-1 result with its configuration and seed is written into the run folder.

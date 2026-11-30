@@ -65,6 +65,9 @@ so they need no reference.
 | conversion | `conversion.load-circuit` | closed-form | `LoadCircuit.ARectifierSettlesAtTheClassicalVoltage` | the classical rectified voltage (I0 - 2 w Cp Vd) R / (w Cp R + pi/2); the RC charging curve; the admittances |
 | conversion | `conversion.transduction` | closed-form | `Transduction.ASingleModeMatchesItsClosedFormAndBalancesItsPowers` | the scalar closed form of one mode with a resistor; the moving-coil generator's electrical damping (Bl)^2/(Rc+Rl); a partitioned iteration as a second formulation |
 | conversion | `conversion.electric-bell` | closed-form | `ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand` | the chain written out by hand: A/r doubled by the baffle on 3/8 b L, the single-mode closed form with the radiation resistance, |V|^2/2R |
+| conversion | `conversion.electric-bell-spatial` | independent-implementation | `ElectricBellSpatial.TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel` | the reduced-order chain at the same place in its own resonance; the beam formulas sigma = E c M / EI and p b L^4 / 8 EI; the narrow-beam and plate bounds of the first resonance; the fields against the terminal voltage and charge |
+| conversion | `coupling.surface-radiation.fdtd` | closed-form | `SurfaceRadiation.APulsatingSphereMatchesTheClosedFormInAmplitudePhaseAndPower` | the pulsating sphere j w rho a^2 U e^{-jk(r-a)}/(r(1 + jka)) and its power 2 pi a^2 rho c U^2 (ka)^2/(1 + (ka)^2); in the same file the oscillating sphere -j rho c U cos(theta) h1(kr)/h1'(ka) with its null, and the rigid wall's doubling of a pulsating hemisphere |
+| conversion | `conversion.hand-bell` | closed-form | `HandBell.TheRevolvedMeshRingsLikeAThinRing` | a thin ring's in-plane flexural modes w_n^2 = E I n^2 (n^2 - 1)^2 / (rho A R^4 (n^2 + 1)) for the revolved mesh and its eigensolver; the rigid-wall Hertz contact time 2.87 (m^2 / (R E*^2 v0))^(1/5) and the strike's energy balance (HandBell.TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor) |
 | coupling | `mechanics.structure-to-acoustic.rayleigh` | closed-form | `MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis` | baffled piston far field rho omega^2 w A/(2 pi r) |
 | material-state | `mechanics.j2.point` | closed-form | `Plasticity.ElasticThenHardeningAgainstTheBilinearLaw` | the bilinear law written in the test; tangent E H/(E+H) |
 | material-state | `mechanics.j2.bar` | closed-form | `Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress` | the analytic two-segment bar P(u), first yield and residual displacement |
@@ -105,6 +108,8 @@ so they need no reference.
 | adaptive | `linear-analysis` | closed-form | `LinearSystem.TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriumIsTheAnalyticJacobian` | A = [[0, 1], [-(k + 3 alpha x0^2)/m, -c/m]] (REQ-CHAT-20261128-127) |
 | adaptive | `adaptive-resonator` | closed-form | `TunableNetwork.ChangingTheStiffnessUnderLoadDoesParametricWorkAndTheLedgerCloses` | adiabatic invariance E / omega of a slowly tuned oscillator; the steady harmonic solution of the harvester (REQ-CHAT-20261128-128) |
 | adaptive | `tunable-bandgap` | closed-form | `AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness` | the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain (REQ-CHAT-20261128-128) |
+| adaptive | `adaptive-harvester` | independent-implementation | `AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution` | the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for the fixed mode (REQ-CHAT-20261128-129) |
+| adaptive | `ars-1` | independent-implementation | `AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution` | the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for case A (the fixed mode of REH-1A); the other cases are this application's own computation (REQ-CHAT-20261128-132) |
 
 ## Gaps
 
@@ -145,3 +150,75 @@ registry row:
   demonstration it supports (`docs/demos/LIVING_WAVE_ENGINE.md`).
 - The measurements of a transient run (`fdtd::transientMetrics`) are checked on
   analytic fields: `TransientMetrics.WidthConcentrationAndSidelobesOfKnownFields`.
+
+## Added by REQ-CHAT-20261129-006
+
+`coupling.surface-radiation.fdtd` (`coupling::radiateSurface`,
+`src/core/coupling/SurfaceRadiation.h`): the sound a vibrating surface radiates,
+by the acoustic FDTD solver in the steady state. The body is rigid cells; each
+patch's volume velocity v_n A is driven through the staircase faces next to it,
+which in the scheme is those faces moving. The tests are in
+`tests/core/test_surface_radiation.cpp`. A sphere of radius a = 0.05 m. Each
+figure is the worst over the probes and over three positions of the sphere on
+the grid. The positions are a cell corner, a cell centre and a generic point.
+Where the body falls on the grid changes its staircase.
+
+- **Pulsating sphere** (monopole), 15 probes at 2a, 3a and 4a in five directions,
+  against the closed form:
+
+  | ka | Cells per wavelength | Cells of radius | Amplitude | Phase (rad) | Power / exact |
+  |---|---|---|---|---|---|
+  | 1.5 | 10 | 2.4 | 6.7 % | 0.069 | 0.978 to 0.993 |
+  | 1.5 | 15 | 3.6 | 3.8 % | 0.049 | 0.957 to 1.027 |
+  | 1.5 | 20 | 4.8 | 2.6 % | 0.020 | 0.972 to 0.994 |
+  | 0.5 | 40 | 3.2 | 0.87 % | 0.014 | 0.988 to 0.999 |
+
+  Only the 10, 20 and 40 rows are run by the test; the 15 row was measured with
+  the same probes and positions. The tolerances are 8 % / 0.08 rad / 3 %,
+  3.5 % / 0.03 rad / 3.5 % and 1.2 % / 0.02 rad / 1.6 %.
+
+  The body must be resolved in cells, not only the wavelength. At ka = 0.5 and
+  10 cells per wavelength the sphere is 0.8 cells in radius: 15 % in amplitude
+  and up to 18 % in power. At 15 cells per wavelength it is 1.2 cells: 8.6 %.
+
+  The pressure error roughly halves when the cell is halved. The power error does
+  not fall steadily: it follows where the staircase puts the sphere's effective
+  radius. For a given volume velocity the power goes as 1/(1 + (ka)^2), so an
+  error of 0.2 cell in radius is 3 % at ka = 1.5.
+- **Oscillating rigid sphere** (dipole, v_n = U cos(theta), ka = 1), probes at 3a,
+  against -j rho c U cos(theta) h1(kr)/h1'(ka) and the power
+  1/2 Re(-j rho c U^2 h1(ka)/h1'(ka)) 4 pi a^2/3:
+
+  | Cells per wavelength | Cells of radius | Pattern \|p\|/\|p(0)\| vs \|cos\| | Null at 90 degrees | Front/back antiphase | Amplitude | Phase (rad) | Power / exact |
+  |---|---|---|---|---|---|---|---|
+  | 20 | 3.2 | 0.0065 | 1.4e-2 of the axis | 0.0096 rad | +9.8 % | 0.042 | 1.13 to 1.19 |
+  | 40 | 6.4 | 0.0036 | 3.6e-3 | 0.0023 rad | +4.7 % | 0.023 | 1.06 to 1.08 |
+
+  The pattern and the null are resolved closely. The dipole's strength is not:
+  the front and back cancel, and the staircase moves more air than the sphere
+  does. This error is first order in dx/a, against the second-order behaviour of
+  the pressure of a given volume velocity. Every radiator whose net volume
+  velocity cancels shares this limit, the bending modes of a bell among them.
+  Resolve such a body by six or more cells of radius. Quote the change between
+  two resolutions as the uncertainty.
+- **Rigid wall** (the axis-aligned plane is the grid's own face): a pulsating
+  hemisphere standing on the wall, ka = 1.5, 20 cells per wavelength. Against the
+  whole sphere's closed form, with half the volume velocity: 1.3 % in amplitude
+  and 0.016 rad in phase, the probes on the wall included. The power is 0.997 of
+  half the sphere's. Against the whole sphere in free space on the mirrored
+  cells, the pressure per unit volume velocity is twice the free one within
+  1.8e-3. That residual comes from the patches at the rim, where the wall's face
+  and the mirrored body differ.
+- **Power check**: `radiatedPower` is the flux 1/2 Re(p v*) through a closed box
+  of cell faces. `surfacePower` is 1/2 Re sum p conj(v_n) A at the driven cells.
+  In every run above they agree within 3e-8 of the power, and the field changes by
+  less than 1e-7 between the last two analysis windows. In the steady state they
+  are equal by the scheme's energy balance over the lossless air between them.
+  Their agreement therefore shows that the run is steady and the box closed. It
+  is not an independent accuracy check.
+- **Reported, not hidden**: a shell thinner than a cell (no rigid cell between its
+  faces), patches with no rigid face behind them, faces of opposite orientation in
+  one cell, probes in the body or behind the wall, probes interpolated linearly
+  next to the body, and an unsteady run. Each has a warning, tested in
+  `SurfaceRadiation.AShellThinnerThanACellIsReportedAndInvalidInputIsRefused`.
+  The CUDA backend is refused, never substituted.

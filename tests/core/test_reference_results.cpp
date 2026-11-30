@@ -98,6 +98,9 @@ const std::vector<Reference>& registry()
     {"conversion", "conversion.load-circuit", "LoadCircuit.ARectifierSettlesAtTheClassicalVoltage", "closed-form", "", "the classical rectified voltage (I0 - 2 w Cp Vd) R / (w Cp R + pi/2); the RC charging curve; the admittances"},
     {"conversion", "conversion.transduction", "Transduction.ASingleModeMatchesItsClosedFormAndBalancesItsPowers", "closed-form", "", "the scalar closed form of one mode with a resistor; the moving-coil generator's electrical damping (Bl)^2/(Rc+Rl); a partitioned iteration as a second formulation"},
     {"conversion", "conversion.electric-bell", "ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand", "closed-form", "", "the chain written out by hand: A/r doubled by the baffle on 3/8 b L, the single-mode closed form with the radiation resistance, |V|^2/2R"},
+    {"conversion", "conversion.electric-bell-spatial", "ElectricBellSpatial.TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel", "independent-implementation", "", "the reduced-order chain at the same place in its own resonance; the beam formulas sigma = E c M / EI and p b L^4 / 8 EI; the narrow-beam and plate bounds of the first resonance; the fields against the terminal voltage and charge"},
+    {"conversion", "coupling.surface-radiation.fdtd", "SurfaceRadiation.APulsatingSphereMatchesTheClosedFormInAmplitudePhaseAndPower", "closed-form", "", "the pulsating sphere j w rho a^2 U e^{-jk(r-a)}/(r(1 + jka)) and its power 2 pi a^2 rho c U^2 (ka)^2/(1 + (ka)^2); in the same file the oscillating sphere -j rho c U cos(theta) h1(kr)/h1'(ka) with its null, and the rigid wall's doubling of a pulsating hemisphere"},
+    {"conversion", "conversion.hand-bell", "HandBell.TheRevolvedMeshRingsLikeAThinRing", "closed-form", "", "a thin ring's in-plane flexural modes w_n^2 = E I n^2 (n^2 - 1)^2 / (rho A R^4 (n^2 + 1)) for the revolved mesh and its eigensolver; the rigid-wall Hertz contact time 2.87 (m^2 / (R E*^2 v0))^(1/5) and the strike's energy balance (HandBell.TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor)"},
     {"coupling", "mechanics.structure-to-acoustic.rayleigh", "MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis", "closed-form", "", "baffled piston far field rho omega^2 w A/(2 pi r)"},
     {"material-state", "mechanics.j2.point", "Plasticity.ElasticThenHardeningAgainstTheBilinearLaw", "closed-form", "", "the bilinear law written in the test; tangent E H/(E+H)"},
     {"material-state", "mechanics.j2.bar", "Plasticity.AnIndeterminateBarRedistributesAndKeepsResidualStress", "closed-form", "", "the analytic two-segment bar P(u), first yield and residual displacement"},
@@ -137,6 +140,8 @@ const std::vector<Reference>& registry()
     {"adaptive", "linear-analysis", "LinearSystem.TheLinearizationOfADuffingOscillatorAboutADisplacedEquilibriumIsTheAnalyticJacobian", "closed-form", "", "A = [[0, 1], [-(k + 3 alpha x0^2)/m, -c/m]]"},
     {"adaptive", "adaptive-resonator", "TunableNetwork.ChangingTheStiffnessUnderLoadDoesParametricWorkAndTheLedgerCloses", "closed-form", "", "adiabatic invariance E / omega of a slowly tuned oscillator; the steady harmonic solution of the harvester"},
     {"adaptive", "tunable-bandgap", "AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness", "closed-form", "", "the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain"},
+    {"adaptive", "adaptive-harvester", "AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution", "independent-implementation", "", "the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for the fixed mode"},
+    {"adaptive", "ars-1", "AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution", "independent-implementation", "", "the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for case A (the fixed mode of REH-1A); the other cases are this application's own computation"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;
@@ -189,7 +194,7 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
         offered["simulation"].insert(s.id);
     for (const auto& k : coupling::adaptiveStudyKinds())
         offered["adaptive"].insert(k.id);
-    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell"};
+    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell", "conversion.electric-bell-spatial", "coupling.surface-radiation.fdtd", "conversion.hand-bell"};
 
     const std::set<std::string> tests = testsInThisBinary();
     std::map<std::string, const Reference*> byKey;

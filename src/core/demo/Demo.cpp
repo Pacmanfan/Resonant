@@ -35,8 +35,11 @@ const std::vector<std::string>& stepActions()
         "project-action", // params: id (a workflow action: scene.set, em.steer, acoustics.focus, ...), params; one undoable change
         "experiment-data",// params: op (import-touchstone | compare), experiment, file; labelled measured or synthetic data
         "export",         // params: method (a read-only method of the automation contract), request (its JSON), file (in the run folder)
-        "animate",        // params: op (prepare | present | play | export | expect | close) of the project's wave experiment: calculates its
-                          //         configurations, shows their recorded time steps, plays a piece of simulated time with a camera move
+        "animate",        // params: op (prepare | await | move | present | play | export | expect | close) of the project's wave experiment:
+                          //         calculates its configurations (waiting, or in the background and awaited later), moves the camera,
+                          //         shows their recorded time steps, plays a piece of simulated time with a camera move
+        "bell",           // params: op (prepare | await | show | play | export | expect | close) of the project's Electric Bell: calculates it in the
+                          //         background, shows a scene, plays a clock with a camera move; `says` checks the numbers a narration states
     };
     return actions;
 }
@@ -177,8 +180,17 @@ Status DemoSequence::validate() const
                 return Status::failure(id + "/" + s.id + ": narration - " + problem);
         }
         for (const StepSound& sound : s.sounds) {
-            if (!wavInsideResources(sound.file))
+            if (!sound.output.empty()) {
+                // A computed sound: written by the run itself into its folder, so only its name is checked here.
+                if (!sound.file.empty())
+                    return Status::failure(id + "/" + s.id + ": a sound is either supplied (file) or computed (output), not both");
+                if (!wavInsideResources(sound.output))
+                    return Status::failure(id + "/" + s.id + ": a computed sound is a .wav file in the run folder (a relative path)");
+                if (sound.label.empty())
+                    return Status::failure(id + "/" + s.id + ": a computed sound says what it is and what computed it (label)");
+            } else if (!wavInsideResources(sound.file)) {
                 return Status::failure(id + "/" + s.id + ": a sound is a .wav file inside the resources (a relative path)");
+            }
             // A sound is supplied material: the manifest must be able to say what it is.
             if (sound.label.empty())
                 return Status::failure(id + "/" + s.id + ": a sound says what it is (label): it is supplied material, not application output");
@@ -282,7 +294,8 @@ Result<DemoSequence> sequenceFromJson(const json& j)
                 d.annotations.push_back({a.value("x", 0.5), a.value("y", 0.5), a.value("text", std::string()), a.value("anchor", std::string("window"))});
             for (const json& sound : step.value("sounds", json::array()))
                 d.sounds.push_back({sound.value("file", std::string()), sound.value("label", std::string()), sound.value("offset", 0.0),
-                                    sound.value("volume", 1.0), sound.value("fadeIn", 0.0), sound.value("fadeOut", 0.0)});
+                                    sound.value("volume", 1.0), sound.value("fadeIn", 0.0), sound.value("fadeOut", 0.0),
+                                    sound.value("output", std::string())});
             d.screenshot = step.value("screenshot", std::string());
             if (step.contains("caption")) {
                 const json& c = step["caption"];
@@ -350,7 +363,7 @@ json toJson(const DemoSequence& s)
         if (!d.sounds.empty()) {
             json sounds = json::array();
             for (const StepSound& sound : d.sounds) {
-                json item = {{"file", sound.file}, {"label", sound.label}};
+                json item = sound.output.empty() ? json{{"file", sound.file}, {"label", sound.label}} : json{{"output", sound.output}, {"label", sound.label}};
                 if (sound.offset != 0.0)
                     item["offset"] = sound.offset;
                 if (sound.volume != 1.0)
@@ -532,7 +545,7 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& root)
                         missing = true;
                     }
                     for (const StepSound& sound : step.sounds)
-                        if (!std::filesystem::exists(root / sound.file)) {
+                        if (sound.output.empty() && !std::filesystem::exists(root / sound.file)) {
                             library.errors.push_back(d.profile.id + "/" + step.id + ": the sound " + sound.file + " does not exist");
                             missing = true;
                         }

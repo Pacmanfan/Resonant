@@ -5,8 +5,8 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**38 features.** Help topic: 38/38. Illustrated with a screenshot: 19/38. Example project: 30/38. Demonstration: 17/38. Python API: 29/38.
-Help: 130 topics in 12 categories.
+**39 features.** Help topic: 39/39. Illustrated with a screenshot: 19/39. Example project: 31/39. Demonstration: 18/39. Python API: 30/39.
+Help: 133 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -48,6 +48,7 @@ Help: 130 topics in 12 categories.
 | Plugins | `py.plugins` | available | plugins-dialog.png | - | - | resonant.plugins |
 | Help | `ui.help-window` | available | help-window.png | - | A | - |
 | Demo Studio and presenter mode | `ui.demo-studio` | available | demo-studio.png, presenter-mode.png | - | A | - |
+| Adaptive resonant systems | `concepts.adaptive-systems` | available | - | adaptive/ars-1.resonant | P | resonant_api (AdaptiveSystemsService) |
 
 ## Topics that are not fully available
 

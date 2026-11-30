@@ -1,0 +1,343 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "createdUtc": "2026-11-29T00:00:00Z",
+  "id": "ex-electric-bell",
+  "modifiedUtc": "2026-11-29T00:00:00Z",
+  "name": "electric-bell"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [
+  {
+   "id": "mat-ex-bell-brass",
+   "name": "Brass (Electric Bell)",
+   "description": "Handbook brass of the reference resonator.",
+   "domains": {
+    "mechanical": {
+     "density": {
+      "provenance": "literature",
+      "source": "Handbook value (the bell's definition in the project extension electricBell is what is solved; this entry labels the scene object).",
+      "value": 8500.0
+     },
+     "youngsModulus": {
+      "provenance": "literature",
+      "source": "Handbook value (the bell's definition in the project extension electricBell is what is solved; this entry labels the scene object).",
+      "value": 100000000000.0
+     },
+     "poissonsRatio": {
+      "provenance": "literature",
+      "source": "Handbook value (the bell's definition in the project extension electricBell is what is solved; this entry labels the scene object).",
+      "value": 0.33
+     }
+    }
+   }
+  },
+  {
+   "id": "mat-ex-bell-pzt5a",
+   "name": "PZT-5A (Electric Bell)",
+   "description": "Commonly tabulated PZT-5A; batches differ by 10-20 %.",
+   "domains": {
+    "mechanical": {
+     "density": {
+      "provenance": "literature",
+      "source": "Handbook value (the bell's definition in the project extension electricBell is what is solved; this entry labels the scene object).",
+      "value": 7750.0
+     },
+     "youngsModulus": {
+      "provenance": "literature",
+      "source": "Handbook value (the bell's definition in the project extension electricBell is what is solved; this entry labels the scene object).",
+      "value": 61000000000.0
+     },
+     "poissonsRatio": {
+      "provenance": "literature",
+      "source": "Handbook value (the bell's definition in the project extension electricBell is what is solved; this entry labels the scene object).",
+      "value": 0.35
+     }
+    }
+   }
+  }
+ ],
+ "scene": {
+  "objects": [
+   {
+    "id": "ex-bell-baffle",
+    "type": "geometry",
+    "name": "Rigid baffle (drawn below the face; the model takes an infinite rigid plane flush with it)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.015,
+      0.0,
+      -0.00325
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 1.1,
+      "depth": 1.1,
+      "height": 0.0055
+     }
+    }
+   },
+   {
+    "id": "ex-bell-substrate",
+    "type": "geometry",
+    "name": "Resonator: brass substrate (0.2 mm)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.015,
+      0.0,
+      -0.00030000000000000003
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.03,
+      "depth": 0.01,
+      "height": 0.0002
+     }
+    },
+    "material": "mat-ex-bell-brass"
+   },
+   {
+    "id": "ex-bell-piezo",
+    "type": "geometry",
+    "name": "Resonator: PZT-5A layer with full-length electrodes (0.2 mm)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.015,
+      0.0,
+      -0.0001
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.03,
+      "depth": 0.01,
+      "height": 0.0002
+     }
+    },
+    "material": "mat-ex-bell-pzt5a"
+   },
+   {
+    "id": "ex-bell-source",
+    "type": "geometry",
+    "name": "Sound source: a prescribed monopole (drawn as a sphere; its size is not modelled)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.015,
+      0.0,
+      0.5
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "sphere",
+     "parameters": {
+      "radius": 0.012
+     }
+    }
+   },
+   {
+    "id": "ex-bell-load",
+    "type": "geometry",
+    "name": "Load resistor, 36 kOhm (schematic: its size and the leads are not modelled)",
+    "visible": true,
+    "transform": {
+     "position": [
+      -0.014,
+      0.012,
+      0.0016
+     ],
+     "rotation": [
+      0.0,
+      1.5707963267948966,
+      0.0
+     ],
+     "scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.0015,
+      "height": 0.008
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "electricBell": {
+   "format": "resonant.electric-bell-workspace",
+   "version": 1,
+   "systems": [
+    {
+     "circuit": {
+      "capacitance": 0.0,
+      "diodeDrop": 0.0,
+      "kind": "resistive",
+      "resistance": 36000.0,
+      "storageCapacitance": 0.0
+     },
+     "connection": "single",
+     "description": "A prescribed monopole in air, half a metre in front of a baffled brass / PZT-5A unimorph cantilever that drives a resistor.",
+     "format": "resonant.electric-bell",
+     "id": "electric-bell-reference",
+     "medium": {
+      "ambientPressure": 101325.0,
+      "attenuation": 0.0,
+      "density": 1.204,
+      "name": "air at 20 C, 101.325 kPa",
+      "soundSpeed": 343.2
+     },
+     "name": "The Electric Bell (reference)",
+     "provenance": "illustrative reference configuration: handbook brass; PZT-5A from the commonly tabulated constants (Berlincourt; batches differ by 10-20 %); a stated modal damping ratio",
+     "resonator": {
+      "axis": [
+       1.0,
+       0.0,
+       0.0
+      ],
+      "dampingRatio": 0.01,
+      "kind": "cantilever",
+      "layers": [
+       {
+        "density": 8500.0,
+        "lossFactor": 0.002,
+        "material": "brass",
+        "name": "substrate",
+        "poissonRatio": 0.33,
+        "thickness": 0.0002,
+        "youngsModulus": 100000000000.0
+       },
+       {
+        "density": 7750.0,
+        "lossFactor": 0.01,
+        "material": "PZT-5A",
+        "name": "piezoelectric layer",
+        "poissonRatio": 0.35,
+        "thickness": 0.0002,
+        "youngsModulus": 61000000000.0
+       }
+      ],
+      "length": 0.03,
+      "mounting": "baffle",
+      "normal": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "rootStiffness": 0.0,
+      "tipMass": 0.0,
+      "width": 0.01
+     },
+     "source": {
+      "amplitude": 1.0,
+      "direction": [
+       0.0,
+       0.0,
+       -1.0
+      ],
+      "duration": 0.0,
+      "endFrequency": 0.0,
+      "frequency": 224.0,
+      "model": "monopole",
+      "phase": 0.0,
+      "position": [
+       0.015,
+       0.0,
+       0.5
+      ],
+      "prescribed": true,
+      "waveform": "harmonic"
+     },
+     "transducers": [
+      {
+       "d31": -1.71e-10,
+       "electrodeEnd": 1.0,
+       "electrodeStart": 0.0,
+       "eps33T": 1700.0,
+       "layer": 1,
+       "material": "PZT-5A",
+       "poling": 1
+      }
+     ],
+     "version": 1
+    }
+   ]
+  }
+ }
+}

@@ -34,11 +34,15 @@ class FunctionalPanel;
 class MaterialScalesPanel;
 class MaterialStatePanel;
 class AccountingPanel;
+class ElectricBellPanel;
+class AdaptivePanel;
 class LaboratoryPanel;
 class LaboratoryController;
 class MatterPanel;
 class MatterController;
 class AccountingController;
+class ElectricBellController;
+class AdaptiveController;
 class MaterialStateController;
 class MultiscaleController;
 class EmPanel;
@@ -59,6 +63,7 @@ class AutomationServerDialog;
 class WorkflowsDialog;
 class DemoController;
 class WaveAnimationController;
+class BellPresentationController;
 class WaveAnimationPanel;
 class QDockWidget;
 class DemoStudioPanel;
@@ -111,6 +116,10 @@ public:
     MaterialStateController& materialState() { return *materialState_; }
     AccountingPanel& accountingPanel();
     AccountingController& accounting() { return *accounting_; }
+    ElectricBellPanel& electricBellPanel();
+    ElectricBellController& electricBell() { return *electricBell_; }
+    AdaptivePanel& adaptivePanel();
+    AdaptiveController& adaptive() { return *adaptive_; }
     LaboratoryPanel& laboratoryPanel();
     LaboratoryController& laboratory() { return *laboratory_; }
     MatterPanel& matterPanel();
@@ -153,6 +162,9 @@ public:
     WaveAnimationPanel& waveAnimationPanel() { return *waveAnimationPanel_; }
     // Starts the Living Wave Engine demonstration from the interface (asks before discarding unsaved changes).
     bool startLivingWaveEngine();
+    // The Electric Bell's presentation (REQ-CHAT-20261128-070) and its demonstration from the interface.
+    BellPresentationController& bellPresentation() { return *bellPresentation_; }
+    bool startElectricBell();
     PresenterOverlay& presenterOverlay();
     AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
     // The presenter bar can be left out of the clean layout (a recording's presentation composition).
@@ -197,12 +209,15 @@ private:
     void connectMultiscale();
     void connectMaterialState();
     void connectAccounting();
+    void connectElectricBell();
+    void connectAdaptive();
     void connectLaboratory();
     void connectMatter();
     void connectAutomation();
     void connectHelp();
     void connectDemos();
     void connectWaveAnimation();
+    void connectBellPresentation();
     void fillExtensionsMenu();
     void callExtension(const QString& pluginId, const QString& extensionId, const QString& kind);
     void updateDocumentState();
@@ -221,6 +236,8 @@ private:
     MultiscaleController* multiscale_ = nullptr;
     MaterialStateController* materialState_ = nullptr;
     AccountingController* accounting_ = nullptr;
+    ElectricBellController* electricBell_ = nullptr;
+    AdaptiveController* adaptive_ = nullptr;
     LaboratoryController* laboratory_ = nullptr;
     MatterController* matter_ = nullptr;
     AutomationServer* automationServer_ = nullptr;  // deleted before the document it serves
@@ -248,6 +265,7 @@ private:
     WaveAnimationController* waveAnimation_ = nullptr;
     WaveAnimationPanel* waveAnimationPanel_ = nullptr;
     QDockWidget* waveAnimationDock_ = nullptr;
+    BellPresentationController* bellPresentation_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;
