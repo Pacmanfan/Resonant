@@ -868,3 +868,48 @@ A description whose validity assessment is invalid is not transferred, unless
 that is explicitly accepted. The plan of a transfer changes nothing: it is
 accepted by deriving a revision, and the source architecture stays as it was.
 *Verification:* `MatterTransfer.FromACellToAnEffectiveRegionToAComponentAnalysisAndBack` (the three-dimensional conduction through the wall against the series sum with the transferred k_zz, and the cell's mean flux under the gradient found there); `MatterServices.AnEffectiveDescriptionIsTransferredOnlyAsAnAcceptedRevision`.
+
+### RES-FAM-047 — Manufacturing process descriptions
+
+The process kinds cover additive manufacturing (metal, polymer, ceramic,
+multi-material), powder-bed fusion, material extrusion, vat
+photopolymerization, directed-energy deposition, the deposition and patterning
+processes, machining, casting, lamination, diffusion bonding, composite
+fabrication and layup, sintering, heat treatment and a user-defined process
+described only by what it states. Each kind lists the constraints it can
+state; the kinds do not all take the same ones.
+
+A process description may state, each value with its source:
+- sizes: minimum feature size, wall thickness, strut diameter and layer
+  thickness; maximum layer thickness, aspect ratio and dimension;
+- building up: the overhang limit (the smallest inclination from the layers
+  that needs no support), the bridge length, whether supports are allowed,
+  whether enclosed voids can be emptied, and the build direction;
+- tool access: the smallest tool and its reach;
+- surface finish, repeatability and dimensional tolerance;
+- compatibility: the material classes it makes, the classes it can be applied
+  onto, the layer orientations it places, the kinds of feature it makes;
+- its temperature and residual-stress limit.
+
+A description is read as what it states, what its kind would have it state
+and it does not (not assessed, never assumed), and what is wrong with it: a
+value of the wrong type or sign, a build direction that is not one, and a key
+that is no constraint (kept, warned about, never checked). No process is
+assumed to make every material or geometry.
+*Verification:* `MatterProcesses.EveryProcessOfTheRequestIsAKindWithTheConstraintsItCanState`, `MatterProcesses.ADescriptionIsReadAsStatedNotStatedOrWrong`.
+
+### RES-FAM-048 — Process metadata is not a simulated process outcome
+
+The process-induced state of an architecture lists every effect a process
+leaves in the material, each marked:
+- **simulated:** computed from a physical model, which is named;
+- **measured:** from a manufacturing record;
+- **metadata:** stated by a description, not computed;
+- **not known:** neither.
+
+Simulated here are the thermal-mismatch stress built in at an interface when
+a layer made at its process temperature cools, and the curvature the same
+mismatch gives the free stack (lamination theory). Porosity, anisotropy,
+microstructural variation and property variation are metadata or
+measurements. There is no process simulation, and the report says so.
+*Verification:* `MatterProcesses.ProcessMetadataIsKeptApartFromSimulatedOutcomes`.

@@ -3,6 +3,7 @@
 
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MatterExploration.h"
+#include "coupling/MatterManufacturing.h"
 #include "coupling/MatterMicrostructure.h"
 #include "coupling/MatterSystems.h"
 #include "coupling/MatterVisualization.h"
@@ -311,6 +312,9 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
     }
     for (const auto& k : fam::processKinds())
         processes.push_back({{"id", k.id}, {"title", k.title}, {"category", k.category}, {"constraints", k.constraints}, {"description", k.description}});
+    json constraintKeys = json::array();
+    for (const auto& k : fam::constraintKeys())
+        constraintKeys.push_back({{"key", k.key}, {"unit", k.unit}, {"type", k.type}, {"title", k.title}, {"meaning", k.meaning}});
     for (const auto& m : coupling::mechanisms())
         mechanisms.push_back(m.toJson());
     for (auto kind : {fam::PropertyKind::Density, fam::PropertyKind::SpecificHeat, fam::PropertyKind::Transport, fam::PropertyKind::Elastic, fam::PropertyKind::Expansion})
@@ -333,6 +337,7 @@ Outcome<json> MatterService::capabilities(const CallContext& c)
                 {"cadFormats", json::array({"step", "stl"})},
                 {"interfaceModels", interfaceModels},
                 {"processes", processes},
+                {"processConstraints", constraintKeys},
                 {"mechanisms", mechanisms},
                 {"mixingMethods", mixing},
                 {"fieldKinds", fam::fieldKinds()},
@@ -819,6 +824,8 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         out = report.value();
     } else if (operation == "transfers") {
         out = coupling::transferStatus(a.value(), s_.project());
+    } else if (operation == "process-state") {
+        out = coupling::processInducedState(a.value(), s_.project().materials, options.value("reference", 293.15));
     } else if (operation == "hierarchy") {
         auto w = workspace(s_.project());
         if (!w)
@@ -846,7 +853,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state"};
     return ops;
 }
 

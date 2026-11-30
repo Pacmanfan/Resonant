@@ -111,3 +111,4 @@ WORK-000113 | completed | Programmable structures stage 5: programmable waveguid
 WORK-000104 | completed | The Electric Bell's acceptance, criterion by criterion | completed/WORK-000104-the-electric-bell-s-acceptance-criterion.md | RES-BELL-034 | VER-000108
 WORK-000105 | completed | Add elastic homogenization of periodic cells: the full stiffness tensor, with stated reliability | completed/WORK-000105-add-elastic-homogenization-of-periodic-c.md | RES-MECH-024, RES-MSC-019, RES-FAM-044 | VER-000121
 WORK-000117 | completed | Add the validity of homogenized descriptions and the multiscale transfer from cell to component and back | completed/WORK-000117-add-the-validity-of-homogenized-descript.md | RES-FAM-045, RES-FAM-046 | VER-000122
+WORK-000118 | completed | Add manufacturing process descriptions with their constraints, and the process-induced state | completed/WORK-000118-add-manufacturing-process-descriptions-w.md | RES-FAM-047, RES-FAM-048 | VER-000123

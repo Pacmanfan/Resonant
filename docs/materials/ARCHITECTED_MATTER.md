@@ -511,6 +511,9 @@ whatever surrounds it; the gap closes as the count grows.
 - Inside a region that holds an effective description nothing local is known.
   Step 7 is the way back.
 
+See also [MANUFACTURING_AWARENESS.md](MANUFACTURING_AWARENESS.md): process descriptions,
+the manufacturability report and the process-induced state (REQ-CHAT-20261128-103, -104).
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

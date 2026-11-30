@@ -4,6 +4,7 @@
 #include "matter/Families.h"
 #include "matter/FieldConsistency.h"
 #include "matter/Hierarchy.h"
+#include "matter/Manufacturing.h"
 
 #include "laboratory/Sha256.h"
 #include "materials/Material.h"
@@ -975,6 +976,7 @@ std::vector<Issue> validate(const Architecture& a, const Project* project)
     validateFeatures(a, project, out);
     validateHierarchy(a, project, out);
     validateFieldConsistency(a, out);
+    validateProcesses(a, out);
     // A transfer names a region and the fields that hold what it assigned.
     for (const auto& t : a.transfers) {
         unique(t.id, "transfer");
