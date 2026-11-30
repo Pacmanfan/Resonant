@@ -91,3 +91,4 @@ WORK-000090 | completed | The Electric Bell in the interface: service, API, MCP 
 WORK-000067 | completed | Wave propagation through finite engineered structures: reflected, transmitted, remainder | completed/WORK-000067-wave-propagation-through-finite-engineer.md | RES-META-023 | VER-000091
 WORK-000091 | completed | ARS-1, the adaptive-resonance reference study, and Demo P | completed/WORK-000091-ars-1-the-adaptive-resonance-reference-s.md | RES-ADS-030, RES-ADS-031, RES-ADS-032 | VER-000089
 WORK-000089 | completed | Particles: views of recorded frames, encodings by attribute and one instanced impostor layer | completed/WORK-000089-particles-views-of-recorded-frames-encod.md | RES-VIS-026, RES-VIS-027, RES-VIS-028, RES-VIS-029 | VER-000090
+WORK-000097 | completed | Focusing, redirection and guiding: design relations, the computed field, directions and guided modes | completed/WORK-000097-focusing-redirection-and-guiding-design.md | RES-META-024 | VER-000094
