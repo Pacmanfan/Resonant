@@ -138,11 +138,13 @@ def violations():
     # (ADR-000227): its physical models are in coupling, its data the experiment framework's. So
     # are the architectures of functionally architected matter (ADR-000228): their analyses are in
     # coupling, the new physics in the domains. So are programmable structures (ADR-000258): the
-    # description of components, joints, connections and configurations holds no physics.
+    # description of components, joints, connections and configurations holds no physics. So are
+    # field-programmable constitutive materials (REQ-CHAT-20261128-153): their mechanisms' equations
+    # are in the domains and their adapters in coupling.
     for path in sorted(sum((list((ROOT / "src" / "core" / d).glob("*")) for d in ("optimization", "automation", "help", "demo", "plugins",
                                                                                 "multiphysics", "functional", "oscillators", "multiscale",
                                                                                 "materialstate", "accounting", "laboratory", "matter",
-                                                                                "programmable")), [])):
+                                                                                "programmable", "fpcm")), [])):
         if path.suffix not in (".h", ".cpp"):
             continue
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

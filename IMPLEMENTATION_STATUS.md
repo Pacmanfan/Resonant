@@ -807,6 +807,18 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-143..152), 
 | Manufacturing against stated constraints (process, feature size, clearance), joint-tolerance sensitivity, assembly order, material pairs, wear-sensitive interfaces (RES-PGM-025) | 2 | accessibility, assembly feasibility, actuator placement, material compatibility and service life are not assessed (no fatigue or wear model) |
 | Export of configurations as named faceted solids (STEP, STL) with the assembly document (RES-PGM-026) | 2 | no assembly tree, joint definitions or dynamic behaviour in the CAD file (listed with every export) |
 
+## Field-programmable constitutive materials (Prompt 36) — `docs/requirements/fpcm.md`, `docs/architecture/FPCM_ARCHITECTURE.md`
+
+Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), with its category (1 to 5). Stage 1 is the data model and the catalogue: no mechanism is implemented yet (category 3 for each).
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit, dependency map and architecture (RES-FPCM-001, ADR-000279) | 2 | a document; it adds no capability |
+| Field-responsive materials referencing their material, with a mechanism, state variables, controls, parameters with provenance and uncertainty, a transition law, an envelope and a calibration; content revisions (RES-FPCM-002) | 2 | data only; no editor, service or solver reads it yet |
+| Kinds of change and the mechanisms catalogue for every family of Prompt 36 (RES-FPCM-003, -004) | 3 | every mechanism is an interface at this stage, each naming what is missing |
+| Programmable regions with addressable cells, electrodes and control channels; commanded, actual and measured state snapshots bound to the material revision; the project extension fpcm (RES-FPCM-005) | 2 | a regular grid of cells over a rectangular region; schema version 1 |
+| The operating envelope and its four classes (RES-FPCM-006) | 2 | applied to stored values; no solver consults it yet |
+
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
 | Capability | State | Notes |
