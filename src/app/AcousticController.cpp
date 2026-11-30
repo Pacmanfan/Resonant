@@ -30,6 +30,8 @@ AcousticController::AcousticController(DocumentController* document, QObject* pa
     });
     timer_.setInterval(33);
     connect(&timer_, &QTimer::timeout, this, [this] {
+        if (frameLocked_)
+            return;  // the recording's frames move it
         display_.animationPhase =
             std::fmod(display_.animationPhase + 2.0 * units::pi * animationRate_ * 0.033, 2.0 * units::pi);
         emit displayChanged();
@@ -400,6 +402,23 @@ void AcousticController::setAnimating(bool animating)
         timer_.start();
     else
         timer_.stop();
+    emit displayChanged();
+}
+
+void AcousticController::setFrameLocked(bool locked)
+{
+    if (locked && !frameLocked_) {
+        display_.animationPhase = 0.0;  // every recording starts its animation at the same instant
+        emit displayChanged();
+    }
+    frameLocked_ = locked;
+}
+
+void AcousticController::advanceAnimation(double playbackSeconds)
+{
+    if (!frameLocked_ || !timer_.isActive())
+        return;
+    display_.animationPhase = std::fmod(display_.animationPhase + 2.0 * units::pi * animationRate_ * playbackSeconds, 2.0 * units::pi);
     emit displayChanged();
 }
 

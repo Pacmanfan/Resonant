@@ -1,13 +1,14 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..016. **Decisions:** ADR-000215, ADR-000240, ADR-000246.
+**Requirements:** RES-DEMO-001..019. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252.
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
 demos/tours/               tours: several demonstrations in sequence
 src/core/demo/Demo         formats: profile, sequence, run manifest; validation; library; SHA-256
 src/core/demo/Narration    the voice of a narration: source order, voice command, WAV duration, cache names
-src/core/demo/Recording    the video: frame list and encoder arguments from frames and clips
+src/core/demo/Recording    the video: frame list and encoder arguments from frames and clips;
+                           the frame clock; two recordings compared
 src/core/demo/Tour         tours: format, optional stops, the introduction step
 src/app/DemoController     the engine: runs steps with the application's commands, waits for events;
                            narration pacing, Back, clips, video assembly, tours
@@ -16,7 +17,8 @@ src/app/NarrationVoice     runs the voice command, espeak-ng and the audio playe
 src/app/DemoStudioPanel    Demo Studio (forms/DemoStudioPanel.ui)
 src/app/PresenterOverlay   the presenter bar (forms/PresenterOverlay.ui)
 src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, --demo-frames,
-                           --capture-screenshots, --run-workflow, --presenter, --window-size
+                           --demo-clock, --compare-demo-runs, --capture-screenshots,
+                           --run-workflow, --presenter, --window-size
 tools/narration/           voice commands for local speech engines (none bundled)
 ```
 
@@ -67,9 +69,21 @@ cancelled. **Restart** runs the same sequence again.
 Fixed, versioned example projects (their SHA-256 is recorded), stable object
 ids, explicit camera and visualization steps, fixed solver settings in the
 projects, seeds recorded in optimization problems, event-based waiting, a
-default layout (automated runs do not restore the user's layout). Two runs
+default layout (automated runs and tours do not restore the user's layout). Two runs
 from a clean start give identical calculated values (tested;
 `tests/app/test_demo_studio.cpp`).
+
+**The frame clock** (RES-DEMO-019). On the wall clock a timer takes the frames.
+On the frame clock the scheduler in `DemoController` takes them, one at a time
+from the event loop. It takes a frame while a step is shown for a duration (a
+narration's hold, an animation segment playing, the one frame every finished
+step owes), and stands still while a calculation runs or the presenter is
+awaited. Before each frame it advances the wave experiment and the field
+animations by `1 / fps`; `FrameClock` (`src/core/demo/Recording`) counts whole
+frames. The run's time (`runSeconds()`) is that clock, so narration and sound
+times, holds, subtitles and the video's frame list all follow it. The
+manifest's `reproduction` entry records what a run depends on, and
+`compareRecordings` checks two runs against each other (`--compare-demo-runs`).
 
 ## Data safety
 

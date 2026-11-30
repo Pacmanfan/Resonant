@@ -123,4 +123,8 @@ voice spoke each step and the video's checksum.
 - `resonant --run-demo demo-b-acoustic-focusing --window-size 1920x1080 --presenter`
   runs a demonstration at a fixed window size and quits when it ends (exit status 0
   when it completed); `--demo-output <folder>` chooses where the manifest goes.
+- `--demo-clock frames` records on the frame clock: the same frames at the same
+  times on every run, however slowly the machine renders them;
+  `resonant --compare-demo-runs <first run folder> <second run folder>` checks
+  that a second run reproduced the first.
 - Demonstrations, their step files and presenter notes are in the `demos/` folder.

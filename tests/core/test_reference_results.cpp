@@ -10,6 +10,7 @@
 // The remaining tests are the references the audit found missing.
 #include "MatterFixture.h"
 
+#include "computing/ComputingCatalog.h"
 #include "coupling/AdaptiveStudies.h"
 #include "coupling/CouplingModels.h"
 #include "coupling/FunctionalAnalyses.h"
@@ -84,6 +85,7 @@ const std::vector<Reference>& registry()
     {"functional", "acoustic.coupled-helmholtz", "ResonanceExamples.CoupledHelmholtzResonatorsMatchTheTwoByTwoClosedForm", "closed-form", "", "roots of the 2x2 acoustic circuit"},
     {"functional", "mechanics.mass-in-mass-lattice", "MetamaterialExamples.MassInMassGapComesFromTheCoreResonance", "closed-form", "", "core resonance and gap edge f2 sqrt(1 + m2/m1)"},
     {"functional", "acoustic.resonator-duct", "ResonatorDuct.TheCellIsReciprocalAndLongWavesAreSlowed", "closed-form", "", "effective-medium speed c0/sqrt(1 + V/(S a))"},
+    {"functional", "acoustic.structure-focusing", "FocusMetrics.PeakPositionWidthsIntegralAndConcentrationOfAGaussianSpot", "closed-form", "", "the measures on a Gaussian spot and on plane and standing waves in closed form; the field is the validated full-wave solver's, and the rod index is checked against the Bloch analysis"},
     {"functional", "acoustic.structure-transmission", "StructurePropagation.AFinitePeriodicStackReflectsAndTransmitsAsItsTransferMatrices", "closed-form", "", "transfer matrices of the layered stack at eight frequencies; the energy audit against the closed-form flux of a plane wave"},
     {"functional", "acoustic.periodic-bands", "AcousticBloch.LayeredCellFollowsTheClosedFormDispersionRelation", "closed-form", "", "layered dispersion relation cos(q a) = cos cos - (ZA/ZB + ZB/ZA) sin sin / 2; the empty lattice; reference frequencies from analytical Fourier coefficients"},
     {"functional", "em.layered-effective-medium", "MetamaterialExamples.LayeredAnisotropyMatchesTheExplicitLayersInsideItsValidity", "closed-form", "", "Wiener bounds eps_par and eps_perp; explicit multilayer transfer matrices"},
@@ -146,6 +148,21 @@ const std::vector<Reference>& registry()
     {"adaptive", "tunable-bandgap", "AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness", "closed-form", "", "the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain"},
     {"adaptive", "adaptive-harvester", "AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution", "independent-implementation", "", "the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for the fixed mode"},
     {"adaptive", "ars-1", "AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution", "independent-implementation", "", "the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for case A (the fixed mode of REH-1A); the other cases are this application's own computation"},
+    {"computing", "encodings.amplitude", "ComputingEncoding.TheDecodedUncertaintyIsTheDeviationSeededNoiseGives", "closed-form", "", "the deviation sqrt(2/N) sigma of a rectangular-window tone amplitude over N samples against seeded noise; exact round trips"},
+    {"computing", "encodings.phase", "ComputingEncoding.PhaseEncodingRoundTripsThroughADelayAndAReferenceOffset", "closed-form", "", "the phase phi0 + (v - min)/(max - min) Phi of the encoding and the phase 2 pi f d of a known delay"},
+    {"computing", "encodings.frequency", "ComputingEncoding.FrequencySymbolsRoundTripAndTheErrorRateFollowsTheNoncoherentFormula", "published-benchmark", "", "the symbol error rate of noncoherent orthogonal M-ary detection, Proakis, Digital Communications, eq. 4.5-43"},
+    {"computing", "encodings.time", "ComputingEncoding.PulsePositionsRoundTripThroughADelayAndTheErrorRateFollowsTheFormula", "published-benchmark", "", "pulse-position symbols against the noncoherent orthogonal M-ary error rate (Proakis eq. 4.5-43), through a known delay"},
+    {"computing", "encodings.spatial", "ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector", "closed-form", "", "the excited channel recovered"},
+    {"computing", "encodings.multichannel", "ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector", "closed-form", "", "each component recovered through its own encoding"},
+    {"computing", "decodings.amplitude", "ComputingEncoding.TheDecodedUncertaintyIsTheDeviationSeededNoiseGives", "delegates", "computing/encodings.amplitude", "the decoder of the amplitude encoding"},
+    {"computing", "decodings.phase", "ComputingEncoding.PhaseEncodingRoundTripsThroughADelayAndAReferenceOffset", "delegates", "computing/encodings.phase", "the decoder of the phase encoding"},
+    {"computing", "decodings.frequency-band", "ComputingEncoding.FrequencySymbolsRoundTripAndTheErrorRateFollowsTheNoncoherentFormula", "delegates", "computing/encodings.frequency", "the decoder of the frequency encoding"},
+    {"computing", "decodings.time-slot", "ComputingEncoding.PulsePositionsRoundTripThroughADelayAndTheErrorRateFollowsTheFormula", "delegates", "computing/encodings.time", "the decoder of the pulse-position encoding"},
+    {"computing", "sensors.ideal", "ComputingReadout.AnEncodedValueIsRecoveredThroughSensorsWithItsUncertainty", "delegates", "computing/sensors.linear", "the linear sensor without its terms"},
+    {"computing", "sensors.linear", "ComputingReadout.ABandLimitedSensorReadsTheFirstOrderResponseAndACalibrationTakesItOut", "closed-form", "", "the discrete first-order response (1 - a)/(1 - a e^{-j w / fs}) at its continuous closed form 1/(1 + j f/fc); calibration recovering it; quantization, noise, jitter and phase-reference deviations against their stated values"},
+    {"computing", "representations.real-scalar", "ComputingEncoding.AmplitudeEncodingRoundTripsSignedAndUnsignedValues", "delegates", "computing/encodings.amplitude", "carried by the encodings"},
+    {"computing", "representations.real-vector", "ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector", "delegates", "computing/encodings.multichannel", "carried by the multi-channel encoding"},
+    {"computing", "representations.symbols", "ComputingEncoding.FrequencySymbolsRoundTripAndTheErrorRateFollowsTheNoncoherentFormula", "delegates", "computing/encodings.frequency", "carried by the symbol encodings"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;
@@ -198,6 +215,11 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
         offered["simulation"].insert(s.id);
     for (const auto& k : coupling::adaptiveStudyKinds())
         offered["adaptive"].insert(k.id);
+    // Physical computing (REQ-CHAT-20261128-144 on): every kind the catalog marks implemented.
+    for (computing::CatalogSection section : computing::allCatalogSections())
+        for (const auto& k : computing::kinds(section))
+            if (k.status == "implemented")
+                offered["computing"].insert(std::string(computing::toString(section)) + "." + k.id);
     offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell", "conversion.electric-bell-spatial", "coupling.surface-radiation.fdtd", "conversion.hand-bell", "conversion.energy-harvester"};
 
     const std::set<std::string> tests = testsInThisBinary();

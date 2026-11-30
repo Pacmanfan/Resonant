@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..033`
+**Owner of:** `RES-BELL-001..034`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009, two-way since -011
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -715,3 +715,17 @@ the calibration; and a calibration is applied only explicitly, as a new bell
 system of the project with a kept revision that names the calibration - the
 original system is unchanged and the change can be undone.
 *Verification:* `BellLaboratory.SyntheticMeasurementsAreComparedCalibratedValidatedAndApplied`.
+
+### RES-BELL-034 — Acceptance
+
+The milestone is accepted criterion by criterion
+(`docs/verification/ELECTRIC_BELL_ACCEPTANCE.md`): each acceptance criterion of
+Prompt 30 names the requirement that owns it, the tests that verify it and its
+status, and the limitations are listed with it. The acceptance tests exercise
+the complete reference configuration from the acoustic excitation to the
+electrical load over several frequencies and loads, in the frequency domain
+and in time, with every stage balance and join verified; the electrical load's
+action on the resonance; and the transient's approach to the steady state with
+a closed ledger. A criterion the evidence does not meet is not marked met; the
+demonstration video alone meets no criterion.
+*Verification:* `BellAcceptance.TheReferenceChainIsVerifiedAcrossFrequenciesAndLoads`, `-TheElectricalLoadActsBackOnTheResonance`, `-TheTransientReachesTheHarmonicSolutionWithAClosedLedger`.
