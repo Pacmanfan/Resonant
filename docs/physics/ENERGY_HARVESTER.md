@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1)
 
-**Status:** current (REQ-CHAT-20261128-114 to -116; RES-REH-001..023, ADR-000276). Milestone 33.
+**Status:** current (REQ-CHAT-20261128-114 to -117; RES-REH-001..029, ADR-000276). Milestone 33.
 **Code:** `src/core/coupling/EnergyHarvester.{h,cpp}` (the device), `src/core/coupling/EnergyHarvesterWorkspace.{h,cpp}` (in the project)
 **Tests:** `tests/core/test_energy_harvester.cpp`
 **Audit:** `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
@@ -442,8 +442,112 @@ The quarter-wave design is stronger but narrower.
   not counted.
 - Layers are uniform along the beam: grading is through the thickness only.
 
+## Energy accounting, bandwidth and arrays (stage 4)
+
+**Requirements:** RES-REH-024..029 (REQ-CHAT-20261128-117)
+**Code:** `src/core/coupling/HarvesterAccounting.{h,cpp}` (the ledger, the diagnostics), `src/core/coupling/HarvesterComparison.{h,cpp}` (`harvesterBandwidth`), `src/core/coupling/HarvesterArrays.{h,cpp}` (arrays in one wall)
+**Tests:** `tests/core/test_harvester_accounting.cpp`
+
+### The ledger
+
+The device's chain becomes the accounting framework's ledger
+(`conversion::chainLedger`):
+- one source, the incident sound's work at the inflow surface;
+- each stage a body; each join an internal transfer, counted once;
+- the losses to the surroundings;
+- the useful output into the load.
+
+A steady state gives a rate ledger, a run an interval ledger. The source's
+power, the wave that passes by and the available power are notes, not inputs.
+
+### Efficiencies and their denominators
+
+| Metric | Numerator | Denominator | Bounded by one |
+|---|---|---|---|
+| capture | work on the cantilevers' faces | the available power (or I × the physical aperture) | yes (no: a ratio) |
+| conversion | the piezoelectric transfer | work on the cantilevers' faces | yes |
+| delivery | power in the load resistors | the piezoelectric transfer | yes |
+| overall | power in the load resistors | the available power (or I × the physical aperture) | yes (no: a ratio) |
+| effective area | power in the load resistors | the intensity | an area, m² |
+
+capture × conversion × delivery = overall. With an aperture that is not compact
+the available power is unknown, and so are capture and overall, which the
+solution says.
+
+### Conservation diagnostics
+
+| Check | Fails when | Tolerance and its basis |
+|---|---|---|
+| energy imbalance | \|input − outputs − losses − stored change − useful\| / input exceeds the tolerance | steady: 1e-6 (one scaled linear solve, met to about 1e-12); linear run: 1e-6 (fourth-order steps); rectifier: 1e-2 (switching resolved to one step) |
+| stage joins | a join's two independently computed numbers differ | the chain's tolerances |
+| missing pathways | a stage declares a contribution it does not compute | a warning: the result cannot be verified |
+| double counting | more than one external input | exactly one |
+| inconsistent interval | a run's duration differs from the boundary's interval | |
+| units | a reported unit does not parse into SI dimensions | foundation/Dimensions |
+| negative dissipation | a loss below −tolerance × input | |
+| numerical stability | the backward error exceeds 1e-10, or a run's balance its tolerance | |
+
+A result with any check not passing is reported as one that must not be
+presented as a validated design result. The test breaks each check on purpose:
+a negative loss, a missing pathway, a transfer counted again as an input, and a
+run shorter than the boundary's interval.
+
+### The useful band
+
+The band is the contiguous range around the largest load power where the power
+is at least a stated fraction of it. The total of the range above that
+threshold is given beside it. For REH-1, the two coupled modes:
+
+| Threshold | Contiguous band | Total above it |
+|---|---|---|
+| ½ of the peak | 10.3 Hz around 212 Hz | 19 Hz |
+| ⅒ of the peak | wider, and it takes in the second mode | |
+
+### Arrays in one wall
+
+N compact apertures in one rigid wall. Each radiates as a simple source into the
+half-space, so the pressure aperture j makes at aperture i is
+Z_ij U_j with
+
+    Z_ii = ρck² / 2π,   Z_ij = jωρ e^{−jk d_ij} / (2π d_ij),   Re Z_ij = ρck² sin(k d_ij) / (2π k d_ij).
+
+Every device has an input impedance Z_dev at its aperture: the Helmholtz
+resonator with its cantilevers and no free-field radiation, or the face's
+lumped cantilever. The volume velocities solve
+
+    Σ_j (δ_ij Z_dev,i + Z_ij) U_j = p_b,i
+
+and each device is then solved from Z_dev,i U_i, the pressure at its aperture.
+
+**Checks.**
+- The apertures' work equals ½ Uᴴ Re(Z) U plus Σ ½ Re(Z_dev,i) |U_i|², an
+  identity of the symmetric radiation matrix.
+- Each device's absorption equals its own viscous, structural and electrical
+  losses, computed from its state.
+- Alone in the wall, an element is the single device.
+
+**REH-1 in pairs and grids at 212 Hz** (λ = 1.62 m):
+
+| Layout | Useful power over the same elements alone |
+|---|---|
+| two, 2 cm apart | 0.79 |
+| two, 10 cm apart | 0.93 |
+| two, 3.2 m apart | 1.00 |
+| 3 × 3, 10 cm apart | 0.57 |
+
+Closely spaced apertures draw on the same incident energy: the effective areas
+of resonant absorbers, of the order of λ²/2π, overlap. A dense array therefore
+delivers less than its elements alone, and the sum of independent outputs would
+overstate it. Several wavelengths apart they become independent.
+
+**Not modelled:**
+- apertures that are not compact;
+- acoustic structures in an array;
+- edge diffraction;
+- electrical or structural coupling between devices: each drives its own load,
+  and the outputs are summed.
+
 ## Limits
 
-- Arrays of devices are added by REQ-CHAT-20261128-117.
 - The Helmholtz collector's chain is linear and rigidly clamped. The rectifier
   into storage needs the baffle or the housing collector.
