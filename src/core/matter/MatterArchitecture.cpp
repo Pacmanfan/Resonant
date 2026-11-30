@@ -2,6 +2,7 @@
 
 #include "matter/ArchitectureElements.h"
 #include "matter/Families.h"
+#include "matter/FieldConsistency.h"
 #include "matter/Hierarchy.h"
 
 #include "laboratory/Sha256.h"
@@ -178,6 +179,8 @@ const std::vector<InterfaceModelKind>& interfaceModelKinds()
          "bonded until the traction reaches the strength, then separating with the fracture energy"},
         {"frictional-contact", "Frictional contact", "mechanical", {{"frictionCoefficient", "1"}}, "Coulomb friction, no tension"},
         {"sliding", "Sliding contact", "mechanical", {{"normalStiffness", "N/m^3"}}, "frictionless contact without separation: no shear traction"},
+        {"interfacial-damping", "Interfacial damping", "mechanical", {{"lossFactor", "1"}},
+         "hysteretic dissipation in the interface: its stiffness is k (1 + i eta); it accompanies a bonding model, it is not one"},
         {"thermal-contact-resistance", "Thermal contact resistance", "thermal", {{"resistance", "m^2 K/W"}},
          "a temperature jump q R across the interface (thermal boundary or Kapitza resistance)"},
         {"electrical-contact-resistance", "Electrical contact resistance", "electrical", {{"resistance", "ohm m^2"}}, "a potential jump J R across the interface"},
@@ -218,8 +221,9 @@ const InterfaceModel* Interface::model(const std::string& kind) const
 
 const InterfaceModel* Interface::modelFor(const std::string& physics) const
 {
+    // Interfacial damping accompanies a bonding model: it never governs on its own.
     for (const auto& m : models)
-        if (const InterfaceModelKind* k = findInterfaceModelKind(m.kind); k && k->physics == physics)
+        if (const InterfaceModelKind* k = findInterfaceModelKind(m.kind); k && k->physics == physics && m.kind != "interfacial-damping")
             return &m;
     return model("perfect");
 }
@@ -945,6 +949,7 @@ std::vector<Issue> validate(const Architecture& a, const Project* project)
     }
     validateFeatures(a, project, out);
     validateHierarchy(a, project, out);
+    validateFieldConsistency(a, out);
     // A function that states neither a measurable target nor an intent is a label (RES-FAM-038).
     for (const auto& support : functionSupport(a))
         if (support.status == "label")
