@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000089",
+ "runs": [
+  {
+   "at": "2026-11-29T23:33:38.795136+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000089",
+   "request": "2026-11-28-part-v-particle-visualization--req-chat-20261128-016.md",
+   "request_id": "REQ-CHAT-20261128-016",
+   "request_fingerprint": "33947d9c6ce4fd166e6cb82082e713efbc03f2b526506992b215ed095cef5cfb",
+   "request_code_paths": [
+    "src/core/visualization/ParticleEncoding.cpp",
+    "src/core/visualization/ParticleEncoding.h",
+    "src/render/ParticleLayer.cpp",
+    "src/render/ParticleLayer.h",
+    "tests/app/test_particle_render.cpp",
+    "tests/core/test_visualization_particles.cpp"
+   ],
+   "test_runs": [
+    "20261129T182302-3980136"
+   ],
+   "evidence": [
+    "VER-000090"
+   ],
+   "head": "381be1b6965d1040f20910060547ac31204f556d",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

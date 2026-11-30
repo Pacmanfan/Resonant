@@ -1,0 +1,48 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-p-adaptive-resonator",
+ "name": "P. The Adaptive Resonator",
+ "description": "From a fixed resonator to one that follows its environment: nonlinear response and hysteresis, a drifting excitation, resonance tracking, a retuning loop, its energy cost, and four designs compared on net energy.",
+ "audience": "vibration, control and energy-harvesting engineers",
+ "domain": "mechanical",
+ "status": "available",
+ "project": "examples/adaptive/ars-1.resonant",
+ "workspace": "adaptive",
+ "requires": [],
+ "data": [],
+ "sequence": "demos/sequences/demo-p-adaptive-resonator.json",
+ "expected": [
+  "the sweep up and the sweep down differ between two folds",
+  "the tuned resonance follows the drifting excitation",
+  "net energy is reported for four designs"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-p-adaptive-resonator.md",
+ "durationMinutes": 8,
+ "completion": [
+  "every step done",
+  "the reference study's result written to the run folder"
+ ],
+ "limitations": [
+  "lumped models: nothing is shown in the 3D view, and there is no field, stress or mode-shape display",
+  "plots are the application's line plot; unstable branches are drawn as points",
+  "the tuning mechanism is an idealized stiffness actuator",
+  "simulated data only: no measurement, not experimentally validated",
+  "the cinematic camera has nothing to frame: the demonstration is plots and numbers"
+ ],
+ "remaining": [
+  "3D geometry in step with the plots (visualization engine)"
+ ],
+ "story": {
+  "problem": "A resonator works only near its resonance, and real excitations drift.",
+  "configure": "A nonlinear oscillator, then a piezoelectric cantilever harvester with a sensor, a tracker, an actuator and a retuning loop (stored studies of the example project).",
+  "calculate": "Response branches with their stability, a tracked frequency with its uncertainty, a closed retuning loop with its energy ledger, and four designs under one changing excitation.",
+  "meaning": "Nonlinearity bends the response; a loop can move the resonance itself; both have conditions under which they help.",
+  "inspect": "The response curves, the tracked frequency, the command and actuator, the resonance over time, gross, control and net energy.",
+  "value": "A design decision on net energy, with the cost of adaptation counted.",
+  "assumptions": "Lumped models, one mode per resonator, an idealized tuning actuator, a base acceleration as the environment; simulated, not measured."
+ }
+}

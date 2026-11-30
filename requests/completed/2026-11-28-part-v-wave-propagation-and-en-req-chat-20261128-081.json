@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-081",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:04-05:00",
+  "created_utc": "2026-11-28T16:39:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART V \u2014 WAVE PROPAGATION AND ENERGY CONTROL\n\nThe software must be able to demonstrate how engineered structures change the propagation of actual waves.\n\n## 5.1 Finite-structure propagation\n\nSimulate waves through finite metamaterial structures.\n\nSupport:\n\n- Incident waves.\n- Reflected waves.\n- Transmitted waves.\n- Scattered waves.\n- Localized responses.\n- Interference.\n- Resonant amplification.\n- Attenuation.\n\nWhere possible, distinguish reflected, transmitted, absorbed, and stored energy.",
+  "file": "requests/inbox/2026-11-28-part-v-wave-propagation-and-en-req-chat-20261128-081.md",
+  "attachments": [],
+  "context": "Step 8 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Finite periodic acoustic structures. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "7011e929b7d550f5f4bf7bd6e97d4f0615679c7f5ee44e7dfdd69e1c7810d9f2",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: must be able",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The software must be able to demonstrate how engineered structures change the propagation of actual waves."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000067"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T00:41:21.164740+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000067",
+        "at": "2026-11-30T00:41:20.865887+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a2db8a126cf68c33f410316df7b0866be8ee8720ffd541d36daeb2cf7d317081",
+        "test_runs": [
+          "20261129T192325-322837"
+        ]
+      }
+    ]
+  }
+}

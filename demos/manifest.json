@@ -170,6 +170,22 @@
    ],
    "screenshots": [],
    "steps": 49
+  },
+  {
+   "id": "demo-p-adaptive-resonator",
+   "name": "P. The Adaptive Resonator",
+   "status": "available",
+   "project": "examples/adaptive/ars-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the fixed resonator's response on the linear prediction, then hardening and two branches between the folds of the sweeps up and down",
+    "a drifting excitation: the fixed resonator falls off its peak, the tracker's estimate with its uncertainty, the loop retuning the tuning spring",
+    "gross output, control consumption and net energy of the designs, and ARS-1's four cases with its answers, all computed in the run",
+    "the ARS-1 result written into the run folder"
+   ],
+   "screenshots": [],
+   "steps": 22
   }
  ]
 }
