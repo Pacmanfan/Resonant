@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051). The prompt's further parts are
-REQ-CHAT-20261128-022..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056). The prompt's further parts are
+REQ-CHAT-20261128-023..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -608,3 +608,44 @@ Grains, inclusions, pores and phases are regions of a kind; atoms are a
 simulated particle population that says it is an atomistic representation;
 a continuum field never presents itself as resolving them.
 *Verification:* `VisualizationStructures.RegionKindsAndRepresentationsAreStated`.
+
+
+## Analytical views (Part X; REQ-CHAT-20261128-022, ADR-000265)
+
+### RES-VIS-052 — Phase-space trajectories
+
+Phase portraits from two or three recorded series on one time axis, one
+trajectory per initial condition, with direction marks; Poincare sections
+(crossings of a plane, interpolated between samples) with their return times
+and a periodic-orbit test; rest points only as named estimates from a
+trajectory's phase-space speed.
+*Verification:* `VisualizationAnalytical.AHarmonicOscillatorsPortraitIsACircleThatReturnsEveryPeriod`.
+
+### RES-VIS-053 — Spectrograms
+
+The short-time Fourier transform of a uniformly sampled series with a stated
+window (the dsp module's), frame length and overlap: the one-sided peak
+amplitude of a sinusoid at a bin centre on a time-frequency grid, with the bin
+spacing, resolution and frame step stated; frames with masked samples masked.
+*Verification:* `VisualizationAnalytical.ASpectrogramShowsTheSinusoidsAmplitudeInItsBin`.
+
+### RES-VIS-054 — Wavelet scalograms
+
+The continuous wavelet transform (Morlet, omega0 = 6) at log-spaced scales
+labelled by the wavelet's centre frequency, normalized so a cosine reads its
+amplitude, with the edge region outside the cone of influence masked.
+*Verification:* `VisualizationAnalytical.AScalogramFindsTheCosinesAmplitudeAtItsScale`.
+
+### RES-VIS-055 — Modal comparison
+
+The modal assurance criterion between two mode sets (simulation and
+measurement, before and after), invariant to the scaling and phase of a shape;
+mode shapes animate through the deformation (RES-VIS-048) with their frequency
+labels.
+*Verification:* `VisualizationAnalytical.TheModalAssuranceCriterionOfOrthogonalModesIsTheIdentity`.
+
+### RES-VIS-056 — Analytical plots drawn
+
+Phase portraits, spectrograms, scalograms and MAC matrices are drawn by the
+application's plot and scalar-field views with their axes and units.
+*Verification:* `AnalyticalRender.*`.

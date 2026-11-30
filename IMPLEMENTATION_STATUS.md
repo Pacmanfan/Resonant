@@ -892,7 +892,12 @@ prepared, 4 not implemented.
 | Stress and strain on structures from element values (RES-VIS-049) | 2 | not yet chosen from the mechanics panel (Part XIX) |
 | Region maps, interfaces and their states, graded properties as fields (RES-VIS-050) | 1 | interface states from the layered solid only |
 | Region kinds and particle representations stated (RES-VIS-051) | 1 | |
-| Analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-022..032) |
+| Phase portraits, Poincare sections, rest-point estimates (RES-VIS-052) | 1 | rest points are estimates from a trajectory |
+| Spectrograms (RES-VIS-053) | 1 | uniformly sampled series |
+| Wavelet scalograms (RES-VIS-054) | 1 | Morlet (omega0 = 6) only; direct convolution, O(n x scales x support) |
+| Modal assurance criterion (RES-VIS-055) | 1 | |
+| Analytical views drawn with their axes (RES-VIS-056) | 2 | the image widget samples per pixel on the CPU; not yet placed in the workspace (Part XIX) |
+| Uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-023..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
