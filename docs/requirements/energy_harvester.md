@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1) — integrated wave-to-electrical conversion
 
-**Owner of:** `RES-REH-001..029`
+**Owner of:** `RES-REH-001..033`
 **Source:** REQ-CHAT-20261128-114 (Prompt 33, "Resonant Energy Harvester"; its stages are REQ-CHAT-20261128-115..122, which extend this document)
 **Refines:** `electric_bell.md` (the source, the layered cantilever, the transducer, the load network and the ledger are its stages, RES-BELL-002..015, -024..028), `energy_conversion.md` RES-CONV-001 (stages and ledgers), `adaptive_systems.md` RES-ADS-023 (REH-1A's baseline), `resonance.md` RES-RSN-006 (the Helmholtz resonator)
 **Decisions:** ADR-000276
@@ -529,3 +529,103 @@ The following are refused:
 Edge diffraction and electrical or structural coupling between devices are not
 modelled, and the array says so.
 *Verification:* `HarvesterArrays.AnArrayRefusesWhatItCannotRepresent`.
+
+## Integrated design optimization (stage 5; REQ-CHAT-20261128-118)
+
+### RES-REH-030 — The device in the optimization framework
+
+The adapter `conversion.energy-harvester` (registered in
+`coupling/OptimizationRegistry`) offers a project's device to the existing
+engines: sweeps, sampling, simplex and gradient methods, differential evolution,
+NSGA-II, Bayesian and robust runs.
+
+**Design variables** are the device's parameters by path,
+`harvester/<path>`:
+- the collector (cavity, neck);
+- the cantilever (length, width, layers' thicknesses and constants, damping,
+  tip mass);
+- the transducer's electrodes;
+- the load;
+- `harvester/material`, the transducer's tabulated ceramic, as a categorical
+  choice.
+
+The incident wave, the medium, the boundary, signs and a transducer's tabulated
+constants are not design variables.
+
+**Each candidate** is evaluated at its own power resonance in a stated range,
+by the device's coupled solution.
+
+**Quantities**, each its own:
+- the load's power and the useful energy over a stated interval;
+- the overall, capture and conversion efficiencies, and the absorbed and
+  available power;
+- the power resonance, the useful band and the band above its threshold;
+- the cantilevers' mass and the power per mass;
+- the collector's volume and the power density;
+- the largest root stress and strain, tip deflection, voltage and current.
+
+Nothing is folded into a score by the adapter. A weighted objective is the
+problem's own, with its weights stated there.
+*Verification:* `HarvesterOptimization.TheAdapterOffersTheDeviceAndItsFiguresOfMerit`.
+
+### RES-REH-031 — Constraints that reject with the reason
+
+**Stated limits.** A configuration may state:
+- the largest root stress or strain, tip deflection, voltage or current;
+- the smallest neck radius (a minimum feature) or layer thickness;
+- the largest collector volume;
+- the range the power resonance must lie in.
+
+In mode `constrain` they become one hard constraint every candidate must hold.
+In mode `report` every violating candidate is evaluated and flagged. They are
+never relaxed silently. Each violation is named in the candidate's details.
+
+**The model's validity** is always required: a cavity, neck and aperture small
+against the wavelength, and plane waves in a structure. A candidate outside it
+is not a prediction of the model and is rejected with the reason.
+*Verification:* `HarvesterOptimization.AnInvalidCandidateIsRejectedWithTheReason`.
+
+### RES-REH-032 — An optimum verified independently
+
+**Reproducible.** An optimum the engine finds is reproducible: the same problem
+gives the same optimum.
+
+**Verified.** It is checked against a separate calculation, which agrees with
+it: for the load, the direct load sweep with its refined optimum at the same
+power resonance.
+
+**Conflicting objectives.** These give a Pareto front of non-dominated designs,
+not one point. Power against the cantilevers' mass is one: a longer cantilever
+offers the cavity a larger face and weighs more.
+
+**A prediction.** An optimized design is a prediction of the reduced-order
+model, and every evaluation says so.
+*Verification:* `HarvesterOptimization.TheOptimumIsFoundAndAnIndependentSweepAgrees`, `-PowerAndMassConflictOnAParetoFront`.
+
+### RES-REH-033 — Robustness and sensitivity, not called robust at one point
+
+**Sensitivity** to a parameter is the framework's local sensitivity on the
+adapter's quantities.
+
+**Robustness** is the framework's robust evaluation with uncertain parameters
+bound by path (`harvester/<path>`):
+- material properties;
+- manufacturing tolerances;
+- damping;
+- the incident level (through a study of several levels);
+- the load;
+- the frequency of the source (as a range of operating frequencies).
+
+It reports the mean, the spread and the worst case of each objective. A design
+is called robust only from such an evaluation over a stated distribution or
+range, never from its nominal point. Deterministic and robust optima are reported
+as different results.
+*Verification:* `HarvesterOptimization.ARobustEvaluationIsNotTheNominalOne`.
+
+**A starting point.** The problem template `harvester.load-and-tuning`
+(Optimization panel, and the Energy Harvester workspace from
+REQ-CHAT-20261128-119) binds the load and, behind a Helmholtz resonator, the
+cavity's length of the project's first device. Its objective is the load
+power, scaled by the device's available power and stated in W. A project
+without a device is told so.
+*Verification:* `HarvesterOptimization.TheTemplateStartsFromTheProjectsDevice`.

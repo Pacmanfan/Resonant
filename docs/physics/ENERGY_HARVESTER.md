@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1)
 
-**Status:** current (REQ-CHAT-20261128-114 to -117; RES-REH-001..029, ADR-000276). Milestone 33.
+**Status:** current (REQ-CHAT-20261128-114 to -118; RES-REH-001..033, ADR-000276). Milestone 33.
 **Code:** `src/core/coupling/EnergyHarvester.{h,cpp}` (the device), `src/core/coupling/EnergyHarvesterWorkspace.{h,cpp}` (in the project)
 **Tests:** `tests/core/test_energy_harvester.cpp`
 **Audit:** `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
@@ -546,6 +546,84 @@ overstate it. Several wavelengths apart they become independent.
 - edge diffraction;
 - electrical or structural coupling between devices: each drives its own load,
   and the outputs are summed.
+
+## Optimization and robustness (stage 5)
+
+**Requirements:** RES-REH-030..033 (REQ-CHAT-20261128-118), RES-OPT-016 (amended)
+**Code:**
+- `src/core/coupling/HarvesterOptimization.{h,cpp}` (the adapter `conversion.energy-harvester`, registered in `coupling/OptimizationRegistry`);
+- `src/core/optimization/Engine.cpp` (relative tolerances of bindings outside the design).
+
+**Tests:** `tests/core/test_harvester_optimization.cpp`
+
+### What a candidate is
+
+A candidate is a copy of the project's device with its design variables bound
+by path (`harvester/<path>`). It is evaluated at its own power resonance in the
+stated range: the frequency response finds the peak, and the coupled solution is
+solved there. Its quantities are listed in RES-REH-030; each is a quantity of its
+own, and the problem combines them only as it states.
+
+### Constraints
+
+- **The model's validity**, always required:
+  - k × max(2R, L) of the cavity ≤ 0.5;
+  - k L_eff of the neck ≤ 0.5;
+  - neck radius ≤ 0.4 cavity radius (Ingard's inner correction);
+  - a compact aperture;
+  - plane waves in a structure.
+
+  A candidate outside these is not a prediction of the lumped model: it is
+  rejected, and the reason is in its details. Unconstrained, REH-1's power
+  optimizer would lengthen the cavity to 0.35 m (k L ≈ 1.5), where the lumped
+  resonator no longer holds.
+- **Stated limits**:
+  - stress, strain, tip deflection, voltage, current;
+  - the minimum neck radius and layer thickness;
+  - the largest collector volume;
+  - the range of the power resonance.
+
+  They form one hard constraint in mode `constrain`, or are flagged in mode
+  `report`. Each violation is named.
+
+### Verification of an optimum
+
+- **The load.** The engine's optimal load at the device's power resonance
+  agrees within 5 % with the refined optimum of a direct load sweep at that
+  frequency (`harvesterLoadSweep`), a separate code path. The run is
+  reproducible.
+- **Power and mass.** These conflict through the cantilever's length (a larger
+  face, more mass). NSGA-II gives a front on which heavier designs deliver more.
+
+### The template
+
+`harvester.load-and-tuning` starts a problem on the project's first device:
+- the variables are the load resistance and, behind a Helmholtz resonator,
+  the cavity's length (each within a quarter to four times its value);
+- the objective is the most load power at the device's power resonance, in
+  0.7 to 1.3 times the source's frequency, scaled by the available power;
+- the algorithm is Nelder-Mead.
+
+For REH-1 it confirms the design: REH-1 is already tuned and matched, and the
+optimum is within 0.2 % of its power. The reference study
+(REQ-CHAT-20261128-121) adds the neck and the beam and finds more.
+
+### Robustness
+
+Uncertain parameters use the framework's robust settings (uniform or normal,
+absolute or relative, with their source), with Latin-hypercube samples common to
+all designs. REH-1 with its damping ratio uncertain by ±50 % and PZT-5A's
+modulus by ±10 % (the catalog's batch spread):
+- the nominal design's power is one value inside the samples' spread;
+- the report gives the mean, the standard deviation and the extremes.
+
+A design is called robust only from such a report.
+
+**A defect found and fixed.** A relative tolerance of a parameter outside the
+problem's design space (here the damping ratio and the modulus, when only the
+cavity and the load are designed) used a value of zero. Every such sample was
+silently the nominal design. The engine now takes the parameter's present value,
+and the test fails without the fix.
 
 ## Limits
 
