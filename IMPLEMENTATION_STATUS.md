@@ -721,6 +721,9 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), 
 | Each family's own relations with direction, validity and source; a feature's fraction from its family (RES-FAM-036) | 2 | first-order relations for slender members; conduction checked against the voxelized cells; stiffness relations are cited, and checked by the elastic homogenization of a later request |
 | Unidirectional fibre laminae (rule of mixtures, Halpin-Tsai) as in-plane orthotropic sets turned by the layer's angle (RES-FAM-037) | 2 | isotropic fibres and matrix; semi-empirical above a fibre fraction of about 0.6; no woven or random-mat models |
 | Declared functions classed as measurable, stated, intent or label; twelve function kinds with their measuring quantity (RES-FAM-038) | 1 | acoustic absorption of a stack has no analysis here: such a target is reported as stated, not measurable |
+| Grading functions: polynomial, layered steps, user-defined expressions, sums and products of fields, and a geometry-driven measure (distance from the nearest surface); read by every stack analysis (RES-FAM-039) | 1 | along one axis; a combination's terms share its axis; tensor gradings stay the material fields' frames and profiles |
+| Orientation fields through a layer, principal directions, tensor rotation and the symmetry class of a stiffness in its basis; the anisotropy of a region reported (RES-FAM-040) | 2 | symmetry axes turned away from the basis are not searched for; trigonal symmetry is not distinguished; an orientation field turns about the stack axis only |
+| Consistency checks that state the numerical finding and its physical meaning: tensors, in-plane constants, property ranges, units, orientations, continuity (RES-FAM-041) | 1 | nothing is repaired |
 
 ## Adaptive resonant systems (milestone 34) — `docs/requirements/adaptive_systems.md`, `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md`
 
@@ -755,6 +758,18 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-123..132), 
 | Adaptive Systems panel: a study from the kind's example, run, viewed, kept in the project; stored studies and views through the automation interface (RES-ADS-029) | 2 | the study is edited as JSON (no form per component, no block diagram); runs in the calling thread; results are not stored |
 | ARS-1, the reference study: REH-1A as fixed linear, passive nonlinear, actively tuned and adaptive coupled array under one documented environment; the table and the answers to its seven questions built from the runs (RES-ADS-030, -031) | 2 | lumped models; no peak stress; the acoustic stage is not modelled; stability judged from the simulated record, no margin; **not experimentally validated: no measured data** |
 | ARS-1 at full depth: sensitivity to stated variations, the drift rate the loop follows, the break-even drift span and control power (RES-ADS-032) | 2 | finite sets of variations, rates and spans, not distributions |
+
+## Programmable matter and reconfigurable wave structures (milestone 35) — `docs/requirements/programmable_structures.md`, `docs/architecture/PROGRAMMABLE_STRUCTURES_ARCHITECTURE.md`
+
+Each row is added by the stage that delivers it (REQ-CHAT-20261128-133..142), with its category (1 to 5). Stage 1 is a description: no physics is computed from it yet.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit, reuse map and architecture (RES-PGM-001, ADR-000258) | 1 | a document; it adds no capability |
+| The description of programmable structures: components with identity, frames, shapes, mass properties, referenced materials and material states, parameters with units; fixed, revolute and prismatic joints; connections whose states are physical engagements; mechanisms; sensors; the design kept apart from the current configuration (`src/core/programmable`, RES-PGM-002) | 2 | joint trees only: closed loops, contact and interference checks are not implemented yet (stage 2); mechanisms and sensors are described, not modelled - no actuator force, timing or energy (stage 3) |
+| Permanent identity, validated and revisioned design edits with their history (RES-PGM-003, -004) | 1 | edits through the core functions; no undoable command, service or editor yet (stage 8) |
+| Configurations with intent, content-keyed geometry, material and topology revisions, stale detection; save, restore, compare by physical differences with their mechanisms; forward kinematics; the record of state changes with fidelity (RES-PGM-005..007) | 2 | the comparison lists physical changes, not changes of behaviour: no analysis reads a configuration yet (stages 4 to 7); every state change so far is idealized (set by the designer) |
+| The versioned document and the project extension `programmable` (RES-PGM-008) | 1 | schema version 1 (no migration step exists yet); not exposed through the automation interface yet |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 

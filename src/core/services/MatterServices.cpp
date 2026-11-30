@@ -11,6 +11,7 @@
 #include "matter/MatterArchitecture.h"
 #include "matter/ArchitectureElements.h"
 #include "matter/Families.h"
+#include "matter/FieldConsistency.h"
 #include "matter/Hierarchy.h"
 #include "matter/Mixing.h"
 #include "matter/PropertyField.h"
@@ -796,6 +797,8 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
             values[key] = v.toJson();
         out = {{"architecture", architectureId}, {"region", regionId}, {"lamina", lamina.value().toJson()}, {"elasticSet", {{"values", values}}},
                {"note", "An estimate, not a measurement. The 1 axis is the fibre direction; the layer's in-plane angle places it in the stack."}};
+    } else if (operation == "anisotropy") {
+        out = fam::anisotropyReport(a.value(), options);
     } else if (operation == "hierarchy") {
         auto w = workspace(s_.project());
         if (!w)
@@ -823,7 +826,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy"};
     return ops;
 }
 

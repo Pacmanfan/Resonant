@@ -31,7 +31,10 @@ and src/core/control include no physics domain, no coupling and nothing of
 the experiment framework - a controller acts on a model, never on an
 instrument; and of ADR-000248: src/core/visualization, the scientific
 visualization data model, includes no physics domain, no coupling and nothing
-of the experiments, the laboratory or the materials):
+of the experiments, the laboratory or the materials; and of ADR-000258:
+src/core/programmable, the description of programmable structures, includes
+no physics domain and no coupling - the physics of a configuration is applied
+by the domains in coupling):
 
     src/core/optimization includes no physics domain (no acoustics, manipulators,
                       fdtd, solvers, mechanics, electromagnetics, coupling,
@@ -131,10 +134,12 @@ def violations():
     # accounting framework (ADR-000226): its adapters are in coupling. So is the laboratory
     # (ADR-000227): its physical models are in coupling, its data the experiment framework's. So
     # are the architectures of functionally architected matter (ADR-000228): their analyses are in
-    # coupling, the new physics in the domains.
+    # coupling, the new physics in the domains. So are programmable structures (ADR-000258): the
+    # description of components, joints, connections and configurations holds no physics.
     for path in sorted(sum((list((ROOT / "src" / "core" / d).glob("*")) for d in ("optimization", "automation", "help", "demo", "plugins",
                                                                                 "multiphysics", "functional", "oscillators", "multiscale",
-                                                                                "materialstate", "accounting", "laboratory", "matter")), [])):
+                                                                                "materialstate", "accounting", "laboratory", "matter",
+                                                                                "programmable")), [])):
         if path.suffix not in (".h", ".cpp"):
             continue
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

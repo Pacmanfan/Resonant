@@ -353,3 +353,39 @@ TEST(MatterServices, FamiliesFunctionsAndTheLaminaOfAComposition)
     EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-multi", "lamina", {{"region", "frame"}, {"fibre", "whisker"}}));
     EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
 }
+
+// REQ-CHAT-20261128-098 (RES-FAM-040): the anisotropy of a region in the stack's frame.
+TEST(MatterServices, TheAnisotropyOfARegionIsReported)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    json doc = f.s.matter.architecture(f.local(), "arch-multi").value();
+    doc.erase("revision");
+    doc.erase("issues");
+    // The frame's conductivity: 10, 20, 30 W/(m K) along material axes turned 0.3 rad about z.
+    doc["regions"][0]["orientation"] = {{"phi1", 0.3}, {"Phi", 0.0}, {"phi2", 0.0}, {"frame", "stack"}};
+    doc["regions"][0]["anisotropic"]["thermal"] = {{"values",
+                                                    {{"k1", {{"value", 10.0}, {"unit", "W/(m K)"}, {"provenance", "assumed"}}},
+                                                     {"k2", {{"value", 20.0}, {"unit", "W/(m K)"}, {"provenance", "assumed"}}},
+                                                     {"k3", {{"value", 30.0}, {"unit", "W/(m K)"}, {"provenance", "assumed"}}}}},
+                                                   {"poling", ""}};
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), doc));
+    auto report = f.s.matter.evaluate(f.local(), "arch-multi", "anisotropy", {{"region", "frame"}});
+    ASSERT_TRUE(report) << report.error().message;
+    ASSERT_EQ(report.value()["regions"].size(), 1u);
+    const json thermal = report.value()["regions"][0]["sets"]["thermal"];
+    EXPECT_TRUE(thermal["valid"].get<bool>());
+    EXPECT_EQ(thermal["principal"]["symmetry"], "orthotropic");
+    EXPECT_NEAR(thermal["principal"]["values"][0].get<double>(), 10.0, 1e-9);
+    EXPECT_NEAR(thermal["principal"]["values"][2].get<double>(), 30.0, 1e-9);
+    // The first principal direction is the material's 1 axis: (cos 0.3, sin 0.3, 0), up to its sign.
+    const json d = thermal["principal"]["directions"][0];
+    EXPECT_NEAR(std::abs(d[0].get<double>()), std::cos(0.3), 1e-9);
+    EXPECT_NEAR(std::abs(d[1].get<double>()), std::sin(0.3), 1e-9);
+    // In the stack's frame the tensor has the off-diagonal term (k1 - k2) sin cos.
+    EXPECT_NEAR(thermal["tensor"][0][1].get<double>(), (10.0 - 20.0) * std::sin(0.3) * std::cos(0.3), 1e-9);
+    // A conductivity that is not positive is refused when the architecture is set, with the reason.
+    doc["regions"][0]["anisotropic"]["thermal"]["values"]["k2"]["value"] = -1.0;
+    auto refused = f.s.matter.setArchitecture(f.local(), doc);
+    ASSERT_FALSE(refused);
+    EXPECT_NE(refused.error().message.find("second law"), std::string::npos);
+}
