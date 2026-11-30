@@ -340,9 +340,9 @@ ValidationReport validateDesign(const Structure& s)
                     error(c.id, "state " + st.name + ": a " + toString(st.engagement)
                                     + " state has no stiffness or damping (the engagement is its meaning)");
                 break;
-            case Engagement::Compliant:
-                if (!(st.stiffness > 0 || st.rotationalStiffness > 0))
-                    error(c.id, "state " + st.name + ": a compliant state needs a stiffness");
+            case Engagement::Compliant:  // a spring, a dashpot or both
+                if (!(st.stiffness > 0 || st.rotationalStiffness > 0 || st.damping > 0))
+                    error(c.id, "state " + st.name + ": a compliant state needs a stiffness or a damping");
                 break;
             case Engagement::Contact: break;  // stiffness 0: a rigid unilateral contact
             case Engagement::Controlled:

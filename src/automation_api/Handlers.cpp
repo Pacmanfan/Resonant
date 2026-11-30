@@ -2884,6 +2884,69 @@ void Dispatcher::registerAutomation()
                 return r.error();
             return structOf(r.value(), out.mutable_result());
         });
+    // The Physical Computing Studio's operations (REQ-CHAT-20261128-149, RES-PHC-038).
+    unary<v1::ListPhysicalComputingDesignsRequest, v1::ListPhysicalComputingDesignsResponse>(
+        "PhysicalComputingService", "ListPhysicalComputingDesigns", Permission::Read, false, true,
+        [this](const v1::ListPhysicalComputingDesignsRequest&, v1::ListPhysicalComputingDesignsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().computing.designs(c);
+            if (!r)
+                return r.error();
+            for (const auto& d : r.value())
+                if (Failure f = structOf(d, out.add_designs()))
+                    return f;
+            return std::nullopt;
+        });
+    unary<v1::SetPhysicalComputingDesignRequest, v1::SetPhysicalComputingDesignResponse>(
+        "PhysicalComputingService", "SetPhysicalComputingDesign", Permission::Modify, true, false,
+        [this, changed](const v1::SetPhysicalComputingDesignRequest& in, v1::SetPhysicalComputingDesignResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().computing.setDesign(c, jsonOf(in.design()));
+            if (!m)
+                return m.error();
+            changed(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeletePhysicalComputingDesignRequest, v1::DeletePhysicalComputingDesignResponse>(
+        "PhysicalComputingService", "DeletePhysicalComputingDesign", Permission::Modify, true, false,
+        [this, changed](const v1::DeletePhysicalComputingDesignRequest& in, v1::DeletePhysicalComputingDesignResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().computing.deleteDesign(c, in.design_id());
+            if (!m)
+                return m.error();
+            changed(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::RunPhysicalComputingRequest, v1::RunPhysicalComputingResponse>(
+        "PhysicalComputingService", "RunPhysicalComputing", Permission::Read, false, true,
+        [this](const v1::RunPhysicalComputingRequest& in, v1::RunPhysicalComputingResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().computing.run(c, jsonOf(in.spec()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::StartPhysicalComputingJobRequest, v1::StartPhysicalComputingJobResponse>(
+        "PhysicalComputingService", "StartPhysicalComputingJob", Permission::Execute, false, false,
+        [this](const v1::StartPhysicalComputingJobRequest& in, v1::StartPhysicalComputingJobResponse& out, const CallContext& c) -> Failure {
+            auto job = session_.services().computing.start(c, jsonOf(in.spec()));
+            if (!job)
+                return job.error();
+            toProto(job.value(), out.mutable_job());
+            return std::nullopt;
+        });
+    unary<v1::GetPhysicalComputingResultRequest, v1::GetPhysicalComputingResultResponse>(
+        "PhysicalComputingService", "GetPhysicalComputingResult", Permission::Read, false, true,
+        [this](const v1::GetPhysicalComputingResultRequest& in, v1::GetPhysicalComputingResultResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().computing.result(c, in.result_id());
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_document());
+        });
+    unary<v1::GetPhysicalComputingViewsRequest, v1::GetPhysicalComputingViewsResponse>(
+        "PhysicalComputingService", "GetPhysicalComputingViews", Permission::Read, false, true,
+        [this](const v1::GetPhysicalComputingViewsRequest& in, v1::GetPhysicalComputingViewsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().computing.views(c, jsonOf(in.result()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_views());
+        });
 }
 
 }  // namespace resonant::automation_api

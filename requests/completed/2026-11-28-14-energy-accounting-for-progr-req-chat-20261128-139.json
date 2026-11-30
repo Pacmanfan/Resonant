@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-139",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:36-05:00",
+  "created_utc": "2026-11-28T16:53:36+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 14. Energy accounting for programmable structures\n\nThis is mandatory.\n\nEvery reconfigurable device must account for the energy associated with changing and operating its configuration.\n\nTrack, where supported:\n\n- Incident energy.\n- Useful output energy.\n- Actuator energy.\n- Energy consumed during transitions.\n- Mechanical energy stored.\n- Mechanical energy dissipated.\n- Energy recovered during reconfiguration.\n- Electrical conversion losses.\n- Control-system consumption.\n- Standby consumption.\n- Residual numerical imbalance.\n\nFor an energy-harvesting application, calculate net useful energy after all modeled control and reconfiguration costs.\n\nA programmable structure must not be considered more efficient merely because it produces a larger instantaneous output while ignoring the energy needed to reach that state.\n\n## 14.1 Reconfiguration economics\n\nProvide metrics including:\n\n- Energy per transition.\n- Time per transition.\n- Energy cost per configuration.\n- Useful output per operating interval.\n- Net energy over repeated configuration cycles.\n- Break-even operating duration.\n- Number of cycles required to recover transition energy.\n\nDefine all measurement boundaries.\n\nThe system should help answer:\n\n**Does the ability to reconfigure the structure provide enough performance improvement to justify the energy and complexity required to change its physical state?**",
+  "file": "requests/inbox/2026-11-28-14-energy-accounting-for-progr-req-chat-20261128-139.md",
+  "attachments": [],
+  "context": "Stage 7 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Energy accounting for programmable structures. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "82d9285f2278b5f7cb76cd5df1c40b1288ac09f1fe9fab874f5bd2fc79d1df9c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Provide, ability to, provide",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide metrics including:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "performance improvement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Does the ability to reconfigure the structure provide enough performance improvement to justify the energy and complexity required to change its physical state?**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Does the ability to reconfigure the structure provide enough performance improvement to justify the energy and complexity required to change its physical state?**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Does the ability to reconfigure the structure provide enough performance improvement to justify the energy and complexity required to change its physical state?**"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000130"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:59:05.174006+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000130",
+        "at": "2026-11-30T08:58:58.045900+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "254eacd8e154c511c32cec8625b211042edfb0b92401d473d3b539b3ac848d24",
+        "test_runs": [
+          "20261130T034938-1314240"
+        ]
+      }
+    ]
+  }
+}

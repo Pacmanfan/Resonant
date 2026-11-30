@@ -1,0 +1,258 @@
+{
+  "request_id": "REQ-CHAT-20261128-149",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:05-05:00",
+  "created_utc": "2026-11-28T17:31:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 12. Physical Information Processing Workspace\n\nCreate a dedicated workspace named:\n\n**Physical Computing Studio**\n\nIt must integrate with existing RESONANT navigation and design conventions.\n\nThe workspace should provide:\n\n### A. Operation Designer\n\nCreate and configure computational tasks.\n\nSelect operation type, inputs, expected outputs, precision requirements, and reference implementation.\n\n### B. Physical Network Designer\n\nConstruct or import a physical computational network.\n\nReuse existing geometry, resonator, material, and programmable-structure editors where possible.\n\n### C. Encoding and Excitation\n\nConfigure input channels, encoding schemes, excitation signals, phase references, and timing.\n\n### D. Simulation and Analysis\n\nRun physical simulations using existing solvers.\n\nDisplay input and output signals, physical fields, transfer functions, and relevant internal state.\n\n### E. Measurement and Decoding\n\nConfigure virtual or experimental sensors, calibration, and output decoding.\n\n### F. Digital Reference\n\nRun a conventional reference calculation for comparison.\n\n### G. Benchmarking\n\nCompare physical and digital results.\n\nShow accuracy, latency, energy, robustness, and uncertainty with clear system boundaries.\n\n### H. Configuration Comparison\n\nCompare different physical networks or configurations performing the same task.\n\n### I. Experiment Integration\n\nSend suitable designs and measurement plans to the Experimental Laboratory.\n\n### J. Provenance\n\nPreserve all input data, configurations, model versions, solver settings, calibration profiles, and benchmark results.\n\nDo not create a monolithic UI.\n\nUse modular panels and reusable components.\n\n---\n\n# 13. Integration with Universal Scientific Visualization\n\nUse Milestone 28's Universal Scientific Visualization Engine.\n\nPhysical computation requires visualization of both the information and the physical process.\n\nSupport:\n\n- Input and output waveform comparisons.\n- Amplitude and phase fields.\n- Interference patterns.\n- Resonator motion.\n- Coupled-mode behavior.\n- Frequency response.\n- Transfer-function magnitude and phase.\n- Spatial energy distributions.\n- Wave propagation through computational networks.\n- Network topology and coupling.\n- Signal routing.\n- Measurement locations.\n- Configuration transitions.\n- Error and uncertainty maps.\n- Noise and crosstalk visualization.\n\nProvide synchronized views showing:\n\n1. The input information.\n2. The physical wave field.\n3. The physical network state.\n4. The measured output.\n5. The decoded result.\n6. The digital reference.\n7. The error between results.\n\nAllow a user to follow an operation from input to physical transformation to measured output.\n\nVisualizations must be driven by actual solver or measurement data.\n\nNever generate decorative wave patterns and present them as computed physical behavior.\n\n---\n\n# 14. Automation, API, and MCP Integration\n\nExpose the new architecture through the existing automation infrastructure.\n\nSupport operations to:\n\n- Create a physical computing design.\n- Define computational tasks.\n- Configure input encoding.\n- Build or modify a physical network.\n- Configure excitation and readout.\n- Run simulations.\n- Calculate transfer functions.\n- Decode outputs.\n- Run digital references.\n- Benchmark results.\n- Compare configurations.\n- Perform robustness studies.\n- Export results.\n- Create Laboratory experiments.\n\nUse existing service conventions.\n\nExpose stable, documented schemas.\n\nLong-running operations must use existing job management and cancellation behavior.\n\nEnsure all automation operations are reproducible and report errors explicitly.\n\nDo not expose an API that silently substitutes digital computation for physical simulation.",
+  "file": "requests/inbox/2026-11-28-12-physical-information-proces-req-chat-20261128-149.md",
+  "attachments": [],
+  "context": "Stage 7 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): Physical Computing Studio, visualization and automation. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "0102fee443e398cd5c88c9979d37a1b69caf33a79715bbdd7994708747424e41",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dedicated workspace named:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It must integrate with existing RESONANT navigation and design conventions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The workspace should provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create and configure computational tasks."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing geometry, resonator, material, and programmable-structure editors where possible."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Show accuracy, latency, energy, robustness, and uncertainty with clear system boundaries."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a monolithic UI."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use modular panels and reusable components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use Milestone 28's Universal Scientific Visualization Engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide synchronized views showing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow a user to follow an operation from input to physical transformation to measured output."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose the new architecture through the existing automation infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support operations to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a physical computing design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build or modify a physical network."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create Laboratory experiments."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose stable, documented schemas."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Long-running operations must use existing job management and cancellation behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not expose an API that silently substitutes digital computation for physical simulation."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 18
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 27,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000142"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T09:13:31.495920+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000142",
+        "at": "2026-11-30T09:13:31.139992+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "86dc91485a0fdd0cb4c3a03a50f58feb81491a872aad21861887c9fd4244d2a8",
+        "test_runs": [
+          "20261130T033309-1159331",
+          "20261130T040753-1483284"
+        ]
+      }
+    ]
+  }
+}

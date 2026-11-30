@@ -1,0 +1,218 @@
+{
+  "request_id": "REQ-CHAT-20261128-118",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:58-05:00",
+  "created_utc": "2026-11-28T16:51:58+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 9. Integrated design optimization\n\nThe harvester must become a genuine engineering optimization problem.\n\nReuse the existing optimization infrastructure.\n\nAllow the user to select design variables from the supported model:\n\n- Resonator dimensions.\n- Resonator mass.\n- Material properties.\n- Grading profiles.\n- Lattice parameters.\n- Metamaterial geometry.\n- Unit-cell dimensions.\n- Number and placement of resonators.\n- Transducer dimensions and location.\n- Piezoelectric material.\n- Electrical load.\n- Damping and coupling parameters.\n\n## 9.1 Objective functions\n\nSupport objective functions such as:\n\n- Maximum average electrical power.\n- Maximum useful energy over a specified interval.\n- Maximum overall efficiency.\n- Maximum operating bandwidth.\n- Maximum power density.\n- Maximum energy per unit mass.\n- Minimum mass for a target output.\n- Minimum stress for a target output.\n- Maximum robustness across a frequency range.\n\nAllow multiobjective optimization where supported.\n\nFor example:\n\n- Maximize electrical output.\n- Minimize device mass.\n- Minimize peak stress.\n- Maximize bandwidth.\n- Maintain manufacturability.\n\nDo not collapse multiple objectives into an arbitrary weighted sum without exposing the weights and their meaning.\n\n## 9.2 Constraints\n\nImplement physically meaningful constraints:\n\n- Maximum stress.\n- Maximum strain.\n- Maximum displacement.\n- Maximum temperature if thermal coupling is actually modeled.\n- Material property bounds.\n- Geometric constraints.\n- Manufacturing limitations.\n- Minimum feature sizes.\n- Electrical voltage and current limits.\n- Required operating frequency range.\n\nThe optimizer must reject infeasible candidates and explain why.\n\n## 9.3 Robustness and uncertainty\n\nInclude uncertainty analysis using the existing uncertainty infrastructure.\n\nInvestigate sensitivity to:\n\n- Material-property variation.\n- Manufacturing tolerances.\n- Damping variation.\n- Source-frequency variation.\n- Incident amplitude variation.\n- Electrical load variation.\n- Temperature variation, if supported.\n\nDistinguish deterministic optimization from robust or probabilistic optimization.\n\nDo not label a design robust merely because it performs well at one nominal operating point.",
+  "file": "requests/inbox/2026-11-28-9-integrated-design-optimizati-req-chat-20261128-118.md",
+  "attachments": [],
+  "context": "Step 5 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Optimization and uncertainty. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "88e3c7f5b5646b05a9432fca5b912e5a9414cc927d585426dc39b835c82686ac",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrated design optimization"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The harvester must become a genuine engineering optimization problem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "must become",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The harvester must become a genuine engineering optimization problem."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the existing optimization infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the existing optimization infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to select design variables from the supported model:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support objective functions such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support objective functions such as:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiobjective optimization where supported."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiobjective optimization where supported."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not collapse multiple objectives into an arbitrary weighted sum without exposing the weights and their meaning."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "exposing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not collapse multiple objectives into an arbitrary weighted sum without exposing the weights and their meaning."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement physically meaningful constraints:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Minimum feature sizes."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Distinguish deterministic optimization from robust or probabilistic optimization."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 2,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 17,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000150"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T09:12:41.573743+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000150",
+        "at": "2026-11-30T09:12:41.176410+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "2238a5aade6054d7049d42da0efbeed5cd66f6ae40acc47bbc7622d8c7668f80",
+        "test_runs": [
+          "20261130T034104-1229641",
+          "20261130T041218-1548238"
+        ]
+      }
+    ]
+  }
+}

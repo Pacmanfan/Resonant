@@ -97,11 +97,35 @@ class PhysicalComputingApiTests(unittest.TestCase):
             self.validate(later)
         self.assertIn("version 99", raised.exception.message)
 
+    def test_a_request_runs_and_its_views_come_from_its_numbers(self):
+        from google.protobuf.json_format import MessageToDict
+        from resonant_api import ApiError
+
+        service = self.api.PhysicalComputingService
+        example = self.catalog()["example"]
+        request = {"kind": "operation", "design": example, "operation": "select", "configuration": "coupled", "output": "out1"}
+        result = MessageToDict(service.RunPhysicalComputing(spec=request).result)
+        self.assertEqual(result["format"], "resonant.physical-computing-result")
+        physical = result["result"]["physical"]
+        self.assertEqual(physical["record"]["computation"], "reduced-order")
+        self.assertEqual(result["result"]["reference"]["record"]["computation"], "digital")
+        views = MessageToDict(service.GetPhysicalComputingViews(result=result).views)
+        transfer = next(v for v in views["views"] if v["id"] == "transfer")
+        sample = physical["outputs"][0]["transfer"][3]
+        self.assertAlmostEqual(transfer["curves"][0]["y"][3], abs(complex(sample[1], sample[2])), places=12)
+        self.assertEqual([s["stage"] for s in views["pipeline"]][0], "input")
+        # A nonlinear request on a linear configuration is refused, not approximated.
+        with self.assertRaises(ApiError):
+            service.RunPhysicalComputing(spec={"kind": "characterize", "design": example, "configuration": "coupled"})
+
     def test_the_mcp_tools_reach_the_service(self):
         from resonant_api import mcp
 
         self.assertEqual(mcp.TOOLS["describe_physical_computing"].method, "PhysicalComputingService.DescribePhysicalComputing")
         self.assertEqual(mcp.TOOLS["validate_physical_computing_design"].method, "PhysicalComputingService.ValidatePhysicalComputingDesign")
+        self.assertEqual(mcp.TOOLS["run_physical_computing"].method, "PhysicalComputingService.RunPhysicalComputing")
+        self.assertEqual(mcp.TOOLS["start_physical_computing_job"].level, "execute")
+        self.assertEqual(mcp.TOOLS["set_physical_computing_design"].level, "modify")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261128-156",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:33-05:00",
+  "created_utc": "2026-11-28T17:40:33+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 7. Multiphysics Coupling\n\nBuild the necessary coupling between:\n\n- Electrical control.\n- Material internal state.\n- Mechanical strain.\n- Mechanical stress.\n- Material stiffness.\n- Anisotropy.\n- Acoustic and elastic wave propagation.\n- Temperature.\n- Dissipation.\n- Geometry.\n\nThe architecture must support feedback between coupled physical systems when the selected models require it.\n\nFor example:\n\nElectrical field \u2192 electromechanical strain \u2192 prestress \u2192 changed mechanical response \u2192 altered elastic-wave propagation.\n\nAnother supported chain might be:\n\nElectrical field \u2192 internal orientation state \u2192 changed anisotropic constitutive tensor \u2192 altered wave propagation.\n\nDo not model these chains as independent post-processing steps when the underlying physics requires coupled solution.\n\nEstablish a coupling strategy that supports:\n\n- One-way coupling.\n- Sequential coupling.\n- Iterative coupling.\n- Fully coupled solution where available.\n\nReport which coupling method is being used.\n\nEvaluate numerical stability and convergence.\n\n# 11. Dynamic Material State and Switching\n\nModel the time evolution of field-responsive material states.\n\nA commanded state change is not necessarily instantaneous.\n\nSupport, where physically justified:\n\n- Switching time.\n- Relaxation.\n- Hysteresis.\n- Remanence.\n- State retention.\n- Reversible transitions.\n- Irreversible transitions.\n- Fatigue.\n- Drift.\n- Cycling behavior.\n\nRepresent commanded, actual, and measured material states separately.\n\nFor a simple state model:\n\n\\[\n\\dot{\\mathbf q}\n=\n\\mathcal G(\n\\mathbf q,\\mathbf E,T,\\boldsymbol{\\sigma}\n)\n\\]\n\nThe actual function must be material-specific.\n\nSupport transient wave-field behavior during material-state transitions where the existing solver can resolve it.\n\nWhere only quasi-static state transitions are supported, label the result accordingly.\n\nDo not animate an instantaneous property change and present it as a validated dynamic switching model.\n\n---\n\n# 12. Electrical and Material Energy Accounting\n\nThis is essential.\n\nChanging a material's state may require energy, produce heat, or store recoverable energy.\n\nIntegrate with existing energy-accounting infrastructure.\n\nTrack:\n\n- Electrical input energy.\n- Electrical losses.\n- Stored electrical energy.\n- Electromechanical work.\n- Material internal energy where modeled.\n- Mechanical work.\n- Dissipation.\n- Thermal generation.\n- Recoverable energy.\n- Wave energy redirected or absorbed.\n\nUse a clearly defined accounting boundary.\n\nDistinguish the energy used to control the material from the energy being manipulated by the material.\n\nA passive or low-power control system must not be described as creating energy.\n\nFor cyclic operation, calculate the net energy cost of repeated state changes.\n\nWhere material-state energy is not fully modeled, disclose the missing terms and avoid presenting an incomplete balance as a complete energy budget.\n\n---\n\n# 13. Reliability and Operating Limits\n\nEstablish operating constraints for field-programmable materials.\n\nSupport appropriate limits for:\n\n- Electric-field strength.\n- Applied voltage.\n- Dielectric breakdown.\n- Temperature.\n- Mechanical stress.\n- Strain.\n- Fatigue.\n- Switching frequency.\n- Material degradation.\n- Hysteresis.\n- Repeated cycling.\n\nRepresent uncertainty in material parameters and state transitions.\n\nAllow Monte Carlo or sensitivity analysis where appropriate.\n\nReport whether a proposed control configuration is:\n\n- Within the validated operating envelope.\n- Within a documented but unvalidated range.\n- Outside known operating limits.\n- Physically unsupported.\n\nDo not silently extrapolate beyond validated material data.",
+  "file": "requests/inbox/2026-11-28-7-multiphysics-coupling-build--req-chat-20261128-156.md",
+  "attachments": [],
+  "context": "Stage 4 of 10 of the second Prompt 36 (REQ-CHAT-20261128-153, field-programmable constitutive materials): Electromechanical coupling, switching dynamics, control energy and operating limits. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "e6651a04e8e9aaa7b1b91917fbf3b9475d068c102e5e82a8fe5bd2f07e76197e",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Build the ",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Build the ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build the necessary coupling between:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must support feedback between coupled physical systems when the selected models require it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support, where physically justified:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support transient wave-field behavior during material-state transitions where the existing solver can resolve it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with existing energy-accounting infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A passive or low-power control system must not be described as creating energy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate limits for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow Monte Carlo or sensitivity analysis where appropriate."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 14,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000129"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:54:47.148147+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000129",
+        "at": "2026-11-30T08:54:46.711854+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "42f5a39fe5df89a19c86dab822163416418c3d10f4681963160db0d0d48922c1",
+        "test_runs": [
+          "20261130T035402-1354854"
+        ]
+      }
+    ]
+  }
+}

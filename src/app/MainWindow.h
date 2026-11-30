@@ -36,6 +36,8 @@ class MaterialStatePanel;
 class AccountingPanel;
 class ElectricBellPanel;
 class AdaptivePanel;
+class PhysicalComputingPanel;
+class PhysicalComputingController;
 class LaboratoryPanel;
 class LaboratoryController;
 class MatterPanel;
@@ -120,6 +122,8 @@ public:
     ElectricBellController& electricBell() { return *electricBell_; }
     AdaptivePanel& adaptivePanel();
     AdaptiveController& adaptive() { return *adaptive_; }
+    PhysicalComputingPanel& physicalComputingPanel();
+    PhysicalComputingController& physicalComputing() { return *physicalComputing_; }
     LaboratoryPanel& laboratoryPanel();
     LaboratoryController& laboratory() { return *laboratory_; }
     MatterPanel& matterPanel();
@@ -211,6 +215,7 @@ private:
     void connectAccounting();
     void connectElectricBell();
     void connectAdaptive();
+    void connectPhysicalComputing();
     void connectLaboratory();
     void connectMatter();
     void connectAutomation();
@@ -238,6 +243,7 @@ private:
     AccountingController* accounting_ = nullptr;
     ElectricBellController* electricBell_ = nullptr;
     AdaptiveController* adaptive_ = nullptr;
+    PhysicalComputingController* physicalComputing_ = nullptr;
     LaboratoryController* laboratory_ = nullptr;
     MatterController* matter_ = nullptr;
     AutomationServer* automationServer_ = nullptr;  // deleted before the document it serves

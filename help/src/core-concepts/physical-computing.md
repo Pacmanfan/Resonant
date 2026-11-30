@@ -1,0 +1,64 @@
+---
+id: concepts.physical-computing
+title: Physical Computing Studio
+category: Core Concepts
+order: 41
+status: available
+summary: Physical structures that process information - resonator networks that filter and separate bands, sources whose waves combine and cancel, a bistable element that thresholds and remembers - designed, run on the application's solvers, read through modelled sensors and compared with a digital reference.
+keywords: [physical computing, wave computing, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, threshold, memory, chaos, Lyapunov]
+related: [concepts.adaptive-systems, concepts.sensors, concepts.sources]
+---
+
+A wave does not only carry information through a structure: the structure can transform it.
+Two waves that meet add up, so a point in space computes a weighted sum. A resonator responds
+to its own band, so it filters. A bistable element snaps when it is pushed hard enough, so it
+thresholds and remembers. The **Physical Computing Studio** (**Panels > Physical Computing
+Studio**) lets you design such a structure, run it on the application's own solvers, read it
+as a sensor would and compare the result with what a conventional computation gives.
+
+Every result says what kind of computation it is: **simulated** (a full-wave solver),
+**reduced-order** (a lumped or analytical model, with the effects it leaves out), **digital**
+(the reference), **hybrid** (a physical part and a digital part), or **physical** (measured on
+hardware - only with the measured data named). Nothing in the studio is a manufactured physical
+computer.
+
+## A design
+
+A design holds, as one JSON document checked against the catalog:
+
+- the **task**: what is to be computed, without any device - its representations and operations;
+- the **devices**: physical networks of nodes (resonators, cavities, sources, field points) and
+  couplings (springs, dampers, necks, free-field paths), with input and output channels and the
+  encodings each device declares;
+- **configurations**: values, switched couplings and channels in use, each with a content key;
+- encodings, excitations, **readouts** (sensors with noise, bandwidth, quantization, calibration),
+  noise and uncertainty models, references and **benchmarks**.
+
+Press **Example** for the catalog's small design (illustrative numbers), **Validate** to check it
+(each issue names its place), and **Keep** to store it in the project.
+
+## Run it
+
+Choose a request kind on the **Run** page and press **Run**:
+
+| Kind | What it computes |
+|---|---|
+| operation | one operation on one configuration: encoded inputs, the physical response, the decoded output, the digital reference and the comparison |
+| benchmark | references, accuracy, noise through the readout, tolerances, distinguishable levels, and cost inside a stated system boundary |
+| compare | one operation on several configurations of one structure |
+| topology | the physical graph with the model's coupling coefficients |
+| transition | a change of configuration by an actuator: parametric work, settling and measurement time |
+| characterize | the states, loop, threshold, noise tolerance and chaos of a nonlinear element |
+| field | the pressure field of a free-field device on a plane |
+
+The views are drawn from the result's own numbers, in the order of the operation: the input, the
+physical field, the network, the measured output, the decoded result, the digital reference and the
+error. The **Provenance** page lists the design's key, the configuration's key and the request.
+
+## What to keep in mind
+
+- A combination gets the weights the physics gives, not the ones it asks for: the result shows both.
+- A resonance makes the response larger, never the energy: every run reports its energy balance.
+- A correlation of physical outputs is digital analysis of physical measurements, not a physical
+  correlator.
+- No speed or energy advantage is claimed without stated figures inside a complete system boundary.

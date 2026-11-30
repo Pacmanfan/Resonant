@@ -1,0 +1,33 @@
+{
+ "work": "WORK-000130",
+ "runs": [
+  {
+   "at": "2026-11-30T08:58:58.045900+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000130",
+   "request": "2026-11-28-14-energy-accounting-for-progr-req-chat-20261128-139.md",
+   "request_id": "REQ-CHAT-20261128-139",
+   "request_fingerprint": "254eacd8e154c511c32cec8625b211042edfb0b92401d473d3b539b3ac848d24",
+   "request_code_paths": [
+    "src/core/coupling/ProgrammableEnergy.cpp",
+    "src/core/coupling/ProgrammableEnergy.h",
+    "src/core/programmable/StructureDesign.cpp",
+    "tests/core/test_programmable_energy.cpp"
+   ],
+   "test_runs": [
+    "20261130T034938-1314240"
+   ],
+   "evidence": [
+    "VER-000145"
+   ],
+   "head": "5d3b7cc183c1220b0285c2fc30932a568f6a5606",
+   "agent_id": "agent-dev-20261129104852-c8369e",
+   "fails": [],
+   "warns": [
+    "14 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

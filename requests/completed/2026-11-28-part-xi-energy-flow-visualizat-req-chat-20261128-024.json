@@ -1,0 +1,146 @@
+{
+  "request_id": "REQ-CHAT-20261128-024",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:12-05:00",
+  "created_utc": "2026-11-28T16:34:12+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XI \u2014 ENERGY FLOW VISUALIZATION\n\nIntegrate with the energy-accounting architecture.\n\n## 11.1 Spatial energy flow\n\nVisualize:\n\n- Energy flux.\n- Poynting vectors.\n- Heat flux.\n- Mechanical energy transfer.\n- Acoustic intensity.\n- Stored energy density.\n- Dissipation.\n\nUse appropriate vector and volume representations.\n\n## 11.2 System energy flow\n\nImplement a Sankey-style visualization.\n\nRepresent:\n\n- Input energy.\n- Conversion stages.\n- Transferred energy.\n- Stored energy.\n- Output energy.\n- Dissipation.\n- Unaccounted numerical residuals.\n\nSupport time-dependent energy flow where the underlying accounting data permits it.\n\n## 11.3 Multiphysics energy pathways\n\nAllow multiple conversion stages to be linked.\n\nExample:\n\nAcoustic \u2192 Mechanical \u2192 Piezoelectric \u2192 Electrical.\n\nEach conversion stage must display actual calculated energy quantities.\n\n## 11.4 Conservation visualization\n\nDisplay:\n\n- Initial energy.\n- Final energy.\n- Transferred energy.\n- Dissipated energy.\n- Stored energy.\n- Conservation residual.\n\nProvide numerical values and a clear accounting status.",
+  "file": "requests/inbox/2026-11-28-part-xi-energy-flow-visualizat-req-chat-20261128-024.md",
+  "attachments": [],
+  "context": "Step 13 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Energy-flow visualization. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "c0843ea3782af8a30bec2b3a7832631f3f955dabb2bfea8feda7ba1528009062",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the energy-accounting architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a Sankey-style visualization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support time-dependent energy flow where the underlying accounting data permits it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple conversion stages to be linked."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must display",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each conversion stage must display actual calculated energy quantities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide numerical values and a clear accounting status."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000147"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:45:34.369648+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000147",
+        "at": "2026-11-30T08:45:34.023232+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "961b5d8c1687a0aef636d2aa2888dc65a69fc3e963d33c096db3399429851010",
+        "test_runs": [
+          "20261130T033129-1144748",
+          "20261130T034525-1275660"
+        ]
+      }
+    ]
+  }
+}

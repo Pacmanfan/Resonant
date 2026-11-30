@@ -432,5 +432,5 @@ TEST(OptimizationAdapters, CapabilitiesAreExplicitAndPromotionWritesOnlyTheBound
     std::set<std::string> domains;
     for (const ProblemTemplate& t : AdapterRegistry::instance().templates())
         domains.insert(t.adapterId);
-    EXPECT_EQ(domains, (std::set<std::string>{"acoustic", "mechanical", "electromagnetic"}));
+    EXPECT_EQ(domains, (std::set<std::string>{"acoustic", "mechanical", "electromagnetic", "conversion.energy-harvester"}));  // + the harvester's template (REQ-CHAT-20261128-118)
 }

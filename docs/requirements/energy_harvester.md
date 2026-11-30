@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1) — integrated wave-to-electrical conversion
 
-**Owner of:** `RES-REH-001..023`
+**Owner of:** `RES-REH-001..033`
 **Source:** REQ-CHAT-20261128-114 (Prompt 33, "Resonant Energy Harvester"; its stages are REQ-CHAT-20261128-115..122, which extend this document)
 **Refines:** `electric_bell.md` (the source, the layered cantilever, the transducer, the load network and the ledger are its stages, RES-BELL-002..015, -024..028), `energy_conversion.md` RES-CONV-001 (stages and ledgers), `adaptive_systems.md` RES-ADS-023 (REH-1A's baseline), `resonance.md` RES-RSN-006 (the Helmholtz resonator)
 **Decisions:** ADR-000276
@@ -423,3 +423,209 @@ baseline's. The comparison names the factors that change by more than 10 % and
 attributes nothing else. A gain is never assigned to a component the
 decomposition does not isolate.
 *Verification:* `HarvesterComparison.TheGainsFactorsMultiplyToTheGainAndNameTheirStage`.
+
+## Energy accounting, bandwidth and arrays (stage 4; REQ-CHAT-20261128-117)
+
+### RES-REH-024 — The device's ledger
+
+A device's solution becomes an accounting ledger in the accounting framework,
+with source kind `conversion.energy-harvester`. Its structure:
+- **one source:** the incident sound's work at the control volume's inflow
+  surface;
+- **bodies:** each stage of the chain;
+- **joins:** each one an internal transfer counted once;
+- **losses:** every loss to the surroundings;
+- **useful output:** into the load.
+
+A steady state is a rate ledger. A run is an interval ledger over its duration,
+with the stored energy at the end as a term. The source's power, the wave that
+passes by and the available power are notes (references), never inputs.
+*Verification:* `HarvesterAccounting.TheLedgerHasOneInputAndEveryTransferOnce`.
+
+### RES-REH-025 — Efficiencies defined by their boundary
+
+The device's efficiencies (RES-REH-016) are the prompt's, with their numerators
+and denominators taken from the control volume:
+- **capture:** the power entering the cantilevers over the incident reference;
+- **conversion:** the piezoelectric transfer over the power entering the
+  cantilevers;
+- **overall:** the load's power over the incident reference;
+- **delivery:** the load's power over the transfer, which joins the chain.
+
+The incident reference is the boundary's: the aperture's available power (the
+ratios are efficiencies, bounded by one), or the incident power on its physical
+area (ratios that are not called efficiencies). A metric whose denominator is
+unknown is unavailable, and the solution says so. No unlabelled percentage is
+shown: energy, power, energy density and power density are separate
+quantities, and so are instantaneous, time-averaged and interval values.
+*Verification:* `EnergyHarvesterResponse.TheHelmholtzCollectorDeliversMoreThanTheBareFaceAndTheRatiosSayOfWhat`, `HarvesterAccounting.TheLedgerHasOneInputAndEveryTransferOnce`.
+
+### RES-REH-026 — Conservation diagnostics
+
+Every solution is checked for:
+- **energy imbalance:** absolute and normalized against the input;
+- **missing pathways:** a stage that declares a contribution it does not compute;
+- **double counting:** one external input; the internal transfers are joins;
+- **inconsistent intervals:** a run against the boundary's interval;
+- **units:** every reported unit parses into SI dimensions;
+- **negative dissipation:** beyond the solver's rounding;
+- **numerical stability:** the linear solve's backward error, a run's balance.
+
+Each check carries its value, its tolerance and where the tolerance comes
+from:
+- a steady state: the rounding of one scaled linear solve, 1e-6;
+- a linear run: the fourth-order step error, 1e-6;
+- a run with a rectifier: its switching resolved to one step, 1e-2.
+
+No universal tolerance is imposed. A result that fails a check is reported as
+not to be presented as a validated design result.
+*Verification:* `HarvesterAccounting.AFailingCheckStopsTheResultBeingPresented` (a negative loss, a missing pathway, a transfer counted again, an interval that is not the run's).
+
+### RES-REH-027 — The useful operating band
+
+The useful band of a frequency response is the contiguous band around the
+largest load power where the power is at least a stated fraction of it. It is
+refined linearly between the grid points. The total measure of the swept range
+above the threshold is reported beside it, so that two coupled modes are seen.
+
+The band is never given without its threshold and its range. A band that
+reaches an end of the range says so. Comparing designs' bands answers whether a
+device is a narrowband resonant collector or whether its architecture has
+widened its useful range.
+*Verification:* `HarvesterAccounting.TheUsefulBandSaysItsThresholdAndTheTwoModesCount`, `HarvesterComparison.DesignsAreComparedUnderOneWaveWithTheSameOutputs`.
+
+### RES-REH-028 — Arrays in one wall, coupled through their sound
+
+Several devices may open their apertures in one rigid wall under one plane
+wave: a linear or planar array, or positions of one's own. Each aperture is
+compact, so the others' sound at its mouth is the half-space Green's function.
+This gives the mutual radiation impedances j ω ρ e^{−jkd} / (2π d), whose real
+part is ρck² sin(kd) / (2π kd). The apertures' volume velocities are solved
+together, and each device then from the pressure at its own aperture.
+
+The array reports:
+- the total incident work, the re-radiated, absorbed, mechanical and useful
+  power;
+- each element's output and where it sits;
+- the elements' minimum, maximum, mean and spread;
+- the mass;
+- the output of every element alone in the wall, and the interaction (the
+  array's useful power over the sum alone).
+
+Outputs are summed only because each device drives its own load; that is
+stated. The array's own balance (the apertures' work against the joint
+re-radiation and the devices' absorption) and each device's absorption from its
+own terms are checks.
+*Verification:* `HarvesterArrays.CloseAperturesShadowEachOtherAndDistantOnesDoNot`.
+
+### RES-REH-029 — What an array cannot represent
+
+The following are refused:
+- elements outside one wall or under different waves;
+- housing collectors (which stand in free space);
+- acoustic structures in an array (their mouths are not compact);
+- fewer than two elements, or two at one place.
+
+Edge diffraction and electrical or structural coupling between devices are not
+modelled, and the array says so.
+*Verification:* `HarvesterArrays.AnArrayRefusesWhatItCannotRepresent`.
+
+## Integrated design optimization (stage 5; REQ-CHAT-20261128-118)
+
+### RES-REH-030 — The device in the optimization framework
+
+The adapter `conversion.energy-harvester` (registered in
+`coupling/OptimizationRegistry`) offers a project's device to the existing
+engines: sweeps, sampling, simplex and gradient methods, differential evolution,
+NSGA-II, Bayesian and robust runs.
+
+**Design variables** are the device's parameters by path,
+`harvester/<path>`:
+- the collector (cavity, neck);
+- the cantilever (length, width, layers' thicknesses and constants, damping,
+  tip mass);
+- the transducer's electrodes;
+- the load;
+- `harvester/material`, the transducer's tabulated ceramic, as a categorical
+  choice.
+
+The incident wave, the medium, the boundary, signs and a transducer's tabulated
+constants are not design variables.
+
+**Each candidate** is evaluated at its own power resonance in a stated range,
+by the device's coupled solution.
+
+**Quantities**, each its own:
+- the load's power and the useful energy over a stated interval;
+- the overall, capture and conversion efficiencies, and the absorbed and
+  available power;
+- the power resonance, the useful band and the band above its threshold;
+- the cantilevers' mass and the power per mass;
+- the collector's volume and the power density;
+- the largest root stress and strain, tip deflection, voltage and current.
+
+Nothing is folded into a score by the adapter. A weighted objective is the
+problem's own, with its weights stated there.
+*Verification:* `HarvesterOptimization.TheAdapterOffersTheDeviceAndItsFiguresOfMerit`.
+
+### RES-REH-031 — Constraints that reject with the reason
+
+**Stated limits.** A configuration may state:
+- the largest root stress or strain, tip deflection, voltage or current;
+- the smallest neck radius (a minimum feature) or layer thickness;
+- the largest collector volume;
+- the range the power resonance must lie in.
+
+In mode `constrain` they become one hard constraint every candidate must hold.
+In mode `report` every violating candidate is evaluated and flagged. They are
+never relaxed silently. Each violation is named in the candidate's details.
+
+**The model's validity** is always required: a cavity, neck and aperture small
+against the wavelength, and plane waves in a structure. A candidate outside it
+is not a prediction of the model and is rejected with the reason.
+*Verification:* `HarvesterOptimization.AnInvalidCandidateIsRejectedWithTheReason`.
+
+### RES-REH-032 — An optimum verified independently
+
+**Reproducible.** An optimum the engine finds is reproducible: the same problem
+gives the same optimum.
+
+**Verified.** It is checked against a separate calculation, which agrees with
+it: for the load, the direct load sweep with its refined optimum at the same
+power resonance.
+
+**Conflicting objectives.** These give a Pareto front of non-dominated designs,
+not one point. Power against the cantilevers' mass is one: a longer cantilever
+offers the cavity a larger face and weighs more.
+
+**A prediction.** An optimized design is a prediction of the reduced-order
+model, and every evaluation says so.
+*Verification:* `HarvesterOptimization.TheOptimumIsFoundAndAnIndependentSweepAgrees`, `-PowerAndMassConflictOnAParetoFront`.
+
+### RES-REH-033 — Robustness and sensitivity, not called robust at one point
+
+**Sensitivity** to a parameter is the framework's local sensitivity on the
+adapter's quantities.
+
+**Robustness** is the framework's robust evaluation with uncertain parameters
+bound by path (`harvester/<path>`):
+- material properties;
+- manufacturing tolerances;
+- damping;
+- the incident level (through a study of several levels);
+- the load;
+- the frequency of the source (as a range of operating frequencies).
+
+It reports the mean, the spread and the worst case of each objective. A design
+is called robust only from such an evaluation over a stated distribution or
+range, never from its nominal point. Deterministic and robust optima are reported
+as different results.
+*Verification:* `HarvesterOptimization.ARobustEvaluationIsNotTheNominalOne`.
+
+**A starting point.** The problem template `harvester.load-and-tuning`
+(Optimization panel, and the Energy Harvester workspace from
+REQ-CHAT-20261128-119) binds the load and, behind a Helmholtz resonator, the
+cavity's length of the project's first device. Its objective is the load
+power, scaled by the device's available power and stated in W. A project
+without a device is told so.
+*Verification:* `HarvesterOptimization.TheTemplateStartsFromTheProjectsDevice`.

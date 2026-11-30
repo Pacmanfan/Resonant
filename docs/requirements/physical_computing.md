@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..030`
+**Owner of:** `RES-PHC-001..042`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -388,3 +388,126 @@ latency and energy enter only when the benchmark states them with their source a
 complete; otherwise no speed or energy comparison is made. No claim of being faster, cheaper or more
 accurate is made from anything else.
 *Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` (an incomplete boundary makes no comparison), `ComputingBenchmark.TolerancesAndTheEnvironmentPropagateThroughTheModel` (the settling time against tau ln(1/tol); a complete boundary with stated digital figures).
+
+### RES-PHC-031 — Nonlinear networks as processing systems
+
+A device of the backend `mechanical.nonlinear-network` (REQ-CHAT-20261128-148) is the lumped
+mechanical network of its nodes, springs and dampers with polynomial springs
+(f = k1 x + k2 x^2 + k3 x^3 + k5 x^5; k1 may be negative: a snap-through element) as the
+polynomial-stiffness elements of `oscillators::NonlinearNetwork`. Its stable states and the
+barriers between them are found with `dynamics::findEquilibrium` and classified by their
+eigenvalues; a network with one stable state is refused for an operation that needs two.
+*Verification:* `ComputingNonlinear.TheSnapThroughElementHasTwoStatesABarrierAndASwitchingForce` (the wells +-sqrt(|k1|/k3), the saddle at the origin, the wells' eigenvalues -c/2m +- j sqrt(2|k1|/m - (c/2m)^2)).
+
+### RES-PHC-032 — Threshold and hysteretic memory
+
+A threshold operation applies a Hann force pulse of each input amplitude (the channel's unit)
+to the network at rest in its first state; the state it settles in is the output, against a
+digital threshold at the stated level. A hysteretic memory applies the pulses one after another
+from the state the previous one left, against a digital set-reset register with thresholds at
++-level. The run reports the agreement, the threshold the pulse actually realizes (by bisection)
+against the stated level, the equilibria and the energy ledger. A linear backend refuses these
+operations.
+*Verification:* `ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit`.
+
+### RES-PHC-033 — Characterization before use
+
+Before a nonlinear response is used for computation it is characterized: the quasi-static loop
+(a slow force ramp up, down and back) with its switching forces and hysteresis width, which
+approach the static switching force 2|k1|/3 sqrt(|k1|/3k3) of a symmetric double well; the
+pulse's realized threshold and its normalized sensitivity to every parameter; the switching
+probability against the pulse level under seeded force noise (deterministic away from the
+threshold, decided by the noise near it); and the state reached from a grid of initial
+displacements and velocities.
+*Verification:* `ComputingNonlinear.TheSnapThroughElementHasTwoStatesABarrierAndASwitchingForce` (the loop within 5 % of the static force; the threshold's sensitivities +3/2 to |k1| and -1/2 to k3).
+
+### RES-PHC-034 — Chaos told apart from a deterministic response
+
+Under a periodic drive the largest Lyapunov exponent is estimated from two neighbouring
+trajectories renormalized every drive period (velocities scaled by the drive's angular
+frequency). A positive exponent (above a hundredth of the drive frequency) is reported as
+chaotic with the prediction horizon ln(1e-2 / 1e-8) / lambda beyond which the response is not
+reproducible from its initial state; otherwise the response is deterministic.
+*Verification:* `ComputingNonlinear.ChaosIsToldApartFromADeterministicResponse` (the Duffing-Holmes oscillator x'' + 0.3 x' - x + x^3 = g cos 1.2 t: chaotic at g = 0.5, periodic at g = 0.2; Guckenheimer and Holmes).
+
+### RES-PHC-035 — No advantage from complexity
+
+A nonlinear result states its polynomial model's limits (a truncated expansion valid over the
+displacements it was derived for; no contact, no distributed modes) and claims a threshold or a
+memory only where the states, the loop and the noise test show them. No computational advantage
+is claimed because a response is nonlinear or complex.
+*Verification:* the characterization's statement and the operations' records (reduced-order, with their omitted effects).
+
+### RES-PHC-036 — Requests as one entry for every client
+
+Every computation of physical computing is a request of one kind - operation, benchmark,
+compare, topology, transition, characterize, field - with its fields, on an inline design or one
+kept in the project (REQ-CHAT-20261128-149). Unknown kinds and fields are refused. A result
+(format `resonant.physical-computing-result`) repeats its request and the design's content key.
+*Verification:* `ComputingRequests.EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused`.
+
+### RES-PHC-037 — Views from the result's own numbers
+
+The views of a result are plot data built from its numbers only (the application's line-plot
+model): the combined output with each input's part, the decoded value against the digital
+reference, requested and realized weights, the error; transfer magnitude and phase with the
+second-order reference and the peaks; the convolution against its digital counterpart; pulses and
+states; a transition's envelope with its markers; a nonlinear loop. A pipeline lists the
+operation's stages - input, physical field, network state, measured output, decoded result,
+digital reference, error - with the views of each. The wave field of a free-field configuration is
+computed on a plane by the acoustic field evaluator for the encoded inputs and handed to the
+visualization engine as a dataset; nothing is drawn that a solver did not produce.
+*Verification:* `ComputingRequests.ViewsComeFromTheResultAndTheFieldFromTheSolver`.
+
+### RES-PHC-038 — The service, the automation API and MCP
+
+PhysicalComputingService keeps designs in the project extension `physical-computing` (setting
+and deleting are single undoable steps; a stored design is valid), runs requests in the calling
+thread or as jobs with the existing progress and cancellation, returns a job's result and the
+views of a result. The methods are in the protobuf contract (documented), the Python client and
+MCP. No method substitutes a digital computation for a physical simulation: a request a backend
+does not execute is refused.
+*Verification:* `PhysicalComputingService.DesignsAreKeptRequestsRunAndJobsFinish`, `python/tests/test_physical_computing_api.py`.
+
+### RES-PHC-039 — The Physical Computing Studio
+
+The Physical Computing Studio (**Panels > Physical Computing Studio**) is the workspace: a design
+started from the catalog's example, validated with each issue's place, kept in the project and
+found again; requests of every kind run on it; the views of the result in the operation's order;
+the computation records of the physical and the digital parts; the provenance (content keys,
+configuration, request). It is one panel of the main window, with the help page
+`concepts.physical-computing`.
+*Verification:* `PhysicalComputingPanelTest.TheExampleIsValidatedRunAndDrawnFromItsOwnNumbers`, `PhysicalComputingPanelTest.ADesignIsKeptInTheProjectAndARefusedRequestShowsNothing`.
+
+### RES-PHC-040 — RAPN-1, the reference application
+
+RAPN-1, the Reconfigurable Acoustic Physical Processing Network (REQ-CHAT-20261128-150), is a
+design kept in `examples/computing/rapn-1.resonant`: four Helmholtz resonators (two open mouths
+driven by loudspeaker pressures, two closed cavities read by microphones) joined by three necks,
+with three configurations - all coupled, the neck to cavity 3 plugged, the neck to cavity 2
+lengthened by a sleeve - and three operations: band selection at cavity 2, cancellation of the
+second input against the first in cavity 2, and the frequency-response features of three cavities.
+Its dimensions are illustrative and labelled so; no RAPN-1 has been built or measured. The study
+runs from the file (a clean project state) and repeats exactly.
+*Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.
+
+### RES-PHC-041 — The study's results come from its runs
+
+The study runs every operation on every configuration and reports the headline, the operation's
+precision metric against its tolerance and whether the configuration realizes the operation;
+what changing the configuration changes (the band's centre moves when the sleeve lengthens the
+neck; plugging the neck to cavity 3 silences it and halves the resonances); for each configuration
+the operating frequency at which its two paths to cavity 2 come closest to cancelling, found from
+its realized transfer, and the cancellation there; and the answers to its questions, built from
+these numbers. Nothing is entered by hand.
+*Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.
+
+### RES-PHC-042 — The study's checks and measurement
+
+The study checks each open resonator's lumped resonance against the plane-wave stepped-duct model
+(an independent model of the same resonator; within 5 %), the time integration against the phasor
+solution of the same model, and the power balance of every harmonic run; and it measures the
+cancellation through the cavity microphones (the benchmark: repeatability, SNR, distinguishable
+levels, cost inside its stated boundary). It states its limits: a lumped acoustic model, modelled
+loudspeakers and microphones, and no full-wave model of the network's geometry.
+*Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.
