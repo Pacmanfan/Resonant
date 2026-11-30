@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1) — integrated wave-to-electrical conversion
 
-**Owner of:** `RES-REH-001..016`
+**Owner of:** `RES-REH-001..023`
 **Source:** REQ-CHAT-20261128-114 (Prompt 33, "Resonant Energy Harvester"; its stages are REQ-CHAT-20261128-115..122, which extend this document)
 **Refines:** `electric_bell.md` (the source, the layered cantilever, the transducer, the load network and the ledger are its stages, RES-BELL-002..015, -024..028), `energy_conversion.md` RES-CONV-001 (stages and ledgers), `adaptive_systems.md` RES-ADS-023 (REH-1A's baseline), `resonance.md` RES-RSN-006 (the Helmholtz resonator)
 **Decisions:** ADR-000276
@@ -306,3 +306,120 @@ they are ratios, may exceed one, and are not called efficiencies. They are
 unavailable, and the device says so, when the aperture's available power is not
 known.
 *Verification:* `EnergyHarvesterResponse.TheHelmholtzCollectorDeliversMoreThanTheBareFaceAndTheRatiosSayOfWhat`.
+
+## Structures, architected layers and designs compared (stage 3; REQ-CHAT-20261128-116)
+
+### RES-REH-017 — Acoustic structures in front of the collector
+
+The structure stage places a plane-wave channel between the wall and the
+collector. Its mouth opens flush in the wall, and the collector closes its end:
+the Helmholtz neck opens in its end wall, or the cantilever's face closes it.
+
+The kinds are two-ports of the existing acoustic models:
+- `duct`: a uniform rigid channel;
+- `horn`: conical, exponential or hyperbolic, Webster's equation, narrowing to
+  the collector;
+- `resonator-duct`: a channel loaded by Helmholtz side branches, a locally
+  resonant acoustic metamaterial. When its cells' cavities differ it is graded;
+- `layered`: fluid layers filling the channel, repeated.
+
+**The aperture.** The channel's mouth is the device's aperture. It meets twice
+the incident pressure and radiates as a baffled piston, so its available power
+is |p_b|² / (8 Re Z_piston) at any size of a mouth that carries a plane wave.
+
+**What is refused:**
+- a structure wider than a plane wave allows at the frequency (k a above 1.84)
+  is reported as outside the model;
+- a collector that does not fit the channel's end;
+- a structure in time;
+- kinds that are not implemented (refused by name).
+*Verification:* `HarvesterStructures.EachTwoPortIsTheAcousticModelsOwn` (the horn's two-port gives manipulators/Horn's throat impedance; the duct's and the horn's determinants are one), `-AStructureRefusesWhatItCannotRepresent`.
+
+### RES-REH-018 — Energy through the structure
+
+The structure stage of the chain balances three terms:
+- the power entering at its mouth;
+- the power leaving at its end;
+- what it dissipates.
+
+Each side branch's loss, ½ Re(1/Z_b) |p_b|², is computed at the branch from the
+pressure there, so the balance is a check. A lossless duct or horn passes the
+power on within rounding.
+
+The chain then has six stages: the aperture, the structure, the Helmholtz
+resonator (when there is one), the resonator, the transducer and the load. Every
+join compares independently computed numbers.
+*Verification:* `HarvesterStructures.TheSideBranchesLossesAreWhatTheStructureDoesNotPassOn`, `-EveryStageAndJoinBalancesThroughAStructure`.
+
+### RES-REH-019 — A calculated effect, not an assumed one
+
+Whether a structure raises the useful power is decided by the coupled solution,
+never by the field it concentrates:
+- a quarter-wave channel closed by the cantilever's face raises REH-1's useful
+  power several times;
+- a horn or a resonator duct in front of the Helmholtz resonator, without
+  retuning, can lower it.
+
+Each is reported against the same conventional reference, with the structure's
+geometry and materials.
+*Verification:* `HarvesterStructures.AQuarterWaveChannelMatchesTheFaceButAHornNeedsRetuning`.
+
+### RES-REH-020 — Graded layers resolved through the thickness
+
+A `graded` layer has two constituents whose volume fraction follows a power
+law through the thickness, from the lower face to the upper. It is resolved as N
+sublayers, each mixed at its mid-depth by a named method of matter/Mixing (Voigt,
+Reuss, Hill, or the mean of the Hashin-Shtrikman-Walpole bounds). The density is
+the exact volume average. This is an explicit discretization through the
+thickness, not a homogenization: the section's bending stiffness converges as N
+grows. The loss factor is stated with the layer, because no estimator gives it.
+A transducer layer is homogeneous.
+*Verification:* `HarvesterMaterials.AGradedLayerConvergesWithItsSublayersAndKeepsItsMass`.
+
+### RES-REH-021 — Lattice layers homogenized, within scale separation
+
+A `lattice` layer is a family of matter/Families at a stated relative density:
+- its Young's modulus comes from the family's stiffness scaling law along the
+  beam's axis;
+- its density is the solid's times the relative density;
+- its loss factor and Poisson ratio are stated.
+
+It is labelled homogenized, with the law's validity and the scale-separation
+condition (cells small against the layer's thickness and the beam's length).
+The following are refused:
+- cells larger than a fifth of the layer's thickness;
+- a family without a stiffness law.
+*Verification:* `HarvesterMaterials.ALatticeLayerIsHomogenizedByItsFamilysLawAndSaysSo`.
+
+### RES-REH-022 — Conventional against engineered designs
+
+A comparison takes designs under one incident wave in one medium; others are
+refused. Each design is solved at its own power resonance in a stated range.
+
+It reports, for each design:
+- the available power, the incident power on the aperture, the absorbed and the
+  mechanical power;
+- the transferred and the load's power;
+- the capture, conversion, delivery and overall efficiencies;
+- the useful band at a stated fraction of the peak power, and the total band
+  above it;
+- the cantilevers' mass and the peak root stress;
+- the useful energy over a stated interval;
+- every stage's fidelity, the largest stage residual and whether the chain is
+  verified.
+*Verification:* `HarvesterComparison.DesignsAreComparedUnderOneWaveWithTheSameOutputs`.
+
+### RES-REH-023 — Where a gain comes from
+
+The load's power factors exactly into five ratios:
+- availability: the aperture's available power;
+- collection: absorbed over available;
+- coupling: mechanical input over absorbed;
+- conversion: transferred over mechanical input;
+- delivery: load over transferred.
+
+A design's gain over the baseline is the product of its factors' ratios to the
+baseline's. The comparison names the factors that change by more than 10 % and
+attributes nothing else. A gain is never assigned to a component the
+decomposition does not isolate.
+*Verification:* `HarvesterComparison.TheGainsFactorsMultiplyToTheGainAndNameTheirStage`.

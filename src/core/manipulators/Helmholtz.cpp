@@ -183,6 +183,23 @@ Result<DuctResonance> steppedDuctResonance(const HelmholtzSpec& s)
     return d;
 }
 
+double helmholtzEffectiveLength(const HelmholtzSpec& spec) { return effectiveLength(spec); }
+double helmholtzRadiationResistance(const HelmholtzSpec& spec, double frequencyHz) { return radiationResistance(spec, frequencyHz); }
+double helmholtzViscousResistance(const HelmholtzSpec& spec, double frequencyHz) { return viscousResistance(spec, frequencyHz); }
+
+double connectorEffectiveLength(double radius, double length, double cavityRadiusA, double cavityRadiusB)
+{
+    const double corr = 8.0 / (3.0 * kPi) * radius;
+    auto end = [&](double R) { return R > 0.0 ? corr * std::max(0.0, 1.0 - 1.25 * radius / R) : corr; };
+    return length + end(cavityRadiusA) + end(cavityRadiusB);
+}
+
+double connectorViscousResistance(double radius, double effectiveLengthOfNeck, double frequencyHz, double density, double viscosity)
+{
+    const double w = 2.0 * kPi * frequencyHz;
+    return 2.0 * effectiveLengthOfNeck / (kPi * radius * radius * radius) * std::sqrt(w * density * viscosity / 2.0);
+}
+
 Result<oscillators::Network> coupledHelmholtz(const HelmholtzSpec& open, const HelmholtzSpec& closed, double ac, double lc)
 {
     using R = Result<oscillators::Network>;

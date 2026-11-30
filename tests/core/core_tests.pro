@@ -9,6 +9,8 @@ CONFIG -= qt app_bundle
 INCLUDEPATH += $$PWD/../../src/core $$PWD/../../src
 QMAKE_CXXFLAGS += -isystem $$PWD/../../third_party/googletest/include
 SOURCES += $$files($$PWD/*.cpp)
+# The runner contract of scripts/run_tests.py, shared with the other test program.
+HEADERS += $$PWD/../support/test_runner_contract.h
 
 LIBS += $$OUT_PWD/../../src/hardware/libresonant_hardware.a $$OUT_PWD/../../src/core/libresonant_core.a \
     $$OUT_PWD/../../third_party/libresonant_gtest.a -lpthread

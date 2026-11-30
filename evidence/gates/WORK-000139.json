@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000139",
+ "runs": [
+  {
+   "at": "2026-11-30T07:58:00.555719+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000139",
+   "request": "2026-11-28-part-x-advanced-analytical-vis-req-chat-20261128-022.md",
+   "request_id": "REQ-CHAT-20261128-022",
+   "request_fingerprint": "3843f89f7502a89a36cc4ceba13f246b5aafba3fb166691ef757aafe394ba8ac",
+   "request_code_paths": [
+    "src/app/FieldImageWidget.cpp",
+    "src/app/FieldImageWidget.h",
+    "src/core/visualization/Analytical.cpp",
+    "src/core/visualization/Analytical.h",
+    "tests/app/test_analytical_render.cpp",
+    "tests/core/test_visualization_analytical.cpp"
+   ],
+   "test_runs": [
+    "20261130T024514-641544",
+    "20261130T025748-808425"
+   ],
+   "evidence": [
+    "VER-000129"
+   ],
+   "head": "cf220663fa2c00f7dde612f979d097d6a012384f",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "70 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

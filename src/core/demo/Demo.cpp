@@ -626,6 +626,10 @@ json toJson(const DemoRun& r)
         out["tour"] = r.tour;
     if (!r.reproduction.empty())
         out["reproduction"] = r.reproduction;
+    if (!r.recording.empty())
+        out["recording"] = r.recording;
+    if (!r.package.empty())
+        out["package"] = r.package;
     return out;
 }
 

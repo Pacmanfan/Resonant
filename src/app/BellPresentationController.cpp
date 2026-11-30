@@ -1291,6 +1291,8 @@ void BellPresentationController::tick()
 {
     const double elapsed = static_cast<double>(clockTimer_.nsecsElapsed()) * 1e-9;
     clockTimer_.restart();
+    if (frameLocked_)
+        return;  // the recording's frames move it
     // The presentation follows the wall clock, which is also the recording's clock (each captured frame
     // is placed at the time it was taken), so a segment lasts as long as written whatever the frame rate.
     // Only a stall of the event loop longer than a second is not played back in one jump.

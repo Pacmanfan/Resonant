@@ -1,0 +1,170 @@
+{
+  "request_id": "REQ-CHAT-20261128-147",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:05-05:00",
+  "created_utc": "2026-11-28T17:31:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 10. Physical Computation Versus Digital Reference\n\nThis is one of the most important requirements of the milestone.\n\nEvery computational operation must have a defined reference implementation.\n\nWhere practical, compare:\n\n1. Analytical reference.\n2. Conventional digital numerical reference.\n3. Simulated physical-system output.\n4. Experimental physical-system output.\n\nNot every operation will have all four.\n\nRecord which references are available and why.\n\nDefine metrics appropriate to the operation:\n\n- Absolute error.\n- Relative error.\n- RMS error.\n- Normalized error.\n- Phase error.\n- Amplitude error.\n- Correlation coefficient.\n- Signal-to-noise ratio.\n- Repeatability.\n- Robustness to parameter variation.\n- Sensitivity to input perturbations.\n\nFor suitable operations, compare:\n\n- Accuracy.\n- Latency.\n- Throughput.\n- Energy consumption.\n- Physical size.\n- Hardware complexity.\n- Calibration burden.\n- Readout overhead.\n- Reconfiguration overhead.\n\nEnergy comparisons must include the complete system boundary.\n\nFor example, a physical filtering network must account for excitation, actuation where applicable, sensing, digitization, control, and supporting electronics.\n\nDo not compare the energy consumed by a physical resonator alone against the energy consumed by a complete digital processing system.\n\nDo not claim that physical computing is faster, more efficient, or more accurate without measurements or defensible calculations.\n\nProvide a benchmark report with explicit operating conditions and confidence or uncertainty information.\n\n---\n\n# 11. Noise, Precision, and Information Capacity\n\nEstablish a quantitative framework for information-processing reliability.\n\nInvestigate:\n\n- Input signal-to-noise ratio.\n- Output signal-to-noise ratio.\n- Channel crosstalk.\n- Dynamic range.\n- Phase noise.\n- Frequency drift.\n- Component tolerance.\n- Thermal variation.\n- Coupling variation.\n- Measurement repeatability.\n- Calibration sensitivity.\n\nWhere justified, estimate information capacity or distinguishable output states.\n\nDo not use theoretical channel capacity as a substitute for measured practical capacity.\n\nFor any reported number of distinguishable states, define the measurement resolution, noise model, decision criteria, and error probability.\n\nSupport Monte Carlo uncertainty propagation where the existing infrastructure allows it.\n\nAllow robustness analysis across manufacturing tolerances and environmental conditions.\n\n# 18. Numerical Integrity and Scientific Limitations\n\nPhysical computing can be especially sensitive to numerical errors.\n\nEstablish explicit checks for:\n\n- Solver convergence.\n- Time-step stability.\n- Frequency resolution.\n- Boundary-condition validity.\n- Mesh or spatial discretization.\n- Numerical dispersion.\n- Energy conservation.\n- Phase accuracy.\n- Coupling stability.\n- Transient settling.\n- Sampling and aliasing.\n\nA numerically computed transfer function must not be presented as a measured transfer function.\n\nA linear model must not be presented as validating nonlinear behavior.\n\nA reduced-order model must disclose omitted physical effects.\n\nWhere a solver cannot support a proposed operation, report the limitation and do not fabricate a result.\n\nUse fidelity labels consistently across the UI, reports, API, and Demo Studio.",
+  "file": "requests/inbox/2026-11-28-10-physical-computation-versus-req-chat-20261128-147.md",
+  "attachments": [],
+  "context": "Stage 5 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): Benchmarking and reliability: digital references, error metrics, noise, uncertainty, system boundaries. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "71ddb9c38124116bfca9093aa88fe9033f43eca3b121dc2c8c577fffacbd56dc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is one of the most important requirements of the milestone."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Latency."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Throughput",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Throughput."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Energy comparisons must include the complete system boundary."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a benchmark report with explicit operating conditions and confidence or uncertainty information."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish a quantitative framework for information-processing reliability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support Monte Carlo uncertainty propagation where the existing infrastructure allows it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allows",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support Monte Carlo uncertainty propagation where the existing infrastructure allows it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow robustness analysis across manufacturing tolerances and environmental conditions."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 6
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 16,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000125"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:58:17.142954+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000125",
+        "at": "2026-11-30T07:58:16.738938+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "82267b57e3ac16d3e70cbe62f607c0d743e5abbd718ac8b64b88255e37e5db36",
+        "test_runs": [
+          "20261130T023502-541219",
+          "20261130T025626-786683"
+        ]
+      }
+    ]
+  }
+}

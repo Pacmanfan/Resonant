@@ -1,0 +1,153 @@
+{
+  "request_id": "REQ-CHAT-20261128-020",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:12-05:00",
+  "created_utc": "2026-11-28T16:34:12+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VIII \u2014 WAVE AND PHASE VISUALIZATION\n\nDevelop dedicated visualization techniques for wave physics.\n\n## 8.1 Wavefronts\n\nSupport:\n\n- Propagating wavefront surfaces.\n- Phase fronts.\n- Amplitude envelopes.\n- Reflected waves.\n- Refracted waves.\n- Diffracted waves.\n- Standing waves.\n\n## 8.2 Phase visualization\n\nSupport cyclic phase color maps.\n\nAllow simultaneous visualization of:\n\n- Phase by hue.\n- Magnitude by brightness.\n- Amplitude by opacity.\n\nProvide phase wrapping controls.\n\n## 8.3 Interference\n\nProvide visualization of:\n\n- Constructive interference.\n- Destructive interference.\n- Standing-wave nodes.\n- Antinodes.\n- Spatial interference patterns.\n\n## 8.4 Wave propagation animation\n\nSupport:\n\n- Time-dependent wave propagation.\n- Frequency-domain phase animation.\n- Group and phase velocity visualization.\n- Wave packet propagation where supported.\n- Multiple frequency components.\n\nDo not infer group velocity from phase velocity or vice versa.",
+  "file": "requests/inbox/2026-11-28-part-viii-wave-and-phase-visua-req-chat-20261128-020.md",
+  "attachments": [],
+  "context": "Step 9 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Complex fields and wavefront visualization. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "1d52e4d675e1e849ffdee40115cbfc1f22d0618b0d3be7b12bb6b140ba67d6ef",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Develop",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Develop",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Develop dedicated visualization techniques for wave physics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support cyclic phase color maps."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow simultaneous visualization of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide phase wrapping controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide visualization of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 6
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000122"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:57:11.288054+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000122",
+        "at": "2026-11-30T07:57:09.623308+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "080148315aaeeca2b02e6347a2ad1a0f0b1899a9ab615569cd4c843031065941",
+        "test_runs": [
+          "20261130T024514-641544"
+        ]
+      }
+    ]
+  }
+}
