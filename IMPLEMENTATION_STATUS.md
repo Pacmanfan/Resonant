@@ -898,6 +898,21 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-173..180), wi
 | A result cache of the session keyed by the configured project, frequency scale, backend request and build; the origin of every result shown (RES-LWE-014) | Tested | in memory, at most four results (about 0.5 GB each at full resolution); nothing on disk, a new session calculates again |
 | Elastic waves, losses, a manufacturable microstructure, intensity vectors, video encoding in the application | Not implemented | stated in the document's limitations |
 
+## The Vibrational Matter Fabricator (Prompt 40) — `docs/requirements/matter_fabricator.md`, `docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md`
+
+Each row is added by the stage that delivers it (REQ-CHAT-20261129-004 is stage 1; the later stages are their own requests), with its category (1 to 5). Stage 1 is the audit, the fidelity levels and the plan: **nothing of the fabricator is computed yet.**
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit, fidelity levels, models and stage plan (RES-VMF-001..010, ADR-000293) | 2 | a document; it adds no capability |
+| Plate modes and forced response on rectangles | 1 | the existing ACM plate element (reused, Level 1) |
+| Plates of other outlines (circle, triangle, custom), grain transport and Chladni patterns | 5 | Missing: planned (stage 2); the plate element meshes axis-aligned rectangles only |
+| The singing bowl's water: surface waves, added mass, onset of nonlinearity | 5 | Missing: Resonant has no fluid dynamics; a reduced Level 2 model is planned (stage 3) |
+| Droplet ejection, wave breaking, surface fracture | 5 | Deferred (Level 3): needs a nonlinear free-surface solver; never drawn |
+| Acoustic radiation force, particle dynamics, trapping, assembly, VMA-1 | 5 | Missing: planned (stages 4, 5); the phased-array pressure and velocity fields exist (Level 1) |
+| Consolidation of an assembled structure | 5 | Deferred: research-only in the frame of Prompt 41 (ADR-000287); arrangements are temporary |
+| Matter Fabricator Studio, Demo W | 5 | Missing: planned (stages 8, 9) |
+
 ## Universal scientific visualization (Prompt 28) — `docs/requirements/visualization.md`, `docs/visualization/`
 
 Each technique is recorded in one of the four states the prompt asks for:
