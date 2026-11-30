@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..014`
+**Owner of:** `RES-PGM-001..026`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -229,3 +229,180 @@ connections are springs and dampers, contact and controlled connections are
 refused as non-linear), so switching a connection changes the network the
 oscillator solvers analyse.
 *Verification:* `ProgrammableGeometry.EachConnectionStateHasItsMechanicalElement`, `ProgrammableGeometry.SwitchingAConnectionConservesMomentumAndAccountsForEnergy` (two latched bodies against their momentum and kinetic energies), `ProgrammableGeometry.AResonatorNetworkChangesWithItsConnections` (uncoupled f0, coupled f0 and sqrt((k + 2 kc)/m)/2 pi, locked one coordinate of mass 2m).
+
+### RES-PGM-015 — Actuators
+
+An actuator mechanism states its characteristic in its parameters - none is
+assumed: a linear drive (force N, speed m/s, acceleration m/s^2) for a
+prismatic joint, a rotary drive (torque N m, speed rad/s, acceleration
+rad/s^2) for a revolute joint, or a switch (switching time and energy) for
+connections and material states; with the efficiency when motoring, the
+fraction of braking power regenerated, holding and standby power, a
+continuous (thermal) force rating, a time constant and backlash. A missing or
+out-of-range value is refused. The command behaviour is the control module's
+actuator model (Milestone 34): the joint's range as saturation, the speed
+limit as the rate limit, the lag and the backlash. A manual mechanism is an
+operator's hand and a material mechanism a stated stimulus: their changes are
+idealized and marked so.
+*Verification:* `ProgrammableTransitions.AnActuatorStatesItsLimitsOrIsRefused`.
+
+### RES-PGM-016 — Transition planning
+
+A transition between two valid states is planned as physical actions:
+connections that end less engaged are released and material states change
+first (each in its mechanism's switching time, one item at a time per
+mechanism); the driven joints then move along trapezoidal velocity profiles
+(triangular when the stroke is too short) within each actuator's speed and
+acceleration limits, synchronized to finish together or one after another;
+connections that end more engaged are engaged and components put in or out of
+service last. A passive joint is never commanded: it moves through its closed
+loop or the plan is refused. Manual motions are linear over the phase and
+idealized: simulated, such a transition is kinematic - its path only, with no
+force, work or energy claimed for it. The plan gives the commanded state at
+every time; it never jumps.
+*Verification:* `ProgrammableTransitions.APlanIsTimedFromTheActuatorsLimitsAndSequencesItsSwitches` (0.1 m at 0.2 m/s and 1 m/s^2: 0.7 s; 0.02 m: 2 sqrt(d/a); a manual motion kinematic, without energy).
+
+### RES-PGM-017 — Transition mechanics and energy
+
+The transition's motion is the command through each actuator's model; passive
+joints follow the closed loops at every sample. The components are rigid
+bodies with their mass properties; the generalized forces follow Lagrange's
+equations - d/dt(M qdot) - dT/dq + dV/dq + friction - with gravity and the
+compliant connections in V, Coulomb and viscous joint friction and connection
+damping, projected onto the driven joints through the constraint Jacobian of
+closed loops. Each actuator's force or torque, speed, acceleration, power,
+work (motoring and braking), electrical energy (motoring / efficiency plus
+holding power), recovered energy and drive loss are reported; the balance
+actuator work = dT + dV_gravity + dV_elastic + friction + damping closes to
+the differencing error, reported as the residual. The energy stored in the
+new configuration and the energy dissipated in the transition are kept apart.
+*Verification:* `ProgrammableTransitions.TheForcesAndWorkOfAHorizontalMoveFollowFrictionAndInertia` (peak m a + F_c, work F_c d, motoring and braking energies of the trapezoid), `ProgrammableTransitions.LiftingWorksAgainstGravityAndAWeakActuatorCannotReachTheTarget` (m g d), `ProgrammableTransitions.ARotaryDriveLiftsAnArmByItsPotentialEnergy` (m g L, the starting torque m g L + I alpha), `ProgrammableTransitions.AFourBarTransitionClosesItsEnergyBalance` (the potential change from the Freudenstein angles).
+
+### RES-PGM-018 — Transition feasibility
+
+A target is reachable only when the motion stays within every actuator's
+force or torque, speed, acceleration and continuous rating, within the joint
+limits, free of interference along the path actually followed (checked
+between its samples), without straining a connection held rigid during the
+motion, with every passive joint of an open chain held by its friction, and
+when the actuators settle on the target within a time-out; otherwise every
+reason is reported and the structure is not moved. A feasible transition
+moves the structure (its record keeps the fidelity, duration and energy); a
+result cannot be performed from another state than its start.
+*Verification:* `ProgrammableTransitions.LiftingWorksAgainstGravityAndAWeakActuatorCannotReachTheTarget`, `ProgrammableTransitions.ALatchedPairCannotBeMovedAndASettledLatchEngagesWithoutImpact`.
+
+### RES-PGM-019 — Reconfiguration as a dynamic process
+
+The state is tracked through the transition at every sample. Engagements wait
+until the actuators have settled on the target, so a latch engages without
+relative velocity; a switch at an instant applies the switching rules of
+RES-PGM-014 to the sampled extension and relative velocity, with its impact
+loss and stated switching energy. A base on compliant mounts is rigid in the
+transition's dynamics; its response to the drives' reactions is computed
+afterwards on the lumped network of the moving state - a staged, one-way
+approximation, labelled - with its peak displacement and the vibration energy
+left after the transition. Elastic deformation of the components and
+time-dependent wave fields during the transition are not modelled and are
+stated.
+*Verification:* `ProgrammableTransitions.ALaggingActuatorDelaysTheEngagementUntilItSettles`, `ProgrammableTransitions.AMountedBaseRingsUnderTheDrivesReaction` (between F / k and twice it for the step of the drive's reaction).
+
+### RES-PGM-020 — Transition scheduling
+
+Transitions are triggered at a time, by a named signal - a measured
+condition, a resonance estimate, a controller output, an available energy -
+inside or outside a threshold or band for a hold time, or by a user command,
+from a stated configuration with a priority. The scheduler starts only a
+transition the transition model finds feasible (with its duration), one at a
+time, after a minimum dwell; a fault or shutdown of the control module's
+safety monitor sends the structure to its fallback configuration and holds
+every other transition. Refusals are recorded with their reason. The
+scheduler is logic over recorded signals and drives no hardware.
+*Verification:* `ProgrammableTransitions.TheSchedulerFiresOnSignalsCommandsAndTimeWithinItsLimits`, `ProgrammableTransitions.AVersionTwoDocumentGainsJointFriction` (schema version 3).
+
+### RES-PGM-021 — Frame models of configurations
+
+Each configuration of a programmable structure is assembled independently
+into a finite-element frame model of the mechanics domain: beam components
+are Euler-Bernoulli frame elements (section from their stated parameters or
+their shape: solid circle, solid rectangle with Roark's torsion constant;
+material from the library, the material state's when it has one); fixed and
+driven joints and rigid connections are rigid junctions (an actuator holds
+its joint); passive revolute joints are hinges that release the child
+member's end rotation about the joint axis (a section axis); compliant
+connections are discrete springs; joints and connections to the ground are
+supports; other components with mass are point masses at the node they are
+rigidly attached to, or have their own node on their compliant connections
+(a resonator on the structure). Contact and controlled connections, free
+sliders, hinges about other axes and junctions away from a member's node are
+refused with the reason. The frame model of the mechanics domain gains end
+releases (static condensation), concentrated masses, discrete springs and
+internal forces (reactions), additively.
+*Verification:* `FrameReleases.APinJointedTrussCarriesAxialForcesOnly` (N = -P / (2 sin t), the apex deflection P L / (2 E A sin^2 t), the reactions P / 2), `FrameReleases.ATipSpringAndATipMassAreDiscreteElementsOfTheFrame` (P / (k + 3 E I / L^3); the Rayleigh fundamental with a tip mass), `ProgrammableMechanics.EachConfigurationIsAssembledFromItsOwnConnections`.
+
+### RES-PGM-022 — Configuration-dependent structural response and buckling
+
+For a load case (point loads on components, self weight) a configuration
+gives its static displacement, compliance and strain energy, each member's
+largest stress (axial and bending at the extreme fibre), axial force and
+strain energy, the reactions at its supports, its natural frequencies, the
+forced response at a monitored point (modal superposition with a damping
+ratio) and its linear buckling load factor from the consistent geometric
+stiffness of the members' axial forces. Buckling is a bifurcation analysis:
+imperfections, plasticity and post-buckling are not modelled.
+*Verification:* `FrameReleases.ColumnsBuckleAtTheEulerLoads` (pi^2 E I / (4 L^2), pi^2 E I / L^2, braced 4 pi^2 E I / L^2), `ProgrammableMechanics.TheForcedResponseTendsToTheStaticOneAtLowFrequency`, `ProgrammableMechanics.ColumnBucklingOfTheFrameDependsOnTheConfiguration`.
+
+### RES-PGM-023 — Load paths and structural validity
+
+The same load case is evaluated on several configurations, each assembled
+and checked on its own; the comparison names the best valid configuration by
+a criterion - stiffness (the load over the displacement at a monitored point),
+stress (the largest utilization against the members' stated allowable
+stresses, or the largest stress) or efficiency (stiffness per mass) - with
+the reading of every configuration and the reason one is not valid. A
+configuration is valid for a load case only when it carries it (not a
+mechanism, every body supported), no member exceeds its stated allowable
+stress and the load case times the required factor does not buckle it; a
+member without a stated allowable stress is reported, not assessed. Validity
+for one load case says nothing of another.
+*Verification:* `ProgrammableMechanics.TheBraceChangesTheLoadPathAndTheComparisonSaysWhy` (equilibrium of the reactions; the brace carrying about P / cos 45 deg; the braced frame more than ten times stiffer), `ProgrammableMechanics.AStructureThatCannotCarryTheLoadIsReportedAndContactIsNotLinear`.
+
+### RES-PGM-024 — Material-state changes and effective properties
+
+Geometric, topological and material-state reconfigurations are different
+mechanisms: a component's material state selects the library material its
+analyses use, with the mechanism that changes it, and changes its stiffness
+and mass without moving anything. The effective properties of a
+configuration are those of the finite structure: its stiffness at a
+monitored point, its mass, its stiffness per mass and its mass over the
+components' bounding box; no homogenization is performed and none is
+claimed.
+*Verification:* `ProgrammableMechanics.AMaterialStateChangesTheStiffnessNotTheGeometry`.
+
+### RES-PGM-025 — Manufacturing constraints, tolerance and wear
+
+A design that is geometrically valid (every saved configuration a physical
+configuration) is checked against the manufacturing constraints the designer
+states: a process from the architected-matter catalog, a minimum feature
+size, a minimum clearance between parts in every configuration; the joint
+tolerance's effect on each component's position (Monte Carlo over the
+configurations, a stated uniform tolerance per joint); the assembly order of
+the joint tree; the material pairs meeting at joints and connections; and the
+wear-sensitive interfaces (moving joints, switchable connections) with the
+cycles of the recorded history. Joint accessibility, assembly feasibility,
+actuator placement, material compatibility and service life are reported not
+assessed (no fatigue or wear model: a cycle count is not a life). The report
+says "yes", "no" or "not assessed" - a valid geometry is not called
+manufacturable without its constraints.
+*Verification:* `ProgrammableMechanics.ManufacturingSeparatesAValidDesignFromAManufacturableOne`.
+
+### RES-PGM-026 — Export of configurations
+
+A configuration is exported as its components' closed, outward, faceted
+solids at their world poses, named "<component>@<configuration>" with their
+kind, material and service in the description (STEP AP214 or STL through the
+existing writer), with the assembly document beside it (components, joints,
+connections, constraints, mechanisms, configurations, the design and geometry
+revisions). What the CAD format does not carry - assembly relationships,
+joint definitions, other configurations, dynamic behaviour, the faceting of
+curved shapes - is listed with the export.
+*Verification:* `ProgrammableMechanics.AConfigurationIsExportedWithItsComponentsAndWhatTheFormatLoses` (closed surfaces with the shapes' volumes).

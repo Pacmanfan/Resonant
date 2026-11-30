@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261129-013",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "HIGH",
+  "created": "2026-11-29T23:10:22-05:00",
+  "created_utc": "2026-11-30T04:10:22+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "How should CMake be verified? Owner's answer: Periodic on master - per ticket: qmake build, core and GUI suites; the CMake build and tests run on master every 2 hours and before any release; a CMake-only break is caught within about 2 hours and fixed as a bug ticket.",
+  "file": "requests/inbox/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md",
+  "attachments": [],
+  "context": "Owner decision of 2026-11-30 (asked by the lead with the numbers: each ticket's t2 took about 25 minutes, about 17 of them the exclusive, never-cached cmake/build_and_ctest group; two t2 slots cap throughput at about 4-5 tickets an hour). Change scripts/test_manifest.json so cmake/build_and_ctest leaves t2 (runs in t3 and as a periodic master check), record the decision in an ADR, update the process documentation that says t2 includes the CMake build, and keep qmake support alongside CMake (CMake stays verified, periodically and before release).",
+  "text_sha256": "0121b0187ef2243fe326a6f109aa42510f6e6729190f0268d2f7b05d589be310",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "BUG",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests BUG: request statement is framed as bug: bug, fixed)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fixed",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Owner's answer: Periodic on master - per ticket: qmake build, core and GUI suites; the CMake build and tests run on master every 2 hours and before any release; a CMake-only break is caught within abo"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "bug",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Owner's answer: Periodic on master - per ticket: qmake build, core and GUI suites; the CMake build and tests run on master every 2 hours and before any release; a CMake-only break is caught within abo"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000106"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "367f4f6949733f0a4aa88dfd5b1fd6bec7a19382",
+      "at": "2026-11-30T04:47:12.063120+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "docs/decisions/ADR-000204-technology-stack-and-dual-build-system.md",
+        "docs/decisions/ADR-000277-cmake-verified-periodically-on-master.md",
+        "docs/decisions/decisions.txt",
+        "docs/requirements/application_foundation.md",
+        "requests/processing/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.json",
+        "requests/processing/2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md",
+        "work/active/WORK-000106-cmake-verified-periodically-on-master-no.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T05:09:20.294076+00:00",
+    "by": "agent-dev-20261129231049-54b815",
+    "gates": [
+      {
+        "work": "WORK-000106",
+        "at": "2026-11-30T05:09:09.985541+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b19d309265d228f53b6abc05fea6dd86d20a671a5180c2462457d044f4d76011",
+        "test_runs": [
+          "20261130T000429-3214919"
+        ]
+      }
+    ]
+  }
+}

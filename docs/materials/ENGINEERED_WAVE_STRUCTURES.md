@@ -487,6 +487,51 @@ across the supercell's `k_y` - the coupling of adjacent guides, which the
 tests show falling by a factor of about 4.5 for every two rows of cladding.
 Leakage through a finite cladding and propagation loss are not modelled.
 
+### Energy of a full-wave run (`fdtd/FdtdGrid.h`, `fdtd/StructureExperiment.h`)
+
+The solver audits the energy of a box of cells step by step. The audit is
+the discrete form of
+
+    d/dt (energy in the box) = work of the sources inside
+                               - flux out through the box's faces
+                               - power absorbed by the fluids inside
+                               - power taken by lumped resonators inside,
+
+derived from the scheme: with `P = (p(t) + p(t + dt)) / 2` the pressure of
+the cell inside a face and `v` the face's normal velocity at `t + dt/2`, the
+energy leaving through the face in one step is exactly `dt * area * v * P`,
+when the energy of the box is the potential energy of its cells plus the
+kinetic energy of the faces between two of its cells. Absorption and source
+work have equally exact per-cell forms. The balance therefore closes to
+rounding (relative residuals near 1e-15 in the tests), and a residual above
+that points at an error, not at the grid.
+
+For a finite structure the plane-wave experiment audits the box between its
+two measuring planes, in the run with the structure and in the run of the
+empty duct:
+
+| Term | From |
+|---|---|
+| incident | what entered the empty duct's box through its front face |
+| reflected | incident minus the net inflow through the front face with the structure |
+| transmitted | what left through the rear face, in every scattering order |
+| absorbed | the attenuation of the fluids in the box |
+| into resonators | what the lumped resonators took: stored plus dissipated |
+| stored | the field energy in the box when the run ended |
+| residual | what the audit leaves unexplained |
+
+`incident = reflected + transmitted + absorbed + into resonators + stored`
+up to the residual. The split of the front face's flux into incident and
+reflected energy takes the incident energy from the empty duct: that is the
+one assumption of the table, and it is stated with the result.
+
+Apparent attenuation is not booked as absorption by default. A stop band of
+a lossless structure shows as reflected energy; an attenuating layer as
+absorbed energy; the loss of a resonator's resistance in the resonator.
+
+The audit is also given as a ledger of the accounting framework and through
+the analysis `acoustic.structure-transmission`.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

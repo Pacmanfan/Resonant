@@ -278,6 +278,8 @@ ValidationReport validateDesign(const Structure& s)
                 error(j.id, "a moving joint needs a non-zero axis");
             if (!std::isfinite(j.lower) || !std::isfinite(j.upper) || !(j.lower <= j.upper))
                 error(j.id, "the limits must be finite with lower <= upper");
+            if (!std::isfinite(j.friction) || j.friction < 0 || !std::isfinite(j.damping) || j.damping < 0)
+                error(j.id, "friction and damping are finite and not negative");
         }
         mechanismExists(j.id, j.mechanism);
         if (const Mechanism* m = j.mechanism.empty() ? nullptr : s.mechanism(j.mechanism); m && m->kind == MechanismKind::Material)

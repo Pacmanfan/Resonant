@@ -178,3 +178,25 @@ A conduction problem with a grain-boundary resistance feeds the
 homogenization, so the microstructure changes the continuum conductivity.
 *Verification:* `Microstructure.GrainBoundariesAreCountedAndResistInSeries`, `-PorosityInclusionsAndDefectsAreReported`.
 
+### RES-MSC-018 — What a voxel model resolves, and its local fields
+
+A voxel model of a microstructure reports what it resolves:
+- the dimensions it holds and the size of its voxels;
+- for each phase, its thickness (the mean, over the phase's voxels, of the
+  shortest chord through each voxel along the axes), the same in voxels, the
+  smallest thickness and the share of its voxels thinner than the requirement;
+- the interfaces between phases, with their area;
+- whether each phase, and the model, is resolved.
+
+A phase counts as resolved when its thickness is at least a stated number of
+voxels (four by default: trilinear elements need about that many across a
+member to carry a gradient or to bend without locking). A model with a phase
+below that is reported as under-resolved, with the phase and its thickness; it
+is never called resolved. The limitations of a voxel model are part of every
+report: staircase surfaces, piecewise trilinear fields whose peaks at corners
+do not converge, nothing below the voxel edge.
+
+The local fields of a periodic cell under a macroscopic gradient are given
+per voxel (the mean gradient and the flux), with the largest flux and where
+it is. Their averages are the macroscopic gradient and the effective flux.
+*Verification:* `MicrostructureResolution.ALayeredCellReportsItsDimensionsThicknessesAndInterfaces`, `-AStrutLatticeIsResolvedOnlyWithEnoughVoxelsAcrossItsStruts`, `-TheLocalFieldsOfALaminateAreTheSeriesAndParallelFields`, `-TheFieldInsideASphereApproachesTheMaxwellValueAsTheVoxelsShrink`.

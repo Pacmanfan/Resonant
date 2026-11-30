@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261129-015",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "HIGH",
+  "created": "2026-11-29T23:59:12-05:00",
+  "created_utc": "2026-11-30T04:59:12+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "On master the CMake suite's CTest app run fails PythonUiTest.TheScriptEditorRunsScriptsAndSelectionsAndPointsAtErrors when run from the main checkout: test_python_console.cpp:170 expects ScriptEditor::userScriptDirectory() not to contain the source directory, and it does (Actual: true).",
+  "file": "requests/inbox/2026-11-29-on-master-the-cmake-suite-s-ct-req-chat-20261129-015.md",
+  "attachments": [],
+  "context": "Seen in the lead's t2 run 20261129T232225-2709120 (main checkout, master after REQ-CHAT-20261129-012, 143e892): cmake/build_and_ctest exit 8, the single failure above; core/unit (1306) and the rest pass. REQ-012 moved the CTest profile out of the source tree with mktemp in TMPDIR; run_tests.py's isolated_env sets TMPDIR per job. Check what userScriptDirectory() resolves to under tools/verify_cmake_build.sh in the main checkout (source dir /home/dev/Resonant is also a string prefix of /home/dev/Resonant-worktrees/... and other sibling folders; the CTest working directory is inside the source tree), fix the cause, and add a check. With REQ-CHAT-20261129-013 the cmake group moves to t3 and a periodic master run, which must pass.",
+  "text_sha256": "57c6d5f14e75fed89313cb1e9e1f9f7ecb93c06b8cdc16ba5010da17e93118af",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: fails",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "On master the CMake suite's CTest app run fails PythonUiTest.TheScriptEditorRunsScriptsAndSelectionsAndPointsAtErrors when run from the main checkout: test_python_console.cpp:170 expects ScriptEditor:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000112"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T05:48:03.217520+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000112",
+        "at": "2026-11-30T05:48:02.713712+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6c2639bf086dd70d40e7747fe05ba2af5ffa562b3317d58e9713e7772a75d861",
+        "test_runs": [
+          "20261130T002021-3372631"
+        ]
+      }
+    ]
+  }
+}

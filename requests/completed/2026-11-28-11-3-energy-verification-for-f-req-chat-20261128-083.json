@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261128-083",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:04-05:00",
+  "created_utc": "2026-11-28T16:39:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 11.3 Energy verification\n\nFor finite structures, calculate energy flow and the relevant reflected, transmitted, absorbed, and stored terms.\n\nVerify the energy balance for the selected physical model.\n\nDo not assume that all apparent attenuation is absorption. It may represent reflection, scattering, or energy outside the measurement boundary.",
+  "file": "requests/inbox/2026-11-28-11-3-energy-verification-for-f-req-chat-20261128-083.md",
+  "attachments": [],
+  "context": "Step 10 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Energy-flow and transmission analysis. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "c11963a178ecbf4e003260acc09fa1e50cab959b7c536ac2c544d79068a73300",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "REFACTOR",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests REFACTOR: no framing in the request statement; body suggests refactor: boundary)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "REFACTOR",
+        "where": "body",
+        "phrase": "boundary",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It may represent reflection, scattering, or energy outside the measurement boundary."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000100"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T04:45:23.850583+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000100",
+        "at": "2026-11-30T04:45:23.494769+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b7d735891b6367185c35d9adc8e37de2f7215014c1c46d6b8f271c3c6949bb26",
+        "test_runs": [
+          "20261129T231701-2519732"
+        ]
+      }
+    ]
+  }
+}

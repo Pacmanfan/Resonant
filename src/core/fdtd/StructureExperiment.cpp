@@ -58,9 +58,20 @@ Status PlaneWaveOptions::validate() const
     return Status::success();
 }
 
+nlohmann::json PlaneWaveEnergy::toJson() const
+{
+    return {{"available", available}, {"unit", "J/m"}, {"incident", incident}, {"reflected", reflected}, {"transmitted", transmitted},
+            {"absorbed", absorbed}, {"intoResonators", intoResonators}, {"resonatorStored", resonatorStored},
+            {"resonatorDissipated", resonatorDissipated}, {"stored", stored}, {"sideWalls", sideWalls}, {"residual", residual},
+            {"largestResidual", largestResidual}, {"emptyDuctLoss", emptyDuctLoss},
+            {"fractions", {{"reflected", fraction(reflected)}, {"transmitted", fraction(transmitted)}, {"absorbed", fraction(absorbed)},
+                           {"intoResonators", fraction(intoResonators)}, {"stored", fraction(stored)}, {"residual", fraction(residual)}}}};
+}
+
 nlohmann::json PlaneWaveSpectrum::toJson() const
 {
     return {{"frequenciesHz", frequenciesHz}, {"reflectedPower", reflectedPower}, {"transmittedPower", transmittedPower}, {"remainder", remainder},
+            {"incidentPower", incidentPower}, {"energy", energy.toJson()},
             {"crossModeCutoffHz", crossModeCutoffHz}, {"mirrorWalls", mirrorWalls}, {"residualEnergyFraction", residualEnergyFraction},
             {"grid", {{"nx", nx}, {"ny", ny}, {"dx", dx}, {"dt", dt}, {"steps", steps}, {"duration", duration}, {"durationBasis", durationBasis},
                       {"structureFirstCell", structureFirstCell}, {"structureLastCell", structureLastCell}, {"sourcePlane", sourcePlane},
@@ -222,6 +233,15 @@ Result<PlaneWaveSpectrum> planeWaveResponse(const metastructure::Assembly& reque
             list.erase(std::remove_if(list.begin(), list.end(), [](const std::string& s) { return s.find("embedded lumped resonators") == 0; }), list.end());
         }
     }
+    const bool audit = options.energyBalance && options.compute.backend == compute::ComputeBackend::Cpu;
+    if (audit) {
+        // The box between the two measuring planes, over the whole cross-section.
+        const EnergyBox box{"between the measuring planes", out.upstreamPlane, out.downstreamPlane + 1, 0, out.ny, 0, 1};
+        reference.energyBoxes = {box};
+        with.energyBoxes = {box};
+    } else if (options.energyBalance) {
+        out.warnings.push_back("the energy balance needs the CPU backend: it was not computed");
+    }
     RunOutput a, b;
     if (RunEnd end = run(reference, a, context); end.kind != RunEnd::Kind::Completed)
         return R::failure("the run of the empty duct did not complete: " + end.message);
@@ -242,6 +262,7 @@ Result<PlaneWaveSpectrum> planeWaveResponse(const metastructure::Assembly& reque
     }
     for (size_t n = 0; n < out.frequenciesHz.size(); ++n) {
         const double f = out.frequenciesHz[n];
+        out.incidentPower.push_back(std::norm(incident[n] / peakIncident));
         if (std::abs(incident[n]) < 0.01 * peakIncident)
             out.warnings.push_back(std::to_string(f) + " Hz carries less than 1 % of the pulse's strongest requested component: its ratios are noisy");
         const Complex r = component(reflected, out.dt, f) / incident[n];
@@ -251,6 +272,29 @@ Result<PlaneWaveSpectrum> planeWaveResponse(const metastructure::Assembly& reque
         out.reflectedPower.push_back(std::norm(r));
         out.transmittedPower.push_back(std::norm(t));
         out.remainder.push_back(1.0 - std::norm(r) - std::norm(t));
+    }
+    if (audit && !a.energyBoxes.empty() && !b.energyBoxes.empty()) {
+        const EnergyAudit& emptyDuct = a.energyBoxes[0].audit;
+        const EnergyAudit& withStructure = b.energyBoxes[0].audit;
+        PlaneWaveEnergy& e = out.energy;
+        e.available = true;
+        // What entered the empty duct's box through its front face is the incident energy.
+        e.incident = -emptyDuct.outflow[XMin];
+        e.emptyDuctLoss = e.incident - emptyDuct.outflow[XMax] - a.energyBoxes[0].finalStored;
+        e.reflected = e.incident + withStructure.outflow[XMin];  // the front face's net outflow is reflected - incident
+        e.transmitted = withStructure.outflow[XMax];
+        e.sideWalls = withStructure.outflow[YMin] + withStructure.outflow[YMax];
+        e.absorbed = withStructure.absorbed;
+        e.intoResonators = withStructure.intoResonators;
+        for (double v : b.resonatorEnergy)
+            e.resonatorStored += v;
+        for (double v : b.resonatorDissipated)
+            e.resonatorDissipated += v;
+        e.stored = b.energyBoxes[0].finalStored;
+        e.residual = withStructure.residual(e.stored);
+        e.largestResidual = b.energyBoxes[0].largestResidual;
+        if (e.incident > 0.0 && std::abs(e.residual) > 1e-6 * e.incident)
+            out.warnings.push_back("the energy audit leaves " + std::to_string(e.residual / e.incident) + " of the incident energy unexplained");
     }
     const double peakEnergy = b.energy.empty() ? 0.0 : *std::max_element(b.energy.begin(), b.energy.end());
     out.residualEnergyFraction = peakEnergy > 0.0 ? b.energy.back() / peakEnergy : 0.0;

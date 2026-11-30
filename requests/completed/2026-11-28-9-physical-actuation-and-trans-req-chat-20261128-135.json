@@ -1,0 +1,153 @@
+{
+  "request_id": "REQ-CHAT-20261128-135",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:35-05:00",
+  "created_utc": "2026-11-28T16:53:35+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 9. Physical actuation and transition mechanics\n\nIntegrate the actuator architecture from Milestone 34.\n\nA programmable structure needs a physical mechanism to change its state.\n\nSupport actuator models appropriate to the available physics.\n\nPotential mechanisms include:\n\n- Linear actuators.\n- Rotary actuators.\n- Piezoelectric actuators.\n- Electromagnetic actuators where supported.\n- Shape-memory material models where supported.\n- Mechanical locking mechanisms.\n- Controlled preload systems.\n- Motor-driven mechanisms.\n\nEach actuator must expose:\n\n- Input.\n- Output force or torque.\n- Travel or rotation range.\n- Speed.\n- Acceleration limits.\n- Power consumption.\n- Efficiency.\n- Mechanical constraints.\n- Thermal or electrical limits where modeled.\n- Failure and saturation behavior where supported.\n\nDo not model an actuator as an instantaneous position change unless the simulation explicitly identifies that as an idealized assumption.\n\n## 9.1 Transition energy\n\nCalculate the work required to change configurations.\n\nInclude:\n\n- Actuator work.\n- Mechanical losses.\n- Friction where modeled.\n- Elastic energy changes.\n- Gravitational potential changes where relevant.\n- Electrical energy consumed.\n- Energy recovered during transitions where the model supports regeneration.\n\nDistinguish between energy stored in the new configuration and energy dissipated during the transition.\n\nA structure that requires energy to reconfigure must account for that energy.\n\n## 9.2 Transition feasibility\n\nDetermine whether the target configuration is physically reachable under actuator limits.\n\nCheck:\n\n- Required force.\n- Required torque.\n- Required displacement.\n- Required time.\n- Collision constraints.\n- Joint limits.\n- Structural limits.\n- Actuator saturation.\n\nIf a target configuration is unreachable, report why.\n\n---\n\n# 10. Reconfiguration as a dynamic process\n\nImplement a staged capability for simulating the transition itself.\n\nA configuration transition may involve:\n\n- Moving components.\n- Changing contact conditions.\n- Engaging or disengaging connections.\n- Changing boundary conditions.\n- Changing internal mass positions.\n- Changing stiffness or damping.\n- Reconfiguring wave paths.\n\nWhere supported, simulate the transition as a time-dependent physical process.\n\nTrack the structure's state throughout the transition.\n\nDo not assume the system instantly reaches its new steady-state response.\n\n## 10.1 Transient effects\n\nInvestigate the physical consequences of reconfiguration:\n\n- Transient vibration.\n- Mechanical shock.\n- Excitation of structural modes.\n- Transient wave generation.\n- Energy redistribution.\n- Contact impacts.\n- Resonance changes.\n- Temporary loss of structural stability.\n\nWhere a complete transition simulation is unavailable, use a documented staged approximation.\n\n## 10.2 Transition scheduling\n\nAllow transitions to be scheduled or triggered based on:\n\n- Time.\n- Measured environmental conditions.\n- Resonance estimates.\n- Controller outputs.\n- Energy thresholds.\n- User commands.\n\nUse the existing automation and control architecture.\n\nThe transition scheduler must respect physical constraints and controller safety limits.",
+  "file": "requests/inbox/2026-11-28-9-physical-actuation-and-trans-req-chat-20261128-135.md",
+  "attachments": [],
+  "context": "Stage 3 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Actuation and transition mechanics. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "1cd4567b7eaedc032adb3460b3f05a26c8639b342159c756dd39e44336871ef1",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the actuator architecture from Milestone 34."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the actuator architecture from Milestone 34."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support actuator models appropriate to the available physics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each actuator must expose:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged capability for simulating the transition itself."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a staged capability for simulating the transition itself."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow transitions to be scheduled or triggered based on:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 5
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 12,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000102"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T05:11:30.447167+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000102",
+        "at": "2026-11-30T05:11:22.310630+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8df1ce8174eea660097291c0eaef80ad169b297188a2606a35220cb708f7e553",
+        "test_runs": [
+          "20261129T234906-3005805"
+        ]
+      }
+    ]
+  }
+}

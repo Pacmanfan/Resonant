@@ -137,7 +137,8 @@ json jointJson(const Joint& j)
 {
     return {{"id", j.id},         {"name", j.name},   {"kind", toString(j.kind)}, {"parent", j.parent},
             {"child", j.child},   {"anchor", transformJson(j.anchor)},            {"axis", vec(j.axis)},
-            {"lower", j.lower},   {"upper", j.upper}, {"mechanism", j.mechanism}};
+            {"lower", j.lower},   {"upper", j.upper}, {"friction", j.friction}, {"damping", j.damping},
+            {"mechanism", j.mechanism}};
 }
 
 Joint readJoint(const json& j)
@@ -152,6 +153,8 @@ Joint readJoint(const json& j)
     x.axis = readVec(j.value("axis", json()), Vec3::UnitZ());
     x.lower = j.value("lower", 0.0);
     x.upper = j.value("upper", 0.0);
+    x.friction = j.value("friction", 0.0);
+    x.damping = j.value("damping", 0.0);
     x.mechanism = j.value("mechanism", "");
     return x;
 }
@@ -358,6 +361,15 @@ Result<Structure> structureFromJson(const json& document)
                                            if (d.contains("connections") && d["connections"].is_array())
                                                for (json& c : d["connections"])
                                                    c["restLength"] = 0.0;
+                                           return Status::success();
+                                       }},
+                                      // 2 -> 3: joint friction and damping (none in a version-2 structure).
+                                      {2, [](json& d) {
+                                           if (d.contains("joints") && d["joints"].is_array())
+                                               for (json& j : d["joints"]) {
+                                                   j["friction"] = 0.0;
+                                                   j["damping"] = 0.0;
+                                               }
                                            return Status::success();
                                        }}};
     json migrated = document;

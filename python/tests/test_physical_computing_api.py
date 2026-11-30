@@ -1,0 +1,108 @@
+"""Physical computing through the automation API (REQ-CHAT-20261128-143, RES-PHC-006).
+
+Against a real headless host: the catalog names the five computation classes and states what
+runs; the catalog's example design validates, with its content keys and its layer map; a
+design with a broken reference is a result listing its issue; a document of a later version is
+refused; the MCP tools. Skipped when this build has no automation API.
+"""
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+HOST = os.environ.get("RESONANT_AUTOMATION_HOST", "")
+DESCRIPTORS = os.environ.get("RESONANT_API_DESCRIPTORS", "")
+AVAILABLE = bool(HOST and DESCRIPTORS and os.path.isfile(HOST) and os.path.isfile(DESCRIPTORS))
+
+
+@unittest.skipUnless(AVAILABLE, "this build has no automation API (protobuf) or the host was not given")
+class PhysicalComputingApiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from resonant_api import connect, load_contract
+
+        cls.contract = load_contract()
+        cls.dir = pathlib.Path(tempfile.mkdtemp(prefix="resonant-pc-"))
+        projects = cls.dir / "projects"
+        projects.mkdir()
+        socket_path = cls.dir / "automation.sock"
+        cls.host = subprocess.Popen([HOST, "--socket", str(socket_path), "--project-dir", str(projects)],
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        info = json.loads(cls.host.stdout.readline())
+        token = pathlib.Path(info["tokenFile"]).read_text().strip()
+        cls.api = connect(socket_path=info["socket"], token=token, client_name="computing-test", contract=cls.contract,
+                          permissions=["read"])
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.api.close()
+        cls.host.terminate()
+        cls.host.wait(10)
+        cls.host.stdout.close()
+        cls.host.stderr.close()
+        shutil.rmtree(cls.dir, ignore_errors=True)
+
+    def catalog(self):
+        from google.protobuf.json_format import MessageToDict
+
+        return MessageToDict(self.api.PhysicalComputingService.DescribePhysicalComputing().catalog)
+
+    def validate(self, design):
+        from google.protobuf.json_format import MessageToDict
+
+        return MessageToDict(self.api.PhysicalComputingService.ValidatePhysicalComputingDesign(design=design).result)
+
+    def test_the_catalog_keeps_the_kinds_of_computation_apart(self):
+        catalog = self.catalog()
+        self.assertEqual({c["id"] for c in catalog["computationClasses"]},
+                         {"physical", "simulated", "reduced-order", "digital", "hybrid"})
+        self.assertIn("imported-experimental", [l["id"] for l in catalog["dataLabels"]])
+        self.assertEqual(len(catalog["layers"]), 10)
+        backends = {b["id"]: b for b in catalog["sections"]["backends"]}
+        self.assertIn("mechanical.lumped-network", backends)
+        for section in catalog["sections"].values():
+            for kind in section:
+                self.assertIn(kind["status"], ("implemented", "specified"))
+                self.assertTrue(kind["stage"].startswith("REQ-CHAT-"))
+
+    def test_the_example_design_validates_with_its_keys_and_layers(self):
+        example = self.catalog()["example"]
+        result = self.validate(example)
+        self.assertTrue(result["valid"], result.get("issues"))
+        keys = result["keys"]
+        self.assertEqual(len(keys["design"]), 16)
+        self.assertNotEqual(keys["configurations"]["coupled"], keys["configurations"]["uncoupled"])
+        mass = result["design"]["devices"][0]["network"]["nodes"][0]["parameters"]["mass"]
+        self.assertEqual(mass, {"value": 0.1, "unit": "kg"})
+        self.assertEqual([l["layer"] for l in result["layers"]][:3], ["representation", "operation", "network"])
+        self.assertEqual(len(result["realizability"]["select"]), 2)
+        # The same document validates to the same keys: a configuration's identity is reproducible.
+        self.assertEqual(self.validate(example)["keys"], keys)
+
+    def test_issues_are_listed_and_a_later_version_is_refused(self):
+        from resonant_api import ApiError
+
+        example = self.catalog()["example"]
+        broken = json.loads(json.dumps(example))
+        broken["devices"][0]["network"]["couplings"][0]["to"] = "nowhere"
+        result = self.validate(broken)
+        self.assertFalse(result["valid"])
+        self.assertTrue(any("not a node of the device" in i["message"] for i in result["issues"]))
+        later = dict(example, version=99)
+        with self.assertRaises(ApiError) as raised:
+            self.validate(later)
+        self.assertIn("version 99", raised.exception.message)
+
+    def test_the_mcp_tools_reach_the_service(self):
+        from resonant_api import mcp
+
+        self.assertEqual(mcp.TOOLS["describe_physical_computing"].method, "PhysicalComputingService.DescribePhysicalComputing")
+        self.assertEqual(mcp.TOOLS["validate_physical_computing_design"].method, "PhysicalComputingService.ValidatePhysicalComputingDesign")
+
+
+if __name__ == "__main__":
+    unittest.main()

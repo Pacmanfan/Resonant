@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-143",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:04-05:00",
+  "created_utc": "2026-11-28T17:31:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 36 \u2014 WAVE-FIELD COMPUTING AND PHYSICAL INFORMATION PROCESSING\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Mission\n\nImplement the next major scientific and engineering capability in RESONANT:\n\n**Wave-Field Computing and Physical Information Processing**\n\nThis milestone introduces the ability to design, simulate, analyze, optimize, and experimentally validate physical systems that perform information-processing operations through wave propagation, interference, resonance, coupled oscillators, and engineered physical structures.\n\nThe central concept is that physical dynamics can perform useful computational work.\n\nA wave does not merely carry information through a structure. Under appropriate conditions, the structure itself transforms that information.\n\nInterference can implement weighted combinations. Resonant networks can implement frequency-selective operations. Propagation through engineered structures can perform spatial transformations. Coupled oscillators can implement dynamic relationships. Reconfigurable structures can change the physical computational network.\n\nRESONANT must make these capabilities engineerable.\n\nThis is not a request to build a generic software computer simulator with a wave-themed interface. It is not permission to label every simulation a physical computer.\n\nThe system must distinguish:\n\n1. Actual physical computation performed by a physical system.\n2. Numerically simulated physical computation.\n3. Reduced-order or analytical approximations of physical computation.\n4. Conventional digital computation that predicts or emulates a physical computation.\n5. Hybrid systems in which physical dynamics perform part of an operation and digital electronics perform the remainder.\n\nThese distinctions must be explicit throughout the architecture, UI, reports, benchmarks, and demonstrations.\n\nThe first implementation should focus on acoustic and mechanical wave-based information processing, reusing RESONANT's existing acoustic, mechanical, metamaterial, architected-matter, programmable-structure, nonlinear-dynamics, and experimental-laboratory capabilities.\n\nDo not attempt to implement every possible physical computing domain simultaneously.\n\nThe objective is a scientifically credible, extensible foundation for physical information processing.\n\n---\n\n# 1. Architectural Reconnaissance\n\nBefore implementing anything, audit the existing codebase.\n\nInspect and document the available capabilities from:\n\n- Wave propagation and field solvers.\n- Acoustic and mechanical simulation.\n- Frequency-domain and time-domain analysis.\n- Complex-valued fields and phase representation.\n- Interference and superposition.\n- Resonators and coupled oscillators.\n- Metamaterials and periodic structures.\n- Programmable and reconfigurable physical structures.\n- Geometry-driven energy transformation.\n- Material architecture and anisotropic properties.\n- Nonlinear dynamics and adaptive control.\n- Universal Scientific Visualization Engine.\n- Experimental Laboratory.\n- Optimization and inverse design.\n- Automation APIs and MCP interfaces.\n- Demo Studio and video production.\n- Existing data models, units, provenance, and uncertainty handling.\n\nIdentify which existing services can be reused directly.\n\nDo not create parallel implementations of existing physics engines.\n\nDo not create a new visualization framework.\n\nDo not introduce a second material, geometry, or experimental data model.\n\nIdentify missing capabilities and distinguish:\n- Existing and reusable.\n- Existing but requiring extension.\n- Missing and genuinely requiring implementation.\n- Not currently supportable without a new solver or external dependency.\n\nCreate an explicit capability and dependency map.\n\n---\n\n# 2. Foundational Architecture: Physical Information Processing\n\nIntroduce a reusable physical information-processing architecture.\n\nThe architecture must separate the abstract computational task from its physical implementation.\n\nEstablish the following conceptual layers:\n\n1. Information representation.\n2. Computational operation specification.\n3. Physical network architecture.\n4. Physical model and simulation.\n5. Excitation and input encoding.\n6. Wave propagation and interaction.\n7. Physical readout and output decoding.\n8. Calibration and error characterization.\n9. Digital reference computation.\n10. Comparative evaluation and validation.\n\nA computational task must not depend on a specific physical device implementation.\n\nA physical network must be able to implement multiple supported operations, and an operation must be implementable by multiple physical network configurations where the physics permits.\n\nCreate reusable abstractions for:\n\n- Physical computing device.\n- Physical computational network.\n- Computational node.\n- Physical coupling.\n- Input channel.\n- Output channel.\n- Information encoding.\n- Physical state.\n- Excitation protocol.\n- Measurement and readout.\n- Computational operation.\n- Operation sequence.\n- Configuration and topology.\n- Calibration profile.\n- Noise model.\n- Uncertainty model.\n- Digital reference.\n- Benchmark definition.\n- Experimental validation record.\n\nEach object must carry units, provenance, configuration identity, and relevant fidelity metadata.\n\nPhysical configurations must be versioned and reproducible.\n\n---\n\n# 3. Information Encoding in Physical Systems\n\nImplement a general encoding architecture that maps information into physically realizable wave or system states.\n\nStart with acoustic and mechanical implementations.\n\nSupport appropriate combinations of:\n\n### Amplitude encoding\n\nRepresent information through wave amplitude.\n\nDefine normalization, dynamic range, sign representation where applicable, and limits imposed by the physical system.\n\n### Phase encoding\n\nRepresent information through relative phase.\n\nSupport phase references, phase differences, phase stability, and phase-sensitive readout.\n\n### Frequency encoding\n\nRepresent information through frequency or frequency bands.\n\nAccount for finite bandwidth, resonator selectivity, spectral overlap, and frequency resolution.\n\n### Time-domain encoding\n\nRepresent information through pulses, temporal sequences, delays, or arrival times.\n\nAccount for pulse duration, propagation delay, temporal resolution, and overlap.\n\n### Spatial encoding\n\nRepresent information through excitation location, sensor location, spatial mode, or channel position.\n\n### Multi-channel encoding\n\nAllow combinations of channels and encoding methods where physically meaningful.\n\nDo not assume that every encoding is available in every physical implementation.\n\nEach physical device must declare its supported encodings and limitations.\n\nImplement encoding and decoding transformations as explicit, testable components.\n\nProvide round-trip tests demonstrating that encoded information can be recovered within defined tolerances.\n\n---\n\n# 4. Wave Interference as a Computational Operation\n\nImplement interference-based information processing as a first-class physical operation.\n\nFor compatible linear wave systems, support complex-valued superposition:\n\n\\[\nu(\\mathbf r,t)=\\sum_{i=1}^{N}u_i(\\mathbf r,t)\n\\]\n\nFor harmonic representations:\n\n\\[\nU(\\mathbf r,\\omega)=\\sum_{i=1}^{N}U_i(\\mathbf r,\\omega)\n\\]\n\nThe resulting physical intensity or energy must be calculated from the actual combined field, not by simply adding individual intensities.\n\nImplement:\n\n- Constructive interference.\n- Destructive interference.\n- Phase-dependent signal combination.\n- Multi-source superposition.\n- Spatial interference networks.\n- Interference-based channel combination.\n- Cancellation and suppression operations.\n- Weighted combinations where the physical system supports them.\n\nSupport complex-valued transfer relationships:\n\n\\[\n\\mathbf y(\\omega)=\\mathbf H(\\omega)\\mathbf x(\\omega)\n\\]\n\nwhere this representation is valid for the modeled system.\n\nClearly distinguish a numerically applied matrix from a matrix realized by physical propagation through an actual network.\n\nFor each operation, report:\n\n- Input representation.\n- Physical configuration.\n- Expected analytical or digital reference result.\n- Simulated or measured physical result.\n- Output error.\n- Phase error.\n- Amplitude error.\n- Energy balance.\n- Sensitivity to perturbations.\n\nThe architecture must be reusable for future wave-based computational operations.\n\n---\n\n# 5. Resonator Networks as Physical Processing Systems\n\nImplement networks of coupled resonators as reusable physical computational structures.\n\nSupport:\n\n- Individual resonators.\n- Coupled resonator pairs.\n- Linear resonator chains.\n- Resonator arrays.\n- Networked resonator topologies.\n- Tunable coupling.\n- Adjustable damping.\n- Frequency-selective response.\n- Multiple excitation and readout locations.\n\nUse physically defensible models.\n\nFor a simplified coupled mechanical system:\n\n\\[\n\\mathbf M\\ddot{\\mathbf q}\n+\\mathbf C\\dot{\\mathbf q}\n+\\mathbf K\\mathbf q\n=\\mathbf B\\mathbf u\n\\]\n\nSupport frequency-domain analysis where applicable:\n\n\\[\n\\left(\n-\\omega^2\\mathbf M+\nj\\omega\\mathbf C+\n\\mathbf K\n\\right)\\mathbf Q\n=\\mathbf B\\mathbf U\n\\]\n\nThe implementation must reuse existing mechanical and acoustic solvers wherever possible.\n\nProvide:\n\n- Network topology visualization.\n- Resonant modes.\n- Coupling strength.\n- Transfer functions.\n- Frequency response.\n- Transient response.\n- Cross-channel response.\n- Mode participation.\n- Sensitivity to parameter variation.\n\nAllow a physical network to be evaluated as a signal-processing system.\n\nExamples include:\n\n- Frequency-selective filtering.\n- Band separation.\n- Signal combination.\n- Signal suppression.\n- Resonant amplification.\n- Channel coupling.\n- Frequency-domain feature extraction.\n\nDo not call resonant amplification an increase in available energy.\n\nReport source energy, stored energy, dissipated energy, and output energy consistently.\n\n---\n\n# 6. Physical Filtering and Signal Transformation\n\nEstablish a reusable architecture for physical signal-processing operations.\n\nImplement the following initial operation families where existing physics supports them:\n\n### Frequency-selective filtering\n\nUse actual modeled or measured physical transfer functions.\n\nSupport passband, stopband, bandwidth, resonance frequency, attenuation, and phase response.\n\n### Multi-band separation\n\nUse resonator networks or other physically supported structures to separate frequency components.\n\n### Signal combination\n\nCombine multiple inputs through actual modeled interference and coupling.\n\n### Correlation\n\nImplement correlation as a defined signal-processing operation.\n\nWhere a physical correlator is claimed, implement a physical configuration and measurement procedure that produces the correlation result.\n\nOtherwise, label the result as digital analysis of physical measurements.\n\n### Delay and phase transformation\n\nSupport propagation delay, phase shift, and their effects on output signals.\n\n### Convolution\n\nSupport convolution as a computational operation.\n\nDo not claim that a physical structure performs convolution merely because a digital routine applies a convolution to its simulated output.\n\nIf a physical convolution implementation is attempted, define the input encoding, physical impulse response, output measurement, and valid operating conditions.\n\n### Feature extraction\n\nAllow physical networks to produce measurable features such as:\n\n- Resonance amplitudes.\n- Peak frequencies.\n- Phase relationships.\n- Channel response ratios.\n- Decay constants.\n- Modal participation.\n- Spectral energy distributions.\n\nKeep the underlying physical measurements available.\n\nThe system must never replace measured data with an opaque feature vector.\n\n---\n\n# 7. Programmable Computational Topologies\n\nIntegrate the programmable matter and reconfigurable wave-structure architecture established in Milestone 35.\n\nA physical computational network may be reconfigured by changing:\n\n- Physical connectivity.\n- Coupling strength.\n- Resonator placement.\n- Boundary conditions.\n- Geometry.\n- Material configuration.\n- Excitation location.\n- Readout location.\n- Tunable physical parameters.\n\nRepresent a computational topology as an explicit physical graph.\n\nNodes and edges must refer to actual physical components and relationships.\n\nDistinguish:\n\n- Abstract graph connectivity.\n- Mechanical connectivity.\n- Acoustic transmission paths.\n- Actual coupling coefficients.\n- Effective transfer relationships.\n\nA graph edge must not imply a physically meaningful wave path unless the physical model establishes one.\n\nSupport configuration-dependent transfer functions and response characteristics.\n\nAllow multiple configurations of the same physical structure to implement different supported operations.\n\nWhere transitions between configurations are simulated, reuse the existing reconfiguration and transition mechanics.\n\nInclude transition cost, actuator work, settling time, and measurement overhead where applicable.\n\n---\n\n# 8. Nonlinear Physical Computing\n\nExtend the architecture to support nonlinear physical information processing using Milestone 34's nonlinear dynamics foundation.\n\nDo not assume that nonlinear behavior automatically provides useful computation.\n\nInvestigate and implement appropriate operations using:\n\n- Nonlinear resonators.\n- Amplitude-dependent frequency response.\n- Coupled nonlinear oscillators.\n- Nonlinear transfer characteristics.\n- Threshold behavior.\n- Bistable systems.\n- Hysteresis.\n- Mode interactions.\n\nFor supported models, evaluate:\n\n- Operating range.\n- Input-output relationships.\n- Stability.\n- Repeatability.\n- Sensitivity.\n- Hysteresis.\n- Noise tolerance.\n- Initial-condition dependence.\n\nClearly distinguish a deterministic nonlinear response from a chaotic response.\n\nWhere chaos is present, report the limits of reproducibility and prediction.\n\nDo not claim computational advantages based solely on nonlinear complexity.\n\n---\n\n# 9. Readout, Measurement, and Calibration\n\nPhysical computation is not useful unless its output can be measured.\n\nBuild a reusable measurement and decoding architecture.\n\nSupport:\n\n- Amplitude measurements.\n- Phase measurements.\n- Frequency measurements.\n- Time-domain waveform measurements.\n- Multiple sensor channels.\n- Cross-channel measurements.\n- Spectral measurements.\n- Resonance identification.\n- Output feature extraction.\n\nRepresent the complete readout chain:\n\nPhysical state \u2192 sensor \u2192 measurement model \u2192 digitization or numerical sampling \u2192 calibration \u2192 decoding \u2192 computational output.\n\nAccount for:\n\n- Sensor noise.\n- Measurement noise.\n- Quantization.\n- Bandwidth.\n- Dynamic range.\n- Phase reference uncertainty.\n- Timing uncertainty.\n- Calibration drift.\n- Sensor placement.\n- Channel mismatch.\n- Measurement latency.\n\nProvide calibration workflows that can be reused by the Experimental Laboratory.\n\nA decoding algorithm must be explicit and independently testable.\n\nReport uncertainty in the decoded output.\n\nDo not treat a sensor measurement as the exact physical state.\n\n---\n\n# 10. Physical Computation Versus Digital Reference\n\nThis is one of the most important requirements of the milestone.\n\nEvery computational operation must have a defined reference implementation.\n\nWhere practical, compare:\n\n1. Analytical reference.\n2. Conventional digital numerical reference.\n3. Simulated physical-system output.\n4. Experimental physical-system output.\n\nNot every operation will have all four.\n\nRecord which references are available and why.\n\nDefine metrics appropriate to the operation:\n\n- Absolute error.\n- Relative error.\n- RMS error.\n- Normalized error.\n- Phase error.\n- Amplitude error.\n- Correlation coefficient.\n- Signal-to-noise ratio.\n- Repeatability.\n- Robustness to parameter variation.\n- Sensitivity to input perturbations.\n\nFor suitable operations, compare:\n\n- Accuracy.\n- Latency.\n- Throughput.\n- Energy consumption.\n- Physical size.\n- Hardware complexity.\n- Calibration burden.\n- Readout overhead.\n- Reconfiguration overhead.\n\nEnergy comparisons must include the complete system boundary.\n\nFor example, a physical filtering network must account for excitation, actuation where applicable, sensing, digitization, control, and supporting electronics.\n\nDo not compare the energy consumed by a physical resonator alone against the energy consumed by a complete digital processing system.\n\nDo not claim that physical computing is faster, more efficient, or more accurate without measurements or defensible calculations.\n\nProvide a benchmark report with explicit operating conditions and confidence or uncertainty information.\n\n---\n\n# 11. Noise, Precision, and Information Capacity\n\nEstablish a quantitative framework for information-processing reliability.\n\nInvestigate:\n\n- Input signal-to-noise ratio.\n- Output signal-to-noise ratio.\n- Channel crosstalk.\n- Dynamic range.\n- Phase noise.\n- Frequency drift.\n- Component tolerance.\n- Thermal variation.\n- Coupling variation.\n- Measurement repeatability.\n- Calibration sensitivity.\n\nWhere justified, estimate information capacity or distinguishable output states.\n\nDo not use theoretical channel capacity as a substitute for measured practical capacity.\n\nFor any reported number of distinguishable states, define the measurement resolution, noise model, decision criteria, and error probability.\n\nSupport Monte Carlo uncertainty propagation where the existing infrastructure allows it.\n\nAllow robustness analysis across manufacturing tolerances and environmental conditions.\n\n---\n\n# 12. Physical Information Processing Workspace\n\nCreate a dedicated workspace named:\n\n**Physical Computing Studio**\n\nIt must integrate with existing RESONANT navigation and design conventions.\n\nThe workspace should provide:\n\n### A. Operation Designer\n\nCreate and configure computational tasks.\n\nSelect operation type, inputs, expected outputs, precision requirements, and reference implementation.\n\n### B. Physical Network Designer\n\nConstruct or import a physical computational network.\n\nReuse existing geometry, resonator, material, and programmable-structure editors where possible.\n\n### C. Encoding and Excitation\n\nConfigure input channels, encoding schemes, excitation signals, phase references, and timing.\n\n### D. Simulation and Analysis\n\nRun physical simulations using existing solvers.\n\nDisplay input and output signals, physical fields, transfer functions, and relevant internal state.\n\n### E. Measurement and Decoding\n\nConfigure virtual or experimental sensors, calibration, and output decoding.\n\n### F. Digital Reference\n\nRun a conventional reference calculation for comparison.\n\n### G. Benchmarking\n\nCompare physical and digital results.\n\nShow accuracy, latency, energy, robustness, and uncertainty with clear system boundaries.\n\n### H. Configuration Comparison\n\nCompare different physical networks or configurations performing the same task.\n\n### I. Experiment Integration\n\nSend suitable designs and measurement plans to the Experimental Laboratory.\n\n### J. Provenance\n\nPreserve all input data, configurations, model versions, solver settings, calibration profiles, and benchmark results.\n\nDo not create a monolithic UI.\n\nUse modular panels and reusable components.\n\n---\n\n# 13. Integration with Universal Scientific Visualization\n\nUse Milestone 28's Universal Scientific Visualization Engine.\n\nPhysical computation requires visualization of both the information and the physical process.\n\nSupport:\n\n- Input and output waveform comparisons.\n- Amplitude and phase fields.\n- Interference patterns.\n- Resonator motion.\n- Coupled-mode behavior.\n- Frequency response.\n- Transfer-function magnitude and phase.\n- Spatial energy distributions.\n- Wave propagation through computational networks.\n- Network topology and coupling.\n- Signal routing.\n- Measurement locations.\n- Configuration transitions.\n- Error and uncertainty maps.\n- Noise and crosstalk visualization.\n\nProvide synchronized views showing:\n\n1. The input information.\n2. The physical wave field.\n3. The physical network state.\n4. The measured output.\n5. The decoded result.\n6. The digital reference.\n7. The error between results.\n\nAllow a user to follow an operation from input to physical transformation to measured output.\n\nVisualizations must be driven by actual solver or measurement data.\n\nNever generate decorative wave patterns and present them as computed physical behavior.\n\n---\n\n# 14. Automation, API, and MCP Integration\n\nExpose the new architecture through the existing automation infrastructure.\n\nSupport operations to:\n\n- Create a physical computing design.\n- Define computational tasks.\n- Configure input encoding.\n- Build or modify a physical network.\n- Configure excitation and readout.\n- Run simulations.\n- Calculate transfer functions.\n- Decode outputs.\n- Run digital references.\n- Benchmark results.\n- Compare configurations.\n- Perform robustness studies.\n- Export results.\n- Create Laboratory experiments.\n\nUse existing service conventions.\n\nExpose stable, documented schemas.\n\nLong-running operations must use existing job management and cancellation behavior.\n\nEnsure all automation operations are reproducible and report errors explicitly.\n\nDo not expose an API that silently substitutes digital computation for physical simulation.\n\n---\n\n# 15. Reference Application: A Reconfigurable Acoustic Processing Network\n\nImplement a complete reference study:\n\n**RAPN-1 \u2014 Reconfigurable Acoustic Physical Processing Network**\n\nThis should be the first end-to-end demonstration of the new capability.\n\nDesign a parameterized acoustic network consisting of:\n\n- Multiple acoustic resonators.\n- Defined coupling paths.\n- Configurable boundary conditions.\n- Input excitation channels.\n- Output measurement channels.\n- Optional reconfigurable connections.\n- Optional tunable resonant elements.\n\nThe network must be based on actual supported acoustic models.\n\nBegin with a small network whose behavior can be understood and independently verified.\n\nImplement at least three operations, selected according to what the existing solvers can defensibly support:\n\n1. Frequency-selective filtering.\n2. Multi-input interference-based combination or cancellation.\n3. Multi-channel frequency-response feature extraction.\n\nFor each operation:\n\n- Define the computational task.\n- Define the physical network.\n- Define input encoding.\n- Define excitation.\n- Calculate the physical response.\n- Measure the output.\n- Decode the result.\n- Calculate the digital reference.\n- Compare results.\n- Report error and uncertainty.\n\nDemonstrate at least two distinct physical network configurations.\n\nWhere appropriate, demonstrate that changing the physical configuration changes the computational operation.\n\nThe reference study must be reproducible from a clean project state.\n\nDo not hardcode the expected outputs.\n\nAll reported outputs must come from actual model execution.\n\n---\n\n# 16. Demo Studio Integration\n\nCreate:\n\n**Demo R \u2014 Computing With Waves**\n\nThis should be a flagship scientific demonstration of physical information processing.\n\nThe presentation should show:\n\n1. The computational problem.\n2. The physical network.\n3. The input information.\n4. Wave excitation.\n5. Propagation and interference.\n6. Resonant interaction.\n7. Physical transformation.\n8. Output measurement.\n9. Decoding.\n10. Digital reference comparison.\n11. Accuracy and uncertainty.\n12. Physical interpretation.\n\nUse the Demo Studio architecture and Milestone 29's cinematic presentation capabilities.\n\nUse Milestone 28 visualization techniques where appropriate.\n\nProvide camera choreography that makes the physical network understandable.\n\nShow the wave field and computational result in synchronized views.\n\nInclude at least one configuration change demonstrating a different physical response.\n\nThe demonstration must distinguish simulation from experimental measurement.\n\nDo not imply that RAPN-1 is a manufactured physical computer unless actual hardware has been constructed and measured.\n\nThe demo must run unattended and produce a complete artifact manifest.\n\n---\n\n# 17. Experimental Validation\n\nExtend the Experimental Laboratory to support physical computing experiments.\n\nA suitable experimental workflow should include:\n\n- Physical network identification.\n- Excitation signal definition.\n- Sensor configuration.\n- Calibration.\n- Measurement acquisition.\n- Transfer-function estimation.\n- Input/output comparison.\n- Repeatability assessment.\n- Uncertainty estimation.\n- Model calibration.\n- Independent validation.\n\nSupport imported measurement data where acquisition hardware is unavailable.\n\nPreserve original measurement files.\n\nCalibration must not silently modify source data.\n\nIndependent validation must use measurements not consumed during model fitting.\n\nProvide explicit labels for:\n\n- Synthetic data.\n- Simulated data.\n- Imported experimental data.\n- Live experimental data.\n- Calibrated model results.\n- Independently validated results.\n\nDo not make the availability of hardware a prerequisite for completing the software architecture.\n\n---\n\n# 18. Numerical Integrity and Scientific Limitations\n\nPhysical computing can be especially sensitive to numerical errors.\n\nEstablish explicit checks for:\n\n- Solver convergence.\n- Time-step stability.\n- Frequency resolution.\n- Boundary-condition validity.\n- Mesh or spatial discretization.\n- Numerical dispersion.\n- Energy conservation.\n- Phase accuracy.\n- Coupling stability.\n- Transient settling.\n- Sampling and aliasing.\n\nA numerically computed transfer function must not be presented as a measured transfer function.\n\nA linear model must not be presented as validating nonlinear behavior.\n\nA reduced-order model must disclose omitted physical effects.\n\nWhere a solver cannot support a proposed operation, report the limitation and do not fabricate a result.\n\nUse fidelity labels consistently across the UI, reports, API, and Demo Studio.\n\n---\n\n# 19. Testing Requirements\n\nAdd comprehensive tests covering:\n\n### Architecture\n- Physical computing model creation.\n- Configuration serialization.\n- Provenance.\n- Reproducibility.\n- Version compatibility.\n\n### Encoding\n- Amplitude encoding and decoding.\n- Phase encoding and decoding.\n- Frequency encoding and decoding.\n- Time-domain encoding and decoding.\n- Invalid encoding rejection.\n- Noise tolerance.\n\n### Physical operations\n- Interference.\n- Complex superposition.\n- Resonant filtering.\n- Coupled resonator response.\n- Multi-channel response.\n- Configuration-dependent response.\n\n### Numerical integrity\n- Analytical reference comparisons.\n- Solver convergence.\n- Energy accounting.\n- Phase accuracy.\n- Frequency resolution.\n- Stability.\n\n### Readout\n- Measurement models.\n- Calibration.\n- Noise.\n- Quantization.\n- Decoding accuracy.\n- Uncertainty propagation.\n\n### Benchmarking\n- Digital reference correctness.\n- Error metrics.\n- Repeatability.\n- Energy-boundary calculations.\n- Robustness analysis.\n\n### Integration\n- Physical Computing Studio.\n- Existing solvers.\n- Visualization.\n- Laboratory.\n- Automation and MCP.\n- Demo Studio.\n- Export and import.\n\n### Regression\n- Existing demos.\n- Existing acoustic and mechanical simulations.\n- Existing programmable structures.\n- Existing material and energy-accounting workflows.\n- Existing automation functionality.\n\nAdd focused GUI tests for the new workspace and important end-to-end workflows.\n\nDo not make tests depend on unavailable laboratory hardware.\n\n---\n\n# 20. Documentation and Scientific Governance\n\nCreate or update:\n\n- Physical Computing architecture documentation.\n- Information encoding documentation.\n- Physical network modeling documentation.\n- Operation and reference-model documentation.\n- Measurement and decoding documentation.\n- Benchmark methodology.\n- RAPN-1 reference study.\n- Demo R documentation.\n- API and MCP documentation.\n- Fidelity and limitations documentation.\n- Validation procedures.\n- `IMPLEMENTATION_STATUS.md`.\n- `DEMO_CATALOG.md`.\n- Relevant architecture and coverage reports.\n\nRecord the architectural decisions using the established ADR process.\n\nCreate the appropriate WORK and VER records.\n\nUpdate feature coverage to reflect the actual implemented capabilities.\n\nDo not mark unsupported operations complete.\n\n---\n\n# 21. Implementation Strategy\n\nImplement in staged, independently verifiable increments.\n\n**Stage 1 \u2014 Architecture**\n\nAudit existing systems and establish the physical information-processing data model.\n\n**Stage 2 \u2014 Encoding and Readout**\n\nImplement reusable encoding, excitation, measurement, decoding, and reference interfaces.\n\n**Stage 3 \u2014 Linear Physical Processing**\n\nImplement interference, transfer functions, resonator networks, and frequency-selective operations using existing solvers.\n\n**Stage 4 \u2014 Physical Network Designer**\n\nIntegrate existing geometry, material, and programmable-structure capabilities.\n\n**Stage 5 \u2014 Benchmarking and Reliability**\n\nImplement digital reference comparisons, error metrics, noise, uncertainty, and system-boundary accounting.\n\n**Stage 6 \u2014 Nonlinear Extensions**\n\nIntegrate supported nonlinear operations without destabilizing the linear foundation.\n\n**Stage 7 \u2014 Workspace and Automation**\n\nComplete Physical Computing Studio and automation interfaces.\n\n**Stage 8 \u2014 RAPN-1**\n\nImplement and validate the reference application.\n\n**Stage 9 \u2014 Experimental Laboratory Integration**\n\nComplete experimental workflows and imported measurement validation.\n\n**Stage 10 \u2014 Demo R and Release Verification**\n\nComplete the flagship demonstration, documentation, regression, and release-readiness checks.\n\nPrioritize a small number of real, validated operations over a large catalog of theoretical capabilities.\n\n---\n\n# 22. Completion Criteria\n\nThis milestone is complete only when:\n\n- A reusable physical information-processing architecture exists.\n- Information encoding and decoding are explicit and testable.\n- Physical wave operations reuse existing simulation infrastructure.\n- Resonator networks can be designed and evaluated as processing systems.\n- At least three defensible operations are demonstrated in RAPN-1.\n- At least two physical configurations can be compared.\n- Digital reference calculations are available.\n- Physical and digital results can be quantitatively compared.\n- Measurement noise and uncertainty are represented.\n- Energy and performance comparisons use explicit system boundaries.\n- The Physical Computing Studio is functional.\n- Experimental Laboratory integration is functional.\n- Automation and MCP interfaces are documented and tested.\n- Demo R runs unattended and produces its artifact manifest.\n- All new functionality has appropriate tests.\n- Existing functionality remains intact.\n- Scientific limitations are documented honestly.\n- ADR, WORK, VER, status, and coverage records are complete.\n\nRun the full project-mandated T2 completion gate:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Integration and regression tests.\n- Demo execution.\n- Packaging or distribution checks required by the current project process.\n\nResolve failures or document genuine external blockers with evidence.\n\nCommit and push the completed work according to established repository conventions.\n\nDo not declare completion based on compilation alone.\n\n---\n\n# Final Engineering Principle\n\nRESONANT should ultimately allow engineers to design physical structures that do more than transmit or transform energy.\n\nThey should be able to design structures that transform information through their own physical behavior.\n\nA resonator can select. Interference can combine. Coupling can distribute. Propagation can transform. Measurement can recover. Reconfiguration can change the operation.\n\nThe goal is not to claim that every physical system is a computer.\n\nThe goal is to discover, model, engineer, and validate the computational operations that physical systems can genuinely perform.\n\n**We are moving from engineering wave fields to engineering what wave fields can calculate.**\n",
+  "file": "requests/inbox/2026-11-28-prompt-36-wave-field-computing-req-chat-20261128-143.md",
+  "attachments": [],
+  "context": "User: 'add this and perform in order' (sent while REQ-CHAT-20261128-004 was in progress). Queued after Prompt 35 (REQ-CHAT-20261128-133..142). Processed as the prompt's 10 implementation stages (section 21), each its own request; this one carries the full statement and stage 1 (reconnaissance, the capability and dependency map, the physical information-processing data model). Builds on the acoustic and mechanical solvers, Prompt 31's metamaterials, Prompt 34's nonlinear dynamics, Prompt 35's programmable structures, the laboratory and Demo Studio; Demo R. Physical, simulated, reduced-order, digital and hybrid computation are always distinguished.",
+  "text_sha256": "acb5ade653619fa62128314e6f399542f2f51a42c6ae8dd832ad6c5dbec2d97b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, ability to, build a , capabilities",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the next major scientific and engineering capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the next major scientific and engineering capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone introduces the ability to design, simulate, analyze, optimize, and experimentally validate physical systems that perform information-processing operations through wave propagation, inte"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "introduces",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone introduces the ability to design, simulate, analyze, optimize, and experimentally validate physical systems that perform information-processing operations through wave propagation, inte"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone introduces the ability to design, simulate, analyze, optimize, and experimentally validate physical systems that perform information-processing operations through wave propagation, inte"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Interference can implement weighted combinations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Resonant networks can implement frequency-selective operations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Coupled oscillators can implement dynamic relationships."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must make these capabilities engineerable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is not a request to build a generic software computer simulator with a wave-themed interface."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The first implementation should focus on acoustic and mechanical wave-based information processing, reusing RESONANT's existing acoustic, mechanical, metamaterial, architected-matter, programmable-str"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not attempt to implement every possible physical computing domain simultaneously."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is a scientifically credible, extensible foundation for physical information processing."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implementing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Before implementing anything, audit the existing codebase."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect and document the available capabilities from:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization and inverse design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create parallel implementations of existing physics engines."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a new visualization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a new visualization framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce a second material, geometry, or experimental data model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify missing capabilities and distinguish:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Existing and reusable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an explicit capability and dependency map."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create an explicit capability and dependency map."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable physical information-processing architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a reusable physical information-processing architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A physical network must be able to implement multiple supported operations, and an operation must be implementable by multiple physical network configurations where the physics permits."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A physical network must be able to implement multiple supported operations, and an operation must be implementable by multiple physical network configurations where the physics permits."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create reusable abstractions for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create reusable abstractions for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general encoding architecture that maps information into physically realizable wave or system states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate combinations of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support phase references, phase differences, phase stability, and phase-sensitive readout."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow combinations of channels and encoding methods where physically meaningful."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement encoding and decoding transformations as explicit, testable components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide round-trip tests demonstrating that encoded information can be recovered within defined tolerances."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based information processing as a first-class physical operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based information processing as a first-class physical operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "adding",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The resulting physical intensity or energy must be calculated from the actual combined field, not by simply adding individual intensities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 10,
+        "body": 130
+      },
+      "BUG": {
+        "head": 3,
+        "body": 9
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 5
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 9
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 16
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 22
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 208,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000096"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T04:22:07.663553+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000096",
+        "at": "2026-11-30T04:22:06.574652+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a5d4ed56144ef40a0ea13399d4107735c328a12239f790d8053145cdbaa7951f",
+        "test_runs": [
+          "20261129T225441-2315601"
+        ]
+      }
+    ]
+  }
+}

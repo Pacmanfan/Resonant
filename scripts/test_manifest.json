@@ -296,7 +296,7 @@
    "groups": {
     "build_and_ctest": {
      "tiers": [
-      "t2"
+      "t3"
      ],
      "exclusive": true,
      "expected_seconds": 420

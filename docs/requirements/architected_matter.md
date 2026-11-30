@@ -766,3 +766,24 @@ with their jumps (RES-FAM-009, -011), tractions, states and initiation indices
 in three dimensions (RES-MECH-020), interfaces and their models in the 3D
 material view (RES-FAM-025).
 *Verification:* `MatterInterfaceResponse.ACompliantInterfaceSoftensTheStackAndIsSaidNotToBeAPerfectBond`, `MatterInterfaceResponse.InterfacialDampingCohesiveInitiationAndContact`; `ReferenceResults` (the registry entry of `interface-response`).
+
+### RES-FAM-043 — Explicit microstructure: resolved, or said not to be
+
+The evaluation `microstructure` builds the explicit voxel model of a feature
+(the cell of its family) or of a region (the voxel RVE its microstructure
+names) and reports, marked as resolved fidelity (RES-FAM-029):
+- the source of the voxels, the phases with their materials and fractions;
+- the resolution report of RES-MSC-018;
+- the feature's smallest stated dimension in voxels, and whether the model
+  resolves it;
+- on request, the local fields of steady conduction: per phase the mean
+  gradient and flux, the largest flux with its position and phase, and the
+  concentration against the mean flux, sampled per voxel.
+
+A model that does not resolve a phase says so in its warnings, and its local
+fields carry that warning. An empty phase has no conductivity of its own: the
+solve is refused until one is stated. A region without an explicit
+representation has nothing to resolve, and that is the answer. Resolved
+three-dimensional layered bodies remain the `layered-solid` analyses
+(RES-MECH-019), with their own mesh statement.
+*Verification:* `MatterServices.AFeaturesMicrostructureIsResolvedOrSaidNotToBe`.

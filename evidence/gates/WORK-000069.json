@@ -27,6 +27,33 @@
     "201 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 14
+  },
+  {
+   "at": "2026-11-30T04:24:03.121662+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000069",
+   "request": "2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
+   "request_id": "REQ-CHAT-20261129-002",
+   "request_fingerprint": "c3dddf9173b54d7802e587a6c04695ed1fa76d6081947a91d8bca9cf71fbdda0",
+   "request_code_paths": [
+    "scripts/test_manifest.json"
+   ],
+   "test_runs": [
+    "20261129T220851-1856681"
+   ],
+   "evidence": [
+    "VER-000097"
+   ],
+   "head": "fe52f947f8b97b16d651b9b46abfb3b91c36fcf4",
+   "agent_id": "agent-dev-20261126151713-76f632",
+   "fails": [
+    "test run 20261129T214209-1563470: FAIL (tier t2, affected scope) \u2014 a linked run failed"
+   ],
+   "warns": [
+    "197 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
   }
  ]
 }

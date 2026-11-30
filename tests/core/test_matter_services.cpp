@@ -389,3 +389,63 @@ TEST(MatterServices, TheAnisotropyOfARegionIsReported)
     ASSERT_FALSE(refused);
     EXPECT_NE(refused.error().message.find("second law"), std::string::npos);
 }
+
+// REQ-CHAT-20261128-100 (RES-FAM-043, RES-MSC-018): the explicit microstructure of a feature.
+TEST(MatterServices, AFeaturesMicrostructureIsResolvedOrSaidNotToBe)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    json doc = f.s.matter.architecture(f.local(), "arch-multi").value();
+    doc.erase("revision");
+    doc.erase("issues");
+    doc["features"] = json::array({{{"id", "core-lattice"},
+                                    {"kind", "lattice"},
+                                    {"region", "core"},
+                                    {"materialId", "mat-fam-al6061"},
+                                    {"shape", "strut-network"},
+                                    {"family", "cubic"},
+                                    {"dimensions",
+                                     {{"cellSize", {{"value", 4e-3}, {"unit", "m"}, {"provenance", "assumed"}}},
+                                      {"strutDiameter", {{"value", 8e-4}, {"unit", "m"}, {"provenance", "assumed"}}}}},
+                                    {"distribution", "periodic"}}});
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), doc));
+    const auto revision = f.s.project.get(f.local()).value().revision;
+
+    // 10 voxels per cell: the 0.8 mm struts span 2 voxels. Not resolved, and said so.
+    auto coarse = f.s.matter.evaluate(f.local(), "arch-multi", "microstructure", {{"feature", "core-lattice"}, {"voxels", 10}});
+    ASSERT_TRUE(coarse) << coarse.error().message;
+    EXPECT_FALSE(coarse.value()["resolved"].get<bool>());
+    EXPECT_FALSE(coarse.value()["nominalFeature"]["resolved"].get<bool>());
+    EXPECT_NEAR(coarse.value()["nominalFeature"]["voxelsAcross"].get<double>(), 2.0, 1e-9);
+    EXPECT_FALSE(coarse.value()["warnings"].empty());
+    EXPECT_NE(coarse.value()["fidelity"].get<std::string>().find("resolved"), std::string::npos);
+
+    // 40 voxels per cell: 8 across a strut. Resolved; the local conduction fields with air in the pores.
+    const json options{{"feature", "core-lattice"}, {"voxels", 40}, {"solve", "thermal"}, {"voidConductivity", 0.026}};
+    auto fine = f.s.matter.evaluate(f.local(), "arch-multi", "microstructure", options);
+    ASSERT_TRUE(fine) << fine.error().message;
+    EXPECT_TRUE(fine.value()["resolved"].get<bool>());
+    EXPECT_NEAR(fine.value()["resolution"]["meshResolution"][0].get<double>(), 1e-4, 1e-12);
+    const json fields = fine.value()["localFields"];
+    EXPECT_EQ(fields["largestFluxPhase"], "mat-fam-al6061");  // the heat runs in the struts
+    EXPECT_GT(fields["concentration"].get<double>(), 5.0);    // far above the mean flux of the cell
+    EXPECT_EQ(fields["sampling"].get<std::string>().substr(0, 9), "per voxel");
+    // The mean flux along x is the aligned strut's share: its cross-section times the metal's conductivity, a little more.
+    double metal = 0.0;
+    for (const json& c : fields["conductivities"])
+        if (c["phase"] == "mat-fam-al6061")
+            metal = c["conductivity"].get<double>();
+    ASSERT_GT(metal, 10.0);
+    const double section = 3.14159265358979 * 0.01;  // pi (r / a)^2 with r / a = 0.1
+    EXPECT_GT(fields["meanFlux"][0].get<double>(), 0.9 * section * metal);
+    EXPECT_LT(fields["meanFlux"][0].get<double>(), 1.3 * section * metal);
+
+    // Empty pores have no conductivity: the solve is refused until one is stated.
+    auto singular = f.s.matter.evaluate(f.local(), "arch-multi", "microstructure", {{"feature", "core-lattice"}, {"voxels", 20}, {"solve", "thermal"}});
+    ASSERT_FALSE(singular);
+    EXPECT_NE(singular.error().message.find("voidConductivity"), std::string::npos);
+    // A region without an explicit representation has nothing to resolve.
+    auto none = f.s.matter.evaluate(f.local(), "arch-multi", "microstructure", {{"region", "frame"}});
+    ASSERT_FALSE(none);
+    EXPECT_NE(none.error().message.find("nothing explicit"), std::string::npos);
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+}
