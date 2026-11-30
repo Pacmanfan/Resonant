@@ -1,6 +1,6 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..012`
+**Owner of:** `RES-FPCM-001..016`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
@@ -162,3 +162,44 @@ A solved field becomes an "actual" state snapshot of the region (the state varia
 `electricField`, one value per cell), bound to the material's revision and naming the
 solver configuration that produced it.
 *Verification:* `FpcmElectrostatics.FullElectrodesGiveTheUniformFieldAndTheEnergyCloses`.
+
+### RES-FPCM-013 — Coupling strategies stated
+
+Every result states how its physics is coupled. The electrical and mechanical
+fields of a piezoelectric region are solved together (monolithically, the coupled
+static piezoelectric finite elements); a cell's response evaluated from its field
+is one-way (the response does not act back on the field); couplings that are
+sequential or iterative say so where they are used.
+*Verification:* `FpcmElectrostatics.*`, `FpcmPropertyFields.*`.
+
+### RES-FPCM-014 — Switching: commanded, actual and the drive
+
+A commanded state is not the actual one. The actual voltage of a piezoelectric
+channel of capacitance C follows the command through its drive's output resistance
+R (tau = R C, or R = tau / C from the material's first-order law):
+V(t) = V2 + (V1 - V2) exp(-t / tau), with the settling time to 1 % (tau ln 100).
+An instantaneous law is labelled quasi-static; threshold and hysteresis laws need a
+switching mechanism with a model and are refused.
+*Verification:* `FpcmSwitching.TheStateFollowsTheCommandThroughTheDriveAndTheEnergyCloses`.
+
+### RES-FPCM-015 — The energy of control
+
+The energy used to control the material is kept apart from the energy the material
+manipulates. For a step, the supply's work, the drive's dissipation and the layer's
+stored change are integrated from the samples and checked against their closed forms
+(C V2 (V2 - V1), 1/2 C (V2 - V1)^2, 1/2 C (V2^2 - V1^2) over a full transition), and
+as a chain of two stages - the drive and the layer - whose join closes. A full cycle
+0 -> V -> 0 costs C V^2, all dissipated (an energy-recovering drive could return up
+to 1/2 C V^2; not modelled); at a switching frequency f the average power is
+f C V^2 and, with a stated thermal resistance, the temperature rise P R_th.
+*Verification:* `FpcmSwitching.TheStateFollowsTheCommandThroughTheDriveAndTheEnergyCloses`, `-ACycleCostsCVSquaredAndItsLimitsAreChecked`.
+
+### RES-FPCM-016 — Limits and uncertainty
+
+The switching frequency, the number of cycles and the temperature rise are
+classified in the material's envelope (unsupported where no range is stated). A
+property of a mechanism's response is propagated from the parameters' stated
+uncertainties by Monte Carlo (normal distributions, a fixed seed, reproducible):
+its mean, standard deviation and 95 % interval; samples outside the model's
+validity are not counted, and a parameter set without uncertainties is refused.
+*Verification:* `FpcmSwitching.ACycleCostsCVSquaredAndItsLimitsAreChecked`, `-APropertysSpreadFollowsItsParametersUncertainty`.
