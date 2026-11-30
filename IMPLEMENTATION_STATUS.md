@@ -810,6 +810,10 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-143..152), 
 | Plane-wave waveguide networks in the acoustic domain: ducts with Kirchhoff wall losses, junctions, side Helmholtz resonators, series apertures, rigid, anechoic, open and stated terminations, sources; the complete power balance; the cut-off stated (RES-PGM-027) | 1 | below the first cross mode only; no junction mass or evanescent fields; linear acoustics |
 | Configuration-dependent wave propagation and routing from the components (channels, apertures, resonators) with joint-driven parameters, and the comparison of configurations (RES-PGM-028, -029) | 1 | the stated linear laws of driven parameters; frequency domain per configuration |
 | Reconfigurable unit cells: the Bloch dispersion and gaps per configuration (an infinite periodic approximation, labelled) checked by the finite structure's network (RES-PGM-030) | 2 | duct-and-Helmholtz cells only; the full-wave solver is not run on these structures |
+| Configuration optimization: the `programmable` adapter (saved configurations, driven joints, connection, material and service states) on the configuration check, the waveguide network and the transition mechanics, physical validity and reachability as required constraints (RES-PGM-031) | 2 | candidates are states of one design: dimensions are not variables; structural quantities are not offered by the adapter |
+| Sequence planning through checked intermediate configurations by energy, time or steps (RES-PGM-032) | 1 | over the saved configurations only: no new intermediate states are invented |
+| Supervisory selection from a measured condition with uncertainty, latency, hysteresis, dwell, energy budget and safe fallback (RES-PGM-033) | 2 | logic over recorded estimates; drives no hardware |
+| Controller stability across configurations, gain scheduling with a passive fallback (RES-PGM-034) | 2 | the linearized loop only; no control during a transition |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
