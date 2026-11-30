@@ -23,6 +23,8 @@
 #include "foundation/Result.h"
 #include "programmable/ProgrammableStructure.h"
 
+#include <Eigen/Core>
+
 #include <string>
 #include <vector>
 
@@ -53,6 +55,10 @@ struct Closure {
 // The residuals of every constraint in a state (no solving).
 Result<std::vector<ConstraintResidual>> constraintResiduals(const Structure& structure, const ConfigurationState& state,
                                                             double tolerance = 1e-9);
+
+// The residual vector of the equality constraints in a state (joint limits not checked): the
+// closure equations in the order of the constraints, for solvers that need their Jacobian.
+Result<Eigen::VectorXd> closureEquations(const Structure& structure, const ConfigurationState& state);
 
 // Solves the passive joints of the state (the state's passive values are the first guess).
 Result<Closure> closeLoops(const Structure& structure, const ConfigurationState& guess, double tolerance = 1e-9);

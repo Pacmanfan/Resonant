@@ -1,5 +1,6 @@
 #include "multiscale/PotentialHomogenization.h"
 
+#include <Eigen/Eigenvalues>
 #include <Eigen/IterativeLinearSolvers>
 #include <Eigen/Sparse>
 
@@ -91,7 +92,7 @@ Result<Eigen::VectorXd> solveSystem(const Eigen::SparseMatrix<double>& A, const 
 }
 
 // Periodic: u = G.x + phi, phi periodic on the nx x ny x nz node grid; node 0 fixed.
-Result<Solved> periodic(const PotentialProblem& p, const Element& e, const Eigen::Vector3d& G, double tol)
+Result<Solved> periodic(const PotentialProblem& p, const Element& e, const Eigen::Vector3d& G, double tol, LocalFields* local = nullptr)
 {
     const int nx = p.n[0], ny = p.n[1], nz = p.n[2];
     const auto node = [&](int i, int j, int k) { return (i % nx) + nx * ((j % ny) + ny * (k % nz)); };
@@ -138,6 +139,10 @@ Result<Solved> periodic(const PotentialProblem& p, const Element& e, const Eigen
                     pe(a) = phi(n[static_cast<size_t>(a)]);
                 const Eigen::Vector3d gradIntegral = G * e.volume + e.D * pe;  // int grad u dV
                 s.flux += p.K[v] * gradIntegral;
+                if (local) {
+                    local->gradient[v] = gradIntegral / e.volume;
+                    local->flux[v] = p.K[v] * local->gradient[v];
+                }
                 s.energy += G.dot(p.K[v] * G) * e.volume + 2.0 * G.dot(p.K[v] * (e.D * pe)) + pe.dot(Ke[v] * pe);
                 volume += e.volume;
             }
@@ -301,6 +306,46 @@ Result<Solved> uniformFlux(const PotentialProblem& p, const Element& e, const Ei
 }
 
 }  // namespace
+
+Result<LocalFields> periodicLocalFields(const PotentialProblem& p, const Eigen::Vector3d& gradient, double tolerance)
+{
+    using R = Result<LocalFields>;
+    const size_t count = static_cast<size_t>(p.n[0]) * p.n[1] * p.n[2];
+    if (p.n[0] < 1 || p.n[1] < 1 || p.n[2] < 1 || p.K.size() != count)
+        return R::failure("the problem needs a tensor per voxel");
+    if (!p.periodic)
+        return R::failure("local fields under periodic conditions need a periodic structure");
+    for (const auto& k : p.K) {
+        Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eig(k);
+        if (!k.allFinite() || (k - k.transpose()).norm() > 1e-9 * std::max(k.norm(), 1e-300) || eig.eigenvalues()[0] <= 0.0)
+            return R::failure("a voxel's tensor is not symmetric positive definite");
+    }
+    LocalFields out;
+    out.gradient.assign(count, Eigen::Vector3d::Zero());
+    out.flux.assign(count, Eigen::Vector3d::Zero());
+    const Element element({p.size[0] / p.n[0], p.size[1] / p.n[1], p.size[2] / p.n[2]});
+    if (count == 1) {
+        out.gradient[0] = gradient;
+        out.flux[0] = p.K[0] * gradient;
+    } else {
+        auto solved = periodic(p, element, gradient, tolerance, &out);
+        if (!solved)
+            return R::failure(solved.message());
+        out.residual = solved.value().residual;
+        out.iterations = solved.value().iterations;
+    }
+    for (size_t v = 0; v < count; ++v) {
+        out.meanGradient += out.gradient[v];
+        out.meanFlux += out.flux[v];
+        if (out.flux[v].norm() > out.largestFlux) {
+            out.largestFlux = out.flux[v].norm();
+            out.largestFluxVoxel = v;
+        }
+    }
+    out.meanGradient /= static_cast<double>(count);
+    out.meanFlux /= static_cast<double>(count);
+    return out;
+}
 
 std::string toString(Boundary b)
 {

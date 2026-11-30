@@ -1,6 +1,6 @@
 # The Electric Bell — coupled acoustic, mechanical, piezoelectric and electrical conversion
 
-**Owner of:** `RES-BELL-001..031`
+**Owner of:** `RES-BELL-001..034`
 **Source:** REQ-CHAT-20261128-057 (Prompt 30, "The Electric Bell"; its parts are REQ-CHAT-20261128-058..073); the struck hand bell: REQ-CHAT-20261129-006; its Helmholtz resonator: REQ-CHAT-20261129-009, two-way since -011
 **Refines:** `energy_conversion.md` (RES-CONV-001 stages and ledgers, RES-CONV-002 piezoelectric continua, RES-CONV-006 the duct chain), `architected_matter.md` RES-FAM-012 (the lumped cantilever), `coupled_engine.md` RES-CEME-013 (coupling models)
 **Decisions:** ADR-000242, ADR-000247
@@ -685,3 +685,47 @@ The bell is part of the existing application, not a separate one:
 - **Example:** `examples/conversion/electric-bell.resonant` holds the
   reference system.
 *Verification:* `ElectricBellOperations.*`, `ElectricBellServices.*`, `ElectricBellPanelTest.TheGuidedSetupRunsTheReferenceAndARerunShowsAChange`, `-ValidationAndTheSceneByDomain`, `python/tests/test_electric_bell_api.py`.
+
+### RES-BELL-032 — The bell's predictions in the laboratory
+
+The bell is a laboratory model, `conversion.electric-bell`, of the existing
+laboratory (no second framework): the steady harmonic response of a bell
+system (one of the project's, by id, or inline, with changes by parameter path
+for the measured setup) over the drive frequency - the terminal voltage, the
+load current or power, or the tip displacement or velocity (peak amplitudes;
+the power is the time average), from the reduced-order or modal chain. Its
+parameters are physical properties by parameter path that a measurement can
+inform: the modal damping ratio, the transducer's d31 and permittivity, the
+layers' moduli and the tip mass; nothing else can be varied and there is no
+correction factor. Imported measurements of frequency response, displacement,
+voltage, current and output power are compared with the simulation through the
+laboratory's comparisons, which report the residuals, the combined
+uncertainty where the data state one, and the verdict; synthetic data are
+labelled synthetic in every record.
+*Verification:* `BellLaboratory.TheModelIsTheChainsHarmonicSolution`, `-SyntheticMeasurementsAreComparedCalibratedValidatedAndApplied`.
+
+### RES-BELL-033 — Calibrating the bell
+
+The bell's parameters are calibrated from measured data by the laboratory's
+calibration, under its rules: the measured files are never changed; the
+calibration keeps its provenance (data, method, estimates with their standard
+errors); each parameter's identifiability is reported (parameters the data
+cannot separate are not claimed); validation uses only data independent of
+the calibration; and a calibration is applied only explicitly, as a new bell
+system of the project with a kept revision that names the calibration - the
+original system is unchanged and the change can be undone.
+*Verification:* `BellLaboratory.SyntheticMeasurementsAreComparedCalibratedValidatedAndApplied`.
+
+### RES-BELL-034 — Acceptance
+
+The milestone is accepted criterion by criterion
+(`docs/verification/ELECTRIC_BELL_ACCEPTANCE.md`): each acceptance criterion of
+Prompt 30 names the requirement that owns it, the tests that verify it and its
+status, and the limitations are listed with it. The acceptance tests exercise
+the complete reference configuration from the acoustic excitation to the
+electrical load over several frequencies and loads, in the frequency domain
+and in time, with every stage balance and join verified; the electrical load's
+action on the resonance; and the transient's approach to the steady state with
+a closed ledger. A criterion the evidence does not meet is not marked met; the
+demonstration video alone meets no criterion.
+*Verification:* `BellAcceptance.TheReferenceChainIsVerifiedAcrossFrequenciesAndLoads`, `-TheElectricalLoadActsBackOnTheResonance`, `-TheTransientReachesTheHarmonicSolutionWithAClosedLedger`.

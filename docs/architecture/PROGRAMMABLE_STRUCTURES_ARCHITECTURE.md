@@ -73,6 +73,9 @@ src/core/programmable          the description (no physics, no coupling)
     Interference.h             convex distances, clearances, the envelope, path checks (stage 2)
     ConfigurationCheck.h       whether a state is a physical configuration (stage 2)
     Connectivity.h             the connectivity graph, mechanical elements, switching (stage 2)
+    Actuation.h                actuator characteristics and their command model (stage 3)
+    TransitionPlanning.h       transition plans from the actuators' limits (stage 3)
+    Scheduling.h               triggers, dwell and fallback (stage 3)
     Serialization.h            the versioned document and the project extension
         |
         | read by

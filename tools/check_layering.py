@@ -34,7 +34,10 @@ visualization data model, includes no physics domain, no coupling and nothing
 of the experiments, the laboratory or the materials; and of ADR-000258:
 src/core/programmable, the description of programmable structures, includes
 no physics domain and no coupling - the physics of a configuration is applied
-by the domains in coupling):
+by the domains in coupling; and of ADR-000259:
+src/core/computing, the physical computing model, includes no physics domain,
+no lumped networks, no coupling and nothing of the experiments - its backends
+are in src/core/coupling):
 
     src/core/optimization includes no physics domain (no acoustics, manipulators,
                       fdtd, solvers, mechanics, electromagnetics, coupling,
@@ -191,6 +194,21 @@ def violations():
                                                              "materials", "multiphysics", "conversion"):
                 found.append(f"{path.relative_to(ROOT)}:{number}: visualization must not include <{match.group(1)}> "
                              f"(the data model knows no physics; map results onto it in src/core/coupling)")
+    # Physical information processing (ADR-000259): the data model of a physical computing design
+    # (task, network, encodings, readouts, references, benchmarks) holds no physics. It includes no
+    # physics domain, no coupling and nothing of the experiment framework: the backends that turn
+    # a configuration into a solver's model live in src/core/coupling.
+    for path in sorted((ROOT / "src" / "core" / "computing").glob("*")):
+        if path.suffix not in (".h", ".cpp"):
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            match = INCLUDE.match(line)
+            if match and match.group(1).split("/", 1)[0] in ("acoustics", "manipulators", "fdtd", "solvers", "mechanics",
+                                                             "electromagnetics", "thermal", "atomistic", "coupling",
+                                                             "acoustic_optimization", "experiments", "materials", "multiphysics",
+                                                             "conversion", "oscillators"):
+                found.append(f"{path.relative_to(ROOT)}:{number}: computing must not include <{match.group(1)}> "
+                             f"(the physical computing model knows no physics; its backends are in src/core/coupling)")
     # Domains do not include each other.
     domains = {"acoustics": "acoustic", "manipulators": "acoustic", "fdtd": "acoustic", "solvers": "acoustic",
                "acoustic_optimization": "acoustic",

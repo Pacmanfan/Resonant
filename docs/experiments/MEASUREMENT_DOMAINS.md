@@ -65,6 +65,7 @@ frequency, with a model or another dataset:
 | `electrical.thermoelectric-generator` | voltage, current, power, heat drawn, efficiency | load, hot temperature or temperature difference | Seebeck coefficients, resistivities, conductivities, contact resistance | constant properties; junction temperatures imposed |
 | `optical.photovoltaic-iv` | current or power | terminal voltage | I_0, ideality, series and shunt resistance, collection fraction | single diode; black-body spectrum scaled to the irradiance |
 | `thermal.layered-conduction` | temperature or dT/dx | depth from the hot face | each layer's conductivity, each contact resistance | steady, one-dimensional, constant conductivities |
+| `conversion.electric-bell` | the Electric Bell's terminal voltage, load current or power, tip displacement or velocity (peak amplitudes; the power time-averaged) | frequency | modal damping ratio, d31, eps33^T, layer moduli, tip mass | the bell's reduced-order or modal chain, the source prescribed, linear (REQ-CHAT-20261128-072) |
 | `thermal.evolution-probe` (existing) | temperature | time | the regions' thermal properties | the coupled engine's slab |
 
 Each of the new models states its quantity and axis. A comparison, calibration

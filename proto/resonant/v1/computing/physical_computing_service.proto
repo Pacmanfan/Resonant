@@ -1,0 +1,43 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/metadata.proto";
+
+message DescribePhysicalComputingRequest { RequestHeader header = 1; }
+message DescribePhysicalComputingResponse {
+  ResponseHeader header = 1;
+  // The five computation classes (physical, simulated, reduced-order, digital, hybrid), the data
+  // labels, the ten layers, every kind (representations, operations, nodes, couplings, channel
+  // quantities, encodings, excitations, sensors, decodings, noise, uncertainty, references,
+  // metrics, system-boundary components, backends) with its parameters, units, ranges and status
+  // (implemented, or specified with the request that executes it), and an example design.
+  google.protobuf.Struct catalog = 2;
+}
+
+message ValidatePhysicalComputingDesignRequest {
+  RequestHeader header = 1;
+  // A design (format resonant.physical-computing, version 1): the task, devices with their
+  // physical networks and declared encodings, configurations, encodings, excitations, readouts,
+  // calibrations, noise and uncertainty models, references, benchmarks and validation records.
+  google.protobuf.Struct design = 2;
+}
+message ValidatePhysicalComputingDesignResponse {
+  ResponseHeader header = 1;
+  // {"valid", "issues": [{"path", "message"}], "design" (normalized: every parameter a quantity
+  // in its unit), "keys" (content keys of the design, devices and configurations), "layers",
+  // "realizability" (per operation and device: possible, and why or under which conditions)}.
+  google.protobuf.Struct result = 2;
+}
+
+// Physical information processing (Prompt 36): designs of physical systems that process
+// information through waves, resonance and coupling. The task is stated apart from the
+// device; every result names its computation class (physical, simulated, reduced-order,
+// digital, hybrid). Describing and validating read and change nothing of the project, and no
+// method substitutes a digital computation for a physical simulation.
+service PhysicalComputingService {
+  // The catalog of physical computing with an example design.
+  rpc DescribePhysicalComputing(DescribePhysicalComputingRequest) returns (DescribePhysicalComputingResponse);
+  // Validates a design against the catalog and itself; a document that is not a design is refused.
+  rpc ValidatePhysicalComputingDesign(ValidatePhysicalComputingDesignRequest) returns (ValidatePhysicalComputingDesignResponse);
+}

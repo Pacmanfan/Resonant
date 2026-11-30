@@ -25,6 +25,7 @@
 #include "resonant/v1/multiscale/multiscale_service.pb.h"
 #include "resonant/v1/resonance/resonance_service.pb.h"
 #include "resonant/v1/adaptive/adaptive_service.pb.h"
+#include "resonant/v1/computing/physical_computing_service.pb.h"
 #include "resonant/v1/electricbell/electric_bell_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
@@ -2864,6 +2865,24 @@ void Dispatcher::registerAutomation()
                 if (Failure f = structOf(view, out.add_views()))
                     return f;
             return std::nullopt;
+        });
+
+    // Physical information processing (REQ-CHAT-20261128-143, RES-PHC-006).
+    unary<v1::DescribePhysicalComputingRequest, v1::DescribePhysicalComputingResponse>(
+        "PhysicalComputingService", "DescribePhysicalComputing", Permission::Read, false, true,
+        [this](const v1::DescribePhysicalComputingRequest&, v1::DescribePhysicalComputingResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().computing.describe(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::ValidatePhysicalComputingDesignRequest, v1::ValidatePhysicalComputingDesignResponse>(
+        "PhysicalComputingService", "ValidatePhysicalComputingDesign", Permission::Read, false, true,
+        [this](const v1::ValidatePhysicalComputingDesignRequest& in, v1::ValidatePhysicalComputingDesignResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().computing.validate(c, jsonOf(in.design()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
         });
 }
 

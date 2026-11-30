@@ -843,6 +843,26 @@ it), the pressure at the Helmholtz resonator's mouth, in its cavity and at the
 listener, and the chain's voltage, load power, the work on the face and the
 energy in the load. The sound's dataset states the two-resolution uncertainty.
 
+### The bell in the laboratory
+
+**Requirements:** RES-BELL-032, -033 (REQ-CHAT-20261128-072)
+
+The laboratory model `conversion.electric-bell` (`coupling/ElectricBellLaboratory`)
+predicts the chain's steady output over frequency for the laboratory's
+comparison, calibration and validation. It is tested on synthetic data
+(`examples/conversion/data/bell-voltage-run1.csv`, `-run2.csv`, labelled
+synthetic): the reference bell's terminal voltage between 200 and 250 Hz
+generated with a modal damping ratio of 0.013 (the reference's is 0.010) and
+1 % noise. The nominal model is inconsistent with it; the damping calibrated
+from the first run recovers 0.013 within its standard error, is identified,
+and validates on the second, independent run. The two layer moduli, freed
+instead, are reported correlated (-0.999: the data determine a combination of
+them, not each one), and their fit does not explain the data (a reduced
+chi-square of about 29). Applying the calibration
+creates a new bell system and revision; the original and the files stay as
+they were. No measured bell exists: the comparison with a real measurement is
+still missing from the demonstration scenario.
+
 ## State of the chain
 
 | Step | State |
@@ -862,3 +882,5 @@ energy in the load. The sound's dataset states the two-resolution uncertainty.
 | The Helmholtz resonator between the struck bell and the cantilever | tested (REQ-CHAT-20261129-009) |
 | The bell's data in the visualization engine, one scene by domain | tested (REQ-CHAT-20261128-068) |
 | The Electric Bell in the service, the automation API, MCP and its panel | tested (REQ-CHAT-20261128-069) |
+| The bell's measurements compared, calibrated and validated in the laboratory | tested on synthetic data (REQ-CHAT-20261128-072) |
+| The acceptance of the milestone, criterion by criterion | tested (REQ-CHAT-20261128-073) |

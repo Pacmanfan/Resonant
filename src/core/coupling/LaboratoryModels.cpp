@@ -1,5 +1,7 @@
 #include "coupling/LaboratoryModels.h"
 
+#include "coupling/ElectricBellLaboratory.h"
+
 #include "coupling/MatterAnalyses.h"
 #include "matter/MatterArchitecture.h"
 
@@ -908,6 +910,8 @@ const std::vector<LabModel>& laboratoryModels()
         {"thermal.layered-conduction", "Layered conduction: temperature or gradient through the layers", "thermal", "temperature (K) or dT/dx (K/m)",
          "position from the hot face (m)", "steady, one-dimensional, constant conductivities, contact resistances between layers", false, false, {},
          {"layers", "hotTemperature", "heatFlux", "coldTemperature", "output"}},
+        // The Electric Bell (REQ-CHAT-20261128-072): its chain's harmonic output over frequency.
+        bellLaboratoryModel(),
     };
     return m;
 }
@@ -958,6 +962,8 @@ Result<std::vector<LabModelParameter>> laboratoryModelParameters(const std::stri
         return photovoltaicParameters(cfg);
     if (id == "thermal.layered-conduction")
         return conductionParameters(cfg);
+    if (id == kBellLabModel)
+        return bellLaboratoryParameters(cfg, project);
     return std::vector<LabModelParameter>{};
 }
 
@@ -1007,6 +1013,8 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
         return predictPhotovoltaic(cfg, p, axis);
     if (id == "thermal.layered-conduction")
         return predictConduction(cfg, p, axis);
+    if (id == kBellLabModel)
+        return predictBellLaboratory(cfg, p, axis, project);
     if (id == "design-revision.metric") {
         const auto w = optimization::workspaceOf(project);
         const std::string rid = cfg.value("revision", std::string());
