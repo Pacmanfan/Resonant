@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1)
 
-**Status:** current (REQ-CHAT-20261128-114, RES-REH-001..008, ADR-000276). Milestone 33.
+**Status:** current (REQ-CHAT-20261128-114, -115; RES-REH-001..016, ADR-000276). Milestone 33.
 **Code:** `src/core/coupling/EnergyHarvester.{h,cpp}` (the device), `src/core/coupling/EnergyHarvesterWorkspace.{h,cpp}` (in the project)
 **Tests:** `tests/core/test_energy_harvester.cpp`
 **Audit:** `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
@@ -10,8 +10,7 @@ an electrical load. The question it is built to answer is whether engineering th
 collection, the structure, the material and the transducer together delivers more
 useful energy from a defined environment than a conventional design. That needs a
 defined environment, a defined boundary and models whose fidelity is stated. This
-document defines them. The coupled solution is the next stage's
-(REQ-CHAT-20261128-115).
+document defines them, and then the coupled response ("The coupled response").
 
 ## The device: nine stages
 
@@ -181,12 +180,146 @@ The project's extension `energyHarvester` holds devices and their revisions.
 - A kept revision is never overwritten.
 - Results are not stored; they are recomputed from the definition.
 
-## Limits of this stage
+## The coupled response (stage 2)
 
-- The device is defined; its coupled response is the next stage's.
+**Requirements:** RES-REH-009..016 (REQ-CHAT-20261128-115)
+**Code:** `src/core/coupling/EnergyHarvesterResponse.{h,cpp}` (the device's solutions and studies), `src/core/coupling/CavityResonators.{h,cpp}` (the Helmholtz cavity with cantilevers in its back wall)
+**Tests:** `tests/core/test_energy_harvester_response.cpp`
+
+### Two collectors, one chain
+
+- **Behind a baffle or a housing** the device is the Electric Bell's chain (`solveBellHarmonic`, `solveBellTransient`).
+- **Behind a Helmholtz resonator** the neck's air, the cavity and every cantilever
+  in its back wall are one linear system:
+
+      (−ω² M + jω (R_rad + R_visc) + 1/C) X + Σ (a_i / C) q_i = p_b
+      (a_i / C) X + Σ_j (a_i a_j / C) q_j + (−ω² m_i + jω c_i + k_i) q_i + θ_i V_i = 0
+      −jω θ_i q_i + (jω E_i + A_i) V_i = 0
+
+The terms:
+- X is the volume through the neck into the cavity;
+- q_i is cantilever i's tip deflection into the cavity;
+- a_i = 3/8 L_i b_i is its displaced volume per unit tip deflection;
+- p_b = 2 p_i is the blocked pressure at the mouth in the rigid wall.
+
+The cavity's pressure p_c = (X + Σ a_i q_i) / C acts on every cantilever. Their
+swept volume acts back on the cavity, which makes the coupling two-way.
+
+**Resistances.**
+- **At the solve's frequency** (the default): R_rad = ρck²/2π and the neck's
+  boundary-layer resistance at that frequency.
+- **At the resonator's own resonance**: as the transient takes them. With one
+  cantilever the solution is then the hand bell's cavity chain steady state
+  (`cavityChainHarmonic`), equal to 1e-9.
+
+### What is checked
+
+| Stage | Input | Output | Other |
+|---|---|---|---|
+| Helmholtz resonator | ½ Re(p_b U*) at the mouth | ½ Re(p_c U*) at the neck's inner end | re-radiated ½ R_rad \|U\|², viscous ½ R_visc \|U\|² |
+| resonators | Σ ½ Re(−a_i p_c v_i*) | Σ ½ Re(θ_i V_i v_i*) | damping Σ ½ c_i \|v_i\|² |
+| transducer | the piezoelectric transfer | ½ Re(V I*), I the current into the load network | |
+| electrical load | ½ Re(V I*) | ½ A_u \|V\|² | other loss ½ A_o \|V\|² |
+
+Each stage's terms come from different formulas, so its balance is a check, and
+each join compares two independently computed numbers. The cavity's continuity
+(the neck's inner-end power against the work on the faces) is the first join.
+Over frequencies 200-260 Hz and every collector, every stage and join closes
+within 1e-9.
+
+### REH-1's response
+
+| Quantity | Value |
+|---|---|
+| coupled natural frequencies, shorted | 210.3 Hz, 238.8 Hz |
+| coupled natural frequencies, open | 212.6 Hz, 241.6 Hz |
+| uncoupled: Helmholtz (rigid walls), cantilever (short, open) | 224.0 Hz; 224.2 Hz, 229.3 Hz |
+| load's power peaks | 212.1 Hz, 239.4 Hz |
+| at 212.1 Hz: load power | 0.14 mW |
+| at 224 Hz (the cantilever's own resonance): load power | 0.045 mW |
+| at 224 Hz: aperture work, re-radiated, viscous | 101 µW, 1.2 µW, 15.8 µW |
+| at 224 Hz: into the cantilever, its damping, transferred, in the load | 84 µW, 39 µW, 45 µW, 45 µW |
+| available power at 224 Hz | 3.6 mW |
+| the same cantilever flush in the wall at 224 Hz: load power | 5.8 µW |
+
+The air in the cavity couples the neck's air and the cantilever. Tuned to each
+other, the two resonances split into two coupled modes, about 6 % below and
+above. The most useful power is at the lower coupled mode, not at either
+resonance alone. Behind the resonator the cantilever delivers several times
+more than flush in the wall. Yet the device absorbs only a few percent of the
+available power: the neck's viscous loss is comparable with what the cantilever
+takes, and the tuning that equals the two resonances is not the one that matches
+the collector to the cantilever. Later stages compare designs and optimize them.
+
+**The product of the squared coupled frequencies.** For the undamped pair it is
+that of the uncoupled ones, ω₁² ω₂² = ω_H² k/m, with ω_H² = 1/(MC) and k the
+cantilever's own short-circuit stiffness. A test computes it by hand.
+
+### Cantilevers in one cavity
+
+Further cantilevers in the back wall share the cavity's pressure. Each has its
+own load, and the air couples them to each other and to the neck. Two identical
+cantilevers have three coupled modes. One of them, the antisymmetric motion,
+displaces no net volume. It keeps the cantilever's own frequency exactly, which
+a test checks.
+
+Not modelled:
+- structural coupling between the cantilevers;
+- their position in the wall (the cavity is lumped);
+- a common load for several of them.
+
+### Load matching
+
+Over resistors at one frequency the load's power has an interior maximum. The
+optimum is refined by golden section between the grid points. For REH-1 at
+212 Hz it lies at 36 kΩ, close to 1/(ωC_p) because the coupling is weak.
+
+The optimum does not depend on the incident level, since the model is linear
+and the power goes with the square of the level. It moves with the frequency,
+the collector's tuning and the cantilever's damping and coupling, which the
+sweep states with it.
+
+### Bands of noise
+
+A band of plane-wave noise has a flat pressure spectral density S = p_rms² / Δf
+between its edges. Each spectral line of width df has the peak amplitude
+√(2 S df). The device is linear, so its average powers are the trapezoid sums
+of the steady responses weighted by the spectrum, and so is the available power.
+
+For REH-1, 2 Pa RMS spread over 150-300 Hz delivers 23 µW. The capture
+efficiency is 1 % and the overall efficiency 0.6 %. The same RMS pressure as one
+tone at the power resonance delivers 0.14 mW. The device is a narrowband
+collector.
+
+### In time
+
+From rest, the source's tone switched on at t = 0:
+- **behind the Helmholtz resonator**, the cavity chain in time (fourth-order
+  Runge-Kutta, energies carried along), driven by twice the incident wave at the
+  mouth;
+- **behind a baffle or a housing**, the bell's transient, with the rectifier into
+  storage included.
+
+REH-1 settles within a few tenths of a second (Q about 25). Over the last 0.2 s
+of a 1 s run the load's average power is the steady one within 0.1 %, and the
+run's balance closes to 1e-12 J.
+
+Several cantilevers in one cavity are solved in the frequency domain only.
+
+### Limits of this stage
+
+- Reduced-order throughout: the lumped Helmholtz resonator (small against the
+  wavelength), the cantilevers' first mode, rigid roots, linear loads behind the
+  cavity.
+- The incident wave is prescribed; the aperture's re-radiation is its only action
+  back on the field.
+- The resistances at the resonator's own resonance in time (narrow band).
+
+## Limits
+
 - One acoustic structure kind (`none`) and one layer architecture
   (`homogeneous`): metamaterials, focusing structures and architected layers are
   added by REQ-CHAT-20261128-116.
-- One resonator per device; arrays are added by REQ-CHAT-20261128-117.
+- Arrays of devices are added by REQ-CHAT-20261128-117.
 - The Helmholtz collector's chain is linear and rigidly clamped. The rectifier
   into storage needs the baffle or the housing collector.

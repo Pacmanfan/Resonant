@@ -89,9 +89,14 @@ struct SampledAxis {
     Status validate() const;
 };
 
+// What a region is (REQ-CHAT-20261128-021, RES-VIS-051): "layer", "coating", "grain",
+// "inclusion", "pore", "phase", "interface", "domain" (a solver's material domain), or empty
+// when the source does not say.
 struct Region {
     std::string id, label, material;
+    std::string kind = {};  // a default, so the aggregate initializers of the three first fields stay complete
 };
+bool regionKindIsKnown(std::string_view kind);
 
 struct Feature {
     FeatureKind kind = FeatureKind::Outline;

@@ -74,6 +74,16 @@ Result<visualization::FieldDataset> layeredDisplacementDataset(std::shared_ptr<c
 Result<visualization::FieldDataset> layeredStressDataset(std::shared_ptr<const mechanics::LayeredStaticResult> result,
                                                          std::shared_ptr<const visualization::Geometry> geometry = nullptr);
 
+// The interface points of a layered static result (REQ-CHAT-20261128-021, RES-VIS-050) as one
+// point set - the Gauss points of the interface elements, and those of the shared faces of
+// perfectly bonded interfaces (their tractions from the stress of the layer below) - and, on it,
+// the state (categories: bonded, stick, slip, open, debonded), the normal traction (Pa, positive
+// in tension), the shear traction (Pa), the opening and the slip (m) - wrapped where the solver
+// stored them - and the failure index (masked where the interface states no strengths).
+// Refused when the result has no interface points (one layer).
+Result<std::vector<visualization::FieldDataset>> layeredInterfaceDatasets(std::shared_ptr<const mechanics::LayeredStaticResult> result,
+                                                                          const std::vector<std::string>& interfaceNames = {});
+
 // The field of a material view on its surface triangulation, with the regions, layer
 // boundaries, interfaces and material directions as geometry features.
 Result<visualization::FieldDataset> matterViewDataset(std::shared_ptr<const MatterView> view);

@@ -1,0 +1,241 @@
+{
+  "request_id": "REQ-CHAT-20261128-115",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:58-05:00",
+  "created_utc": "2026-11-28T16:51:58+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 4. Acoustic energy collection and propagation\n\nThe incident acoustic field is the input energy source.\n\nImplement the necessary acoustic models using existing RESONANT solvers wherever possible.\n\nThe model must account for the parameters that materially influence energy capture:\n\n- Incident pressure amplitude.\n- Frequency and frequency spectrum.\n- Waveform and temporal variation.\n- Source distance and geometry, where relevant.\n- Propagation medium and its properties.\n- Boundary conditions.\n- Acoustic impedance.\n- Reflection and transmission.\n- Absorption and dissipative losses.\n- Spatial distribution of incident energy.\n\nSupport both:\n\n**Single-frequency excitation**\n\nUseful for identifying resonant behavior and measuring frequency response.\n\n**Frequency-swept and broadband excitation**\n\nUseful for measuring operating bandwidth, robustness, and performance under realistic environments.\n\nWhere supported, permit time-dependent excitation.\n\nThe application must distinguish incident acoustic intensity from pressure amplitude. Do not treat pressure amplitude as equivalent to energy flux.\n\nFor a plane progressive harmonic acoustic wave, the implementation should use the appropriate relationship between pressure, particle velocity, and intensity. For example, under the applicable plane-wave assumptions:\n\n\\[\nI = \\frac{p_{\\mathrm{rms}}^2}{\\rho c}\n\\]\n\nwhere:\n\n- \\(p_{\\mathrm{rms}}\\) is RMS acoustic pressure.\n- \\(\\rho\\) is the medium density.\n- \\(c\\) is the speed of sound.\n\nThis relationship must not be applied indiscriminately to standing waves, near fields, or arbitrary acoustic fields.\n\nUse the appropriate local intensity or energy-flux formulation for the actual field model.\n\n## 4.1 Collection geometry\n\nAllow the user to define:\n\n- Collector aperture.\n- Resonator entrance geometry.\n- Acoustic channel dimensions.\n- Tapered or shaped collection structures.\n- Reflective and absorptive surfaces.\n- Focusing structures.\n- Coupling interfaces between the acoustic and mechanical domains.\n\nWhere appropriate, calculate the effective acoustic collection area and compare it with the physical aperture.\n\nDo not imply that a passive structure creates energy or increases total available energy. It may redistribute, concentrate, reflect, or redirect energy, subject to conservation and losses.\n\n# 5. Mechanical resonator engineering\n\nImplement the mechanical energy-capture component as a first-class design object.\n\nSupport the geometries that the existing mechanical infrastructure can reliably model, prioritizing:\n\n- Cantilever resonators.\n- Membrane or plate resonators.\n- Beam-based resonators.\n- Tuned mechanical masses.\n- Multiple coupled resonators.\n- Resonator arrays.\n\nThe user must be able to define:\n\n- Geometry and dimensions.\n- Mass distribution.\n- Density.\n- Elastic properties.\n- Damping.\n- Boundary conditions.\n- Mechanical coupling.\n- Attachment and support conditions.\n- Transducer placement.\n\nReuse the existing modal-analysis and forced-response infrastructure.\n\n## 5.1 Resonance characterization\n\nCalculate and display:\n\n- Natural frequencies.\n- Mode shapes.\n- Modal participation.\n- Frequency response.\n- Displacement.\n- Velocity.\n- Acceleration.\n- Stress and strain.\n- Mechanical energy storage.\n- Damping losses.\n\nIdentify the frequency at which useful energy transfer to the electrical domain is maximized.\n\nDo not assume this is always the undamped natural frequency or the maximum-displacement frequency.\n\nElectrical loading can alter effective mechanical damping and resonance behavior. Where the coupled model supports it, demonstrate and quantify this interaction.\n\n## 5.2 Coupled resonators\n\nAllow multiple resonant elements to be configured in a common structure.\n\nSupport coupled modes and frequency splitting where the underlying mechanical model can calculate them.\n\nA future design may use several resonators tuned to different frequencies to increase usable bandwidth.\n\nDo not represent a collection of independent resonators as a coupled system unless their mechanical interaction is actually modeled.\n\n# 7. Piezoelectric energy conversion\n\nReuse the piezoelectric model developed for Milestone 30.\n\nThe electrical conversion stage must be physically coupled to the mechanical resonator.\n\nUse the appropriate constitutive formulation, such as:\n\n\\[\nT = c^E S - e^T E\n\\]\n\n\\[\nD = eS + \\epsilon^S E\n\\]\n\nwhere:\n\n- \\(T\\) is mechanical stress.\n- \\(S\\) is mechanical strain.\n- \\(c^E\\) is stiffness at constant electric field.\n- \\(e\\) is the piezoelectric coupling matrix.\n- \\(E\\) is electric field.\n- \\(D\\) is electric displacement.\n- \\(\\epsilon^S\\) is permittivity at constant strain.\n\nUse the existing implementation's actual conventions and verify tensor orientation, sign conventions, and units.\n\nAllow the user to define:\n\n- Piezoelectric material.\n- Transducer geometry.\n- Electrode configuration.\n- Polarization direction.\n- Transducer placement.\n- Electrical connection.\n- Mechanical attachment.\n- Electrical boundary conditions.\n\nCalculate the electrical output supported by the selected model:\n\n- Open-circuit voltage.\n- Short-circuit charge or current.\n- Loaded voltage.\n- Loaded current.\n- Instantaneous power.\n- Average power.\n- Electrical energy delivered over an interval.\n\nWhere spatially resolved electrical fields are available, provide their distribution and relevant derived quantities.\n\nDo not infer electrical output from mechanical displacement using an arbitrary conversion coefficient when a constitutive model is available.\n\n## 7.1 Electrical load matching\n\nIntegrate the electrical load model.\n\nAt minimum, support the existing validated load types, prioritizing:\n\n- Open circuit.\n- Short circuit.\n- Resistive load.\n- Capacitive load.\n- RC load.\n\nPermit parameter sweeps across load resistance and capacitance.\n\nIdentify the load conditions that maximize useful output for a defined operating condition.\n\nReport the operating conditions under which the result is valid.\n\nIf the existing circuit infrastructure supports rectification, power conditioning, or energy storage, integrate those models.\n\nOtherwise, clearly mark them as future extensions. Do not simulate a rectifier or battery using an unexplained efficiency multiplier.",
+  "file": "requests/inbox/2026-11-28-4-acoustic-energy-collection-a-req-chat-20261128-115.md",
+  "attachments": [],
+  "context": "Step 2 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Coupled device simulation. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "01cecee14c53e888e16a5ea398ca4d4ff7f6c452c2d24730b40edb32a488db3e",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Allow, Implement, Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the necessary acoustic models using existing RESONANT solvers wherever possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support both",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support both:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For a plane progressive harmonic acoustic wave, the implementation should use the appropriate relationship between pressure, particle velocity, and intensity."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to define:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creates",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not imply that a passive structure creates energy or increases total available energy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the mechanical energy-capture component as a first-class design object."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the mechanical energy-capture component as a first-class design object."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the geometries that the existing mechanical infrastructure can reliably model, prioritizing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to define:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the existing modal-analysis and forced-response infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple resonant elements to be configured in a common structure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support coupled modes and frequency splitting where the underlying mechanical model can calculate them."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the piezoelectric model developed for Milestone 30."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the piezoelectric model developed for Milestone 30."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to define:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where spatially resolved electrical fields are available, provide their distribution and relevant derived quantities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the electrical load model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If the existing circuit infrastructure supports rectification, power conditioning, or energy storage, integrate those models."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 18
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 3
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 22,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000110"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:13:27.316692+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000110",
+        "at": "2026-11-30T07:13:27.002644+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "31c5c05b962bfad88947590ecff39950040fb3d6ba74744c5bc32bcbddf525f4",
+        "test_runs": [
+          "20261130T020157-206007"
+        ]
+      }
+    ]
+  }
+}

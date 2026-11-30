@@ -787,3 +787,129 @@ representation has nothing to resolve, and that is the answer. Resolved
 three-dimensional layered bodies remain the `layered-solid` analyses
 (RES-MECH-019), with their own mesh statement.
 *Verification:* `MatterServices.AFeaturesMicrostructureIsResolvedOrSaidNotToBe`.
+
+### RES-FAM-044 — Effective properties of an architecture's cells, as tensors
+
+The evaluation `homogenize` derives effective properties of the explicit model
+of a feature or region (RES-FAM-043):
+- **elastic:** the derivation of RES-MSC-019: the 6x6 stiffness, its symmetry,
+  engineering constants, density and wave speeds;
+- **thermal:** the effective conductivity tensor with its principal values,
+  by the potential homogenization (RES-MSC-006), with a stated conductivity
+  for an empty phase.
+
+The result is marked homogenized (RES-FAM-029) and carries the resolution of
+the model it came from. For a feature of a family, the family's own relation
+is given beside the computed value, with its validity (RES-FAM-036). Tensors
+stay tensors: a scalar is given only as a named component or as the isotropic
+average, with the warning that it discards the anisotropy.
+
+Already provided and unchanged: effective electrical conductivity and static
+permittivity of stored RVEs (RES-MSC-006), estimators with bounds for
+compositions (RES-FAM-008). Not provided: effective magnetic permeability and
+dynamic (frequency-dependent) effective properties of an explicit cell; wave
+structures have their own analyses (RES-META-015, -016).
+*Verification:* `MatterServices.AFeaturesCellIsHomogenizedAndComparedWithItsFamilysRelation`.
+
+### RES-FAM-045 — The validity of every homogenized description
+
+A homogenized description comes with an assessment of the separation of
+scales it rests on. Each criterion gives its ratio, the thresholds it was held
+against and a status (satisfied, marginal, violated, not assessed):
+- the wavelength of the excitation over the cell size;
+- the cells across the smallest dimension of the component;
+- the excitation frequency over the first resonance of the cell;
+- the grading length over the cell size;
+- the contrast of the phases, and the anisotropy of the effective property
+  (what a scalar would discard);
+- whether the structure is the periodic one the cell stands for.
+
+The verdict is the worst assessed criterion. A criterion whose input is not
+known is not assessed, and says what is missing: the validity is then not
+established. Classical local homogenization is not assumed valid near a
+resonance of the cell or when the wave resolves the cell: both are reported
+as invalid, with the reason. The thresholds are conventions and are stated
+with the result. Every assessment says what an infinite periodic model leaves
+out: boundary layers, a finite number of cells, surface effects, defects and
+localized modes.
+
+The cell size and the periodicity are read from the feature, and the
+component size from its host region's extent where that gives one. Each input
+states where it came from.
+
+How far a finite block of cells is from the periodic medium is computed: the
+apparent conductivity of N x N x N cells under the uniform-gradient and the
+uniform-flux conditions, beside the periodic value, with the share of cells
+at a surface.
+*Verification:* `ScaleSeparation.*`; `MatterTransfer.TheValidityOfAHomogenizedCellWhereItIsUsed`, `MatterTransfer.AFiniteBlockOfCellsLiesBetweenItsTwoApparentValuesAndTheGapClosesWithTheCount`.
+
+### RES-FAM-046 — The multiscale transfer, from the cell to the component and back
+
+The transfer of an effective description to a region is a documented path:
+1. a detailed model is defined (a feature's family cell, or a region's RVE);
+2. it is solved at that scale;
+3. effective properties are derived (RES-FAM-044);
+4. their validity where they will be used and their reliability are assessed;
+5. they are assigned to a region as computed material fields, with the
+   provenance homogenized, in a new revision of the architecture
+   (RES-FAM-032);
+6. the component-scale analyses read those fields (RES-FAM-021);
+7. a place of the component is returned to the detailed model: the
+   macroscopic gradient found there is applied to the cell, and its local
+   fields are given (RES-FAM-043).
+
+The mapping is kept in a transfer record: the source, the property, the
+method, the content key of the detailed model, the region, the fields that
+hold what was assigned, the verdict of the validity assessment and a summary
+of the result with its reliability. A transfer is current while the detailed
+model is unchanged, and is reported stale otherwise.
+
+A description whose validity assessment is invalid is not transferred, unless
+that is explicitly accepted. The plan of a transfer changes nothing: it is
+accepted by deriving a revision, and the source architecture stays as it was.
+*Verification:* `MatterTransfer.FromACellToAnEffectiveRegionToAComponentAnalysisAndBack` (the three-dimensional conduction through the wall against the series sum with the transferred k_zz, and the cell's mean flux under the gradient found there); `MatterServices.AnEffectiveDescriptionIsTransferredOnlyAsAnAcceptedRevision`.
+
+### RES-FAM-047 — Manufacturing process descriptions
+
+The process kinds cover additive manufacturing (metal, polymer, ceramic,
+multi-material), powder-bed fusion, material extrusion, vat
+photopolymerization, directed-energy deposition, the deposition and patterning
+processes, machining, casting, lamination, diffusion bonding, composite
+fabrication and layup, sintering, heat treatment and a user-defined process
+described only by what it states. Each kind lists the constraints it can
+state; the kinds do not all take the same ones.
+
+A process description may state, each value with its source:
+- sizes: minimum feature size, wall thickness, strut diameter and layer
+  thickness; maximum layer thickness, aspect ratio and dimension;
+- building up: the overhang limit (the smallest inclination from the layers
+  that needs no support), the bridge length, whether supports are allowed,
+  whether enclosed voids can be emptied, and the build direction;
+- tool access: the smallest tool and its reach;
+- surface finish, repeatability and dimensional tolerance;
+- compatibility: the material classes it makes, the classes it can be applied
+  onto, the layer orientations it places, the kinds of feature it makes;
+- its temperature and residual-stress limit.
+
+A description is read as what it states, what its kind would have it state
+and it does not (not assessed, never assumed), and what is wrong with it: a
+value of the wrong type or sign, a build direction that is not one, and a key
+that is no constraint (kept, warned about, never checked). No process is
+assumed to make every material or geometry.
+*Verification:* `MatterProcesses.EveryProcessOfTheRequestIsAKindWithTheConstraintsItCanState`, `MatterProcesses.ADescriptionIsReadAsStatedNotStatedOrWrong`.
+
+### RES-FAM-048 — Process metadata is not a simulated process outcome
+
+The process-induced state of an architecture lists every effect a process
+leaves in the material, each marked:
+- **simulated:** computed from a physical model, which is named;
+- **measured:** from a manufacturing record;
+- **metadata:** stated by a description, not computed;
+- **not known:** neither.
+
+Simulated here are the thermal-mismatch stress built in at an interface when
+a layer made at its process temperature cools, and the curvature the same
+mismatch gives the free stack (lamination theory). Porosity, anisotropy,
+microstructural variation and property variation are metadata or
+measurements. There is no process simulation, and the report says so.
+*Verification:* `MatterProcesses.ProcessMetadataIsKeptApartFromSimulatedOutcomes`.

@@ -352,6 +352,11 @@ Result<FieldSample> sampleAt(const FieldDataset& d, std::size_t frame, const Vec
 {
     if (Status v = d.validate(); !v)
         return Result<FieldSample>::failure(v.message());
+    return sampleValidated(d, frame, position, tolerance);
+}
+
+Result<FieldSample> sampleValidated(const FieldDataset& d, std::size_t frame, const Vec3& position, double tolerance)
+{
     if (frame >= d.frames.size())
         return Result<FieldSample>::failure("the dataset has " + std::to_string(d.frames.size()) + " frame(s)");
     if (tolerance <= 0.0)

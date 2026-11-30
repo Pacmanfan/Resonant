@@ -217,3 +217,22 @@ per cycle beyond its sticking amplitude, and nothing below it. The model is
 one-dimensional: edge effects, bending and non-uniform contact pressure are the
 three-dimensional solid's (RES-MECH-019, -020).
 *Verification:* `InterfaceResponse.PerfectInterfacesGiveTheSeriesOfTheLayers`, `-AFiniteStiffnessInterfaceIsNotPerfectBonding`, `-InterfacialDampingAgainstTheComplexSeriesStiffness`, `-CoulombContactOpensSticksOrSlipsAndASlidingInterfaceCarriesNoShear`, `-FrictionalDissipationAgainstTheIntegratedHysteresisLoop` (the loop integrated step by step), `-TheInitiationIndexAndTheEnergyAgainstTheAdhesion`.
+
+### RES-MECH-024 — Elastic homogenization of a periodic cell
+
+The effective stiffness of a periodic voxel cell is computed by finite
+elements: for the six unit macroscopic strains, the periodic fluctuation is
+solved and the effective tensor is the volume average of the stress. The
+result is the full 6x6 tensor in the Voigt order xx yy zz xy yz zx with
+engineering shear; no symmetry is assumed or imposed, and its asymmetry and
+its energy consistency (Hill–Mandel) are reported. Beside it:
+- the Voigt and Reuss averages, which bound the energy of any strain;
+- the effective density (the volume average, exact);
+- engineering constants along the tensor's axes;
+- long-wavelength plane waves along a direction (speeds, polarizations and
+  impedances from the Christoffel tensor), valid only for wavelengths much
+  longer than the cell.
+
+An empty phase needs a small stiffness, not zero, and a zero stiffness is
+refused.
+*Verification:* `ElasticHomogenization.ALaminateMatchesTheExactBackusAverage` (the exact effective stiffness of a laminate), `-AnInclusionLiesBetweenTheReussAndVoigtBoundsAndKeepsTheCellsSymmetry`, `-ACubicLatticeCarriesAlongItsStrutsAndTheCellsOfAFamilyDiffer`, `-PlaneWavesAndEngineeringConstantsInClosedForm`, `-AHomogeneousCellAndWhatIsRefused`.

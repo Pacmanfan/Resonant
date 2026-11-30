@@ -44,6 +44,10 @@ struct ParticleDataset {
     std::string tracedField;  // tracers: the field they follow
     // True when particle i is the same particle in every frame (needed for trails).
     bool persistentIdentity = true;
+    // What one particle stands for (REQ-CHAT-20261128-021, RES-VIS-051): "atom" (an atomistic
+    // representation), "molecule", "grain", "parcel" (a computational parcel of matter),
+    // "tracer"; empty when not stated. Tracers are "tracer" or empty.
+    std::string representation;
     std::vector<ParticleFrame> frames;
     std::vector<ParticleAttribute> attributes;
 

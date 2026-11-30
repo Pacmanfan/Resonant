@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000117",
+ "runs": [
+  {
+   "at": "2026-11-30T07:46:03.432741+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000117",
+   "request": "2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.md",
+   "request_id": "REQ-CHAT-20261128-102",
+   "request_fingerprint": "f50a4c21642c43eb67884a3e8a41e7614e6fb1d5038cbb2e577214df9728e2dd",
+   "request_code_paths": [
+    "src/core/coupling/MatterMicrostructure.cpp",
+    "src/core/coupling/MatterMicrostructure.h",
+    "src/core/matter/MatterArchitecture.cpp",
+    "src/core/matter/MatterArchitecture.h",
+    "src/core/matter/ScaleSeparation.cpp",
+    "src/core/matter/ScaleSeparation.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_services.cpp",
+    "tests/core/test_matter_transfer.cpp",
+    "tests/core/test_scale_separation.cpp"
+   ],
+   "test_runs": [
+    "20261130T024505-639706"
+   ],
+   "evidence": [
+    "VER-000122"
+   ],
+   "head": "13c58eb14c7ba4ef523954531654bbf267ddc171",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "26 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

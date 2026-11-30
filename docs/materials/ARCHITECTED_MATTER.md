@@ -434,6 +434,86 @@ An empty phase has no conductivity: state `voidConductivity` (still air:
 0.026 W/(m K)), or the solve is refused. Layered bodies are resolved in three
 dimensions by the `layered-solid` analyses, with their own mesh.
 
+## Effective properties of a cell (REQ-CHAT-20261128-101)
+
+The `homogenize` evaluation replaces the geometry of a feature's or a
+region's cell by an effective property (RES-FAM-044). Its result is marked
+homogenized and holds nothing inside the cell.
+
+| Property | Method | Result |
+|---|---|---|
+| elastic | the derivation `rve.elastic-stiffness`: six unit strains on the periodic voxel cell, trilinear finite elements (`mechanics/ElasticHomogenization`, RES-MECH-024, RES-MSC-019) | the 6x6 stiffness, its symmetry class, engineering constants, the isotropic (Hill) average, density, long-wavelength wave speeds and impedances |
+| thermal | the potential homogenization of the same cell (RES-MSC-006) | the conductivity tensor and its principal values |
+| electrical conductivity, static permittivity | the multiscale derivations of a stored RVE | tensors |
+
+- **Tensors stay tensors.** A laminate comes out transversely isotropic with
+  five constants, a cubic cell cubic with three. A scalar is a named component
+  or the isotropic average, with the warning that it discards the anisotropy.
+- **Reference.** A laminate's effective stiffness is the exact Backus average;
+  the solver matches it to 1e-6.
+- **Reliability is stated:** the resolution of the voxel model, the change
+  with the voxel size (generated RVEs), the energy consistency, and, with an
+  empty phase, the change when its stated small stiffness is ten times larger.
+- **A family's relation beside the computed value.** For the cubic lattice
+  with struts of a quarter of the cell, E / Es along an edge is computed within
+  a third of the first-order relation rho / 3: the struts are not slender.
+- **Waves are quasi-static.** The speeds follow from the stiffness and the
+  density. They hold for wavelengths much longer than the cell and far below
+  its first resonance; the scale-separation report decides.
+
+Not provided: effective magnetic permeability, and dynamic effective
+properties of an explicit cell.
+
+## Validity and the multiscale transfer (REQ-CHAT-20261128-102)
+
+**Is the homogenized description valid here?** The `scale-separation`
+evaluation holds each ratio against stated thresholds
+(`matter/ScaleSeparation`, RES-FAM-045):
+
+| Criterion | Ratio | Satisfied | Violated | When violated |
+|---|---|---|---|---|
+| wavelength | lambda / a | 10 and above | below 4 | the wave resolves the cell (first Bragg condition at lambda = 2a) |
+| component | L / a | 10 and above | below 4 | too few cells for a representative interior |
+| resonance | f / f_res | up to 0.3 | above 0.7 | effective properties depend on frequency and may change sign |
+| grading | L_g / a | 10 and above | below 3 | the properties change over one cell |
+| contrast | max / min | up to 100 | (marginal above) | connectivity sets the property; sensitive to resolution |
+| anisotropy | max / min | information | | a scalar would discard it |
+| periodicity | | periodic | (marginal otherwise) | defects and localized modes are not in the cell |
+
+Between the two thresholds a criterion is marginal. A missing input makes its
+criterion not assessed, and the validity not established. The thresholds are
+conventions, printed with each result.
+
+**How much does a finite number of cells matter?** The `finite-cells`
+evaluation solves N x N x N cells under the uniform-gradient and the
+uniform-flux boundary conditions. The finite block conducts between the two,
+whatever surrounds it; the gap closes as the count grows.
+
+**The transfer** (`transfer`, `transfers`; RES-FAM-046):
+
+```text
+1 feature "pores": closed cubic cells, 50 um, in the top coat      a detailed model
+2-3 homogenize (thermal)        -> conductivity tensor               solved and derived
+4 scale-separation              -> marginal: six cells across        validity where it is used
+5 transfer -> DeriveArchitectureRevision                             a computed, homogenized field
+                                                                     of the region, in a new revision
+6 layered-solid-thermal reads the field                              the component analysis
+7 microstructure with the gradient found in the coat                 back to the cell: local flux
+```
+
+- The plan changes nothing. It is accepted by deriving a revision; the source
+  architecture keeps its own content.
+- The transfer record keeps the mapping: source, method, the key of the
+  detailed model, region, fields, validity, reliability.
+- A changed detailed model makes the transfer stale (`transfers`).
+- An invalid homogenization is not transferred unless that is accepted
+  explicitly.
+- Inside a region that holds an effective description nothing local is known.
+  Step 7 is the way back.
+
+See also [MANUFACTURING_AWARENESS.md](MANUFACTURING_AWARENESS.md): process descriptions,
+the manufacturability report and the process-induced state (REQ-CHAT-20261128-103, -104).
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

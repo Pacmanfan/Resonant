@@ -439,8 +439,11 @@ run folder:
   audience or spoken. The manifest records the suggested duration beside the
   real one.
 - **Subtitles.** A run paced by its narration writes the narration as a SubRip
-  file (`<demo id>.srt`) on the video's clock; a recorded tour writes one for
-  the whole tour.
+  file on the video's clock; a recorded tour writes one for the whole tour.
+  The file is `narration.srt`, never named after the video: a player loads
+  `<id>.srt` beside `<id>.mp4` by itself and would draw the narration a
+  second time over the picture that already shows it
+  (REQ-CHAT-20261129-003).
 - **Not required.** A demonstration without narration runs and writes no
   subtitle file. (REQ-CHAT-20261128-043, ADR-000246)
 *Verification:* `DemoNarration.ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds`, `AStepMayPlayASoundItsDemonstrationComputed`, `PresenterNotesKeepTheirTextAndMayComeInParts`; `DemoRecording.AClipsLevelAndFadesShapeItBeforeItIsPlaced`, `TheNarrationIsExportedAsSubRipSubtitles`; `DemoWalkthroughTest.NarrationIsPlacedLevelledAndExportedAsSubtitles`.

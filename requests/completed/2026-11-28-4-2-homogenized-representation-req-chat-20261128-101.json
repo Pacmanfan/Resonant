@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-101",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:55-05:00",
+  "created_utc": "2026-11-28T16:51:55+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 4.2 Homogenized representation\n\nExtend the existing effective-material framework.\n\nSupport calculation of effective properties from detailed architectural models where the relevant physics and scale assumptions permit.\n\nPotential properties include:\n\n- Elastic stiffness.\n- Effective density.\n- Thermal conductivity.\n- Electrical conductivity.\n- Permittivity.\n- Permeability.\n- Diffusivity.\n- Acoustic impedance.\n- Effective wave speed.\n\nSupport anisotropic effective properties.\n\n## 4.3 Tensor properties\n\nRepresent appropriate effective properties as tensors.\n\nFor example, elastic stiffness may require a fourth-order tensor representation.\n\nThermal and electrical conductivity may require second-order tensors.\n\nPreserve coordinate-system orientation.\n\nDo not reduce anisotropic properties to scalar values unless the approximation is justified and documented.",
+  "file": "requests/inbox/2026-11-28-4-2-homogenized-representation-req-chat-20261128-101.md",
+  "attachments": [],
+  "context": "Step 8 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Effective-property and homogenization extensions. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "eae80881221124da08e60afc93936b498d554aaf955257e35d692c36d8c4e5a3",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend, framework",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing effective-material framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing effective-material framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support calculation of effective properties from detailed architectural models where the relevant physics and scale assumptions permit."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support anisotropic effective properties."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000105"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:45:46.098716+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000105",
+        "at": "2026-11-30T07:45:43.374967+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b6104ae651920a1f817777c615db89d1681af779e16832832ed4eaa11aaf5f18",
+        "test_runs": [
+          "20261130T022513-415434"
+        ]
+      }
+    ]
+  }
+}

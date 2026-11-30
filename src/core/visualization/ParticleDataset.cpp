@@ -21,6 +21,17 @@ Vec3 ParticleDataset::position(std::size_t frame, std::size_t particle) const
 
 Status ParticleDataset::validate() const
 {
+    {
+        bool known = false;
+        for (std::string_view k : {"", "atom", "molecule", "grain", "parcel", "tracer"})
+            known = known || representation == k;
+        if (!known)
+            return Status::failure("unknown particle representation '" + representation + "' (atom, molecule, grain, parcel, tracer)");
+        if (!simulated && !representation.empty() && representation != "tracer")
+            return Status::failure("visualization tracers are not " + representation + "s");
+        if (simulated && representation == "tracer")
+            return Status::failure("a simulated population is not made of visualization tracers");
+    }
     const std::string what = "'" + name + "': ";
     const auto fail = [&](const std::string& m) { return Status::failure(what + m); };
     if (Status s = metadata.validate(); !s)
