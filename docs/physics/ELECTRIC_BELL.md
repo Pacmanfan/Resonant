@@ -883,3 +883,4 @@ still missing from the demonstration scenario.
 | The bell's data in the visualization engine, one scene by domain | tested (REQ-CHAT-20261128-068) |
 | The Electric Bell in the service, the automation API, MCP and its panel | tested (REQ-CHAT-20261128-069) |
 | The bell's measurements compared, calibrated and validated in the laboratory | tested on synthetic data (REQ-CHAT-20261128-072) |
+| The acceptance of the milestone, criterion by criterion | tested (REQ-CHAT-20261128-073) |

@@ -98,3 +98,4 @@ WORK-000094 | completed | Programmable structures stage 1: audit, design definit
 WORK-000093 | completed | Overlapping test runs keep their settings apart | completed/WORK-000093-overlapping-test-runs-keep-their-setting.md | RES-APP-019 | VER-000098
 WORK-000099 | completed | Add the through-thickness response of non-ideal interfaces: stiffness, jumps, energy, damping, contact | completed/WORK-000099-add-the-through-thickness-response-of-no.md | RES-MECH-023, RES-FAM-042 | VER-000095
 WORK-000092 | completed | The Electric Bell in the laboratory: comparison and calibration | completed/WORK-000092-the-electric-bell-in-the-laboratory-comp.md | RES-BELL-032, RES-BELL-033 | VER-000099
+WORK-000104 | completed | The Electric Bell's acceptance, criterion by criterion | completed/WORK-000104-the-electric-bell-s-acceptance-criterion.md | RES-BELL-034 | VER-000108
