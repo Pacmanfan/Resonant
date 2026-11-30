@@ -851,6 +851,18 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), wi
 | Programmable regions with addressable cells, electrodes and control channels; commanded, actual and measured state snapshots bound to the material revision; the project extension fpcm (RES-FPCM-005) | 2 | a regular grid of cells over a rectangular region; schema version 1 |
 | The operating envelope and its four classes (RES-FPCM-006) | 2 | applied to stored values; no solver consults it yet |
 
+## Distributed physical systems (Prompt 38) — `docs/requirements/distributed_physical_systems.md`, `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`
+
+Each row is added by the stage that delivers it (REQ-CHAT-20261128-173..180), with its category (1 to 5). Stage 1 is the description and its rules: no network is computed yet.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit, dependency map and architecture (RES-DPS-001, ADR-000281) | 2 | a document; it adds no capability |
+| Nodes with identity, kind, position, interfaces, boundary conditions, fidelity, solver dependencies and references to what they are made of; state values carrying their origin (RES-DPS-002) | 2 | data only; no solver, editor or service reads it yet |
+| Physical couplings computed by catalogued coupling models with exactly their parameters (RES-DPS-003) | 3 | the catalogue names the solver of each model; none is executed by this module yet (stage 2); elastic, thermal, electrical and near-field models are interfaces without a solver |
+| Information channels kept apart from couplings: digital, or wave-mediated through named couplings; the four relations of two nodes (RES-DPS-004) | 2 | no message is sent or delivered yet (stage 3) |
+| Local control declarations, measurable objectives, the project extension distributed (RES-DPS-005..007) | 2 | policies are declarations; schema version 1 |
+
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
 | Capability | State | Notes |
