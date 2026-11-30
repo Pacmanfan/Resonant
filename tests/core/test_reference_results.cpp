@@ -61,6 +61,7 @@ const std::vector<Reference>& registry()
     {"matter", "layered-solid", "LayeredSolid.ThickCylinderUnderInternalPressureMatchesLame", "closed-form", "", "plane-strain Lame solution"},
     {"matter", "layered-solid-thermal", "LayeredSolid.RadialConductionThroughACoatedPipeMatchesTheLogarithmicProfile", "closed-form", "", "cylindrical conduction with a contact resistance"},
     {"matter", "piezoelectric-solid", "PiezoelectricSolid.AFreePlateUnderVoltageStrainsByItsD33AndD31", "closed-form", "", "uniform-field piezoelectric solution: -d33 V, -d31 V L/t, the charge"},
+    {"matter", "interface-response", "InterfaceResponse.InterfacialDampingAgainstTheComplexSeriesStiffness", "independent-implementation", "", "the complex series stiffness of springs and dashpots, against the element-by-element solution"},
     {"simulation", "acoustic.freefield.analytical", "AcousticPropagation.SingleSourceSphericalSpreading", "closed-form", "", "point-source amplitude A (1 m)/r"},
     {"simulation", "acoustic.reflector.kirchhoff", "ReflectorModel.LargeFlatRigidPlateActsAsAnImageSource", "closed-form", "", "the mirror-image point source exp(-jkr)/r"},
     {"simulation", "acoustic.fdtd", "FdtdPropagation.LineSourceIn2DFollowsTheHankelFunction", "closed-form", "", "2D line source (rho S/4)|H0(2)(kr)|"},
@@ -142,6 +143,7 @@ const std::vector<Reference>& registry()
     {"adaptive", "adaptive-resonator", "TunableNetwork.ChangingTheStiffnessUnderLoadDoesParametricWorkAndTheLedgerCloses", "closed-form", "", "adiabatic invariance E / omega of a slowly tuned oscillator; the steady harmonic solution of the harvester"},
     {"adaptive", "tunable-bandgap", "AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness", "closed-form", "", "the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain"},
     {"adaptive", "adaptive-harvester", "AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution", "independent-implementation", "", "the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for the fixed mode"},
+    {"adaptive", "ars-1", "AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution", "independent-implementation", "", "the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for case A (the fixed mode of REH-1A); the other cases are this application's own computation"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;

@@ -195,3 +195,25 @@ options. The analyses are available through the matter service and the Matter
 panel.
 *Verification:* `MatterAnalyses.TheLayeredSolidConductsLikeTheSeriesModelThroughAFlatStack`, `-TheLayeredSolidModesLieBetweenTheNarrowBeamAndTheWidePlate`, `-TheLayeredSolidReportsInterfaceTractionsAndRefusesWhatItCannotDo`, `MatterPanelTest.TheLayeredStackAsAThreeDimensionalBody`, `-TheThreeDimensionalSolidRefusesACohesiveZone`, `python/tests/test_matter_api.py`.
 
+### RES-MECH-023 — Layers and non-ideal interfaces in series
+
+A stack loaded through its thickness by a uniform normal and a uniform shear
+stress is solved as layers and interfaces in series. An interface is perfect,
+a spring layer (finite stiffness), a sliding contact or a Coulomb contact. It
+may have a loss factor (interfacial damping, a complex stiffness) and
+strengths. The result gives:
+- the series stiffness with the interfaces as they are, and with every
+  interface taken as perfect, so that the difference is visible;
+- at each interface: the displacement jump, the stored energy, the energy
+  dissipated per cycle and its share of the stack's stored energy;
+- the loss factor from the complex series compliance, and its first-order
+  form (the strain-energy method);
+- contact states: open under tension, sticking below the friction limit,
+  slipping above it, sliding without shear;
+- the initiation index of an interface with strengths.
+
+A spring in series with a Coulomb slider dissipates 4 tau_c (X - tau_c / k)
+per cycle beyond its sticking amplitude, and nothing below it. The model is
+one-dimensional: edge effects, bending and non-uniform contact pressure are the
+three-dimensional solid's (RES-MECH-019, -020).
+*Verification:* `InterfaceResponse.PerfectInterfacesGiveTheSeriesOfTheLayers`, `-AFiniteStiffnessInterfaceIsNotPerfectBonding`, `-InterfacialDampingAgainstTheComplexSeriesStiffness`, `-CoulombContactOpensSticksOrSlipsAndASlidingInterfaceCarriesNoShear`, `-FrictionalDissipationAgainstTheIntegratedHysteresisLoop` (the loop integrated step by step), `-TheInitiationIndexAndTheEnergyAgainstTheAdhesion`.

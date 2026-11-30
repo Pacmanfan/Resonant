@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000099",
+ "runs": [
+  {
+   "at": "2026-11-30T02:42:05.537292+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000099",
+   "request": "2026-11-28-part-vi-interfaces-and-interph-req-chat-20261128-099.md",
+   "request_id": "REQ-CHAT-20261128-099",
+   "request_fingerprint": "696226298b353de7e590ab3d331b5c7bdf31f730dc13fd0207893d73fe481f7d",
+   "request_code_paths": [
+    "src/core/coupling/MatterAnalyses.cpp",
+    "src/core/matter/MatterArchitecture.cpp",
+    "src/core/matter/SolverCapability.cpp",
+    "src/core/mechanics/InterfaceResponse.cpp",
+    "src/core/mechanics/InterfaceResponse.h",
+    "tests/core/test_interface_response.cpp",
+    "tests/core/test_matter_interface_response.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261129T211439-1295525"
+   ],
+   "evidence": [
+    "VER-000095"
+   ],
+   "head": "89a91b6ba412d0393c037cf5942cb76104d0a009",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -350,6 +350,20 @@ void AdaptivePanel::selectStored(const QString& id)
     if (index >= 0)
         ui_->studyCombo->setCurrentIndex(index);
 }
+QString AdaptivePanel::storedId() const
+{
+    return ui_->studyCombo->currentData().toString();
+}
+bool AdaptivePanel::runStored(const QString& id)
+{
+    selectStored(id);
+    if (id.isEmpty() || storedId() != id) {
+        ui_->statusLabel->setText(tr("Not run: the project has no adaptive study '%1'.").arg(id));
+        return false;
+    }
+    runStudy();
+    return !views_.empty() && result_.contains("kind");
+}
 QStringList AdaptivePanel::viewChoices() const
 {
     QStringList out;

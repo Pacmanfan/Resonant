@@ -42,6 +42,9 @@ public:
     void setStudyText(const QString& text);
     int storedCount() const;
     void selectStored(const QString& id);
+    QString storedId() const;
+    // Runs the study stored under this id (Demo Studio's "adaptive.study"); false with statusText() when it did not run.
+    bool runStored(const QString& id);
     QStringList viewChoices() const;
     void selectView(const QString& id);
     const PlotWidget& plot() const;

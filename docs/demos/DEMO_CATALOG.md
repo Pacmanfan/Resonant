@@ -23,6 +23,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
+| P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | `examples/adaptive/ars-1.resonant` | 22 | 8 |
 
 ## A. Resonant overview
 
@@ -125,3 +126,11 @@ The multiphysics energy-conversion flagship: a hand bell is struck by its clappe
 - **Assumptions:** An illustrative bell with assumed damping, one-way air coupling, a lumped resonator, a reduced-order cantilever, handbook constants; nothing measured.
 - **Measured in a run:** the strike (44.7 µs, 446 N, 73 % of the clapper's 3.53 mJ into the bell), the partials and their decay, the sound at the resonator's mouth with its grid uncertainty, the resonator's gain, the cantilever's deflection and voltage, the energy in the 36 kΩ load and the ledger, in `electric-bell-report.json`; the bell's sound in `hand-bell-listener.wav`.
 
+## P. The Adaptive Resonator
+
+From a fixed resonator to one that follows its environment, in ten scenes on the Adaptive Systems panel: the fixed resonator's response, the hardening response as the drive grows, hysteresis between sweeps up and down, a drifting excitation, resonance tracking with its uncertainty, the retuning loop and its control output, the tuning spring changing the resonance, the energy account and the engineering conclusion from ARS-1. Every number is computed in the run from the studies stored in the example project. Details and limitations: `docs/physics/ARS_1_REFERENCE_STUDY.md`.
+
+- **Problem:** Show when adapting a resonator to a changing excitation pays, and when it does not, on net energy.
+- **Calculated:** Frequency and amplitude sweeps of the nonlinear resonator, REH-1A under a drift, the tracker's estimates, the retuning loop with its control energy, and ARS-1's four cases (fixed, passive nonlinear, actively tuned, adaptive coupled array) with the answers built from their numbers.
+- **Assumptions:** Lumped models of the existing cantilever harvester; the acoustic stage is not modelled (the base acceleration is given); an idealized stiffness actuator unless a mechanism is named; peak stress is not computed; nothing measured, not experimentally validated.
+- **Measured in a run:** nothing is measured; the ARS-1 result with its configuration and seed is written into the run folder.

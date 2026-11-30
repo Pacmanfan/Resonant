@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..022`
+**Owner of:** `RES-META-001..024`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -326,3 +326,82 @@ Validated against the side-branch closed form `T = |2 Zb / (2 Zb + Zd)|^2`,
 against the transfer-matrix product of a periodic array (its hybridization
 gap), and by the energy of field and resonator.
 *Verification:* `LumpedResonator.*` (`tests/core/test_structure_resonators.cpp`).
+
+### RES-META-023 — Waves through finite structures: reflected, transmitted and the remainder
+
+The propagation of a wave through a finite engineered structure is computed
+in the full-wave solver: a plane-wave pulse is sent onto the structure in a
+duct whose rigid walls stand at the structure's edges, with absorbing ends,
+and the same run is made without the structure. The incident, reflected
+(the difference of the two runs in front of the structure) and transmitted
+plane-wave amplitudes give the reflected and transmitted power fractions as
+spectra; their remainder `1 - R - T` is reported separately and is not
+called absorption: below the cut-off of the duct's first cross mode it is
+what the materials and resonators absorbed plus the energy still in the
+structure at the end of the run (reported); above it, it also holds other
+scattering orders. When the cell is mirror-symmetric about the walls the
+duct stands for a structure that repeats without end across it, and the
+result says which case holds. The stop band of a finite periodic structure
+is shown to be reflection (not loss) and to deepen with the number of cells;
+the cells' lumped resonators act in the experiment. Stated limits: two
+dimensions; lattices whose translations lie along the axes; the cells per
+wavelength asked for are never lowered; the fastest material sets the time
+step, with a warning when that makes the run long.
+Validated against the transfer matrices of a periodic stack and of an
+attenuating layer, and against the Bloch analysis of the cell of a sonic
+crystal (transmission where the cell has a band, none where it has a gap).
+*Verification:* `StructurePropagation.*` (`tests/core/test_structure_propagation.cpp`).
+
+### RES-META-024 — Focusing, redirecting and guiding structures, with the field computed
+
+A focusing structure is designed from stated relations and then computed,
+never assumed to work. Design relations give a starting geometry: the index
+of long waves across rigid rods on a square lattice (Rayleigh's closed form,
+checked against the Bloch analysis), a graded-index lens with a hyperbolic
+secant profile and its paraxial back focal distance, and a flat
+(phase-gradient) lens from the phase relation of a thin lens, refused with
+the numbers when the rods cannot provide the index range a focus needs. The
+focusing experiment takes the engineer's statement - the source (a line of
+sources for a plane wave, or a point source) and its location, the operating
+frequency, the target region (its position is the working distance, its size
+the desired focus) and a reference region - writes the structure into the
+full-wave grid, steps the field until it is steady and takes its complex
+amplitude at the operating frequency; the same run without the structure is
+the reference. The result gives the computed focus (which lies short of the
+ray focus for a lens a few wavelengths wide, and is about a wavelength
+across), the focusing measures of both runs, the gain of the target's mean
+energy density over the reference run, and a steadiness measure with a
+warning when the field was not steady. Focusing by lens- and
+reflector-shaped bodies (geometric focusing) is that of the wave-manipulator
+requirements (`wave_manipulators.md`) and is not repeated here; focusing by
+resonant structures is not offered, because no resonant focusing structure
+has been validated.
+
+Where a wave goes is measured on the computed field (section 5.4). The
+experiment's line of sources sends a plane wave at a stated angle (each
+source delayed by its position along the line). The angular spectrum of a
+field along a line - its plane-wave decomposition, the power through the
+line per radian, the dominant direction, mean, spread, evanescent share and
+the line's resolution - gives the incident direction (the reference run on
+a line in front of the structure), the reflected direction (the run with
+the structure minus the reference run, on the same line) and the
+transmitted direction (behind the structure). The local energy flow is the
+time-averaged intensity of the field, with its mean direction and
+coherence over a region. In a fluid the energy flows along the wavefront
+normal at every point, and the result says so; the two directions part
+inside an anisotropic periodic structure, whose Bloch wave of a given
+wavefront direction carries its energy along the group velocity: both are
+given, with the energy velocity of the mode's field as a second
+formulation.
+
+Waves guided along a line defect of a crystal are computed where the model
+holds (section 5.5): a row of a crystal with a complete gap emptied, as a
+supercell of the plane-wave Bloch model (with more harmonics across the
+supercell than along it). The guided bands inside the gap give the guided
+modes' dispersion and group velocity, their share in the channel, their
+decay into the cladding and their parity; the splitting of a guided band
+across the supercell gives the coupling of adjacent guides, which falls by
+a constant factor for every two rows of cladding. Not offered, and said:
+leakage through a finite cladding and propagation loss (the Bloch model is
+infinite and lossless), guides that are not straight rows.
+*Verification:* `GradedIndexDesign.*`, `StructureFocusing.*` (`tests/core/test_structure_focusing.cpp`); `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `WaveDirections.*` (`tests/core/test_wave_directions.cpp`); `WaveRedirection.*` (`tests/core/test_wave_redirection.cpp`); `Waveguides.*` (`tests/core/test_waveguides.cpp`).

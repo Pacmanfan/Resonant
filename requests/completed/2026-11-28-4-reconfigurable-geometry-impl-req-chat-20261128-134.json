@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261128-134",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:35-05:00",
+  "created_utc": "2026-11-28T16:53:35+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 4. Reconfigurable geometry\n\nImplement infrastructure for geometry that can change during operation.\n\nThe first implementation should prioritize geometries and mechanisms compatible with existing RESONANT structural and mesh systems.\n\nSupport, where feasible:\n\n- Hinged components.\n- Sliding components.\n- Rotating elements.\n- Telescoping structures.\n- Adjustable linkages.\n- Foldable structures.\n- Deployable lattices.\n- Variable-angle members.\n- Repositionable resonators.\n- Reconfigurable boundaries.\n- Mechanically adjustable apertures.\n\nThe geometry system must maintain:\n\n- Component identity.\n- Local and global coordinate systems.\n- Geometric constraints.\n- Joint relationships.\n- Connection integrity.\n- Collision information.\n- Material assignments.\n- Configuration history.\n\n## 4.1 Geometry continuity\n\nConfiguration changes must preserve component identity and provenance.\n\nDo not treat every new configuration as an unrelated replacement geometry.\n\nThe application should understand that a particular beam, resonator, hinge, or unit cell remains the same physical component as it moves.\n\n## 4.2 Geometric constraints\n\nSupport appropriate constraints such as:\n\n- Fixed joints.\n- Revolute joints.\n- Prismatic joints.\n- Slider constraints.\n- Distance constraints.\n- Angular constraints.\n- Linkage constraints.\n- Contact constraints where supported.\n\nA constraint must be represented mathematically and enforced by the relevant solver.\n\nDo not merely draw connection symbols.\n\n## 4.3 Collision and interference\n\nImplement geometric interference checks for configuration transitions.\n\nDetect:\n\n- Component intersections.\n- Invalid joint movement.\n- Self-collision.\n- Boundary violations.\n- Impossible configurations.\n\nWhere continuous collision detection is unavailable, identify the limitations of discrete checks.\n\nAn invalid intermediate configuration must not be silently accepted as a valid physical transition.\n\n---\n\n# 5. Reconfigurable connectivity and topology\n\nPhysical structure is defined not only by geometry, but also by how components connect.\n\nImplement a general connectivity model for reconfigurable structures.\n\nSupport:\n\n- Fixed connections.\n- Switchable connections.\n- Mechanical couplings.\n- Contact-dependent connections.\n- Locking mechanisms.\n- Releasable connections.\n- Variable coupling strength where physically supported.\n- Reconfigurable resonator networks.\n\nRepresent the connection network explicitly.\n\nThe system must distinguish between:\n\n- A component that exists but is disconnected.\n- A component that is mechanically connected.\n- A component that is in contact but not bonded.\n- A component with a compliant connection.\n- A component with a rigid connection.\n- A component with an actively controlled connection.\n\n## 5.1 Switchable coupling\n\nAllow selected connections to change between supported states.\n\nExamples include:\n\n- Locked and unlocked.\n- Coupled and uncoupled.\n- High stiffness and low stiffness.\n- Contact and separation.\n- Mechanically engaged and disengaged.\n\nThe physical meaning of every state must be defined.\n\nFor example, changing a coupling spring coefficient is valid only if the model identifies the mechanism responsible for that change.\n\nWhere a connection changes discontinuously, define how the solver handles the transition and any associated energy or momentum effects.\n\n## 5.2 Topology analysis\n\nProvide tools to inspect the connectivity graph.\n\nDisplay:\n\n- Nodes.\n- Components.\n- Connections.\n- Active and inactive edges.\n- Connected components.\n- Paths through the structure.\n- Changes between configurations.\n\nCalculate topology-related metrics where meaningful.\n\nPotential metrics include:\n\n- Number of connected components.\n- Connectivity degree.\n- Path availability.\n- Network redundancy.\n- Effective connectivity.\n- Coupling distribution.\n\nDo not confuse graph connectivity with mechanical stiffness or wave transmission. Those require the appropriate physical analysis.",
+  "file": "requests/inbox/2026-11-28-4-reconfigurable-geometry-impl-req-chat-20261128-134.md",
+  "attachments": [],
+  "context": "Stage 2 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Geometry and connectivity: joints, switchable connections, constraints, validation, collisions. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "2f257b2649377444e63a5eecf7d7147d48379e1e2a4de639890912311aa7d2f3",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement infrastructure for geometry that can change during operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support, where feasible:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate constraints such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement geometric interference checks for configuration transitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general connectivity model for reconfigurable structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow selected connections to change between supported states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide tools to inspect the connectivity graph."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 4
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 15,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000098"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T03:03:49.190300+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000098",
+        "at": "2026-11-30T03:03:41.367019+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9c3aaec668c99d6d1b279b179977c18de6c7f2a8fbe3a6c3541098bf96d97571",
+        "test_runs": [
+          "20261129T213713-1519131"
+        ]
+      }
+    ]
+  }
+}

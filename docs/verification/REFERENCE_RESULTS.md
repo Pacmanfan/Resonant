@@ -29,6 +29,7 @@ so they need no reference.
 | matter | `layered-solid` | closed-form | `LayeredSolid.ThickCylinderUnderInternalPressureMatchesLame` | plane-strain Lame solution |
 | matter | `layered-solid-thermal` | closed-form | `LayeredSolid.RadialConductionThroughACoatedPipeMatchesTheLogarithmicProfile` | cylindrical conduction with a contact resistance |
 | matter | `piezoelectric-solid` | closed-form | `PiezoelectricSolid.AFreePlateUnderVoltageStrainsByItsD33AndD31` | uniform-field piezoelectric solution: -d33 V, -d31 V L/t, the charge |
+| matter | `interface-response` | independent-implementation | `InterfaceResponse.InterfacialDampingAgainstTheComplexSeriesStiffness` | the complex series stiffness of springs and dashpots |
 | simulation | `acoustic.freefield.analytical` | closed-form | `AcousticPropagation.SingleSourceSphericalSpreading` | point-source amplitude A (1 m)/r |
 | simulation | `acoustic.reflector.kirchhoff` | closed-form | `ReflectorModel.LargeFlatRigidPlateActsAsAnImageSource` | the mirror-image point source exp(-jkr)/r |
 | simulation | `acoustic.fdtd` | closed-form | `FdtdPropagation.LineSourceIn2DFollowsTheHankelFunction` | 2D line source (rho S/4)|H0(2)(kr)| |
@@ -110,6 +111,7 @@ so they need no reference.
 | adaptive | `adaptive-resonator` | closed-form | `TunableNetwork.ChangingTheStiffnessUnderLoadDoesParametricWorkAndTheLedgerCloses` | adiabatic invariance E / omega of a slowly tuned oscillator; the steady harmonic solution of the harvester (REQ-CHAT-20261128-128) |
 | adaptive | `tunable-bandgap` | closed-form | `AdaptiveSystemStudies.TheBandGapOfALocallyResonantLatticeMovesWithItsResonatorStiffness` | the negative-mass band [f2, f2 sqrt(1 + m2/m1)] and the Bloch decay per cell against the finite chain (REQ-CHAT-20261128-128) |
 | adaptive | `adaptive-harvester` | independent-implementation | `AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution` | the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for the fixed mode (REQ-CHAT-20261128-129) |
+| adaptive | `ars-1` | independent-implementation | `AdaptivePlant.TheTimeDomainHarvesterReachesTheSteadyHarmonicSolution` | the steady harmonic (phasor) solution of mechanics/PiezoelectricBeam.h for case A (the fixed mode of REH-1A); the other cases are this application's own computation (REQ-CHAT-20261128-132) |
 
 ## Gaps
 
