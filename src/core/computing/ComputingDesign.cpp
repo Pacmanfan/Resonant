@@ -221,7 +221,7 @@ ComputationalNode readNode(const json& j, const std::string& path)
 
 PhysicalCoupling readCoupling(const json& j, const std::string& path)
 {
-    allowOnly(j, path, {"id", "name", "kind", "from", "to", "parameters"});
+    allowOnly(j, path, {"id", "name", "kind", "from", "to", "parameters", "physicalRef"});
     PhysicalCoupling c;
     c.id = str(j, "id", path);
     c.name = str(j, "name", path);
@@ -229,6 +229,7 @@ PhysicalCoupling readCoupling(const json& j, const std::string& path)
     c.from = str(j, "from", path);
     c.to = str(j, "to", path);
     c.parameters = object(j, "parameters", path);
+    c.physicalRef = str(j, "physicalRef", path);
     return c;
 }
 
@@ -477,7 +478,8 @@ json toJsonDevice(const PhysicalComputingDevice& d)
     for (const auto& n : d.network.nodes)
         nodes.push_back({{"id", n.id}, {"name", n.name}, {"kind", n.kind}, {"domain", n.domain}, {"parameters", n.parameters}, {"physicalRef", n.physicalRef}});
     for (const auto& c : d.network.couplings)
-        couplings.push_back({{"id", c.id}, {"name", c.name}, {"kind", c.kind}, {"from", c.from}, {"to", c.to}, {"parameters", c.parameters}});
+        couplings.push_back({{"id", c.id}, {"name", c.name}, {"kind", c.kind}, {"from", c.from}, {"to", c.to}, {"parameters", c.parameters},
+                             {"physicalRef", c.physicalRef}});
     for (const auto& c : d.network.inputs)
         inputs.push_back({{"id", c.id}, {"name", c.name}, {"node", c.node}, {"quantity", c.quantity}, {"limits", c.limits}});
     for (const auto& c : d.network.outputs)

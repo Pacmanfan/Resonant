@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..020`
+**Owner of:** `RES-PHC-001..024`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -276,3 +276,52 @@ shows one). Every run reports the energy balance of its physical part (a resonan
 larger response, never more energy than is supplied) and, when asked, the normalized sensitivity
 of its headline result to each physical parameter of the device under a +1 % change.
 *Verification:* `ComputingOperations.ChangingTheConfigurationChangesTheOperation`, `ComputingOperations.ASingleResonatorIsTheSecondOrderBandPassItsReferenceDescribes` (the centre's sensitivities +1/2 to the stiffness and -1/2 to the mass).
+
+### RES-PHC-021 — The computational topology as a physical graph
+
+The topology of a configuration (REQ-CHAT-20261128-146) lists its nodes with the physical
+component each stands for and its effective parameters, and its edges classified as abstract
+connectivity, mechanical connection or acoustic path, with whether the model builds an element
+from the edge in this configuration (an abstract edge never does; a switched-off coupling does
+not). Next to the graph stand what the model establishes: the actual coupling coefficients of a
+lumped network (k_ab = -K_ab / sqrt(K_aa K_bb) and the coupled-mode rate kappa from its matrices)
+and the effective transfer between every input and output at the natural frequencies. A free
+field states that every source reaches every point through the propagation, not through an edge.
+*Verification:* `ComputingTopology.TheGraphKeepsAbstractConnectivityApartFromPhysicalCouplings`.
+
+### RES-PHC-022 — Configurations of one structure compared on one operation
+
+Several configurations of one structure run the same operation, each a complete run with its
+configuration key, headline result and comparison with the reference; a configuration
+realizes the operation when the operation's precision metric is within its tolerance (stated as
+unknown when the operation gives no tolerance or the run no such metric). Changing a
+configuration changes what the structure computes (a resonator detuned by ten percent no longer
+realizes the band-pass it realized).
+*Verification:* `ComputingTopology.ConfigurationsOfOneStructureAreComparedOnOneOperation`, `ComputingOperations.ChangingTheConfigurationChangesTheOperation`.
+
+### RES-PHC-023 — Transitions between configurations and their cost
+
+A transition between two configurations of a mechanical lumped network changes the stiffnesses
+and dampings that differ (a coupling switched off is its stiffness going to zero) along the path
+of an actuator (`control::Actuator`: rate limit, lag, its own power figures) while the structure is
+driven at its operating frequency. The structure is the tunable network of
+`oscillators/TunableNetwork.h`, so the ledger external work + parametric work = change of stored
+energy + dissipation closes, and the parametric work of the change is reported per element. A
+change with no actuator dynamics is an idealized, instantaneous one ("placed in the new state, not
+moved there"), its parametric work the jump of the stored energy. The result gives the change's
+duration, the actuator's energy and travel, the settling time (the end of the last drive period
+whose amplitude lies outside the stated band around the target configuration's phasor solution),
+the measurement time after it (eight drive periods) and their sum. A change of mass or of the
+nodes is refused (there is no tunable mass), as are identical configurations and configurations
+of different devices.
+*Verification:* `ComputingTopology.ATransitionCostsParametricWorkActuatorEnergySettlingAndMeasurement`.
+
+### RES-PHC-024 — Programmable structures
+
+The configurations of a physical computing device are configurations in the sense of
+Prompt 35's programmable structures: parameter values over the device's, couplings switched,
+channels in use, each content-keyed. The transition mechanics are those of the existing
+tunable networks and actuator models; when a device's couplings name the connections of a
+programmable structure (`physicalRef`), the structure's mechanisms are the ones that change them.
+No second reconfiguration engine is introduced.
+*Verification:* `ComputingTopology.ATransitionCostsParametricWorkActuatorEnergySettlingAndMeasurement` (the tunable-network ledger and the actuator model), `tools/check_layering.py`.
