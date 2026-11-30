@@ -1,0 +1,193 @@
+{
+  "request_id": "REQ-CHAT-20261128-136",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:35-05:00",
+  "created_utc": "2026-11-28T16:53:35+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 8. Reconfigurable mechanical lattices and structures\n\nExtend architected matter to support structures whose mechanical behavior changes through reconfiguration.\n\nPotential configurations include:\n\n- Variable lattice orientation.\n- Adjustable cell angles.\n- Switchable braces.\n- Reconfigurable load paths.\n- Variable stiffness networks.\n- Deployable beams.\n- Folding structures.\n- Adjustable support conditions.\n- Repositionable masses.\n- Mechanically switchable resonators.\n\nCalculate the configuration-dependent:\n\n- Stiffness.\n- Mass distribution.\n- Natural frequencies.\n- Mode shapes.\n- Static deformation.\n- Forced response.\n- Stress and strain.\n- Buckling behavior where supported.\n- Mechanical energy storage.\n- Damping.\n\n## 8.1 Reconfigurable load paths\n\nA structure may have multiple configurations that distribute loads differently.\n\nImplement a comparison workflow showing:\n\n- Load distribution.\n- Stress concentration.\n- Deformation.\n- Strain energy.\n- Reaction forces.\n- Structural efficiency.\n\nThe user must be able to identify which configuration is best for a selected load case and why.\n\n## 8.2 Structural validity\n\nReconfiguration may create new stress concentrations, weak connections, or unstable states.\n\nEach configuration must be independently evaluated.\n\nA configuration that is valid for wave propagation is not necessarily structurally safe.\n\nDo not assume that a configuration validated under one loading condition remains valid under another.\n\n# 11. Programmable matter and material state\n\nExtend the architected matter system to support configuration-dependent material behavior.\n\nDistinguish between:\n\n- Geometric reconfiguration.\n- Topological reconfiguration.\n- Material-state changes.\n- Changes in effective constitutive properties.\n\nThese are different physical mechanisms and must not be conflated.\n\nPotential material mechanisms include:\n\n- Reversible stiffness changes.\n- Phase-dependent properties where modeled.\n- Shape-memory behavior.\n- Magnetically or electrically controlled material states where supported.\n- Switchable damping.\n- Controlled preload.\n- Reversible contact and interface behavior.\n\nThe initial implementation should prioritize mechanisms compatible with existing structural and material models.\n\n## 11.1 Effective material properties\n\nCalculate configuration-dependent effective properties where the model supports them.\n\nPotential outputs include:\n\n- Effective stiffness.\n- Effective density.\n- Effective damping.\n- Anisotropy.\n- Directional response.\n- Effective acoustic properties.\n- Effective wave propagation behavior.\n\nWhere homogenization is used, document the assumptions and scale limitations.\n\nDo not claim that changing a unit-cell geometry automatically produces a particular effective property without calculation.\n\n# 15. Manufacturing and physical realization\n\nA programmable structure must be manufacturable or have its manufacturing limitations clearly identified.\n\nReuse the manufacturing infrastructure from Milestone 32.\n\nSupport descriptions of:\n\n- Components.\n- Joints.\n- Bearings.\n- Hinges.\n- Sliding interfaces.\n- Locking mechanisms.\n- Actuators.\n- Wiring and electrical interfaces.\n- Flexible sections.\n- Replaceable components.\n- Assembly sequence.\n\n## 15.1 Manufacturing constraints\n\nEvaluate:\n\n- Minimum feature size.\n- Clearances.\n- Joint accessibility.\n- Assembly feasibility.\n- Actuator placement.\n- Material compatibility.\n- Print or machining orientation where supported.\n- Tolerance sensitivity.\n- Wear-sensitive interfaces.\n\nDistinguish between a geometrically valid design and a manufacturable design.\n\n## 15.2 Tolerance and wear\n\nWhere supported, investigate the effects of:\n\n- Manufacturing tolerance.\n- Joint clearance.\n- Backlash.\n- Friction.\n- Wear.\n- Fatigue.\n- Repeated configuration cycles.\n\nDo not imply that a mechanism has a validated service life without an appropriate fatigue or wear model.\n\n## 15.3 CAD export\n\nExtend existing CAD export capabilities where appropriate.\n\nA reconfigurable design should be exportable with:\n\n- Component identities.\n- Geometry.\n- Assembly relationships.\n- Configuration identifiers.\n- Joint definitions where supported.\n- Manufacturing metadata.\n\nIf a format cannot preserve dynamic behavior or assembly constraints, document the loss of information.",
+  "file": "requests/inbox/2026-11-28-8-reconfigurable-mechanical-la-req-chat-20261128-136.md",
+  "attachments": [],
+  "context": "Stage 4 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Reconfigurable mechanical structures and physical realization. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "6efdc8000c2c5387f4c202d96fb50a76a171b42c304a4685a7f9a77f65d4a6cc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend architected matter to support structures whose mechanical behavior changes through reconfiguration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a comparison workflow showing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to identify which configuration is best for a selected load case and why."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reconfiguration may create new stress concentrations, weak connections, or unstable states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the architected matter system to support configuration-dependent material behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the manufacturing infrastructure from Milestone 32."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the manufacturing infrastructure from Milestone 32."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support descriptions of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Wiring",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wiring and electrical interfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Minimum feature size."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend existing CAD export capabilities where appropriate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend existing CAD export capabilities where appropriate."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 11
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 19,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000111"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T05:43:10.025270+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000111",
+        "at": "2026-11-30T05:43:02.694095+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "86bdf55cd01339acb88ffb9bfc4c939aa3cdc6c8a7d790eeac6f69324f6662c6",
+        "test_runs": [
+          "20261130T002918-3518730"
+        ]
+      }
+    ]
+  }
+}
