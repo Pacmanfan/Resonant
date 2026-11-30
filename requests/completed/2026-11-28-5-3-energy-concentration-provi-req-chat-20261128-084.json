@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-084",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:04-05:00",
+  "created_utc": "2026-11-28T16:39:04+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 5.3 Energy concentration\n\nProvide quantitative measures of focusing.\n\nExamples:\n\n- Peak energy density.\n- Average energy density in the target region.\n- Integrated target-region energy.\n- Background energy density.\n- Concentration ratio.\n- Focal spot dimensions.\n- Spatial distribution.\n- Frequency sensitivity.\n\nDefine every metric mathematically.\n\nFor example, a concentration metric may compare the average energy density within a specified target region to the average energy density in a reference region.\n\nThe user must be able to inspect the regions and measurement definitions.\n\n## 5.6 Localization\n\nSupport physically justified localization analysis.\n\nExamples:\n\n- Defect states.\n- Local resonances.\n- Standing-wave localization.\n- Spatially concentrated modal energy.\n\nQuantify the localization region.",
+  "file": "requests/inbox/2026-11-28-5-3-energy-concentration-provi-req-chat-20261128-084.md",
+  "attachments": [],
+  "context": "Step 11 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Focusing and localization metrics. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "d8fc822d5d5ce8efe07b5c2eab5cbf1ae730cb77eb64ee721f85d66dd8b29dcf",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Provide",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide quantitative measures of focusing."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to inspect the regions and measurement definitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support physically justified localization analysis."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000109"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:02:32.836806+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000109",
+        "at": "2026-11-30T07:02:32.455851+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8d64e697984be260596a61fc7a05e26fa90dc9fd049417f6a41ccb20275ba2e5",
+        "test_runs": [
+          "20261130T015331-121057"
+        ]
+      }
+    ]
+  }
+}

@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..006`
+**Owner of:** `RES-PHC-001..012`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture)
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -97,3 +97,80 @@ PhysicalComputingService describes the catalog with an example design and valida
 realizability of each operation); a document that is not a design is refused. Both are read-only
 and available through the automation API, the Python client and MCP.
 *Verification:* `PhysicalComputingService.DescribesTheCatalogAndValidatesADesign`, `python/tests/test_physical_computing_api.py`, `AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods`.
+
+### RES-PHC-007 — Encodings as explicit transformations within the physical limits
+
+Information is mapped onto a device's input channels by explicit, testable transformations
+of the catalog (REQ-CHAT-20261128-144): **amplitude** (unsigned values onto [0, A_ref]; signed
+values as |v| / FS A_ref with a phase of 0 or pi; the representation's resolution must stay
+above the dynamic range's floor A_ref 10^(-DR/20)), **phase** (phi0 + (v - min) / (max - min) Phi
+on a carrier of constant amplitude, Phi below 2 pi so that the extremes stay apart; a phase step
+of at least twice the declared phase stability), **frequency** (a symbol is a tone of stated
+duration T; tones at least 1/T apart and the declared frequency resolution; inside the declared
+band), **time** (pulse-position: a Hann-windowed carrier pulse in slot k of a frame of M slots;
+the pulse fits its slot, holds at least one carrier period, and its band, about 2 / pulse
+duration either side of the carrier, fits the declared band), **spatial** (a symbol is the
+channel excited) and **multi-channel** (component i on channel i through the amplitude or phase
+encoding named for it). Waveforms are in the channel's quantity and unit; a steady carrier
+also has its harmonic form. A sample rate that does not resolve the carrier or the pulse band is
+refused. Each encoding must be declared by the device on its channels (RES-PHC-003).
+*Verification:* `ComputingEncoding.AmplitudeEncodingRoundTripsSignedAndUnsignedValues`, `ComputingEncoding.PhaseEncodingRoundTripsThroughADelayAndAReferenceOffset`, `ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector`.
+
+### RES-PHC-008 — Round trips and refusals
+
+Decoding inverts encoding: decode(encode(v)) recovers v to rounding for every value encoding
+and every symbol for every symbol encoding, through a stated propagation delay and a stated
+phase-reference offset. A value outside the representation's range, a symbol outside the
+alphabet, a negative value for unsigned amplitude encoding, a resolution below the dynamic
+range's floor, a phase range of 2 pi, tones closer than their duration resolves, a tone or a
+pulse band outside the declared band, a pulse longer than its slot or shorter than one carrier
+period, a frequency list that does not match the alphabet, and an encoding the device does not
+declare are refused with the reason.
+*Verification:* `ComputingEncoding.InvalidEncodingsAreRefusedWithTheReason`, the round trips of RES-PHC-007.
+
+### RES-PHC-009 — Symbol decisions with their margin and error probability
+
+A symbol decoder takes the largest detection statistic (the tone energy |sum x e^{-j w n}|^2 of
+each candidate frequency over the tone's duration; the pulse correlation of each slot) and
+reports the decision margin (best - second) / (best + second) and the probability of a wrong
+decision that the stated noise implies: noncoherent detection of M orthogonal signals at
+Es/N0 = sum s^2 / (2 sigma^2) (Proakis, Digital Communications, eq. 4.5-43). The formula
+assumes white Gaussian noise and orthogonal candidates (tones whole periods in the duration,
+slots that do not overlap); interference between symbols from a network's ringing is outside
+it and is stated so.
+*Verification:* `ComputingEncoding.FrequencySymbolsRoundTripAndTheErrorRateFollowsTheNoncoherentFormula`, `ComputingEncoding.PulsePositionsRoundTripThroughADelayAndTheErrorRateFollowsTheFormula` (the error rate over 2000 seeded symbols within four binomial deviations of the formula).
+
+### RES-PHC-010 — The readout chain
+
+A readout turns the physical signal of an output channel into a measurement through explicit
+stages: the sensor's first-order bandwidth (the exact discrete step of a first-order low-pass),
+the readout's sampling instants displaced by the per-reading timing jitter and, as one clock
+offset of phi / (2 pi f_ref), by the phase-reference error (f_ref, the readout's reference
+frequency, is required when a phase uncertainty is stated), the measurement model of
+`control::Sensor` (gain error from the sensitivity, offset, white noise, clipping to the range
+with a count, quantization to 2 range / 2^bits, latency) and the calibration profile's gain and
+offset; its phase is handed to the decoder. An ideal sensor reads the signal exactly and says
+that it is an idealization. A measurement is labelled simulated or synthetic by where its
+physical signal came from: a sensor model does not make measured data, which enter through the
+laboratory. The random terms come from seeded streams: the same seed gives the same record.
+*Verification:* `ComputingReadout.TheChainAppliesNoiseQuantizationClippingAndLatency`, `ComputingReadout.TimingJitterAndThePhaseReferenceAddThePhaseNoiseTheyState`.
+
+### RES-PHC-011 — Calibration from a known reference
+
+A calibration is made from a measurement taken without a calibration of a known signal at one
+frequency: per sensor the complex gain (magnitude and phase) and the offset, with standard
+uncertainties from the record's residual noise, past a stated settling time. It is a new
+profile labelled by the data it came from; neither record is changed. A calibrated readout
+reads the physical amplitude and phase, and channels of mismatched sensitivity agree.
+*Verification:* `ComputingReadout.ABandLimitedSensorReadsTheFirstOrderResponseAndACalibrationTakesItOut`.
+
+### RES-PHC-012 — The uncertainty of a decoded output
+
+Every decoded value carries a standard uncertainty from the chain: the noise and quantization
+(per quadrature sqrt(2 / N) sigma for a tone estimate over N samples), the calibration's gain
+uncertainty, the phase-reference and calibration phase uncertainties, and the sampling jitter
+((A w sigma_t)^2 / 2N on the amplitude, 1.5 (w sigma_t)^2 / N on the phase). The stated
+uncertainty agrees with the deviation of the decoded values over seeded repetitions. A
+cross-channel measurement gives the complex ratio of two sensors at a frequency with the
+uncertainty of its magnitude and phase.
+*Verification:* `ComputingEncoding.TheDecodedUncertaintyIsTheDeviationSeededNoiseGives`, `ComputingReadout.AnEncodedValueIsRecoveredThroughSensorsWithItsUncertainty`, `ComputingReadout.TimingJitterAndThePhaseReferenceAddThePhaseNoiseTheyState`.

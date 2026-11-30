@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..025`
+**Owner of:** `RES-META-001..026`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -428,3 +428,45 @@ exchanges, holdings, numerical residual) and through the analysis
 `acoustic.structure-transmission`. Verified against the closed-form flux of
 a plane wave and against the spectra of the same experiment.
 *Verification:* `EnergyAudit.*`, `StructureEnergy.*` (`tests/core/test_structure_energy.cpp`); `StructureTransmissionAnalysis.*` (`tests/core/test_structure_transmission_analysis.cpp`); `DemoScenarios.*`.
+
+### RES-META-026 — Quantitative measures of focusing and localization, each defined
+
+Focusing is measured on a computed map of the time-averaged acoustic energy
+density `w = |p|^2 / (4 K) + rho |v|^2 / 4` (with `v = -grad p / (j w rho)`)
+and on regions the user states and can inspect: the peak and its refined
+position, the full widths at half maximum along x and y (with a flag when
+the map ends before the half level), the integral and the mean of `w` over
+the target region, the mean over the reference region, the concentration
+ratio (target mean over reference mean), the peak ratio, the offset of the
+focus from the target, the gain over the run without the structure, the
+energy-density map itself (the spatial distribution) and, over several
+frequencies, the range around the best frequency in which the gain stays
+above half its largest value. Every measure has a written mathematical
+definition that is part of the result. The analysis
+`acoustic.structure-focusing` computes them for a functional structure, with
+the regions, the source and the frequency in its settings; a measure is
+refused, not guessed, when a region holds no cell or the reference holds no
+energy. Verified on fields with known answers and on the graded-index lens.
+
+Localization is measured, never inferred from a picture (section 5.6). On
+any computed map of a density - the energy density of a field, `|p|^2` of
+a mode - the measures are the peak and its position, the participation
+ratio `(sum w)^2 / (N sum w^2)`, and the localization region: the cells
+connected to the peak where the density is at least a stated fraction
+(half by default) of it, with its area, the radius of the disc of the same
+area, its share of the total and its centroid. They are verified on a
+Gaussian spot, whose values are closed forms, and the focusing analysis
+reports them for its computed field. Defect states of a crystal with a
+complete gap are computed as the states of a point-defect supercell inside
+the gap (the host's gap narrowed by the crystal's own supercell at the same
+truncation): frequency, the share of `|p|^2` in the defect's cell, its
+decay toward the supercell's edge, the measures above, and the spread over
+the supercell's wavevectors that is the coupling of neighbouring defects. A
+local resonance of a finite structure is computed in the full-wave solver
+by its ring-down: frequency, decay rate and quality factor from the matrix
+pencil. The quality factor of a defect in a finite crystal grows with the
+cladding, through which its energy leaks; the supercell, an infinite
+crystal, cannot show this, and the two formulations' frequencies are
+compared with their stated discretization errors. Standing-wave
+localization in a computed field is measured with the same measures.
+*Verification:* `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `StructureFocusingAnalysis.*` (`tests/core/test_structure_focusing_analysis.cpp`); `Localization.*` (`tests/core/test_localization.cpp`).

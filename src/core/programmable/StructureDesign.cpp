@@ -241,6 +241,15 @@ ValidationReport validateDesign(const Structure& s)
                 error(c.id, "parameter " + key + " states no unit (\"1\" when dimensionless)");
             else if (!parseUnit(p.unit).ok())
                 error(c.id, "parameter " + key + " has the unit \"" + p.unit + "\", which does not parse");
+            if (!p.joint.empty()) {
+                const Joint* j = s.joint(p.joint);
+                if (!j || j->kind == JointKind::Fixed)
+                    error(c.id, "parameter " + key + " is driven by " + p.joint + ", which is not a movable joint");
+                if (!std::isfinite(p.gain))
+                    error(c.id, "parameter " + key + " has a gain that is not finite");
+            } else if (p.gain != 0.0) {
+                error(c.id, "parameter " + key + " has a gain but no joint that drives it");
+            }
         }
         const std::string& src = c.material.source;
         if (!(src.empty() || src == "library" || src == "architecture" || src == "metastructure"))
@@ -640,6 +649,10 @@ Status removeItem(Structure& structure, const std::string& id)
     for (const Sensor& x : structure.sensors)
         if (x.target == id)
             users.push_back(x.id);
+    for (const Component& c : structure.components)
+        for (const auto& [key, p] : c.parameters)
+            if (p.joint == id)
+                users.push_back(c.id + "/" + key);
     for (const GeometricConstraint& c : structure.constraints)
         if (c.a == id || c.b == id)
             users.push_back(c.id);

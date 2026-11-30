@@ -58,6 +58,12 @@ Result<FieldDataset> principalValue(const FieldDataset& source, int k);
 Result<FieldDataset> principalDirection(const FieldDataset& source, int k);
 // t_xx + t_yy + t_zz of a second-order tensor (the tensor strain's trace for engineering storage).
 Result<FieldDataset> trace(const FieldDataset& source);
+// The invariants of a second-order tensor (REQ-CHAT-20261128-019): I1 = tr T, I2 = (I1^2 - tr T^2) / 2
+// (the sum of the principal 2 x 2 minors), I3 = det T, in the quantity's unit to the k-th power;
+// invariant under any rotation of the frame.
+Result<FieldDataset> invariant(const FieldDataset& source, int k);
+// |dev T| = sqrt(dev T : dev T), dev T = T - (tr T / 3) I, of a real symmetric tensor.
+Result<FieldDataset> deviatorNorm(const FieldDataset& source);
 // The level of a real or complex dataset in dB re `reference` (in the quantity's unit, > 0).
 // Zero (and, for a power, negative) values have no level and are masked, never clamped.
 Result<FieldDataset> decibels(const FieldDataset& source, double reference, LevelKind kind);
