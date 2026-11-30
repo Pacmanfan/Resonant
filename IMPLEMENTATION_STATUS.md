@@ -926,7 +926,11 @@ prepared, 4 not implemented.
 | Confidence bands, relative uncertainty, opacity from uncertainty (RES-VIS-058) | 1 | |
 | Sensitivities and influence rankings (RES-VIS-059) | 1 | two runs per parameter (central differences) |
 | Residuals between measurement and prediction (RES-VIS-060) | 1 | |
-| Energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-024..032) |
+| Poynting vector, acoustic intensity and energy density from phasors (RES-VIS-061) | 1 | central differences for the particle velocity on grids |
+| Energy pathways from the accounting report (RES-VIS-062) | 1 | as complete as the ledger it reads |
+| Multiphysics conversion chains as one pathway (RES-VIS-063) | 1 | |
+| Conservation with its residual and status (RES-VIS-064) | 1 | |
+| Probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-025..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
