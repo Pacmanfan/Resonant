@@ -1,0 +1,274 @@
+{
+ "run_id": "20261130T015839-165987",
+ "runner_version": 2,
+ "started_at": "2026-11-30T06:58:40.478372+00:00",
+ "wall_seconds": 1.2,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-3-4-isosurfaces-implement-thre-req-chat-20261128-018.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/decisions/ADR-000261-isosurfaces-and-cross-sections.md",
+  "docs/decisions/decisions.txt",
+  "docs/requirements/requirements.txt",
+  "docs/requirements/visualization.md",
+  "docs/visualization/TECHNIQUES.md",
+  "requests/inbox/2026-11-28-3-4-isosurfaces-implement-thre-req-chat-20261128-018.json",
+  "requests/inbox/2026-11-28-3-4-isosurfaces-implement-thre-req-chat-20261128-018.md",
+  "requests/processing/2026-11-28-3-4-isosurfaces-implement-thre-req-chat-20261128-018.json",
+  "requests/processing/2026-11-28-3-4-isosurfaces-implement-thre-req-chat-20261128-018.md",
+  "src/core/visualization/Isosurfaces.cpp",
+  "src/core/visualization/Isosurfaces.h",
+  "src/render/IsosurfaceMesh.cpp",
+  "src/render/IsosurfaceMesh.h",
+  "tests/app/test_isosurface_render.cpp",
+  "tests/core/test_visualization_isosurfaces.cpp",
+  "work/active/WORK-000120-isosurfaces-by-marching-tetrahedra-cross.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "eab0392562067f1d13715cbb153ce02573e7272a",
+ "describe": "eab0392",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 35,
+  "diff_sha256": "bf7c481a427d20b18bf933fba0c4b18b9f710af1da18dc057c8bc86399e25242",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "03b34babd7f3e27ad630738f4f0dc97a0f7c7bb470380a646e970c455fbd8865",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p28-viz/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-3-4-isosurfaces-implement-thre-req-chat-20261128-018.md",
+ "request_fingerprint": "bf58c3492d49eccedbe00b6588a5634eb3bd642700fe4ca0c317ee8e2c5df83f",
+ "request_code_paths": [
+  "src/core/visualization/Isosurfaces.cpp",
+  "src/core/visualization/Isosurfaces.h",
+  "src/render/IsosurfaceMesh.cpp",
+  "src/render/IsosurfaceMesh.h",
+  "tests/app/test_isosurface_render.cpp",
+  "tests/core/test_visualization_isosurfaces.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11409710207954049,
+   "wall": 0.11409710207954049,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.1176687160041183,
+   "wall": 1.1176687160041183,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.26507523795589805,
+   "wall": 0.26507523795589805,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11411121906712651,
+   "wall": 0.11411121906712651,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T014100-17703 (2026-11-30T06:53:26)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000120"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T014100-17703 (2026-11-30T06:53:26)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "requested by WORK-000120"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.3182148691266775,
+   "wall": 0.3182148691266775,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "input src/core/visualization/Isosurfaces.cpp (+3)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "PASS"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-839-165987/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-839-165987/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.27,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-839-165987/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.11,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-839-165987/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T014100-17703 (2026-11-30T06:53:26)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T014100-17703 (2026-11-30T06:53:26)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "PASS",
+   "seconds": 0.32,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-839-165987/005/output.log",
+   "cases": []
+  }
+ ]
+}

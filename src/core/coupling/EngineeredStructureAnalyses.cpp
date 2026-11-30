@@ -6,6 +6,9 @@
 #include "accounting/Conservation.h"
 #include "coupling/AccountingAdapters.h"
 #include "fdtd/StructureExperiment.h"
+#include "acoustics/GradedIndexDesign.h"
+#include "acoustics/Localization.h"
+#include "fdtd/FocusExperiment.h"
 #include "metastructure/Fidelity.h"
 #include "project/Project.h"
 
@@ -514,6 +517,192 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
     return out;
 }
 
+Vec3 pointOf(const json& st, const char* key, const Vec3& fallback)
+{
+    const auto it = st.find(key);
+    if (it == st.end())
+        return fallback;
+    if (!it->is_array() || it->size() < 2 || it->size() > 3)
+        throw std::runtime_error(std::string("the setting '") + key + "' is a point: two or three numbers (m)");
+    return Vec3((*it)[0].get<double>(), (*it)[1].get<double>(), it->size() > 2 ? (*it)[2].get<double>() : 0.0);
+}
+
+R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, const Values& v, const ModelInfo& mi, JobContext* context)
+{
+    using namespace metastructure;
+    const json& st = s.analysis.settings;
+    // The structure: an assembly as given, or a rod lens designed here from the stated relations.
+    json design = nullptr;
+    FunctionalStructure described = s;
+    if (st.contains("lens")) {
+        const json& lens = st["lens"];
+        const double a = number(lens, "latticeConstant", v, 0.0), rmax = number(lens, "maxRadius", v, 0.0), rmin = number(lens, "minRadius", v, 0.0);
+        const int rows = whole(lens, "rows", v, 21, 3, 2000), columns = whole(lens, "columns", v, 8, 1, 2000);
+        const std::string backgroundId = lens.value("background", std::string());
+        const Material* bg = acoustics::findStructureMaterial(p.materials, backgroundId);
+        if (!bg)
+            return R::failure("lens.background: the material '" + backgroundId + "' is not in the project's library");
+        auto bgView = acoustics::acousticStructureMaterial(*bg, 0.0);
+        if (!bgView)
+            return R::failure(bgView.message());
+        const std::string kind = lens.value("kind", std::string("graded-index"));
+        Result<acoustics::RodLensDesign> d = kind == "phase-gradient"
+                                                 ? acoustics::designFlatRodLens(a, rows, columns, rmax, rmin, number(lens, "focalDistance", v, 0.0), bgView.value().soundSpeed)
+                                                 : acoustics::designSechRodLens(a, rows, columns, rmax, rmin, bgView.value().soundSpeed);
+        if (!d)
+            return R::failure("lens: " + d.message());
+        const std::string rod = lens.value("rodMaterial", std::string());
+        Assembly built = d.value().assembly(backgroundId, rod, rod.empty());
+        built.origin = pointOf(lens, "origin", Vec3::Zero());
+        described.analysis.settings["structure"] = built.toJson();
+        design = d.value().toJson();
+    }
+    auto assembly = engineeredStructureOf(described, v);
+    if (!assembly)
+        return R::failure(assembly.message());
+    auto resolved = assembly.value().resolve();
+    if (!resolved)
+        return R::failure(resolved.message());
+    auto materials = engineeredStructureMaterials(described, p, resolved.value(), v);
+    if (!materials)
+        return R::failure(materials.message());
+    fdtd::FocusOptions options;
+    options.frequencyHz = number(st, "frequencyHz", v, 0.0);
+    options.pointsPerWavelength = number(st, "pointsPerWavelength", v, 16.0);
+    options.cellSize = number(st, "cellSize", v, 0.0);
+    options.regionMin = pointOf(st, "regionMin", Vec3::Zero());
+    options.regionMax = pointOf(st, "regionMax", Vec3::Zero());
+    options.source = st.value("source", std::string("plane"));
+    options.sourcePosition = pointOf(st, "sourcePosition", Vec3::Zero());
+    options.settleTime = number(st, "settleTime", v, 0.0);
+    options.analysisPeriods = number(st, "analysisPeriods", v, 8.0);
+    options.coupleResonators = st.value("coupleResonators", true);
+    options.background = backgroundOf(described, p, assembly.value(), materials.value(), v);
+    for (auto [key, region] : {std::pair<const char*, acoustics::MeasureRegion*>{"target", &options.target}, {"reference", &options.reference}}) {
+        if (!st.contains(key))
+            return R::failure(std::string("the analysis needs a '") + key + "' region (shape, centre, radius or halfSize)");
+        auto parsed = acoustics::MeasureRegion::fromJson(st[key]);
+        if (!parsed)
+            return R::failure(std::string(key) + ": " + parsed.message());
+        *region = parsed.value();
+        if (region->label.empty())
+            region->label = key;
+    }
+    AnalysisOutcome out;
+    out.solver = mi.id;
+    out.assumptions = mi.assumptions;
+    out.modelId = mi.id;
+    out.modelName = mi.name;
+    out.modelVersion = mi.version;
+    auto result = fdtd::focusingResponse(assembly.value(), materials.value(), options, context);
+    if (!result)
+        return R::failure(result.message());
+    const fdtd::FocusResult& r = result.value();
+    out.warnings = r.warnings;
+    for (const std::string& a : r.assumptions)
+        out.assumptions.push_back(a);
+    const acoustics::FocusMetrics& m = r.metrics;
+    Values& x = out.metrics;
+    x["focus.gain"] = r.gain;
+    x["focus.peakGain"] = r.peakGain;
+    x["focus.concentrationRatio"] = m.concentrationRatio;
+    x["focus.peakRatio"] = m.peakRatio;
+    x["focus.peak"] = m.peak;
+    x["focus.targetMean"] = m.targetMean;
+    x["focus.targetIntegral"] = m.targetIntegral;
+    x["focus.referenceMean"] = m.referenceMean;
+    x["focus.positionX"] = m.peakPosition.x();
+    x["focus.positionY"] = m.peakPosition.y();
+    x["focus.offset"] = m.focalOffset.norm();
+    x["focus.spotWidthX"] = m.spotWidthX;
+    x["focus.spotWidthY"] = m.spotWidthY;
+    x["focus.steadiness"] = r.steadiness;
+    x["structure.cells"] = static_cast<double>(assembly.value().cellCount());
+    x["structure.rigidCells"] = static_cast<double>(r.grid.rigidCells);
+    x["reference.concentrationRatio"] = r.hasReference ? r.referenceMetrics.concentrationRatio : 0.0;
+    // How concentrated the field is (section 5.6): the localization measures of its energy-density map.
+    json localizationJson = nullptr;
+    x["focus.participation"] = 0.0;
+    x["focus.localizationRadius"] = 0.0;
+    x["focus.localizationShare"] = 0.0;
+    if (auto concentration = acoustics::localization(r.energy)) {
+        x["focus.participation"] = concentration.value().participation;
+        x["focus.localizationRadius"] = concentration.value().equivalentRadius;
+        x["focus.localizationShare"] = concentration.value().regionShare;
+        localizationJson = concentration.value().toJson();
+    }
+    // Frequency sensitivity, when asked for: the gain at each frequency and the range above half its largest value.
+    json sweepJson = nullptr;
+    x["sweep.bestFrequency"] = 0.0;
+    x["sweep.relativeBandwidth"] = 0.0;
+    if (st.contains("sweepFrequenciesHz")) {
+        std::vector<double> f;
+        for (const json& value : st["sweepFrequenciesHz"])
+            f.push_back(value.get<double>());
+        fdtd::FocusOptions sweepOptions = options;
+        sweepOptions.cellSize = r.dx;  // the grid of the main run, if it resolves the sweep's highest frequency
+        const double slowest = r.dx * options.pointsPerWavelength * options.frequencyHz;  // not below the main run's resolution at its own frequency
+        (void)slowest;
+        if (!f.empty() && f.back() > options.frequencyHz)
+            sweepOptions.cellSize = 0.0;
+        auto sweep = fdtd::focusingSweep(assembly.value(), materials.value(), sweepOptions, f, context);
+        if (!sweep)
+            return R::failure("frequency sweep: " + sweep.message());
+        sweepJson = sweep.value().toJson();
+        Curve c = curve("gain", "Gain over the run without the structure", "Frequency", "Hz", "Gain", "");
+        c.x = sweep.value().frequenciesHz;
+        c.y = sweep.value().gain;
+        out.curves.push_back(std::move(c));
+        if (sweep.value().rangeAvailable) {
+            x["sweep.bestFrequency"] = sweep.value().range.bestFrequencyHz;
+            x["sweep.relativeBandwidth"] = sweep.value().range.relativeBandwidth();
+        }
+    }
+    // The energy density along the axis through the focus and across it, for the plots.
+    {
+        const int pj = std::clamp(static_cast<int>((m.peakCellCentre.y() - r.origin.y()) / r.dx), 0, r.ny - 1);
+        const int pi = std::clamp(static_cast<int>((m.peakCellCentre.x() - r.origin.x()) / r.dx), 0, r.nx - 1);
+        Curve along = curve("alongAxis", "Energy density along x through the focus", "x", "m", "Energy density", "J/m^3");
+        Curve reference = curve("alongAxisReference", "Energy density along x, without the structure", "x", "m", "Energy density", "J/m^3");
+        for (int i = 0; i < r.nx; ++i) {
+            along.x.push_back(r.energy.centre(i, pj).x());
+            along.y.push_back(r.energy.at(i, pj));
+            if (r.hasReference) {
+                reference.x.push_back(along.x.back());
+                reference.y.push_back(r.referenceEnergy.at(i, pj));
+            }
+        }
+        Curve across = curve("acrossFocus", "Energy density along y through the focus", "y", "m", "Energy density", "J/m^3");
+        for (int j = 0; j < r.ny; ++j) {
+            across.x.push_back(r.energy.centre(pi, j).y());
+            across.y.push_back(r.energy.at(pi, j));
+        }
+        out.curves.push_back(std::move(along));
+        if (r.hasReference)
+            out.curves.push_back(std::move(reference));
+        out.curves.push_back(std::move(across));
+    }
+    out.behaviour = "non-resonant";
+    const bool maps = st.value("includeMaps", false);
+    out.details = {{"fidelity", std::string(toString(Fidelity::TransientSpatial))},
+                   {"focus", r.toJson(maps)},
+                   {"regions", {{"target", options.target.toJson()}, {"reference", options.reference.toJson()}}},
+                   {"definitions", acoustics::focusMetricDefinitions()},
+                   {"localization", localizationJson},
+                   {"design", design},
+                   {"sweep", sweepJson},
+                   {"materials", materials.value().toJson()},
+                   {"representations",
+                    {{"constituents", materials.value().toJson()["materials"]},
+                     {"unitCell", assembly.value().cell.toJson()},
+                     {"periodic", {{"periodicity", "finite"}, {"counts", assembly.value().counts}, {"gradings", assembly.value().gradings.size()}}},
+                     {"effective", design},
+                     {"equivalent", nullptr}}}};
+    out.discretization = {{"model", "staggered-grid FDTD, steady field at the operating frequency, with a reference run"}, {"nx", r.nx}, {"ny", r.ny},
+                          {"dx", r.dx}, {"dt", r.dt}, {"steps", r.steps}};
+    return out;
+}
+
 }  // namespace
 
 Result<metastructure::Assembly> engineeredStructureOf(const FunctionalStructure& structure, const Values& parameters)
@@ -648,6 +837,48 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
                      {"energy.residualFraction", "Residual of the energy audit", "", "what the audit leaves unexplained, fraction of the incident energy"},
                      {"energy.balanceVerified", "Energy balance verified", "", "1 when the accounting framework's balance of the ledger is verified"}};
         k.evaluate = evaluateStructureTransmission;
+        registry.add(std::move(k));
+    }
+    {
+        AnalysisKind k;
+        k.id = kStructureFocusingAnalysis;
+        k.title = "Focusing by an engineered acoustic structure";
+        k.description = "The steady field of a source through a structure at the operating frequency, with and without the structure: where "
+                        "the energy density peaks, how large the focus is, how much more energy the target region holds, each measure "
+                        "with its definition";
+        k.domains = {"acoustic"};
+        k.category = Category::Focusing;
+        k.mechanism = "a structure whose effective index falls from its axis to its edges delays the wave more on the axis: the wavefronts "
+                      "curve and converge behind it; how well depends on the aperture in wavelengths, so the field is computed";
+        k.models = {ModelInfo{kFullWaveFocusingModel, "Full-wave focusing experiment with a reference run", "1", "full-wave",
+                              {"two-dimensional; open on all sides", "solids as fluids or rigid where treated so: no shear waves",
+                               "design relations (settings.lens) give the starting geometry only; every measure comes from the computed field"},
+                              "the cells per wavelength asked for are never lowered; the field must be steady (reported)", 30.0}};
+        k.metrics = {{"focus.gain", "Gain over the run without the structure", "", "target mean with the structure / target mean without it"},
+                     {"focus.peakGain", "Peak gain", "", "peak in the target with the structure / the same without it"},
+                     {"focus.concentrationRatio", "Concentration ratio", "", "target mean / reference mean"},
+                     {"focus.peakRatio", "Peak ratio", "", "peak / reference mean"},
+                     {"focus.peak", "Peak energy density", "J/m^3", "largest time-averaged energy density in the target"},
+                     {"focus.targetMean", "Mean energy density in the target", "J/m^3", "target integral / target area"},
+                     {"focus.targetIntegral", "Energy in the target", "J/m", "integral of the energy density over the target (per metre of depth)"},
+                     {"focus.referenceMean", "Mean energy density in the reference region", "J/m^3", ""},
+                     {"focus.positionX", "Focal position, x", "m", "the refined position of the peak"},
+                     {"focus.positionY", "Focal position, y", "m", ""},
+                     {"focus.offset", "Offset of the focus from the target's centre", "m", ""},
+                     {"focus.spotWidthX", "Spot width along x", "m", "full width at half maximum through the peak"},
+                     {"focus.spotWidthY", "Spot width along y", "m", "full width at half maximum through the peak"},
+                     {"focus.steadiness", "Steadiness of the field", "", "spread of the grid's energy over the last tenth of the run"},
+                     {"reference.concentrationRatio", "Concentration ratio without the structure", "", ""},
+                     {"focus.participation", "Participation ratio of the energy density", "",
+                      "(sum w)^2 / (N sum w^2) over the computed region: 1 uniform, small when concentrated"},
+                     {"focus.localizationRadius", "Radius of the half-peak region", "m",
+                      "sqrt(area / pi) of the cells connected to the peak where w is at least half of it"},
+                     {"focus.localizationShare", "Share of the energy in the half-peak region", "", "sum of w there / sum of w over the region"},
+                     {"structure.cells", "Cells of the structure", "", ""},
+                     {"structure.rigidCells", "Rigid grid cells", "", ""},
+                     {"sweep.bestFrequency", "Best frequency of the sweep", "Hz", "0 when no sweep was asked for"},
+                     {"sweep.relativeBandwidth", "Relative bandwidth of the gain", "", "range above half the largest gain / best frequency"}};
+        k.evaluate = evaluateStructureFocusing;
         registry.add(std::move(k));
     }
 }

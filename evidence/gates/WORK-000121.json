@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000121",
+ "runs": [
+  {
+   "at": "2026-11-30T06:59:13.390898+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000121",
+   "request": "2026-11-28-part-vii-tensor-visualization--req-chat-20261128-019.md",
+   "request_id": "REQ-CHAT-20261128-019",
+   "request_fingerprint": "479adac17a21e210a651c7ac711845d6679b62e88078127b95bdc1d5ecd7fcf5",
+   "request_code_paths": [
+    "src/core/visualization/DerivedQuantities.cpp",
+    "src/core/visualization/DerivedQuantities.h",
+    "src/core/visualization/TensorGlyphs.cpp",
+    "src/core/visualization/TensorGlyphs.h",
+    "src/render/TensorGlyphLayer.cpp",
+    "src/render/TensorGlyphLayer.h",
+    "tests/app/test_tensor_glyph_render.cpp",
+    "tests/core/test_visualization_tensors.cpp"
+   ],
+   "test_runs": [
+    "20261130T014100-17703",
+    "20261130T015903-172515"
+   ],
+   "evidence": [
+    "VER-000115"
+   ],
+   "head": "495a276a2cb23032ca0e7e3039a4c8da620159e3",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "96 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

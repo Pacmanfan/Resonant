@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029). The prompt's further parts are
-REQ-CHAT-20261128-017..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041). The prompt's further parts are
+REQ-CHAT-20261128-020..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -398,3 +398,125 @@ runs on, never claimed beyond what was measured (the benchmarks are Part XVI's).
 Every attribute of one particle with its unit and labels (`inspectParticle`),
 and the front-most particle within a tolerance of a ray (`pickParticle`).
 *Verification:* `VisualizationParticles.InspectionReadsEveryAttributeAndARayPicksTheFrontParticle`.
+
+
+## Flow lines and LIC (Part VI, sections 6.3-6.7; REQ-CHAT-20261128-017, ADR-000260)
+
+### RES-VIS-030 — Streamlines
+
+Streamlines of a real vector field (`visualization::streamlines`) are tangent
+curves dx/ds = v / |v| integrated in arc length forward, backward or both ways
+from seed points, seed grids or the cells of a region, by fourth-order
+Runge-Kutta at a fixed step or by the Dormand-Prince 5(4) pair at a stated
+position tolerance, read through the data's own interpolation and mask. Each
+line ends with its reason - it left the data, reached data without a value,
+stagnated below a minimum speed, reached the maximum length, steps or time, or
+needed a step too small. Along it the time of flight is recorded and named
+what it is: the time of a massless tracer in a steady velocity field, or only
+a parameter otherwise.
+*Verification:* `VisualizationFlow.TheStreamlinesOfARigidRotationAreCirclesWithTheirTimeOfFlight`,
+`VisualizationFlow.AUniformFieldGivesStraightLinesThatStopAtTheBoundaryBothWays`.
+
+### RES-VIS-031 — Pathlines and streaklines, kept apart from streamlines
+
+Pathlines (`pathlines`) integrate dx/dt = v(x, t) through a time series of a
+velocity (unit m/s), reading it linearly in time between frames; streaklines
+(`streaklines`) are the particles released from a point at successive times
+seen at one instant. Both refuse a single frame (that gives streamlines) and a
+field that is not a velocity.
+*Verification:* `VisualizationFlow.PathlinesIntegrateATimeDependentFlowAndDifferFromStreaklines`.
+
+### RES-VIS-032 — Animated flow
+
+Tracers moved along streamlines by their time of flight
+(`streamlineTracers`) form a tracer population (simulated = false, naming the
+field they follow), drawn by the particle renderer; the time-of-flight rule and
+the re-entry at the line's start are stated.
+*Verification:* `VisualizationFlow.TracersMoveAlongStreamlinesByTheirTimeOfFlight`.
+
+### RES-VIS-033 — Line integral convolution
+
+LIC of a planar vector field (`lineIntegralConvolution`): seeded white noise
+convolved along the field's in-plane direction (second-order steps) with a box
+kernel of stated half-length, or a phase-shifted periodic Hann kernel for
+animated LIC; a contrast stretch; texels where the field has no value or no
+in-plane direction are masked. The result is a dimensionless derived dataset
+that says it is a texture of direction, drawn like any scalar (colour-mapped,
+overlaid). For volumes, LIC is computed on slices.
+*Verification:* `VisualizationFlow.TheLicTextureIsCorrelatedAlongTheFieldAndNotAcrossIt`.
+
+### RES-VIS-034 — Flow lines drawn
+
+Streamlines, pathlines and streaklines are drawn as polylines in the line
+layer, coloured through a colour scale by speed or time of flight.
+*Verification:* `FlowRender.*`.
+
+
+## Isosurfaces and cross-sections (Part III.4; REQ-CHAT-20261128-018, ADR-000261)
+
+### RES-VIS-035 — Isosurfaces by marching tetrahedra
+
+Isosurfaces of a real scalar on a three-dimensional grid
+(`visualization::isosurfaces`) at one or several levels (nested surfaces,
+independent thresholds, one surface per frame of a series): every cell split
+into six tetrahedra along its main diagonal, so the surface is the exact,
+crack-free level set of the piecewise-linear interpolant; shared vertices,
+triangles oriented from the values above the level to those below, shading
+normals from the data's gradient; the geometry is never smoothed. Cells with a
+masked sample are left out and counted; nearest-sample and cell-constant data
+are refused.
+*Verification:* `VisualizationIsosurfaces.TheLevelSetOfALinearFieldIsItsExactPlane`,
+`VisualizationIsosurfaces.ASphereIsClosedOrientedAndFoundToSecondOrder`,
+`VisualizationIsosurfaces.MaskedCellsAreLeftOutAndWhatHasNoLevelSetIsRefused`.
+
+### RES-VIS-036 — Cross-sections and values on surfaces
+
+A cross-section reads a dataset on a planar grid of points by its own
+interpolation (masked where it has no value, never extrapolated), and another
+dataset can be read on an isosurface's vertices to colour it; both are derived
+datasets drawn like any other.
+*Verification:* `VisualizationIsosurfaces.CrossSectionsAndValuesOnASurfaceReadTheDataByItsInterpolation`.
+
+### RES-VIS-037 — Isosurfaces drawn, opaque or translucent
+
+Isosurfaces are drawn by the mesh layer with their shading normals, in one
+colour each (opaque or translucent, nested surfaces seen through each other)
+or coloured by a dataset read on them through the scalar-field layer.
+*Verification:* `IsosurfaceRender.*`.
+
+
+## Tensors (Part VII; REQ-CHAT-20261128-019, ADR-000262)
+
+### RES-VIS-038 — Invariants as named derivations
+
+The invariants I1 (trace), I2 ((I1^2 - tr T^2) / 2) and I3 (determinant) in the
+quantity's unit to the k-th power, and the norm of the deviator, join the
+derived quantities (von Mises, principal values and directions, trace): each a
+named derivation, invariant under rotation.
+*Verification:* `VisualizationTensors.InvariantsOfADiagonalTensorAndTheirInvarianceUnderRotation`.
+
+### RES-VIS-039 — Tensor glyphs that keep the signs
+
+Tensor glyphs (`visualization::tensorGlyphs`) at sampled points (stride,
+minimum fraction) of a real symmetric tensor field: ellipsoids or three
+principal axes along the eigenvectors (a right-handed frame in the dataset's
+frame), half-axes |lambda| x a stated scale, the signed principal values kept
+(tension and compression drawn apart by the colour of the normal component
+n^T T n on the glyph, never folded into a magnitude).
+*Verification:* `VisualizationTensors.GlyphAxesFollowTheEigenvectorsAndKeepTheSigns`.
+
+### RES-VIS-040 — Material anisotropy
+
+Directional surfaces of material tensors: n^T K n over all directions for
+second-order properties (conductivity, permittivity, permeability, diffusion),
+and the directional Young's modulus 1 / (a^T S a) of a 6 x 6 stiffness in a
+stated Voigt order; unstable (not positive definite) stiffnesses refused.
+*Verification:* `VisualizationTensors.TheDirectionalPropertyOfAConductivityPeaksAtItsPrincipalValues`,
+`VisualizationTensors.TheDirectionalYoungsModulusOfIsotropicAndCubicSolids`.
+
+### RES-VIS-041 — Tensor glyphs drawn
+
+`render::TensorGlyphLayer` draws ellipsoids and principal-axis glyphs with
+instancing, each placed and shaped from its centre, axes and radii, coloured
+by the signed normal component through a diverging map.
+*Verification:* `TensorGlyphRender.*`.

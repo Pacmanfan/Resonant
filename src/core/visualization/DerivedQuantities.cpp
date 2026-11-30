@@ -425,6 +425,51 @@ Result<FieldDataset> trace(const FieldDataset& s)
     });
 }
 
+Result<FieldDataset> invariant(const FieldDataset& s, int k)
+{
+    if (Status v = needsValid(s); !v)
+        return Result<FieldDataset>::failure(v.message());
+    if (s.layout.rank != 2)
+        return Result<FieldDataset>::failure("invariants belong to a second-order tensor");
+    if (k < 1 || k > 3)
+        return Result<FieldDataset>::failure("the invariants are I1, I2 and I3");
+    const std::string& u = s.metadata.quantity.unit;
+    const bool compound = u.find_first_of(" /*^(") != std::string::npos;
+    std::string unit = u;
+    if (k > 1)
+        unit = u == "1" ? "1" : (compound ? "(" + u + ")" : u) + "^" + std::to_string(k);
+    if (!unitIsValid(unit))
+        return Result<FieldDataset>::failure("the unit of I" + std::to_string(k) + " ('" + unit + "') does not parse");
+    Spec spec;
+    spec.quantity = derivedQuantity(s, "I" + std::to_string(k), std::string(k == 1 ? "first" : k == 2 ? "second" : "third") + " invariant I" + std::to_string(k), unit);
+    spec.complex = s.complex;
+    spec.operation = k == 1 ? "first invariant I1 = tr T" : k == 2 ? "second invariant I2 = ((tr T)^2 - tr(T T)) / 2" : "third invariant I3 = det T";
+    spec.operation += std::string(s.layout.engineeringShear ? " of the tensor strain (shear halved)" : "") + ", invariant under rotation";
+    return build(s, spec, [&](std::size_t f, std::size_t t, Values& out) {
+        const Eigen::Matrix3cd m = s.tensor(f, t);
+        const std::complex<double> tr = m.trace();
+        out[0] = k == 1 ? tr : k == 2 ? 0.5 * (tr * tr - (m * m).trace()) : m.determinant();
+        return true;
+    });
+}
+
+Result<FieldDataset> deviatorNorm(const FieldDataset& s)
+{
+    if (Status v = needsValid(s); !v)
+        return Result<FieldDataset>::failure(v.message());
+    if (Status v = needsRealSymmetricTensor(s, "the norm of the deviator"); !v)
+        return Result<FieldDataset>::failure(v.message());
+    Spec spec;
+    spec.quantity = derivedQuantity(s, "deviator_norm", "norm of the deviator", s.metadata.quantity.unit);
+    spec.operation = "|dev T| = sqrt(dev T : dev T), dev T = T - (tr T / 3) I";
+    return build(s, spec, [&](std::size_t f, std::size_t t, Values& out) {
+        Eigen::Matrix3d m = s.tensor(f, t).real();
+        m.diagonal().array() -= m.trace() / 3.0;
+        out[0] = std::sqrt((m.array() * m.array()).sum());
+        return true;
+    });
+}
+
 Result<FieldDataset> decibels(const FieldDataset& s, double reference, LevelKind kind)
 {
     if (Status v = needsValid(s); !v)

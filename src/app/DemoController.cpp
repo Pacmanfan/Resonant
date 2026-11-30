@@ -65,6 +65,8 @@ using json = nlohmann::json;
 namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kNarrationGap = 0.6;  // a breath between two narrations, in seconds
+// The subtitles of a recording: a name no player loads by itself beside the video (RES-DEMO-017).
+constexpr const char* kSubtitleFile = "narration.srt";
 
 QString qs(const std::string& s)
 {
@@ -2171,7 +2173,10 @@ void DemoController::writeCaptions()
         }
     if (cues.empty())
         return;
-    const QString name = qs(run_.profileId.empty() ? run_.sequenceId : run_.profileId) + QStringLiteral(".srt");
+    // Named narration.srt, never after the video: a player that finds "<id>.srt" (or
+    // "<id>.subtitles.srt") beside "<id>.mp4" loads it by itself and draws the narration a second
+    // time, large, over the picture that already shows it (REQ-CHAT-20261129-003).
+    const QString name = QString::fromLatin1(kSubtitleFile);
     QFile file(QDir(runDirectory_).absoluteFilePath(name));
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         run_.captions = {{"status", "not-written"}, {"reason", "the subtitle file could not be written into the run folder"}};
@@ -2183,7 +2188,8 @@ void DemoController::writeCaptions()
                      {"format", "SubRip (.srt)"},
                      {"cues", cues.size()},
                      {"text", "each step's narration, the same text that is on screen and spoken"},
-                     {"timing", "from when each narration began to its end (or the next narration), on the run's clock - the video's clock"}};
+                     {"timing", "from when each narration began to its end (or the next narration), on the run's clock - the video's clock"},
+                     {"name", "narration.srt, not named after the video, so that a player does not show it by itself: the narration is already in the picture"}};
     if (tourActive_ && run_.video.value("status", std::string()) == "written")
         for (const Subtitle& c : cues)
             tourCues_.push_back({c.start + tourSeconds_, c.end + tourSeconds_, c.text});
@@ -2506,7 +2512,7 @@ void DemoController::finishTour(const QString& status, const QString& message)
                     const QString file = QDir(tourDirectory_).absoluteFilePath(qs(output));
                     if (ok && QFileInfo(file).size() > 0 && !tourCues_.empty()) {
                         // The tour's subtitles: each stop's cues, moved by the length of the stops before it.
-                        const std::string name = tour_.id + ".srt";
+                        const std::string name = kSubtitleFile;  // never named after the video (REQ-CHAT-20261129-003)
                         QFile srt(QDir(tourDirectory_).absoluteFilePath(qs(name)));
                         if (srt.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
                             srt.write(QByteArray::fromStdString(toSrt(tourCues_)));

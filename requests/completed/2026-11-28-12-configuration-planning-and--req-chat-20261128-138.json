@@ -1,0 +1,257 @@
+{
+  "request_id": "REQ-CHAT-20261128-138",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:35-05:00",
+  "created_utc": "2026-11-28T16:53:35+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 12. Configuration planning and optimization\n\nExtend optimization to handle discrete and continuous configuration choices.\n\nA programmable structure may have:\n\n- Continuous variables, such as beam length or actuator position.\n- Discrete variables, such as locked/unlocked connections.\n- Categorical variables, such as selected configuration modes.\n- Time-dependent variables, such as transition schedules.\n\nThe optimization architecture must support the actual problem type.\n\n## 12.1 Objectives\n\nSupport engineering objectives such as:\n\n- Maximize transmission through a selected path.\n- Minimize transmission through a selected path.\n- Redirect a wave toward a target region.\n- Maximize focal concentration.\n- Shift a bandgap.\n- Maximize structural stiffness.\n- Minimize structural mass.\n- Minimize peak stress.\n- Maximize resonant response.\n- Maximize useful energy capture.\n- Minimize reconfiguration energy.\n- Minimize transition time.\n- Maximize operating flexibility.\n\n## 12.2 Constraints\n\nSupport:\n\n- Geometric limits.\n- Joint constraints.\n- Collision avoidance.\n- Actuator limits.\n- Structural limits.\n- Material limits.\n- Manufacturing constraints.\n- Minimum feature sizes.\n- Maximum transition energy.\n- Maximum transition time.\n- Configuration stability.\n- Required connectivity.\n\n## 12.3 Configuration sequence optimization\n\nWhere feasible, optimize not only the final configuration but also the sequence of configurations.\n\nFor example, a wave-routing structure may need to move through intermediate states to reach a target configuration safely.\n\nThe optimizer should consider:\n\n- Transition cost.\n- Transition time.\n- Intermediate collision.\n- Mechanical loading.\n- Actuator limits.\n- Transient response.\n- Final operating performance.\n\nDo not present a sequence as feasible unless the intermediate states have been checked.\n\n---\n\n# 13. Control and intelligent reconfiguration\n\nIntegrate with Milestone 34's adaptive control architecture.\n\nCreate a reusable reconfiguration controller.\n\nThe controller should be able to:\n\n1. Observe the current system state.\n2. Identify the current configuration.\n3. Evaluate the operating objective.\n4. Select a valid target configuration.\n5. Plan a transition.\n6. Check constraints.\n7. Issue actuator commands.\n8. Monitor the transition.\n9. Confirm the resulting configuration.\n10. Evaluate whether the new configuration improved performance.\n\nSupport manual, scheduled, and automated reconfiguration.\n\n## 13.1 Supervisory control\n\nImplement supervisory logic for selecting between operating modes.\n\nFor example, a reconfigurable acoustic structure might select a different wave path based on the measured source frequency.\n\nThe controller must account for:\n\n- Sensor uncertainty.\n- Tracking latency.\n- Configuration availability.\n- Transition time.\n- Transition energy.\n- Actuator state.\n- Structural constraints.\n- Performance tradeoffs.\n\n## 13.2 Control stability\n\nEvaluate the interaction between control and changing physical configurations.\n\nA controller tuned for one configuration may not be stable or effective in another.\n\nWhere appropriate, support:\n\n- Configuration-specific controllers.\n- Gain scheduling.\n- Supervisory controller selection.\n- Transition-aware control.\n- Safe fallback states.\n\nDo not assume one controller is valid for every physical configuration.",
+  "file": "requests/inbox/2026-11-28-12-configuration-planning-and--req-chat-20261128-138.md",
+  "attachments": [],
+  "context": "Stage 6 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Control and optimization of configurations. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "6ac5b7e776c710dc5f6e0d84822ea5a6f6db0949c6117a50ae3380a1ffc4ee8a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configuration planning and optimization"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend optimization to handle discrete and continuous configuration choices."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend optimization to handle discrete and continuous configuration choices."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The optimization architecture must support the actual problem type."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The optimization architecture must support the actual problem type."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support engineering objectives such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support engineering objectives such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Minimum feature sizes."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where feasible, optimize not only the final configuration but also the sequence of configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "need to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For example, a wave-routing structure may need to move through intermediate states to reach a target configuration safely."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with Milestone 34's adaptive control architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with Milestone 34's adaptive control architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable reconfiguration controller."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable reconfiguration controller."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The controller should be able to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Evaluate the operating objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support manual, scheduled, and automated reconfiguration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement supervisory logic for selecting between operating modes."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Tracking latency."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 14
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 2,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 24,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000116"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:25:35.893337+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000116",
+        "at": "2026-11-30T07:25:29.060156+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "f21f52693206c973d0fbab656e2bb0fb0ac77d550e8fbcf6a4048a9712695f80",
+        "test_runs": [
+          "20261130T021306-301209"
+        ]
+      }
+    ]
+  }
+}

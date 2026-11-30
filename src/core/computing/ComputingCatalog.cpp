@@ -190,15 +190,21 @@ std::vector<KindSpec> encodings()
               typed("signed", "boolean", "a negative value is carried by a phase of pi"), q("carrierFrequency", "Hz", "the carrier", false, 0.0)},
              kStage2),
         kind("phase", "Phase encoding", "a value is the phase of a wave relative to a phase reference",
-             {q("carrierFrequency", "Hz", "the carrier", true, 0.0), q("referencePhase", "rad", "the phase of the value zero"),
-              q("phaseRange", "rad", "the phase span of the value range", false, 0.0, 6.283185307179586)},
+             {q("carrierFrequency", "Hz", "the carrier", true, 0.0), q("referencePhase", "rad", "the phase of the range's minimum"),
+              q("phaseRange", "rad", "the phase span of the value range (below 2 pi; default pi)", false, 0.0, 6.283185307179586),
+              q("amplitude", "@channel", "the carrier's amplitude, in the channel's unit", true, 0.0)},
              kStage2),
         kind("frequency", "Frequency encoding", "a symbol is a frequency (a band) out of a set",
-             {list("frequencies", "Hz", "the frequency of each symbol", true), q("toneDuration", "s", "how long each tone lasts", false, 0.0)}, kStage2),
-        kind("time", "Time-domain encoding", "a symbol is a pulse in a time slot (or an arrival time)",
-             {q("slotDuration", "s", "the slot", true, 0.0), q("pulseDuration", "s", "the pulse", true, 0.0), q("carrierFrequency", "Hz", "of the pulse", false, 0.0)},
+             {list("frequencies", "Hz", "the frequency of each symbol", true), q("toneDuration", "s", "how long each tone lasts", true, 0.0),
+              q("amplitude", "@channel", "the tones' amplitude, in the channel's unit", true, 0.0)},
              kStage2),
-        kind("spatial", "Spatial encoding", "a value or symbol is the channel (place) that is excited", {}, kStage2),
+        kind("time", "Time-domain encoding", "a symbol is a pulse in a time slot (or an arrival time)",
+             {q("slotDuration", "s", "the slot", true, 0.0), q("pulseDuration", "s", "the pulse (Hann-windowed)", true, 0.0),
+              q("carrierFrequency", "Hz", "of the pulse", true, 0.0), q("amplitude", "@channel", "the pulse's peak amplitude, in the channel's unit", true, 0.0)},
+             kStage2),
+        kind("spatial", "Spatial encoding", "a symbol is the channel (place) that is excited",
+             {q("carrierFrequency", "Hz", "of the excitation", true, 0.0), q("amplitude", "@channel", "of the excitation, in the channel's unit", true, 0.0)},
+             kStage2),
         kind("multichannel", "Multi-channel encoding", "a vector carried by several channels, each with its own encoding",
              {typed("components", "object", "channel id -> encoding id")}, kStage2),
     };
@@ -362,9 +368,45 @@ std::vector<KindSpec> backends()
     };
 }
 
+// The kinds a stage executes, with the independent reference each is verified against.
+void implement(std::vector<KindSpec>& kinds, const std::string& id, const std::string& stage, const std::string& reference)
+{
+    for (KindSpec& k : kinds)
+        if (k.id == id) {
+            k.status = "implemented";
+            k.stage = stage;
+            k.reference = reference;
+            return;
+        }
+}
+
+std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSection, std::vector<KindSpec>> t)
+{
+    // REQ-CHAT-20261128-144: encodings, decodings, sensors and the representations they carry.
+    const std::string roundTrip = "round trip decode(encode(v)) = v; the decoded uncertainty against the deviation over seeded noise";
+    const std::string symbolRate = "the symbol error rate against noncoherent orthogonal M-ary detection (Proakis, Digital Communications, eq. 4.5-43)";
+    for (const char* id : {"real-scalar", "real-vector", "symbols"})
+        implement(t[CatalogSection::Representation], id, kStage2, "carried by the implemented encodings: " + roundTrip);
+    implement(t[CatalogSection::Encoding], "amplitude", kStage2, roundTrip);
+    implement(t[CatalogSection::Encoding], "phase", kStage2, roundTrip + "; a known delay and a reference offset taken out");
+    implement(t[CatalogSection::Encoding], "frequency", kStage2, symbolRate);
+    implement(t[CatalogSection::Encoding], "time", kStage2, symbolRate + " with a known delay");
+    implement(t[CatalogSection::Encoding], "spatial", kStage2, "round trip of the excited channel");
+    implement(t[CatalogSection::Encoding], "multichannel", kStage2, "round trip of each component through its own encoding");
+    implement(t[CatalogSection::Decoding], "amplitude", kStage2, roundTrip);
+    implement(t[CatalogSection::Decoding], "phase", kStage2, roundTrip);
+    implement(t[CatalogSection::Decoding], "frequency-band", kStage2, symbolRate);
+    implement(t[CatalogSection::Decoding], "time-slot", kStage2, symbolRate);
+    implement(t[CatalogSection::Sensor], "ideal", kStage2, "reads the physical signal exactly (labelled an idealization)");
+    implement(t[CatalogSection::Sensor], "linear", kStage2,
+              "the discrete first-order low-pass at its closed form, quantization to the LSB, the noise, jitter and phase-reference deviations against "
+              "their stated values, calibration recovering the gain and phase");
+    return t;
+}
+
 const std::map<CatalogSection, std::vector<KindSpec>>& table()
 {
-    static const std::map<CatalogSection, std::vector<KindSpec>> t = {
+    static const std::map<CatalogSection, std::vector<KindSpec>> t = implemented({
         {CatalogSection::Representation, representations()}, {CatalogSection::Operation, operations()},
         {CatalogSection::Node, nodes()},
         {CatalogSection::Coupling, couplings()},
@@ -379,7 +421,7 @@ const std::map<CatalogSection, std::vector<KindSpec>>& table()
         {CatalogSection::Metric, metrics()},
         {CatalogSection::BoundaryComponent, boundaryComponents()},
         {CatalogSection::Backend, backends()},
-    };
+    });
     return t;
 }
 

@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000107",
+ "runs": [
+  {
+   "at": "2026-11-30T06:41:30.046556+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000107",
+   "request": "2026-11-28-3-information-encoding-in-phys-req-chat-20261128-144.md",
+   "request_id": "REQ-CHAT-20261128-144",
+   "request_fingerprint": "358aef7b8feaecab6fb8418cfb4a9072b589abb5996ed7e6ac90f6f5a8d5a207",
+   "request_code_paths": [
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/computing/ComputingDesign.cpp",
+    "src/core/computing/Encoding.cpp",
+    "src/core/computing/Encoding.h",
+    "src/core/computing/Readout.cpp",
+    "src/core/computing/Readout.h",
+    "tests/core/test_computing_encoding.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T010257-3863126"
+   ],
+   "evidence": [
+    "VER-000112"
+   ],
+   "head": "a629d847744246da3966041438db641a7a951fef",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "20 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
