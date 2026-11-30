@@ -6,6 +6,7 @@
 // The external tools (espeak-ng, ffmpeg) are used when installed; a test that needs one says
 // when it is skipped, and the behaviour without them is tested with the tools switched off.
 #include "AcousticController.h"
+#include "BellPresentationController.h"
 #include "AnnotationOverlay.h"
 #include "DemoController.h"
 #include "DemoStudioPanel.h"
@@ -627,9 +628,13 @@ TEST_F(DemoWalkthroughTest, NarrationIsPlacedLevelledAndExportedAsSubtitles)
 
     // Subtitles: the narration text, on the run's clock, in SubRip.
     ASSERT_EQ(j["captions"]["status"], "written") << j["captions"].dump();
-    EXPECT_EQ(j["captions"]["file"], "walk.srt");
+    EXPECT_EQ(j["captions"]["file"], "narration.srt");
     EXPECT_EQ(j["captions"]["cues"], 2);
-    QFile srt(runFolder() + QStringLiteral("/walk.srt"));
+    // Never named after the video: a player would load "<id>.srt" or "<id>.subtitles.srt" beside
+    // "<id>.mp4" by itself and draw the narration a second time (REQ-CHAT-20261129-003).
+    EXPECT_FALSE(QFile::exists(runFolder() + QStringLiteral("/walk.srt")));
+    EXPECT_FALSE(QFile::exists(runFolder() + QStringLiteral("/walk.subtitles.srt")));
+    QFile srt(runFolder() + QStringLiteral("/narration.srt"));
     ASSERT_TRUE(srt.open(QIODevice::ReadOnly));
     const QStringList lines = QString::fromUtf8(srt.readAll()).split(QLatin1Char('\n'));
     ASSERT_GE(lines.size(), 7);
@@ -1220,3 +1225,235 @@ TEST_F(DemoWalkthroughTest, OnTheFrameClockTheSameConfigurationGivesTheSameFrame
     // The animation follows its own timer again once the run is over.
     EXPECT_FALSE(window_->acoustics().frameLocked());
 }
+
+// Recording quality and the presentation package (RES-DEMO-020, REQ-CHAT-20261128-042): a profile
+// sets the picture and the encoder, the video is checked against what was asked for, the progress is
+// reported, the package stands on its own, and a stopped encoding leaves no video behind.
+TEST_F(DemoWalkthroughTest, ARecordingProfileMakesTheVideoItIsCheckedAndThePackageStandsAlone)
+{
+    if (tools_.encoder.empty())
+        GTEST_SKIP() << "ffmpeg is not installed: no video can be encoded (AMissingEncoderIsReported covers that case)";
+    const json steps = {
+        {{"id", "open"}, {"action", "open-project"}, {"params", {{"path", kArray}}}, {"narration", "A planar array of emitters."},
+         {"notes", {{"text", "Point at the array first."}}}},
+        {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}, {"region", "ex-c-region"}}},
+         {"narration", "The pressure field is calculated now."}, {"caption", {{"text", "Field calculated in this run"}, {"provenance", "computed"}}}},
+        {{"id", "shot"}, {"action", "capture"}, {"params", {{"name", "field.png"}, {"target", "viewport"}}}},
+        {{"id", "numbers"}, {"action", "export"}, {"params", {{"method", "SceneService/GetSceneSnapshot"}, {"file", "scene.json"}}}}};
+    const RecordingProfile* preview = findRecordingProfile("preview");
+    ASSERT_NE(preview, nullptr);
+    const QSize before = window_->size();
+    demos().setVideo(true);
+    demos().setPacing(DemoController::Pacing::FollowNarration);
+    demos().setRecordingProfile(preview);
+    demos().setClock(RecordingClock::Frames);  // a single setting changed after the profile
+    demos().setPackage(true);
+    EXPECT_EQ(demos().frameRate(), preview->fps);
+    EXPECT_EQ(demos().encoding().crf, preview->encoder.crf);
+    // What the recording reports while it runs: frames against the estimate, then the encoding.
+    int lastFrame = 0, target = 0;
+    bool counting = true, encoded = false;
+    QSize during;
+    const auto watch = QObject::connect(&demos(), &DemoController::recordingProgress, window_.get(), [&] {
+        const DemoController::RecordingStatus& s = demos().recordingStatus();
+        if (s.recording) {
+            counting = counting && s.frame >= lastFrame;
+            lastFrame = s.frame;
+            target = s.targetFrames;
+            during = window_->size();
+        }
+        encoded = encoded || (s.encoding && s.encodedFraction >= 0.0);
+    });
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(sequenceOf(steps)));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 240000));
+    QObject::disconnect(watch);
+    ASSERT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    EXPECT_TRUE(counting);
+    EXPECT_TRUE(encoded);
+    EXPECT_GT(target, 10);
+    EXPECT_EQ(during, QSize(preview->width, preview->height)) << "recorded at the profile's size";
+    // Given its size back afterwards: the width the recording changed exactly; the height is at least
+    // what it was (panels that gained results during the run may need more).
+    EXPECT_TRUE(waitUntil([&] { return window_->width() == before.width(); }, 3000)) << window_->width() << " x " << window_->height();
+    EXPECT_GE(window_->height(), before.height());
+    EXPECT_NE(window_->size(), QSize(preview->width, preview->height));
+
+    const json j = manifest();
+    const json video = j["video"];
+    ASSERT_EQ(video["status"], "written") << video.dump();
+    EXPECT_EQ(video["size"], json::array({preview->width, preview->height}));
+    EXPECT_EQ(video["fps"].get<double>(), preview->fps);
+    const std::string arguments = video["arguments"].dump();
+    EXPECT_NE(arguments.find("\"-crf\",\"28\""), std::string::npos) << arguments;
+    EXPECT_NE(arguments.find("\"-preset\",\"veryfast\""), std::string::npos) << arguments;
+    EXPECT_NE(arguments.find(".partial.mp4"), std::string::npos) << "written under a temporary name";
+    EXPECT_FALSE(QFile::exists(runFolder() + QStringLiteral("/walk.partial.mp4")));
+    // Checked, not assumed: the file holds what was asked for.
+    const json checked = video["validated"];
+    if (findProgram("ffprobe").empty())
+        EXPECT_NE(checked["reason"].get<std::string>().find("ffprobe"), std::string::npos);
+    else {
+        EXPECT_EQ(checked["ok"], true) << checked.dump();
+        EXPECT_EQ(checked["codec"], "h264");
+        EXPECT_EQ(checked["size"], json::array({preview->width, preview->height}));
+        EXPECT_NEAR(checked["fps"].get<double>(), preview->fps, 1e-6);
+        EXPECT_NEAR(checked["seconds"].get<double>(), video["seconds"].get<double>(), 0.2);
+    }
+    // What the recording was made with and how it went.
+    const json r = j["recording"];
+    EXPECT_EQ(r["profile"]["id"], "preview");
+    EXPECT_EQ(r["size"]["requested"], json::array({preview->width, preview->height}));
+    EXPECT_EQ(r["size"]["rendered"], json::array({preview->width, preview->height}));
+    EXPECT_EQ(r["clock"], "frames");
+    EXPECT_EQ(r["encoder"]["crf"], preview->encoder.crf);
+    EXPECT_TRUE(r["antialiasing"].contains("viewport"));
+    EXPECT_EQ(r["renderQuality"]["name"], preview->renderQuality);
+    EXPECT_EQ(r["diagnostics"]["frames"].get<size_t>(), j["frames"]["count"].get<size_t>());
+    EXPECT_GT(r["diagnostics"]["renderMillisecondsMean"].get<double>(), 0.0);
+    EXPECT_GT(r["diagnostics"]["encodeSeconds"].get<double>(), 0.0);
+    EXPECT_TRUE(r["errors"].empty()) << r["errors"].dump();
+    EXPECT_EQ(demos().recordingStatus().outputBytes, video["bytes"].get<qint64>());
+    EXPECT_NE(j["reproduction"]["commandLine"].get<std::string>().find("--recording-profile preview"), std::string::npos);
+
+    // The package: copies of what an audience and a reviewer need.
+    const QString package = demos().packagePath();
+    ASSERT_FALSE(package.isEmpty());
+    EXPECT_EQ(j["package"]["status"], "written") << j["package"].dump();
+    EXPECT_FALSE(QFile::exists(package + QStringLiteral("/walk.srt"))) << "a player would draw the narration a second time";
+    for (const char* file : {"walk.mp4", "narration.srt", "thumbnail.png", "run-manifest.json", "presentation.json", "results.md", "REPRODUCE.md",
+                             "presenter-notes.md", "screenshots/field.png", "data/scene.json"})
+        EXPECT_TRUE(QFile::exists(package + QLatin1Char('/') + QString::fromLatin1(file))) << file;
+    EXPECT_EQ(sha256OfFile((package + QStringLiteral("/walk.mp4")).toStdString()), video["sha256"].get<std::string>());
+    EXPECT_LE(QImage(package + QStringLiteral("/thumbnail.png")).width(), 640);
+    const json presentation = readJson(package + QStringLiteral("/presentation.json"));
+    EXPECT_EQ(presentation["format"], "resonant.presentation-package");
+    EXPECT_EQ(presentation["demonstration"]["id"], "walk");
+    EXPECT_EQ(presentation["video"]["size"], json::array({preview->width, preview->height}));
+    EXPECT_EQ(presentation["application"]["version"], resonant::kApplicationVersion);
+    EXPECT_EQ(presentation["provenance"]["captions"][0]["provenance"], "computed");
+    EXPECT_FALSE(presentation["solvers"].empty());
+    const auto text = [&](const char* name) {
+        QFile f(package + QLatin1Char('/') + QString::fromLatin1(name));
+        return f.open(QIODevice::ReadOnly) ? f.readAll().toStdString() : std::string();
+    };
+    EXPECT_NE(text("results.md").find("Field calculated in this run | computed"), std::string::npos);
+    EXPECT_NE(text("REPRODUCE.md").find("--recording-profile preview"), std::string::npos);
+    EXPECT_NE(text("REPRODUCE.md").find("--compare-demo-runs"), std::string::npos);
+    EXPECT_NE(text("presenter-notes.md").find("Point at the array first."), std::string::npos);
+    EXPECT_EQ(readJson(package + QStringLiteral("/run-manifest.json"))["package"]["status"], "written");
+    // Standing alone: nothing in it names the run folder, and its video plays without it.
+    for (const char* name : {"presentation.json", "REPRODUCE.md", "results.md", "run-manifest.json"})
+        EXPECT_EQ(text(name).find(out_.path().toStdString()), std::string::npos) << name;
+    const QString moved = out_.path() + QStringLiteral("/kept-package");
+    ASSERT_TRUE(QDir().rename(package, moved));
+    ASSERT_TRUE(QDir(runFolder()).removeRecursively());
+    EXPECT_GT(QFileInfo(moved + QStringLiteral("/walk.mp4")).size(), 0);
+    EXPECT_FALSE(readJson(moved + QStringLiteral("/presentation.json")).is_null());
+
+    // Stopped while the video is encoded: no video, under either name; the frames stay.
+    bool stopped = false;
+    const auto stopper = QObject::connect(&demos(), &DemoController::recordingProgress, window_.get(), [&] {
+        if (demos().recordingStatus().encoding && !stopped) {
+            stopped = true;
+            QTimer::singleShot(0, &demos(), [&] { demos().stop(); });
+        }
+    });
+    QSignalSpy second(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().start(sequenceOf(json::array({steps[0]}))));
+    ASSERT_TRUE(waitUntil([&] { return second.count() == 1; }, 120000));
+    QObject::disconnect(stopper);
+    ASSERT_TRUE(stopped);
+    const json cancelled = manifest();
+    EXPECT_EQ(cancelled["video"]["status"], "cancelled") << cancelled["video"].dump();
+    EXPECT_FALSE(QFile::exists(runFolder() + QStringLiteral("/walk.mp4")));
+    EXPECT_FALSE(QFile::exists(runFolder() + QStringLiteral("/walk.partial.mp4")));
+    EXPECT_TRUE(QFile::exists(runFolder() + QStringLiteral("/frames/frames.json")));
+    EXPECT_NE(cancelled["package"].value("status", std::string()), "written");
+    demos().setRecordingProfile(nullptr);
+    EXPECT_EQ(demos().frameRate(), 0.0);  // the defaults again
+    EXPECT_EQ(demos().clock(), RecordingClock::Wall);
+}
+
+// Demo Studio offers the profiles and the package, and says what the recording did.
+TEST_F(DemoWalkthroughTest, DemoStudioRecordsWithAProfileAndSaysHowItWent)
+{
+    if (tools_.encoder.empty())
+        GTEST_SKIP() << "ffmpeg is not installed";
+    demos().setResourceRoot(smallLibrary(false));
+    DemoStudioPanel& panel = window_->demoStudioPanel();
+    panel.refresh();
+    ASSERT_TRUE(panel.selectProfile(QStringLiteral("small-one")));
+    for (const RecordingProfile& p : recordingProfiles())
+        EXPECT_TRUE(panel.selectRecordingProfile(QString::fromStdString(p.id))) << p.id;
+    ASSERT_TRUE(panel.selectRecordingProfile(QStringLiteral("preview")));
+    panel.setRecording(true);
+    panel.setPackage(true);
+    panel.setPace(1);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    QString during;
+    const auto watch = QObject::connect(&demos(), &DemoController::recordingProgress, window_.get(), [&] {
+        if (demos().recordingStatus().recording)
+            during = panel.recordingStatusText();
+    });
+    ASSERT_TRUE(panel.run(false, false));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 120000));
+    QObject::disconnect(watch);
+    ASSERT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    EXPECT_TRUE(during.startsWith(QStringLiteral("Recording: frame"))) << during.toStdString();
+    EXPECT_FALSE(demos().packagePath().isEmpty());
+    const QString after = panel.recordingStatusText();
+    EXPECT_TRUE(after.startsWith(QStringLiteral("Recorded "))) << after.toStdString();
+    EXPECT_TRUE(after.contains(QStringLiteral("package: written"))) << after.toStdString();
+    EXPECT_EQ(manifest()["recording"]["profile"]["id"], "preview");
+    // Without a recording the profile is not applied: the defaults come back.
+    panel.setRecording(false);
+    QSignalSpy plain(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(panel.run(false, false));
+    ASSERT_TRUE(waitUntil([&] { return plain.count() == 1; }, 60000));
+    EXPECT_EQ(demos().frameRate(), 0.0);
+    EXPECT_TRUE(manifest()["recording"].is_null() || manifest()["recording"].empty());
+}
+
+// The Electric Bell's presentation on the frame clock (RES-DEMO-019, REQ-CHAT-20261128-042): its
+// segment lasts as many frames as it is written to last, however slowly the frames are drawn, and its
+// own timer does not move it meanwhile.
+TEST_F(DemoWalkthroughTest, OnTheFrameClockTheBellsPresentationMovesWithTheFrames)
+{
+    const json steps = {
+        {{"id", "open"}, {"action", "open-project"}, {"params", {{"path", "examples/conversion/electric-bell.resonant"}}}},
+        {{"id", "stage"}, {"action", "workspace"}, {"params", {{"panel", "viewport"}, {"only", true}, {"docks", json::array()}}}},
+        {{"id", "prepare"}, {"action", "bell"}, {"params", {{"op", "prepare"}}}, {"timeoutSeconds", 600}},
+        {{"id", "await"}, {"action", "bell"}, {"params", {{"op", "await"}, {"part", "preview"}}}, {"timeoutSeconds", 600}},
+        {{"id", "overview"}, {"action", "bell"}, {"params", {{"op", "show"}, {"scene", "strike"}, {"clock", "strike"}, {"time", -0.006}}}},
+        {{"id", "approach"}, {"action", "bell"}, {"params", {{"op", "play"}, {"clock", "strike"}, {"seconds", 1.0}, {"from", -0.006}, {"to", 0.0}}}}};
+    BellPresentationController& bell = window_->bellPresentation();
+    // The segments as written: other tests of this process play them faster (RESONANT_WAVE_PLAYBACK_SCALE).
+    const double scale = bell.segmentTimeScale();
+    bell.setSegmentTimeScale(1.0);
+    window_->resize(800, 500);
+    demos().setFrameRate(8.0);
+    demos().setClock(RecordingClock::Frames);
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    // Slower than real time; and while the segment plays, its own timer must not move it.
+    bool lockedWhilePlaying = true;
+    const auto slow = QObject::connect(&demos(), &DemoController::frameCaptured, window_.get(), [&] {
+        lockedWhilePlaying = lockedWhilePlaying && (!bell.segmentActive() || bell.frameLocked());
+        QThread::msleep(100);
+    });
+    ASSERT_TRUE(demos().start(sequenceOf(steps)));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; }, 600000));
+    QObject::disconnect(slow);
+    ASSERT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    EXPECT_TRUE(lockedWhilePlaying);
+    EXPECT_FALSE(bell.frameLocked()) << "its timer moves it again after the run";
+    // One second of playback at 8 frames per second: 8 frames, the last at the segment's end.
+    const json frames = readJson(runFolder() + QStringLiteral("/frames/frames.json"));
+    int approach = 0;
+    for (const auto& f : frames["frames"])
+        approach += f["step"] == "approach" ? 1 : 0;
+    EXPECT_EQ(approach, 8);
+    EXPECT_NEAR(bell.time(), 0.0, 1e-12);
+    bell.setSegmentTimeScale(scale);
+}
+

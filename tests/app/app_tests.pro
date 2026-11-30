@@ -13,6 +13,8 @@ INCLUDEPATH += $$PWD/../../src/app $$PWD/../../src $$PWD/../../src/core
 INCLUDEPATH += $$OUT_PWD/../../src/app
 QMAKE_CXXFLAGS += -isystem $$PWD/../../third_party/googletest/include
 SOURCES += $$files($$PWD/*.cpp)
+# The runner contract of scripts/run_tests.py, shared with the other test program.
+HEADERS += $$PWD/../support/test_runner_contract.h
 
 RESONANT_LIBS = $$OUT_PWD/../../src/app/libresonant_app.a $$OUT_PWD/../../src/render/libresonant_render.a \
     $$OUT_PWD/../../src/hardware/libresonant_hardware.a $$OUT_PWD/../../src/core/libresonant_core.a $$OUT_PWD/../../third_party/libresonant_gtest.a

@@ -1,0 +1,146 @@
+{
+  "request_id": "REQ-CHAT-20261128-146",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:05-05:00",
+  "created_utc": "2026-11-28T17:31:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 7. Programmable Computational Topologies\n\nIntegrate the programmable matter and reconfigurable wave-structure architecture established in Milestone 35.\n\nA physical computational network may be reconfigured by changing:\n\n- Physical connectivity.\n- Coupling strength.\n- Resonator placement.\n- Boundary conditions.\n- Geometry.\n- Material configuration.\n- Excitation location.\n- Readout location.\n- Tunable physical parameters.\n\nRepresent a computational topology as an explicit physical graph.\n\nNodes and edges must refer to actual physical components and relationships.\n\nDistinguish:\n\n- Abstract graph connectivity.\n- Mechanical connectivity.\n- Acoustic transmission paths.\n- Actual coupling coefficients.\n- Effective transfer relationships.\n\nA graph edge must not imply a physically meaningful wave path unless the physical model establishes one.\n\nSupport configuration-dependent transfer functions and response characteristics.\n\nAllow multiple configurations of the same physical structure to implement different supported operations.\n\nWhere transitions between configurations are simulated, reuse the existing reconfiguration and transition mechanics.\n\nInclude transition cost, actuator work, settling time, and measurement overhead where applicable.",
+  "file": "requests/inbox/2026-11-28-7-programmable-computational-t-req-chat-20261128-146.md",
+  "attachments": [],
+  "context": "Stage 4 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): Physical network designer and programmable computational topologies. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "bf0fff9c8204195289ab9e8255389c1b77f82d3b3c284500a4c98598cd6304c0",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the programmable matter and reconfigurable wave-structure architecture established in Milestone 35."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the programmable matter and reconfigurable wave-structure architecture established in Milestone 35."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configuration-dependent transfer functions and response characteristics."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple configurations of the same physical structure to implement different supported operations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple configurations of the same physical structure to implement different supported operations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where transitions between configurations are simulated, reuse the existing reconfiguration and transition mechanics."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000124"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:58:10.969602+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000124",
+        "at": "2026-11-30T07:58:10.579880+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "fb176b49ade60985412d81ff316b93ef8a7a9611ab0ae2a90e13cb258f1fb845",
+        "test_runs": [
+          "20261130T023502-541219",
+          "20261130T025624-786132"
+        ]
+      }
+    ]
+  }
+}

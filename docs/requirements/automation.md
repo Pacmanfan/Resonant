@@ -1,6 +1,6 @@
 # Python API, Scripting, Automation, Plugins, In-App Help and Demonstrations
 
-**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..019`
+**Owner of:** `RES-PY-001..011`, `RES-AUTO-001..008`, `RES-PLUG-001..008`, `RES-HELP-001..012`, `RES-DEMO-001..020`
 **Source:** REQ-CHAT-20261126-010 (Prompt 14, "Python API, scripting, automation, extensibility, comprehensive HTML help and demonstrations")
 **Refines:** `product.md` (scripting and automation), `optimization.md` RES-OPT-024 (JSON / CSV exchange for Python, kept)
 **Decisions:** ADR-000215
@@ -439,8 +439,11 @@ run folder:
   audience or spoken. The manifest records the suggested duration beside the
   real one.
 - **Subtitles.** A run paced by its narration writes the narration as a SubRip
-  file (`<demo id>.srt`) on the video's clock; a recorded tour writes one for
-  the whole tour.
+  file on the video's clock; a recorded tour writes one for the whole tour.
+  The file is `narration.srt`, never named after the video: a player loads
+  `<id>.srt` beside `<id>.mp4` by itself and would draw the narration a
+  second time over the picture that already shows it
+  (REQ-CHAT-20261129-003).
 - **Not required.** A demonstration without narration runs and writes no
   subtitle file. (REQ-CHAT-20261128-043, ADR-000246)
 *Verification:* `DemoNarration.ANarrationHasAPlaceAndALevelAndAStepMayCarryOtherSounds`, `AStepMayPlayASoundItsDemonstrationComputed`, `PresenterNotesKeepTheirTextAndMayComeInParts`; `DemoRecording.AClipsLevelAndFadesShapeItBeforeItIsPlaced`, `TheNarrationIsExportedAsSubRipSubtitles`; `DemoWalkthroughTest.NarrationIsPlacedLevelledAndExportedAsSubtitles`.
@@ -484,9 +487,10 @@ frame.
   - rendering a frame takes no time from a step's limit.
   A machine slower than real time renders the same frames later (offline);
   no frame and no simulated state is dropped.
-- **Deterministic playback.** The Living Wave Engine's playback and the phase
-  animation of acoustic and mechanical fields move by exactly one frame's
-  playback time per frame, from phase zero at the start of the run.
+- **Deterministic playback.** The Living Wave Engine's playback, the Electric
+  Bell's presentation and the phase animation of acoustic and mechanical
+  fields move by exactly one frame's playback time per frame, from phase zero
+  at the start of the run (the bell's since REQ-CHAT-20261128-042).
 - **Reproduction record.** The manifest's `reproduction` states what the run
   depends on: the clock and rate; the configuration (the sequence's and the
   profile's SHA-256, the project file and its SHA-256, composition, pacing,
@@ -516,3 +520,56 @@ frame.
   `--demo-clock` behaves as before. Automated runs and tours start from the
   default layout. (REQ-CHAT-20261128-041, ADR-000252)
 *Verification:* `DemoRecording.TheFrameClockCountsWholeFramesNotTheWallClock`, `TwoRecordingsAreComparedFrameByFrameAndResultByResult`, `WhatCannotBeComparedIsSaid`; `DemoWalkthroughTest.OnTheFrameClockTheSameConfigurationGivesTheSameFramesHoweverSlowlyTheyAreRendered`; `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
+
+### RES-DEMO-020 — Video export: recording profiles, a checked video, diagnostics and the presentation package
+
+- **Video.** MP4 with H.264 picture and AAC sound, encoded by `ffmpeg` (found
+  on the PATH or named by `RESONANT_FFMPEG`; not bundled). The quality factor
+  (`--demo-crf`, 0..51) or a target bitrate (`--demo-bitrate`), the effort
+  (`--demo-preset`), the frame rate (`--demo-frames`, 1..60) and the picture's
+  size (`--window-size`: the window is rendered at that size, never scaled up)
+  are configurable. Sound is included where narration or sounds exist.
+- **Recording profiles.** `preview`, `standard`, `high-quality`,
+  `presentation` and `high-resolution` (`--recording-profile`, and in Demo
+  Studio). Each sets the size, rate, encoder, the 3D viewport's antialiasing
+  (MSAA samples, `--demo-antialiasing`, fixed when the window opens), the
+  rendering quality (`--demo-render-quality`: the volume's samples along a
+  ray), the clock and the composition. Single options change single
+  settings. 1080p is the size of every profile meant for an audience.
+  `high-resolution` is 4K.
+- **Checked, not claimed.** A written video is checked by `ffprobe` against
+  what was asked for: codec, size, rate, duration and sound. The manifest
+  records the check, or why there was none. A size or rate is documented as
+  supported only where such a check passed on the machine named.
+- **Diagnostics.** While recording, the current frame, the estimated frame
+  count, the picture's time, the wall-clock time, the simulated time shown,
+  the time to draw and save the last frame, the encoding's progress, the
+  output's size and any error are reported. They go to Demo Studio and, every
+  two seconds, to the command line. The manifest's `recording` entry keeps
+  them, with what the recording was made with. On the frame clock, Demo Studio
+  shows only values of that clock while frames are taken, because it can be
+  in the picture.
+- **Cancellation.** The video is encoded under a temporary name and renamed
+  when complete. Stopping or a failure removes the temporary file, so no file
+  under the video's name is ever incomplete. The frames and clips stay.
+- **Manifest.** The run manifest carries the demonstration, version,
+  application and solver versions, simulation configuration, datasets,
+  visualization settings, camera keyframes, the video's size, rate and
+  duration, the date, the provenance of what is shown and the limitations
+  (RES-DEMO-008, RES-DEMO-019, and `recording`).
+- **Presentation package.** `--demo-package` (and Demo Studio) writes
+  `<run folder>/package/`:
+  - the video, the subtitles and a thumbnail (a frame that shows a computed
+    result);
+  - the run manifest and `presentation.json`, the manifest of the
+    presentation;
+  - `results.md` (each step's caption, provenance and computed values, and
+    the exports);
+  - the screenshots and exported data;
+  - the presenter notes;
+  - `REPRODUCE.md` (the command line, the versions and SHA-256s, and how to
+    compare).
+
+  Every file is a copy, so the package needs neither the run folder nor the
+  application. (REQ-CHAT-20261128-042, ADR-000280)
+*Verification:* `DemoRecording.TheEncoderSettingsReachFfmpegAndAreChecked`, `TheEncodersProgressIsReadFromItsOwnLines`, `TheRecordingProfilesAreValidAndSayWhatTheyAreFor`, `APresentationPackageSaysWhatTheRecordingIsWithoutTheApplication`; `DemoWalkthroughTest.ARecordingProfileMakesTheVideoItIsCheckedAndThePackageStandsAlone`, `DemoStudioRecordsWithAProfileAndSaysHowItWent`; the validation table in `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.

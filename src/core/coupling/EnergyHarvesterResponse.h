@@ -73,6 +73,7 @@ struct HarvesterHarmonicResult {
     double apertureWork = 0.0;         // the incident sound's work at the aperture: the device's input
     double reradiated = 0.0;           // sound the aperture radiates back
     double viscousLoss = 0.0;          // in the neck's boundary layer
+    double structureLoss = 0.0;        // in the acoustic structure (its side branches)
     double absorbed = 0.0;             // apertureWork - reradiated
     double mechanicalInput = 0.0;      // into the cantilevers (the work of the pressure on their faces)
     double structuralLoss = 0.0, transferred = 0.0, loadPower = 0.0, otherElectricalLoss = 0.0;

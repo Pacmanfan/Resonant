@@ -77,6 +77,18 @@ struct DuctResonance {
 };
 Result<DuctResonance> steppedDuctResonance(const HelmholtzSpec& spec);
 
+// The pieces of the lumped model, for networks of resonators (REQ-CHAT-20261128-145): the neck's
+// effective length, its radiation resistance (zero when the spec leaves radiation out) and its
+// viscous resistance at a frequency, Pa s/m^3.
+double helmholtzEffectiveLength(const HelmholtzSpec& spec);
+double helmholtzRadiationResistance(const HelmholtzSpec& spec, double frequencyHz);
+double helmholtzViscousResistance(const HelmholtzSpec& spec, double frequencyHz);
+// A neck joining two cavities: the inner end correction 8a/3pi (1 - 1.25 a / R) at both ends (R the
+// cavity's radius; R <= 0 for an end in a wall much larger than the neck: no reduction), and the
+// viscous boundary-layer resistance (2 L_eff / (pi a^3)) sqrt(w rho mu / 2), as coupledHelmholtz has them.
+double connectorEffectiveLength(double radius, double length, double cavityRadiusA, double cavityRadiusB);
+double connectorViscousResistance(double radius, double effectiveLength, double frequencyHz, double density, double viscosity);
+
 // Two coupled Helmholtz resonators: resonator 1 opens to the outside through its neck (radiation and
 // viscous loss), and a connecting neck (radius, length) joins its cavity to the closed resonator 2.
 // Coordinates: q1, the volume displaced out through neck 1; qc, through the connector into cavity 2.

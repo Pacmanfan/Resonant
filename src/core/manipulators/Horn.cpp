@@ -26,6 +26,40 @@ double hyperbolicLength(const HornSpec& s)
     return s.length / (0.5 * (lo + hi));
 }
 
+// The Webster equation dp/dx = -j w rho U / S, dU/dx = -j w S p / (rho c^2) (U along +x, from the throat to the mouth),
+// integrated from the mouth (x = L) to the throat by fourth-order Runge-Kutta steps; the state at every step, the throat's first.
+std::vector<std::pair<Complex, Complex>> websterStates(const HornSpec& s, double f, Complex pMouth, Complex uMouth)
+{
+    const double omega = 2.0 * kPi * f, rho = s.density, c = s.soundSpeed;
+    const Complex j(0.0, 1.0);
+    const auto area = [&](double x) {
+        const double r = hornRadius(s, x);
+        return kPi * r * r;
+    };
+    const auto derivative = [&](double x, Complex p, Complex u, Complex& dp, Complex& du) {
+        const double S = area(x);
+        dp = -j * omega * rho * u / S;
+        du = -j * omega * S * p / (rho * c * c);
+    };
+    const int n = s.steps;
+    const double h = -s.length / n;
+    std::vector<std::pair<Complex, Complex>> state(static_cast<size_t>(n) + 1);
+    Complex p = pMouth, u = uMouth;
+    state[static_cast<size_t>(n)] = {p, u};
+    for (int i = n; i > 0; --i) {
+        const double x = s.length * i / n;
+        Complex k1p, k1u, k2p, k2u, k3p, k3u, k4p, k4u;
+        derivative(x, p, u, k1p, k1u);
+        derivative(x + 0.5 * h, p + 0.5 * h * k1p, u + 0.5 * h * k1u, k2p, k2u);
+        derivative(x + 0.5 * h, p + 0.5 * h * k2p, u + 0.5 * h * k2u, k3p, k3u);
+        derivative(x + h, p + h * k3p, u + h * k3u, k4p, k4u);
+        p += h / 6.0 * (k1p + 2.0 * k2p + 2.0 * k3p + k4p);
+        u += h / 6.0 * (k1u + 2.0 * k2u + 2.0 * k3u + k4u);
+        state[static_cast<size_t>(i - 1)] = {p, u};
+    }
+    return state;
+}
+
 }  // namespace
 
 std::string_view toString(HornProfile p)
@@ -155,27 +189,9 @@ Result<HornResponse> analyzeHorn(const HornSpec& s, double f, double throatVeloc
     out.frequencyHz = f;
     out.mouthImpedance = s.mouthImpedance ? *s.mouthImpedance : bafflePistonImpedance(s.mouthRadius, f, rho, c);
     // Integrate from the mouth (x = L) to the throat with U_m = 1, p_m = Z_m U_m; keep the states at the samples.
-    const auto derivative = [&](double x, Complex p, Complex u, Complex& dp, Complex& du) {
-        const double S = area(x);
-        dp = -j * omega * rho * u / S;
-        du = -j * omega * S * p / (rho * c * c);
-    };
     const int n = s.steps;
-    const double h = -s.length / n;
-    std::vector<std::pair<Complex, Complex>> state(static_cast<size_t>(n) + 1);
-    Complex p = out.mouthImpedance, u(1.0, 0.0);
-    state[static_cast<size_t>(n)] = {p, u};
-    for (int i = n; i > 0; --i) {
-        const double x = s.length * i / n;
-        Complex k1p, k1u, k2p, k2u, k3p, k3u, k4p, k4u;
-        derivative(x, p, u, k1p, k1u);
-        derivative(x + 0.5 * h, p + 0.5 * h * k1p, u + 0.5 * h * k1u, k2p, k2u);
-        derivative(x + 0.5 * h, p + 0.5 * h * k2p, u + 0.5 * h * k2u, k3p, k3u);
-        derivative(x + h, p + h * k3p, u + h * k3u, k4p, k4u);
-        p += h / 6.0 * (k1p + 2.0 * k2p + 2.0 * k3p + k4p);
-        u += h / 6.0 * (k1u + 2.0 * k2u + 2.0 * k3u + k4u);
-        state[static_cast<size_t>(i - 1)] = {p, u};
-    }
+    std::vector<std::pair<Complex, Complex>> state = websterStates(s, f, out.mouthImpedance, Complex(1.0, 0.0));
+    Complex p = state.front().first, u = state.front().second;
     if (!std::isfinite(std::abs(p)) || !std::isfinite(std::abs(u)) || std::abs(u) == 0.0)
         return R::failure("the Webster integration did not give a finite throat state");
     const double St = area(0.0), zc = rho * c / St;
@@ -211,6 +227,25 @@ Result<HornResponse> analyzeHorn(const HornSpec& s, double f, double throatVeloc
         out.samples.push_back(sample);
     }
     return R(std::move(out));
+}
+
+Result<std::array<Complex, 4>> hornTransferMatrix(const HornSpec& s, double f)
+{
+    using R = Result<std::array<Complex, 4>>;
+    if (Status v = s.validate(); !v.ok())
+        return R::failure(v.message());
+    if (!(f > 0.0) || !std::isfinite(f))
+        return R::failure("the frequency must be positive");
+    // B maps the mouth's (p, u) to the throat's (u along +x). Towards the throat U = -u at both ends, so
+    // (p, U)_throat = D B D (p, U)_mouth with D = diag(1, -1); the two-port is its inverse.
+    const auto a = websterStates(s, f, Complex(1.0), Complex(0.0)).front();
+    const auto b = websterStates(s, f, Complex(0.0), Complex(1.0)).front();
+    const Complex B11 = a.first, B12 = b.first, B21 = a.second, B22 = b.second;
+    const Complex d11 = B11, d12 = -B12, d21 = -B21, d22 = B22;
+    const Complex det = d11 * d22 - d12 * d21;
+    if (!std::isfinite(std::abs(det)) || std::abs(det) == 0.0)
+        return R::failure("the Webster integration did not give an invertible two-port");
+    return std::array<Complex, 4>{d22 / det, -d12 / det, -d21 / det, d11 / det};
 }
 
 }  // namespace resonant::manipulators

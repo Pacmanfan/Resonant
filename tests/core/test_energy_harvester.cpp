@@ -106,7 +106,7 @@ TEST(EnergyHarvester, AStageIsReplacedWithoutRebuildingTheDevice)
     auto metamaterial = withHarvesterStage(d, HarvesterStage::Structure, {{"kind", "metamaterial"}});
     ASSERT_FALSE(metamaterial.ok());
     EXPECT_NE(metamaterial.message().find("not implemented"), std::string::npos);
-    auto lattice = withHarvesterStage(d, HarvesterStage::Material, json::array({{{"layer", 0}, {"kind", "lattice"}}}));
+    auto lattice = withHarvesterStage(d, HarvesterStage::Material, json::array({{{"layer", 0}, {"kind", "foam"}}}));
     ASSERT_FALSE(lattice.ok());
     EXPECT_NE(lattice.message().find("not implemented"), std::string::npos);
     auto dcdc = withHarvesterStage(baffle.value(), HarvesterStage::Conditioning, {{"kind", "buck-converter"}});

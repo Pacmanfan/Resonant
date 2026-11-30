@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041). The prompt's further parts are
-REQ-CHAT-20261128-020..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070). The prompt's further parts are
+REQ-CHAT-20261128-026..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -520,3 +520,250 @@ stated Voigt order; unstable (not positive definite) stiffnesses refused.
 instancing, each placed and shaped from its centre, axes and radii, coloured
 by the signed normal component through a diverging map.
 *Verification:* `TensorGlyphRender.*`.
+
+
+## Waves and phase (Part VIII; REQ-CHAT-20261128-020, ADR-000263)
+
+### RES-VIS-042 — Phase by hue, magnitude by brightness, amplitude by opacity
+
+The complex-field layer draws a phase-and-magnitude view of harmonic phasors:
+hue from the phase through a cyclic map (the isoluminant phase circle),
+brightness from the magnitude over a stated scale, and optionally opacity from
+the amplitude; the phase reference can be shifted (a phase offset) and the
+wrapping to (-pi, pi] is the data model's. Its legend states all three.
+*Verification:* `WaveRender.PhaseAndMagnitudeAreDrawnTogether`.
+
+### RES-VIS-043 — Wavefronts and phase fronts
+
+Wavefronts at an instant are the zero crossings of the instantaneous field
+Re{P e^{j omega t}} - contour lines on a plane, isosurfaces in a volume - so
+every phase front is drawn where the solver's phasors put it, reflected,
+refracted and diffracted waves included; amplitude envelopes are the
+magnitude.
+*Verification:* `VisualizationWaves.WavefrontsAreTheZeroCrossingsOfTheInstantaneousField`.
+
+### RES-VIS-044 — Interference, standing waves, nodes and antinodes
+
+The superposition of fields at one frequency and the interference factor
+|sum P_i|^2 / sum |P_i|^2 (1: none, above: constructive, below: destructive;
+refused for different frequencies); a standing-wave profile along a path with
+its nodes, antinodes and standing-wave ratio.
+*Verification:* `VisualizationWaves.CounterPropagatingWavesInterfereWithNodesWhereTheClosedFormSaysSo`.
+
+### RES-VIS-045 — Phase and group velocity, never one from the other
+
+The local wave vector k = -grad(arg P) = -Im(grad P / P) under e^{+j omega t}
+(without unwrapping) and the phase speed omega / |k|; the group speed only from
+the field at two frequencies ((omega_b - omega_a) / (|k_b| - |k_a|)), refused
+from one.
+*Verification:* `VisualizationWaves.ThePlaneWavesLocalWaveVectorAndPhaseSpeed`.
+
+### RES-VIS-046 — Propagation animation from the data
+
+A frequency-domain animation is the instantaneous field at phases over one
+period (a time series with its times); several frequency components are
+superposed in time from their own phasors; a time-domain record (the full-wave
+solver's snapshots) plays as it was recorded.
+*Verification:* `VisualizationWaves.AnimationAndSuperpositionInTimeUseEachComponentsOwnPhasors`.
+
+
+## Structures and materials (Part IX; REQ-CHAT-20261128-021, ADR-000264)
+
+### RES-VIS-047 — The outer surface of solids carries their fields unchanged
+
+The outer surface of a solid mesh (tetrahedra, hexahedra, 20-node hexahedra;
+the faces of one cell only, outward) on the same points, so point values are
+drawn on it without a copy, cell values go to their cell's triangles and
+regions follow.
+*Verification:* `VisualizationStructures.TheOuterSurfaceHasOnlyTheOuterFacesAndCarriesFieldsUnchanged`.
+
+### RES-VIS-048 — Deformation with the exaggeration stated
+
+The geometry moved by a displacement (static, an instant of a transient, a mode
+or a harmonic response at a phase) times a scale; any scale other than 1 is an
+exaggeration and is stated with the largest true displacement; a mode's
+arbitrary amplitude is said so; the reference shape stays drawn. A
+displacement that is not a length is refused.
+*Verification:* `VisualizationStructures.DeformationStatesItsExaggerationAndTheTrueDisplacement`.
+
+### RES-VIS-049 — Stress and strain on structures
+
+Stress and strain fields of the structural results are drawn as contours on
+the (deformed) surface, as named scalar derivations (von Mises, a principal
+value, a component), as tensor glyphs, and on cross-sections, from the element
+values the solver computed (cell-constant: never averaged to the nodes).
+*Verification:* `StructureRender.*`, `VisualizationAdapters.TheLayeredSolidsDisplacementAndStressAreWrappedAndAgreeWithTheSolver`.
+
+### RES-VIS-050 — Layers, interfaces and graded properties
+
+Region maps (layers, coatings, grains) as categorical cell datasets, interfaces
+and layer boundaries as geometry features, graded properties as property
+fields, the layered solid's interface states (bonded, slipping, open,
+debonded) and failure indices where the solver models them.
+*Verification:* `VisualizationAdapters.LayeredInterfacesShowTheirStates`.
+
+### RES-VIS-051 — Microstructure, atomistic and continuum apart
+
+Grains, inclusions, pores and phases are regions of a kind; atoms are a
+simulated particle population that says it is an atomistic representation;
+a continuum field never presents itself as resolving them.
+*Verification:* `VisualizationStructures.RegionKindsAndRepresentationsAreStated`.
+
+
+## Analytical views (Part X; REQ-CHAT-20261128-022, ADR-000265)
+
+### RES-VIS-052 — Phase-space trajectories
+
+Phase portraits from two or three recorded series on one time axis, one
+trajectory per initial condition, with direction marks; Poincare sections
+(crossings of a plane, interpolated between samples) with their return times
+and a periodic-orbit test; rest points only as named estimates from a
+trajectory's phase-space speed.
+*Verification:* `VisualizationAnalytical.AHarmonicOscillatorsPortraitIsACircleThatReturnsEveryPeriod`.
+
+### RES-VIS-053 — Spectrograms
+
+The short-time Fourier transform of a uniformly sampled series with a stated
+window (the dsp module's), frame length and overlap: the one-sided peak
+amplitude of a sinusoid at a bin centre on a time-frequency grid, with the bin
+spacing, resolution and frame step stated; frames with masked samples masked.
+*Verification:* `VisualizationAnalytical.ASpectrogramShowsTheSinusoidsAmplitudeInItsBin`.
+
+### RES-VIS-054 — Wavelet scalograms
+
+The continuous wavelet transform (Morlet, omega0 = 6) at log-spaced scales
+labelled by the wavelet's centre frequency, normalized so a cosine reads its
+amplitude, with the edge region outside the cone of influence masked.
+*Verification:* `VisualizationAnalytical.AScalogramFindsTheCosinesAmplitudeAtItsScale`.
+
+### RES-VIS-055 — Modal comparison
+
+The modal assurance criterion between two mode sets (simulation and
+measurement, before and after), invariant to the scaling and phase of a shape;
+mode shapes animate through the deformation (RES-VIS-048) with their frequency
+labels.
+*Verification:* `VisualizationAnalytical.TheModalAssuranceCriterionOfOrthogonalModesIsTheIdentity`.
+
+### RES-VIS-056 — Analytical plots drawn
+
+Phase portraits, spectrograms, scalograms and MAC matrices are drawn by the
+application's plot and scalar-field views with their axes and units.
+*Verification:* `AnalyticalRender.*`.
+
+
+## Uncertainty, sensitivity and residuals (Part X.5-X.7; REQ-CHAT-20261128-023, ADR-000266)
+
+### RES-VIS-057 — Uncertainty shown by source, never conflated
+
+The per-sample standard uncertainty of the categories asked for
+(measurement, model, parameter, numerical) as a dataset in the quantity's unit;
+categories combine only when asked, by root-sum-square assumed uncorrelated and
+said so; a dataset that states no uncertainty of a category shows none and says
+why.
+*Verification:* `VisualizationUncertainty.CategoriesAreKeptApartAndCombinedOnlyWhenAsked`.
+
+### RES-VIS-058 — Bands, relative uncertainty and opacity
+
+Confidence bands value +- k u for a stated coverage factor, the relative
+uncertainty u / |value| (masked at zero values) and an opacity from it for
+spatial confidence maps and uncertainty volumes.
+*Verification:* the same test.
+
+### RES-VIS-059 — Sensitivities and influence rankings
+
+Local sensitivity maps by central differences of two runs at parameter +-
+delta, in the output's unit per parameter unit or normalized (dimensionless,
+masked where the output is zero), and rankings of parameters by a stated
+influence measure.
+*Verification:* `VisualizationUncertainty.SensitivitiesAreCentralDifferencesAndInfluencesAreRanked`.
+
+### RES-VIS-060 — Residuals without dividing by zero
+
+Measured minus predicted at the measured samples (the prediction read by its
+own interpolation, units converted), relative residuals masked where the
+measurement is below a stated floor, normalized residuals from both stated
+uncertainties, with the RMS, the largest and the count compared.
+*Verification:* `VisualizationUncertainty.ResidualsAreFormedAtTheMeasuredSamplesWithoutDividingByZero`.
+
+
+## Energy flow (Part XI; REQ-CHAT-20261128-024, ADR-000267)
+
+### RES-VIS-061 — Spatial energy flux from the fields
+
+The time-averaged Poynting vector 1/2 Re(E x H*) of electromagnetic phasors
+(Re(E x H*) for RMS phasors), the time-averaged acoustic intensity 1/2 Re(p v*)
+and energy density |p|^2 / (4 rho c^2) + rho |v|^2 / 4 of pressure phasors with
+the velocity from the linear momentum equation (the density and sound speed
+stated, the model named as an assumption of the derivation), as vector and
+scalar datasets drawn by glyphs, streamlines, volumes and colour maps.
+*Verification:* `VisualizationEnergy.ThePoyntingVectorOfAPlaneWave`,
+`VisualizationEnergy.TheAcousticIntensityAndEnergyDensityOfAPlaneWave`.
+
+### RES-VIS-062 — System energy flow from the accounting
+
+An energy pathway from an accounting report: stages (members and outside
+entities, with their domains) in columns along the chain of transfers, bands of
+widths proportional to the calculated amounts (input, internal, output,
+dissipated), what each stage receives, passes on, stores and dissipates, and the
+unaccounted residual; nothing is drawn the report does not contain.
+*Verification:* `VisualizationEnergy.ThePathwayOfAnAccountingReport`.
+
+### RES-VIS-063 — Multiphysics pathways
+
+Conversion stages across domains (acoustic, mechanical, piezoelectric,
+electrical) are stages of the same pathway with the energies the accounting
+computed for them; a report per instant gives the pathway in time.
+*Verification:* `VisualizationEnergy.TheBellsConversionChainIsOnePathway`.
+
+### RES-VIS-064 — Conservation shown with its status
+
+Initial, final, transferred, dissipated and stored energy and the conservation
+residual with the report's balance status, as numbers next to the drawing.
+*Verification:* `VisualizationEnergy.ThePathwayOfAnAccountingReport`.
+
+
+## Interactive exploration (Part XII; REQ-CHAT-20261128-025, ADR-000268)
+
+### RES-VIS-065 — A universal probe
+
+One position (and time) read in every dataset shown: coordinates, units,
+scalar values, vector and tensor components with their labels, magnitude and
+phase of complex values, the instant read (a recorded frame, or interpolated in
+time when asked, and said so), the stated uncertainty and the data source; a
+dataset without a value there says why.
+*Verification:* `VisualizationExploration.AProbeReadsEveryDatasetWithItsUnitsAndSource`.
+
+### RES-VIS-066 — Profiles along paths
+
+A dataset sampled along straight lines, polylines and paths on surfaces at a
+step, at a time, by the data's interpolation; points without a value counted.
+*Verification:* the same test.
+
+### RES-VIS-067 — Linked views
+
+One shared state - time, frequency, selection, probe position - with
+listeners: every view linked to it is told of each change.
+*Verification:* `VisualizationExploration.LinkedViewsAndTheTimelineStayInStep`.
+
+### RES-VIS-068 — A universal timeline
+
+Play, pause, stop, reverse, step forward and backward (to the recorded
+instants), scrub, speed, loop and bookmarks, advanced deterministically by the
+playback time given, driving every linked view.
+*Verification:* the same test.
+
+### RES-VIS-069 — Comparisons
+
+The difference of two datasets (two runs, before and after optimization or
+calibration, simulation and measurement): the second read on the first's
+samples by its own interpolation and converted to the first's unit, masked
+where either has no value; two series instant by instant when recorded at the
+same instants (refused otherwise); overlays are two layers of one stack.
+*Verification:* `VisualizationExploration.DifferencesAndMeasurementsAgreeWithClosedForms`.
+
+### RES-VIS-070 — Measurement tools in physical units
+
+Distance, angle, planar polygon area, the volume enclosed by a closed triangle
+surface, and the line integral (f dl, F . dl), surface flux and volume integral
+of a field where they are defined.
+*Verification:* the same test.

@@ -1,6 +1,8 @@
 #include "coupling/EnergyHarvester.h"
 
 #include "acoustics/SourceExcitation.h"
+#include "coupling/HarvesterMaterials.h"
+#include "coupling/HarvesterStructures.h"
 
 #include <algorithm>
 #include <cmath>
@@ -155,9 +157,10 @@ Status HarvesterCollector::validate() const
 
 Status HarvesterStructure::validate() const
 {
-    if (kind != "none")
-        return Status::failure("the acoustic structure '" + kind + "' is not implemented: the only structure kind is 'none' (the incident field reaches "
-                               "the collector unchanged)");
+    if (!oneOf(kind, {"none", "duct", "horn", "resonator-duct", "layered"}))
+        return Status::failure("the acoustic structure '" + kind + "' is not implemented: none, duct, horn, resonator-duct, layered");
+    if (!parameters.is_object())
+        return Status::failure("an acoustic structure's parameters are a JSON object");
     return Status::success();
 }
 
@@ -268,6 +271,16 @@ Status HarvesterDevice::validate() const
         if (area > wall)
             return Status::failure("the cantilevers' faces together are larger than the cavity's back wall");
     }
+    if (structure.kind != "none") {
+        auto net = structureNetwork(structure, system.medium);
+        if (!net)
+            return Status::failure(net.message());
+        const double exit = net.value().exitRadius;
+        if (collector.kind == "helmholtz" && collector.helmholtz.neckRadius > exit)
+            return Status::failure("the Helmholtz neck is wider than the structure's end it opens into");
+        if (collector.kind != "helmholtz" && 0.5 * std::hypot(r.length, r.width) > exit)
+            return Status::failure("the cantilever's face does not fit in the structure's end it closes");
+    }
     std::set<int> layers;
     for (const auto& a : architecture) {
         if (a.layer < 0 || a.layer >= int(r.layers.size()))
@@ -275,7 +288,11 @@ Status HarvesterDevice::validate() const
         if (!layers.insert(a.layer).second)
             return Status::failure("two architectures name the same layer");
         if (a.kind != "homogeneous")
-            return Status::failure("the layer architecture '" + a.kind + "' is not implemented: the only kind is 'homogeneous' (the layer's constants as given)");
+            for (const auto& tr : system.transducers)
+                if (tr.layer == a.layer)
+                    return Status::failure("a transducer layer is homogeneous: its piezoelectric constants are those of one material");
+        if (auto arch = architectedLayer(r.layers[size_t(a.layer)], a); !arch)
+            return Status::failure("the layer " + std::to_string(a.layer) + ": " + arch.message());
     }
     std::set<std::string> paths, known;
     for (const auto& p : bellParameters(system))
@@ -296,7 +313,7 @@ json HarvesterDevice::toJson() const
 {
     json arch = json::array();
     for (const auto& a : architecture)
-        arch.push_back({{"layer", a.layer}, {"kind", a.kind}, {"basis", a.basis}});
+        arch.push_back({{"layer", a.layer}, {"kind", a.kind}, {"basis", a.basis}, {"parameters", a.parameters}});
     json src = json::array();
     for (const auto& s : sources)
         src.push_back({{"path", s.path}, {"basis", std::string(toString(s.basis))}, {"source", s.source}});
@@ -370,6 +387,7 @@ Result<HarvesterDevice> HarvesterDevice::fromJson(const json& j)
             la.layer = a.value("layer", 0);
             la.kind = a.value("kind", la.kind);
             la.basis = a.value("basis", std::string());
+            la.parameters = a.value("parameters", json::object());
             d.architecture.push_back(std::move(la));
         }
         const json b = j.value("boundary", json::object());
@@ -806,7 +824,11 @@ Result<HarvesterDescription> describeHarvester(const HarvesterDevice& device)
     using R = Result<HarvesterDescription>;
     if (Status v = device.validate(); !v)
         return R::failure(v.message());
-    auto bell = describeBell(device.system);
+    // The cantilever as the solvers see it: its architected layers resolved.
+    auto effective = harvesterSystem(device);
+    if (!effective)
+        return R::failure(effective.message());
+    auto bell = describeBell(effective.value());
     if (!bell)
         return R::failure(bell.message());
     HarvesterDescription d;
@@ -847,10 +869,31 @@ Result<HarvesterDescription> describeHarvester(const HarvesterDevice& device)
             radiationDivisor = 4.0 * kPi;
         }
     }
+    std::optional<StructureNetwork> network;
+    if (device.structure.kind != "none") {
+        auto net = structureNetwork(device.structure, s.medium);
+        if (!net)
+            return R::failure(net.message());
+        network = net.take();
+        d.apertureKind = "the " + device.structure.kind + "'s mouth (flush in a rigid wall)";
+        d.apertureSize = network->mouthRadius;
+        d.apertureArea = kPi * d.apertureSize * d.apertureSize;
+    }
     d.apertureCompactness = k * d.apertureSize;
     d.incidentPowerOnAperture = d.intensity * d.apertureArea;
     d.availableKnown = d.apertureCompactness < 1.0;
-    if (d.availableKnown) {
+    if (network) {
+        // The channel's mouth radiates as a baffled piston of its radius: any size whose channel carries a plane wave.
+        d.availableKnown = d.apertureCompactness < 1.84;
+        if (d.availableKnown) {
+            const Complex z = manipulators::bafflePistonImpedance(d.apertureSize, d.frequency, s.medium.density, s.medium.soundSpeed);
+            const double pb = 2.0 * d.pressureAmplitude;
+            d.availablePower = pb * pb / (8.0 * z.real());
+            d.maximumEffectiveArea = d.intensity > 0.0 ? d.availablePower / d.intensity : 0.0;
+        } else {
+            d.warnings.push_back("the structure's mouth carries more than a plane wave at this frequency (k a above 1.84): its available power is not reported");
+        }
+    } else if (d.availableKnown) {
         // |p_b|^2 / (8 R_rad) with the simple source's acoustic radiation resistance rho c k^2 / (2 pi) (baffle) or / (4 pi).
         const double radiationResistance = rhoC * k * k / radiationDivisor;
         const double pb = blocked * d.pressureAmplitude;
@@ -916,19 +959,49 @@ Result<HarvesterDescription> describeHarvester(const HarvesterDevice& device)
                                      : "the incident pressure integrated over the face with the mode's shape; the face's radiation resistance as a "
                                        "simple source in free space",
               {"the fluid's added mass (estimated, not applied)", "a face long against the wavelength (k L above 1)", "diffraction at a finite baffle"});
-    stage(HarvesterStage::Structure, device.structure.kind, "none", F::Analytical, "none", "no acoustic structure: the incident field reaches the collector unchanged",
-          {});
+    if (!network)
+        stage(HarvesterStage::Structure, device.structure.kind, "none", F::Analytical, "none", "no acoustic structure: the incident field reaches the collector unchanged",
+              {});
+    else {
+        const std::string kind = device.structure.kind;
+        const bool lumped = kind == "resonator-duct" || kind == "horn";
+        stage(HarvesterStage::Structure, kind,
+              kind == "horn" ? "manipulators/Horn (Webster equation) as a two-port"
+              : kind == "resonator-duct" ? "manipulators/ResonatorDuct (Helmholtz side branches, lumped) as two-ports"
+                                         : "acoustics/LayeredAcoustics (plane-wave layers) as two-ports",
+              lumped ? F::ReducedOrder : F::Analytical, "two-way: the collector's input impedance closes the channel",
+              "plane waves through the " + kind + " from its mouth in the wall (a baffled piston) to the collector at its end",
+              {"higher-order (cross) modes of the channel", "boundary-layer losses at the channel's walls", "diffraction at a finite wall"});
+    }
     stage(HarvesterStage::Resonator, r.kind, "mechanics/PiezoelectricBeam (lumped first mode, Rayleigh's static shape); mechanics/ModalHarvester (modes)",
           F::ReducedOrder, "two-way with the transducer",
           "a layered Euler-Bernoulli cantilever: its first mode (or several Rayleigh-Ritz modes), the tip mass, a modal damping ratio",
           {"plate effects across the width (a narrow beam)", "shear and rotary inertia", "geometric and material nonlinearity"});
     {
         std::string kinds;
-        for (int i = 0; i < int(r.layers.size()); ++i)
-            kinds += (i ? ", " : "") + r.layers[size_t(i)].name + ": homogeneous";
-        stage(HarvesterStage::Material, "homogeneous", "mechanics/Laminate (the section's bending stiffness and mass)", F::Analytical, "none",
-              "each layer homogeneous with its given constants (" + kinds + "); the section's neutral axis, bending stiffness and mass per length in closed form",
-              {"microstructure (no lattice, cellular or graded layer in this device)"});
+        bool homogenized = false, graded = false;
+        const BellResonator& raw = device.system.resonator;
+        for (int i = 0; i < int(raw.layers.size()); ++i) {
+            std::string kind = "homogeneous";
+            for (const auto& a : device.architecture)
+                if (a.layer == i)
+                    kind = a.kind;
+            homogenized = homogenized || kind == "lattice";
+            graded = graded || kind == "graded";
+            kinds += (i ? ", " : "") + raw.layers[size_t(i)].name + ": " + kind;
+        }
+        const std::string kind = homogenized ? "lattice" : graded ? "graded" : "homogeneous";
+        std::vector<std::string> excluded;
+        if (homogenized)
+            excluded.push_back("the lattice's cells (homogenized: valid while they are small against the layer and the beam)");
+        if (graded)
+            excluded.push_back("the constituents' microstructure at each depth (mixed by a named method)");
+        if (!homogenized && !graded)
+            excluded.push_back("microstructure (no lattice, cellular or graded layer in this device)");
+        excluded.push_back("variation along the beam (every layer is uniform along its length)");
+        stage(HarvesterStage::Material, kind, "coupling/HarvesterMaterials and mechanics/Laminate (the section's bending stiffness and mass)",
+              homogenized ? F::Homogenized : F::Analytical, "none",
+              "the layers (" + kinds + "); the section's neutral axis, bending stiffness and mass per length from them", excluded);
     }
     stage(HarvesterStage::Transducer, s.connection, "mechanics/PiezoelectricMaterials (bending-layer reduction), lumped theta and clamped capacitance",
           F::ReducedOrder, "two-way with the load (the voltage acts back on the structure)",

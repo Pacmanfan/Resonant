@@ -220,6 +220,10 @@ public:
     // tempo. It changes no result and no simulated time shown; the playback line states the rate it gives.
     double segmentTimeScale() const { return segmentTimeScale_; }
     void setSegmentTimeScale(double scale) { segmentTimeScale_ = scale > 0.0 ? scale : 1.0; }
+    // Samples along the volume's longest ray: visual quality only (a recording's rendering quality,
+    // RES-DEMO-020). 260 on screen.
+    int raySamples() const { return raySamples_; }
+    void setRaySamples(int samples);
 
     // --- records ------------------------------------------------------------------------
     // The simulated time of an event of the engineered configuration (else of the first one calculated):
@@ -310,6 +314,7 @@ private:
     double speed_ = 1.0;
     bool playing_ = false;
     bool frameLocked_ = false;
+    int raySamples_ = 260;
     std::optional<Segment> segment_;
     double segmentElapsed_ = 0.0;
     double segmentTimeScale_ = 1.0;

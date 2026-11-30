@@ -188,8 +188,12 @@ narration is not spoken.
   never a supplied file. A computed sound that the run did not write fails its
   step.
 - **Subtitles.** A recording, and any run that follows its narration, writes
-  `<demo id>.srt` (SubRip) beside the video: each narration from when it
-  began to when it ended. A recorded tour writes `<tour id>.srt`.
+  `narration.srt` (SubRip) beside the video: each narration from when it
+  began to when it ended. A recorded tour writes one for the whole tour. The
+  file is never named after the video. A player such as VLC loads
+  `<id>.srt` or `<id>.subtitles.srt` beside `<id>.mp4` by itself, and would
+  draw the narration a second time, large, over the picture that already
+  shows it.
 - **Notes.** Presenter notes may come in parts (talking points, explanation,
   key results, warnings, suggested narration duration). They are shown to the
   presenter in Demo Studio and behind **Notes** in the presenter bar, and are
@@ -247,7 +251,9 @@ still being written are optional stops.
   are not levelled live. Supplied sounds are not played live; computed sounds
   are, through their own player beside the voice.
 - Subtitles are a separate `.srt` file; they are not embedded in the video.
-- Recording profiles are planned (REQ-CHAT-20261128-042).
+- Recording profiles, the checked video, diagnostics and the presentation
+  package: `VIDEO_PRODUCTION_GUIDE.md` (RES-DEMO-020). The profiles are
+  validated on one machine only (its table).
 - The video is as large as the window. Set the window size for the format you
   need (`--window-size`), and check the result: a size is not claimed as
   supported until a recording at that size was watched.

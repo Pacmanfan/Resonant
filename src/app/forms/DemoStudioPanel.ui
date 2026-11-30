@@ -34,6 +34,18 @@
    </item>
    <item><widget class="QCheckBox" name="voiceCheck"><property name="text"><string>Speak the narration</string></property><property name="toolTip"><string>A recorded voice-over when the step has one, else a synthesized voice (espeak-ng) when it is installed, else the text only</string></property><property name="checked"><bool>true</bool></property></widget></item>
    <item><widget class="QCheckBox" name="recordCheck"><property name="text"><string>Record a narrated video of the run</string></property><property name="toolTip"><string>Frames of the window and the narration clips, assembled by ffmpeg into the run folder</string></property><property name="checked"><bool>false</bool></property></widget></item>
+   <item>
+    <layout class="QHBoxLayout" name="recordingLayout">
+     <item><widget class="QLabel" name="recordingProfileLabel"><property name="text"><string>Recording</string></property></widget></item>
+     <item>
+      <widget class="QComboBox" name="recordingProfileCombo">
+       <property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property>
+       <property name="toolTip"><string>What a recorded video is made with: its size, rate, encoder, rendering quality, clock and layout. Its antialiasing is the window's own: it is chosen when Resonant starts (--recording-profile or --demo-antialiasing)</string></property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item><widget class="QCheckBox" name="packageCheck"><property name="text"><string>With a presentation package</string></property><property name="toolTip"><string>Copies of the video, subtitles, a thumbnail, the manifests, the results, screenshots, presenter notes and how to make the recording again, in the run folder's package folder</string></property><property name="checked"><bool>false</bool></property></widget></item>
    <item><widget class="QCheckBox" name="attendedCheck"><property name="text"><string>Presenter at the controls (wait for Next)</string></property><property name="checked"><bool>true</bool></property></widget></item>
    <item><widget class="QCheckBox" name="presenterCheck"><property name="text"><string>Run in presenter mode</string></property><property name="checked"><bool>false</bool></property></widget></item>
    <item>
@@ -48,6 +60,7 @@
     </layout>
    </item>
    <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+   <item><widget class="QLabel" name="recordingStatusLabel"><property name="wordWrap"><bool>false</bool></property><property name="text"><string/></property></widget></item>
   </layout>
  </widget>
  <resources/>

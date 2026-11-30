@@ -43,21 +43,29 @@ std::optional<double> limit(const FunctionalRegion& r, const char* key)
 
 const std::vector<ProcessKind>& processKinds()
 {
+    // Additive, layer by layer: what applies to making internal geometry (REQ-CHAT-20261128-103).
+    static const std::vector<std::string> printed{"minLayerThickness", "minFeatureSize", "minWallThickness", "minStrutDiameter", "maxAspectRatio",
+                                                  "maxDimension", "temperature", "materialClasses", "roughness", "repeatability", "dimensionalTolerance",
+                                                  "minSelfSupportingAngle", "maxBridgeLength", "supportsAllowed", "emptiesEnclosedVoids", "featureKinds"};
+    static const std::vector<std::string> cast{"minWallThickness", "minFeatureSize", "maxDimension", "temperature", "materialClasses", "roughness",
+                                               "dimensionalTolerance", "emptiesEnclosedVoids", "featureKinds"};
+    static const std::vector<std::string> layup{"minLayerThickness", "maxLayerThickness", "temperature", "materialClasses", "substrateClasses",
+                                                "maxResidualStress", "layerOrientations", "repeatability", "dimensionalTolerance", "maxDimension"};
+    static const std::vector<std::string> any{};
     static const std::vector<std::string> deposition{"minLayerThickness", "maxLayerThickness", "temperature",       "materialClasses", "substrateClasses",
                                                      "maxResidualStress", "roughness",         "repeatability"};
-    static const std::vector<std::string> additive{"minLayerThickness", "minFeatureSize", "maxAspectRatio",    "maxDimension",  "temperature",
-                                                   "materialClasses",   "substrateClasses", "roughness",       "maxResidualStress", "repeatability"};
     static const std::vector<std::string> patterning{"minFeatureSize", "maxAspectRatio", "maxDimension", "materialClasses", "repeatability"};
     static const std::vector<std::string> joining{"minLayerThickness", "maxLayerThickness", "temperature", "materialClasses", "substrateClasses", "maxResidualStress"};
     static const std::vector<std::string> thermal{"temperature", "maxDimension"};
-    static const std::vector<std::string> subtractive{"minFeatureSize", "maxAspectRatio", "maxDimension", "roughness", "repeatability"};
+    static const std::vector<std::string> subtractive{"minFeatureSize", "minWallThickness", "maxAspectRatio", "maxDimension", "roughness", "repeatability",
+                                                      "dimensionalTolerance", "minToolDiameter", "maxToolDepthRatio", "emptiesEnclosedVoids", "featureKinds"};
     static const std::vector<ProcessKind> kinds{
-        {"metal-additive", "Metal additive manufacturing", "additive", additive, "layer-wise fusion of metal feedstock"},
-        {"polymer-additive", "Polymer additive manufacturing", "additive", additive, "extrusion, photopolymerization or sintering of polymers"},
-        {"ceramic-additive", "Ceramic additive manufacturing", "additive", additive, "shaping of ceramic slurries or powders, then debinding and sintering"},
-        {"multi-material-printing", "Multi-material printing", "additive", additive, "several materials deposited in one build"},
-        {"directed-energy-deposition", "Directed-energy deposition", "additive", additive, "feedstock melted by a focused energy source as it is deposited"},
-        {"powder-bed-fusion", "Powder-bed fusion", "additive", additive, "a laser or electron beam fusing a powder bed layer by layer"},
+        {"metal-additive", "Metal additive manufacturing", "additive", printed, "layer-wise fusion of metal feedstock"},
+        {"polymer-additive", "Polymer additive manufacturing", "additive", printed, "extrusion, photopolymerization or sintering of polymers"},
+        {"ceramic-additive", "Ceramic additive manufacturing", "additive", printed, "shaping of ceramic slurries or powders, then debinding and sintering"},
+        {"multi-material-printing", "Multi-material printing", "additive", printed, "several materials deposited in one build"},
+        {"directed-energy-deposition", "Directed-energy deposition", "additive", printed, "feedstock melted by a focused energy source as it is deposited"},
+        {"powder-bed-fusion", "Powder-bed fusion", "additive", printed, "a laser or electron beam fusing a powder bed layer by layer"},
         {"sputter-deposition", "Sputter deposition", "deposition", deposition, "physical vapour deposition by sputtering a target"},
         {"atomic-layer-deposition", "Atomic layer deposition", "deposition", deposition, "self-limiting surface reactions, one monolayer per cycle"},
         {"chemical-vapor-deposition", "Chemical vapour deposition", "deposition", deposition, "a film grown from gaseous precursors"},
@@ -72,8 +80,141 @@ const std::vector<ProcessKind>& processKinds()
         {"heat-treatment", "Heat treatment", "thermal", thermal, "a temperature history that changes the microstructure"},
         {"machining", "Machining and finishing", "subtractive", subtractive, "material removed to shape and to the surface finish"},
         {"composite-fabrication", "Composite fabrication", "composite", joining, "lay-up, infusion and cure of fibre composites"},
+        {"material-extrusion", "Material extrusion", "additive", printed, "a filament or paste extruded through a nozzle, bead by bead"},
+        {"vat-photopolymerization", "Vat photopolymerization", "additive", printed, "a liquid resin cured layer by layer by light"},
+        {"casting", "Casting", "casting", cast, "a melt or slurry poured into a mould and solidified"},
+        {"composite-layup", "Composite layup", "composite", layup, "plies placed at stated orientations, consolidated and cured"},
+        {"user-defined", "User-defined process", "other", any, "a process described only by the constraints it states"},
     };
     return kinds;
+}
+
+const std::vector<ConstraintKey>& constraintKeys()
+{
+    static const std::vector<ConstraintKey> keys{
+        {"minLayerThickness", "m", "number", "Minimum layer thickness", "the thinnest layer the process makes"},
+        {"maxLayerThickness", "m", "number", "Maximum layer thickness", "the thickest layer the process makes in one step"},
+        {"minFeatureSize", "m", "number", "Minimum feature size", "the smallest feature of any kind"},
+        {"minWallThickness", "m", "number", "Minimum wall thickness", "the thinnest free-standing wall or sheet"},
+        {"minStrutDiameter", "m", "number", "Minimum strut diameter", "the thinnest strut of a lattice"},
+        {"maxAspectRatio", "1", "number", "Maximum aspect ratio", "the height of a feature over its width"},
+        {"maxDimension", "m", "number", "Maximum dimension", "the largest part the process makes"},
+        {"temperature", "K", "number", "Process temperature", "the temperature the part sees while it is made"},
+        {"maxResidualStress", "Pa", "number", "Residual stress limit", "the built-in stress the process tolerates"},
+        {"roughness", "m", "number", "Surface finish", "the roughness (Ra) of the surface as made"},
+        {"repeatability", "1", "number", "Repeatability", "the relative standard deviation of a dimension the process makes"},
+        {"dimensionalTolerance", "m", "number", "Dimensional tolerance", "the absolute deviation (plus or minus) of a dimension as made"},
+        {"minSelfSupportingAngle", "rad", "number", "Overhang limit", "the smallest inclination from the build plane that needs no support"},
+        {"maxBridgeLength", "m", "number", "Bridge length", "the longest horizontal span made without support"},
+        {"minToolDiameter", "m", "number", "Tool access: diameter", "the smallest tool, and so the narrowest pocket or channel"},
+        {"maxToolDepthRatio", "1", "number", "Tool access: depth", "the depth a tool reaches over its diameter"},
+        {"supportsAllowed", "", "flag", "Support requirements", "whether support structures can be built and removed"},
+        {"emptiesEnclosedVoids", "", "flag", "Enclosed voids", "whether a closed void can be emptied of powder, resin or core material"},
+        {"materialClasses", "", "list", "Material compatibility", "the material classes the process makes"},
+        {"substrateClasses", "", "list", "Substrate compatibility", "the material classes the process can be applied onto"},
+        {"layerOrientations", "rad", "list", "Layer orientation", "the in-plane orientations the process places layers at"},
+        {"featureKinds", "", "list", "Geometry", "the kinds of internal feature the process can make"},
+    };
+    return keys;
+}
+
+const ConstraintKey* findConstraintKey(const std::string& key)
+{
+    for (const auto& k : constraintKeys())
+        if (k.key == key)
+            return &k;
+    return nullptr;
+}
+
+std::optional<std::array<double, 3>> buildDirectionOf(const Process& process)
+{
+    if (!process.parameters.contains("buildDirection"))
+        return std::nullopt;
+    const json& d = process.parameters["buildDirection"];
+    if (!d.is_array() || d.size() != 3 || !d[0].is_number() || !d[1].is_number() || !d[2].is_number())
+        return std::nullopt;
+    const double x = d[0].get<double>(), y = d[1].get<double>(), z = d[2].get<double>();
+    const double norm = std::sqrt(x * x + y * y + z * z);
+    if (!(norm > 0.0))
+        return std::nullopt;
+    return std::array<double, 3>{x / norm, y / norm, z / norm};
+}
+
+json ProcessDescription::toJson() const
+{
+    json list = json::array();
+    for (const auto& i : issues)
+        list.push_back(i.toJson());
+    return {{"process", process}, {"kind", kind}, {"category", category}, {"stated", stated}, {"notStated", notStated}, {"issues", list},
+            {"source", source}, {"buildDirection", buildDirection}};
+}
+
+ProcessDescription describeProcess(const Process& p)
+{
+    ProcessDescription out;
+    out.process = p.id;
+    out.kind = p.kind;
+    const ProcessKind* kind = findProcessKind(p.kind);
+    if (!kind) {
+        out.issues.push_back({"error", "unknown-process", p.id, "the process '" + p.id + "' has an unknown kind '" + p.kind + "'"});
+        return out;
+    }
+    out.category = kind->category;
+    if (p.constraints.contains("source") && p.constraints["source"].is_string())
+        out.source = p.constraints["source"].get<std::string>();
+    const json constraints = p.constraints.is_object() ? p.constraints : json::object();
+    for (const auto& [key, value] : constraints.items()) {
+        if (key == "source")
+            continue;
+        const ConstraintKey* def = findConstraintKey(key);
+        if (!def) {
+            out.issues.push_back({"warning", "unknown-process-constraint", p.id,
+                                  "'" + key + "' is not a constraint a process description states: it is kept and never checked"});
+            continue;
+        }
+        bool ok = true;
+        if (def->type == "number") {
+            ok = value.is_number() && value.get<double>() > 0.0;
+            if (ok && key == "minSelfSupportingAngle")
+                ok = value.get<double>() < 1.5708;
+            if (!ok)
+                out.issues.push_back({"error", "bad-process-constraint", p.id,
+                                      "the " + def->title + " of '" + p.id + "' must be a positive number" + (def->unit.empty() ? std::string() : " in " + def->unit) +
+                                          (key == "minSelfSupportingAngle" ? " below a right angle" : "")});
+        } else if (def->type == "flag") {
+            ok = value.is_boolean();
+            if (!ok)
+                out.issues.push_back({"error", "bad-process-constraint", p.id, "'" + key + "' of '" + p.id + "' is true or false"});
+        } else {
+            ok = value.is_array();
+            if (!ok)
+                out.issues.push_back({"error", "bad-process-constraint", p.id, "'" + key + "' of '" + p.id + "' is a list"});
+        }
+        if (ok)
+            out.stated.push_back({{"key", key}, {"value", value}, {"unit", def->unit}, {"title", def->title}});
+    }
+    for (const auto& key : kind->constraints)
+        if (!constraints.contains(key))
+            out.notStated.push_back(key);
+    if (p.parameters.contains("buildDirection")) {
+        if (const auto d = buildDirectionOf(p))
+            out.buildDirection = {(*d)[0], (*d)[1], (*d)[2]};
+        else
+            out.issues.push_back({"error", "bad-build-direction", p.id, "the build direction of '" + p.id + "' is three numbers that are not all zero"});
+    }
+    if (out.source.empty() && !out.stated.empty())
+        out.issues.push_back({"info", "process-without-source", p.id, "the constraints of '" + p.id + "' state no source"});
+    return out;
+}
+
+void validateProcesses(const Architecture& a, std::vector<Issue>& out)
+{
+    for (const auto& p : a.processes) {
+        const ProcessDescription d = describeProcess(p);
+        for (const auto& i : d.issues)
+            if (i.code != "unknown-process")  // reported by the manufacturing check, as before
+                out.push_back(i);
+    }
 }
 
 const ProcessKind* findProcessKind(const std::string& id)

@@ -86,3 +86,28 @@ Add one section per subsystem: the test runner invocations that iterate on it
 evidence records they prove, live-lane scripts and the real data or hardware
 they need (`PROJECT_TEST_DATA`, `PROJECT_LIVE_HW_ARGS`), and the project's
 build-warning policy checks (REQ-DEVOPS-040).
+
+### Core and GUI test programs (REQ-DEVOPS-046, ADR-000278)
+
+`tests/core/resonant_core_tests` and `tests/app/resonant_app_tests` (GoogleTest)
+implement the runner contract in `tests/support/test_runner_contract.h`. A case
+is named `<test suite>/<test>`. In t2 the orchestrator runs `core/unit` as
+three shards and the GUI suite as three processes (`app/gui` in two shards and
+`app/gui-demos`, the demonstration suites that share one cached calculation);
+give it `--jobs 6` or more. Then it runs, alone, the cases the registry names
+`load_sensitive`. Direct use:
+
+```bash
+build/debug/tests/core/resonant_core_tests --filter 'FunctionalServices/*'      # cases by name; repeatable, '*' and '?'
+build/debug/tests/core/resonant_core_tests --gtest_filter='FunctionalServices.*' # GoogleTest's own filter
+PROJECT_TEST_LIST=1 build/debug/tests/core/resonant_core_tests                  # list the cases (CASE <suite>/<test>)
+PROJECT_TEST_SHARD=0/3 build/debug/tests/core/resonant_core_tests               # the first of three shards
+xvfb-run -a -s "-screen 0 1600x1000x24" build/debug/tests/app/resonant_app_tests --filter 'PythonUiTest/*'
+python3 scripts/run_tests.py --plan --tier t2 --request <file>                 # the shards and the load-sensitive jobs
+```
+
+`PROJECT_TEST_CASES=<file>` runs the cases named in a file, and
+`PROJECT_TEST_RESULTS=<file>` writes one JSON line per case; with results, a
+case running longer than `PROJECT_TEST_CASE_TIMEOUT` seconds (600 by default) is
+recorded TIMEOUT and the program exits 124. `tests/core/test_runner_contract.cpp`
+verifies the contract on the core program.
