@@ -777,6 +777,18 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-133..142), wi
 | Connectivity graph and topology metrics (components, detached parts, loops, bridges, algebraic connectivity, chains, edge-disjoint redundancy), changes between configurations (RES-PGM-013) | 1 | graph connectivity only: not a stiffness or a transmission, and stated so |
 | The mechanical element of each connection state, the energy and momentum of switching a connection (plastic engagement, released and supplied spring energy), reconfigurable lumped resonator networks along a direction (RES-PGM-014) | 1 | the lumped network is one-dimensional and translational; contact and controlled connections are refused there; a stiffness varying continuously with a mechanism is not modelled (discrete states only) |
 
+## Physical information processing (Prompt 36) — `docs/requirements/physical_computing.md`, `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md`
+
+Each row is added by the request that delivers it (REQ-CHAT-20261128-143..152), with its category (1 to 5). Nothing in this section is a manufactured physical computer: every result states its computation class (physical, simulated, reduced-order, digital, hybrid), and no physical computing hardware has been built or measured.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit and the capability and dependency map (RES-PHC-001, ADR-000259) | 1 | a document; it adds no capability |
+| The physical computing data model (`src/core/computing`): task apart from the device, devices with physical networks, channels and declared encodings, configurations, encodings, excitations, readouts, calibration, noise and uncertainty models, references, benchmarks with a system boundary, validation records; units checked and converted; realizability and the layer map (RES-PHC-002, -003) | 3 | a description: no backend executes a design at this stage; every kind of the catalog is "specified" with the request that executes it |
+| Five computation classes and the data labels, enforced on computation records (RES-PHC-004) | 2 | enforced on the record; the results that carry records arrive with the backends (REQ-CHAT-20261128-145 on) |
+| Versioned, strictly read, content-keyed designs, devices and configurations with chained revisions (RES-PHC-005) | 2 | designs are not yet stored in the project; only version 1 exists, so there is no migration |
+| `PhysicalComputingService` (`DescribePhysicalComputing`, `ValidatePhysicalComputingDesign`), Python and MCP (RES-PHC-006) | 2 | describe and validate only: no run, no stored designs, no panel yet |
+
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
 | Capability | State | Notes |

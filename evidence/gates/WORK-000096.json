@@ -1,0 +1,44 @@
+{
+ "work": "WORK-000096",
+ "runs": [
+  {
+   "at": "2026-11-30T04:22:06.574652+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000096",
+   "request": "2026-11-28-prompt-36-wave-field-computing-req-chat-20261128-143.md",
+   "request_id": "REQ-CHAT-20261128-143",
+   "request_fingerprint": "a5d4ed56144ef40a0ea13399d4107735c328a12239f790d8053145cdbaa7951f",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_physical_computing_api.py",
+    "src/automation_api/Handlers.cpp",
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/computing/ComputingCatalog.h",
+    "src/core/computing/ComputingDesign.cpp",
+    "src/core/computing/ComputingDesign.h",
+    "src/core/computing/PhysicalComputing.cpp",
+    "src/core/computing/PhysicalComputing.h",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/core/test_physical_computing_model.cpp",
+    "tools/check_layering.py"
+   ],
+   "test_runs": [
+    "20261129T225441-2315601"
+   ],
+   "evidence": [
+    "VER-000101"
+   ],
+   "head": "994bace42d475bc1be341c44c2166ed7c523b763",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "30 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

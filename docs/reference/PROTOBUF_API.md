@@ -30,6 +30,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
+- [PhysicalComputingService](#physicalcomputingservice) (2 methods)
 - [ProjectService](#projectservice) (8 methods)
 - [ResonanceService](#resonanceservice) (1 method)
 - [ResultsService](#resultsservice) (4 methods)
@@ -323,6 +324,15 @@ Optimization problems, runs and their recording in the project.
 | `ListOptimizationProblems` | `ListOptimizationProblemsRequest` | `ListOptimizationProblemsResponse` | The optimization problems defined in the project. |
 | `ListOptimizationRuns` | `ListOptimizationRunsRequest` | `ListOptimizationRunsResponse` | The recorded optimization runs, with their best candidates. |
 | `StartOptimization` | `StartOptimizationRequest` | `StartOptimizationResponse` | Runs an optimization problem as a job and records the run in the project. The design itself is not changed: promotion is a separate step. |
+
+## PhysicalComputingService
+
+Physical information processing (Prompt 36): designs of physical systems that process information through waves, resonance and coupling. The task is stated apart from the device; every result names its computation class (physical, simulated, reduced-order, digital, hybrid). Describing and validating read and change nothing of the project, and no method substitutes a digital computation for a physical simulation.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DescribePhysicalComputing` | `DescribePhysicalComputingRequest` | `DescribePhysicalComputingResponse` | The catalog of physical computing with an example design. |
+| `ValidatePhysicalComputingDesign` | `ValidatePhysicalComputingDesignRequest` | `ValidatePhysicalComputingDesignResponse` | Validates a design against the catalog and itself; a document that is not a design is refused. |
 
 ## ProjectService
 
@@ -1430,6 +1440,19 @@ Deletes objects with their children, in one undoable step.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `catalog` | `google.protobuf.Struct` | Study kinds with their fields and references, nonlinear components with their laws, parameters, units, ranges and limitations, integration methods, what is not implemented. |
+
+### DescribePhysicalComputingRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### DescribePhysicalComputingResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` | The five computation classes (physical, simulated, reduced-order, digital, hybrid), the data labels, the ten layers, every kind (representations, operations, nodes, couplings, channel quantities, encodings, excitations, sensors, decodings, noise, uncertainty, references, metrics, system-boundary components, backends) with its parameters, units, ranges and status (implemented, or specified with the request that executes it), and an example design. |
 
 ### Diagnostics
 
@@ -4408,6 +4431,20 @@ Changes the fields that are set. Refused with CONFLICT when expected_revision is
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `validation` | `ValidationResult` |  |
+
+### ValidatePhysicalComputingDesignRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `design` | `google.protobuf.Struct` | A design (format resonant.physical-computing, version 1): the task, devices with their physical networks and declared encodings, configurations, encodings, excitations, readouts, calibrations, noise and uncertainty models, references, benchmarks and validation records. |
+
+### ValidatePhysicalComputingDesignResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` | {"valid", "issues": [{"path", "message"}], "design" (normalized: every parameter a quantity in its unit), "keys" (content keys of the design, devices and configurations), "layers", "realizability" (per operation and device: possible, and why or under which conditions)}. |
 
 ### ValidatePhysicalSystemRequest
 

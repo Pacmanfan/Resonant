@@ -763,6 +763,25 @@ private:
     Session& s_;
 };
 
+// Physical information processing (REQ-CHAT-20261128-143, RES-PHC-006, ADR-000259): the catalog of
+// physical computing (computation classes, data labels, layers, every kind with its parameters
+// and status) and the validation of a design (computing/ComputingDesign.h). Later stages of
+// Prompt 36 add the runs. Nothing here changes the project.
+class PhysicalComputingService {
+public:
+    explicit PhysicalComputingService(Session& s) : s_(s) {}
+    // The catalog with an example design.
+    Outcome<nlohmann::json> describe(const CallContext& c);
+    // {"valid", "issues": [{"path", "message"}], "design" (normalized when valid), "keys": {"design",
+    //  "devices": {id: key}, "configurations": {id: key}}, "layers", "realizability": {operation: [...]}}.
+    // A document that is not a design (format, version, shape) is refused; an invalid design is a
+    // result that lists its issues.
+    Outcome<nlohmann::json> validate(const CallContext& c, const nlohmann::json& design);
+
+private:
+    Session& s_;
+};
+
 // Every service of one session.
 class Services {
 public:
@@ -791,6 +810,7 @@ public:
     AdaptiveSystemsService adaptive;
     ApplicationService application;
     ElectricBellService electricBell;
+    PhysicalComputingService computing;
 
 private:
     Session& session_;
