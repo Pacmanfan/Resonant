@@ -726,6 +726,7 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-094..113), 
 | Consistency checks that state the numerical finding and its physical meaning: tensors, in-plane constants, property ranges, units, orientations, continuity (RES-FAM-041) | 1 | nothing is repaired |
 | Interfaces that respond: the through-thickness series stiffness against perfect bonding, displacement jumps, stored and dissipated energy per interface, interfacial damping (a model kind of its own), Coulomb contact states, initiation indices, parameters with provenance and uncertainty (`interface-response`, RES-FAM-042, RES-MECH-023) | 1 | one-dimensional: uniform tractions, no edge effects; contact as a state under the stated stresses, not a load history |
 | Cohesive failure beyond initiation, fatigue of interfaces, rate-dependent friction | 3 | recorded and refused or reported as an index only: no damage evolution |
+| Explicit microstructure: the voxel model of a feature's family cell or of a region's RVE, with resolved dimensions, voxel size, phase thicknesses in voxels, interfaces, the nominal feature in voxels, and the local fields of steady conduction per voxel; a model below the required voxels is reported under-resolved, never resolved (RES-FAM-043, RES-MSC-018) | 2 | voxel models: staircase surfaces, piecewise trilinear fields; local fields for steady conduction only; local elastic fields are not reported |
 
 ## Adaptive resonant systems (milestone 34) — `docs/requirements/adaptive_systems.md`, `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md`
 
