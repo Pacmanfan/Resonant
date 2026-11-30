@@ -833,6 +833,8 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), wi
 | Kinds of change and the mechanisms catalogue for every family of Prompt 36 (RES-FPCM-003, -004) | 3 | every mechanism is an interface at this stage, each naming what is missing |
 | Programmable regions with addressable cells, electrodes and control channels; commanded, actual and measured state snapshots bound to the material revision; the project extension fpcm (RES-FPCM-005) | 2 | a regular grid of cells over a rectangular region; schema version 1 |
 | The operating envelope and its four classes (RES-FPCM-006) | 2 | applied to stored values; no solver consults it yet |
+| Transition and operating ledgers in the accounting framework with a stated boundary; the holding and standby cost of a configuration (RES-PGM-035, -036) | 1 | the rigid-body model's energy (the mount's ringing is a separate staged result); steady-state operating ledgers |
+| Net useful energy of a reconfigurable harvester and the economics of reconfiguring (break-even dwell, cycles to recover a round trip) (RES-PGM-036, -037) | 2 | the harvesting load as a damper with a stated conversion efficiency; no electrical circuit model here |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
