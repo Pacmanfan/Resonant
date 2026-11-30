@@ -166,8 +166,9 @@ json connectionJson(const Connection& c)
                           {"damping", s.damping},
                           {"rotationalStiffness", s.rotationalStiffness},
                           {"meaning", s.meaning}});
-    return {{"id", c.id}, {"name", c.name}, {"a", c.a}, {"b", c.b}, {"pointA", vec(c.pointA)}, {"pointB", vec(c.pointB)},
-            {"states", states}, {"mechanism", c.mechanism}};
+    return {{"id", c.id},          {"name", c.name},     {"a", c.a},
+            {"b", c.b},            {"pointA", vec(c.pointA)}, {"pointB", vec(c.pointB)},
+            {"restLength", c.restLength}, {"states", states}, {"mechanism", c.mechanism}};
 }
 
 Connection readConnection(const json& j)
@@ -179,6 +180,7 @@ Connection readConnection(const json& j)
     c.b = j.at("b").get<std::string>();
     c.pointA = readVec(j.value("pointA", json()));
     c.pointB = readVec(j.value("pointB", json()));
+    c.restLength = j.value("restLength", 0.0);
     const json states = j.value("states", json::array());
     for (const json& s : states) {
         ConnectionState st;
@@ -229,6 +231,30 @@ Sensor readSensor(const json& j)
     return s;
 }
 
+json constraintJson(const GeometricConstraint& c)
+{
+    return {{"id", c.id},         {"name", c.name},           {"kind", toString(c.kind)}, {"a", c.a},
+            {"b", c.b},           {"pointA", vec(c.pointA)},  {"pointB", vec(c.pointB)},  {"axisA", vec(c.axisA)},
+            {"axisB", vec(c.axisB)}, {"value", c.value},      {"meaning", c.meaning}};
+}
+
+GeometricConstraint readConstraint(const json& j)
+{
+    GeometricConstraint c;
+    c.id = j.at("id").get<std::string>();
+    c.name = j.value("name", "");
+    c.kind = readEnum(j, "kind", constraintKindFromString, ConstraintKind::Coincident);
+    c.a = j.at("a").get<std::string>();
+    c.b = j.at("b").get<std::string>();
+    c.pointA = readVec(j.value("pointA", json()));
+    c.pointB = readVec(j.value("pointB", json()));
+    c.axisA = readVec(j.value("axisA", json()), Vec3::UnitX());
+    c.axisB = readVec(j.value("axisB", json()), Vec3::UnitX());
+    c.value = j.value("value", 0.0);
+    c.meaning = j.value("meaning", "");
+    return c;
+}
+
 ConfigurationState readState(const json& j)
 {
     ConfigurationState s;
@@ -270,7 +296,12 @@ Result<ConfigurationState> stateFromJson(const json& document)
 json toJson(const Structure& s)
 {
     json components = json::array(), joints = json::array(), connections = json::array(), mechanisms = json::array(),
-         sensors = json::array(), configurations = json::array(), transitions = json::array(), history = json::array();
+         sensors = json::array(), configurations = json::array(), transitions = json::array(), history = json::array(),
+         constraints = json::array(), allowances = json::array();
+    for (const GeometricConstraint& c : s.constraints)
+        constraints.push_back(constraintJson(c));
+    for (const ContactAllowance& a : s.allowances)
+        allowances.push_back({{"a", a.a}, {"b", a.b}, {"reason", a.reason}});
     for (const Component& c : s.components)
         components.push_back(componentJson(c));
     for (const Joint& j : s.joints)
@@ -300,6 +331,9 @@ json toJson(const Structure& s)
             {"connections", connections},
             {"mechanisms", mechanisms},
             {"sensors", sensors},
+            {"constraints", constraints},
+            {"allowances", allowances},
+            {"envelope", s.envelope ? json{{"lower", vec(s.envelope->lower)}, {"upper", vec(s.envelope->upper)}} : json()},
             {"configurations", configurations},
             {"current", toJson(s.current)},
             {"currentConfiguration", s.currentConfiguration},
@@ -313,10 +347,19 @@ Result<Structure> structureFromJson(const json& document)
     using R = Result<Structure>;
     if (!document.is_object() || document.value("format", "") != kFormat)
         return R::failure(std::string("not a programmable structure (format ") + kFormat + " expected)");
-    // The schema history of the document, through the project's migration mechanism. Version
-    // 1 is the first schema: there is no step yet; a later schema adds the step from the
-    // version it replaces.
-    static const MigrationSteps steps;
+    // The schema history of the document, through the project's migration mechanism, one step
+    // per version: 1 -> 2 adds the geometric constraints, the contact allowances and the
+    // envelope (none in a version-1 structure) and the connections' rest lengths (0: the
+    // attachment points together, as version 1 read them).
+    static const MigrationSteps steps{{1, [](json& d) {
+                                           d["constraints"] = json::array();
+                                           d["allowances"] = json::array();
+                                           d["envelope"] = nullptr;
+                                           if (d.contains("connections") && d["connections"].is_array())
+                                               for (json& c : d["connections"])
+                                                   c["restLength"] = 0.0;
+                                           return Status::success();
+                                       }}};
     json migrated = document;
     std::vector<std::string> notes;
     if (Status st = migrateDocument(migrated, steps, kSchemaVersion, notes); !st)
@@ -338,6 +381,12 @@ Result<Structure> structureFromJson(const json& document)
             s.mechanisms.push_back(readMechanism(m));
         for (const json& x : doc.value("sensors", json::array()))
             s.sensors.push_back(readSensor(x));
+        for (const json& c : doc.value("constraints", json::array()))
+            s.constraints.push_back(readConstraint(c));
+        for (const json& a : doc.value("allowances", json::array()))
+            s.allowances.push_back({a.at("a").get<std::string>(), a.at("b").get<std::string>(), a.value("reason", "")});
+        if (const json envelope = doc.value("envelope", json()); !envelope.is_null())
+            s.envelope = Envelope{readVec(envelope.at("lower")), readVec(envelope.at("upper"))};
         for (const json& c : doc.value("configurations", json::array()))
             s.configurations.push_back({c.at("id").get<std::string>(), c.value("name", ""), c.value("intent", ""),
                                         readState(c.value("state", json())), c.value("structureRevision", 0)});

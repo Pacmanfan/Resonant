@@ -52,7 +52,9 @@ World poses follow the joint tree from the ground:
     world(child) = world(parent) * anchor * motion(q) * frame
 
 Closed kinematic loops are not part of the tree; they are constraints
-(stage 2, REQ-CHAT-20261128-134).
+(`JOINTS_AND_CONNECTIONS.md`). The persistent document is at schema version 2
+(constraints, contact allowances, the envelope, connection rest lengths),
+migrated from version 1.
 
 ## Revisions
 
@@ -110,7 +112,7 @@ and topology revisions before and after, and the fidelity:
 ```json
 {
   "format": "resonant.programmable-structure",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "gate-demo", "name": "...", "revision": 13,
   "components": [{"id": "gate", "kind": "rigid-body", "frame": {...}, "shape": {...},
                   "mass": {...}, "material": {...}, "materialStates": [], "parameters": {},
@@ -127,15 +129,17 @@ and topology revisions before and after, and the fidelity:
 ```
 
 The schema version is brought forward by the project's migration mechanism
-(`migrateDocument`; version 1 is the first, so there is no step yet). A newer
+(`migrateDocument`: version 1 -> 2 adds the constraints, allowances, envelope and
+rest lengths). A newer
 schema is refused; a document that breaks the design rules is refused with the
 reasons. A project stores its structures in the extension `programmable`
 (format `resonant.programmable-structures`, version 1).
 
 ## Limitations (stage 1)
 
-* Kinematics of joint trees only; closed loops, contact and interference
-  checks come with stage 2.
+* Kinematics of joint trees; closed loops, contact and interference checks
+  are in `JOINTS_AND_CONNECTIONS.md` (stage 2). Saved configurations and the
+  current state must be physical configurations (`checkConfiguration`).
 * Mechanisms are described, not modelled: actuator physics, transition paths,
   timing and energy come with stage 3.
 * No analysis reads a configuration yet: structural, wave, control and energy

@@ -58,6 +58,11 @@ const std::array<std::pair<TransitionFidelity, const char*>, 4> kFidelities{{
     {TransitionFidelity::QuasiStatic, "quasi-static"}, {TransitionFidelity::Dynamic, "dynamic"},
 }};
 
+const std::array<std::pair<ConstraintKind, const char*>, 5> kConstraintKinds{{
+    {ConstraintKind::Coincident, "coincident"}, {ConstraintKind::Distance, "distance"},
+    {ConstraintKind::PointOnLine, "point-on-line"}, {ConstraintKind::Angle, "angle"}, {ConstraintKind::Contact, "contact"},
+}};
+
 }  // namespace
 
 const Component* Structure::component(const std::string& itemId) const { return findById(components, itemId); }
@@ -65,6 +70,7 @@ const Joint* Structure::joint(const std::string& itemId) const { return findById
 const Connection* Structure::connection(const std::string& itemId) const { return findById(connections, itemId); }
 const Mechanism* Structure::mechanism(const std::string& itemId) const { return findById(mechanisms, itemId); }
 const Configuration* Structure::configuration(const std::string& itemId) const { return findById(configurations, itemId); }
+const GeometricConstraint* Structure::constraint(const std::string& itemId) const { return findById(constraints, itemId); }
 
 const Joint* Structure::parentJoint(const std::string& componentId) const
 {
@@ -75,7 +81,7 @@ const Joint* Structure::parentJoint(const std::string& componentId) const
 bool Structure::usesId(const std::string& itemId) const
 {
     return component(itemId) || joint(itemId) || connection(itemId) || mechanism(itemId) || configuration(itemId)
-           || std::any_of(sensors.begin(), sensors.end(), [&](const Sensor& x) { return x.id == itemId; });
+           || constraint(itemId) || std::any_of(sensors.begin(), sensors.end(), [&](const Sensor& x) { return x.id == itemId; });
 }
 
 std::string toString(ComponentKind kind) { return toTable(kComponentKinds, kind); }
@@ -84,11 +90,13 @@ std::string toString(JointKind kind) { return toTable(kJointKinds, kind); }
 std::string toString(Engagement engagement) { return toTable(kEngagements, engagement); }
 std::string toString(MechanismKind kind) { return toTable(kMechanismKinds, kind); }
 std::string toString(TransitionFidelity fidelity) { return toTable(kFidelities, fidelity); }
+std::string toString(ConstraintKind kind) { return toTable(kConstraintKinds, kind); }
 std::optional<ComponentKind> componentKindFromString(const std::string& text) { return fromTable(kComponentKinds, text); }
 std::optional<ShapeKind> shapeKindFromString(const std::string& text) { return fromTable(kShapeKinds, text); }
 std::optional<JointKind> jointKindFromString(const std::string& text) { return fromTable(kJointKinds, text); }
 std::optional<Engagement> engagementFromString(const std::string& text) { return fromTable(kEngagements, text); }
 std::optional<MechanismKind> mechanismKindFromString(const std::string& text) { return fromTable(kMechanismKinds, text); }
 std::optional<TransitionFidelity> transitionFidelityFromString(const std::string& text) { return fromTable(kFidelities, text); }
+std::optional<ConstraintKind> constraintKindFromString(const std::string& text) { return fromTable(kConstraintKinds, text); }
 
 }  // namespace resonant::programmable

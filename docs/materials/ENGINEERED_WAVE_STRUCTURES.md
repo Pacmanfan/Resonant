@@ -394,6 +394,99 @@ instead); the fastest material sets the time step, so a stiff solid makes a
 run long (a nearly rigid inclusion can be given the treatment `rigid`).
 Fidelity: transient spatial model.
 
+### Focusing (`acoustics/GradedIndexDesign.h`, `fdtd/FocusExperiment.h`, `acoustics/FocusMetrics.h`)
+
+**Design relations** give a starting geometry. They do not say what the wave
+does.
+
+- *Index of rods.* Long waves across rigid rods of fill fraction `f` on a
+  square lattice: `K_eff = K0 / (1 - f)` and, from Rayleigh's solution for a
+  square array, `rho0 / rho_eff = 1 - 2 f / (1 + f - 0.305827 f^4 - 0.013362 f^8)`,
+  so `n(f) = sqrt((1 - f) rho_eff / rho0)`. For small `f` this is the mixing
+  rule `sqrt(1 + f)`; at `f = 0.64` the mixing rule is 6 % low. Checked
+  against the Bloch analysis of dense rods.
+- *Graded index.* `n(y) = n0 sech(alpha y)`; paraxial rays through a slab of
+  thickness `d` meet the axis at the back focal distance
+  `1 / (n0 alpha tan(alpha d))`.
+- *Phase gradient (flat lens).* `n(y) = n0 - (sqrt(F^2 + y^2) - F) / t` for a
+  focus at `F` behind a slab of thickness `t`. Refused, with the numbers,
+  when the rods cannot provide the index range.
+
+Both are ray arguments, valid while the wavelength is long against the
+lattice constant (the design states `c0 / (4 a)`).
+
+**The focusing experiment** (`focusingResponse`) computes the field. The
+engineer states the source (a line of equal sources for a plane wave, or a
+point source) and where it is, the operating frequency, the target region
+and a reference region. The structure is written into the full-wave grid,
+open on all sides; the field is stepped until it is steady, and its complex
+amplitude at the operating frequency is taken from the last periods. The
+same run without the structure is the reference structure of the comparison.
+
+The result holds the steady fields and energy-density maps of both runs,
+their focusing measures, the gain (target mean with the structure over
+target mean without it), and the steadiness of the grid's energy over the
+last tenth of the run, with a warning above 5 %.
+
+What the tests show for a lens of 8 x 21 rods three wavelengths wide: the
+focus is on the axis, behind the lens, short of the ray focus, and about a
+wavelength across. The ray estimate is a starting point for the target; the
+computed field decides.
+
+Geometric focusing by lens- and reflector-shaped bodies is the subject of
+the wave-manipulator models. Resonant focusing is not offered.
+
+### Where waves go (`acoustics/WaveDirections.h`, `fdtd/FocusExperiment.h`)
+
+Directions are measured on the computed field.
+
+- *Oblique incidence.* The focusing experiment's line of sources sends a
+  plane wave at `incidenceAngle`: each source is delayed by
+  `(y - y0) sin(angle) / c`.
+- *Angular spectrum* of a field along a line (normal `n`, tangent `t`):
+  `A(k_t) = sum w(s) p(s) exp(+j k_t s) ds` with a Hann window of unit
+  mean square. A component with `|k_t| < k` travels at
+  `theta = asin(k_t / k)` from the normal; one with `|k_t| > k` is
+  evanescent. For waves crossing the line one way the power through it per
+  radian is `|A(k sin theta)|^2 k^2 cos^2(theta) / (4 pi w rho)`, so a plane
+  wave of amplitude `P` at `theta0` gives `|P|^2 L cos(theta0) / (2 rho c)`.
+  The dominant direction is the peak of `|A(k_t)|^2`; the mean and spread
+  are power-weighted; a line of length `L` resolves about `lambda / L`.
+- *Incident, reflected, transmitted* (`redirection`): the reference run on
+  a line in front of the structure; the run with the structure minus the
+  reference run on the same line (travelling back); the run with the
+  structure on a line behind it. The shares are powers through the lines'
+  spans, not reflectance and transmittance.
+- *Energy flow* (`energyFlow`): the mean time-averaged intensity over a
+  region, its direction, and its coherence `|mean I| / mean |I|`.
+- *Wavefront and energy.* In a fluid `I = -|p|^2 grad(phase) / (2 w rho)`:
+  energy flows along the wavefront normal at every point. Inside an
+  anisotropic periodic structure the two part: `blochDirection` gives, for
+  a wavefront direction and a frequency, the Bloch wavevector, the phase
+  speed and the group velocity `2 pi grad_k f` with its direction, and the
+  energy velocity of the mode's field (mean intensity over mean energy
+  density) as a second formulation of the same velocity.
+
+What the tests show: a rigid wall reflects an oblique wave at the mirror
+angle and a slab of a faster fluid bends it by Snell's law inside and
+passes it on in its first direction (both within 0.12 degrees); in a
+rectangular lattice of rods the energy leaves the wavefront normal by 10 to
+13 degrees toward the rows, as the long-wave ellipse of the crystal says.
+
+### Guided waves (`acoustics/Waveguides.h`)
+
+A row of a crystal with its inclusions removed guides waves at frequencies
+inside the crystal's complete gap. `guidedModes` builds the supercell
+(`rows` cells across, the channel's rows emptied; `lineDefectSupercell`),
+narrows the host's complete gap to where the crystal's own supercell has no
+state at the same truncation, and reports every supercell band inside it:
+its dispersion `f(k_x)` and group velocity, its share of `|p|^2` in the
+channel next to the channel's share of the area, the decay of `|p|^2` half
+way to the next guide, its parity about the channel, and the splitting
+across the supercell's `k_y` - the coupling of adjacent guides, which the
+tests show falling by a factor of about 4.5 for every two rows of cladding.
+Leakage through a finite cladding and propagation loss are not modelled.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

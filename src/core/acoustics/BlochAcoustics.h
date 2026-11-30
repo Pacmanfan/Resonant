@@ -45,6 +45,8 @@
 #include "metastructure/Dispersion.h"
 #include "metastructure/UnitCell.h"
 
+#include <array>
+
 namespace resonant::acoustics {
 
 inline constexpr const char* kBlochModelId = "acoustic.bloch.plane-wave";
@@ -54,6 +56,11 @@ struct BlochOptions {
     int bands = 8;
     int samplesPerAxis = 0;   // 0: 4096 (1D), 256 (2D), 48 (3D)
     bool convergence = true;  // compare with a coarser truncation at the path's nodes
+    // N along each translation when it differs from `harmonics` (0: `harmonics`): a supercell several cells
+    // long along one translation needs as many more harmonics along it (Waveguides.h).
+    std::array<int, 3> harmonicsAlong{0, 0, 0};
+    // The truncation along translation `axis` (0, 1, 2).
+    int harmonicsOn(int axis) const { return harmonicsAlong[static_cast<size_t>(axis)] > 0 ? harmonicsAlong[static_cast<size_t>(axis)] : harmonics; }
     Status validate(int dimensions) const;
 };
 

@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..008`
+**Owner of:** `RES-PGM-001..014`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -134,3 +134,98 @@ document that breaks the design rules is refused with the reasons. The
 project extension `programmable` holds a project's structures through save
 and load.
 *Verification:* `ProgrammableStructure.TheDocumentRoundTripsAndANewerSchemaIsRefused`, `ProgrammableStructure.TheProjectKeepsItsStructuresThroughSaveAndLoad`.
+
+### RES-PGM-009 — Reconfigurable geometry
+
+Geometry changes through the mechanisms the design declares, and every
+component keeps its identity, its frame, its shape and its material
+assignment as it moves. Hinged, rotating and variable-angle members are
+revolute joints; sliding, telescoping and repositionable members and
+adjustable apertures are prismatic joints; foldable chains, adjustable
+linkages and deployable lattices are joint trees closed by constraints;
+reconfigurable boundaries are connections to the ground with switchable
+states. The design records every change in its history (RES-PGM-003, -007).
+*Verification:* `ProgrammableGeometry.AFourBarLinkageClosesAsTheFreudensteinEquationPredicts`, `ProgrammableGeometry.ASliderCrankClosesOnItsClosedFormAndALoopOutsideItsLimitsIsReported`, `ProgrammableStructure.ComponentIdentitySurvivesConfigurationChangesAndIdsAreNeverReused`.
+
+### RES-PGM-010 — Geometric constraints and loop closure
+
+Fixed, revolute and prismatic joints are the joint tree; closed loops and
+further conditions are constraints with stated equations: coincident (3
+equations, a pin), distance (1, a rigid link of positive length),
+point-on-line (2, a slider), angle (1, or 2 for parallel axes) and contact
+(an inequality, checked and never forced). The driven joints keep their
+coordinates; the passive joints are solved by a damped Gauss-Newton
+iteration within their limits. The solution states whether the loops close,
+the largest residual, the rank of the constraint Jacobian, the mobility and
+the redundant equations; a loop that cannot close within the joint limits is
+reported, not forced. Constraints are part of the design (validated, refused
+between unknown items, a zero distance or an angle outside [0, pi]) and of
+the persistent document (schema version 2, migrated from version 1).
+*Verification:* `ProgrammableGeometry.AFourBarLinkageClosesAsTheFreudensteinEquationPredicts` (the Freudenstein equation; mobility 0, one redundant equation of the planar loop), `ProgrammableGeometry.ASliderCrankClosesOnItsClosedFormAndALoopOutsideItsLimitsIsReported` (x = a cos t + sqrt(b^2 - a^2 sin^2 t)), `ProgrammableGeometry.DistanceAngleSliderAndContactConstraintsAreEvaluatedAsStated`, `ProgrammableGeometry.AVersionOneDocumentIsMigratedToTheCurrentSchema`.
+
+### RES-PGM-011 — Interference, connection integrity and configuration validity
+
+The distance between two placed shapes (box, sphere, capsule, cylinder) is
+computed exactly by GJK on their support functions; intersections are
+reported (without a depth). A state is checked for intersecting pairs (every
+two components with a shape except a joint's parent and child and the pairs
+the design allows to touch), pairs closer than a clearance, components
+outside the structure's envelope, closed loops, and connection integrity: a
+rigid or controlled connection is engaged only with its attachment points at
+its rest length (a pin in its hole), a contact only when touching. A state
+that fails any check is not a physical configuration: it is refused as a
+saved configuration and as the current state, with every reason.
+*Verification:* `ProgrammableGeometry.ConvexDistancesAgreeWithClosedForms`, `ProgrammableGeometry.BoxIntersectionsAgreeWithTheSeparatingAxisTest` (400 random pairs against an independent separating-axis test), `ProgrammableGeometry.ImpossibleConfigurationsAreRefused`.
+
+### RES-PGM-012 — Paths through configurations
+
+A path through waypoint states (joint coordinates linear between them;
+connection, material and service changes at the waypoints) is checked at
+samples and, by default, between them by conservative advancement: a bound
+on how far any point of a component can move per change of the joint
+coordinates (1 for a prismatic joint, the chain's lengths for a revolute
+one) refines each interval until the motion bound is smaller than the
+distances at its ends. A pair reported free is free everywhere on a path
+linear in the joint coordinates; passive joints of closed loops are solved
+at the samples and assumed monotone between them (stated); a loop followed
+continuously that arrives in another assembly mode than its waypoint is a
+violation (not reachable without disassembly). The discrete method checks
+the samples only and says that a collision between them can be missed. An
+invalid intermediate state is never accepted as part of a valid path.
+*Verification:* `ProgrammableGeometry.APathIsCheckedBetweenItsSamplesNotOnlyAtThem`, `ProgrammableGeometry.AFourBarPathFollowsItsBranchAndCannotJumpToTheOther`.
+
+### RES-PGM-013 — Connectivity and topology
+
+The connectivity graph of a configuration has the ground and the components
+as nodes and every joint (always active) and every connection (active unless
+disconnected; bonded when rigid, as fixed joints are) as an edge. Its
+analysis gives the connected components, the components detached from the
+ground, the degree of each node, the independent loops (cycle rank), the
+bridges, the algebraic connectivity of the unweighted graph Laplacian, the
+shortest chain between two nodes and the number of edge-disjoint chains (the
+redundancy of their connection); between two configurations it lists the
+activated, deactivated and switched edges and the components that gain or
+lose a path to the ground. Graph connectivity is stated as what it is: not a
+stiffness and not a transmission.
+*Verification:* `ProgrammableGeometry.TheConnectivityGraphFollowsTheConnectionStates`, `ProgrammableGeometry.AlgebraicConnectivityOfAChainIsThePathGraphsClosedForm` (2(1 - cos(pi/5)) for five nodes).
+
+### RES-PGM-014 — The physical meaning of connection states and their switching
+
+Each connection state stands for a mechanical element: none (disconnected),
+a unilateral constraint or spring (contact: compression only), a
+spring-damper (compliant), a rigid constraint (rigid) or an actuator force
+(controlled). A switch at an instant keeps positions and velocities and
+accounts for its energy and momentum: switching to rigid (or a rigid contact
+closing on an approaching body) is a perfectly plastic impact - impulse mu v
+and the loss mu v^2 / 2 of relative kinetic energy, momentum kept; stored
+spring energy released by a switch is handed to the bodies' motion; energy
+stored in a newly engaged element is supplied by the switching mechanism. A
+spring that stays loaded when a latch locks is a separate connection in
+parallel with the latch. Reconfigurable resonator networks: the lumped
+translational network of a configuration along a direction follows the same
+elements (rigid connections and fixed or revolute joints join coordinates,
+prismatic joints along the direction are free relative motions, compliant
+connections are springs and dampers, contact and controlled connections are
+refused as non-linear), so switching a connection changes the network the
+oscillator solvers analyse.
+*Verification:* `ProgrammableGeometry.EachConnectionStateHasItsMechanicalElement`, `ProgrammableGeometry.SwitchingAConnectionConservesMomentumAndAccountsForEnergy` (two latched bodies against their momentum and kinetic energies), `ProgrammableGeometry.AResonatorNetworkChangesWithItsConnections` (uncoupled f0, coupled f0 and sqrt((k + 2 kc)/m)/2 pi, locked one coordinate of mass 2m).

@@ -1,0 +1,46 @@
+{
+ "work": "WORK-000097",
+ "runs": [
+  {
+   "at": "2026-11-30T02:37:51.456046+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000097",
+   "request": "2026-11-28-5-2-focusing-implement-physica-req-chat-20261128-082.md",
+   "request_id": "REQ-CHAT-20261128-082",
+   "request_fingerprint": "d8d26cc1d3cf8dd3c01519b5d13492c698bed95b1de5622c7c5e2b53778eaf93",
+   "request_code_paths": [
+    "src/core/acoustics/BlochAcoustics.cpp",
+    "src/core/acoustics/BlochAcoustics.h",
+    "src/core/acoustics/FocusMetrics.cpp",
+    "src/core/acoustics/FocusMetrics.h",
+    "src/core/acoustics/GradedIndexDesign.cpp",
+    "src/core/acoustics/GradedIndexDesign.h",
+    "src/core/acoustics/WaveDirections.cpp",
+    "src/core/acoustics/WaveDirections.h",
+    "src/core/acoustics/Waveguides.cpp",
+    "src/core/acoustics/Waveguides.h",
+    "src/core/fdtd/FocusExperiment.cpp",
+    "src/core/fdtd/FocusExperiment.h",
+    "tests/core/test_focus_metrics.cpp",
+    "tests/core/test_structure_focusing.cpp",
+    "tests/core/test_wave_directions.cpp",
+    "tests/core/test_wave_redirection.cpp",
+    "tests/core/test_waveguides.cpp"
+   ],
+   "test_runs": [
+    "20261129T211440-1295334"
+   ],
+   "evidence": [
+    "VER-000094"
+   ],
+   "head": "96dce7413c7f7e53afe0b6fd56c2cfac0b0a56cb",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "26 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
