@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000124",
+ "runs": [
+  {
+   "at": "2026-11-30T07:58:10.579880+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000124",
+   "request": "2026-11-28-7-programmable-computational-t-req-chat-20261128-146.md",
+   "request_id": "REQ-CHAT-20261128-146",
+   "request_fingerprint": "fb176b49ade60985412d81ff316b93ef8a7a9611ab0ae2a90e13cb258f1fb845",
+   "request_code_paths": [
+    "src/core/computing/ComputingDesign.cpp",
+    "src/core/computing/PhysicalComputing.h",
+    "src/core/coupling/ComputingTopology.cpp",
+    "src/core/coupling/ComputingTopology.h",
+    "tests/core/test_computing_topology.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T023502-541219",
+    "20261130T025624-786132"
+   ],
+   "evidence": [
+    "VER-000130"
+   ],
+   "head": "6f9ad9e13f47b25a689bfe13d232e9d8563e0d53",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "24 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

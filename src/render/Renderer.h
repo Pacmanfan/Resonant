@@ -77,5 +77,9 @@ private:
 // The surface format the application must request before creating any
 // window: OpenGL 4.5 Core with a depth buffer and multisampling.
 QSurfaceFormat requiredSurfaceFormat();
+// The samples per pixel of the 3D viewport's antialiasing (MSAA; 0: none) for the windows created from
+// now on: a recording profile sets it before the main window opens (RES-DEMO-020). Default 4.
+void setViewportSamples(int samples);
+int viewportSamples();
 
 }  // namespace resonant::render

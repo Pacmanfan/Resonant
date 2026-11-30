@@ -1001,3 +1001,166 @@ TEST(DemoRecording, WhatCannotBeComparedIsSaid)
         EXPECT_TRUE(isMachineMeasurement(key)) << key;
     EXPECT_FALSE(isMachineMeasurement("seconds"));  // a duration on the run's clock is part of the recording
 }
+
+// --- recording quality and the presentation package (RES-DEMO-020, REQ-CHAT-20261128-042) -------
+
+TEST(DemoRecording, TheEncoderSettingsReachFfmpegAndAreChecked)
+{
+    VideoRequest request;
+    request.fps = 30.0;
+    request.frames = {{"frame-000000.png", 0.0}, {"frame-000001.png", 1.0}};
+    request.output = "demo.mp4";
+    const auto after = [](const std::vector<std::string>& a, const std::string& key) {
+        const auto it = std::find(a.begin(), a.end(), key);
+        return it == a.end() || it + 1 == a.end() ? std::string() : *(it + 1);
+    };
+    // The defaults are those of every earlier recording.
+    auto plan = planVideo(request);
+    ASSERT_TRUE(plan.ok()) << plan.message();
+    EXPECT_EQ(after(plan.value().arguments, "-crf"), "20");
+    EXPECT_EQ(after(plan.value().arguments, "-preset"), "medium");
+    EXPECT_FALSE(has(plan.value().arguments, "-progress"));
+    // A quality factor and an effort; the sound's bitrate; progress on the standard output.
+    request.encoder = {16, 0, "slow", 192};
+    request.clips = {{"say", "narration/001-say.wav", 0.0, 0.5}};
+    request.progress = true;
+    plan = planVideo(request);
+    ASSERT_TRUE(plan.ok()) << plan.message();
+    EXPECT_EQ(after(plan.value().arguments, "-crf"), "16");
+    EXPECT_EQ(after(plan.value().arguments, "-preset"), "slow");
+    EXPECT_EQ(after(plan.value().arguments, "-b:a"), "192k");
+    EXPECT_EQ(after(plan.value().arguments, "-progress"), "pipe:1");
+    EXPECT_EQ(plan.value().arguments.back(), "demo.mp4");
+    // Or a target bitrate instead of the quality factor, with the peaks it may reach.
+    request.encoder = {20, 8000, "medium", 160};
+    plan = planVideo(request);
+    ASSERT_TRUE(plan.ok());
+    EXPECT_FALSE(has(plan.value().arguments, "-crf"));
+    EXPECT_EQ(after(plan.value().arguments, "-b:v"), "8000k");
+    EXPECT_EQ(after(plan.value().arguments, "-maxrate"), "12000k");
+    EXPECT_EQ(after(plan.value().arguments, "-bufsize"), "16000k");
+    // What the encoder cannot do is refused with the reason.
+    for (const EncoderSettings& wrong : {EncoderSettings{60, 0, "medium", 160}, EncoderSettings{20, 0, "instant", 160}, EncoderSettings{20, -5, "medium", 160},
+                                         EncoderSettings{20, 0, "medium", 8}}) {
+        request.encoder = wrong;
+        EXPECT_FALSE(planVideo(request).ok()) << wrong.crf << " " << wrong.preset;
+    }
+}
+
+TEST(DemoRecording, TheEncodersProgressIsReadFromItsOwnLines)
+{
+    EncoderProgress progress;
+    std::string pending;
+    // A chunk can end in the middle of a line.
+    readEncoderProgress("frame=10\nfps=29.5\nout_time_us=500000\ntotal_size=12", pending, progress);
+    EXPECT_EQ(progress.frames, 10);
+    EXPECT_DOUBLE_EQ(progress.seconds, 0.5);
+    EXPECT_EQ(progress.bytes, 0);
+    EXPECT_EQ(pending, "total_size=12");
+    readEncoderProgress("34\nprogress=continue\n", pending, progress);
+    EXPECT_EQ(progress.bytes, 1234);
+    EXPECT_FALSE(progress.done);
+    EXPECT_TRUE(pending.empty());
+    readEncoderProgress("frame=60\nout_time_us=N/A\nprogress=end\n", pending, progress);
+    EXPECT_EQ(progress.frames, 60);
+    EXPECT_DOUBLE_EQ(progress.seconds, 0.0);  // "N/A" is no time
+    EXPECT_TRUE(progress.done);
+}
+
+TEST(DemoRecording, TheRecordingProfilesAreValidAndSayWhatTheyAreFor)
+{
+    std::vector<std::string> ids;
+    for (const RecordingProfile& p : recordingProfiles()) {
+        ids.push_back(p.id);
+        EXPECT_TRUE(p.validate().ok()) << p.id << ": " << p.validate().message();
+        EXPECT_FALSE(p.name.empty());
+        EXPECT_FALSE(p.purpose.empty());
+        const json j = toJson(p);
+        EXPECT_EQ(j["id"], p.id);
+        EXPECT_EQ(j["size"][0], p.width);
+        EXPECT_TRUE(j["encoder"].contains("crf") || j["encoder"].contains("bitrateKbps"));
+    }
+    EXPECT_EQ(ids, (std::vector<std::string>{"preview", "standard", "high-quality", "presentation", "high-resolution"}));
+    // 1080p is the least a presentation is recorded at; the high-resolution profile is 4K.
+    for (const char* id : {"standard", "high-quality", "presentation"}) {
+        const RecordingProfile* p = findRecordingProfile(id);
+        ASSERT_NE(p, nullptr) << id;
+        EXPECT_GE(p->width, 1920);
+        EXPECT_GE(p->height, 1080);
+        EXPECT_EQ(p->clock, "frames") << "every frame of a recording that is kept is rendered";
+    }
+    EXPECT_EQ(findRecordingProfile("presentation")->composition, "presentation");
+    EXPECT_GT(findRecordingProfile("presentation")->encoder.bitrateKbps, 0) << "a predictable size for sharing";
+    EXPECT_EQ(findRecordingProfile("high-quality")->encoder.bitrateKbps, 0) << "the quality factor decides";
+    EXPECT_EQ(findRecordingProfile("high-resolution")->width, 3840);
+    EXPECT_EQ(findRecordingProfile("high-resolution")->height, 2160);
+    EXPECT_EQ(findRecordingProfile("preview")->clock, "wall");
+    EXPECT_EQ(findRecordingProfile("cinema"), nullptr);
+    EXPECT_EQ(volumeSamplesFor("standard"), 260);  // the wave experiment's own
+    EXPECT_GT(volumeSamplesFor("high"), volumeSamplesFor("standard"));
+    // What a recording cannot be.
+    RecordingProfile p = *findRecordingProfile("standard");
+    p.width = 1921;
+    EXPECT_FALSE(p.validate().ok());
+    p = *findRecordingProfile("standard");
+    p.fps = 90.0;
+    EXPECT_FALSE(p.validate().ok());
+    p = *findRecordingProfile("standard");
+    p.antialiasing = 3;
+    EXPECT_FALSE(p.validate().ok());
+    p = *findRecordingProfile("standard");
+    p.renderQuality = "ultra";
+    EXPECT_FALSE(p.validate().ok());
+}
+
+TEST(DemoRecording, APresentationPackageSaysWhatTheRecordingIsWithoutTheApplication)
+{
+    auto [run, frames] = recordingOf();
+    run["applicationVersion"] = "0.1.0";
+    run["finishedUtc"] = "2026-11-29T10:01:00Z";
+    run["simulation"] = {{"acoustics", {{"model", "acoustic.freefield.analytical"}}}};
+    run["steps"][1]["caption"] = {{"text", "Field calculated in this run"}, {"provenance", "computed"}};
+    run["narration"] = {{"statement", "1 step(s) spoken by a synthesized voice (espeak-ng)."}};
+    run["exports"] = {{{"step", "field"}, {"file", "field.json"}, {"method", "results.get"}, {"sha256", "ee"}}};
+    run["video"] = {{"status", "written"}, {"file", "demo-x.mp4"}, {"size", {1920, 1080}}, {"fps", 30.0}, {"seconds", 12.5}, {"sha256", "vv"},
+                    {"validated", {{"ok", true}, {"codec", "h264"}}}};
+    run["reproduction"]["nondeterminism"] = {"dates differ"};
+    const json m = presentationManifest(run, "Demonstration X", {"idealized emitters"}, {"demo-x.mp4", "run-manifest.json"});
+    EXPECT_EQ(m["format"], "resonant.presentation-package");
+    EXPECT_EQ(m["demonstration"]["id"], "demo-x");
+    EXPECT_EQ(m["demonstration"]["name"], "Demonstration X");
+    EXPECT_EQ(m["demonstration"]["version"], "1");
+    EXPECT_EQ(m["demonstration"]["sha256"], "aa");
+    EXPECT_EQ(m["application"]["version"], "0.1.0");
+    EXPECT_EQ(m["solvers"][0]["solver"], "acoustic.freefield.analytical");
+    EXPECT_EQ(m["simulation"]["acoustics"]["model"], "acoustic.freefield.analytical");
+    EXPECT_EQ(m["datasets"][0]["sha256"], "bb");
+    EXPECT_EQ(m["camera"][0]["step"], "open");
+    EXPECT_EQ(m["video"]["size"][0], 1920);
+    EXPECT_EQ(m["video"]["fps"], 30.0);
+    EXPECT_EQ(m["video"]["seconds"], 12.5);
+    EXPECT_EQ(m["video"]["validated"]["ok"], true);
+    EXPECT_EQ(m["recordedUtc"], "2026-11-29T10:00:00Z");
+    EXPECT_EQ(m["provenance"]["captions"][0]["provenance"], "computed");
+    EXPECT_NE(m["provenance"]["voice"].get<std::string>().find("espeak-ng"), std::string::npos);
+    EXPECT_EQ(m["limitations"][0], "idealized emitters");
+    EXPECT_EQ(m["nondeterminism"][0], "dates differ");
+    EXPECT_EQ(m["files"].size(), 2u);
+    // The results, readable: captions with their provenance and what each step calculated, never the
+    // machine's own measurements.
+    const std::string summary = resultSummary(run);
+    EXPECT_NE(summary.find("| field | done | Field calculated in this run | computed |"), std::string::npos) << summary;
+    EXPECT_NE(summary.find("- peakPa: 12.5"), std::string::npos) << summary;
+    EXPECT_EQ(summary.find("elapsedSeconds"), std::string::npos);
+    EXPECT_NE(summary.find("| field.json | results.get | ee |"), std::string::npos);
+    EXPECT_NE(summary.find("espeak-ng"), std::string::npos);
+    // How to make it again and check it.
+    const std::string how = reproductionInstructions(run, "resonant --run-demo demo-x --demo-video --recording-profile presentation");
+    EXPECT_NE(how.find("Resonant 0.1.0"), std::string::npos) << how;
+    EXPECT_NE(how.find("resonant --run-demo demo-x --demo-video --recording-profile presentation"), std::string::npos);
+    EXPECT_NE(how.find("SHA-256 aa"), std::string::npos);
+    EXPECT_NE(how.find("`p.resonant`, SHA-256 bb"), std::string::npos);
+    EXPECT_NE(how.find("resonant --compare-demo-runs"), std::string::npos);
+    EXPECT_NE(how.find("acoustics acoustic.freefield.analytical version 1"), std::string::npos);
+    EXPECT_NE(how.find("- dates differ"), std::string::npos);
+}

@@ -219,14 +219,18 @@
   {
    "id": "core",
    "kind": "binary",
-   "results": "junit",
+   "results": "json",
    "binary": "tests/core/resonant_core_tests",
    "project": "tests/core/core_tests.pro",
+   "load_sensitive": [
+    "FunctionalServices/AnAnalysisRunsAsAJobAndItsResultBecomesStaleWhenTheGeometryChanges"
+   ],
    "groups": {
     "unit": {
      "tiers": [
       "t1"
      ],
+     "shards": 3,
      "expected_seconds": 200,
      "timeout_seconds": 900
     },
@@ -252,9 +256,12 @@
   {
    "id": "app",
    "kind": "binary",
-   "results": "junit",
+   "results": "json",
    "binary": "tests/app/resonant_app_tests",
    "project": "tests/app/app_tests.pro",
+   "load_sensitive": [
+    "PythonUiTest/ALongScriptIsInterruptedAndNeverBlocksTheInterface"
+   ],
    "groups": {
     "gui": {
      "tiers": [
@@ -263,13 +270,42 @@
      "wrapper": [
       "xvfb-run",
       "-a",
+      "-n",
+      "{display}",
       "-s",
       "-screen 0 1600x1000x24"
      ],
      "requires": [
       "exe:xvfb-run"
      ],
+     "exclude_cases": [
+      "DemoStudioTest/*",
+      "ElectricBellDemo/*"
+     ],
+     "shards": 2,
      "expected_seconds": 190,
+     "timeout_seconds": 900
+    },
+    "gui-demos": {
+     "tiers": [
+      "t2"
+     ],
+     "cases": [
+      "DemoStudioTest/*",
+      "ElectricBellDemo/*"
+     ],
+     "wrapper": [
+      "xvfb-run",
+      "-a",
+      "-n",
+      "350",
+      "-s",
+      "-screen 0 1600x1000x24"
+     ],
+     "requires": [
+      "exe:xvfb-run"
+     ],
+     "expected_seconds": 170,
      "timeout_seconds": 900
     }
    }

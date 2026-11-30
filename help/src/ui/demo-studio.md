@@ -123,6 +123,16 @@ voice spoke each step and the video's checksum.
 - `resonant --run-demo demo-b-acoustic-focusing --window-size 1920x1080 --presenter`
   runs a demonstration at a fixed window size and quits when it ends (exit status 0
   when it completed); `--demo-output <folder>` chooses where the manifest goes.
+- **Recording** chooses a recording profile for a recorded run: Preview,
+  Standard, High quality, Presentation or High resolution (size, rate,
+  encoder, rendering quality, clock and layout). **With a presentation
+  package** also writes the video, subtitles, a thumbnail, the manifests, the
+  results, screenshots, presenter notes and how to make it again into the run
+  folder's `package` folder. While it records, the panel shows the frame, the
+  picture's time, the simulated time, the size so far and any problem; then
+  how long it took and whether the video was checked.
+- `--recording-profile <id>` does the same on the command line (`list` shows
+  the profiles); `--demo-package` writes the package.
 - `--demo-clock frames` records on the frame clock: the same frames at the same
   times on every run, however slowly the machine renders them;
   `resonant --compare-demo-runs <first run folder> <second run folder>` checks
