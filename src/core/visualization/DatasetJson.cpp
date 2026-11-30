@@ -266,7 +266,7 @@ Geometry geometryFrom(const json& v)
     }
     if (v.contains("regions"))
         for (const json& r : v.at("regions"))
-            g.regions.push_back({r.at("id").get<std::string>(), r.value("label", std::string()), r.value("material", std::string())});
+            g.regions.push_back({r.at("id").get<std::string>(), r.value("label", std::string()), r.value("material", std::string()), r.value("kind", std::string())});
     if (v.contains("features"))
         for (const json& f : v.at("features")) {
             Feature feature;
@@ -367,7 +367,7 @@ json toJson(const Geometry& g)
     }
     json regions = json::array();
     for (const Region& r : g.regions)
-        regions.push_back({{"id", r.id}, {"label", r.label}, {"material", r.material}});
+        regions.push_back({{"id", r.id}, {"label", r.label}, {"material", r.material}, {"kind", r.kind}});
     json features = json::array();
     for (const Feature& f : g.features) {
         json segments = json::array();
@@ -475,6 +475,7 @@ json toJson(const ParticleDataset& d)
             {"simulated", d.simulated},
             {"tracedField", d.tracedField},
             {"persistentIdentity", d.persistentIdentity},
+            {"representation", d.representation},
             {"frames", frames},
             {"attributes", attributes}};
 }
@@ -490,6 +491,7 @@ Result<ParticleDataset> particleDatasetFromJson(const json& v)
         d.simulated = v.at("simulated").get<bool>();
         d.tracedField = v.value("tracedField", std::string());
         d.persistentIdentity = v.value("persistentIdentity", true);
+        d.representation = v.value("representation", std::string());
         for (const json& f : v.at("frames")) {
             ParticleFrame frame;
             frame.time = numberFrom(f.at("time"));

@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046). The prompt's further parts are
-REQ-CHAT-20261128-021..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051). The prompt's further parts are
+REQ-CHAT-20261128-022..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -565,3 +565,46 @@ period (a time series with its times); several frequency components are
 superposed in time from their own phasors; a time-domain record (the full-wave
 solver's snapshots) plays as it was recorded.
 *Verification:* `VisualizationWaves.AnimationAndSuperpositionInTimeUseEachComponentsOwnPhasors`.
+
+
+## Structures and materials (Part IX; REQ-CHAT-20261128-021, ADR-000264)
+
+### RES-VIS-047 — The outer surface of solids carries their fields unchanged
+
+The outer surface of a solid mesh (tetrahedra, hexahedra, 20-node hexahedra;
+the faces of one cell only, outward) on the same points, so point values are
+drawn on it without a copy, cell values go to their cell's triangles and
+regions follow.
+*Verification:* `VisualizationStructures.TheOuterSurfaceHasOnlyTheOuterFacesAndCarriesFieldsUnchanged`.
+
+### RES-VIS-048 — Deformation with the exaggeration stated
+
+The geometry moved by a displacement (static, an instant of a transient, a mode
+or a harmonic response at a phase) times a scale; any scale other than 1 is an
+exaggeration and is stated with the largest true displacement; a mode's
+arbitrary amplitude is said so; the reference shape stays drawn. A
+displacement that is not a length is refused.
+*Verification:* `VisualizationStructures.DeformationStatesItsExaggerationAndTheTrueDisplacement`.
+
+### RES-VIS-049 — Stress and strain on structures
+
+Stress and strain fields of the structural results are drawn as contours on
+the (deformed) surface, as named scalar derivations (von Mises, a principal
+value, a component), as tensor glyphs, and on cross-sections, from the element
+values the solver computed (cell-constant: never averaged to the nodes).
+*Verification:* `StructureRender.*`, `VisualizationAdapters.TheLayeredSolidsDisplacementAndStressAreWrappedAndAgreeWithTheSolver`.
+
+### RES-VIS-050 — Layers, interfaces and graded properties
+
+Region maps (layers, coatings, grains) as categorical cell datasets, interfaces
+and layer boundaries as geometry features, graded properties as property
+fields, the layered solid's interface states (bonded, slipping, open,
+debonded) and failure indices where the solver models them.
+*Verification:* `VisualizationAdapters.LayeredInterfacesShowTheirStates`.
+
+### RES-VIS-051 — Microstructure, atomistic and continuum apart
+
+Grains, inclusions, pores and phases are regions of a kind; atoms are a
+simulated particle population that says it is an atomistic representation;
+a continuum field never presents itself as resolving them.
+*Verification:* `VisualizationStructures.RegionKindsAndRepresentationsAreStated`.

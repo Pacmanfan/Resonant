@@ -887,7 +887,12 @@ prepared, 4 not implemented.
 | Interference, standing waves, nodes and antinodes (RES-VIS-044) | 1 | one frequency |
 | Local wave vector and phase speed; group speed from two frequencies (RES-VIS-045) | 1 | central differences on grids (the discrete wavenumber sin(k h) / h) |
 | Propagation animation from the phasors; superposition in time (RES-VIS-046) | 1 | |
-| Structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-021..032) |
+| Outer surfaces of solid meshes carrying fields unchanged (RES-VIS-047) | 1 | faces keyed by sorted corners, O(cells log cells) |
+| Deformation with the exaggeration stated (RES-VIS-048) | 1 | |
+| Stress and strain on structures from element values (RES-VIS-049) | 2 | not yet chosen from the mechanics panel (Part XIX) |
+| Region maps, interfaces and their states, graded properties as fields (RES-VIS-050) | 1 | interface states from the layered solid only |
+| Region kinds and particle representations stated (RES-VIS-051) | 1 | |
+| Analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-022..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
