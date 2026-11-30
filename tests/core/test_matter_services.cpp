@@ -449,3 +449,99 @@ TEST(MatterServices, AFeaturesMicrostructureIsResolvedOrSaidNotToBe)
     EXPECT_NE(none.error().message.find("nothing explicit"), std::string::npos);
     EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
 }
+
+// REQ-CHAT-20261128-101 (RES-FAM-044): the effective properties of a feature's cell.
+TEST(MatterServices, AFeaturesCellIsHomogenizedAndComparedWithItsFamilysRelation)
+{
+    Fixture f("f-multimaterial-structure.resonant", "matter");
+    json doc = f.s.matter.architecture(f.local(), "arch-multi").value();
+    doc.erase("revision");
+    doc.erase("issues");
+    doc["features"] = json::array({{{"id", "core-lattice"},
+                                    {"kind", "lattice"},
+                                    {"region", "core"},
+                                    {"materialId", "mat-fam-al6061"},
+                                    {"shape", "strut-network"},
+                                    {"family", "cubic"},
+                                    {"dimensions",
+                                     {{"cellSize", {{"value", 4e-3}, {"unit", "m"}, {"provenance", "assumed"}}},
+                                      {"strutDiameter", {{"value", 9.9e-4}, {"unit", "m"}, {"provenance", "assumed"}}}}},
+                                    {"distribution", "periodic"}}});
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), doc));
+    const auto revision = f.s.project.get(f.local()).value().revision;
+
+    auto elastic = f.s.matter.evaluate(f.local(), "arch-multi", "homogenize", {{"feature", "core-lattice"}, {"property", "elastic"}, {"voxels", 16}});
+    ASSERT_TRUE(elastic) << elastic.error().message;
+    EXPECT_NE(elastic.value()["fidelity"].get<std::string>().find("homogenized"), std::string::npos);
+    EXPECT_EQ(elastic.value()["derivation"]["symmetry"]["class"], "cubic");
+    EXPECT_EQ(elastic.value()["derivation"]["tensor"].size(), 6u);
+    // The family's relation E / Es = rho / 3 beside the computed value, with its validity.
+    ASSERT_FALSE(elastic.value()["familyRelations"].empty());
+    const json relation = elastic.value()["familyRelations"][0];
+    EXPECT_NEAR(relation["computed"].get<double>(), relation["value"].get<double>(), 0.35 * relation["value"].get<double>());
+    EXPECT_FALSE(relation["validity"].get<std::string>().empty());
+
+    // Conduction needs the pores' conductivity; with it, the tensor is cubic (one principal value).
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-multi", "homogenize", {{"feature", "core-lattice"}, {"property", "thermal"}, {"voxels", 16}}));
+    auto thermal = f.s.matter.evaluate(f.local(), "arch-multi", "homogenize",
+                                       {{"feature", "core-lattice"}, {"property", "thermal"}, {"voxels", 16}, {"voidConductivity", 0.026}});
+    ASSERT_TRUE(thermal) << thermal.error().message;
+    EXPECT_EQ(thermal.value()["principal"]["symmetry"], "isotropic");
+    EXPECT_NEAR(thermal.value()["tensor"][0][0].get<double>(), thermal.value()["tensor"][2][2].get<double>(), 1e-6 * thermal.value()["tensor"][0][0].get<double>());
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-multi", "homogenize", {{"feature", "core-lattice"}, {"property", "magic"}}));
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+}
+
+// REQ-CHAT-20261128-102 (RES-FAM-045, -046): validity, finite cells and the transfer through the service.
+TEST(MatterServices, AnEffectiveDescriptionIsTransferredOnlyAsAnAcceptedRevision)
+{
+    Fixture f("c-thermal-barrier.resonant", "matter");
+    json doc = f.s.matter.architecture(f.local(), "arch-tbc").value();
+    doc.erase("revision");
+    doc.erase("issues");
+    std::string topcoatMaterial;
+    for (const json& r : doc["regions"])
+        if (r["id"] == "topcoat")
+            topcoatMaterial = r["materialId"];
+    doc["features"] = json::array({{{"id", "pores"},
+                                    {"kind", "cellular"},
+                                    {"region", "topcoat"},
+                                    {"materialId", topcoatMaterial},
+                                    {"shape", "sheet-network"},
+                                    {"family", "closed-cell-cubic"},
+                                    {"dimensions",
+                                     {{"cellSize", {{"value", 50e-6}, {"unit", "m"}, {"provenance", "assumed"}}},
+                                      {"wallThickness", {{"value", 10e-6}, {"unit", "m"}, {"provenance", "assumed"}}}}},
+                                    {"distribution", "periodic"}}});
+    ASSERT_TRUE(f.s.matter.setArchitecture(f.local(), doc));
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    const json options{{"feature", "pores"}, {"property", "thermal"}, {"voxels", 10}, {"voidConductivity", 0.026}};
+
+    auto validity = f.s.matter.evaluate(f.local(), "arch-tbc", "scale-separation", {{"feature", "pores"}});
+    ASSERT_TRUE(validity) << validity.error().message;
+    EXPECT_EQ(validity.value()["verdict"], "marginal");  // six cells across the coat
+    auto finite = f.s.matter.evaluate(f.local(), "arch-tbc", "finite-cells", {{"feature", "pores"}, {"voxels", 5}, {"voidConductivity", 0.026}, {"counts", {1, 2}}});
+    ASSERT_TRUE(finite) << finite.error().message;
+    EXPECT_GT(finite.value()["finite"][0]["relativeGap"].get<double>(), finite.value()["finite"][1]["relativeGap"].get<double>());
+
+    // The plan changes nothing; accepting it is deriving a revision.
+    auto plan = f.s.matter.evaluate(f.local(), "arch-tbc", "transfer", options);
+    ASSERT_TRUE(plan) << plan.error().message;
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+    json request = plan.value()["request"];
+    request["newId"] = "arch-tbc-porous";
+    auto derived = f.s.matter.deriveRevision(f.local(), "arch-tbc", plan.value()["architecture"], request);
+    ASSERT_TRUE(derived) << derived.error().message;
+    auto status = f.s.matter.evaluate(f.local(), "arch-tbc-porous", "transfers", json::object());
+    ASSERT_TRUE(status);
+    ASSERT_EQ(status.value()["transfers"].size(), 1u);
+    EXPECT_TRUE(status.value()["transfers"][0]["current"].get<bool>());
+    EXPECT_EQ(status.value()["transfers"][0]["validity"], "marginal");
+    // The source has no transfer and no field.
+    auto source = f.s.matter.evaluate(f.local(), "arch-tbc", "transfers", json::object());
+    ASSERT_TRUE(source);
+    EXPECT_TRUE(source.value()["transfers"].empty());
+    auto history = f.s.matter.evaluate(f.local(), "arch-tbc-porous", "history", json::object());
+    ASSERT_TRUE(history);
+    EXPECT_NE(history.value()["history"][1]["basis"].get<std::string>().find("homogenization"), std::string::npos);
+}

@@ -1,14 +1,16 @@
-// Test runner. When PROJECT_TEST_JUNIT names a file, a JUnit-style XML
-// report is written there (the interface of scripts/run_tests.py).
-#include <gtest/gtest.h>
+// Test runner of the core tests. It implements the runner contract of
+// scripts/run_tests.py (tests/support/test_runner_contract.h): a listing of
+// the cases, a case list or a shard to run, a result line per case and a
+// watchdog per case, and the JUnit report when PROJECT_TEST_JUNIT names a file.
+#include "../support/test_runner_contract.h"
 
-#include <cstdlib>
-#include <string>
+#include <gtest/gtest.h>
 
 int main(int argc, char** argv)
 {
-    if (const char* report = std::getenv("PROJECT_TEST_JUNIT"); report && *report)
-        ::testing::GTEST_FLAG(output) = std::string("xml:") + report;
+    resonant_tests::junitBeforeInit();
     ::testing::InitGoogleTest(&argc, argv);
+    if (const int exitCode = resonant_tests::applyRunnerContract(argc, argv); exitCode >= 0)
+        return exitCode;
     return RUN_ALL_TESTS();
 }

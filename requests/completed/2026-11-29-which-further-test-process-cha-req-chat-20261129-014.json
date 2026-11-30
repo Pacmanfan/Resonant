@@ -1,0 +1,96 @@
+{
+  "request_id": "REQ-CHAT-20261129-014",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "HIGH",
+  "created": "2026-11-29T23:21:44-05:00",
+  "created_utc": "2026-11-30T04:21:44+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Which further test-process changes do you approve? Owner's answer: Split core and GUI suites (run the core and GUI suites in 3 parallel processes each; same tests, same pass rules) and Load-sensitive cases (mark the few timing-sensitive tests - web-panel event stream, Python interrupt - to run on their own after the parallel phase; they still must pass).",
+  "file": "requests/inbox/2026-11-29-which-further-test-process-cha-req-chat-20261129-014.md",
+  "attachments": [],
+  "context": "Owner decision of 2026-11-30, together with REQ-CHAT-20261129-013 (CMake periodic on master; batching small tickets). scripts/run_tests.py shards and schedules load-sensitive cases only for binary suites whose test program supports PROJECT_TEST_LIST / PROJECT_TEST_CASES (case lists) and reports results it can split (results 'json'); the core and app suites use GoogleTest with junit output and do not read those variables. Needed: case-list, shard and results support in tests/core/main.cpp and tests/app/main.cpp (GoogleTest filter, json output), then shards: 3 and load_sensitive entries in scripts/test_manifest.json (after REQ-013 releases it); the scripts suite's web-panel case needs its own exclusive scheduling. Verify that a sharded run executes exactly the same cases as an unsharded one.",
+  "text_sha256": "8227bcef37e3396e4e058378c9c12546e3bd36db787de7c0a95184adea014007",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests INVESTIGATION: no classifiable statement; recorded for investigation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000108"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T08:07:10.798095+00:00",
+    "by": "agent-dev-20261129232431-8704f6",
+    "gates": [
+      {
+        "work": "WORK-000108",
+        "at": "2026-11-30T08:06:55.022474+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "c7221a2672855bc11b664db418ecaba53398c0d37772c591b6986be3b9bb4da2",
+        "test_runs": [
+          "20261130T025709-794973"
+        ]
+      }
+    ]
+  }
+}

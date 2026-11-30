@@ -1,0 +1,126 @@
+{
+ "unsharded": "20261130T011833-4003722",
+ "sharded": "20261130T013154-4133239",
+ "wall": {
+  "unsharded": 799.7,
+  "sharded": 484.0
+ },
+ "groups": {
+  "app/gui": {
+   "cases": {
+    "unsharded": 195,
+    "sharded": 195
+   },
+   "identical_case_sets": true,
+   "duplicates": {
+    "unsharded": [],
+    "sharded": []
+   },
+   "only_unsharded": [],
+   "only_sharded": [],
+   "statuses": {
+    "unsharded": {
+     "PASS": 195
+    },
+    "sharded": {
+     "PASS": 195
+    }
+   },
+   "jobs": {
+    "unsharded": [
+     [
+      "app/gui",
+      "PASS",
+      368.4,
+      195
+     ]
+    ],
+    "sharded": [
+     [
+      "app/gui[1/4]",
+      "PASS",
+      314.0,
+      1
+     ],
+     [
+      "app/gui[2/4]",
+      "PASS",
+      373.6,
+      103
+     ],
+     [
+      "app/gui[3/4]",
+      "PASS",
+      474.5,
+      90
+     ],
+     [
+      "app/gui[4/4]",
+      "PASS",
+      1.8,
+      1
+     ]
+    ]
+   }
+  },
+  "core/unit": {
+   "cases": {
+    "unsharded": 1344,
+    "sharded": 1343
+   },
+   "identical_case_sets": false,
+   "duplicates": {
+    "unsharded": [],
+    "sharded": []
+   },
+   "only_unsharded": [
+    "AcceleratedBenchmark/DISABLED_BenchmarkSolversAndKernels"
+   ],
+   "only_sharded": [],
+   "statuses": {
+    "unsharded": {
+     "PASS": 1344
+    },
+    "sharded": {
+     "PASS": 1343
+    }
+   },
+   "jobs": {
+    "unsharded": [
+     [
+      "core/unit",
+      "PASS",
+      799.7,
+      1344
+     ]
+    ],
+    "sharded": [
+     [
+      "core/unit[1/4]",
+      "PASS",
+      463.3,
+      250
+     ],
+     [
+      "core/unit[2/4]",
+      "PASS",
+      410.7,
+      251
+     ],
+     [
+      "core/unit[3/4]",
+      "PASS",
+      406.6,
+      841
+     ],
+     [
+      "core/unit[4/4]",
+      "PASS",
+      7.8,
+      1
+     ]
+    ]
+   }
+  }
+ }
+}

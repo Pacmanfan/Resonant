@@ -1,0 +1,281 @@
+{
+ "run_id": "20261130T024505-639706",
+ "runner_version": 2,
+ "started_at": "2026-11-30T07:45:07.177471+00:00",
+ "wall_seconds": 1.5,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.md",
+ "changed": [
+  "IMPLEMENTATION_STATUS.md",
+  "docs/materials/ARCHITECTED_MATTER.md",
+  "docs/requirements/architected_matter.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.json",
+  "requests/inbox/2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.md",
+  "requests/processing/2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.json",
+  "requests/processing/2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.md",
+  "src/core/coupling/MatterMicrostructure.cpp",
+  "src/core/coupling/MatterMicrostructure.h",
+  "src/core/matter/MatterArchitecture.cpp",
+  "src/core/matter/MatterArchitecture.h",
+  "src/core/matter/ScaleSeparation.cpp",
+  "src/core/matter/ScaleSeparation.h",
+  "src/core/services/MatterServices.cpp",
+  "tests/core/test_matter_services.cpp",
+  "tests/core/test_matter_transfer.cpp",
+  "tests/core/test_scale_separation.cpp",
+  "work/active/WORK-000117-add-the-validity-of-homogenized-descript.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "40d7c3133fe08a6683b9d3c252725dac40b955cc",
+ "describe": "40d7c31",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 20,
+  "diff_sha256": "28f01bfcd3b30bb1071dc3b1d90fa6a3b76e8082b8d777e5ff729dff78afe788",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "03b34babd7f3e27ad630738f4f0dc97a0f7c7bb470380a646e970c455fbd8865",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p32-matter/build/debug",
+ "jobs": 1,
+ "host": "dev",
+ "request": "2026-11-28-4-4-scale-separation-every-hom-req-chat-20261128-102.md",
+ "request_fingerprint": "f50a4c21642c43eb67884a3e8a41e7614e6fb1d5038cbb2e577214df9728e2dd",
+ "request_code_paths": [
+  "src/core/coupling/MatterMicrostructure.cpp",
+  "src/core/coupling/MatterMicrostructure.h",
+  "src/core/matter/MatterArchitecture.cpp",
+  "src/core/matter/MatterArchitecture.h",
+  "src/core/matter/ScaleSeparation.cpp",
+  "src/core/matter/ScaleSeparation.h",
+  "src/core/services/MatterServices.cpp",
+  "tests/core/test_matter_services.cpp",
+  "tests/core/test_matter_transfer.cpp",
+  "tests/core/test_scale_separation.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.16520607890561223,
+   "wall": 0.16520607890561223,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.0177818269003183,
+   "wall": 1.0177818269003183,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000117"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.21663638716563582,
+   "wall": 0.21663638716563582,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000117"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11538791912607849,
+   "wall": 0.11538791912607849,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000117"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T022513-415434 (2026-11-30T07:45:04)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000117"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T022513-415434 (2026-11-30T07:45:04)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro",
+    "requested by WORK-000117"
+   ],
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p32-matter/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T022513-415434 (2026-11-30T07:45:04)"
+   ],
+   "reasons": [
+    "input src/core/coupling/MatterMicrostructure.cpp (+6)",
+    "requested by WORK-000117"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.17,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-505-639706/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.02,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-505-639706/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.22,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-505-639706/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-505-639706/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T022513-415434 (2026-11-30T07:45:04)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T022513-415434 (2026-11-30T07:45:04)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T022513-415434 (2026-11-30T07:45:04)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}

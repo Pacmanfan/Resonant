@@ -5,8 +5,12 @@
 #include "electromagnetics/EmMaterial.h"
 #include "foundation/Time.h"
 #include "foundation/Version.h"
+#include "materials/TensorAnalysis.h"
+#include "mechanics/ElasticHomogenization.h"
+#include "mechanics/ElasticMaterial.h"
 #include "multiscale/Microstructure.h"
 #include "multiscale/PotentialHomogenization.h"
+#include "multiscale/Resolution.h"
 #include "project/Project.h"
 #include "simulation/Job.h"
 #include "thermal/ThermalMaterial.h"
@@ -54,7 +58,7 @@ Result<std::vector<PhaseModel>> phaseModels(const ms::Representation& r)
             return PR::failure("a phase material is a material id or {\"axial\": id, \"transverse\": id}");
         }
         for (const std::string& id : {p.material, p.axial, p.transverse})
-            if (!id.empty() && std::find(r.constituents.begin(), r.constituents.end(), id) == r.constituents.end())
+            if (!id.empty() && id != "void" && std::find(r.constituents.begin(), r.constituents.end(), id) == r.constituents.end())
                 return PR::failure("the phase material '" + id + "' is not among the representation's constituents");
         out.push_back(std::move(p));
     }
@@ -367,6 +371,219 @@ R deriveRve(const ms::Representation& r, const Project& project, const Derivatio
     return d;
 }
 
+// --- the elastic stiffness of an RVE (REQ-CHAT-20261128-101, RES-MSC-019) ----------------------
+
+json stiffnessJson(const mechanics::Stiffness6& c)
+{
+    json rows = json::array();
+    for (int i = 0; i < 6; ++i) {
+        json row = json::array();
+        for (int j = 0; j < 6; ++j)
+            row.push_back(c(i, j));
+        rows.push_back(row);
+    }
+    return rows;
+}
+
+struct ElasticRun {
+    mechanics::ElasticCell cell;
+    mechanics::ElasticHomogenized solved;
+    ms::VoxelRve rve;
+    bool hasVoid = false;
+};
+
+Result<ElasticRun> runElasticRve(const ms::Representation& r, const Project& project, const json& spec, double voidRatio, double tolerance, JobContext* ctx)
+{
+    using ER = Result<ElasticRun>;
+    auto rve = ms::generateRve(spec);
+    if (!rve)
+        return ER::failure(rve.message());
+    auto models = phaseModels(r);
+    if (!models)
+        return ER::failure(models.message());
+    ElasticRun run;
+    run.rve = rve.value();
+    run.cell.n = run.rve.n;
+    run.cell.size = run.rve.size;
+    double stiffest = 0.0;
+    std::vector<mechanics::ElasticMaterial> phases(models.value().size());
+    std::vector<bool> empty(models.value().size(), false);
+    for (size_t p = 0; p < models.value().size(); ++p) {
+        const PhaseModel& pm = models.value()[p];
+        if (pm.uniaxial)
+            return ER::failure("the elastic stiffness of an RVE takes isotropic phases: the phase " + std::to_string(p) + " is uniaxial");
+        if (pm.material == "void") {
+            empty[p] = true;
+            run.hasVoid = true;
+            continue;
+        }
+        const Material* m = project.materials.find(Id(pm.material));
+        if (!m)
+            return ER::failure("the constituent '" + pm.material + "' is not in the library");
+        auto e = mechanics::elasticMaterialOf(*m);
+        if (!e)
+            return ER::failure("'" + m->name() + "': " + e.message());
+        phases[p] = e.value();
+        stiffest = std::max(stiffest, e.value().youngsModulus);
+    }
+    if (!(stiffest > 0.0))
+        return ER::failure("the RVE has no solid phase");
+    for (size_t p = 0; p < phases.size(); ++p) {
+        // An empty phase has no stiffness: it is given a stated small share of the stiffest phase's, so that the problem is not singular.
+        run.cell.materials.push_back(empty[p] ? mechanics::isotropicStiffness(voidRatio * stiffest, 0.0)
+                                              : mechanics::isotropicStiffness(phases[p].youngsModulus, phases[p].poissonsRatio));
+        run.cell.density.push_back(empty[p] ? 0.0 : phases[p].density);
+    }
+    run.cell.material.reserve(run.rve.count());
+    for (auto phase : run.rve.phase)
+        run.cell.material.push_back(static_cast<int>(phase));
+    auto solved = mechanics::homogenizeElastic(run.cell, tolerance, [ctx] { return ctx && ctx->cancelRequested(); });
+    if (!solved)
+        return ER::failure(solved.message());
+    run.solved = solved.value();
+    return run;
+}
+
+R deriveElasticRve(const ms::Representation& r, const Project& project, const DerivationMethod& m, const json& s, JobContext* ctx)
+{
+    const json spec = r.data.value("rve", json::object());
+    const bool periodicStructure = spec.value("generator", "") != "voxels" || spec.value("periodic", false);
+    if (!periodicStructure)
+        return R::failure("the elastic stiffness is derived with periodic conditions: the RVE must be periodic");
+    const double voidRatio = s.value("voidStiffnessRatio", 1e-6);
+    if (!(voidRatio > 0.0 && voidRatio <= 1e-2))
+        return R::failure("voidStiffnessRatio lies in (0, 0.01]");
+    const double solverTolerance = s.value("solverTolerance", 1e-8);
+    const double tolerance = s.value("tolerance", 0.02);
+    const int required = s.value("requiredVoxels", 4);
+    json d = base(r, project, m);
+    auto run = runElasticRve(r, project, spec, voidRatio, solverTolerance, ctx);
+    if (!run)
+        return R::failure(run.message());
+    if (ctx)
+        ctx->reportProgress(0.6, "elastic RVE: six load cases solved");
+    const mechanics::Stiffness6& C = run.value().solved.effective;
+    auto constants = mechanics::engineeringConstants(C);
+    if (!constants)
+        return R::failure(constants.message());
+    const mechanics::EngineeringConstants& e = constants.value();
+    const auto symmetry = materials::classifyStiffness(C, std::max(1e-4, 10.0 * run.value().solved.asymmetry));
+    // The isotropic (Hill) average of the tensor: the mean of its Voigt and Reuss isotropic moduli.
+    const mechanics::Stiffness6 S = C.inverse();
+    const double kV = (C(0, 0) + C(1, 1) + C(2, 2) + 2.0 * (C(0, 1) + C(1, 2) + C(0, 2))) / 9.0;
+    const double gV = (C(0, 0) + C(1, 1) + C(2, 2) - C(0, 1) - C(1, 2) - C(0, 2) + 3.0 * (C(3, 3) + C(4, 4) + C(5, 5))) / 15.0;
+    const double kR = 1.0 / (S(0, 0) + S(1, 1) + S(2, 2) + 2.0 * (S(0, 1) + S(1, 2) + S(0, 2)));
+    const double gR = 15.0 / (4.0 * (S(0, 0) + S(1, 1) + S(2, 2)) - 4.0 * (S(0, 1) + S(1, 2) + S(0, 2)) + 3.0 * (S(3, 3) + S(4, 4) + S(5, 5)));
+    const double kH = 0.5 * (kV + kR), gH = 0.5 * (gV + gR);
+    const double meanE = 9.0 * kH * gH / (3.0 * kH + gH), meanNu = (3.0 * kH - 2.0 * gH) / (2.0 * (3.0 * kH + gH));
+    d["properties"].push_back(propertyJson("mechanical", "youngsModulus", "mean", meanE));
+    d["properties"].push_back(propertyJson("mechanical", "youngsModulus", "xx", e.E1));
+    d["properties"].push_back(propertyJson("mechanical", "youngsModulus", "yy", e.E2));
+    d["properties"].push_back(propertyJson("mechanical", "youngsModulus", "zz", e.E3));
+    d["properties"].push_back(propertyJson("mechanical", "poissonsRatio", "mean", meanNu));
+    d["properties"].push_back(propertyJson("mechanical", "poissonsRatio", "xy", e.nu12));
+    d["properties"].push_back(propertyJson("mechanical", "poissonsRatio", "yz", e.nu23));
+    d["properties"].push_back(propertyJson("mechanical", "poissonsRatio", "zx", e.nu31));
+    const double rho = mechanics::effectiveDensity(run.value().cell).value();
+    d["properties"].push_back(propertyJson("mechanical", "density", "isotropic", rho));
+    d["tensor"] = stiffnessJson(C);
+    d["tensorOrder"] = "Voigt xx yy zz xy yz zx, engineering shear strains, Pa, in the RVE's axes";
+    d["engineeringConstants"] = {{"E1", e.E1}, {"E2", e.E2}, {"E3", e.E3}, {"G12", e.G12}, {"G23", e.G23}, {"G31", e.G31},
+                                 {"nu12", e.nu12}, {"nu23", e.nu23}, {"nu31", e.nu31}};
+    d["symmetry"] = {{"class", symmetry.symmetry}, {"axis", symmetry.axis}, {"independentConstants", symmetry.independent}, {"note", symmetry.note}};
+    d["isotropicAverage"] = {{"youngsModulus", meanE}, {"poissonsRatio", meanNu}, {"bulkModulus", kH}, {"shearModulus", gH},
+                             {"method", "Hill: the mean of the Voigt and Reuss isotropic averages of the effective tensor"}};
+    d["anisotropy"] = std::max({e.E1, e.E2, e.E3}) / std::min({e.E1, e.E2, e.E3});
+    // The bounds any arrangement of these phases obeys (in energy), along x as moduli.
+    const mechanics::Stiffness6 voigt = mechanics::voigtStiffness(run.value().cell), reuss = mechanics::reussStiffness(run.value().cell);
+    d["bounds"] = {{"voigtE1", mechanics::engineeringConstants(voigt).value().E1}, {"reussE1", mechanics::engineeringConstants(reuss).value().E1},
+                   {"note", "energy bounds for any arrangement of the phases; with an empty phase the lower bound is near zero"}};
+    // Long-wavelength waves along the axes, when the density is not zero.
+    if (rho > 0.0) {
+        json waves = json::array();
+        const char* axes[3] = {"x", "y", "z"};
+        for (int a = 0; a < 3; ++a) {
+            Eigen::Vector3d n = Eigen::Vector3d::Zero();
+            n[a] = 1.0;
+            if (auto w = mechanics::planeWaves(C, rho, n); w)
+                waves.push_back({{"direction", axes[a]},
+                                 {"speeds", {w.value().speed[0], w.value().speed[1], w.value().speed[2]}},
+                                 {"impedances", {w.value().impedance[0], w.value().impedance[1], w.value().impedance[2]}}});
+        }
+        d["waves"] = {{"axes", waves},
+                      {"speedUnit", "m/s"},
+                      {"impedanceUnit", "Pa s/m"},
+                      {"validity", "quasi-static: for wavelengths much longer than the cell and far below its first resonance; the scale-separation report decides"}};
+    }
+    const ms::ResolutionReport resolution = ms::resolutionOf(run.value().rve, required);
+    d["resolution"] = resolution.toJson();
+    d["resolution"]["elements"] = "trilinear hexahedra, one per voxel";
+    json study = json::array();
+    study.push_back({{"voxels", run.value().rve.n}, {"E1", e.E1}});
+    bool representative = true;
+    // A refinement study: the same cell with more voxels (generated RVEs only).
+    const std::vector<int> sizes = s.value("sizes", std::vector<int>{});
+    if (!sizes.empty()) {
+        if (spec.value("generator", "") == "voxels")
+            return R::failure("a refinement study needs a generated RVE, not stored voxels");
+        const auto base_n = spec.value("voxels", std::vector<int>{});
+        double previous = e.E1;
+        for (int n : sizes) {
+            if (base_n.size() != 3 || n < 1)
+                return R::failure("the RVE's voxels are not set");
+            json refined = spec;
+            const double scale = static_cast<double>(n) / base_n[0];
+            refined["voxels"] = {n, std::max(1, static_cast<int>(std::lround(base_n[1] * scale))), std::max(1, static_cast<int>(std::lround(base_n[2] * scale)))};
+            auto again = runElasticRve(r, project, refined, voidRatio, solverTolerance, ctx);
+            if (!again)
+                return R::failure(again.message());
+            const double E1 = mechanics::engineeringConstants(again.value().solved.effective).value().E1;
+            study.push_back({{"voxels", refined["voxels"]}, {"E1", E1}, {"changeFromPrevious", E1 / previous - 1.0}});
+            representative = std::abs(E1 / previous - 1.0) < tolerance;
+            previous = E1;
+        }
+        d["warnings"].push_back("the properties are those of the RVE as stored; the refinement study shows how they change with the voxel size");
+    }
+    // The empty phase's stated stiffness: how much the result depends on it.
+    if (run.value().hasVoid) {
+        auto stiffer = runElasticRve(r, project, spec, 10.0 * voidRatio, solverTolerance, ctx);
+        if (!stiffer)
+            return R::failure(stiffer.message());
+        const double E1 = mechanics::engineeringConstants(stiffer.value().solved.effective).value().E1;
+        const double sensitivity = std::abs(E1 / e.E1 - 1.0);
+        d["emptyPhase"] = {{"stiffnessRatio", voidRatio},
+                           {"changeWithTenTimesTheRatio", sensitivity},
+                           {"note", "an empty phase is given this share of the stiffest phase's modulus so that the problem is not singular"}};
+        if (sensitivity > tolerance)
+            d["reliability"].push_back("the result changes by " + std::to_string(sensitivity) +
+                                       " when the empty phase is ten times stiffer: the solid does not carry the load on its own along x");
+    }
+    d["convergence"] = {{"refinement", study}, {"representative", representative}, {"tolerance", tolerance},
+                        {"hillMandel", run.value().solved.hillMandel}, {"solverResidual", run.value().solved.residual},
+                        {"iterations", run.value().solved.iterations}, {"unknowns", run.value().solved.unknowns},
+                        {"asymmetry", run.value().solved.asymmetry}};
+    d["sampling"] = {{"realizations", 1}};
+    d["boundaryConditions"] = {{"kind", "periodic"}};
+    d["inputs"] = {{"rve", spec}, {"phaseMaterials", r.data.value("phaseMaterials", json::array())}, {"property", "mechanical stiffness"},
+                   {"voidStiffnessRatio", voidRatio}};
+    d["solver"] = "mechanics.elastic-homogenization-fe";
+    d["solverVersion"] = "1";
+    d["observables"] = {{"volumeFractions", mechanics::phaseFractions(run.value().cell)}};
+    d["fidelity"] = "homogenized: an effective stiffness of the cell; it holds no stress or strain inside the cell";
+    if (symmetry.symmetry != "isotropic")
+        d["warnings"].push_back("the effective stiffness is " + symmetry.symmetry + ": the scalar 'mean' is its isotropic (Hill) average and discards the "
+                                "anisotropy; assign the components, or the tensor as a material field, where the direction matters");
+    if (!resolution.resolved)
+        d["reliability"].push_back("the voxel model does not resolve every phase (" + std::to_string(required) +
+                                   " voxels across are required): thin members are too stiff in bending");
+    if (!representative)
+        d["reliability"].push_back("the stiffness still changes by more than " + std::to_string(tolerance) + " with the voxel size");
+    if (run.value().solved.hillMandel > 1e-5)
+        d["reliability"].push_back("the energy consistency (Hill-Mandel) residual is " + std::to_string(run.value().solved.hillMandel));
+    d["reliable"] = d["reliability"].empty();
+    return d;
+}
+
 // --- atomistic derivations ---------------------------------------------------------------------
 
 Result<std::pair<atomistic::Crystal, const atomistic::ForceField*>> crystalOf(const ms::Representation& r)
@@ -556,6 +773,15 @@ const std::vector<DerivationMethod>& derivationMethods()
              s["frequencyHz"] = "the frequency the constituents' values are taken at (default 0: their nominal values)";
              return s;
          }()},
+        {"rve.elastic-stiffness", "Elastic stiffness of an RVE", "rve.elastic-fe",
+         "the effective stiffness tensor (6x6) by finite elements on the periodic voxel RVE; its symmetry class, engineering constants, isotropic "
+         "average, density by volume and long-wavelength wave speeds",
+         ms::Scale::Microstructure, ms::Scale::Effective, {"rve.voxel"}, {"mechanical.youngsModulus", "mechanical.poissonsRatio", "mechanical.density"},
+         {{"voidStiffnessRatio", "the share of the stiffest phase's modulus given to an empty phase (default 1e-6)"},
+          {"sizes", "a refinement study: voxels per axis for the same cell (generated RVEs only)"},
+          {"requiredVoxels", "voxels across a phase for it to count as resolved (default 4)"},
+          {"tolerance", "relative change below which the result is taken as converged (default 0.02)"},
+          {"solverTolerance", "the conjugate-gradient tolerance (default 1e-8)"}}},
         {"atomistic.elastic-constants", "Elastic constants of a crystal", "atomistic.lj.lattice-statics",
          "Lennard-Jones lattice statics: relaxation, C_ij, Voigt-Reuss-Hill moduli, density and sound speed", ms::Scale::Atomistic, ms::Scale::Continuum,
          {"crystal", "atomic-structure"},
@@ -593,7 +819,7 @@ std::vector<std::string> applicability(const DerivationMethod& m, const ms::Repr
         if (!models)
             issues.push_back(models.message());
         for (const std::string& c : r.constituents)
-            if (!project.materials.find(Id(c)))
+            if (c != "void" && !project.materials.find(Id(c)))
                 issues.push_back("the constituent '" + c + "' is not in the library");
         if (auto rve = ms::generateRve(r.data.value("rve", json::object())); !rve)
             issues.push_back(rve.message());
@@ -628,6 +854,8 @@ R derive(const ms::Representation& r, const Project& project, const std::string&
         return R::failure(text);
     }
     try {
+        if (m->id == "rve.elastic-stiffness")
+            return deriveElasticRve(r, project, *m, s, ctx);
         if (m->source == ms::Scale::Microstructure)
             return deriveRve(r, project, *m, s, ctx);
         if (m->id == "atomistic.elastic-constants")

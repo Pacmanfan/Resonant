@@ -1,0 +1,96 @@
+{
+  "request_id": "REQ-CHAT-20261129-003",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "HIGH",
+  "created": "2026-11-29T11:58:52-05:00",
+  "created_utc": "2026-11-29T16:58:52+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The Living Wave Engine demo shows its captions on screen twice: once smaller in the provenance (Explanatory/Computed) box, and again much larger, overlaid on the screen in a bigger font. Remove the larger text and leave the text in the explanatory box. Re-render the Living Wave demo with only the smaller caption text in the box near the bottom.",
+  "file": "requests/inbox/2026-11-29-the-living-wave-engine-demo-sh-req-chat-20261129-003.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "cbee62a6116deef2d39a7d4410d6c7c14548156e3f031c8a38401db68c08751a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: no classifiable statement; recorded for investigation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 0,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000115"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-11-30T07:28:29.303103+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000115",
+        "at": "2026-11-30T07:28:18.934833+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "81d8d34894ca180eebcad97e3ff705a4a8eebe48435a9dcf23f778f81ff1ed03",
+        "test_runs": [
+          "20261130T022031-369584"
+        ]
+      }
+    ]
+  }
+}

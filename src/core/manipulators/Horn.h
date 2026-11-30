@@ -12,6 +12,7 @@
 #include "foundation/Result.h"
 #include "foundation/Types.h"
 
+#include <array>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -88,5 +89,10 @@ struct HornResponse {
 
 // The response for a throat particle velocity amplitude (m/s).
 Result<HornResponse> analyzeHorn(const HornSpec& spec, double frequencyHz, double throatVelocity = 1.0, int samples = 41);
+
+// The horn as a two-port for a wave travelling in from its mouth (REQ-CHAT-20261128-116): [p, U]_mouth = T [p, U]_throat,
+// row-major (T11, T12, T21, T22), with U the volume velocity towards the throat. The same Webster integration as
+// analyzeHorn, for two independent mouth states; lossless and reciprocal (det T = 1 to the integration's accuracy).
+Result<std::array<Complex, 4>> hornTransferMatrix(const HornSpec& spec, double frequencyHz);
 
 }  // namespace resonant::manipulators

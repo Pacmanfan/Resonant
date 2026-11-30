@@ -16,8 +16,8 @@ dataset.
 | Type | Holds |
 |---|---|
 | `FieldDataset` | values at the points or cells of a `Geometry`: scalar, vector or second-order tensor (`ComponentLayout`), real or complex, one frame or a series, an optional `Mask`, optional category names |
-| `ParticleDataset` | positions per frame and `ParticleAttribute`s; simulated particles or visualization tracers (which name the field they follow) |
-| `Geometry` | a point set, a `StructuredGrid`, a `CellMesh` or a `SampledAxis`, with `Region`s and `Feature`s |
+| `ParticleDataset` | positions per frame and `ParticleAttribute`s; simulated particles or visualization tracers (which name the field they follow); what one particle stands for (`representation`: atom, molecule, grain, parcel, tracer) |
+| `Geometry` | a point set, a `StructuredGrid`, a `CellMesh` or a `SampledAxis`, with `Region`s (each with its kind: layer, coating, grain, inclusion, pore, phase, interface, domain, or not stated) and `Feature`s |
 | `Metadata` | what a dataset is (below) |
 | `ValueView` | a typed, strided view of values with a shared owner: wraps a solver's memory or owns a copy (`copied()`) |
 
@@ -93,6 +93,7 @@ values as `"nan"`, `"inf"`, `"-inf"`). A dataset read back owns its values.
 | `matterViewDataset` | the view's field on its surface triangles, regions and features | per node wrapped; per element one value per triangle copied | linear / cell-constant | static | uncertainty |
 | `measurementDataset` | a record on its time, frequency or swept axis | values, axis and per-sample uncertainty wrapped | none | static (the axis carries time or frequency) | uncertainty when the record has no budget |
 | `crystalParticles` | atoms with species, one frame | positions computed (owned) | none | static | source solver |
+| `layeredInterfaceDatasets` | the layered solid's interface points: state (categories), normal and shear traction (Pa), opening and slip (m), failure index | tractions, opening and slip wrapped (stride of the point result); state and failure index owned | none | static | source result, uncertainty |
 | `mdTrajectoryParticles` | atoms per recorded step with velocity, mass, species | positions, velocities, masses wrapped | none | series | uncertainty |
 
 ## Techniques on the model
