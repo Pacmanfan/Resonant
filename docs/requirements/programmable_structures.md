@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..020`
+**Owner of:** `RES-PGM-001..030`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -318,3 +318,151 @@ safety monitor sends the structure to its fallback configuration and holds
 every other transition. Refusals are recorded with their reason. The
 scheduler is logic over recorded signals and drives no hardware.
 *Verification:* `ProgrammableTransitions.TheSchedulerFiresOnSignalsCommandsAndTimeWithinItsLimits`, `ProgrammableTransitions.AVersionTwoDocumentGainsJointFriction` (schema version 3).
+
+### RES-PGM-021 — Frame models of configurations
+
+Each configuration of a programmable structure is assembled independently
+into a finite-element frame model of the mechanics domain: beam components
+are Euler-Bernoulli frame elements (section from their stated parameters or
+their shape: solid circle, solid rectangle with Roark's torsion constant;
+material from the library, the material state's when it has one); fixed and
+driven joints and rigid connections are rigid junctions (an actuator holds
+its joint); passive revolute joints are hinges that release the child
+member's end rotation about the joint axis (a section axis); compliant
+connections are discrete springs; joints and connections to the ground are
+supports; other components with mass are point masses at the node they are
+rigidly attached to, or have their own node on their compliant connections
+(a resonator on the structure). Contact and controlled connections, free
+sliders, hinges about other axes and junctions away from a member's node are
+refused with the reason. The frame model of the mechanics domain gains end
+releases (static condensation), concentrated masses, discrete springs and
+internal forces (reactions), additively.
+*Verification:* `FrameReleases.APinJointedTrussCarriesAxialForcesOnly` (N = -P / (2 sin t), the apex deflection P L / (2 E A sin^2 t), the reactions P / 2), `FrameReleases.ATipSpringAndATipMassAreDiscreteElementsOfTheFrame` (P / (k + 3 E I / L^3); the Rayleigh fundamental with a tip mass), `ProgrammableMechanics.EachConfigurationIsAssembledFromItsOwnConnections`.
+
+### RES-PGM-022 — Configuration-dependent structural response and buckling
+
+For a load case (point loads on components, self weight) a configuration
+gives its static displacement, compliance and strain energy, each member's
+largest stress (axial and bending at the extreme fibre), axial force and
+strain energy, the reactions at its supports, its natural frequencies, the
+forced response at a monitored point (modal superposition with a damping
+ratio) and its linear buckling load factor from the consistent geometric
+stiffness of the members' axial forces. Buckling is a bifurcation analysis:
+imperfections, plasticity and post-buckling are not modelled.
+*Verification:* `FrameReleases.ColumnsBuckleAtTheEulerLoads` (pi^2 E I / (4 L^2), pi^2 E I / L^2, braced 4 pi^2 E I / L^2), `ProgrammableMechanics.TheForcedResponseTendsToTheStaticOneAtLowFrequency`, `ProgrammableMechanics.ColumnBucklingOfTheFrameDependsOnTheConfiguration`.
+
+### RES-PGM-023 — Load paths and structural validity
+
+The same load case is evaluated on several configurations, each assembled
+and checked on its own; the comparison names the best valid configuration by
+a criterion - stiffness (the load over the displacement at a monitored point),
+stress (the largest utilization against the members' stated allowable
+stresses, or the largest stress) or efficiency (stiffness per mass) - with
+the reading of every configuration and the reason one is not valid. A
+configuration is valid for a load case only when it carries it (not a
+mechanism, every body supported), no member exceeds its stated allowable
+stress and the load case times the required factor does not buckle it; a
+member without a stated allowable stress is reported, not assessed. Validity
+for one load case says nothing of another.
+*Verification:* `ProgrammableMechanics.TheBraceChangesTheLoadPathAndTheComparisonSaysWhy` (equilibrium of the reactions; the brace carrying about P / cos 45 deg; the braced frame more than ten times stiffer), `ProgrammableMechanics.AStructureThatCannotCarryTheLoadIsReportedAndContactIsNotLinear`.
+
+### RES-PGM-024 — Material-state changes and effective properties
+
+Geometric, topological and material-state reconfigurations are different
+mechanisms: a component's material state selects the library material its
+analyses use, with the mechanism that changes it, and changes its stiffness
+and mass without moving anything. The effective properties of a
+configuration are those of the finite structure: its stiffness at a
+monitored point, its mass, its stiffness per mass and its mass over the
+components' bounding box; no homogenization is performed and none is
+claimed.
+*Verification:* `ProgrammableMechanics.AMaterialStateChangesTheStiffnessNotTheGeometry`.
+
+### RES-PGM-025 — Manufacturing constraints, tolerance and wear
+
+A design that is geometrically valid (every saved configuration a physical
+configuration) is checked against the manufacturing constraints the designer
+states: a process from the architected-matter catalog, a minimum feature
+size, a minimum clearance between parts in every configuration; the joint
+tolerance's effect on each component's position (Monte Carlo over the
+configurations, a stated uniform tolerance per joint); the assembly order of
+the joint tree; the material pairs meeting at joints and connections; and the
+wear-sensitive interfaces (moving joints, switchable connections) with the
+cycles of the recorded history. Joint accessibility, assembly feasibility,
+actuator placement, material compatibility and service life are reported not
+assessed (no fatigue or wear model: a cycle count is not a life). The report
+says "yes", "no" or "not assessed" - a valid geometry is not called
+manufacturable without its constraints.
+*Verification:* `ProgrammableMechanics.ManufacturingSeparatesAValidDesignFromAManufacturableOne`.
+
+### RES-PGM-026 — Export of configurations
+
+A configuration is exported as its components' closed, outward, faceted
+solids at their world poses, named "<component>@<configuration>" with their
+kind, material and service in the description (STEP AP214 or STL through the
+existing writer), with the assembly document beside it (components, joints,
+connections, constraints, mechanisms, configurations, the design and geometry
+revisions). What the CAD format does not carry - assembly relationships,
+joint definitions, other configurations, dynamic behaviour, the faceting of
+curved shapes - is listed with the export.
+*Verification:* `ProgrammableMechanics.AConfigurationIsExportedWithItsComponentsAndWhatTheFormatLoses` (closed surfaces with the shapes' volumes).
+
+### RES-PGM-027 — Plane-wave waveguide networks
+
+The acoustic domain computes branched waveguides as plane-wave networks of
+ducts in the frequency domain: each duct is its exact transfer matrix stamped
+as a nodal admittance (Kirchhoff's wide-tube wall losses when enabled), a
+junction has a common pressure and volume velocities that sum to zero (its
+acoustic mass neglected), side Helmholtz resonators are the lumped impedance
+of the existing resonator model without free-field radiation, apertures are
+series orifices (inertance with flanged end corrections reduced by the
+duct's walls, Ingard's interaction factor, and viscous resistance; closed
+when their area is zero, never wider than their duct), terminations are rigid,
+anechoic, open (the unflanged radiation impedance) or stated, and a source is
+a semi-infinite input duct with an incident wave. Every result gives the
+incident, reflected, transmitted, absorbed and wall-lost power with the
+balance's residual, and states the ducts above their first cross mode
+(1.8412 c / (2 pi a), or c / (2 w) for a rectangular duct), where the model
+does not hold.
+*Verification:* `DuctNetwork.AnAnechoicDuctTransmitsEverythingAndAStepReflectsItsShare` (((S1 - S2)/(S1 + S2))^2, 4 S1 S2 / (S1 + S2)^2), `DuctNetwork.AClosedSideBranchStopsItsQuarterWaveFrequency`, `DuctNetwork.AJunctionSplitsThePowerBetweenItsBranches` (1/9 and 4/9), `DuctNetwork.HelmholtzResonatorsAgreeWithTheShuntFormulaAndTheIndependentCellModel` (2 Z_H / (2 Z_H + Z_0); five cells against `manipulators::resonatorDuctTransmission`), `DuctNetwork.AperturesWallLossesAndOpenEndsAreAccounted` (the series orifice in a wall and in a duct; exp(-2 alpha L)), `DuctNetwork.ThePlaneWaveModelStatesItsCutOffAndTheFieldAlongADuct`.
+
+### RES-PGM-028 — Configuration-dependent wave propagation and routing
+
+A configuration's waveguide is assembled from its components: channels are
+ducts (length and cross-section from their parameters or shape), coincident
+channel ends are junctions, an aperture at a junction is a series orifice
+between the channels on its two sides with its open area in that
+configuration, a resonator at a junction is a side resonator (sealed by its
+cover when stowed), and the analysis states its ports (a source, anechoic or
+open ends; every other free end is rigid and listed). A parameter may be
+driven by a joint - value + gain * q, a linear law stated with the parameter:
+a gate's open area, a telescoping neck, an adjustable spacing - so a gate
+that slides across a channel changes both its geometry and the open area the
+waves see, through one mechanism; comparisons name the parameter change and
+its mechanism (schema version 4). Routing is the network's own result: the
+transmission to each port, the reflection, the absorption and the residual
+per frequency, never a logical switch.
+*Verification:* `ProgrammableWaves.TheGatesRouteTheSoundAndTheCoversSwitchTheResonators`, `ProgrammableWaves.ATelescopingNeckRetunesTheResonatorItsJointDrives` (the stop at the lumped resonance of the driven neck length), `ProgrammableWaves.ThePlaneWaveModelStatesItsLimitsAndRefusesWhatItCannotMap`.
+
+### RES-PGM-029 — Reconfiguration comparison of wave behaviour
+
+The configurations of one structure are compared side by side on the same
+ports and frequencies: each response, the band-averaged transmission to each
+port and the reflection, and the port that receives most of the power in the
+band (none when most is reflected or absorbed). One physical structure is
+shown performing different functions through its configurations - direct
+transmission, resonant attenuation, redirection - by computed responses.
+*Verification:* `ProgrammableWaves.TheGatesRouteTheSoundAndTheCoversSwitchTheResonators` (the through port dominant in A, the side port in C, the transmission at the resonance below a tenth of A's in B, residuals below 1e-10).
+
+### RES-PGM-030 — Reconfigurable metamaterial cells and finite-structure validation
+
+A unit cell of a reconfigurable metamaterial is a resonator of the structure
+in a channel's cross-section, repeated at a spacing; its configuration state
+is the structure's (the resonator's joint-driven parameters, its cover). Its
+dispersion per configuration is the Bloch wavenumber of the existing
+transfer-matrix cell (manipulators/ResonatorDuct) with its band gaps, labelled
+an infinite periodic approximation; a sealed resonator leaves a plain duct
+without gaps. The finite structure's transmission (the waveguide network of
+the same configuration) checks the prediction - it is computed, not inferred
+from the cell.
+*Verification:* `ProgrammableWaves.TheCellsDispersionPredictsTheFiniteStructuresStopBand` (a gap holding 1.02 f0 with the resonators open, none sealed; the three-resonator structure transmitting less than a fifth inside the gap than below it).

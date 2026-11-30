@@ -31,7 +31,7 @@ namespace resonant::programmable {
 // The fixed world frame. Joints and connections may attach to it; it is not a component.
 inline constexpr const char* kGround = "ground";
 inline constexpr const char* kFormat = "resonant.programmable-structure";
-inline constexpr int kSchemaVersion = 3;  // 2: constraints, contact allowances, envelope, rest lengths; 3: joint friction
+inline constexpr int kSchemaVersion = 4;  // 2: constraints, allowances, envelope, rest lengths; 3: joint friction; 4: driven parameters
 
 // What a component physically is: the kind tells the analyses which physical model maps it.
 enum class ComponentKind {
@@ -81,10 +81,17 @@ struct MaterialState {
     std::string meaning;      // what physically differs in this state
 };
 
-// A physical parameter of a component with its unit (parsed into SI dimensions).
+// A physical parameter of a component with its unit (parsed into SI dimensions). A parameter
+// may be driven by a joint - a telescoping neck, a sliding gate's open area, an adjustable
+// spacing: its value in a state is value + gain * q(joint) (a linear law, stated with the
+// parameter; gain in the parameter's unit per the joint's unit).
 struct Parameter {
+    Parameter() = default;
+    Parameter(double v, std::string u, std::string j = {}, double g = 0.0) : value(v), unit(std::move(u)), joint(std::move(j)), gain(g) {}
     double value = 0.0;
     std::string unit;
+    std::string joint;   // "" = not driven
+    double gain = 0.0;
 };
 
 struct Component {
@@ -283,6 +290,10 @@ struct Structure {
     // Whether any item or configuration has this id.
     bool usesId(const std::string& id) const;
 };
+
+// The value of a component's parameter in a state (its joint's coordinate applied when it is
+// driven), or `fallback` when the component does not state it.
+double parameterValue(const Component& component, const std::string& key, const ConfigurationState& state, double fallback = 0.0);
 
 std::string toString(ComponentKind kind);
 std::string toString(ShapeKind kind);

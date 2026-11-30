@@ -1053,12 +1053,12 @@ struct Validator {
             else if (it->readout != r.id)
                 issues.add(p, "the calibration '" + r.calibration + "' belongs to the readout '" + it->readout + "'");
         }
-        for (const char* key : {"rate", "duration"})
+        for (const char* key : {"rate", "duration", "referenceFrequency"})
             if (r.sampling.contains(key) && (!r.sampling[key].is_number() || r.sampling[key].get<double>() <= 0.0))
-                issues.add(p + ".sampling", std::string(key) + " is a positive number (Hz, s)");
+                issues.add(p + ".sampling", std::string(key) + " is a positive number (Hz, s, Hz)");
         for (const auto& [key, ignored] : r.sampling.items())
-            if (key != "rate" && key != "duration")
-                issues.add(p + ".sampling", "unknown field '" + key + "' (rate in Hz, duration in s)");
+            if (key != "rate" && key != "duration" && key != "referenceFrequency")
+                issues.add(p + ".sampling", "unknown field '" + key + "' (rate in Hz, duration in s, referenceFrequency in Hz)");
         const PhysicalComputingDevice* dev = deviceAt(r.device, p, "readout");
         if (!dev)
             return;

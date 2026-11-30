@@ -84,6 +84,18 @@ bool Structure::usesId(const std::string& itemId) const
            || constraint(itemId) || std::any_of(sensors.begin(), sensors.end(), [&](const Sensor& x) { return x.id == itemId; });
 }
 
+double parameterValue(const Component& c, const std::string& key, const ConfigurationState& state, double fallback)
+{
+    auto it = c.parameters.find(key);
+    if (it == c.parameters.end())
+        return fallback;
+    const Parameter& p = it->second;
+    if (p.joint.empty())
+        return p.value;
+    auto q = state.joints.find(p.joint);
+    return p.value + p.gain * (q == state.joints.end() ? 0.0 : q->second);
+}
+
 std::string toString(ComponentKind kind) { return toTable(kComponentKinds, kind); }
 std::string toString(ShapeKind kind) { return toTable(kShapeKinds, kind); }
 std::string toString(JointKind kind) { return toTable(kJointKinds, kind); }
