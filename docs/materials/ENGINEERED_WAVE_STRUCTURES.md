@@ -355,6 +355,45 @@ follow; the CUDA backend. Fidelity: reduced-order model coupled to a
 transient spatial model. Valid while the resonator is small against the
 wavelength.
 
+### Waves through a finite structure (`fdtd/StructureExperiment.h`)
+
+`planeWaveResponse` sends a plane-wave pulse onto a finite structure in the
+full-wave solver. The set-up is a duct along x with absorbing ends whose
+rigid side walls stand at the edges of the structure. A rigid wall is a
+mirror: when the cell is mirror-symmetric about those planes the duct is
+equivalent to a structure that repeats without end across it, at normal
+incidence; otherwise it is that structure in a rigid duct. The result says
+which (`mirrorWalls`).
+
+Two runs on the same grid, with and without the structure, give at each
+frequency:
+
+| Quantity | From |
+|---|---|
+| incident | the pulse of the empty duct at the two measuring planes |
+| reflected, `R` | (with) - (empty) in front of the structure, squared ratio to the incident |
+| transmitted, `T` | (with) behind the structure, squared ratio to the incident |
+| remainder | `1 - R - T` |
+
+Each plane's pressure is averaged across the duct, which is the amplitude of
+the plane-wave order. The remainder is not called absorption:
+
+- below the cut-off of the duct's first cross mode, `c / (2 H)`, it is what
+  the structure's materials and resonators absorbed, plus the energy still
+  in the structure when the run ended (`residualEnergyFraction`, with a
+  warning above 0.1 %);
+- above the cut-off the structure can scatter into other orders, which the
+  averages do not contain.
+
+A stop band of a lossless periodic structure shows as `T` near zero with `R`
+near one: reflection, not loss. Its depth grows with the number of cells.
+
+Limits: two dimensions; lattices whose translations lie along x and y; the
+cells per wavelength asked for are never lowered (the run is refused
+instead); the fastest material sets the time step, so a stiff solid makes a
+run long (a nearly rigid inclusion can be given the treatment `rigid`).
+Fidelity: transient spatial model.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has
