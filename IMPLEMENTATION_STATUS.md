@@ -520,6 +520,8 @@ Each capability is reported as fully implemented, implemented with limitations, 
 | Resonant focusing | Missing | not offered: no resonant focusing structure has been validated |
 | Energy audit of full-wave runs: source work, flux through each face of a box, absorption, resonators and stored energy, closing to rounding (RES-META-025) | Tested | fully implemented on the CPU backend, 2D and 3D boxes (verified in 2D); not on the CUDA backend |
 | Energy of a pulse through a finite structure: incident = reflected + transmitted + absorbed + resonators + stored, residual reported; a ledger; the analysis `acoustic.structure-transmission` | Tested | implemented with limitations: the incident energy is taken from the run of the empty duct (stated); normal incidence; momentum and radiation force of the field are not accounted |
+| Focusing measures with written definitions: peak, focal position, spot widths, target integral and mean, reference mean, concentration ratio, gain, operating range; the analysis `acoustic.structure-focusing` (RES-META-026) | Tested | implemented with limitations: 2D maps; circular and rectangular regions; the regions are set in the analysis settings (no interactive placement in the viewport) |
+| Localization: participation ratio and the half-peak region (area, equivalent radius, share, centroid) of any computed density map; defect states of point-defect supercells (frequency, defect-cell share, decay, coupling of neighbouring defects); the full-wave ring-down of local resonances (frequency, decay, quality factor) (RES-META-026) | Tested | implemented with limitations: 2D; point defects of square lattices (one cell emptied); the supercell is the lossless plane-wave Bloch model with a coarse truncation per cell (its convergence reported); the ring-down identifies what its probe sees |
 | Wave redirection: oblique incidence in the focusing experiment, angular spectra of the incident, reflected and transmitted waves with their directions, local energy flow, wavefront and energy-flow directions of Bloch waves (RES-META-024) | Tested | implemented with limitations: 2D; the spectra assume that each line's waves cross it one way; a line of length L resolves directions about lambda / L apart; Bloch directions for two-dimensional lattices, lossless |
 | Waveguiding along line defects: guided bands of a supercell inside the crystal's complete gap, dispersion, group velocity, confinement, parity, coupling of adjacent guides (RES-META-024) | Tested | implemented with limitations: straight rows of square or rectangular crystals; the plane-wave Bloch model (fluids, lossless, upper-bound frequencies, the truncation's convergence reported) |
 | Leakage and propagation loss of guided waves; bent guides | Missing | not modelled: the supercell's cladding is infinite and lossless; a finite crystal with a channel can be computed by the full-wave experiment, but no leakage measure is derived from it |
@@ -815,6 +817,23 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-143..152), 
 | Supervisory selection from a measured condition with uncertainty, latency, hysteresis, dwell, energy budget and safe fallback (RES-PGM-033) | 2 | logic over recorded estimates; drives no hardware |
 | Controller stability across configurations, gain scheduling with a passive fallback (RES-PGM-034) | 2 | the linearized loop only; no control during a transition |
 
+| Information encoding and decoding: amplitude (signed and unsigned, dynamic-range floor), phase (gap between the extremes), frequency (tones resolved in their duration, inside the declared band), pulse-position time encoding (pulse in its slot, its band in the channel's), spatial, multi-channel; round trips; refusals with the reason (RES-PHC-007, -008) | 1 | signal mathematics on the channels' quantities: no physical network acts between the encoder and the decoder at this stage (the backends come with REQ-CHAT-20261128-145); steady carriers only for amplitude and phase; no coherent multi-level (QAM-like) encodings |
+| Symbol decisions with their margin and the error probability the stated noise implies, verified against the noncoherent orthogonal M-ary formula (RES-PHC-009) | 1 | white Gaussian noise; orthogonal tones and non-overlapping slots; intersymbol interference from a network's ringing is not in the formula |
+| The readout chain: first-order bandwidth, sampling with jitter and a phase-reference clock offset, `control::Sensor` (gain error, offset, noise, clipping, quantization, latency), calibration, decoding; the decoded uncertainty from noise, quantization, calibration gain and phase, phase reference and jitter (RES-PHC-010, -012) | 1 | models of sensors acting on simulated or synthetic signals only: measured data enter through the laboratory (REQ-CHAT-20261128-151); no anti-aliasing filter beyond the first-order bandwidth, no 1/f noise, no cross-axis sensitivity, no temperature drift |
+| Calibration of a readout against a known reference signal (gain, phase, offset with their uncertainties) into a new profile; cross-channel ratios with their uncertainty (RES-PHC-011, -012) | 2 | one frequency per calibration; drift is stated by the profile's validity date, not modelled |
+
+## Field-programmable constitutive materials (Prompt 36) — `docs/requirements/fpcm.md`, `docs/architecture/FPCM_ARCHITECTURE.md`
+
+Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), with its category (1 to 5). Stage 1 is the data model and the catalogue: no mechanism is implemented yet (category 3 for each).
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit, dependency map and architecture (RES-FPCM-001, ADR-000279) | 2 | a document; it adds no capability |
+| Field-responsive materials referencing their material, with a mechanism, state variables, controls, parameters with provenance and uncertainty, a transition law, an envelope and a calibration; content revisions (RES-FPCM-002) | 2 | data only; no editor, service or solver reads it yet |
+| Kinds of change and the mechanisms catalogue for every family of Prompt 36 (RES-FPCM-003, -004) | 3 | every mechanism is an interface at this stage, each naming what is missing |
+| Programmable regions with addressable cells, electrodes and control channels; commanded, actual and measured state snapshots bound to the material revision; the project extension fpcm (RES-FPCM-005) | 2 | a regular grid of cells over a rectangular region; schema version 1 |
+| The operating envelope and its four classes (RES-FPCM-006) | 2 | applied to stored values; no solver consults it yet |
+
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
 | Capability | State | Notes |
@@ -869,7 +888,19 @@ prepared, 4 not implemented.
 | Particle encodings: colour, size, opacity by density, direction, trails, display limit (RES-VIS-027) | 1 | density opacity counts neighbours on a uniform bin grid |
 | The instanced particle layer: sphere impostors, discs, points, streaks, trails, GPU-timed draws (RES-VIS-028) | 2 | not yet chosen from the existing panels (Part XIX); performance measured in Part XVI |
 | Particle inspection and ray picking (RES-VIS-029) | 1 | picking tests every particle of the view |
-| Streamlines, LIC, isosurfaces, tensor glyphs, wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-017..032) |
+| Streamlines (RK4, Dormand-Prince 5(4)), seeds, termination reasons, time of flight (RES-VIS-030) | 1 | point location on meshes is brute force |
+| Pathlines and streaklines from a time series of a velocity (RES-VIS-031) | 1 | linear in time between frames |
+| Tracers moved along streamlines by their time of flight (RES-VIS-032) | 1 | steady-flow tracers only |
+| Line integral convolution, static and animated (RES-VIS-033) | 1 | planar fields (volumes on slices); CPU, O(texels x kernel) |
+| Flow lines drawn, coloured by speed or time of flight (RES-VIS-034) | 2 | lines one pixel wide; not yet chosen from the existing panels (Part XIX) |
+| Isosurfaces by marching tetrahedra, several levels, oriented, gradient normals (RES-VIS-035) | 1 | about twice the triangles of marching cubes; never smoothed |
+| Cross-sections and values read on surfaces (RES-VIS-036) | 1 | per-sample uncertainty is not carried onto a cross-section |
+| Isosurfaces drawn, opaque or translucent (RES-VIS-037) | 2 | translucent surfaces are not depth-sorted per triangle; not yet chosen from the existing panels (Part XIX) |
+| Tensor invariants and the deviator norm as named derivations (RES-VIS-038) | 1 | |
+| Tensor glyphs: ellipsoids and principal axes, signs kept (RES-VIS-039) | 1 | repeated principal values: directions masked |
+| Material anisotropy: directional surfaces and Young's modulus (RES-VIS-040) | 1 | |
+| The instanced tensor-glyph layer (RES-VIS-041) | 2 | not yet chosen from the existing panels (Part XIX) |
+| Wave views, structures, analytical views, uncertainty, energy flow, probes, layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-020..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
@@ -878,4 +909,6 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-114..122), 
 | Capability | Category | Notes |
 |---|---|---|
 | The device: nine replaceable stages over the Electric Bell's models, one JSON form, stage replacement by merge patch with refusals by name, parameters by path with the basis of every value, devices and revisions in the project (RES-REH-002, -003, -008) | 1 | one structure kind (`none`) and one layer architecture (`homogeneous`); one cantilever per device |
-| REH-1, the reference device, and what follows from its definition: the incident intensity (active; p_rms^2/(rho c) only for a plane wave), the aperture and its available power, the collector's tuning, fidelity per stage, the control volume (RES-REH-003..007) | 1 | the device's coupled response is not part of this row; the available power is the compact aperture's (k a < 1) |
+| REH-1, the reference device, and what follows from its definition: the incident intensity (active; p_rms^2/(rho c) only for a plane wave), the aperture and its available power, the collector's tuning, fidelity per stage, the control volume (RES-REH-003..007) | 1 | the available power is the compact aperture's (k a < 1) |
+| The coupled response: the incident wave through the collector into the cantilevers, transducers and loads in the frequency domain (two-way; several cantilevers coupled through one cavity), the chain's stages and joins, the ratios with their denominators; frequency responses, coupled natural frequencies and power peaks, load sweeps with a refined optimum, bands of plane-wave noise (RES-REH-009..013, -015, -016) | 1 | reduced-order: the lumped Helmholtz resonator and the cantilevers' first mode, rigid roots, linear loads behind the cavity |
+| The response in time: behind the Helmholtz resonator by the hand bell's cavity chain (one cantilever, linear load), behind a baffle or a housing by the bell's transient with the rectifier into storage (RES-REH-014) | 2 | several cantilevers in one cavity in the frequency domain only; the resistances at the resonator's own resonance in time |

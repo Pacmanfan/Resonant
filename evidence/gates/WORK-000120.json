@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000120",
+ "runs": [
+  {
+   "at": "2026-11-30T06:58:52.093460+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000120",
+   "request": "2026-11-28-3-4-isosurfaces-implement-thre-req-chat-20261128-018.md",
+   "request_id": "REQ-CHAT-20261128-018",
+   "request_fingerprint": "bf58c3492d49eccedbe00b6588a5634eb3bd642700fe4ca0c317ee8e2c5df83f",
+   "request_code_paths": [
+    "src/core/visualization/Isosurfaces.cpp",
+    "src/core/visualization/Isosurfaces.h",
+    "src/render/IsosurfaceMesh.cpp",
+    "src/render/IsosurfaceMesh.h",
+    "tests/app/test_isosurface_render.cpp",
+    "tests/core/test_visualization_isosurfaces.cpp"
+   ],
+   "test_runs": [
+    "20261130T014100-17703",
+    "20261130T015839-165987"
+   ],
+   "evidence": [
+    "VER-000114"
+   ],
+   "head": "eab0392562067f1d13715cbb153ce02573e7272a",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "102 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

@@ -25,7 +25,7 @@
 // follows from the definition alone: the incident intensity (I = p_rms^2 / (rho c) only for a plane
 // progressive wave), the aperture and the most power a compact aperture can take from the wave, the
 // collector's tuning, each stage's fidelity and the control volume. The coupled solution is the
-// next step's (REQ-CHAT-20261128-115).
+// coupling/EnergyHarvesterResponse (REQ-CHAT-20261128-115).
 
 #include "coupling/ElectricBell.h"
 #include "manipulators/Helmholtz.h"
@@ -111,6 +111,10 @@ struct HarvesterDevice {
     std::vector<HarvesterLayerArchitecture> architecture;  // stage 5: one per resonator layer (empty: all homogeneous)
     HarvesterBoundary boundary;                            // stage 9
     std::vector<HarvesterParameterSource> sources;         // the basis of the values (paths not listed: not stated)
+    // Further cantilevers in the Helmholtz cavity's back wall (REQ-CHAT-20261128-115): each with its own layers,
+    // transducer and load; their source and medium are the device's. They are coupled to the first and to each
+    // other through the cavity's air; there is no structural coupling between them.
+    std::vector<ElectricBellSystem> cavityResonators;
 
     Status validate() const;
     nlohmann::json toJson() const;
