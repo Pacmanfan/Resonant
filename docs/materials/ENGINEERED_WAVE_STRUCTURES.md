@@ -696,6 +696,45 @@ Robust optimization (mean, mean plus k sigma, worst case over common
 samples) is that of the optimization framework and reaches these structures
 through the same adapter.
 
+### Display (`fdtd/StructureDisplay.h`)
+
+No second visualization system is built. The results are turned into what
+the application already shows, always from solver values.
+
+| What | How it is shown today |
+|---|---|
+| steady pressure field of a focusing experiment, with and without the structure | `fieldResultOf` gives an acoustic field result (complex pressure at the solver's cell centres); the existing field display shows magnitude, phase, instantaneous pressure and decibels, and the existing field comparison compares the two |
+| band structure, transmission and reflection spectra, effective-property spectra, energy density along and across the focus, gain against frequency | curves of the analyses, plotted by the Functional Structures panel |
+| band gaps, path nodes, inspected mode (field on the cell, shares, parity) | data of the analysis result |
+| engineered against reference, two frequencies, two revisions | `compareMaps`: difference and ratio maps on the same grid, with the largest increase and decrease, means and totals |
+| incident, reflected, transmitted, absorbed, stored energy | a ledger of the accounting framework, for the existing energy-flow view |
+| unit-cell boundaries, regions, inclusions, voids, defects, graded cells, resonators | `structureOutline`: shapes in world coordinates with role, material, treatment and the cell they belong to |
+
+### In the visualization engine (`coupling/EngineeredStructureVisualization.h`)
+
+The same results are datasets of the engine (`visualization/FieldDataset.h`),
+each with its quantity, unit, time character, provenance and assumptions:
+
+| Dataset | What it holds |
+|---|---|
+| `focusPressureDataset` | the steady complex pressure (harmonic, `e^{+j w t}`, peak), wrapped without a copy; with or without the structure |
+| `focusEnergyDataset` | the time-averaged energy density |
+| `focusIntensityDataset` | the time-averaged intensity as a vector field: the engine's glyphs draw it |
+| `focusMaterialDataset` | the material of each cell, by name |
+| `focusPropagationDataset` | `Re(P e^{j w t})` at instants of one period: the animated propagation; its zero contours are the wavefronts |
+| `focusGainDataset` | the energy density over the reference run's, masked where the reference holds no energy |
+| `focusDisplacementTracers` | fluid particles displaced by `grad p / (w^2 rho)`, magnified (by a stated factor) |
+| `blochModeDataset` | a Bloch mode's pressure on its cell |
+
+The tracers are flagged as visualization tracers, not simulated particles,
+and `tracerLegend` gives the words a display shows with them: they show how
+the fluid oscillates; they do not carry or represent the acoustic energy.
+
+Not available, and stated instead of imitated: a band-diagram view with
+shaded gaps and clickable modes; interactive placement of the target region
+in the viewport; linked side-by-side comparison views; a panel that opens a
+focusing experiment's datasets in the viewport by itself.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

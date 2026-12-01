@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-157",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:34-05:00",
+  "created_utc": "2026-11-28T17:40:34+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 5. Spatially Programmable Material Properties\n\nThis is a central capability.\n\nAllow the material's constitutive state to vary spatially.\n\nRepresent local fields such as:\n\n\\[\n\\mathbf C(\\mathbf r,t)\n\\]\n\n\\[\n\\boldsymbol{\\eta}(\\mathbf r,t)\n\\]\n\n\\[\n\\boldsymbol{\\theta}(\\mathbf r,t)\n\\]\n\nwhere these may represent appropriate spatial distributions of stiffness, damping, orientation, or other supported constitutive properties.\n\nThe precise fields must be determined by the material model.\n\nSupport:\n\n- Local stiffness variation.\n- Local anisotropy.\n- Local orientation.\n- Local damping.\n- Local coupling.\n- Graded constitutive response.\n- Discrete addressable regions.\n- Continuously varying property fields.\n- Spatially distributed material-state transitions.\n\nSupport multiple spatial resolutions:\n\n- Individual material cells.\n- Metamaterial unit cells.\n- Mesostructural regions.\n- Functional material regions.\n- Whole-device property distributions.\n\nMaintain consistency between material state, geometry, and numerical discretization.\n\nA property field must not be silently interpolated beyond the validity of its source model.",
+  "file": "requests/inbox/2026-11-28-5-spatially-programmable-mater-req-chat-20261128-157.md",
+  "attachments": [],
+  "context": "Stage 5 of 10 of the second Prompt 36 (REQ-CHAT-20261128-153, field-programmable constitutive materials): Spatially programmable material properties. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "394f4d3d91156501d78e07cc77c17a9617d2f1b5c8c60972ebeb197ff111b82e",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: capability",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is a central capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the material's constitutive state to vary spatially."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support multiple",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiple spatial resolutions:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000151"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:01:21.820396+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000151",
+        "at": "2026-12-01T00:01:21.550659+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "97cbbdd8c2e8b932fb672221843e7220821e796f57c97f10b389dee723feee5c",
+        "test_runs": [
+          "20261130T190104-4045208"
+        ]
+      }
+    ]
+  }
+}

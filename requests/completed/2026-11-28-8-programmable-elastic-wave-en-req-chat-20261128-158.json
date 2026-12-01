@@ -1,0 +1,201 @@
+{
+  "request_id": "REQ-CHAT-20261128-158",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:34-05:00",
+  "created_utc": "2026-11-28T17:40:34+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 8. Programmable Elastic-Wave Engineering\n\nUse the new material architecture to implement a first major application:\n\n**Electrically Programmable Elastic-Wave Structures**\n\nDesign a parameterized structure containing independently addressable material regions.\n\nThe structure should support:\n\n- Controlled local stiffness or effective stiffness.\n- Spatially varying anisotropy.\n- Adjustable prestress.\n- Local electromechanical coupling.\n- Programmable damping where supported.\n- Configurable electrode layouts.\n- Time-dependent electrical control.\n\nUse existing elastic and mechanical wave solvers.\n\nInvestigate how local property changes affect:\n\n- Wave speed.\n- Mechanical impedance.\n- Reflection.\n- Transmission.\n- Refraction.\n- Scattering.\n- Interference.\n- Resonance.\n- Mode shapes.\n- Energy concentration.\n- Energy routing.\n\nDistinguish changes in material properties from changes in geometry and boundary conditions.\n\nDo not assume a change in stiffness necessarily produces a particular focusing effect. Calculate the resulting field.\n\n---\n\n# 9. Programmable Wave Focusing and Routing\n\nImplement the ability to design a material configuration that produces a specified wave-field objective.\n\nSupport objectives such as:\n\n- Focus energy at a specified location.\n- Move a focal point.\n- Create multiple focal regions.\n- Suppress energy in a selected region.\n- Route energy around an obstruction.\n- Create a temporary waveguide.\n- Concentrate energy along a line or surface.\n- Reduce transmission through a selected region.\n- Change the preferred propagation direction.\n\nDefine quantitative objective functions.\n\nExamples include:\n\nFocal concentration:\n\n\\[\nG_f =\n\\frac{\n\\text{energy in target region}\n}{\n\\text{incident energy or defined reference energy}\n}\n\\]\n\nEnergy suppression:\n\n\\[\nS =\n1-\n\\frac{\nE_{\\mathrm{target,configured}}\n}{\nE_{\\mathrm{target,baseline}}\n}\n\\]\n\nThe precise definitions must be appropriate to the simulated system and its energy boundaries.\n\nDo not use undefined or misleading terms such as focusing efficiency.\n\nSupport:\n\n- Target location.\n- Target size.\n- Desired frequency range.\n- Desired bandwidth.\n- Permitted field strength.\n- Material operating limits.\n- Electrical power limits.\n- Switching-time constraints.\n\nThe optimizer must search for physically achievable material-state and control-field configurations.\n\nIt must not directly assign the desired wave field as its solution.",
+  "file": "requests/inbox/2026-11-28-8-programmable-elastic-wave-en-req-chat-20261128-158.md",
+  "attachments": [],
+  "context": "Stage 6 of 10 of the second Prompt 36 (REQ-CHAT-20261128-153, field-programmable constitutive materials): Elastic-wave integration: programmable wave engineering, focusing and routing. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "94b44ce01b76e0f5aecb8a39957609e5a01ab9fd5e4058aa96cd5f208237345d",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the new material architecture to implement a first major application:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design a parameterized structure containing independently addressable material regions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The structure should support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable electrode layouts."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the ability to design a material configuration that produces a specified wave-field objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the ability to design a material configuration that produces a specified wave-field objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the ability to design a material configuration that produces a specified wave-field objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support objectives such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support objectives such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create multiple focal regions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a temporary waveguide."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Define quantitative objective functions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 12
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 16,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000152"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:01:37.900918+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000152",
+        "at": "2026-12-01T00:01:37.564230+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "53147ed422a5901d650b5c47a31a4f2f2cc46d1568ec23bcee12a426d450a9e9",
+        "test_runs": [
+          "20261130T190107-4046743"
+        ]
+      }
+    ]
+  }
+}
