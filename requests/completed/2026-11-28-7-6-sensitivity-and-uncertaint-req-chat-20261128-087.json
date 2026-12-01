@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261128-087",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:05-05:00",
+  "created_utc": "2026-11-28T16:39:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 7.6 Sensitivity and uncertainty\n\nAnalyze sensitivity to:\n\n- Geometry tolerances.\n- Material uncertainty.\n- Frequency variation.\n- Boundary conditions.\n- Damping.\n- Manufacturing variation.\n\nWhere possible, display robust-performance ranges rather than a single ideal result.",
+  "file": "requests/inbox/2026-11-28-7-6-sensitivity-and-uncertaint-req-chat-20261128-087.md",
+  "attachments": [],
+  "context": "Step 14 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Uncertainty and sensitivity analysis. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "effde3dbf3c98e834c48bad87f46fa5b1dc66ec225add6559b2cd6778aced9b2",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: Analyze)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "Analyze",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Analyze sensitivity to:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000146"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:01:25.137126+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000146",
+        "at": "2026-12-01T00:01:23.153395+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1fc659c4e04e5319ce80e4d7decf1c9cb870abd49ffe6262b51b2e8837f9e2d1",
+        "test_runs": [
+          "20261130T190110-4048698"
+        ]
+      }
+    ]
+  }
+}

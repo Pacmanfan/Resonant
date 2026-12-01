@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261128-159",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:34-05:00",
+  "created_utc": "2026-11-28T17:40:34+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 10. Inverse Design and Control-Field Optimization\n\nIntegrate the architecture with existing optimization and inverse-design systems.\n\nAllow an engineer to specify a desired physical outcome and solve for a control configuration.\n\nOptimization variables may include:\n\n- Electrode voltage.\n- Electrode activation.\n- Local control-field distribution.\n- Material-state targets.\n- Orientation fields.\n- Local effective stiffness.\n- Damping.\n- Prestress.\n- Electrode segmentation.\n- Spatial control resolution.\n\nWhere appropriate, solve jointly for electrode design and applied control values.\n\nSupport multiobjective optimization involving:\n\n- Focal concentration.\n- Wave-routing accuracy.\n- Bandwidth.\n- Switching speed.\n- Electrical energy.\n- Material stress.\n- Thermal limits.\n- Robustness.\n- Manufacturing complexity.\n\nThe optimizer must respect the actual material model.\n\nIt must not select a material state that cannot be produced by the specified field and mechanism.\n\nProvide sensitivity analysis and robustness evaluation.",
+  "file": "requests/inbox/2026-11-28-10-inverse-design-and-control--req-chat-20261128-159.md",
+  "attachments": [],
+  "context": "Stage 7 of 10 of the second Prompt 36 (REQ-CHAT-20261128-153, field-programmable constitutive materials): Inverse design and control-field optimization. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "5b8b20cf1521cfbc442f63c62976288d61ba42aead7218f67fb7efed3f64b029",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: Optimization, optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "Optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inverse Design and Control-Field Optimization"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the architecture with existing optimization and inverse-design systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the architecture with existing optimization and inverse-design systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow an engineer to specify a desired physical outcome and solve for a control configuration."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization variables may include:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiobjective optimization involving:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiobjective optimization involving:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide sensitivity analysis and robustness evaluation."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 2,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 10,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000153"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:01:48.643357+00:00",
+    "by": "agent-dev-20261128212938-380e63",
+    "gates": [
+      {
+        "work": "WORK-000153",
+        "at": "2026-12-01T00:01:41.448692+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e22d3af4b4976cc32ec58475b225984f72487e92db12fcf9a801de8b24b8635c",
+        "test_runs": [
+          "20261130T190108-4047758"
+        ]
+      }
+    ]
+  }
+}

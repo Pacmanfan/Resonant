@@ -1,0 +1,33 @@
+{
+ "work": "WORK-000153",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:41.448692+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000153",
+   "request": "2026-11-28-10-inverse-design-and-control--req-chat-20261128-159.md",
+   "request_id": "REQ-CHAT-20261128-159",
+   "request_fingerprint": "e22d3af4b4976cc32ec58475b225984f72487e92db12fcf9a801de8b24b8635c",
+   "request_code_paths": [
+    "src/core/coupling/FpcmOptimization.cpp",
+    "src/core/coupling/FpcmOptimization.h",
+    "src/core/coupling/OptimizationRegistry.cpp",
+    "tests/core/test_fpcm_optimization.cpp"
+   ],
+   "test_runs": [
+    "20261130T190108-4047758"
+   ],
+   "evidence": [
+    "VER-000161"
+   ],
+   "head": "35c7f88801c7542ebb080375368dd672b13ad5ae",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "19 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

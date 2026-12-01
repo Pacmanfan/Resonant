@@ -561,6 +561,36 @@ R opIntegrate(const Item& in, ProcessingStep step)
     return out;
 }
 
+R opFrequencyRange(const Item& in, ProcessingStep step)
+{
+    if (in.record.kind != MeasurementKind::Spectrum && in.record.kind != MeasurementKind::PowerSpectrum && in.record.kind != MeasurementKind::TransferFunction)
+        return R::failure("frequency-range needs a spectrum, a power spectrum or a transfer function");
+    const double lo = step.parameters.value("lowHz", 0.0), hi = step.parameters.value("highHz", 0.0);
+    if (!(lo >= 0.0) || !(hi > lo))
+        return R::failure("frequency-range needs 0 <= lowHz < highHz");
+    const MeasurementData& a = in.data;
+    const bool aux = a.auxiliary.size() == a.axis.size();
+    Item out;
+    for (size_t k = 0; k < a.axis.size(); ++k) {
+        if (a.axis[k] < lo || a.axis[k] > hi)
+            continue;
+        out.data.axis.push_back(a.axis[k]);
+        if (a.isComplex())
+            out.data.complex.push_back(a.complex[k]);
+        else
+            out.data.real.push_back(a.real[k]);
+        if (aux)
+            out.data.auxiliary.push_back(a.auxiliary[k]);
+    }
+    if (out.data.axis.empty())
+        return R::failure("frequency-range: no point of '" + in.record.id + "' lies between " + num(lo) + " and " + num(hi) + " Hz");
+    step.description = "kept the " + std::to_string(out.data.axis.size()) + " of " + std::to_string(a.axis.size()) + " points from " + num(lo) + " to " +
+                       num(hi) + " Hz; their values are unchanged";
+    out.record = derived({&in}, step, in.record.kind, DataCategory::Processed);
+    out.record.shape = {out.data.size()};
+    return out;
+}
+
 R opScale(const Item& in, ProcessingStep step)
 {
     const double factor = step.parameters.value("factor", 0.0);
@@ -597,7 +627,8 @@ bool takesReference(const std::string& op)
 std::vector<std::string> processingOperations()
 {
     return {"segment", "calibrate", "spectrum", "psd", "transfer-function", "impulse-response", "filter", "decimate", "resample",
-            "cross-correlation", "autocorrelation", "delay", "rms", "tone", "average", "integrate-frequency", "scale"};
+            "cross-correlation", "autocorrelation", "delay", "rms", "tone", "average", "integrate-frequency", "scale",
+            "frequency-range"};
 }
 
 std::string derivedId(const std::vector<std::string>& sourceIds, const ProcessingStep& step)
@@ -664,6 +695,8 @@ Result<ProcessingItem> runStep(const ProcessingStep& step, const std::vector<con
         return opIntegrate(in, step);
     if (op == "scale")
         return opScale(in, step);
+    if (op == "frequency-range")
+        return opFrequencyRange(in, step);
     return R::failure("unknown processing operation '" + op + "'");
 }
 

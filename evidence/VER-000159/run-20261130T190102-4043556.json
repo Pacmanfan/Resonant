@@ -1,0 +1,344 @@
+{
+ "run_id": "20261130T190102-4043556",
+ "runner_version": 2,
+ "started_at": "2026-12-01T00:01:03.128141+00:00",
+ "wall_seconds": 1.0,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.md",
+ "changed": [
+  "DECISIONS.md",
+  "IMPLEMENTATION_STATUS.md",
+  "docs/README.md",
+  "docs/architecture/DISTRIBUTED_ARCHITECTURE.md",
+  "docs/decisions/ADR-000283-distributed-network-operator.md",
+  "docs/decisions/DECISIONS.md",
+  "docs/decisions/decisions.txt",
+  "docs/physics/DISTRIBUTED_NETWORK.md",
+  "docs/requirements/distributed_physical_systems.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.json",
+  "requests/inbox/2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.md",
+  "requests/processing/2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.json",
+  "requests/processing/2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.md",
+  "src/core/coupling/DistributedFullWave.cpp",
+  "src/core/coupling/DistributedFullWave.h",
+  "src/core/coupling/DistributedNetwork.cpp",
+  "src/core/coupling/DistributedNetwork.h",
+  "src/core/distributed/DistributedSystem.cpp",
+  "src/core/distributed/DistributedSystem.h",
+  "tests/core/test_distributed_architecture.cpp",
+  "tests/core/test_distributed_network.cpp",
+  "tests/core/test_reference_results.cpp",
+  "work/active/WORK-000160-distributed-physical-systems-the-network.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+ "describe": "e299681",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 12,
+  "diff_sha256": "9aa1a9fc5f4a09305900ce61a28af6774b69314c09c1158c6778cc7a2263783c",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "0e0ab746f0f0abf58887306266a331c46c423c5572e312c655db89a176c6dd96",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/harness/build/debug",
+ "jobs": 8,
+ "host": "dev",
+ "request": "2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.md",
+ "request_fingerprint": "e0ed4dab8896375c13bcb7891971b1ee713e5f1b5d122f1cd78ebe9a8d86c88f",
+ "request_code_paths": [
+  "src/core/coupling/DistributedFullWave.cpp",
+  "src/core/coupling/DistributedFullWave.h",
+  "src/core/coupling/DistributedNetwork.cpp",
+  "src/core/coupling/DistributedNetwork.h",
+  "src/core/distributed/DistributedSystem.cpp",
+  "src/core/distributed/DistributedSystem.h",
+  "tests/core/test_distributed_architecture.cpp",
+  "tests/core/test_distributed_network.cpp",
+  "tests/core/test_reference_results.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.1157316209282726,
+   "wall": 0.1157316209282726,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.9669645288959146,
+   "wall": 0.9669645288959146,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000160"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.215630377875641,
+   "wall": 0.215630377875641,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000160"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.11502035008743405,
+   "wall": 0.11502035008743405,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000160"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 3,
+   "statuses": [
+    "CACHED",
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000160"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 2,
+   "statuses": [
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/harness/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui-demos",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/harness/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)"
+   ],
+   "reasons": [
+    "input src/core/coupling/DistributedFullWave.cpp (+5)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-4043556/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 0.97,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-4043556/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.22,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-4043556/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.12,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-02-4043556/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit[1/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[2/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[3/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[1/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[2/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T122742-634299 (2026-11-30T17:32:14)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}

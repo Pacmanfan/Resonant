@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-151",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:06-05:00",
+  "created_utc": "2026-11-28T17:31:06+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 17. Experimental Validation\n\nExtend the Experimental Laboratory to support physical computing experiments.\n\nA suitable experimental workflow should include:\n\n- Physical network identification.\n- Excitation signal definition.\n- Sensor configuration.\n- Calibration.\n- Measurement acquisition.\n- Transfer-function estimation.\n- Input/output comparison.\n- Repeatability assessment.\n- Uncertainty estimation.\n- Model calibration.\n- Independent validation.\n\nSupport imported measurement data where acquisition hardware is unavailable.\n\nPreserve original measurement files.\n\nCalibration must not silently modify source data.\n\nIndependent validation must use measurements not consumed during model fitting.\n\nProvide explicit labels for:\n\n- Synthetic data.\n- Simulated data.\n- Imported experimental data.\n- Live experimental data.\n- Calibrated model results.\n- Independently validated results.\n\nDo not make the availability of hardware a prerequisite for completing the software architecture.",
+  "file": "requests/inbox/2026-11-28-17-experimental-validation-ext-req-chat-20261128-151.md",
+  "attachments": [],
+  "context": "Stage 9 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): Experimental Laboratory integration. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "b46430b2d05fad2fd188059c488e682edd1bae5abf3f2e17bbfb71674622f2bd",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the Experimental Laboratory to support physical computing experiments."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A suitable experimental workflow should include:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support imported measurement data where acquisition hardware is unavailable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Independent validation must use measurements not consumed during model fitting."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide explicit labels for:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000156"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:02:54.709914+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000156",
+        "at": "2026-12-01T00:02:44.378853+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5de36ad7b7202e651341324502c7e21018ceb588f086efa017386ca8b978a8e4",
+        "test_runs": [
+          "20261130T190053-4040212"
+        ]
+      }
+    ]
+  }
+}

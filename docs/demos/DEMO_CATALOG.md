@@ -24,6 +24,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
 | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | `examples/adaptive/ars-1.resonant` | 22 | 8 |
+| R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
 
 ## A. Resonant overview
 
@@ -134,3 +135,17 @@ From a fixed resonator to one that follows its environment, in ten scenes on the
 - **Calculated:** Frequency and amplitude sweeps of the nonlinear resonator, REH-1A under a drift, the tracker's estimates, the retuning loop with its control energy, and ARS-1's four cases (fixed, passive nonlinear, actively tuned, adaptive coupled array) with the answers built from their numbers.
 - **Assumptions:** Lumped models of the existing cantilever harvester; the acoustic stage is not modelled (the base acceleration is given); an idealized stiffness actuator unless a mechanism is named; peak stress is not computed; nothing measured, not experimentally validated.
 - **Measured in a run:** nothing is measured; the ARS-1 result with its configuration and seed is written into the run folder.
+
+## R. Computing With Waves
+
+Physical information processing in RAPN-1, a network of four Helmholtz resonators, in the twelve
+stages of a computation: the problem, the network in the 3D view, the encoded inputs, the
+full-wave field of the network's own geometry played in the viewport in step with the lumped
+network's cavity pressures, a configuration change that moves the band, measurement through
+modelled microphones, decoding, the digital reference, accuracy and uncertainty, and the
+interpretation. Details and limitations: `docs/computing/DEMO_R.md`.
+
+- **Problem:** Can a resonant acoustic network perform a band filter and a cancellation, and how well?
+- **Calculated:** The encoding, the lumped network's response, the FDTD field of the network's geometry, the readout's measurement and the decoding, the digital references, the RAPN-1 study.
+- **Assumptions:** Lumped acoustics for the computation; linear inviscid full-wave acoustics, staircased walls, for the field; modelled microphones; illustrative dimensions.
+- **Measured in a run:** nothing is measured; RAPN-1 has not been built. Without a CUDA device the full-wave runs are the recorded runs of the same configurations, labelled so.

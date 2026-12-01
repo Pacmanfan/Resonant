@@ -1,6 +1,10 @@
 #include "coupling/MatterAdapter.h"
 
 #include "coupling/MatterAnalyses.h"
+#include "coupling/MatterMicrostructure.h"
+#include "matter/ArchitectureElements.h"
+#include "matter/Families.h"
+#include "matter/Manufacturability.h"
 #include "matter/Manufacturing.h"
 #include "matter/MatterArchitecture.h"
 #include "optimization/Persistence.h"
@@ -88,22 +92,87 @@ public:
                 if (std::find(e.warnings.begin(), e.warnings.end(), wv.get<std::string>()) == e.warnings.end())
                     e.warnings.push_back(wv.get<std::string>());
         }
-        const matter::ManufacturingCheck mc = matter::checkManufacturing(*a, residualOf(*a, project.value()->materials));
-        e.quantities["manufacturing.violations"] = static_cast<double>(mc.violations.size());
-        e.quantities["manufacturing.feasible"] = mc.status == "feasible" ? 1.0 : 0.0;
+        // The cells: the solid fraction from the family's geometry, effective properties from the voxelized cell.
+        for (const json& cell : configuration_.value("cells", json::array())) {
+            const std::string id = cell.value("feature", std::string());
+            const matter::Feature* f = a->feature(id);
+            if (!f) {
+                e.status = opt::Evaluation::Status::InvalidDesign;
+                e.message = "the architecture has no feature '" + id + "'";
+                return e;
+            }
+            auto density = matter::familyDensityOf(*f);
+            if (!density) {
+                e.status = opt::Evaluation::Status::InvalidDesign;
+                e.message = id + ": " + density.message();
+                return e;
+            }
+            const std::string base = "cell." + id + ".";
+            e.quantities[base + "relativeDensity"] = density.value().value;
+            json cellDetails{{"relativeDensity", density.value().value}, {"method", density.value().method}};
+            for (const json& property : cell.value("properties", json::array())) {
+                // Partly filled voxels: the property follows a dimension continuously, which a search needs.
+                json options{{"feature", id}, {"property", property}, {"voxels", cell.value("voxels", 12)}, {"partialVolumes", true}};
+                if (cell.contains("voidConductivity"))
+                    options["voidConductivity"] = cell["voidConductivity"];
+                auto h = homogenizeMicrostructure(*a, *project.value(), options);
+                if (!h) {
+                    e.status = opt::Evaluation::Status::InvalidDesign;
+                    e.message = id + " (" + property.get<std::string>() + "): " + h.message();
+                    return e;
+                }
+                if (property == "elastic") {
+                    const json& d = h.value()["derivation"];
+                    for (const char* key : {"E1", "E2", "E3", "G12"})
+                        e.quantities[base + key] = d["engineeringConstants"][key].get<double>();
+                    for (const json& prop : d["properties"])
+                        if (prop["key"] == "density")
+                            e.quantities[base + "density"] = prop["value"].get<double>();
+                    cellDetails["elastic"] = {{"symmetry", d["symmetry"]["class"]}, {"reliable", d["reliable"]}, {"resolved", d["resolution"]["resolved"]}};
+                    if (!d["reliable"].get<bool>())
+                        e.warnings.push_back("the elastic homogenization of '" + id + "' is not marked reliable at " + std::to_string(cell.value("voxels", 12)) +
+                                             " voxels per cell: its values rank designs, they are not converged");
+                } else {
+                    const json& t = h.value()["tensor"];
+                    e.quantities[base + "k11"] = t[0][0].get<double>();
+                    e.quantities[base + "k22"] = t[1][1].get<double>();
+                    e.quantities[base + "k33"] = t[2][2].get<double>();
+                    cellDetails["thermal"] = {{"reliable", h.value()["reliable"]}};
+                }
+            }
+            details["cells"][id] = cellDetails;
+        }
+        // Manufacturing: the internal geometry and the layers together (RES-FAM-049).
+        const matter::ManufacturabilityReport report = matter::manufacturabilityReport(*a, residualOf(*a, project.value()->materials));
+        const matter::ManufacturingCheck& mc = report.layers;
+        const int violated = report.count("", "violated");
+        e.quantities["manufacturing.violations"] = static_cast<double>(violated);
+        e.quantities["manufacturing.unassessed"] = static_cast<double>(report.count("", "not-assessed"));
+        e.quantities["manufacturing.feasible"] = report.status == "feasible" ? 1.0 : 0.0;
         if (mc.residualStressMargin && std::isfinite(*mc.residualStressMargin))
             e.quantities["manufacturing.residualStressMargin"] = *mc.residualStressMargin;
         if (mc.interfaceMargin && std::isfinite(*mc.interfaceMargin))
             e.quantities["manufacturing.interfaceMargin"] = *mc.interfaceMargin;
         details["manufacturing"] = mc.toJson();
-        if (manufacturingMode() == "report" && !mc.violations.empty())
-            e.warnings.push_back("manufacturing constraints are reported, not enforced (mode 'report'): this design violates " +
-                                 std::to_string(mc.violations.size()) + " of them, first: " + mc.violations.front().message);
+        if (!architecture_.features.empty())
+            details["manufacturability"] = report.toJson();
+        if (manufacturingMode() == "report" && violated > 0) {
+            std::string first;
+            for (const auto& f : report.findings)
+                if (f.status == "violated") {
+                    first = f.message;
+                    break;
+                }
+            e.warnings.push_back("manufacturing constraints are reported, not enforced (mode 'report'): this design violates " + std::to_string(violated) +
+                                 " of them, first: " + first);
+        }
         e.model.modelId = "matter.analyses";
         e.model.modelName = "Architecture analyses";
         e.model.version = "1";
         e.model.fidelity = opt::Fidelity::Analytical;
         e.model.assumptions = {"the stack analyses' own assumptions (lamination theory, the lumped cantilever, series conduction, the layered solver)"};
+        if (!configuration_.value("cells", json::array()).empty())
+            e.model.assumptions.push_back("cells homogenized on a voxel model of the stated resolution, periodic: effective properties, valid where scales separate");
         e.model.adapterId = kMatterAdapterId;
         e.model.adapterVersion = "1";
         e.model.snapshotKey = snapshotKey();
@@ -154,6 +223,71 @@ protected:
             if (!r || index < 0 || index >= static_cast<long>(choices.size()))
                 return fail("not a material choice of the region");
             r->materialId = choices[static_cast<size_t>(index)].get<std::string>();
+        } else if (parts.size() >= 4 && parts[1] == "feature") {
+            matter::Feature* f = nullptr;
+            for (auto& candidate : a->features)
+                if (candidate.id == parts[2])
+                    f = &candidate;
+            if (!f)
+                return fail("no such feature");
+            if (parts.size() == 5 && parts[3] == "dimension") {
+                auto it = f->dimensions.find(parts[4]);
+                if (it == f->dimensions.end())
+                    return fail("the feature has no such dimension");
+                if (!(value > 0.0))
+                    return fail("a dimension must be positive");
+                it->second.value = value;
+            } else if (parts.size() == 4 && parts[3] == "relativeDensity") {
+                const matter::Family* family = matter::findFamily(f->family);
+                if (!family)
+                    return fail("the feature names no family whose geometry gives a density");
+                const std::string thin = family->topology == "strut" ? "strutDiameter" : "wallThickness";
+                matter::FamilyParameters parameters;
+                for (const auto& [name, v] : f->dimensions)
+                    parameters[name] = v.value;
+                auto size = matter::parameterForDensity(*family, parameters, thin, value);
+                if (!size)
+                    return fail(size.message());
+                f->dimensions[thin].value = size.value();
+                if (f->dimensions[thin].unit.empty())
+                    f->dimensions[thin].unit = "m";
+            } else if (parts.size() == 4 && parts[3] == "family") {
+                const json choices = configuration_.value("familyChoices", json::object()).value(parts[2], json::array());
+                const long index = std::lround(value);
+                if (index < 0 || index >= static_cast<long>(choices.size()))
+                    return fail("not a family choice of the feature");
+                const matter::Family* family = matter::findFamily(choices[static_cast<size_t>(index)].get<std::string>());
+                if (!family)
+                    return fail("not an architectural family");
+                // The thin dimension keeps its value under the name the new topology uses.
+                const std::string was = f->shape == "strut-network" ? "strutDiameter" : "wallThickness";
+                const std::string now = family->topology == "strut" ? "strutDiameter" : "wallThickness";
+                if (was != now && f->dimensions.count(was)) {
+                    f->dimensions[now] = f->dimensions[was];
+                    f->dimensions.erase(was);
+                }
+                f->family = family->id;
+                f->shape = family->topology == "strut" ? "strut-network" : "sheet-network";
+            } else {
+                return fail("unknown feature quantity");
+            }
+        } else if (parts.size() == 5 && parts[1] == "region" && parts[3] == "fraction") {
+            matter::FunctionalRegion* r = a->region(parts[2]);
+            if (!r || r->composition.constituents.size() != 2)
+                return fail("the fraction of a constituent is a variable of a region with two constituents");
+            if (!(value >= 0.0 && value <= 1.0))
+                return fail("a fraction lies between 0 and 1");
+            bool found = false;
+            for (auto& c : r->composition.constituents) {
+                if (c.id == parts[4]) {
+                    c.fraction = value;
+                    found = true;
+                } else {
+                    c.fraction = 1.0 - value;
+                }
+            }
+            if (!found)
+                return fail("the region has no such constituent");
         } else if (parts.size() == 4 && parts[1] == "field" && parts[3] == "exponent") {
             auto it = std::find_if(a->materialFields.begin(), a->materialFields.end(), [&](const auto& f) { return f.id == parts[2]; });
             if (it == a->materialFields.end())
@@ -302,6 +436,93 @@ private:
             g.group = "fields";
             offer(g);
         }
+        // The internal geometry (RES-FAM-050): dimensions, the solid fraction and the topology of features.
+        for (const auto& f : architecture_.features) {
+            const std::string base = std::string(kPrefix) + "feature/" + f.id + "/";
+            for (const auto& [key, v] : f.dimensions) {
+                opt::DesignVariable d;
+                d.id = f.id + "." + key;
+                d.label = key + " of " + f.id;
+                d.binding = base + "dimension/" + key;
+                d.unit = "m";
+                d.role = opt::VariableRole::Dimension;
+                d.initial = v.value;
+                d.lower = 0.25 * v.value;
+                d.upper = 4.0 * v.value;
+                d.group = "features";
+                offer(d);
+            }
+            if (const matter::Family* family = matter::findFamily(f.family); family && family->topology != "implicit") {
+                if (auto density = matter::familyDensityOf(f)) {
+                    opt::DesignVariable rho;
+                    rho.id = f.id + ".relativeDensity";
+                    rho.label = "Solid fraction of " + f.id;
+                    rho.binding = base + "relativeDensity";
+                    rho.unit = "";
+                    rho.role = opt::VariableRole::Dimension;
+                    rho.initial = density.value().value;
+                    rho.lower = std::max(0.01, 0.25 * density.value().value);
+                    rho.upper = std::min(0.6, 4.0 * density.value().value);
+                    rho.group = "features";
+                    // Offered only when asked for: it and the thin dimension are one degree of freedom.
+                    if (std::find(wanted.begin(), wanted.end(), rho.binding) != wanted.end())
+                        c.variables.push_back(rho);
+                }
+            }
+        }
+        const json familyChoices = configuration_.value("familyChoices", json::object());
+        for (const auto& [feature, list] : familyChoices.items()) {
+            const matter::Feature* f = architecture_.feature(feature);
+            if (!f || !list.is_array() || list.empty())
+                continue;
+            opt::DesignVariable t;
+            t.id = feature + ".family";
+            t.label = "Unit-cell topology of " + feature;
+            t.binding = std::string(kPrefix) + "feature/" + feature + "/family";
+            t.kind = opt::VariableKind::Categorical;
+            t.role = opt::VariableRole::Layout;
+            for (const json& id : list)
+                t.choices.push_back(id.get<std::string>());
+            t.lower = 0.0;
+            t.upper = static_cast<double>(t.choices.size() - 1);
+            const auto it = std::find(t.choices.begin(), t.choices.end(), f->family);
+            t.initial = it == t.choices.end() ? 0.0 : static_cast<double>(it - t.choices.begin());
+            t.group = "features";
+            offer(t);
+        }
+        for (const auto& r : architecture_.regions)
+            if (r.composition.constituents.size() == 2) {
+                const auto& first = r.composition.constituents.front();
+                opt::DesignVariable x;
+                x.id = r.id + ".fraction." + first.id;
+                x.label = "Fraction of " + first.id + " in " + r.id;
+                x.binding = std::string(kPrefix) + "region/" + r.id + "/fraction/" + first.id;
+                x.unit = "";
+                x.role = opt::VariableRole::MaterialParameter;
+                x.initial = first.fraction;
+                x.lower = 0.0;
+                x.upper = 1.0;
+                x.group = "compositions";
+                if (std::find(wanted.begin(), wanted.end(), x.binding) != wanted.end())
+                    c.variables.push_back(x);
+            }
+        for (const json& cell : configuration_.value("cells", json::array())) {
+            const std::string id = cell.value("feature", std::string());
+            const std::string base = "cell." + id + ".";
+            c.quantities.push_back({base + "relativeDensity", "Solid fraction of " + id, "", "the family's geometry: exact closed form or counted on the cell", {}, {}, false});
+            for (const json& property : cell.value("properties", json::array())) {
+                if (property == "elastic") {
+                    for (const char* key : {"E1", "E2", "E3", "G12"})
+                        c.quantities.push_back({base + key, std::string(key) + " of the cell " + id, "Pa",
+                                                "an engineering constant of the effective stiffness (periodic elastic homogenization of the voxelized cell)", {}, {}, false});
+                    c.quantities.push_back({base + "density", "Effective density of " + id, "kg/m^3", "the volume average of the phases' densities", {}, {}, false});
+                } else if (property == "thermal") {
+                    for (const char* key : {"k11", "k22", "k33"})
+                        c.quantities.push_back({base + key, std::string(key) + " of the cell " + id, "W/(m K)",
+                                                "a component of the effective conductivity (periodic potential homogenization of the voxelized cell)", {}, {}, false});
+                }
+            }
+        }
         const json choices = configuration_.value("materialChoices", json::object());
         for (const auto& [region, list] : choices.items()) {
             const matter::FunctionalRegion* r = architecture_.region(region);
@@ -327,7 +548,10 @@ private:
             for (const auto& q : metrics)
                 c.quantities.push_back({analysis + "." + q.key, q.label, q.unit, q.definition, {}, {}, false});
         }
-        c.quantities.push_back({"manufacturing.violations", "Manufacturing violations", "", "the number of violated process constraints", {}, {}, false});
+        c.quantities.push_back({"manufacturing.violations", "Manufacturing violations", "",
+                                "the number of violated answers of the manufacturability report (internal geometry and layers)", {}, {}, false});
+        c.quantities.push_back({"manufacturing.unassessed", "Manufacturing questions not assessed", "",
+                                "the number of questions the process descriptions do not answer", {}, {}, false});
         c.quantities.push_back({"manufacturing.feasible", "Manufacturable (1) or not", "", "1 when the stated constraints hold and nothing is unassessed", {}, {}, false});
         c.quantities.push_back({"manufacturing.residualStressMargin", "Residual-stress margin", "1",
                                 "the smallest process limit / |built-in stress| over the interfaces (above 1 holds); absent when not assessed", {}, {}, false});
@@ -370,10 +594,21 @@ Result<std::shared_ptr<const opt::DesignEvaluator>> bindMatterAdapter(const json
     const matter::Architecture* a = w.value().find(configuration.value("architecture", std::string()));
     if (!a)
         return R::failure("the project has no architecture '" + configuration.value("architecture", std::string()) + "'");
-    if (!a->stack(configuration.value("stack", std::string())))
-        return R::failure("the architecture has no stack '" + configuration.value("stack", std::string()) + "'");
-    if (configuration.value("analyses", json::array()).empty())
-        return R::failure("the configuration names no analysis");
+    const bool cells = !configuration.value("cells", json::array()).empty();
+    if (!cells || configuration.contains("stack")) {
+        if (!a->stack(configuration.value("stack", std::string())))
+            return R::failure("the architecture has no stack '" + configuration.value("stack", std::string()) + "'");
+    }
+    if (!cells && configuration.value("analyses", json::array()).empty())
+        return R::failure("the configuration names no analysis and no cell");
+    for (const json& cell : configuration.value("cells", json::array())) {
+        const matter::Feature* f = a->feature(cell.value("feature", std::string()));
+        if (!f)
+            return R::failure("the architecture has no feature '" + cell.value("feature", std::string()) + "'");
+        for (const json& property : cell.value("properties", json::array()))
+            if (property != "elastic" && property != "thermal")
+                return R::failure("a cell's properties are elastic or thermal");
+    }
     const std::string mode = configuration.value("manufacturing", std::string("constrain"));
     if (mode == "ignore")
         return R::failure("the manufacturing mode 'ignore' would relax the stated process constraints silently: use 'report' to evaluate "
@@ -400,6 +635,40 @@ std::vector<opt::UncertainParameter> manufacturingTolerances(const matter::Archi
         u.relative = true;
         u.truncate = 3.0;
         u.source = t.source;
+        out.push_back(u);
+    }
+    return out;
+}
+
+std::vector<opt::UncertainParameter> featureTolerances(const matter::Architecture& a)
+{
+    std::vector<opt::UncertainParameter> out;
+    for (const auto& f : a.features) {
+        const matter::FunctionalRegion* r = a.region(f.region);
+        const matter::Process* p = r && !r->process.empty() ? a.process(r->process) : nullptr;
+        if (!p)
+            continue;
+        const std::string key = f.shape == "strut-network" ? "strutDiameter" : f.shape == "sheet-network" ? "wallThickness" : std::string();
+        if (key.empty() || !f.dimensions.count(key))
+            continue;
+        opt::UncertainParameter u;
+        u.binding = std::string(kPrefix) + "feature/" + f.id + "/dimension/" + key;
+        u.label = key + " of " + f.id + " as made";
+        const std::string source = p->constraints.contains("source") && p->constraints["source"].is_string() ? ", " + p->constraints["source"].get<std::string>() : std::string();
+        if (p->constraints.contains("dimensionalTolerance") && p->constraints["dimensionalTolerance"].is_number()) {
+            u.distribution = opt::Distribution::Uniform;
+            u.width = p->constraints["dimensionalTolerance"].get<double>();
+            u.relative = false;
+            u.source = "the dimensional tolerance of " + p->name + source;
+        } else if (p->constraints.contains("repeatability") && p->constraints["repeatability"].is_number()) {
+            u.distribution = opt::Distribution::Normal;
+            u.width = p->constraints["repeatability"].get<double>();
+            u.relative = true;
+            u.truncate = 3.0;
+            u.source = "the repeatability of " + p->name + source;
+        } else {
+            continue;  // no tolerance is invented
+        }
         out.push_back(u);
     }
     return out;

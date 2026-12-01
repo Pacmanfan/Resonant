@@ -1,0 +1,555 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-r-computing-with-waves",
+ "sequenceVersion": "1",
+ "name": "R. Computing With Waves",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open RAPN-1, the reference design of physical computing",
+   "params": {
+    "path": "examples/computing/rapn-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Can a few small cavities of air compute? This demonstration follows a calculation through a design of four coupled Helmholtz resonators, the reference network of this application."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Physical Computing Studio",
+   "params": {
+    "panel": "computing",
+    "docks": [
+     "computing"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "problem",
+   "action": "pause",
+   "description": "1. The computational problem",
+   "params": {
+    "text": "The task: pass a band from mouth 1 to cavity 2, cancel a second input at mouth 4 against the first in cavity 2, and report the resonances three cavities show. Each has a digital answer; the question is whether the physics gives it, and how well."
+   },
+   "timeoutSeconds": 60,
+   "narration": "The problem first: three operations whose digital answers we know. The physics must produce them, and we must be able to say how well it does.",
+   "caption": {
+    "text": "The task is the design's: its operations, their inputs and outputs and their stated precision.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "network",
+   "action": "camera",
+   "description": "2. The physical network",
+   "params": {
+    "preset": "frame-all",
+    "yaw": -35,
+    "pitch": 35
+   },
+   "timeoutSeconds": 30,
+   "narration": "Four cavities joined by three narrow necks. Cavities one and four open through their own necks in a flat face, where loudspeakers drive them; microphones read cavities one, two and three."
+  },
+  {
+   "id": "face",
+   "action": "camera",
+   "description": "The face with the two mouths",
+   "params": {
+    "preset": "top"
+   },
+   "timeoutSeconds": 30,
+   "narration": "Seen from the face: the two mouths. A plug can close the neck to cavity three; a sleeve can lengthen the neck to cavity two."
+  },
+  {
+   "id": "topology",
+   "action": "run",
+   "description": "The network as the model sees it: inertances and compliances",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "topology",
+     "configuration": "A"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "In the model, every neck is a mass of air and every cavity a spring. The panel lists the network the design gives.",
+   "caption": {
+    "text": "Illustrative dimensions: RAPN-1 is a design. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "inputs",
+   "action": "run",
+   "description": "3. The input information: two numbers as two tones",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "operation",
+     "operation": "cancel",
+     "configuration": "A",
+     "inputs": {
+      "a": [
+       0.5
+      ],
+      "b": [
+       0.5
+      ]
+     },
+     "output": "p2"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The input information: two numbers, a and b, each encoded as the amplitude of a tone, one at mouth one and one at mouth four.",
+   "caption": {
+    "text": "Calculated in this run: the encoding, the network's response and the digital reference. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "weights",
+   "action": "show",
+   "description": "Requested and realized weights",
+   "params": {
+    "panel": "computing",
+    "view": "weights"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The operation asks cavity two for a minus b. These are the weights it asks for, and the weights the network realizes at this frequency."
+  },
+  {
+   "id": "hide",
+   "action": "project-action",
+   "description": "Hide the drawn network so that the field planes inside it can be seen",
+   "params": {
+    "id": "computing.network-visibility",
+    "params": {
+     "design": "rapn-1",
+     "visible": false
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "excite",
+   "action": "run",
+   "description": "4. Wave excitation: the network's own geometry in the full-wave solver",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "full-wave",
+     "drive": "m1",
+     "cellSize": 0.002,
+     "duration": 0.05,
+     "waveform": "ricker",
+     "frequency": 350.0,
+     "frames": 100,
+     "frameStride": 2,
+     "backend": "fastest",
+     "configuration": "A",
+     "recorded": "data/rapn-1-full-wave-A.json"
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "Now the network's own geometry in the full-wave solver: every cell of air, every rigid wall. A short pulse leaves a source just above mouth one.",
+   "caption": {
+    "text": "Computed in this run by the acoustic FDTD solver on 2 mm cells; on a machine without a CUDA device, the recorded run of the same configuration is used and the Studio says so. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "pulse",
+   "action": "show",
+   "description": "The pulse leaves the source",
+   "params": {
+    "panel": "computing",
+    "plane": "mouths",
+    "frame": 4
+   },
+   "timeoutSeconds": 60,
+   "narration": "Pressure above and below ambient is colour. The pulse spreads from the source and meets the face; the walls stay still."
+  },
+  {
+   "id": "side",
+   "action": "camera",
+   "description": "A section through the mouths",
+   "params": {
+    "preset": "front"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "propagate",
+   "action": "show",
+   "description": "5. Propagation and interference",
+   "params": {
+    "panel": "computing",
+    "plane": "mouths",
+    "play": true
+   },
+   "timeoutSeconds": 60,
+   "narration": "Propagation and interference: the wave and its reflection from the face overlap above the mouths. Part of it enters mouth one; mouth four hears it later and weaker."
+  },
+  {
+   "id": "down",
+   "action": "camera",
+   "description": "Down onto the necks",
+   "params": {
+    "preset": "top"
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "resonate",
+   "action": "show",
+   "description": "6. Resonant interaction",
+   "params": {
+    "panel": "computing",
+    "plane": "necks",
+    "play": true
+   },
+   "timeoutSeconds": 60,
+   "narration": "Resonant interaction: through the necks the cavities exchange air. Cavity one rings first, cavities two and three follow, each with its own phase."
+  },
+  {
+   "id": "sync",
+   "action": "show",
+   "description": "The full wave and the lumped network, at the frame shown",
+   "params": {
+    "panel": "computing",
+    "view": "cavity-h2",
+    "play": true
+   },
+   "timeoutSeconds": 60,
+   "narration": "The same moment in the lumped network: cavity two's pressure from the full wave, solid, and from the lumped network driven by the same source, dashed. The marker is the frame in the viewport.",
+   "caption": {
+    "text": "Both computed in this run from one source. The lumped network is inviscid here, as the solver is.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "filter",
+   "action": "run",
+   "description": "7. Physical transformation: the network as a band filter",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "operation",
+     "operation": "filter",
+     "configuration": "A",
+     "inputs": {
+      "a": [
+       0.5
+      ],
+      "b": [
+       0.5
+      ]
+     },
+     "output": "p2"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "Physical transformation: as a filter, the network passes a band from mouth one to cavity two and rejects the rest.",
+   "caption": {
+    "text": "Calculated in this run. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "filter-view",
+   "action": "show",
+   "description": "The band cavity 2 selects",
+   "params": {
+    "panel": "computing",
+    "view": "transfer"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "sleeve",
+   "action": "run",
+   "description": "A different configuration: the sleeve lengthens neck 1-2",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "operation",
+     "operation": "filter",
+     "configuration": "C",
+     "inputs": {
+      "a": [
+       0.5
+      ],
+      "b": [
+       0.5
+      ]
+     },
+     "output": "p2"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "A different configuration. The sleeve lengthens neck one-two, and the band moves down: the same input, a different physical response.",
+   "caption": {
+    "text": "Calculated in this run for configuration C. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "sleeve-view",
+   "action": "show",
+   "description": "The band moves",
+   "params": {
+    "panel": "computing",
+    "view": "transfer"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "sleeve-field",
+   "action": "run",
+   "description": "The sleeve in the full-wave grid",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "full-wave",
+     "drive": "m1",
+     "cellSize": 0.002,
+     "duration": 0.05,
+     "waveform": "ricker",
+     "frequency": 350.0,
+     "frames": 100,
+     "frameStride": 2,
+     "backend": "fastest",
+     "configuration": "C",
+     "recorded": "data/rapn-1-full-wave-C.json"
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "In the full-wave model the sleeve is part of the grid. Cavity two now rings more slowly.",
+   "caption": {
+    "text": "Computed in this run by the FDTD solver (or its recorded run, as the Studio says). Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "sleeve-sync",
+   "action": "show",
+   "description": "Cavity 2 with the sleeve",
+   "params": {
+    "panel": "computing",
+    "view": "cavity-h2",
+    "plane": "necks",
+    "play": true
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "measure",
+   "action": "run",
+   "description": "8. Output measurement: through the cavity microphones",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "benchmark",
+     "benchmark": "cancel-bench",
+     "inputs": {
+      "a": [
+       0.5
+      ],
+      "b": [
+       0.5
+      ]
+     },
+     "sampleRate": 16000.0
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "Output measurement: the cancellation read through the cavity microphones, with their noise, quantization and bandwidth, in independent repeats.",
+   "caption": {
+    "text": "A simulated measurement through modelled microphones, computed in this run; no microphone was used.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "repeats",
+   "action": "show",
+   "description": "Each repeat's decoded value",
+   "params": {
+    "panel": "computing",
+    "view": "repeats-cancel-A"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each point is one measurement, decoded. They scatter around their mean by the microphones' noise."
+  },
+  {
+   "id": "decode",
+   "action": "run",
+   "description": "9. Decoding",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "operation",
+     "operation": "cancel",
+     "configuration": "A",
+     "inputs": {
+      "a": [
+       0.5
+      ],
+      "b": [
+       0.5
+      ]
+     },
+     "output": "p2"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "Decoding: the measured amplitude in cavity two becomes the number a minus b.",
+   "caption": {
+    "text": "Calculated in this run. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "decoded",
+   "action": "show",
+   "description": "10. Digital reference comparison: decoded against the digital reference",
+   "params": {
+    "panel": "computing",
+    "view": "decoded"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Digital reference comparison: the same a minus b computed digitally, beside the physical result."
+  },
+  {
+   "id": "error",
+   "action": "show",
+   "description": "11. Accuracy and uncertainty: the error of the physical result",
+   "params": {
+    "panel": "computing",
+    "view": "error"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The difference is the physical computation's error, with the uncertainty the readout gives it."
+  },
+  {
+   "id": "study",
+   "action": "run",
+   "description": "The reference study: every operation on every configuration, checked",
+   "params": {
+    "what": "computing.request",
+    "design": "rapn-1",
+    "request": {
+     "kind": "study",
+     "study": "rapn-1"
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "Across the whole task, the reference study runs every operation on every configuration, checks the lumped model against an independent model and the power balance, and answers its questions from these numbers.",
+   "caption": {
+    "text": "Calculated in this run. Simulated: computed by the application's models in this run; RAPN-1 has not been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "interpret",
+   "action": "pause",
+   "description": "12. Physical interpretation",
+   "params": {
+    "text": "RAPN-1 computes because its cavities store and exchange energy at their resonances: a filter is a resonance, a cancellation is two paths meeting in antiphase. The full-wave model of its geometry checks the lumped network, with the difference and its grid uncertainty stated in the RAPN-1 full-wave report. Everything shown was simulated: RAPN-1 is a design, not a manufactured computer, and nothing was measured."
+   },
+   "timeoutSeconds": 60,
+   "narration": "The interpretation: resonances store and exchange energy, and that is what computes here. And to be clear: all of this was simulated. The network is a design; nothing was built and nothing was measured.",
+   "caption": {
+    "text": "Simulated, not measured: no RAPN-1 has been manufactured.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "show-network",
+   "action": "project-action",
+   "description": "Show the drawn network again",
+   "params": {
+    "id": "computing.network-visibility",
+    "params": {
+     "design": "rapn-1",
+     "visible": true
+    }
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "overview",
+   "action": "camera",
+   "description": "The network again",
+   "params": {
+    "preset": "frame-all",
+    "yaw": -35,
+    "pitch": 35
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "export-study",
+   "action": "export",
+   "description": "Write the reference study's result into the run folder",
+   "params": {
+    "method": "PhysicalComputingService/RunPhysicalComputing",
+    "request": {
+     "spec": {
+      "designId": "rapn-1",
+      "kind": "study",
+      "study": "rapn-1"
+     }
+    },
+    "file": "rapn-1-study.json"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The complete results, with the design's content key, are written next to the run's manifest."
+  },
+  {
+   "id": "export-field",
+   "action": "export",
+   "description": "Write the full-wave run of configuration A into the run folder",
+   "params": {
+    "method": "PhysicalComputingService/RunPhysicalComputing",
+    "request": {
+     "spec": {
+      "kind": "full-wave",
+      "drive": "m1",
+      "cellSize": 0.002,
+      "duration": 0.05,
+      "waveform": "ricker",
+      "frequency": 350.0,
+      "frames": 100,
+      "frameStride": 2,
+      "backend": "fastest",
+      "configuration": "A",
+      "recorded": "data/rapn-1-full-wave-A.json",
+      "designId": "rapn-1"
+     }
+    },
+    "file": "rapn-1-full-wave-A.json"
+   },
+   "timeoutSeconds": 600
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "A physical network computed a band filter and a cancellation; the full-wave model checks the lumped one; every result is simulated and labelled so.",
+   "params": {
+    "text": "A network of cavities computed a band filter and a cancellation, its own geometry's full-wave field checks the lumped network, and every result says how it was computed. All simulated; nothing measured."
+   },
+   "timeoutSeconds": 60
+  }
+ ]
+}
