@@ -108,6 +108,11 @@ struct FamilyInstance {
 };
 Result<std::vector<std::uint8_t>> voxelize(const std::vector<FamilyInstance>& instances, int n);
 
+// The solid fraction of each voxel of the cell (x fastest), from sub^3 low-discrepancy points inside it: a
+// voxel cut by a strut or a wall is partly solid. With these, a property of the cell changes
+// continuously with a dimension instead of in steps of one voxel (REQ-CHAT-20261128-105).
+Result<std::vector<double>> voxelSolidFractions(const std::vector<FamilyInstance>& instances, int n, int sub = 3);
+
 // The cell as the specification of a multiscale voxel RVE (generator "voxels",
 // periodic), with the names of its two phases. The cell size is that of the first
 // instance.
@@ -145,6 +150,26 @@ struct FamilyDensity {
     double error = 0.0;  // the count's own change with eight times fewer points; 0 for the closed form
 };
 Result<FamilyDensity> familyDensityOf(const Feature& feature);
+
+// How a family's members lie with respect to a direction (the build direction of a
+// layer-wise process), for the manufacturability analysis (RES-FAM-049):
+//   struts   each distinct strut direction with its inclination from the plane normal to
+//            the direction (0: lying in a layer, pi/2: standing on it), its length in cell
+//            sizes and how many struts of the cell have it
+//   sheets   the share of the sheet's area inclined less than a limit from that plane
+//            (sampled on the level set); closed cells: the walls lying in a layer
+struct MemberInclination {
+    std::array<double, 3> direction{0.0, 0.0, 0.0};  // a strut's unit direction
+    double inclination = 0.0;                        // rad from the layer plane
+    double length = 0.0;                             // in cell sizes
+    int count = 0;
+};
+std::vector<MemberInclination> strutInclinations(const Family& family, const std::array<double, 3>& buildDirection);
+// The share of a sheet or wall family's surface area inclined less than `limit`
+// (rad) from the layer plane. Fails for families without sheets or walls.
+Result<double> flatAreaShare(const Family& family, const FamilyParameters& parameters, const std::array<double, 3>& buildDirection, double limit);
+// Whether the family's empty space is enclosed (closed cells): it cannot be emptied or reached.
+bool enclosesVoids(const Family& family);
 
 // --- composites (RES-FAM-037) -------------------------------------------------------------------
 

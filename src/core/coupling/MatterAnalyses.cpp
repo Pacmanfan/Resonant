@@ -277,6 +277,19 @@ Result<json> laminateAnalysis(const Architecture& a, const Stack& s, const json&
     json result{{"A", matrix(lam.A)}, {"B", matrix(lam.B)}, {"D", matrix(lam.D)}, {"Dstar", matrix(lam.Dstar)}, {"symmetric", lam.symmetric}, {"plies", subs.value().size()}};
     json assumptions = json::array({"classical lamination theory: thin plies in plane stress, the Kirchhoff hypothesis (no transverse shear)",
                                     "perfect bonding between the plies (no slip, no peel)", "linear elasticity, small strain"});
+    // Buckling of the stack as a wide column along its length (REQ-CHAT-20261128-106): Euler's load per
+    // width with the reduced bending stiffness, N_cr = pi^2 D* / (K L)^2.
+    if (s.length > 0.0) {
+        const std::string ends = o.value("endCondition", std::string("pinned"));
+        const double K = ends == "clamped-free" ? 2.0 : ends == "clamped-clamped" ? 0.5 : ends == "clamped-pinned" ? 0.699 : 1.0;
+        if (ends != "pinned" && ends != "clamped-free" && ends != "clamped-clamped" && ends != "clamped-pinned")
+            return Result<json>::failure("the end condition is pinned, clamped-free, clamped-clamped or clamped-pinned");
+        const double pi = 3.14159265358979323846;
+        metrics["bucklingLoad"] = pi * pi * lam.Dstar(0, 0) / (K * K * s.length * s.length);
+        result["buckling"] = {{"endCondition", ends}, {"effectiveLengthFactor", K}, {"length", s.length}};
+        assumptions.push_back("buckling: Euler's load of a wide, slender column (cylindrical bending, no transverse shear, no imperfection, elastic); "
+                              "local buckling of plies and of cell walls is not in it");
+    }
     if (dT != 0.0) {
         const mechanics::ThermalResponse t = mechanics::thermalResponse(lam, dT);
         result["thermal"] = {{"deltaT", dT},
@@ -593,6 +606,24 @@ Result<json> thermalAnalysis(const Architecture& a, const Stack& s, const json& 
                  {"effectiveConductivity", H / total},
                  {"inPlaneConductivity", kParallel / H},
                  {"interfaceShare", total > 0.0 ? interfaceTotal / total : 0.0}};
+    // Thermal energy storage (REQ-CHAT-20261128-106): the heat capacity per area, sum rho c h, when every
+    // layer states its density and specific heat (it is not given otherwise: nothing is assumed).
+    {
+        double capacity = 0.0;
+        bool complete = true;
+        for (const auto& layer : s.layers) {
+            const FunctionalRegion* r = a.region(layer.region);
+            const ResolvedProperty rho = r ? resolve(a, *r, "thermal.density", 0.5, lib) : ResolvedProperty{};
+            const ResolvedProperty cp = r ? resolve(a, *r, "thermal.specificHeat", 0.5, lib) : ResolvedProperty{};
+            if (!r || !rho.ok() || !cp.ok()) {
+                complete = false;
+                break;
+            }
+            capacity += rho.value * cp.value * layer.thickness;
+        }
+        if (complete)
+            metrics["heatCapacityPerArea"] = capacity;
+    }
     // A temperature profile for a stated heat flux or face temperatures.
     json profile = json::array();
     double q = std::nan("");
@@ -1777,6 +1808,7 @@ const std::vector<MatterMetric>& matterMetrics(const std::string& analysis)
           {"bendingStiffness", "Bending stiffness D*11", "N m", "(D - B A^-1 B)11"},
           {"massPerArea", "Mass per area", "kg/m^2", "sum rho h"},
           {"thickness", "Thickness", "m", "sum h"},
+          {"bucklingLoad", "Buckling load per width", "N/m", "pi^2 D*11 / (K L)^2 along the stack's length (Euler)"},
           {"curvature", "Thermal curvature", "1/m", "kappa_x of the free laminate"},
           {"maxInterfaceStress", "Largest mismatch stress at an interface", "Pa", "in-plane ply stress next to an interface"}}},
         {"modes",
@@ -1804,6 +1836,7 @@ const std::vector<MatterMetric>& matterMetrics(const std::string& analysis)
           {"effectiveConductivity", "Effective through-thickness conductivity", "W/(m K)", "H / R"},
           {"inPlaneConductivity", "In-plane conductivity", "W/(m K)", "sum k h / H"},
           {"interfaceShare", "Share of the interfaces", "1", "sum R_c / R"},
+          {"heatCapacityPerArea", "Heat capacity per area", "J/(m^2 K)", "sum rho c h, at mid-layer values; given when every layer states both"},
           {"temperatureDrop", "Temperature drop", "K", "q R"},
           {"heatFlux", "Heat flux", "W/m^2", "(T_bottom - T_top) / R"}}},
         {"electrical",

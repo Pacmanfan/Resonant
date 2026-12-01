@@ -6,7 +6,7 @@ fails when this report is out of date. A major user-facing feature is not comple
 without a help topic (RES-HELP-012).
 
 **40 features.** Help topic: 40/40. Illustrated with a screenshot: 19/40. Example project: 31/40. Demonstration: 18/40. Python API: 31/40.
-Help: 134 topics in 12 categories.
+Help: 135 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|

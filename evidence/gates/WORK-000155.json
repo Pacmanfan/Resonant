@@ -1,0 +1,107 @@
+{
+ "work": "WORK-000155",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:59.542299+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000155",
+   "request": "2026-11-28-12-visualization-and-scientifi-req-chat-20261128-119.md",
+   "request_id": "REQ-CHAT-20261128-119",
+   "request_fingerprint": "6ee1a4eff554376a5484e6d2963850e342f4f3d5f39005dc35219932edd9ffb2",
+   "request_code_paths": [
+    "proto/resonant/v1/harvester/energy_harvester_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_energy_harvester_api.py",
+    "src/app/EnergyHarvesterController.cpp",
+    "src/app/EnergyHarvesterController.h",
+    "src/app/EnergyHarvesterPanel.cpp",
+    "src/app/EnergyHarvesterPanel.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/forms/EnergyHarvesterPanel.ui",
+    "src/app/forms/MainWindow.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/EnergyHarvesterResponse.cpp",
+    "src/core/coupling/EnergyHarvesterResponse.h",
+    "src/core/coupling/HarvesterOperations.cpp",
+    "src/core/coupling/HarvesterOperations.h",
+    "src/core/coupling/HarvesterStructures.cpp",
+    "src/core/coupling/HarvesterStructures.h",
+    "src/core/coupling/HarvesterVisualization.cpp",
+    "src/core/coupling/HarvesterVisualization.h",
+    "src/core/services/HarvesterServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_energy_harvester_panel.cpp",
+    "tests/core/test_harvester_operations.cpp",
+    "tests/core/test_harvester_scene.cpp"
+   ],
+   "test_runs": [
+    "20261130T190125-4056459"
+   ],
+   "evidence": [
+    "VER-000162"
+   ],
+   "head": "6404ca25686077141374bb70ad7120c139a085ce",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [
+    "test run 20261130T121815-527376: FAIL (tier t2, all scope) \u2014 a linked run failed"
+   ],
+   "warns": [
+    "50 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-01T00:02:20.698671+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000155",
+   "request": "2026-11-28-12-visualization-and-scientifi-req-chat-20261128-119.md",
+   "request_id": "REQ-CHAT-20261128-119",
+   "request_fingerprint": "6ee1a4eff554376a5484e6d2963850e342f4f3d5f39005dc35219932edd9ffb2",
+   "request_code_paths": [
+    "proto/resonant/v1/harvester/energy_harvester_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_energy_harvester_api.py",
+    "src/app/EnergyHarvesterController.cpp",
+    "src/app/EnergyHarvesterController.h",
+    "src/app/EnergyHarvesterPanel.cpp",
+    "src/app/EnergyHarvesterPanel.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/forms/EnergyHarvesterPanel.ui",
+    "src/app/forms/MainWindow.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/EnergyHarvesterResponse.cpp",
+    "src/core/coupling/EnergyHarvesterResponse.h",
+    "src/core/coupling/HarvesterOperations.cpp",
+    "src/core/coupling/HarvesterOperations.h",
+    "src/core/coupling/HarvesterStructures.cpp",
+    "src/core/coupling/HarvesterStructures.h",
+    "src/core/coupling/HarvesterVisualization.cpp",
+    "src/core/coupling/HarvesterVisualization.h",
+    "src/core/services/HarvesterServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_energy_harvester_panel.cpp",
+    "tests/core/test_harvester_operations.cpp",
+    "tests/core/test_harvester_scene.cpp"
+   ],
+   "test_runs": [
+    "20261130T190125-4056459"
+   ],
+   "evidence": [
+    "VER-000162"
+   ],
+   "head": "f4a62a8bfd198108ab20d8a6c3dde0c76b31e957",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

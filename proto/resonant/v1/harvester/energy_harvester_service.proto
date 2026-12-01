@@ -1,0 +1,48 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
+
+message GetEnergyHarvesterCatalogRequest { RequestHeader header = 1; }
+// Operations with their options, the stages, collectors, structures and layer architectures, parameters by path with their basis, fidelities, REH-1.
+message GetEnergyHarvesterCatalogResponse { ResponseHeader header = 1; google.protobuf.Struct catalog = 2; }
+
+message ListEnergyHarvestersRequest { RequestHeader header = 1; }
+// {"devices": [...], "revisions": [...]}
+message ListEnergyHarvestersResponse { ResponseHeader header = 1; google.protobuf.Struct workspace = 2; }
+
+// {"operation", "device" (an id in the project), "revision" or "inline" (a definition), "changes" by path, "stages" by name, options}
+message EvaluateEnergyHarvesterRequest { RequestHeader header = 1; google.protobuf.Struct evaluation = 2; }
+// {"operation", "device", "revision", "fidelity", "result", "definition"}
+message EvaluateEnergyHarvesterResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// The definition (format resonant.energy-harvester) with an id.
+message SetEnergyHarvesterRequest { RequestHeader header = 1; google.protobuf.Struct device = 2; }
+message SetEnergyHarvesterResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeleteEnergyHarvesterRequest { RequestHeader header = 1; string device_id = 2; }
+message DeleteEnergyHarvesterResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// {"id", "label", "device", "revision" or "inline", "changes", "stages", "parent", "provenance"}
+message KeepEnergyHarvesterRevisionRequest { RequestHeader header = 1; google.protobuf.Struct revision = 2; }
+message KeepEnergyHarvesterRevisionResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// The Resonant Energy Harvester: a device of nine replaceable stages from an incident sound wave to an electrical load, solved
+// by the reduced-order models of the application. Results name the device's revision, their fidelity and their control volume;
+// nothing is validated against experiment unless a laboratory study says so.
+service EnergyHarvesterService {
+  // The operations with their options, the stages and their kinds, the parameters by path and the fidelities.
+  rpc GetEnergyHarvesterCatalog(GetEnergyHarvesterCatalogRequest) returns (GetEnergyHarvesterCatalogResponse);
+  // The devices and revisions the project keeps.
+  rpc ListEnergyHarvesters(ListEnergyHarvestersRequest) returns (ListEnergyHarvestersResponse);
+  // One evaluation by name (harmonic, transient, frequency-response, load-sweep, band, compare, array, ledger, diagnostics, ...). Nothing of the project is changed.
+  rpc EvaluateEnergyHarvester(EvaluateEnergyHarvesterRequest) returns (EvaluateEnergyHarvesterResponse);
+  // Stores a device in the project (replacing the one with the same id), as an undoable change.
+  rpc SetEnergyHarvester(SetEnergyHarvesterRequest) returns (SetEnergyHarvesterResponse);
+  // Removes a device from the project, as an undoable change; its kept revisions stay.
+  rpc DeleteEnergyHarvester(DeleteEnergyHarvesterRequest) returns (DeleteEnergyHarvesterResponse);
+  // Keeps a device revision with its provenance; a kept revision is never overwritten.
+  rpc KeepEnergyHarvesterRevision(KeepEnergyHarvesterRevisionRequest) returns (KeepEnergyHarvesterRevisionResponse);
+}
