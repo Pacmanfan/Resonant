@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070). The prompt's further parts are
-REQ-CHAT-20261128-026..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070), REQ-CHAT-20261128-026 (Part XIII, the layer manager; RES-VIS-071..073). The prompt's further parts are
+REQ-CHAT-20261128-027..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration), ADR-000269 (the layer stack).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -767,3 +767,34 @@ Distance, angle, planar polygon area, the volume enclosed by a closed triangle
 surface, and the line integral (f dl, F . dl), surface flux and volume integral
 of a field where they are defined.
 *Verification:* the same test.
+
+
+## The layer manager (Part XIII; REQ-CHAT-20261128-026, ADR-000269)
+
+### RES-VIS-071 — A layer stack over one dataset registry
+
+What a viewport shows is an ordered stack of layers, each one technique on one
+dataset of a shared registry, with visibility, a quantity (a named derivation),
+colour scale, opacity, glyph scale, sampling density, contour levels, time
+source and quality; several layers read the same registered dataset, never a
+copy of it.
+*Verification:* `VisualizationScene.LayersAreOrderedHiddenAndResolvedFromOneDataset`.
+
+### RES-VIS-072 — Techniques checked against the data
+
+A layer is checked against what its dataset is: a colour map needs a scalar on
+a plane or surface (complex phasors as they are are drawn as phase and
+magnitude, RES-VIS-042), a volume a three-dimensional grid, glyphs and
+streamlines a real vector, tensor glyphs a real symmetric tensor; every other
+technique needs a quantity of phasors chosen first.
+*Verification:* `VisualizationScene.TechniquesAreCheckedAgainstTheDataAndTheStackRoundTrips`.
+
+### RES-VIS-073 — The stack drawn, saved and restored
+
+`render::LayerStackRenderer` turns a stack and its registry into the render
+layers (scalar field, contours, volume, isosurfaces, glyphs, streamlines,
+particles, tensor glyphs) in the stack's order, a hair in front of a panel's own
+display of the same result (never in front of a real object), with a volume's
+extinction scaled to its size (stated) and signed volumes transparent at zero; the
+stack saves and restores as `resonant.vis-layers` version 1.
+*Verification:* `LayerStackRender.*`, the round trip in the test above.

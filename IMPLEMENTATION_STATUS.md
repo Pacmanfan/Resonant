@@ -975,7 +975,10 @@ prepared, 4 not implemented.
 | The timeline (RES-VIS-068) | 1 | |
 | Comparisons of runs (RES-VIS-069) | 1 | series only at the same instants |
 | Measurement tools (RES-VIS-070) | 1 | |
-| Layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-026..032) |
+| The layer stack over one dataset registry (RES-VIS-071) | 1 | |
+| Techniques checked against the data (RES-VIS-072) | 1 | |
+| The stack drawn, saved and restored (RES-VIS-073) | 2 | translucent layers blend in stack order; not yet edited from the workspace (Part XIX) |
+| Presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-027..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
