@@ -764,6 +764,27 @@ private:
     Session& s_;
 };
 
+// The energy harvester (REQ-CHAT-20261128-119, RES-REH-034): the catalog, the devices and revisions a project keeps,
+// every evaluation by name; storing a device and keeping a revision are undoable changes.
+class EnergyHarvesterService {
+public:
+    explicit EnergyHarvesterService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"devices": [...], "revisions": [...]}
+    Outcome<nlohmann::json> devices(const CallContext& c);
+    // {"operation", "device" | "revision" | "inline", "changes", "stages", ...}: see coupling/HarvesterOperations.h
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    Outcome<Mutation> setDevice(const CallContext& c, const nlohmann::json& definition);
+    Outcome<Mutation> deleteDevice(const CallContext& c, const std::string& id);
+    // {"id", "label", "device" | "revision" | "inline", "changes", "stages", "parent", "provenance"}
+    Outcome<Mutation> keepRevision(const CallContext& c, const nlohmann::json& request);
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+};
+
 // Physical information processing (REQ-CHAT-20261128-143, RES-PHC-006, ADR-000259): the catalog of
 // physical computing (computation classes, data labels, layers, every kind with its parameters
 // and status) and the validation of a design (computing/ComputingDesign.h). Later stages of
@@ -831,6 +852,7 @@ public:
     AdaptiveSystemsService adaptive;
     ApplicationService application;
     ElectricBellService electricBell;
+    EnergyHarvesterService energyHarvester;
     PhysicalComputingService computing;
 
 private:
