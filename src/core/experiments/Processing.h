@@ -28,6 +28,9 @@
 //   average            {}                                             several time series -> mean, with its standard error
 //   integrate-frequency {times}                                       spectrum / transfer function divided by (j omega)^times:
 //                                                                     acceleration -> velocity -> displacement (DC left out)
+//   frequency-range    {lowHz, highHz}                                spectrum / power spectrum / transfer function ->
+//                                                                     the points within the range, unchanged (the band an
+//                                                                     excitation covered; REQ-CHAT-20261128-151)
 //   scale              {factor, quantity, reason}                     multiplies by a stated factor that changes the
 //                                                                     quantity (e.g. stress = E * strain), with the reason
 //

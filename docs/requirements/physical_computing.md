@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..042`
+**Owner of:** `RES-PHC-001..047`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -511,3 +511,66 @@ cancellation through the cavity microphones (the benchmark: repeatability, SNR, 
 levels, cost inside its stated boundary). It states its limits: a lumped acoustic model, modelled
 loudspeakers and microphones, and no full-wave model of the network's geometry.
 *Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.
+
+### RES-PHC-043 — Excitation signals
+
+The design's excitation protocols are signals (REQ-CHAT-20261128-151): a harmonic drive
+A_c cos(2 pi f t + phi_c) per channel; a multitone of stated lines with Schroeder phases
+(-pi k (k - 1) / K, Schroeder 1970) on every channel; a linear sweep of stated amplitude
+(the catalog now requires it) over its duration, then silence; and seeded Gaussian noise,
+band-limited by zeroing its spectrum outside the stated band and scaled to the stated rms, an
+independent sequence per channel. Pulses and slot sequences carry information and are made by
+the encodings; an excitation of those kinds is refused here.
+*Verification:* `ComputingExperiment.ExcitationsAreTheirFormulas`.
+
+### RES-PHC-044 — Synthetic acquisition where no hardware is attached
+
+An acquisition can be synthesized from a configuration's model, driven by an excitation and read
+through the readout's sensor models, for a "built" device whose parameters may differ from the
+design (`truth`): periodically (the steady response to the drive repeated with the record as its
+period, from the frequency response, the frequency-dependent losses included; the record is a
+power of two samples long and the drive has no static part; the power balance at the drive's
+strongest lines is reported) or in time from rest (the lumped integrator, resistances frozen at
+the model's reference frequency; its energy ledger is reported). The result is a laboratory
+import file - a time column, the drive as applied, each sensor's reading - whose header says
+`provenance: synthetic`, "not a physical measurement", and the parameters, seed and method it
+was made with; it is imported through the laboratory, which keeps its bytes and checksum, and
+every dataset from it is labelled synthetic. Hardware is never a prerequisite.
+*Verification:* `ComputingExperiment.ASyntheticAcquisitionSaysWhatMadeIt`,
+`ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`.
+
+### RES-PHC-045 — The network as a laboratory model
+
+The laboratory model `computing.network-transfer` predicts H(output, input) over frequency of a
+design kept in the project, in one configuration, by the design's backend; its parameters are
+every numeric parameter of the configuration's nodes and active couplings
+(`<element>.<parameter>`, the configuration's effective values, SI units from the catalog), so
+the laboratory's comparison, calibration and validation apply to a physical computing network
+unchanged. A study links the design (model link kind `physical-computing-design`) at its
+revision, and a later change of the design is seen.
+*Verification:* `ComputingExperiment.TheLaboratoryModelIsTheBackendsTransfer`.
+
+### RES-PHC-046 — Transfer estimation in the laboratory
+
+The laboratory's processing reads a step's reference dataset (transfer function,
+cross-correlation, delay) as the step's second input, and an imported file is one recording
+(its columns share a run), so the H1 estimate of a response against its reference is taken from
+one file and a reference from another file is refused. A processing step `frequency-range`
+keeps the points of a spectrum, power spectrum or transfer function within a band - the band an
+excitation covered - with their values unchanged.
+*Verification:* `ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`.
+
+### RES-PHC-047 — The experimental workflow and its labels
+
+For a study that links a design, the workflow reports each step - network identification (the
+resonances of each estimated transfer, within its coherent band, against the model's modes),
+excitation, sensors, sensor calibration, acquisition (with each source file and whether it is
+kept), transfer estimation, input/output comparison, repeatability (repeated estimates against
+each other where both coherences are at least 0.9), uncertainty, model calibration, independent
+validation - with its status and records, and labels every dataset and result: synthetic,
+simulated, imported experimental, live experimental, calibrated model, independently validated
+(only for a validation on data the calibration did not consume that passed). The measured data
+are never changed and the design only by an explicit revision. The acquisition and the workflow
+are in the automation API and MCP.
+*Verification:* `ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`,
+`PhysicalComputingApiTests` (Python).

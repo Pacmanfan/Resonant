@@ -547,6 +547,9 @@ public:
     // {"expression", "inputs": [{"id", "mean", "standard", "distribution"}], "correlation": [[...]], "method": linear | monte-carlo, "samples", "seed"}
     Outcome<nlohmann::json> propagate(const CallContext& c, const nlohmann::json& spec);
     Outcome<nlohmann::json> energyBalance(const CallContext& c, const nlohmann::json& balance);
+    // The experimental workflow of a study that links a physical computing design
+    // (REQ-CHAT-20261128-151): each step, its records and their labels.
+    Outcome<nlohmann::json> computingExperiment(const CallContext& c, const std::string& studyId);
     Outcome<JobView> calibrate(const CallContext& c, const nlohmann::json& spec);
     Outcome<nlohmann::json> calibrationResult(const CallContext& c, const std::string& resultId);
     Outcome<LabChange> acceptCalibration(const CallContext& c, const std::string& resultId);
@@ -792,6 +795,12 @@ public:
     Outcome<nlohmann::json> result(const CallContext& c, const std::string& resultId);
     // {"views": [...], "pipeline": [...]} of a result of run or start.
     Outcome<nlohmann::json> views(const CallContext& c, const nlohmann::json& result);
+    // A synthetic acquisition (REQ-CHAT-20261128-151) imported into the laboratory, where no
+    // hardware is attached: {"design" | "designId", "configuration", "excitation", "readout",
+    // "sampleRate", "duration", "method" (periodic | transient), "settle", "truth":
+    // {"<element>.<parameter>": value}, "seed",
+    // "fileName", "study", "role"}. The file says it is synthetic; the import keeps its bytes.
+    Outcome<LabChange> acquire(const CallContext& c, const nlohmann::json& spec);
 
     static constexpr const char* kExtension = "physical-computing";
     static constexpr const char* kResultKind = "physical-computing";

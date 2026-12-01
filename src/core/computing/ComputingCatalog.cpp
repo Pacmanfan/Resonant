@@ -225,7 +225,9 @@ std::vector<KindSpec> excitations()
         kind("pulse", "Tone burst", "a windowed carrier", {q("carrierFrequency", "Hz", "", true, 0.0), q("duration", "s", "", true, 0.0)}, kStage2),
         kind("sequence", "Pulse sequence", "pulses in time slots", {q("slotDuration", "s", "", true, 0.0)}, kStage2),
         kind("sweep", "Sweep", "a linear frequency sweep",
-             {q("startFrequency", "Hz", "", true, 0.0), q("stopFrequency", "Hz", "", true, 0.0), q("duration", "s", "", true, 0.0)}, kStage2),
+             {q("startFrequency", "Hz", "", true, 0.0), q("stopFrequency", "Hz", "", true, 0.0), q("duration", "s", "", true, 0.0),
+              q("amplitude", "@channel", "peak, in the channel's unit", true, 0.0)},
+             kStage2),
         kind("noise", "Band-limited noise", "seeded random excitation in a band",
              {q("rms", "@channel", "in the channel's unit", true, 0.0), q("lowFrequency", "Hz", "", false, 0.0), q("highFrequency", "Hz", "", false, 0.0),
               typed("seed", "integer", "the random seed")},
@@ -470,6 +472,9 @@ std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSect
     implement(t[CatalogSection::Operation], "threshold", kStage6, "the realized threshold against the decisions of a digital threshold");
     implement(t[CatalogSection::Operation], "hysteretic-memory", kStage6, "the states after a pulse sequence against a digital set-reset register");
     implement(t[CatalogSection::Decoding], "threshold", kStage6, "the nearest stable state");
+    const std::string drive = "the signal against its formula (amplitude, frequency, rms and band); the drive of a laboratory acquisition";
+    for (const char* id : {"harmonic", "multitone", "sweep", "noise"})
+        implement(t[CatalogSection::Excitation], id, kStage9, drive);
     return t;
 }
 

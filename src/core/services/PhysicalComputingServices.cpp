@@ -5,6 +5,7 @@
 
 #include "computing/ComputingCatalog.h"
 #include "computing/ComputingDesign.h"
+#include "coupling/ComputingExperiment.h"
 #include "coupling/ComputingRequests.h"
 #include "coupling/ComputingViews.h"
 #include "project/ProjectSerializer.h"
@@ -269,6 +270,47 @@ Outcome<json> PhysicalComputingService::views(const CallContext& c, const json& 
     } catch (const std::exception& e) {
         return invalid(std::string("the result is not complete: ") + e.what(), "result");
     }
+}
+
+Outcome<LabChange> PhysicalComputingService::acquire(const CallContext& c, const json& spec)
+{
+    if (auto a = s_.authorize(c, Permission::Modify); !a)
+        return a.error();
+    auto design = designOf(spec);
+    if (!design)
+        return ServiceError::make(ErrorCode::InvalidArgument, design.message());
+    static const std::set<std::string> known = {"design", "designId", "configuration", "excitation", "readout", "sampleRate", "duration", "settle",
+                                                "method", "truth", "seed", "fileName", "study", "role"};
+    for (const auto& [k, ignored] : spec.items())
+        if (!known.count(k))
+            return ServiceError::make(ErrorCode::InvalidArgument, "'" + k + "' is not a field of an acquisition");
+    coupling::AcquisitionSpec a;
+    a.configuration = spec.value("configuration", std::string());
+    a.excitation = spec.value("excitation", std::string());
+    a.readout = spec.value("readout", std::string());
+    a.sampleRateHz = spec.value("sampleRate", 0.0);
+    a.duration = spec.value("duration", 0.0);
+    a.settle = spec.value("settle", 0.0);
+    a.method = spec.value("method", std::string("periodic"));
+    a.seed = spec.value("seed", 1);
+    a.fileName = spec.value("fileName", std::string("synthetic-acquisition.csv"));
+    try {
+        a.truth = spec.value("truth", std::map<std::string, double>());
+    } catch (const json::exception&) {
+        return ServiceError::make(ErrorCode::InvalidArgument, "the truth is {\"<element>.<parameter>\": value in SI}");
+    }
+    auto acquired = coupling::syntheticAcquisition(design.value(), a, nullptr);
+    if (!acquired)
+        return ServiceError::make(ErrorCode::InvalidArgument, acquired.message());
+    json import = {{"content", acquired.value().csv}, {"fileName", a.fileName}, {"provenance", "synthetic"}, {"role", spec.value("role", std::string("raw"))}};
+    if (spec.contains("study"))
+        import["study"] = spec["study"];
+    auto imported = s_.services().laboratory.importDataset(c, import);
+    if (!imported)
+        return imported.error();
+    LabChange out = imported.take();
+    out.result = {{"acquisition", acquired.value().record}, {"import", out.result}};
+    return out;
 }
 
 }  // namespace resonant::services

@@ -34,6 +34,10 @@
 //   conversion.electric-bell              the Electric Bell's terminal voltage, load current or power,
 //                                         or tip displacement or velocity over frequency
 //                                         (coupling/ElectricBellLaboratory, REQ-CHAT-20261128-072)
+// Physical computing (REQ-CHAT-20261128-151, RES-PHC-045, ADR-000259):
+//   computing.network-transfer            H(output, input) of a stored physical computing design's
+//                                         configuration over frequency, by the design's backend; every
+//                                         numeric node and coupling parameter ("<element>.<parameter>")
 // Each states the quantity of its axis, so a sweep's axis is checked as well as its values.
 
 #include "experiments/ExperimentTypes.h"

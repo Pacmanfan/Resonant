@@ -141,6 +141,7 @@ const std::vector<Reference>& registry()
     {"lab", "matter.stack-metric", "ReferenceResults.AStackMetricPredictionIsTheSeriesResistanceClosedForm", "closed-form", "", "temperature drop q (sum t/k + R_c) of the coated wall"},
     {"lab", "magnetic.magnetostrictive-harvester", "ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations", "independent-implementation", "", "the lumped parameters from the rod's data and an RK4 integration of the coupled equations to steady state"},
     {"lab", "conversion.electric-bell", "ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand", "closed-form", "", "the model is the chain's harmonic solution (BellLaboratory.TheModelIsTheChainsHarmonicSolution, with I = V/R and P = V^2/2R), whose reference is the chain written out by hand"},
+    {"lab", "computing.network-transfer", "ComputingExperiment.TheLaboratoryModelIsTheBackendsTransfer", "delegates", "computing/backends.acoustic.helmholtz-network", "the prediction is the design backend's transfer H(output, input) of the configuration, with the parameters written into it"},
     {"conversion", "conversion.magnetostrictive", "ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations", "independent-implementation", "", "the lumped parameters from the rod's data and an RK4 integration of the coupled equations"},
     {"adaptive", "nonlinear-transient", "NonlinearNetwork.DuffingFreePeriodMatchesTheEllipticIntegralHardeningAndSoftening", "closed-form", "", "the exact periods 4 K(m) / W of the free Duffing oscillator (cn solution) and 4 sqrt(L/g) K(sin^2(theta0/2)) of the pendulum"},
     {"adaptive", "nonlinear-frequency-sweep", "NonlinearResponse.ContinuationFollowsTheBranchThroughItsTwoSaddleNodes", "independent-implementation", "", "the fold (jump) frequencies and the three amplitudes of the harmonic-balance Duffing response"},
@@ -248,6 +249,10 @@ const std::vector<Reference>& registry()
     {"computing", "operations.threshold", "ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit", "closed-form", "", "the realized pulse threshold within 10 % of the static switching force; the decisions of a digital threshold"},
     {"computing", "operations.hysteretic-memory", "ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit", "closed-form", "", "the states after a pulse sequence against a digital set-reset register"},
     {"computing", "decodings.threshold", "ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit", "delegates", "computing/operations.threshold", "the nearest stable state"},
+    {"computing", "excitations.harmonic", "ComputingExperiment.ExcitationsAreTheirFormulas", "closed-form", "", "A cos(2 pi f t + phi) sample by sample"},
+    {"computing", "excitations.multitone", "ComputingExperiment.ExcitationsAreTheirFormulas", "closed-form", "", "each line's amplitude read over whole periods"},
+    {"computing", "excitations.sweep", "ComputingExperiment.ExcitationsAreTheirFormulas", "closed-form", "", "2 (f0 T + (f1 - f0) T / 2) zero crossings, silence after T"},
+    {"computing", "excitations.noise", "ComputingExperiment.ExcitationsAreTheirFormulas", "closed-form", "", "the stated rms; no power outside the band"},
     {"coupling", "thermal.temperature-to-thermal-properties", "", "none", "", "experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet"},
     };
     return r;

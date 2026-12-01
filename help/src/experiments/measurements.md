@@ -62,7 +62,9 @@ segment, calibrate, spectrum, psd (Welch), transfer-function (H1 with
 coherence), impulse-response, filter (linear-phase FIR), decimate, resample,
 cross-correlation, autocorrelation, delay, rms, tone (the complex amplitude
 at one frequency), average, integrate-frequency (acceleration to velocity to
-displacement) and scale (an inferred quantity with its model stated).
+displacement), scale (an inferred quantity with its model stated) and
+frequency-range (the points of a spectrum or transfer function within a band,
+such as the band an excitation covered).
 
 ```math
 G_xx(f) = 2 ⟨|X(f)|²⟩ / (f_s · Σ w²)
