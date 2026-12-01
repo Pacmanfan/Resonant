@@ -1,0 +1,185 @@
+{
+  "request_id": "REQ-CHAT-20261128-088",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:05-05:00",
+  "created_utc": "2026-11-28T16:39:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VIII \u2014 VISUALIZATION\n\nIntegrate deeply with the Milestone 28 visualization engine.\n\nThe objective is to make metamaterial behavior visually understandable without sacrificing scientific accuracy.\n\n## 8.1 Geometry visualization\n\nShow:\n\n- Unit-cell boundaries.\n- Material regions.\n- Resonant inclusions.\n- Voids and channels.\n- Periodic arrangements.\n- Defects.\n- Graded structures.\n- Interfaces.\n\nAllow the user to inspect individual cells and the full assembly.\n\n## 8.2 Acoustic field visualization\n\nSupport:\n\n- Volumetric pressure.\n- Pressure magnitude.\n- Pressure phase.\n- Wavefronts.\n- Isosurfaces.\n- Cross-sectional maps.\n- Acoustic intensity vectors.\n- Energy density.\n- Animated propagation.\n\n## 8.3 Dispersion visualization\n\nProvide:\n\n- Band diagrams.\n- Band-gap regions.\n- Selected mode shapes.\n- Frequency markers.\n- Wavevector path indicators.\n- Interactive mode inspection.\n\n## 8.4 Particle visualization\n\nUse particle tracers only when their interpretation is scientifically appropriate.\n\nFor example, acoustic particle velocity tracers may illustrate the modeled oscillatory motion of fluid particles.\n\nDo not present arbitrary moving particles as literal representations of acoustic energy.\n\nProvide legends explaining what the particles represent.\n\n## 8.5 Energy visualization\n\nShow:\n\n- Incident energy.\n- Reflected energy.\n- Transmitted energy.\n- Absorbed energy.\n- Localized energy.\n- Target-region concentration.\n\nWhere supported, visualize acoustic intensity vectors and energy flow.\n\n## 8.6 Focal-region inspection\n\nAllow interactive placement of a target region.\n\nDisplay:\n\n- Peak field value.\n- Average field value.\n- Integrated energy.\n- Concentration ratio.\n- Focal position.\n- Focal dimensions.\n- Frequency response.\n\nUpdate these values from actual simulation data.\n\n## 8.7 Comparison mode\n\nSupport synchronized comparisons between:\n\n- Reference material.\n- Engineered material.\n- Different unit cells.\n- Different frequencies.\n- Different geometry revisions.\n- Optimized and unoptimized designs.\n\nProvide difference maps and quantitative comparison.",
+  "file": "requests/inbox/2026-11-28-part-viii-visualization-integr-req-chat-20261128-088.md",
+  "attachments": [],
+  "context": "Step 15 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Visualization integration. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "740a019190d4c86f6dd7c33380c92f065d8e6b8fc1173a371af9612335df16e8",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate deeply with the Milestone 28 visualization engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate deeply with the Milestone 28 visualization engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make metamaterial behavior visually understandable without sacrificing scientific accuracy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to inspect individual cells and the full assembly."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide legends explaining what the particles represent."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow interactive placement of a target region."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support synchronized comparisons between:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimized",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimized and unoptimized designs."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide difference maps and quantitative comparison."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 16,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000165"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:15:54.174298+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000165",
+        "at": "2026-12-01T00:15:52.503824+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "39e7db032d30c078ef046da1bfb1ecf03c07f22b500edda855adf2d3fd8e8476",
+        "test_runs": [
+          "20261130T190347-4118174"
+        ]
+      }
+    ]
+  }
+}
