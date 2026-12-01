@@ -7,6 +7,7 @@
 #include "AcousticController.h"
 #include "AcousticsPanel.h"
 #include "AdaptivePanel.h"
+#include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
 #include "EmPanel.h"
@@ -91,7 +92,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("mechanics"), QStringLiteral("mechanicsDock")},   {QStringLiteral("em"), QStringLiteral("emDock")},
         {QStringLiteral("experiments"), QStringLiteral("experimentsDock")}, {QStringLiteral("optimization"), QStringLiteral("optimizationDock")},
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
-        {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},
+        {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -980,6 +981,27 @@ Status DemoController::doShow(const json& p)
         adaptive.selectView(view);
         if (p.contains("time") && p["time"].is_number())
             adaptive.setTime(p["time"].get<double>());
+    }
+    // The Physical Computing Studio (REQ-CHAT-20261128-152): a view of its result, the field's plane, frame or playback.
+    if (panel == QLatin1String("computing")) {
+        PhysicalComputingPanel& studio = window_.physicalComputingPanel();
+        if (p.contains("view")) {
+            const QString view = qs(str(p, "view"));
+            if (!studio.viewChoices().contains(view))
+                return Status::failure("the physical computing result has no view '" + view.toStdString() + "'");
+            studio.selectView(view);
+        }
+        if (p.contains("plane") && !studio.selectFieldPlane(qs(str(p, "plane"))))
+            return Status::failure("the full-wave result has no field plane '" + str(p, "plane") + "'");
+        if (p.contains("frame") && p["frame"].is_number()) {
+            const int count = studio.fieldFrameCount();
+            if (count == 0)
+                return Status::failure("there is no full-wave field to show");
+            const int f = p["frame"].get<int>();
+            studio.showFieldFrame(f < 0 ? count + f : std::min(f, count - 1));
+        }
+        if (p.contains("play"))
+            studio.playField(p["play"].get<bool>());
     }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
         if (!window_.emPanel().calculatePattern() || !window_.emPanel().showPattern3D())
@@ -2144,6 +2166,30 @@ bool DemoController::beginRun(const json& p, QString& error)
             error = QStringLiteral("the experiment did not start: ") + x.statusText();
         collect = [this] { return json{{"status", window_.experimentsPanel().statusText().toStdString()},
                                        {"measurements", window_.experimentsPanel().measurementCount()}}; };
+    } else if (what == "computing.request") {
+        // A request of the Physical Computing Studio on a design stored in the project, run within this call (REQ-CHAT-20261128-152).
+        PhysicalComputingPanel& studio = window_.physicalComputingPanel();
+        studio.selectStored(qs(str(p, "design")));
+        const json shown = json::parse(studio.designText().toStdString(), nullptr, false);
+        if (shown.is_discarded() || !shown.is_object() || shown.value("id", std::string()) != str(p, "design")) {
+            error = QStringLiteral("the project has no physical computing design '") + qs(str(p, "design")) + QStringLiteral("'");
+        } else {
+            studio.setRequestText(QString::fromStdString(p.value("request", json::object()).dump(2)));
+            started = studio.runRequest();
+            if (!started)
+                error = QStringLiteral("the physical computing request did not run: ") + studio.statusText();
+        }
+        collect = [this] {
+            const PhysicalComputingPanel& panel = window_.physicalComputingPanel();
+            const json& r = panel.result();
+            json out = {{"status", panel.statusText().toStdString()}, {"kind", r.value("kind", std::string())}, {"designKey", r.value("designKey", std::string())}};
+            const json inner = r.value("result", json::object());
+            for (const char* k : {"comparison", "modes", "computedIn", "headline", "suppressionDb", "answers", "table", "label"})
+                if (inner.contains(k))
+                    out[k] = inner[k];
+            out["fieldFrames"] = panel.fieldFrameCount();
+            return out;
+        };
     } else if (what == "adaptive.study") {
         // A study stored in the project, run by the Adaptive Systems panel within this call (REQ-CHAT-20261128-132).
         AdaptivePanel& adaptive = window_.adaptivePanel();

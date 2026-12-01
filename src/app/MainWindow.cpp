@@ -691,6 +691,9 @@ void MainWindow::connectPhysicalComputing()
 {
     physicalComputing_ = new PhysicalComputingController(controller_, this);
     ui_->physicalComputingPanel->setController(physicalComputing_);
+    // The full-wave field of a run, frame by frame (REQ-CHAT-20261128-152).
+    connect(physicalComputing_, &PhysicalComputingController::fieldChanged, this,
+            [this](const resonant::render::ComplexFieldGrid& grid, const resonant::render::FieldDisplay& display) { ui_->viewport->setField(grid, display); });
 }
 
 void MainWindow::connectAdaptive()

@@ -4,6 +4,7 @@
 #include "computing/ComputingDesign.h"
 #include "coupling/ComputingBenchmark.h"
 #include "coupling/ComputingNonlinear.h"
+#include "coupling/ComputingFullWave.h"
 #include "coupling/ComputingReferenceStudy.h"
 #include "coupling/ComputingTopology.h"
 #include "coupling/ComputingViews.h"
@@ -28,6 +29,8 @@ const std::map<std::string, std::set<std::string>>& fields()
         {"characterize", {"configuration", "noiseRms", "noiseTrials", "basinGrid", "driveAmplitude", "driveFrequency", "lyapunovPeriods", "seed"}},
         {"field", {"configuration", "frequency", "inputs", "samples", "margin"}},
         {"study", {"study"}},
+        {"full-wave", {"configuration", "drive", "cellSize", "duration", "sourceHeight", "waveform", "frequency", "cycles", "backend", "frames",
+                       "frameStride", "viscous", "recorded", "useRecorded"}},
     };
     return f;
 }
@@ -70,7 +73,9 @@ json computingRequestCatalog()
         {"transition", "a change between two configurations by an actuator under the operating drive: ledger, settling, cost"},
         {"characterize", "the states, loop, threshold, noise tolerance, basins and chaos of a nonlinear configuration"},
         {"field", "the pressure field of a free-field configuration on a plane, as a visualization dataset"},
-        {"study", "a reference study of the design (rapn-1): its operations on its configurations, checks, measurement, answers"}};
+        {"study", "a reference study of the design (rapn-1): its operations on its configurations, checks, measurement, answers"},
+        {"full-wave", "a Helmholtz network's own geometry in the acoustic FDTD solver, driven above a mouth: the cavity pressures against the "
+                      "lumped network, the modes, the staircase, and frames of the field on two planes"}};
     for (const auto& [k, f] : fields())
         kinds.push_back({{"kind", k}, {"fields", std::vector<std::string>(f.begin(), f.end())}, {"meaning", meaning.at(k)}});
     return {{"requests", kinds}, {"resultFormat", kComputingResultFormat}};
@@ -131,6 +136,21 @@ Result<json> runComputingRequest(const computing::PhysicalComputingDesign& desig
             o.lyapunovPeriods = r.value("lyapunovPeriods", 300.0);
             o.seed = r.value("seed", 1);
             out = characterizeNonlinear(design, r.value("configuration", std::string()), o, job);
+        } else if (kind == "full-wave") {
+            FullWaveOptions o;
+            o.configuration = r.value("configuration", std::string());
+            o.drive = r.value("drive", std::string());
+            o.cellSize = r.value("cellSize", o.cellSize);
+            o.duration = r.value("duration", o.duration);
+            o.sourceHeight = r.value("sourceHeight", o.sourceHeight);
+            o.waveform = r.value("waveform", o.waveform);
+            o.frequencyHz = r.value("frequency", o.frequencyHz);
+            o.cycles = r.value("cycles", o.cycles);
+            o.backend = r.value("backend", o.backend);
+            o.frames = r.value("frames", o.frames);
+            o.frameStride = r.value("frameStride", o.frameStride);
+            o.viscousLumped = r.value("viscous", false);
+            out = runHelmholtzFullWave(design, o, job);
         } else if (kind == "study") {
             if (r.value("study", std::string()) != "rapn-1")
                 return R::failure("the reference study is 'rapn-1'");

@@ -3,10 +3,14 @@
 // No physics here.
 #pragma once
 
+#include "coupling/ComputingFullWave.h"
 #include "foundation/Result.h"
+#include "render/FieldLayer.h"
 
 #include <QObject>
 #include <QString>
+#include <QStringList>
+#include <QTimer>
 
 #include <nlohmann/json.hpp>
 
@@ -31,9 +35,31 @@ public:
     resonant::Result<QString> save(const nlohmann::json& design);
     resonant::Result<QString> remove(const QString& id);
 
+    // The full-wave field of a result (REQ-CHAT-20261128-152): its recorded frames on a plane,
+    // shown in the viewport one at a time - never blended - as the instantaneous pressure on one
+    // colour scale for the whole run, so that the field's growth and decay are seen.
+    bool setFullWave(const nlohmann::json& fullWaveResult);  // false when it holds no frames
+    void clearField();
+    QStringList fieldPlanes() const;
+    bool selectPlane(const QString& id);
+    QString plane() const;
+    int frameCount() const;
+    int frame() const { return frame_; }
+    double frameTime() const;  // s, simulated
+    void showFrame(int index);
+    void setPlaying(bool playing, double framesPerSecond = 15.0);
+    bool playing() const { return timer_.isActive(); }
+
 signals:
     void modelChanged();
+    void fieldChanged(const resonant::render::ComplexFieldGrid& grid, const resonant::render::FieldDisplay& display);
+    void frameChanged(double simulatedSeconds);
 
 private:
     DocumentController* document_;
+    std::vector<resonant::coupling::FullWavePlane> planes_;
+    std::vector<double> times_;
+    int plane_ = 0, frame_ = 0;
+    double scale_ = 1.0;
+    QTimer timer_;
 };
