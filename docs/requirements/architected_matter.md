@@ -913,3 +913,32 @@ mismatch gives the free stack (lamination theory). Porosity, anisotropy,
 microstructural variation and property variation are metadata or
 measurements. There is no process simulation, and the report says so.
 *Verification:* `MatterProcesses.ProcessMetadataIsKeptApartFromSimulatedOutcomes`.
+
+### RES-FAM-049 — Manufacturability, question by question
+
+The manufacturability of an architecture's internal geometry is a structured
+report. Each feature is held against the process of its region, and each
+answer is satisfied, violated, not assessed or not applicable:
+- **geometry:** whether the process makes this kind of feature at all;
+- **feature size:** struts, walls and bodies against the minimum sizes, with
+  the margin;
+- **support:** for processes that build in layers, each strut direction's
+  inclination from the layers against the overhang limit, struts lying in a
+  layer against the bridge length, the share of a sheet's area that is nearly
+  flat, cell walls that lie in a layer, and enclosed voids that cannot be
+  emptied;
+- **access:** channels against the smallest tool and its reach; features a
+  cutting tool has no path into;
+- **material:** a second material in one build;
+- **orientation:** the support question for seven build directions, and
+  whether the answer depends on the direction;
+- **deviation:** what the process's tolerance does to the dimension and, for
+  a family, to the solid fraction;
+- **layers:** the layer check of RES-FAM-015 and -022, unchanged.
+
+A question the process descriptions do not answer is not assessed. The design
+is feasible only when no answer is violated and none is left not assessed:
+valid geometry alone is never reported feasible. Supports that the process
+allows but whose removal from inside a feature is not assessed leave the
+question not assessed.
+*Verification:* `MatterManufacturability.StrutDirectionsAgainstTheBuildDirection` (the families' strut inclinations in closed form), `-AValidLatticeIsFeasibleOnlyWhenEveryQuestionIsAnswered`, `-InvalidReferenceGeometriesAreViolations`, `-ToolAccessAndTheLayerCheckAreInTheSameReport`; `MatterServices.TheManufacturabilityReportAndTheProcessState`.

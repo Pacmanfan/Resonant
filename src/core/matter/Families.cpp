@@ -511,6 +511,108 @@ Result<FamilyDensity> familyDensityOf(const Feature& feature)
     return out;
 }
 
+std::vector<MemberInclination> strutInclinations(const Family& family, const std::array<double, 3>& build)
+{
+    std::vector<MemberInclination> out;
+    if (!isStrut(family))
+        return out;
+    const double bn = std::sqrt(build[0] * build[0] + build[1] * build[1] + build[2] * build[2]);
+    if (!(bn > 0.0))
+        return out;
+    for (const auto& s : strutsOf(family.id)) {
+        P3 d{s.b[0] - s.a[0], s.b[1] - s.a[1], s.b[2] - s.a[2]};
+        const double length = std::sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+        for (double& c : d)
+            c /= length;
+        // A strut has no sign: the first non-zero component is made positive.
+        for (int k = 0; k < 3; ++k) {
+            if (std::abs(d[k]) < 1e-12)
+                continue;
+            if (d[k] < 0.0)
+                for (double& c : d)
+                    c = -c;
+            break;
+        }
+        bool merged = false;
+        for (auto& m : out)
+            if (std::abs(m.direction[0] - d[0]) + std::abs(m.direction[1] - d[1]) + std::abs(m.direction[2] - d[2]) < 1e-9) {
+                ++m.count;
+                merged = true;
+            }
+        if (merged)
+            continue;
+        MemberInclination m;
+        m.direction = d;
+        const double along = std::abs(d[0] * build[0] + d[1] * build[1] + d[2] * build[2]) / bn;
+        m.inclination = std::asin(std::min(1.0, along));
+        m.length = length;
+        m.count = 1;
+        out.push_back(m);
+    }
+    return out;
+}
+
+Result<double> flatAreaShare(const Family& family, const FamilyParameters& parameters, const std::array<double, 3>& build, double limit)
+{
+    using R = Result<double>;
+    const double bn = std::sqrt(build[0] * build[0] + build[1] * build[1] + build[2] * build[2]);
+    if (!(bn > 0.0))
+        return R::failure("a build direction is needed");
+    if (family.topology == "closed-cell") {
+        // Three families of walls, normal to x, y and z: a wall is flat when its normal is along the build direction.
+        double flat = 0.0;
+        for (int k = 0; k < 3; ++k) {
+            const double inclination = std::acos(std::min(1.0, std::abs(build[static_cast<size_t>(k)]) / bn));  // of the wall from the layer plane
+            if (inclination < limit)
+                flat += 1.0 / 3.0;
+        }
+        return flat;
+    }
+    if (!isSheet(family))
+        return R::failure("the " + family.title + " has no sheets or walls");
+    if (auto ok = checkParameters(family, parameters); !ok)
+        return R::failure(ok.message());
+    // The level set's area is sampled where the sheet is: each sample weighs with the area it
+    // stands for (uniform in volume inside a sheet of uniform thickness).
+    static const double g = 1.2207440846057596;
+    static const double a1 = 1.0 / g, a2 = 1.0 / (g * g), a3 = 1.0 / (g * g * g);
+    long long inside = 0, flat = 0;
+    for (long long k = 0; k < 200000; ++k) {
+        const double x = 0.5 + a1 * static_cast<double>(k), y = 0.5 + a2 * static_cast<double>(k), z = 0.5 + a3 * static_cast<double>(k);
+        const P3 point{x - std::floor(x), y - std::floor(y), z - std::floor(z)};
+        if (!insideSolid(family, parameters, point))
+            continue;
+        ++inside;
+        // The surface normal: the gradient of the level set, by central differences.
+        const double h = 1e-5;
+        P3 normal{};
+        for (int c = 0; c < 3; ++c) {
+            P3 plus = point, minus = point;
+            plus[static_cast<size_t>(c)] += h;
+            minus[static_cast<size_t>(c)] -= h;
+            double fp = 0.0, fm = 0.0, unused = 0.0;
+            levelSet(family.id, plus, fp, unused);
+            levelSet(family.id, minus, fm, unused);
+            normal[static_cast<size_t>(c)] = (fp - fm) / (2.0 * h);
+        }
+        const double nn = std::sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
+        if (!(nn > 0.0))
+            continue;
+        const double cosine = std::abs(normal[0] * build[0] + normal[1] * build[1] + normal[2] * build[2]) / (nn * bn);
+        // The surface's inclination from the layer plane is the angle between its normal and the build direction.
+        if (std::acos(std::min(1.0, cosine)) < limit)
+            ++flat;
+    }
+    if (inside == 0)
+        return R::failure("the sheet is too thin to be sampled");
+    return static_cast<double>(flat) / static_cast<double>(inside);
+}
+
+bool enclosesVoids(const Family& family)
+{
+    return family.topology == "closed-cell";
+}
+
 // --- composites ---------------------------------------------------------------------------------
 
 double halpinTsai(double ratio, double fraction, double xi)
