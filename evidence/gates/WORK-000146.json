@@ -1,0 +1,32 @@
+{
+ "work": "WORK-000146",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:23.153395+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000146",
+   "request": "2026-11-28-7-6-sensitivity-and-uncertaint-req-chat-20261128-087.md",
+   "request_id": "REQ-CHAT-20261128-087",
+   "request_fingerprint": "1fc659c4e04e5319ce80e4d7decf1c9cb870abd49ffe6262b51b2e8837f9e2d1",
+   "request_code_paths": [
+    "src/core/coupling/EngineeredStructureAnalyses.cpp",
+    "src/core/coupling/EngineeredStructureAnalyses.h",
+    "tests/core/test_structure_tolerance.cpp"
+   ],
+   "test_runs": [
+    "20261130T190110-4048698"
+   ],
+   "evidence": [
+    "VER-000155"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "12 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -913,3 +913,99 @@ mismatch gives the free stack (lamination theory). Porosity, anisotropy,
 microstructural variation and property variation are metadata or
 measurements. There is no process simulation, and the report says so.
 *Verification:* `MatterProcesses.ProcessMetadataIsKeptApartFromSimulatedOutcomes`.
+
+### RES-FAM-049 — Manufacturability, question by question
+
+The manufacturability of an architecture's internal geometry is a structured
+report. Each feature is held against the process of its region, and each
+answer is satisfied, violated, not assessed or not applicable:
+- **geometry:** whether the process makes this kind of feature at all;
+- **feature size:** struts, walls and bodies against the minimum sizes, with
+  the margin;
+- **support:** for processes that build in layers, each strut direction's
+  inclination from the layers against the overhang limit, struts lying in a
+  layer against the bridge length, the share of a sheet's area that is nearly
+  flat, cell walls that lie in a layer, and enclosed voids that cannot be
+  emptied;
+- **access:** channels against the smallest tool and its reach; features a
+  cutting tool has no path into;
+- **material:** a second material in one build;
+- **orientation:** the support question for seven build directions, and
+  whether the answer depends on the direction;
+- **deviation:** what the process's tolerance does to the dimension and, for
+  a family, to the solid fraction;
+- **layers:** the layer check of RES-FAM-015 and -022, unchanged.
+
+A question the process descriptions do not answer is not assessed. The design
+is feasible only when no answer is violated and none is left not assessed:
+valid geometry alone is never reported feasible. Supports that the process
+allows but whose removal from inside a feature is not assessed leave the
+question not assessed.
+*Verification:* `MatterManufacturability.StrutDirectionsAgainstTheBuildDirection` (the families' strut inclinations in closed form), `-AValidLatticeIsFeasibleOnlyWhenEveryQuestionIsAnswered`, `-InvalidReferenceGeometriesAreViolations`, `-ToolAccessAndTheLayerCheckAreInTheSameReport`; `MatterServices.TheManufacturabilityReportAndTheProcessState`.
+
+### RES-FAM-050 — Architecture as a design variable, manufacturing-aware
+
+The optimizer's architecture adapter (RES-FAM-014, -023) takes the internal
+geometry as design variables:
+- a feature's dimensions: cell size, strut diameter, wall thickness, radius;
+- the solid fraction of a feature of a family, which sets its strut diameter
+  or wall thickness through the family's geometry;
+- the unit-cell topology: the family, among stated choices;
+- the volume fraction of one of a region's two constituents;
+beside layer thicknesses, orientations, material choices, interface
+parameters and a field's grading exponent.
+
+Its quantities for a cell are the solid fraction (from the family's geometry),
+the effective density, and engineering constants and conductivities of the
+effective tensors, homogenized on a voxel model in which voxels cut by a
+surface are partly filled. A property then follows a dimension continuously;
+with whole voxels it would change in steps of one voxel and a search would
+stall. The evaluation says when the voxel model does not resolve the feature:
+its values then rank designs and are not converged.
+
+The manufacturing quantities come from the manufacturability report of the
+internal geometry and the layers together (RES-FAM-049): the violated answers,
+the questions not assessed, and feasibility. The violations are required of
+every problem by default, as before. Valid geometry is not thereby feasible.
+
+An inverse design is a problem of this adapter: a target on an effective
+property as a constraint, and the least material as the objective. Its result
+is a prediction of the search that was run, not a validated design and not a
+global optimum; every evaluation says so. The tolerance a process states for a
+dimension gives the uncertain dimensions of a robust run: uniform within the
+dimensional tolerance, or normal with the repeatability. A process that states
+neither gives none.
+
+Not design variables here: the placement of defects, and the topology of a
+cell beyond the choice of a family.
+*Verification:* `MatterCellDesign.TheInternalGeometryIsADesignVariableAndItsCellAQuantity`, `-TheSolidFractionAndTheTopologyAreVariablesToo`, `-AnInverseDesignMeetsItsTargetWithTheLeastMaterialAndIsCheckedByADirectSearch` (the optimizer's design against a bisection on the same model), `-TheProcessToleranceGivesTheUncertainDimensionsOfARobustRun`; `MatterOptimization.*` (unchanged).
+
+### RES-FAM-051 — Multiphysics of an architecture: what is coupled, what is not
+
+Every behaviour an architected material is analyzed for is listed with the
+analysis that gives it (`coupling/MatterMultiphysics`): structural (stiffness,
+strength, deformation, stress, strain, buckling, modes, dynamic response,
+vibration isolation), thermal (conduction, temperature, expansion, gradients,
+thermal stress, contact resistance, storage), acoustic and wave, electrical,
+energy transformation, and coupled behaviour. For a behaviour of two domains
+the list states how they are connected:
+- **coupled:** both are solved together (the piezoelectric analyses);
+- **one-way:** one drives the other, which does not act back (a uniform
+  temperature change on the laminate);
+- **independent:** analyzed separately, nothing exchanged;
+- **not modeled:** no analysis here gives it. A behaviour another subsystem
+  provides (wave structures, conversion stages, the coupled engine) names it
+  and is not run from an architecture.
+
+The `multiphysics` evaluation gives this list for a stack with, per behaviour,
+whether its analyses accept the stack and the reasons they refuse it. A metric
+or analysis the list names must exist.
+
+Added with it, each against a closed form:
+- the laminate's buckling load per width as a wide column, pi^2 D* / (K L)^2,
+  for stated end conditions;
+- the thermal analysis's heat capacity per area, sum rho c h, given only when
+  every layer states density and specific heat;
+- the electrostatic local field in a cell of insulating phases (an empty phase
+  is vacuum) with the field concentration, by the periodic potential solver.
+*Verification:* `MatterMultiphysics.EveryBehaviourNamesAnAnalysisThatExistsOrSaysThatNoneDoes`, `-TheCoverageOfAStackSaysWhatIsCoupledWhatIsOneWayAndWhatIsRefused`, `-BucklingHeatCapacityAndTheElectrostaticFieldInClosedForm`.
