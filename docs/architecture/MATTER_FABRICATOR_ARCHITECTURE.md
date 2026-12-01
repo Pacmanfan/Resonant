@@ -405,8 +405,8 @@ reference tests and its evidence.
 | Capability | Status |
 |---|---|
 | Rectangular plate modes and forced response | implemented (reused, Level 1) |
-| Plates of other outlines | planned (stage 2a) |
-| Grain transport, Chladni patterns | planned (stage 2b) |
+| Plates of other outlines | implemented, Level 1 (REQ-CHAT-20261130-009, `docs/mechanics/PLATE_OUTLINES.md`) |
+| Grain transport, Chladni patterns | implemented, Level 2 (REQ-CHAT-20261130-010, `docs/physics/CHLADNI_PATTERNS.md`) |
 | Revolved bowl wall modes | implemented as the hand bell's solid (reused); a closed bowl is planned (stage 3a) |
 | Water in the bowl | planned, Level 2 (stage 3b) |
 | Droplets, breakup, wave breaking | Level 3: not calculated |

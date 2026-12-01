@@ -13,6 +13,9 @@
 //             (w, out of plane).
 //   Solid     3D linear elasticity, trilinear 8-node hexahedron, 3 dofs per
 //             node (ux, uy, uz).
+//   PlateTriangle  Kirchhoff thin plate, 3-node discrete Kirchhoff triangle
+//             (DKT, mechanics/PlateTriangle), the same 3 dofs per node as Plate:
+//             plates of any outline (mechanics/PlateOutline).
 //   Solid20   3D linear elasticity, quadratic 20-node (serendipity)
 //             hexahedron, 3 dofs per node: curved geometry to second order and
 //             bending of thin layers without the trilinear element's shear
@@ -40,7 +43,7 @@
 
 namespace resonant::mechanics {
 
-enum class ElementKind { Frame, Plate, Membrane, Solid, Solid20 };
+enum class ElementKind { Frame, Plate, Membrane, Solid, Solid20, PlateTriangle };
 
 std::string_view toString(ElementKind kind);
 int dofsPerNode(ElementKind kind);
@@ -73,12 +76,12 @@ struct Constitutive {
 };
 
 struct Element {
-    std::array<int, 20> nodes{};  // Frame: 2; Plate and Membrane: 4, counter-clockwise; Solid: 8; Solid20: 20
+    std::array<int, 20> nodes{};  // Frame: 2; Plate and Membrane: 4, counter-clockwise; PlateTriangle: 3, counter-clockwise; Solid: 8; Solid20: 20
     int constitutive = -1;        // Solid, Solid20: index into StructuralModel::constitutive, or -1 for the material's
     int material = 0;
     int section = 0;      // Frame
     Vec3 up = Vec3::UnitZ();  // Frame: a direction in the local x-y plane, not along the element
-    double thickness = 0.0;   // Plate, Membrane: m
+    double thickness = 0.0;   // Plate, PlateTriangle, Membrane: m
     double tension = 0.0;     // Membrane: N/m, the same in every direction
 };
 
@@ -136,7 +139,7 @@ public:
     std::vector<InterfaceElement> interfaces;   // Solid20 only
     // Per node: bit d set when local dof d is held at zero.
     std::vector<std::uint8_t> fixed;
-    // Plate and Membrane: the plane, in world coordinates. Out-of-plane
+    // Plate, PlateTriangle and Membrane: the plane, in world coordinates. Out-of-plane
     // displacement is along `normal`; the rotation dofs are about axis1 and axis2.
     Vec3 axis1 = Vec3::UnitX(), axis2 = Vec3::UnitY(), normal = Vec3::UnitZ();
     // Frame only: end releases, concentrated masses and discrete springs.
@@ -220,6 +223,10 @@ Eigen::Matrix<double, 6, 24> solidStrainMatrix(const std::array<Vec3, 8>& x, dou
 Eigen::Matrix<double, 6, 6> solidElasticity(const ElasticMaterial& material);
 
 int nodesPerElement(ElementKind kind);
+// Plate kinds (Plate, PlateTriangle): w along the normal and the two rotations.
+bool isPlateKind(ElementKind kind);
+// PlateTriangle: the corners of an element in the plate's plane (along axis1, axis2), m.
+std::array<Eigen::Vector2d, 3> plateTriangleCorners(const StructuralModel& model, const Element& element);
 
 // The elasticity matrix of a Solid or Solid20 element (its own, or its material's).
 Eigen::Matrix<double, 6, 6> elementElasticity(const StructuralModel& model, const Element& element);

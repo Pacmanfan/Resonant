@@ -118,6 +118,33 @@ SurfaceMesh deformedSurface(const StructuralModel& model, const std::array<int, 
         mesh.outline = {{node(0, 0), node(n1, 0)}, {node(n1, 0), node(n1, n2)}, {node(n1, n2), node(0, n2)}, {node(0, n2), node(0, 0)}};
         break;
     }
+    case ElementKind::PlateTriangle: {
+        for (size_t n = 0; n < model.nodes.size(); ++n) {
+            mesh.positions.push_back(moved(n).cast<float>());
+            mesh.values.push_back(value(n));
+        }
+        // Both faces, so either side is lit; the outline is every edge that belongs to one triangle.
+        const auto back = static_cast<std::uint32_t>(mesh.positions.size());
+        for (size_t n = 0; n < model.nodes.size(); ++n) {
+            mesh.positions.push_back(mesh.positions[n]);
+            mesh.values.push_back(mesh.values[n]);
+        }
+        std::map<std::pair<int, int>, int> edges;
+        for (const Element& e : model.elements) {
+            const auto a = static_cast<std::uint32_t>(e.nodes[0]), b = static_cast<std::uint32_t>(e.nodes[1]);
+            const auto c = static_cast<std::uint32_t>(e.nodes[2]);
+            addTriangle(mesh, a, b, c);
+            addTriangle(mesh, back + a, back + c, back + b);
+            for (int k = 0; k < 3; ++k) {
+                const int p = e.nodes[static_cast<size_t>(k)], q = e.nodes[static_cast<size_t>((k + 1) % 3)];
+                ++edges[{std::min(p, q), std::max(p, q)}];
+            }
+        }
+        for (const auto& [edge, count] : edges)
+            if (count == 1)
+                mesh.outline.push_back({model.nodes[static_cast<size_t>(edge.first)], model.nodes[static_cast<size_t>(edge.second)]});
+        break;
+    }
     case ElementKind::Solid20: {
         // Faces that belong to one element only (by their corners); each is drawn
         // as eight triangles around its centre, through its edge midpoints, so
