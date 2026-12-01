@@ -13,6 +13,7 @@
 #include "optimization/Persistence.h"
 #include "project/Project.h"
 
+#include <QDir>
 #include <QPushButton>
 #include <QTest>
 
@@ -150,4 +151,14 @@ TEST_F(EnergyHarvesterPanelTest, TheOptimizationProblemIsAddedInTheOptimizationP
     EXPECT_EQ(problems.front().adapterId, "conversion.energy-harvester");
     ASSERT_EQ(panel().rows("run"), 1);
     EXPECT_EQ(panel().cell("run", 0, 1), "not run yet");
+}
+
+TEST_F(EnergyHarvesterPanelTest, TheValidationSectionShowsTheStatusAgainstExperiment)
+{
+    // The example's device has no laboratory record: it is unvalidated against experiment, and the section says so.
+    ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/energy-harvester.resonant"))));
+    QTest::qWait(20);
+    ASSERT_EQ(panel().deviceCount(), 1);
+    EXPECT_EQ(panel().experimentStatus(), "Against experiment: unvalidated against experiment");
+    EXPECT_EQ(panel().rows("lab"), 0);
 }

@@ -748,6 +748,11 @@ void MainWindow::connectEnergyHarvester()
         ui_->optimizationDock->show();
         ui_->optimizationDock->raise();
     });
+    // Measurements are the laboratory's (REQ-CHAT-20261128-120): the Validation section opens the Laboratory panel.
+    connect(ui_->energyHarvesterPanel, &EnergyHarvesterPanel::laboratoryPanelRequested, this, [this] {
+        ui_->laboratoryDock->show();
+        ui_->laboratoryDock->raise();
+    });
     connect(optimization_, &OptimizationController::problemsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);
     connect(optimization_, &OptimizationController::runsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);
 }

@@ -3,6 +3,8 @@
 
 #include "accounting/Conservation.h"
 #include "coupling/ElectricBellLaboratory.h"
+#include "coupling/EnergyHarvesterWorkspace.h"
+#include "coupling/HarvesterLaboratory.h"
 #include "coupling/ElectricBellStudies.h"
 #include "coupling/ElectricBellWorkspace.h"
 #include "coupling/LaboratoryModels.h"
@@ -817,6 +819,43 @@ Outcome<LabChange> LaboratoryService::applyCalibration(const CallContext& c, con
                 return invalid(st.message(), "revision");
             coupling::storeBellWorkspace(p, bw.value());
             applied = {{"kind", "electric-bell-system"}, {"system", copy.id}, {"revision", copy.id}, {"from", from}};
+        } else if (model == coupling::kHarvesterLabModel) {
+            // The energy harvester (REQ-CHAT-20261128-120): a new device with the estimates, the basis of each estimated value
+            // the calibration, and a kept revision that names it; the configured device stays as it was. The measured
+            // setup's changes (a load, the incident amplitude) are not carried into the new device.
+            json base = cal.value("configuration", json::object());
+            base.erase("changes");
+            auto dev = coupling::harvesterLaboratoryDevice(base, p);
+            if (!dev)
+                return invalid(dev.message(), "configuration");
+            std::map<std::string, double> estimates;
+            for (const auto& [id, v] : values)
+                estimates[id] = v.first;
+            auto calibrated = coupling::withHarvesterLaboratoryParameters(dev.value(), estimates);
+            if (!calibrated)
+                return invalid(calibrated.message(), "parameters");
+            coupling::HarvesterDevice copy = calibrated.take();
+            const std::string from = copy.id.empty() ? std::string("energy-harvester") : copy.id;
+            const std::string how = "calibration " + calibrationId + " to " + cal.value("datasets", json::array()).dump() + " (" + cal.value("method", std::string()) + ")";
+            copy.id = from + "-" + suffix;
+            copy.name = (copy.name.empty() ? from : copy.name) + " (calibrated " + date + ")";
+            copy.revision = "1";
+            copy.provenance = how + " of " + from;
+            for (const auto& [id, v] : values) {
+                std::erase_if(copy.sources, [&](const coupling::HarvesterParameterSource& s) { return s.path == id; });
+                copy.sources.push_back({id, coupling::ParameterBasis::Derived,
+                                        "fitted by the laboratory " + how + ", standard error " + std::to_string(v.second)});
+            }
+            auto hw = coupling::harvesterWorkspaceOf(p);
+            if (!hw)
+                return invalid(hw.message(), "project");
+            if (Status st = hw.value().put(copy); !st)
+                return invalid(st.message(), "device");
+            coupling::HarvesterRevision revision{copy.id, "calibrated " + date, "", how, copy};
+            if (Status st = hw.value().keep(revision); !st)
+                return invalid(st.message(), "revision");
+            coupling::storeHarvesterWorkspace(p, hw.value());
+            applied = {{"kind", "energy-harvester-device"}, {"device", copy.id}, {"revision", copy.id}, {"from", from}};
         } else {
             return ServiceError::make(ErrorCode::FailedPrecondition,
                                       "nothing in the project holds the parameters of " + model + ": the calibration record keeps the values");

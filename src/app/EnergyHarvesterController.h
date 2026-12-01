@@ -29,6 +29,8 @@ public:
     // The optimization problems that use the harvester's adapter and their runs (the optimization history).
     nlohmann::json optimizationProblems() const;
     nlohmann::json optimizationRuns() const;
+    // The device's status against experiment from the laboratory's records (coupling/HarvesterLaboratory).
+    nlohmann::json validationStatus(const std::string& deviceId) const;
 
 signals:
     void modelChanged();
