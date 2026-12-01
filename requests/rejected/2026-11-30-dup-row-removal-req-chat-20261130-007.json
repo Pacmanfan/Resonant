@@ -1,0 +1,98 @@
+{
+  "request_id": "REQ-CHAT-20261130-007",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "CRITICAL",
+  "created": "2026-11-30T11:47:33-05:00",
+  "created_utc": "2026-11-30T16:47:33+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "rejected",
+  "original_text": "cb56fc8 (REQ-CHAT-20261130-006) committed only its own new WORK-000158 row of work/work.txt; the removal of the duplicate WORK-000114 row stayed uncommitted in the main checkout, so master still fails audits/drift for every track.",
+  "file": "requests/inbox/2026-11-30-cb56fc8-req-chat-20261130-006--req-chat-20261130-007.md",
+  "attachments": [],
+  "context": "commit_request.py commits a shared manifest's own delta only; the deletion of another request's row needs a HEAD baseline (claim.py --snapshot --from-head) before committing. Reported by every track within a minute of cb56fc8.",
+  "text_sha256": "4cb7284b3b0f8e5eb2c077f73b0a8eb0e551881f6571da6fb533badcbd03ed38",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: duplicate, still fails",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "duplicate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "cb56fc8 (REQ-CHAT-20261130-006) committed only its own new WORK-000158 row of work/work.txt; the removal of the duplicate WORK-000114 row stayed uncommitted in the main checkout, so master still fails"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "still fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "cb56fc8 (REQ-CHAT-20261130-006) committed only its own new WORK-000158 row of work/work.txt; the removal of the duplicate WORK-000114 row stayed uncommitted in the main checkout, so master still fails"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "rejected",
+    "at": "2026-12-01T00:31:09.134699+00:00",
+    "by": "agent-dev-20261126151713-76f632",
+    "reason": "Already resolved: 9e2d0e4 committed the removal of the duplicate WORK-000114 row (via claim.py --snapshot --from-head) and master's drift audit passes. commit_request.py committing only a request's own manifest delta is the intended behaviour; removing another request's row goes through --snapshot --from-head, as documented in the agent brief."
+  }
+}

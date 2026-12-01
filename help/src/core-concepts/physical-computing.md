@@ -50,10 +50,31 @@ Choose a request kind on the **Run** page and press **Run**:
 | transition | a change of configuration by an actuator: parametric work, settling and measurement time |
 | characterize | the states, loop, threshold, noise tolerance and chaos of a nonlinear element |
 | field | the pressure field of a free-field device on a plane |
+| study | the RAPN-1 reference study: every operation on every configuration, its checks and answers |
+| full-wave | a resonator network's own geometry in the full-wave solver: the field and the cavities against the lumped network |
 
 The views are drawn from the result's own numbers, in the order of the operation: the input, the
 physical field, the network, the measured output, the decoded result, the digital reference and the
 error. The **Provenance** page lists the design's key, the configuration's key and the request.
+
+## The full-wave field
+
+A **full-wave** run lays a Helmholtz network out in three dimensions - its cavities, the necks
+between them, the mouths in a flat face - and computes the sound field of that geometry with the
+full-wave solver, driven by a source above a mouth. The Studio plays the field in the 3D view on
+the plane through the mouths or the plane through the necks (**Field** controls), and the cavity
+views draw the full wave and the lumped network together, with a marker at the frame shown. A
+plugged neck is closed in the grid; a lengthened neck is a sleeve into the cavity. Without a CUDA
+device a request can name a recorded run of the same design, which the result then says.
+
+**Demo R - Computing With Waves** in Demo Studio follows RAPN-1 through a whole computation.
+
+## In the laboratory
+
+A design can be measured in the Experimental Laboratory: its excitations as signals, a synthetic
+acquisition when no hardware is attached (labelled synthetic), the network as the laboratory model
+`computing.network-transfer`, calibration and validation on held-out data, and a workflow report
+that labels every dataset and result.
 
 ## What to keep in mind
 
@@ -62,3 +83,4 @@ error. The **Provenance** page lists the design's key, the configuration's key a
 - A correlation of physical outputs is digital analysis of physical measurements, not a physical
   correlator.
 - No speed or energy advantage is claimed without stated figures inside a complete system boundary.
+- RAPN-1 is a design: nothing in the Studio or in Demo R is a measurement of a built network.

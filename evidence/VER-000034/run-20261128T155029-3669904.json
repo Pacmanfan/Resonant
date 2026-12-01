@@ -92,7 +92,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-28-part-viii-reliability-and-test-req-chat-20261128-003.md",
@@ -172,7 +172,7 @@
    "seconds": 134.49,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/29-3669904/001/output.log",
+   "log": "tmp/tr/29-3669904/001/output.log",
    "cases": [
     "PASS 0.602 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 0.548 AcceleratedYee/CudaMatchesTheCpuReference",

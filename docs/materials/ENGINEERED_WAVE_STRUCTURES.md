@@ -660,6 +660,81 @@ structures. Nothing is added to the framework.
 A design that cannot exist (rods wider than their cell) is reported as an
 invalid design, not evaluated to a number.
 
+### Sensitivity and uncertainty (`coupling::engineeredToleranceStudy`)
+
+A result at nominal values is one number. A tolerance study shows the range
+that the stated tolerances allow.
+
+| Target | Meaning |
+|---|---|
+| `parameter:<id>` | a free parameter of the functional structure |
+| `structure:<key>` | a parameter of the description (a cell or assembly key) |
+| `material:<reference>/<property>` | density, soundSpeed or attenuation of a material, as an override |
+| `setting:<name>` | a numeric analysis setting, for example `frequencyHz` |
+
+Each tolerance has a half-width (absolute or relative), a distribution
+(a uniform band, or normal with the half-width as standard deviation,
+clipped at three), and a source. A tolerance without a source is refused: a
+number without an origin is not a tolerance.
+
+The study reports:
+
+- the nominal result;
+- for each tolerance alone, every metric at the two ends of its band, the
+  change and the relative change (the local sensitivity);
+- over Latin-hypercube samples of all tolerances together, each metric's
+  smallest, largest and mean value and its standard deviation;
+- the number of samples that gave no valid design, with the first reason.
+  The ranges are then those of the valid samples only, and the notes say so.
+
+Tolerances are treated as independent. The same seed gives the same study.
+
+A material value changed through `materialOverrides` (by a study or by
+hand) is marked in the result as an override, not library data.
+
+Robust optimization (mean, mean plus k sigma, worst case over common
+samples) is that of the optimization framework and reaches these structures
+through the same adapter.
+
+### Display (`fdtd/StructureDisplay.h`)
+
+No second visualization system is built. The results are turned into what
+the application already shows, always from solver values.
+
+| What | How it is shown today |
+|---|---|
+| steady pressure field of a focusing experiment, with and without the structure | `fieldResultOf` gives an acoustic field result (complex pressure at the solver's cell centres); the existing field display shows magnitude, phase, instantaneous pressure and decibels, and the existing field comparison compares the two |
+| band structure, transmission and reflection spectra, effective-property spectra, energy density along and across the focus, gain against frequency | curves of the analyses, plotted by the Functional Structures panel |
+| band gaps, path nodes, inspected mode (field on the cell, shares, parity) | data of the analysis result |
+| engineered against reference, two frequencies, two revisions | `compareMaps`: difference and ratio maps on the same grid, with the largest increase and decrease, means and totals |
+| incident, reflected, transmitted, absorbed, stored energy | a ledger of the accounting framework, for the existing energy-flow view |
+| unit-cell boundaries, regions, inclusions, voids, defects, graded cells, resonators | `structureOutline`: shapes in world coordinates with role, material, treatment and the cell they belong to |
+
+### In the visualization engine (`coupling/EngineeredStructureVisualization.h`)
+
+The same results are datasets of the engine (`visualization/FieldDataset.h`),
+each with its quantity, unit, time character, provenance and assumptions:
+
+| Dataset | What it holds |
+|---|---|
+| `focusPressureDataset` | the steady complex pressure (harmonic, `e^{+j w t}`, peak), wrapped without a copy; with or without the structure |
+| `focusEnergyDataset` | the time-averaged energy density |
+| `focusIntensityDataset` | the time-averaged intensity as a vector field: the engine's glyphs draw it |
+| `focusMaterialDataset` | the material of each cell, by name |
+| `focusPropagationDataset` | `Re(P e^{j w t})` at instants of one period: the animated propagation; its zero contours are the wavefronts |
+| `focusGainDataset` | the energy density over the reference run's, masked where the reference holds no energy |
+| `focusDisplacementTracers` | fluid particles displaced by `grad p / (w^2 rho)`, magnified (by a stated factor) |
+| `blochModeDataset` | a Bloch mode's pressure on its cell |
+
+The tracers are flagged as visualization tracers, not simulated particles,
+and `tracerLegend` gives the words a display shows with them: they show how
+the fluid oscillates; they do not carry or represent the acoustic energy.
+
+Not available, and stated instead of imitated: a band-diagram view with
+shaded gaps and clickable modes; interactive placement of the target region
+in the viewport; linked side-by-side comparison views; a panel that opens a
+focusing experiment's datasets in the viewport by itself.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

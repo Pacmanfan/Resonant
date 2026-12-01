@@ -283,6 +283,7 @@ private:
         ex::MeasurementRecord rec;
         rec.id = prefix_ + "-" + idSafe(column);
         rec.experimentId = o_.experimentId;
+        rec.runId = r_.report.id;  // the columns of one file were recorded together (REQ-CHAT-20261128-151)
         rec.kind = kind;
         rec.category = ex::DataCategory::Raw;
         rec.quantity = spec;

@@ -145,6 +145,49 @@ basis (RES-FAM-048):
 There is no process simulation: no melt pool, cure, sintering or
 solidification model. A porosity or a microstructure is never predicted from a
 process.
+
+## The manufacturability report (REQ-CHAT-20261128-104)
+
+The `manufacturability` evaluation answers, feature by feature, what the
+process of its region allows (`matter/Manufacturability`, RES-FAM-049):
+
+| Question | Held against | Violated when |
+|---|---|---|
+| geometry | `featureKinds` | the process does not make this kind of feature |
+| feature size | `minStrutDiameter`, `minWallThickness`, `minFeatureSize` | a strut, wall or body is below the minimum |
+| support | `minSelfSupportingAngle`, `maxBridgeLength`, `emptiesEnclosedVoids`, the build direction | a strut or wall lies flatter than the limit and is not bridged; an enclosed void cannot be emptied |
+| access | `minToolDiameter`, `maxToolDepthRatio` | a channel is narrower or deeper than the tool reaches; a tool has no path into the feature |
+| material | the process kind | (a second material in one build is not assessed unless the process is multi-material) |
+| orientation | the support question for seven build directions | (information: whether the answer depends on the direction) |
+| deviation | `dimensionalTolerance`, `repeatability` | the tolerance is as large as the feature |
+| layers | the layer check above | as there |
+
+Each answer is satisfied, violated, **not assessed** or not applicable.
+The design is feasible only when nothing is violated and nothing is left not
+assessed. A lattice whose process states no overhang limit is not feasible: it
+is not assessed.
+
+**Overhangs come from the family's geometry.** Each strut direction has an
+inclination from the layers for the stated build direction:
+
+```text
+cubic along z        struts along x and y lie in the layer (0 deg), struts along z stand (90 deg)
+octet-truss along z  8 struts per cell lie in the layer, 16 stand at 45 deg
+tetrahedral along z  all 16 struts at 35.3 deg
+```
+
+A strut lying in a layer may be bridged when the process states how far it
+bridges. A sheet lattice is judged by the share of its area that is nearly
+flat; closed cubic cells by the span of their flat walls. Supports that the
+process allows leave the question not assessed, because their removal from
+inside a feature is not assessed.
+
+**Deviation.** The process's tolerance on a strut or a wall is carried to the
+solid fraction by the family's closed form, as a range.
+
+Not assessed by this report: thermal distortion of the internal geometry
+during the build, powder removal from open but tortuous cells, minimum hole
+sizes for drainage, and tool access to features other than channels.
 ## Records
 
 A manufacturing record keeps what was made:

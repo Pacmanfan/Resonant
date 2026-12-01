@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000134",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:33.750347+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000134",
+   "request": "2026-11-28-part-viii-multiphysics-of-arch-req-chat-20261128-106.md",
+   "request_id": "REQ-CHAT-20261128-106",
+   "request_fingerprint": "ba8101435a3d55b54c5d34055a3adfcad2d1342c2847da20a1f3b1e97f6a631a",
+   "request_code_paths": [
+    "src/core/coupling/MatterAnalyses.cpp",
+    "src/core/coupling/MatterMicrostructure.cpp",
+    "src/core/coupling/MatterMicrostructure.h",
+    "src/core/coupling/MatterMultiphysics.cpp",
+    "src/core/coupling/MatterMultiphysics.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_multiphysics.cpp",
+    "tests/core/test_matter_services.cpp"
+   ],
+   "test_runs": [
+    "20261130T190028-4033894"
+   ],
+   "evidence": [
+    "VER-000158"
+   ],
+   "head": "efef7099e6661bd6ea8970c8389b4caccaeda38a",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "17 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

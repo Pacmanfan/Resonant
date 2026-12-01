@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000163",
+ "runs": [
+  {
+   "at": "2026-12-01T00:06:19.691129+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000163",
+   "request": "2026-11-29-prompt-41-field-programmable-m-req-chat-20261129-005.md",
+   "request_id": "REQ-CHAT-20261129-005",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261130T190021-4030469"
+   ],
+   "evidence": [
+    "VER-000166"
+   ],
+   "head": "ad29f1e9df3449693450ad7b4a29b226324d43dc",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

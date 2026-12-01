@@ -1,0 +1,271 @@
+{
+  "request_id": "REQ-CHAT-20261128-119",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:58-05:00",
+  "created_utc": "2026-11-28T16:51:58+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 12. Visualization and scientific exploration\n\nUse the Universal Scientific Visualization Engine from Milestone 28.\n\nDo not create a separate visualization framework for this milestone.\n\nThe harvester must be visually understandable as a complete physical system.\n\nProvide synchronized views for:\n\n**Acoustic domain**\n- Pressure field.\n- Particle velocity.\n- Acoustic intensity.\n- Wave propagation.\n- Standing waves.\n- Reflection and transmission.\n- Focusing and concentration.\n- Metamaterial unit-cell behavior.\n\n**Mechanical domain**\n- Undeformed and deformed geometry.\n- Mode shapes.\n- Displacement.\n- Velocity.\n- Stress and strain.\n- Resonance response.\n- Energy distribution.\n- Damping.\n\n**Piezoelectric domain**\n- Strain distribution.\n- Electric potential.\n- Electric field.\n- Electric displacement.\n- Charge distribution where available.\n\n**Electrical domain**\n- Voltage.\n- Current.\n- Instantaneous power.\n- Average power.\n- Load response.\n- Integrated energy.\n\n**System-level views**\n- Complete energy-flow diagram.\n- Energy ledger.\n- Frequency-response comparison.\n- Efficiency breakdown.\n- Design optimization history.\n- Uncertainty and sensitivity visualization.\n\n## 12.1 Synchronized simulation playback\n\nThe user must be able to select a simulation time or frequency and inspect the corresponding state across all coupled domains.\n\nLinked views must use the same underlying simulation state.\n\nDo not animate independent visual effects that imply physical coupling when the corresponding quantities were not calculated.\n\n## 12.2 Presentation quality\n\nThe reference device should be visually compelling, but engineering accuracy takes priority.\n\nProvide:\n\n- A clear device cutaway.\n- Visible acoustic propagation.\n- Structural deformation.\n- Transducer location.\n- Electrical output indication.\n- Energy-flow visualization.\n- Optional particle or field visualization where scientifically appropriate.\n\nAllow the user to switch between Engineering, Analytical, Material Science, and Cinematic presentation styles.\n\nEvery color mapping and visual encoding must have a defined physical meaning.\n\n---\n\n# 13. Dedicated Energy Harvester workspace\n\nCreate a coherent user workflow rather than scattering the capability across unrelated panels.\n\nThe workspace should guide users through the engineering process.\n\nSuggested sections:\n\n1. **Device Architecture** \u2014 assemble and configure the complete device.\n2. **Acoustic Environment** \u2014 define source, medium, and incident field.\n3. **Structure and Materials** \u2014 configure resonators and architected matter.\n4. **Transducer and Circuit** \u2014 configure piezoelectric conversion and load.\n5. **Simulation** \u2014 configure fidelity, excitation, solver, and time/frequency range.\n6. **Results** \u2014 inspect fields, frequency response, output, and energy accounting.\n7. **Optimization** \u2014 configure design variables, objectives, and constraints.\n8. **Validation** \u2014 import measurements, calibrate, and independently validate.\n9. **Comparison** \u2014 compare device revisions and alternative architectures.\n\nThe exact UI organization should follow the existing application conventions.\n\nThe user must be able to save the device as a project artifact with its complete configuration and provenance.\n\nEvery result must identify the design revision and simulation configuration that generated it.",
+  "file": "requests/inbox/2026-11-28-12-visualization-and-scientifi-req-chat-20261128-119.md",
+  "attachments": [],
+  "context": "Step 6 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Workspace and visualization. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "d3a2798d1ed992f0548dc763ceee74217e37d5e11dbacf65532d95da23b39835",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the Universal Scientific Visualization Engine from Milestone 28."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a separate visualization framework for this milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a separate visualization framework for this milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a separate visualization framework for this milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide synchronized views for:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Design optimization history."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design optimization history."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to select a simulation time or frequency and inspect the corresponding state across all coupled domains."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Linked views must use the same underlying simulation state."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to switch between Engineering, Analytical, Material Science, and Cinematic presentation styles."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a coherent user workflow rather than scattering the capability across unrelated panels."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a coherent user workflow rather than scattering the capability across unrelated panels."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "**Optimization**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "configure design variables, objectives, and constraints."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to save the device as a project artifact with its complete configuration and provenance."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 13
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 3
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 22,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000155"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "f4a62a8bfd198108ab20d8a6c3dde0c76b31e957",
+      "at": "2026-12-01T00:02:03.112870+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/help/DOCUMENTATION_COVERAGE.md",
+        "docs/physics/ENERGY_HARVESTER.md",
+        "docs/reference/PROTOBUF_API.md",
+        "docs/requirements/energy_harvester.md",
+        "docs/requirements/requirements.txt",
+        "evidence/VER-000162-work-000155-pass.md",
+        "evidence/VER-000162/run-20261130T190125-4056459.json",
+        "evidence/evidence.txt",
+        "evidence/gates/WORK-000155.json",
+        "help/src/ui/energy-harvester-panel.md",
+        "proto/resonant/v1/harvester/energy_harvester_service.proto",
+        "python/resonant_api/mcp.py",
+        "python/tests/test_energy_harvester_api.py",
+        "src/app/EnergyHarvesterController.cpp",
+        "src/app/EnergyHarvesterController.h",
+        "src/app/EnergyHarvesterPanel.cpp",
+        "src/app/EnergyHarvesterPanel.h",
+        "src/app/MainWindow.cpp",
+        "src/app/MainWindow.h",
+        "src/app/forms/EnergyHarvesterPanel.ui",
+        "src/app/forms/MainWindow.ui",
+        "src/automation_api/Handlers.cpp",
+        "src/core/coupling/EnergyHarvesterResponse.cpp",
+        "src/core/coupling/EnergyHarvesterResponse.h",
+        "src/core/coupling/HarvesterOperations.cpp",
+        "src/core/coupling/HarvesterOperations.h",
+        "src/core/coupling/HarvesterStructures.cpp",
+        "src/core/coupling/HarvesterStructures.h",
+        "src/core/coupling/HarvesterVisualization.cpp",
+        "src/core/coupling/HarvesterVisualization.h",
+        "src/core/services/HarvesterServices.cpp",
+        "src/core/services/ProjectServices.cpp",
+        "src/core/services/Services.h",
+        "tests/app/test_energy_harvester_panel.cpp",
+        "tests/core/test_harvester_operations.cpp",
+        "tests/core/test_harvester_scene.cpp",
+        "work/active/WORK-000155-the-energy-harvester-s-scene-instant-pre.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:02:30.680519+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000155",
+        "at": "2026-12-01T00:02:20.698671+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6ee1a4eff554376a5484e6d2963850e342f4f3d5f39005dc35219932edd9ffb2",
+        "test_runs": [
+          "20261130T190125-4056459"
+        ]
+      }
+    ]
+  }
+}

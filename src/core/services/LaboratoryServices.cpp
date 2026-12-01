@@ -5,6 +5,7 @@
 #include "coupling/ElectricBellLaboratory.h"
 #include "coupling/ElectricBellStudies.h"
 #include "coupling/ElectricBellWorkspace.h"
+#include "coupling/ComputingExperiment.h"
 #include "coupling/LaboratoryModels.h"
 #include "coupling/LaboratoryStudies.h"
 #include "experiments/ExperimentProject.h"
@@ -411,9 +412,18 @@ Outcome<LabChange> LaboratoryService::process(const CallContext& c, const std::s
     auto item = loaderFor(ew.value().measurements, root)(datasetId);
     if (!item)
         return notFound(item.message(), "dataset", datasetId);
+    // A step with a reference (transfer-function, cross-correlation, delay) reads it as its second input.
+    std::vector<const ex::ProcessingItem*> inputs{&item.value()};
+    Result<ex::ProcessingItem> reference = Result<ex::ProcessingItem>::failure("none");
+    if (const std::string ref = step.value().parameters.value("reference", std::string()); !ref.empty()) {
+        reference = loaderFor(ew.value().measurements, root)(ref);
+        if (!reference)
+            return notFound(reference.message(), "dataset", ref);
+        inputs.push_back(&reference.value());
+    }
     ex::ProcessingContext context;
     context.calibrations = &ew.value().calibrations;
-    auto derived = ex::runStep(step.value(), {&item.value()}, context);
+    auto derived = ex::runStep(step.value(), inputs, context);
     if (!derived)
         return invalid(derived.message(), "step");
     ex::MeasurementRecord rec = derived.value().record;
@@ -910,6 +920,24 @@ Outcome<std::string> LaboratoryService::exportDataset(const CallContext& c, cons
             o << re[k] << ", " << im[k] << "\n";
     }
     return o.str();
+}
+
+Outcome<json> LaboratoryService::computingExperiment(const CallContext& c, const std::string& studyId)
+{
+    if (auto a = s_.authorize(c, Permission::Read); !a)
+        return a.error();
+    auto w = labOf(s_.project());
+    if (!w)
+        return w.error();
+    if (!w.value().study(studyId))
+        return notFound("there is no study '" + studyId + "'", "study", studyId);
+    auto ew = experimentsOf(s_.project());
+    if (!ew)
+        return ew.error();
+    auto r = coupling::computingExperiment(s_.project(), w.value(), studyId, ew.value().measurements, loaderFor(ew.value().measurements, storeRoot(s_)));
+    if (!r)
+        return invalid(r.message(), "study");
+    return r.take();
 }
 
 }  // namespace resonant::services

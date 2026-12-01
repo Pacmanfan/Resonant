@@ -1,0 +1,185 @@
+{
+  "request_id": "REQ-CHAT-20261128-174",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:52-05:00",
+  "created_utc": "2026-11-28T17:47:52+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 3. Physical coupling between distributed systems\n\nImplement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms.\n\nStart with acoustic coupling and reuse existing acoustic propagation infrastructure wherever possible.\n\nSupport, where the underlying solvers permit:\n\n- Direct acoustic propagation between nodes.\n- Reflection and scattering.\n- Transmission through intervening structures.\n- Resonant coupling.\n- Frequency-dependent transmission.\n- Phase relationships.\n- Interference.\n- Attenuation and dissipation.\n- Environmental propagation effects.\n- Delays and travel times.\n- Coupling through shared physical structures.\n\nExtend the architecture to elastic and mechanical coupling where existing capabilities support it.\n\nFor every physical connection, define:\n- Source and destination interfaces.\n- Coupling mechanism.\n- Geometry and propagation path.\n- Frequency dependence.\n- Directionality.\n- Attenuation.\n- Phase and delay.\n- Relevant boundary conditions.\n- Energy transfer.\n- Model fidelity.\n\nA coupling relationship must have a physical interpretation and, wherever possible, a quantitative model.\n\n## 3.1 Network-level wave propagation\n\nCreate a network-level representation of physical wave propagation.\n\nThe framework should be able to answer questions such as:\n\n- How much energy reaches each node?\n- Which nodes contribute to a focal region?\n- How do phase differences influence cooperative focusing?\n- Which paths dominate transmission?\n- Where does energy reflect or become dissipated?\n- How does changing one node's material state affect other nodes?\n- How do multiple nodes interfere?\n- Does a configuration improve the intended field distribution or simply move energy elsewhere?\n\nDo not assume that independent node responses can always be added without accounting for coupling.\n\nWhere a linear frequency-domain approximation is appropriate, support network relationships of the general form:\n\n\\[\n\\mathbf{y}(\\omega)\n=\n\\mathbf{H}_{\\mathrm{network}}(\\omega)\n\\mathbf{x}(\\omega)\n\\]\n\nThe network transfer operator must be constructed from the physical subsystem and coupling models, not from arbitrary user-supplied gains masquerading as physical behavior.\n\nFor coupled systems, account for feedback between nodes where applicable.\n\nWhere nonlinear or transient interactions invalidate a simple transfer-matrix approach, use the appropriate time-domain or coupled-system formulation.\n\nExplicitly report when a network-level result uses a reduced-order approximation rather than a fully coupled spatial simulation.",
+  "file": "requests/inbox/2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.md",
+  "attachments": [],
+  "context": "Stage 2 of 8 of Prompt 38 (REQ-CHAT-20261128-173, distributed physical intelligence and cooperative wave systems): Coupled physical models: acoustic coupling between nodes, network-level field calculation. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "9f7d1daba79392b7b6de409d2c6836412fa4e624e071d40813e198f334d6ff9a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, allow, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable coupling models that allow nodes to influence one another through actual modeled physical mechanisms."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Start with acoustic coupling and reuse existing acoustic propagation infrastructure wherever possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support, where the underlying solvers permit:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the architecture to elastic and mechanical coupling where existing capabilities support it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the architecture to elastic and mechanical coupling where existing capabilities support it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a network-level representation of physical wave propagation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The framework should be able to answer questions such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The framework should be able to answer questions such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "added",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not assume that independent node responses can always be added without accounting for coupling."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 17,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000160"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:02:32.606115+00:00",
+    "by": "agent-dev-20261129232431-8704f6",
+    "gates": [
+      {
+        "work": "WORK-000160",
+        "at": "2026-12-01T00:02:24.031280+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e0ed4dab8896375c13bcb7891971b1ee713e5f1b5d122f1cd78ebe9a8d86c88f",
+        "test_runs": [
+          "20261130T190102-4043556"
+        ]
+      }
+    ]
+  }
+}

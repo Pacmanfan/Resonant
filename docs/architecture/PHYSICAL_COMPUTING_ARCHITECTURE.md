@@ -169,8 +169,27 @@ REQ-CHAT-20261128-143 holds the whole prompt; its stages are separate requests.
   this prompt uses that description where it exists when REQ-CHAT-20261128-146 is processed;
   its plane-wave duct network (Prompt 35 stage 5) is not duplicated.
 
-## 6. Limits of this stage
+## 6. Where the prompt stands (REQ-CHAT-20261128-152)
 
-The data model computes nothing physical: no backend runs at this stage, every kind of the
-catalog is "specified", and the service describes and validates only. Later stages add the
-execution, each with its independent reference, and change the status of what they deliver.
+All ten stages are delivered. The catalog marks what an implementation executes as
+"implemented", each with its reference (`docs/verification/REFERENCE_RESULTS.md`); what it
+describes but does not execute stays "specified" and is refused when run. The documents:
+
+| Subject | Document |
+|---|---|
+| information encoding | `docs/computing/INFORMATION_ENCODING.md` |
+| measurement and decoding | `docs/computing/MEASUREMENT_AND_DECODING.md` |
+| physical network modelling | `docs/computing/PHYSICAL_NETWORKS.md` |
+| operations and reference models | `docs/computing/OPERATIONS_AND_REFERENCES.md` |
+| programmable topologies | `docs/computing/PROGRAMMABLE_TOPOLOGIES.md` |
+| benchmark methodology | `docs/computing/BENCHMARK_METHODOLOGY.md` |
+| nonlinear computing | `docs/computing/NONLINEAR_COMPUTING.md` |
+| the Studio | `docs/computing/PHYSICAL_COMPUTING_STUDIO.md` |
+| RAPN-1 and its full-wave check | `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/RAPN_1_FULL_WAVE.md` |
+| experiments in the laboratory | `docs/computing/EXPERIMENTAL_VALIDATION.md` |
+| Demo R | `docs/computing/DEMO_R.md` |
+| API and MCP | `docs/computing/API_AND_MCP.md` |
+| fidelity and limitations | `docs/computing/FIDELITY_AND_LIMITATIONS.md` |
+| validation procedures | `docs/computing/VALIDATION_PROCEDURES.md` |
+
+Nothing in it is a measurement of built hardware; RAPN-1 is a design.

@@ -60,7 +60,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-28-part-ii-multiphysics-and-energ-req-chat-20261128-005.md",
@@ -209,7 +209,7 @@
    "reasons": [
     "builds tests/app/app_tests.pro"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {
@@ -261,7 +261,7 @@
    "seconds": 0.12,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/003/output.log",
+   "log": "tmp/tr/05-2870086/003/output.log",
    "cases": []
   },
   {
@@ -270,7 +270,7 @@
    "seconds": 0.37,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/005/output.log",
+   "log": "tmp/tr/05-2870086/005/output.log",
    "cases": []
   },
   {
@@ -279,7 +279,7 @@
    "seconds": 0.22,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/006/output.log",
+   "log": "tmp/tr/05-2870086/006/output.log",
    "cases": []
   },
   {
@@ -288,7 +288,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/004/output.log",
+   "log": "tmp/tr/05-2870086/004/output.log",
    "cases": []
   },
   {
@@ -297,7 +297,7 @@
    "seconds": 127.26,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/002/output.log",
+   "log": "tmp/tr/05-2870086/002/output.log",
    "cases": [
     "PASS 0.657 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 0.550 AcceleratedYee/CudaMatchesTheCpuReference",
@@ -1101,7 +1101,7 @@
    "seconds": 104.12,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/001/output.log",
+   "log": "tmp/tr/05-2870086/001/output.log",
    "cases": [
     "PASS 1.069 AccountingPanelTest/RunsAStudyAndShowsFlowsChecksForcesAndHistory",
     "PASS 0.522 AccountingPanelTest/ACustomBoundaryReclassifiesWithoutRunningAgain",
@@ -1244,7 +1244,7 @@
    "seconds": 213.44,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/008/output.log",
+   "log": "tmp/tr/05-2870086/008/output.log",
    "cases": []
   },
   {
@@ -1253,7 +1253,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/05-2870086/007/output.log",
+   "log": "tmp/tr/05-2870086/007/output.log",
    "cases": []
   }
  ]

@@ -35,6 +35,7 @@ constexpr double kElectronVolt = 1.602176634e-19;
 struct PhaseModel {
     bool uniaxial = false;
     std::string material, axial, transverse;  // isotropic: material; uniaxial: along / across the grain's axis
+    double fraction = 1.0;                    // a partly filled voxel phase: the share of the material in it (the rest is empty)
 };
 
 Result<std::vector<PhaseModel>> phaseModels(const ms::Representation& r)
@@ -50,12 +51,18 @@ Result<std::vector<PhaseModel>> phaseModels(const ms::Representation& r)
         PhaseModel p;
         if (m.is_string()) {
             p.material = m.get<std::string>();
+        } else if (m.is_object() && m.contains("material") && m["material"].is_string()) {
+            // {"material": id, "fraction": f}: voxels partly filled with the material (REQ-CHAT-20261128-105).
+            p.material = m["material"].get<std::string>();
+            p.fraction = m.value("fraction", 1.0);
+            if (!(p.fraction > 0.0 && p.fraction <= 1.0))
+                return PR::failure("the fraction of a partly filled phase lies in (0, 1]");
         } else if (m.is_object() && m.contains("axial") && m.contains("transverse")) {
             p.uniaxial = true;
             p.axial = m["axial"].get<std::string>();
             p.transverse = m["transverse"].get<std::string>();
         } else {
-            return PR::failure("a phase material is a material id or {\"axial\": id, \"transverse\": id}");
+            return PR::failure("a phase material is a material id, {\"material\": id, \"fraction\": f} or {\"axial\": id, \"transverse\": id}");
         }
         for (const std::string& id : {p.material, p.axial, p.transverse})
             if (!id.empty() && id != "void" && std::find(r.constituents.begin(), r.constituents.end(), id) == r.constituents.end())
@@ -115,6 +122,8 @@ Result<RveRun> runRve(const ms::Representation& r, const Project& project, const
     std::vector<std::pair<double, double>> uni(models.value().size());
     for (size_t p = 0; p < models.value().size(); ++p) {
         const PhaseModel& m = models.value()[p];
+        if (m.fraction < 1.0)
+            return RR::failure("the phase '" + rve.value().phases[p] + "' is partly filled: the conduction derivations take whole phases");
         if (!m.uniaxial) {
             auto k = constituentValue(r, project, m.material, property, temperature, frequencyHz);
             if (!k)
@@ -390,6 +399,7 @@ struct ElasticRun {
     mechanics::ElasticHomogenized solved;
     ms::VoxelRve rve;
     bool hasVoid = false;
+    bool partial = false;  // some phases are partly filled voxels
 };
 
 Result<ElasticRun> runElasticRve(const ms::Representation& r, const Project& project, const json& spec, double voidRatio, double tolerance, JobContext* ctx)
@@ -430,9 +440,13 @@ Result<ElasticRun> runElasticRve(const ms::Representation& r, const Project& pro
         return ER::failure("the RVE has no solid phase");
     for (size_t p = 0; p < phases.size(); ++p) {
         // An empty phase has no stiffness: it is given a stated small share of the stiffest phase's, so that the problem is not singular.
+        // A partly filled phase: the material's stiffness and density times its share (the material and
+        // the empty remainder strained together), never below the empty phase's stated stiffness.
+        const double share = models.value()[p].fraction;
         run.cell.materials.push_back(empty[p] ? mechanics::isotropicStiffness(voidRatio * stiffest, 0.0)
-                                              : mechanics::isotropicStiffness(phases[p].youngsModulus, phases[p].poissonsRatio));
-        run.cell.density.push_back(empty[p] ? 0.0 : phases[p].density);
+                                              : mechanics::isotropicStiffness(std::max(share * phases[p].youngsModulus, voidRatio * stiffest), phases[p].poissonsRatio));
+        run.cell.density.push_back(empty[p] ? 0.0 : share * phases[p].density);
+        run.partial = run.partial || (!empty[p] && share < 1.0);
     }
     run.cell.material.reserve(run.rve.count());
     for (auto phase : run.rve.phase)
@@ -570,6 +584,9 @@ R deriveElasticRve(const ms::Representation& r, const Project& project, const De
     d["solverVersion"] = "1";
     d["observables"] = {{"volumeFractions", mechanics::phaseFractions(run.value().cell)}};
     d["fidelity"] = "homogenized: an effective stiffness of the cell; it holds no stress or strain inside the cell";
+    if (run.value().partial)
+        d["warnings"].push_back("voxels cut by a surface are partly filled: they carry the material's stiffness times their solid share, which is "
+                                "exact for members along the load and an upper estimate otherwise");
     if (symmetry.symmetry != "isotropic")
         d["warnings"].push_back("the effective stiffness is " + symmetry.symmetry + ": the scalar 'mean' is its isotropic (Hill) average and discards the "
                                 "anisotropy; assign the components, or the tensor as a material field, where the direction matters");

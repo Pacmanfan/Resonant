@@ -1,0 +1,233 @@
+{
+  "request_id": "REQ-CHAT-20261128-152",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:31:06-05:00",
+  "created_utc": "2026-11-28T17:31:06+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 16. Demo Studio Integration\n\nCreate:\n\n**Demo R \u2014 Computing With Waves**\n\nThis should be a flagship scientific demonstration of physical information processing.\n\nThe presentation should show:\n\n1. The computational problem.\n2. The physical network.\n3. The input information.\n4. Wave excitation.\n5. Propagation and interference.\n6. Resonant interaction.\n7. Physical transformation.\n8. Output measurement.\n9. Decoding.\n10. Digital reference comparison.\n11. Accuracy and uncertainty.\n12. Physical interpretation.\n\nUse the Demo Studio architecture and Milestone 29's cinematic presentation capabilities.\n\nUse Milestone 28 visualization techniques where appropriate.\n\nProvide camera choreography that makes the physical network understandable.\n\nShow the wave field and computational result in synchronized views.\n\nInclude at least one configuration change demonstrating a different physical response.\n\nThe demonstration must distinguish simulation from experimental measurement.\n\nDo not imply that RAPN-1 is a manufactured physical computer unless actual hardware has been constructed and measured.\n\nThe demo must run unattended and produce a complete artifact manifest.\n\n# 19. Testing Requirements\n\nAdd comprehensive tests covering:\n\n### Architecture\n- Physical computing model creation.\n- Configuration serialization.\n- Provenance.\n- Reproducibility.\n- Version compatibility.\n\n### Encoding\n- Amplitude encoding and decoding.\n- Phase encoding and decoding.\n- Frequency encoding and decoding.\n- Time-domain encoding and decoding.\n- Invalid encoding rejection.\n- Noise tolerance.\n\n### Physical operations\n- Interference.\n- Complex superposition.\n- Resonant filtering.\n- Coupled resonator response.\n- Multi-channel response.\n- Configuration-dependent response.\n\n### Numerical integrity\n- Analytical reference comparisons.\n- Solver convergence.\n- Energy accounting.\n- Phase accuracy.\n- Frequency resolution.\n- Stability.\n\n### Readout\n- Measurement models.\n- Calibration.\n- Noise.\n- Quantization.\n- Decoding accuracy.\n- Uncertainty propagation.\n\n### Benchmarking\n- Digital reference correctness.\n- Error metrics.\n- Repeatability.\n- Energy-boundary calculations.\n- Robustness analysis.\n\n### Integration\n- Physical Computing Studio.\n- Existing solvers.\n- Visualization.\n- Laboratory.\n- Automation and MCP.\n- Demo Studio.\n- Export and import.\n\n### Regression\n- Existing demos.\n- Existing acoustic and mechanical simulations.\n- Existing programmable structures.\n- Existing material and energy-accounting workflows.\n- Existing automation functionality.\n\nAdd focused GUI tests for the new workspace and important end-to-end workflows.\n\nDo not make tests depend on unavailable laboratory hardware.\n\n---\n\n# 20. Documentation and Scientific Governance\n\nCreate or update:\n\n- Physical Computing architecture documentation.\n- Information encoding documentation.\n- Physical network modeling documentation.\n- Operation and reference-model documentation.\n- Measurement and decoding documentation.\n- Benchmark methodology.\n- RAPN-1 reference study.\n- Demo R documentation.\n- API and MCP documentation.\n- Fidelity and limitations documentation.\n- Validation procedures.\n- `IMPLEMENTATION_STATUS.md`.\n- `DEMO_CATALOG.md`.\n- Relevant architecture and coverage reports.\n\nRecord the architectural decisions using the established ADR process.\n\nCreate the appropriate WORK and VER records.\n\nUpdate feature coverage to reflect the actual implemented capabilities.\n\nDo not mark unsupported operations complete.\n\n# 22. Completion Criteria\n\nThis milestone is complete only when:\n\n- A reusable physical information-processing architecture exists.\n- Information encoding and decoding are explicit and testable.\n- Physical wave operations reuse existing simulation infrastructure.\n- Resonator networks can be designed and evaluated as processing systems.\n- At least three defensible operations are demonstrated in RAPN-1.\n- At least two physical configurations can be compared.\n- Digital reference calculations are available.\n- Physical and digital results can be quantitatively compared.\n- Measurement noise and uncertainty are represented.\n- Energy and performance comparisons use explicit system boundaries.\n- The Physical Computing Studio is functional.\n- Experimental Laboratory integration is functional.\n- Automation and MCP interfaces are documented and tested.\n- Demo R runs unattended and produces its artifact manifest.\n- All new functionality has appropriate tests.\n- Existing functionality remains intact.\n- Scientific limitations are documented honestly.\n- ADR, WORK, VER, status, and coverage records are complete.\n\nRun the full project-mandated T2 completion gate:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Integration and regression tests.\n- Demo execution.\n- Packaging or distribution checks required by the current project process.\n\nResolve failures or document genuine external blockers with evidence.\n\nCommit and push the completed work according to established repository conventions.\n\nDo not declare completion based on compilation alone.",
+  "file": "requests/inbox/2026-11-28-16-demo-studio-integration-cre-req-chat-20261128-152.md",
+  "attachments": [],
+  "context": "Stage 10 of 10 of Prompt 36 (REQ-CHAT-20261128-143, wave-field computing and physical information processing): Demo R and release verification. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "2e25bc7203b8ea5793626e43dcd15d2cd271fd369a5f3190bdbf74fb9e845d7f",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Create, Integration",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demo Studio Integration"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should show",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The presentation should show:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the Demo Studio architecture and Milestone 29's cinematic presentation capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the Demo Studio architecture and Milestone 29's cinematic presentation capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use Milestone 28 visualization techniques where appropriate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide camera choreography that makes the physical network understandable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add comprehensive tests covering:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the appropriate WORK and VER records."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Update feature coverage to reflect the actual implemented capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Update feature coverage to reflect the actual implemented capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone is complete only when:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable physical information-processing architecture exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Physical wave operations reuse existing simulation infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Experimental Laboratory integration is functional."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integration and regression tests."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 15
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 13
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 40,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000157"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:04:12.075596+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000157",
+        "at": "2026-12-01T00:04:08.319732+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8c1f7bbe05f5773a737dfb88c115c5ffb21cf0298359790e19ab6e5576b5bbba",
+        "test_runs": [
+          "20261130T190056-4041609"
+        ]
+      }
+    ]
+  }
+}

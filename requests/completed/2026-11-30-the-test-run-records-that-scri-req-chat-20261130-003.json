@@ -1,0 +1,115 @@
+{
+  "request_id": "REQ-CHAT-20261130-003",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T03:14:53-05:00",
+  "created_utc": "2026-11-30T08:14:53+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The test-run records that scripts/evidence.py copies into evidence/VER-*/run-<id>.json carry machine-specific absolute paths (build_dir, the app-test command line, the user's home), in every track's evidence since the tool exists, which breaks the owner's rule that no machine paths appear in evidence.",
+  "file": "requests/inbox/2026-11-30-the-test-run-records-that-scri-req-chat-20261130-003.md",
+  "attachments": [],
+  "context": "Reported by the lead to the owner on 2026-11-29 and again by Birch on 2026-11-30 (e.g. VER-000113, VER-000121..128). scripts/evidence.py and scripts/run_tests.py are protected: the fix (store repository-relative paths in the copied record, or redact the home and checkout prefixes when copying) is a PROCESS-CHANGE that needs the owner's approval; existing evidence copies may need the same redaction.",
+  "text_sha256": "1774ec1c65fcdc88062cc113d04267a92bec07b60748a85667e1b39e7d9318c2",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "PROCESS-CHANGE",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as process-change: scripts/evidence.py",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "scripts/evidence.py",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The test-run records that scripts/evidence.py copies into evidence/VER-*/run-<id>.json carry machine-specific absolute paths (build_dir, the app-test command line, the user's home), in every track's e"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 1,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py",
+    "history": [
+      {
+        "at": "2026-11-30T12:04:53-05:00",
+        "from": "BUG",
+        "to": "PROCESS-CHANGE",
+        "validation": "PASS",
+        "reason": "request statement is framed as process-change: scripts/evidence.py",
+        "proposed": "PROCESS-CHANGE"
+      }
+    ]
+  },
+  "links": {
+    "work": [
+      "WORK-000161"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:01:39.635458+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000161",
+        "at": "2026-12-01T00:01:32.087122+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e24d7a015ee295e240c4c42e8d628466d3b488415bec362da73b5d9c9809dbee",
+        "test_runs": [
+          "20261130T190015-4027582"
+        ]
+      }
+    ]
+  }
+}

@@ -32,7 +32,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
@@ -215,7 +215,7 @@
    "seconds": 0.13,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/09-1563470/003/output.log",
+   "log": "tmp/tr/09-1563470/003/output.log",
    "cases": []
   },
   {
@@ -224,7 +224,7 @@
    "seconds": 2.61,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/09-1563470/005/output.log",
+   "log": "tmp/tr/09-1563470/005/output.log",
    "cases": []
   },
   {
@@ -233,7 +233,7 @@
    "seconds": 0.73,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/09-1563470/006/output.log",
+   "log": "tmp/tr/09-1563470/006/output.log",
    "cases": []
   },
   {
@@ -242,7 +242,7 @@
    "seconds": 0.18,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/09-1563470/004/output.log",
+   "log": "tmp/tr/09-1563470/004/output.log",
    "cases": []
   },
   {
@@ -251,7 +251,7 @@
    "seconds": 430.6,
    "rc": 1,
    "detail": "exit 1",
-   "log": "/home/dev/Resonant/build/debug/test-results/runs/20261129T214209-1563470/001-scripts_unit.log",
+   "log": "build/debug/test-results/runs/20261129T214209-1563470/001-scripts_unit.log",
    "cases": []
   },
   {
@@ -260,7 +260,7 @@
    "seconds": 553.65,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/09-1563470/002/output.log",
+   "log": "tmp/tr/09-1563470/002/output.log",
    "cases": [
     "PASS 2.560 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 1.527 AcceleratedYee/CudaMatchesTheCpuReference",
@@ -1531,7 +1531,7 @@
    "seconds": 1021.22,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/09-1563470/008/output.log",
+   "log": "tmp/tr/09-1563470/008/output.log",
    "cases": []
   },
   {
@@ -1540,7 +1540,7 @@
    "seconds": 0.62,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/09-1563470/007/output.log",
+   "log": "tmp/tr/09-1563470/007/output.log",
    "cases": []
   }
  ]

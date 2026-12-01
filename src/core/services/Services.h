@@ -547,6 +547,9 @@ public:
     // {"expression", "inputs": [{"id", "mean", "standard", "distribution"}], "correlation": [[...]], "method": linear | monte-carlo, "samples", "seed"}
     Outcome<nlohmann::json> propagate(const CallContext& c, const nlohmann::json& spec);
     Outcome<nlohmann::json> energyBalance(const CallContext& c, const nlohmann::json& balance);
+    // The experimental workflow of a study that links a physical computing design
+    // (REQ-CHAT-20261128-151): each step, its records and their labels.
+    Outcome<nlohmann::json> computingExperiment(const CallContext& c, const std::string& studyId);
     Outcome<JobView> calibrate(const CallContext& c, const nlohmann::json& spec);
     Outcome<nlohmann::json> calibrationResult(const CallContext& c, const std::string& resultId);
     Outcome<LabChange> acceptCalibration(const CallContext& c, const std::string& resultId);
@@ -764,6 +767,27 @@ private:
     Session& s_;
 };
 
+// The energy harvester (REQ-CHAT-20261128-119, RES-REH-034): the catalog, the devices and revisions a project keeps,
+// every evaluation by name; storing a device and keeping a revision are undoable changes.
+class EnergyHarvesterService {
+public:
+    explicit EnergyHarvesterService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"devices": [...], "revisions": [...]}
+    Outcome<nlohmann::json> devices(const CallContext& c);
+    // {"operation", "device" | "revision" | "inline", "changes", "stages", ...}: see coupling/HarvesterOperations.h
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    Outcome<Mutation> setDevice(const CallContext& c, const nlohmann::json& definition);
+    Outcome<Mutation> deleteDevice(const CallContext& c, const std::string& id);
+    // {"id", "label", "device" | "revision" | "inline", "changes", "stages", "parent", "provenance"}
+    Outcome<Mutation> keepRevision(const CallContext& c, const nlohmann::json& request);
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+};
+
 // Physical information processing (REQ-CHAT-20261128-143, RES-PHC-006, ADR-000259): the catalog of
 // physical computing (computation classes, data labels, layers, every kind with its parameters
 // and status) and the validation of a design (computing/ComputingDesign.h). Later stages of
@@ -792,6 +816,12 @@ public:
     Outcome<nlohmann::json> result(const CallContext& c, const std::string& resultId);
     // {"views": [...], "pipeline": [...]} of a result of run or start.
     Outcome<nlohmann::json> views(const CallContext& c, const nlohmann::json& result);
+    // A synthetic acquisition (REQ-CHAT-20261128-151) imported into the laboratory, where no
+    // hardware is attached: {"design" | "designId", "configuration", "excitation", "readout",
+    // "sampleRate", "duration", "method" (periodic | transient), "settle", "truth":
+    // {"<element>.<parameter>": value}, "seed",
+    // "fileName", "study", "role"}. The file says it is synthetic; the import keeps its bytes.
+    Outcome<LabChange> acquire(const CallContext& c, const nlohmann::json& spec);
 
     static constexpr const char* kExtension = "physical-computing";
     static constexpr const char* kResultKind = "physical-computing";
@@ -831,6 +861,7 @@ public:
     AdaptiveSystemsService adaptive;
     ApplicationService application;
     ElectricBellService electricBell;
+    EnergyHarvesterService energyHarvester;
     PhysicalComputingService computing;
 
 private:

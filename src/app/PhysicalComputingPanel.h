@@ -52,11 +52,19 @@ public:
     QString noteText() const;
     QString provenance() const;
     const nlohmann::json& result() const { return result_; }
+    // A full-wave result's field in the viewport, in step with the plot's time marker (REQ-CHAT-20261128-152).
+    QStringList fieldPlanes() const;
+    bool selectFieldPlane(const QString& id);
+    int fieldFrameCount() const;
+    void showFieldFrame(int index);
+    void playField(bool playing);
+    double fieldTime() const;  // s
 
 private:
     void refreshStored();
     void showView(int index);
     void fillRequestTemplate(const QString& kind);
+    void markTime(double simulatedSeconds);
 
     std::unique_ptr<Ui::PhysicalComputingPanel> ui_;
     PhysicalComputingController* controller_ = nullptr;

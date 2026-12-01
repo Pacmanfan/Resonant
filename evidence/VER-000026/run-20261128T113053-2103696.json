@@ -40,7 +40,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-28-prompt-27-scientific-completen-req-chat-20261128-001.md",
@@ -158,7 +158,7 @@
    "seconds": 0.12,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/53-2103696/001/output.log",
+   "log": "tmp/tr/53-2103696/001/output.log",
    "cases": []
   },
   {
@@ -167,7 +167,7 @@
    "seconds": 0.32,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/53-2103696/003/output.log",
+   "log": "tmp/tr/53-2103696/003/output.log",
    "cases": []
   },
   {
@@ -176,7 +176,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/53-2103696/004/output.log",
+   "log": "tmp/tr/53-2103696/004/output.log",
    "cases": []
   },
   {
@@ -185,7 +185,7 @@
    "seconds": 0.06,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/53-2103696/002/output.log",
+   "log": "tmp/tr/53-2103696/002/output.log",
    "cases": []
   },
   {
@@ -194,7 +194,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/53-2103696/005/output.log",
+   "log": "tmp/tr/53-2103696/005/output.log",
    "cases": []
   }
  ]
