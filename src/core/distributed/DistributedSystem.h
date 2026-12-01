@@ -117,6 +117,28 @@ struct ModelReference {
     std::string role;  // geometry, material, programmable-region, resonator, ...
 };
 
+// What an interface does when a wave or a force reaches it (RES-DPS-008, REQ-CHAT-20261128-174):
+// a model of the port catalogue (`portModels()`) with exactly its physical parameters. An acoustic
+// interface without one is a compact rigid aperture.
+struct PortModel {
+    std::string model;  // a port model's id
+    std::map<std::string, Quantity> parameters;
+    std::string note;
+};
+
+// A model of what sits behind an interface, as the coupling models are: the existing code that
+// computes it, its domain, its parameters with units, status and limits.
+struct PortModelSpec {
+    std::string id;
+    Domain domain = Domain::Acoustic;
+    std::string implementation;
+    std::vector<ParameterSpec> parameters;
+    std::string status;  // available, interface
+    std::string limits;
+};
+const std::vector<PortModelSpec>& portModels();
+const PortModelSpec* portModelSpec(std::string_view id);
+
 // A place where a node meets the world: an aperture, a mount, a terminal, a contact, or the
 // controller's message port (Domain::Information).
 struct Interface {
@@ -126,6 +148,7 @@ struct Interface {
     Vec3 position{0, 0, 0};      // m, relative to the node's position
     Vec3 normal{0, 0, 1};
     std::optional<Quantity> area;  // apertures and contacts
+    std::optional<PortModel> port;  // what is behind it (stage 2 on)
 };
 
 struct BoundaryCondition {

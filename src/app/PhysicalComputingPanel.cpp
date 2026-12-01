@@ -8,6 +8,9 @@
 #include "coupling/ComputingViews.h"
 
 #include <QColor>
+#include <QSignalBlocker>
+
+#include <algorithm>
 
 using nlohmann::json;
 
@@ -72,6 +75,20 @@ PhysicalComputingPanel::~PhysicalComputingPanel() = default;
 
 void PhysicalComputingPanel::setController(PhysicalComputingController* controller)
 {
+    if (controller) {
+        connect(controller, &PhysicalComputingController::frameChanged, this, &PhysicalComputingPanel::markTime);
+        // The field controls follow the controller and drive it.
+        connect(controller, &PhysicalComputingController::frameChanged, this, [this] {
+            const QSignalBlocker block(ui_->fieldFrameSlider);
+            ui_->fieldFrameSlider->setValue(controller_->frame());
+        });
+        connect(ui_->fieldFrameSlider, &QSlider::valueChanged, controller, &PhysicalComputingController::showFrame);
+        connect(ui_->fieldPlaneCombo, &QComboBox::currentTextChanged, this, [this](const QString& id) {
+            if (!id.isEmpty())
+                controller_->selectPlane(id);
+        });
+        connect(ui_->fieldPlayButton, &QPushButton::toggled, this, [this](bool on) { controller_->setPlaying(on); });
+    }
     controller_ = controller;
     if (controller_)
         connect(controller_, &PhysicalComputingController::modelChanged, this, &PhysicalComputingPanel::refreshStored);
@@ -206,6 +223,29 @@ bool PhysicalComputingPanel::runRequest()
     if (inner.contains("configuration"))
         provenance["configuration"] = inner["configuration"];
     ui_->provenanceText->setPlainText(QString::fromStdString(provenance.dump(2)));
+    // A full-wave run: its comparison and modes, where it was computed, and its field in the viewport.
+    if (inner.value("format", std::string()) == "resonant.physical-computing-full-wave") {
+        for (const char* k : {"comparison", "modes", "necks", "computedIn", "label", "statement", "limitations"})
+            if (inner.contains(k))
+                summary[k] = inner[k];
+        summary["grid"] = {{"cellSize", inner["grid"]["cellSize"]}, {"cells", inner["grid"]["cells"]}, {"backend", inner["grid"]["backend"]},
+                           {"staircase", inner["grid"]["staircase"]}};
+        ui_->resultText->setPlainText(QString::fromStdString(summary.dump(2)));
+        controller_->setFullWave(inner);
+    } else {
+        controller_->clearField();
+    }
+    {
+        const QSignalBlocker a(ui_->fieldPlaneCombo), b(ui_->fieldFrameSlider);
+        ui_->fieldPlaneCombo->clear();
+        ui_->fieldPlaneCombo->addItems(controller_->fieldPlanes());
+        ui_->fieldFrameSlider->setRange(0, std::max(0, controller_->frameCount() - 1));
+        ui_->fieldFrameSlider->setValue(controller_->frame());
+        const bool field = controller_->frameCount() > 0;
+        for (QWidget* w : {static_cast<QWidget*>(ui_->fieldPlaneCombo), static_cast<QWidget*>(ui_->fieldFrameSlider), static_cast<QWidget*>(ui_->fieldPlayButton)})
+            w->setEnabled(field);
+        ui_->fieldPlayButton->setChecked(false);
+    }
     ui_->statusLabel->setText(tr("Ran %1: %2 view(s)").arg(QString::fromStdString(result_.value("kind", std::string()))).arg(views_.size()));
     if (!views_.empty())
         showView(0);
@@ -241,6 +281,39 @@ void PhysicalComputingPanel::showView(int index)
         ui_->plot->addCurve(toQ(c.x), toQ(c.y), QString::fromStdString(c.label), kColors[color++ % 8], c.style != "line");
     ui_->plot->setMarkers(toQ(v.markers));
     ui_->noteLabel->setText(QString::fromStdString(v.note));
+}
+
+QStringList PhysicalComputingPanel::fieldPlanes() const { return controller_ ? controller_->fieldPlanes() : QStringList(); }
+bool PhysicalComputingPanel::selectFieldPlane(const QString& id)
+{
+    if (!controller_ || !controller_->selectPlane(id))
+        return false;
+    const QSignalBlocker block(ui_->fieldPlaneCombo);
+    ui_->fieldPlaneCombo->setCurrentText(id);
+    return true;
+}
+int PhysicalComputingPanel::fieldFrameCount() const { return controller_ ? controller_->frameCount() : 0; }
+void PhysicalComputingPanel::showFieldFrame(int index)
+{
+    if (controller_)
+        controller_->showFrame(index);
+}
+void PhysicalComputingPanel::playField(bool playing)
+{
+    if (controller_)
+        controller_->setPlaying(playing);
+    const QSignalBlocker block(ui_->fieldPlayButton);
+    ui_->fieldPlayButton->setChecked(playing && controller_ && controller_->playing());
+}
+double PhysicalComputingPanel::fieldTime() const { return controller_ ? controller_->frameTime() : 0.0; }
+
+void PhysicalComputingPanel::markTime(double t)
+{
+    // The time of the frame in the viewport, on a time view of a full-wave run (its axis is in ms).
+    const int index = ui_->viewCombo->currentIndex();
+    if (index < 0 || index >= static_cast<int>(views_.size()) || views_[static_cast<size_t>(index)].id.rfind("cavity-", 0) != 0)
+        return;
+    ui_->plot->setMarkers(QVector<double>{1e3 * t});
 }
 
 const PlotWidget& PhysicalComputingPanel::plot() const { return *ui_->plot; }

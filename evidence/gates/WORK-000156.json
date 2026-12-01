@@ -1,0 +1,147 @@
+{
+ "work": "WORK-000156",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:26.890879+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000156",
+   "request": "2026-11-28-17-experimental-validation-ext-req-chat-20261128-151.md",
+   "request_id": "REQ-CHAT-20261128-151",
+   "request_fingerprint": "5de36ad7b7202e651341324502c7e21018ceb588f086efa017386ca8b978a8e4",
+   "request_code_paths": [
+    "examples/computing/rapn-1.resonant",
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_physical_computing_api.py",
+    "src/automation_api/Handlers.cpp",
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/coupling/ComputingExperiment.cpp",
+    "src/core/coupling/ComputingExperiment.h",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryModels.h",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/experiments/Processing.cpp",
+    "src/core/experiments/Processing.h",
+    "src/core/laboratory/LabImport.cpp",
+    "src/core/laboratory/Laboratory.cpp",
+    "src/core/laboratory/Laboratory.h",
+    "src/core/services/LaboratoryServices.cpp",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "src/core/services/Services.h",
+    "tests/core/test_computing_experiment.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T190053-4040212"
+   ],
+   "evidence": [
+    "VER-000156"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [
+    "test run 20261130T115315-208363: FAIL (tier t2, all scope) \u2014 a linked run failed"
+   ],
+   "warns": [
+    "77 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-01T00:02:17.610596+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000156",
+   "request": "2026-11-28-17-experimental-validation-ext-req-chat-20261128-151.md",
+   "request_id": "REQ-CHAT-20261128-151",
+   "request_fingerprint": "5de36ad7b7202e651341324502c7e21018ceb588f086efa017386ca8b978a8e4",
+   "request_code_paths": [
+    "examples/computing/rapn-1.resonant",
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_physical_computing_api.py",
+    "src/automation_api/Handlers.cpp",
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/coupling/ComputingExperiment.cpp",
+    "src/core/coupling/ComputingExperiment.h",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryModels.h",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/experiments/Processing.cpp",
+    "src/core/experiments/Processing.h",
+    "src/core/laboratory/LabImport.cpp",
+    "src/core/laboratory/Laboratory.cpp",
+    "src/core/laboratory/Laboratory.h",
+    "src/core/services/LaboratoryServices.cpp",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "src/core/services/Services.h",
+    "tests/core/test_computing_experiment.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T190053-4040212"
+   ],
+   "evidence": [
+    "VER-000156"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [
+    "test run 20261130T115315-208363: FAIL (tier t2, all scope) \u2014 a linked run failed"
+   ],
+   "warns": [
+    "78 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-01T00:02:44.378853+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000156",
+   "request": "2026-11-28-17-experimental-validation-ext-req-chat-20261128-151.md",
+   "request_id": "REQ-CHAT-20261128-151",
+   "request_fingerprint": "5de36ad7b7202e651341324502c7e21018ceb588f086efa017386ca8b978a8e4",
+   "request_code_paths": [
+    "examples/computing/rapn-1.resonant",
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_physical_computing_api.py",
+    "src/automation_api/Handlers.cpp",
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/coupling/ComputingExperiment.cpp",
+    "src/core/coupling/ComputingExperiment.h",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryModels.h",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/experiments/Processing.cpp",
+    "src/core/experiments/Processing.h",
+    "src/core/laboratory/LabImport.cpp",
+    "src/core/laboratory/Laboratory.cpp",
+    "src/core/laboratory/Laboratory.h",
+    "src/core/services/LaboratoryServices.cpp",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "src/core/services/Services.h",
+    "tests/core/test_computing_experiment.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T190053-4040212"
+   ],
+   "evidence": [
+    "VER-000156"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "77 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -7,6 +7,7 @@
 #include "matter/MatterArchitecture.h"
 
 #include "conversion/Photovoltaic.h"
+#include "coupling/ComputingExperiment.h"
 #include "coupling/MaterialStateModels.h"
 #include "coupling/StateEvolution.h"
 #include "electromagnetics/LayeredMedia.h"
@@ -915,6 +916,8 @@ const std::vector<LabModel>& laboratoryModels()
         bellLaboratoryModel(),
         // The energy harvester (REQ-CHAT-20261128-120): its coupled output over frequency.
         harvesterLaboratoryModel(),
+        // Physical computing (REQ-CHAT-20261128-151): a stored design's transfer between two channels.
+        computingLaboratoryModel(),
     };
     return m;
 }
@@ -969,6 +972,8 @@ Result<std::vector<LabModelParameter>> laboratoryModelParameters(const std::stri
         return bellLaboratoryParameters(cfg, project);
     if (id == kHarvesterLabModel)
         return harvesterLaboratoryParameters(cfg, project);
+    if (id == kComputingLabModel)
+        return computingNetworkParameters(cfg, project);
     return std::vector<LabModelParameter>{};
 }
 
@@ -1022,6 +1027,8 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
         return predictBellLaboratory(cfg, p, axis, project);
     if (id == kHarvesterLabModel)
         return predictHarvesterLaboratory(cfg, p, axis, project);
+    if (id == kComputingLabModel)
+        return predictComputingNetwork(cfg, p, axis, project, ctx);
     if (id == "design-revision.metric") {
         const auto w = optimization::workspaceOf(project);
         const std::string rid = cfg.value("revision", std::string());

@@ -3005,6 +3005,25 @@ void Dispatcher::registerAutomation()
                 return r.error();
             return structOf(r.value(), out.mutable_views());
         });
+    // The laboratory side (REQ-CHAT-20261128-151, RES-PHC-047).
+    unary<v1::AcquirePhysicalComputingMeasurementRequest, v1::AcquirePhysicalComputingMeasurementResponse>(
+        "PhysicalComputingService", "AcquirePhysicalComputingMeasurement", Permission::Modify, true, false,
+        [this, changed](const v1::AcquirePhysicalComputingMeasurementRequest& in, v1::AcquirePhysicalComputingMeasurementResponse& out,
+                        const CallContext& c) -> Failure {
+            auto m = session_.services().computing.acquire(c, jsonOf(in.spec()));
+            if (!m)
+                return m.error();
+            changed(out.mutable_header(), out.mutable_changes(), m.value().mutation);
+            return structOf(m.value().result, out.mutable_result());
+        });
+    unary<v1::GetPhysicalComputingExperimentRequest, v1::GetPhysicalComputingExperimentResponse>(
+        "PhysicalComputingService", "GetPhysicalComputingExperiment", Permission::Read, false, true,
+        [this](const v1::GetPhysicalComputingExperimentRequest& in, v1::GetPhysicalComputingExperimentResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().laboratory.computingExperiment(c, in.study_id());
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_workflow());
+        });
 }
 
 }  // namespace resonant::automation_api

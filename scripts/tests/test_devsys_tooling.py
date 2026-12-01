@@ -409,6 +409,67 @@ class Orchestrator(Base):
         self.p.evidence(work, A, [run])
         self.assertEqual(self.p.gate(work, A)[1]["verdict"], "PASS")
 
+    def test_the_evidence_copy_of_a_run_record_carries_no_machine_paths(self):
+        # REQ-CHAT-20261130-003 (ADR-000284): the build tree's run record keeps
+        # this machine's absolute paths; the committed copy in evidence/ makes
+        # every path inside a worktree of the clone repository-relative and the
+        # rest of the home directory "~". redact-runs does the same for copies
+        # made before, and --check finds them.
+        self.p.suites([{"id": "u", "kind": "command", "results": "exit", "command": ["python3", "-c", "pass"],
+                        "inputs": ["src/**"], "groups": {"unit": {"tiers": ["t0"]}}}])
+        self.p.commit_all("config")
+        wt = self.p.base / "repo-track"
+        self.p.git("worktree", "add", "-q", "-b", "track/probe", str(wt))
+        home = self.p.base / "home-of-the-agent"
+        name = self.p.request("Add an output option to the demo")
+        path = self.p.claim(name, A)
+        work = self.p.work(name, A)
+        self.p.ok("claim.py", "--own", path, "--paths", "src/app.txt", agent=A)
+        self.p.write("src/app.txt", "hello out\n")
+        run = self.p.run_id(self.p.ok("run_tests.py", "--tier", "t0", "--request", path, agent=A))
+        local = self.p.root / f"build/debug/test-results/runs/{run}.json"
+        record = json.loads(local.read_text())
+        root = str(self.p.root)
+        self.assertEqual(record["build_dir"], root + "/build/debug")      # the local record: absolute
+        # The forms seen in real records: a GUI program's command line, a job log
+        # in the main worktree, a build tree of a linked worktree, the home.
+        record["groups"][0]["command"] = f"xvfb-run -a -n 99 {root}/build/debug/tests/app/app_tests"
+        record["jobs_detail"][0]["log"] = f"{root}/tmp/tr/1-2/001/output.log"
+        record["groups"][0]["detail"] = f"built in {wt}/build/debug; profile {home}/.qttest/x; cwd {root}"
+        record["groups"][0]["reasons"] = [f"{root}-sibling/file stays", "/opt/tool stays"]
+        local.write_text(json.dumps(record, indent=1))
+        self.p.ok("evidence.py", "create", "--work", work, "--status", "pass", "--command", "demo", "--result", "ok",
+                  "--test-run", run, agent=A, env={"HOME": str(home)})
+        copy = next((self.p.root / "evidence").glob(f"*/run-{run}.json"))
+        text = copy.read_text()
+        for machine in (root + "/", str(wt), str(home)):
+            self.assertNotIn(machine, text)
+        got = json.loads(text)
+        self.assertEqual(got["build_dir"], "build/debug")
+        self.assertEqual(got["groups"][0]["command"], "xvfb-run -a -n 99 build/debug/tests/app/app_tests")
+        self.assertEqual(got["jobs_detail"][0]["log"], "tmp/tr/1-2/001/output.log")
+        self.assertEqual(got["groups"][0]["detail"], "built in build/debug; profile ~/.qttest/x; cwd .")
+        self.assertEqual(got["groups"][0]["reasons"], [f"{root}-sibling/file stays", "/opt/tool stays"])
+        self.assertEqual({k: v for k, v in got.items() if k not in ("build_dir", "groups", "jobs_detail")},
+                         {k: v for k, v in record.items() if k not in ("build_dir", "groups", "jobs_detail")})
+        # The gate verifies the run from the portable copy alone.
+        local.unlink()
+        self.assertEqual(self.p.gate(work, A)[1]["verdict"], "PASS")
+        # A copy made before the change is found, rewritten under the request, then clean.
+        old = copy.parent / "run-20200101T000000-1.json"
+        old.write_text(json.dumps(record, indent=1))
+        self.p.git("add", str(old))
+        self.p.git("commit", "-q", "-m", "a copy made by the old tool", "--", str(old))
+        check = self.p.run("evidence.py", "redact-runs", "--check", env={"HOME": str(home)})
+        self.assertEqual(check.returncode, 1, check.stdout + check.stderr)
+        self.assertIn(f"MACHINE-PATHS evidence/{copy.parent.name}/run-20200101T000000-1.json", check.stdout)
+        self.assertNotEqual(self.p.run("evidence.py", "redact-runs", env={"HOME": str(home)}).returncode, 0,
+                            "rewriting needs the request that registers the files")
+        self.p.ok("evidence.py", "redact-runs", "--request", path, agent=A, env={"HOME": str(home)})
+        self.assertNotIn(root + "/", old.read_text())
+        self.assertIn(f"evidence/{copy.parent.name}/run-20200101T000000-1.json", self.p.claim_data(name)["files"])
+        self.assertEqual(self.p.run("evidence.py", "redact-runs", "--check", env={"HOME": str(home)}).returncode, 0)
+
     def test_absolute_build_and_dump_directories_outside_the_repository(self):
         # B11: an absolute paths.build_dir crashed run_tests at argument parsing.
         outside = self.p.base / "outside"

@@ -1,0 +1,31 @@
+{
+ "work": "WORK-000161",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:32.087122+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000161",
+   "request": "2026-11-30-the-test-run-records-that-scri-req-chat-20261130-003.md",
+   "request_id": "REQ-CHAT-20261130-003",
+   "request_fingerprint": "e24d7a015ee295e240c4c42e8d628466d3b488415bec362da73b5d9c9809dbee",
+   "request_code_paths": [
+    "scripts/evidence.py",
+    "scripts/tests/test_devsys_tooling.py"
+   ],
+   "test_runs": [
+    "20261130T190015-4027582"
+   ],
+   "evidence": [
+    "VER-000157"
+   ],
+   "head": "ece2c584da6d7f002412f1b8976eada0756ac7ea",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "203 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

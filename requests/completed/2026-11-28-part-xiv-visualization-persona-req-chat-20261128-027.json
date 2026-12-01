@@ -1,0 +1,162 @@
+{
+  "request_id": "REQ-CHAT-20261128-027",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:13-05:00",
+  "created_utc": "2026-11-28T16:34:13+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XIV \u2014 VISUALIZATION PERSONALITIES AND PRESETS\n\nImplement reusable presentation styles.\n\nThese are presets built on the same rendering infrastructure, not separate rendering engines.\n\n## 14.1 Engineering\n\n- Technical meshes.\n- Dimensions.\n- Units.\n- Contours.\n- Geometry.\n- Numerical labels.\n- Boundary conditions.\n- Precise measurement overlays.\n\n## 14.2 Cinematic\n\n- Volumetric clouds.\n- Luminous field lines.\n- Animated particles.\n- Dramatic but accurate color mapping.\n- Smooth camera movement.\n- High-quality transparency.\n- Carefully controlled lighting.\n\n## 14.3 Analytical\n\n- Dense vector fields.\n- Probe values.\n- Cross-sections.\n- Linked plots.\n- Residual maps.\n- Uncertainty overlays.\n\n## 14.4 Material Science\n\n- Microstructure.\n- Layers.\n- Grains.\n- Defects.\n- Interfaces.\n- Anisotropy.\n- Material property fields.\n\n## 14.5 Custom\n\nAllow users to save their own combinations.\n\n---\n\n# PART XV \u2014 COLOR AND MULTIDIMENSIONAL VISUAL ENCODING\n\nImplement a configurable visual-encoding system.\n\nUsers must be able to map physical quantities to:\n\n- Hue.\n- Brightness.\n- Opacity.\n- Size.\n- Orientation.\n- Length.\n- Texture.\n- Animation speed.\n- Trail persistence.\n- Surface deformation.\n\nSupport multiple simultaneous encodings.\n\nExample electromagnetic visualization:\n\n- Electric field direction: vector orientation.\n- Electric field magnitude: vector length.\n- Electric field phase: hue.\n- Magnetic field: separate glyph representation.\n- Energy flux: animated streamlines.\n- Field intensity: volume rendering.\n\nEnsure legends explain every encoding.\n\nDo not use misleading color maps.\n\nProvide color-blind-friendly presets and scientifically appropriate cyclic maps for phase.\n\nColor maps must never replace access to actual numerical data.",
+  "file": "requests/inbox/2026-11-28-part-xiv-visualization-persona-req-chat-20261128-027.md",
+  "attachments": [],
+  "context": "Step 16 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Visualization presets and multidimensional encoding. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "7dc029764f5d4c6168695608d556997ddba104253a76c80e58f8873b782d91b4",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable presentation styles."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement reusable presentation styles."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to save their own combinations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a configurable visual-encoding system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a configurable visual-encoding system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Users must be able to map physical quantities to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support multiple",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiple simultaneous encodings."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide color-blind-friendly presets and scientifically appropriate cyclic maps for phase."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 6
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 12,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000178"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:32:03.132761+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000178",
+        "at": "2026-12-01T00:32:00.153565+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "df78ca97f57fc8309bbc2343ccb188449fe32874e727c4145347f9440cfa9abe",
+        "test_runs": [
+          "20261130T191450-68683",
+          "20261130T193100-232469"
+        ]
+      }
+    ]
+  }
+}

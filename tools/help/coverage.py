@@ -68,7 +68,7 @@ FEATURES = [
     ("Demo Studio and presenter mode", "ui.demo-studio", [], ["demo-a-overview"], "-"),
     ("Adaptive resonant systems", "concepts.adaptive-systems", ["adaptive/ars-1.resonant"], ["demo-p-adaptive-resonator"],
      "resonant_api (AdaptiveSystemsService)"),
-    ("Physical computing", "concepts.physical-computing", [], [], "resonant_api (PhysicalComputingService)"),
+    ("Physical computing", "concepts.physical-computing", ["computing/rapn-1.resonant"], ["demo-r-computing-with-waves"], "resonant_api (PhysicalComputingService)"),
 ]
 
 

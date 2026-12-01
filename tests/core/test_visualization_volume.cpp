@@ -99,6 +99,18 @@ TEST(VisualizationVolume, PresetsAreAppearancesOfTheSameData)
     }
     EXPECT_EQ(peaks, 3);
     EXPECT_FALSE(transferPreset("billowing", s));
+    // A signed field on a symmetric scale: transparent at zero (the table's middle), equally opaque at
+    // +v and -v, coloured by the sign (REQ-CHAT-20261128-026: the layer stack draws signed volumes).
+    ColorScale symmetric = range(-2.0, 2.0);
+    symmetric.scaling = Scaling::Symmetric;
+    const auto signedTf = transferPreset("transparent-density", symmetric).value();
+    ASSERT_TRUE(signedTf.signedMagnitude);
+    const auto table = signedTf.table(*findColorMap("blue-white-red"));
+    EXPECT_LT(table[127][3], 0.01f);
+    EXPECT_NEAR(table[0][3], table[255][3], 1e-6);
+    EXPECT_GT(table[0][3], 0.9f);
+    EXPECT_GT(table[0][2], table[0][0]);      // the negative end blue
+    EXPECT_GT(table[255][0], table[255][2]);  // the positive end red
 }
 
 TEST(VisualizationVolume, TransferFunctionsRoundTripThroughJson)

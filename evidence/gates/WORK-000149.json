@@ -1,0 +1,71 @@
+{
+ "work": "WORK-000149",
+ "runs": [
+  {
+   "at": "2026-12-01T00:00:45.250646+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000149",
+   "request": "2026-11-28-part-xiii-visualization-layer--req-chat-20261128-026.md",
+   "request_id": "REQ-CHAT-20261128-026",
+   "request_fingerprint": "4451903604fae6107bfe812c7630f6ea241516fbbe4cceea9b563270b501e0cd",
+   "request_code_paths": [
+    "src/core/visualization/TransferFunction.cpp",
+    "src/core/visualization/VisualizationScene.cpp",
+    "src/core/visualization/VisualizationScene.h",
+    "src/render/LayerStackRenderer.cpp",
+    "src/render/LayerStackRenderer.h",
+    "tests/app/test_layer_stack_render.cpp",
+    "tests/core/test_visualization_scene.cpp",
+    "tests/core/test_visualization_volume.cpp"
+   ],
+   "test_runs": [
+    "20261130T190033-4034971"
+   ],
+   "evidence": [
+    "VER-000151"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [
+    "test run 20261130T053429-2164033: FAIL (tier t2, affected scope) \u2014 a linked run failed"
+   ],
+   "warns": [
+    "55 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-01T00:28:20.534104+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000149",
+   "request": "2026-11-28-part-xiii-visualization-layer--req-chat-20261128-026.md",
+   "request_id": "REQ-CHAT-20261128-026",
+   "request_fingerprint": "4451903604fae6107bfe812c7630f6ea241516fbbe4cceea9b563270b501e0cd",
+   "request_code_paths": [
+    "src/core/visualization/TransferFunction.cpp",
+    "src/core/visualization/VisualizationScene.cpp",
+    "src/core/visualization/VisualizationScene.h",
+    "src/render/LayerStackRenderer.cpp",
+    "src/render/LayerStackRenderer.h",
+    "tests/app/test_layer_stack_render.cpp",
+    "tests/core/test_visualization_scene.cpp",
+    "tests/core/test_visualization_volume.cpp"
+   ],
+   "test_runs": [
+    "20261130T191450-68683"
+   ],
+   "evidence": [
+    "VER-000151"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "57 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

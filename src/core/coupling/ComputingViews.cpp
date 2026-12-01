@@ -42,6 +42,50 @@ ViewCurve waveform(const std::string& label, std::complex<double> a, double f, c
 std::vector<AdaptiveView> computingViews(const json& r)
 {
     std::vector<AdaptiveView> views;
+    // A full-wave run (REQ-CHAT-20261128-152): each cavity's pressure from the FDTD solver and from the lumped network.
+    if (r.value("format", std::string()) == "resonant.physical-computing-full-wave") {
+        for (const json& p : r.value("probes", json::array())) {
+            AdaptiveView v{"cavity-" + p.value("node", std::string()), "Cavity " + p.value("node", std::string()) + ": full wave and lumped network",
+                           "time", "ms", "pressure", "Pa", {}, {}, {}, true,
+                           "the pressure at the cavity's centre in the FDTD run of the network's geometry, and the lumped network driven by the "
+                           "blocked pressure of the same source (" + std::string(r["lumped"].value("viscous", false) ? "with" : "without") +
+                               " viscous losses, as the solver)"};
+            std::vector<double> t;
+            for (const json& x : p["times"])
+                t.push_back(1e3 * x.get<double>());
+            v.curves.push_back({"full wave (FDTD)", t, p["fdtd"].get<std::vector<double>>(), "line"});
+            if (p.contains("lumped"))
+                v.curves.push_back({"lumped network", t, p["lumped"].get<std::vector<double>>(), "dashed"});
+            views.push_back(std::move(v));
+        }
+        return views;
+    }
+    // A benchmark (REQ-CHAT-20261128-152): each repeat's decoded value through the readout, against the digital reference.
+    if (r.value("format", std::string()) == "resonant.computing-benchmark") {
+        for (const json& row : r.value("results", json::array())) {
+            const json noise = row.value("noise", json::object());
+            if (!noise.value("computed", false) || !noise.contains("values"))
+                continue;
+            const std::string id = row.value("operation", std::string()) + "-" + row.value("configuration", std::string());
+            AdaptiveView v{"repeats-" + id, "Measured repeats of " + row.value("operation", std::string()) + " in " + row.value("configuration", std::string()),
+                           "repeat", "#", "decoded value", "", {}, {}, {}, false,
+                           "each repeat's output measured through the readout's sensor model (independent noise) and decoded, the digital "
+                           "reference, and the mean with twice its repeatability"};
+            std::vector<double> x, y = noise["values"].get<std::vector<double>>();
+            for (size_t k = 0; k < y.size(); ++k)
+                x.push_back(static_cast<double>(k + 1));
+            const double ref = noise.value("reference", 0.0), mean = noise.value("mean", 0.0), sigma = noise.value("repeatability", 0.0);
+            v.curves.push_back({"decoded (measured)", x, y, "points"});
+            if (!x.empty()) {
+                const std::vector<double> ends = {x.front(), x.back()};
+                v.curves.push_back({"digital reference", ends, {ref, ref}, "line"});
+                v.curves.push_back({"mean + 2 sigma", ends, {mean + 2.0 * sigma, mean + 2.0 * sigma}, "dashed"});
+                v.curves.push_back({"mean - 2 sigma", ends, {mean - 2.0 * sigma, mean - 2.0 * sigma}, "dashed"});
+            }
+            views.push_back(std::move(v));
+        }
+        return views;
+    }
     const std::string kind = r.contains("operation") ? r["operation"].value("kind", std::string()) : std::string();
     if (kind == "weighted-combination" || kind == "interference-combination" || kind == "cancellation") {
         const double f = r["operation"]["parameters"].contains("frequency") ? r["operation"]["parameters"]["frequency"].value("value", 0.0) : 0.0;

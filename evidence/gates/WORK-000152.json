@@ -1,0 +1,32 @@
+{
+ "work": "WORK-000152",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:37.564230+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000152",
+   "request": "2026-11-28-8-programmable-elastic-wave-en-req-chat-20261128-158.md",
+   "request_id": "REQ-CHAT-20261128-158",
+   "request_fingerprint": "53147ed422a5901d650b5c47a31a4f2f2cc46d1568ec23bcee12a426d450a9e9",
+   "request_code_paths": [
+    "src/core/coupling/FpcmWaves.cpp",
+    "src/core/coupling/FpcmWaves.h",
+    "tests/core/test_fpcm_waves.cpp"
+   ],
+   "test_runs": [
+    "20261130T190107-4046743"
+   ],
+   "evidence": [
+    "VER-000160"
+   ],
+   "head": "35c7f88801c7542ebb080375368dd672b13ad5ae",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

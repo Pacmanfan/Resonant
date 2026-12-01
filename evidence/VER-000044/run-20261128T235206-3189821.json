@@ -48,7 +48,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant-worktrees/p32-matter/build/debug",
+ "build_dir": "build/debug",
  "jobs": 2,
  "host": "dev",
  "request": "2026-11-28-2-1-material-architecture-supp-req-chat-20261128-095.md",
@@ -235,7 +235,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000043"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p32-matter/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {
@@ -341,7 +341,7 @@
    "seconds": 288.01,
    "rc": 1,
    "detail": "passed when re-run alone",
-   "log": "/home/dev/Resonant-worktrees/p32-matter/build/debug/test-results/runs/20261128T235206-3189821/003-core_unit.log",
+   "log": "build/debug/test-results/runs/20261128T235206-3189821/003-core_unit.log",
    "cases": [
     "PASS 3.100 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 2.973 AcceleratedYee/CudaMatchesTheCpuReference",

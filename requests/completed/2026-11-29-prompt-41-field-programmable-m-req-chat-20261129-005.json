@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261129-005",
+  "source": "chat",
+  "type": "DOCUMENTATION",
+  "priority": "NORMAL",
+  "created": "2026-11-29T12:20:47-05:00",
+  "created_utc": "2026-11-29T17:20:47+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 41 \u2014 FIELD-PROGRAMMABLE MATTER ENGINEERING\n## Unified External-Field Architecture, Scientific Foundations, and Multiphysics Fabrication Research Framework\n\n**Project:** RESONANT \u2014 Wave Field Engineering Studio\n\n**Mission type:** Architecture, scientific foundations, research references, and capability planning. Implementation is not the objective of this request.\n\n## 1. Mission\n\nEstablish a formal architectural foundation for a new RESONANT research and engineering discipline:\n\n# Field-Programmable Matter Engineering\n\nThe central idea is that matter can be spatially organized, oriented, manipulated, compacted, chemically transformed, bonded, and consolidated through carefully controlled external physical fields.\n\nRESONANT must evolve beyond treating acoustic vibration as the sole mechanism for manipulating matter.\n\nThe architecture must recognize that different fields interact with materials through different physical mechanisms, and that multiple fields can be coordinated to create structures and material properties that would be difficult or impossible to obtain through conventional fabrication.\n\nThe objective is to establish the scientific and architectural foundations for a future unified fabrication environment.\n\n**This is not an instruction to implement every field solver, fabrication process, or experimental capability.**\n\nFirst establish the scientific knowledge, architecture, terminology, reference literature, model boundaries, and future integration requirements.\n\nPreserve existing working RESONANT capabilities. Reuse existing architecture wherever appropriate.\n\n## 2. Foundational architectural principle\n\nAdopt the following principle:\n\n**Matter is not merely deposited into a shape. Its position, orientation, internal organization, density, interfaces, bonding, and final properties can be deliberately engineered through controlled interactions with external physical fields.**\n\nDistinguish the following physical operations:\n\n1. Material transport.\n2. Particle positioning and spatial organization.\n3. Particle orientation and alignment.\n4. Particle concentration and packing.\n5. Particle contact formation.\n6. Mechanical compaction and densification.\n7. Chemical or physical bonding.\n8. Thermal transformation and sintering.\n9. Polymerization and crosslinking.\n10. Final material consolidation and characterization.\n\nThese operations may occur simultaneously or sequentially.\n\nThey must not be treated as interchangeable.\n\nIn particular:\n\n- A field that positions particles does not necessarily compact them.\n- A field that aligns particles does not necessarily bond them.\n- A field that heats material does not necessarily produce controlled polymerization.\n- A field that creates a temporary arrangement does not necessarily produce a stable structure.\n- A field that produces a visually convincing concentration of particles does not establish that a mechanically coherent object has formed.\n\nEvery process must identify its actual physical mechanism.\n\n## 3. Establish a unified external-field taxonomy\n\nCreate a formal architecture for external fields used in material manipulation and fabrication.\n\nThe following field families must be represented.\n\n### 3.1 Acoustic fields\n\nInclude:\n\n- Standing acoustic waves.\n- Traveling acoustic waves.\n- Acoustic radiation forces.\n- Acoustic streaming.\n- Acoustic levitation.\n- Acoustic trapping.\n- Acoustic particle transport.\n- Acoustic holography and programmable wavefronts.\n- Surface acoustic waves.\n- Bulk acoustic waves.\n- Resonant excitation.\n- Acoustic manipulation of droplets and interfaces.\n- Acoustic cavitation, where physically applicable.\n- Acoustic-assisted assembly and consolidation.\n\nDistinguish radiation-force-driven particle manipulation from fluid-mediated transport and streaming.\n\nIdentify particle size, wavelength, acoustic contrast, viscosity, fluid properties, and concentration as important validity parameters.\n\nReference the Gor'kov potential framework where its assumptions apply.\n\n### 3.2 Optical and laser fields\n\nEstablish optical energy as both a material manipulation mechanism and a material transformation mechanism.\n\nCover the following wavelength regions and processes.\n\n**Ultraviolet (UV)**\n\n- Photopolymerization.\n- Photoinitiated crosslinking.\n- Photochemical bonding.\n- Photocuring.\n- Photoresist processing.\n- Selective spatial solidification.\n\n**Visible light**\n\n- Visible-light photopolymerization.\n- Photosensitized reactions.\n- Photochemical crosslinking.\n- Selective curing of compatible materials.\n- Light-controlled material transformations.\n\n**Near-infrared (NIR)**\n\n- NIR-responsive photoinitiators.\n- Two-photon polymerization.\n- Upconversion-mediated photochemistry.\n- Photothermal processing.\n- Localized heating.\n- Volumetric and spatially selective curing.\n\n**Mid-infrared and longer wavelengths**\n\n- Photothermal heating.\n- Polymer processing.\n- Thermal softening.\n- Localized melting and material transformation where compatible.\n- Wavelength-dependent absorption and energy deposition.\n\nDo not assume that infrared light directly initiates ordinary photopolymerization. Identify the necessary initiator, sensitizer, upconversion, nonlinear absorption, or photothermal mechanism.\n\nAlso investigate:\n\n- Optical tweezers.\n- Optical gradient forces.\n- Radiation pressure.\n- Laser-based particle manipulation.\n- Optical trapping and transport.\n- Laser sintering.\n- Laser melting.\n- Laser-assisted bonding.\n- Laser-induced surface modification.\n- Spatially selective energy deposition.\n\nExplicitly distinguish optical particle manipulation from optical material curing.\n\nDocument wavelength, irradiance, focal geometry, absorption, scattering, penetration depth, photoinitiator response, reaction kinetics, and thermal effects.\n\nIdentify optical resolution and penetration limitations.\n\n### 3.3 Electric fields\n\nEstablish electric fields as a major independent material manipulation and transformation capability.\n\nInclude:\n\n**Electrophoresis**\n- Motion of charged particles in electric fields.\n- Dependence on particle charge, mobility, medium, and field strength.\n\n**Dielectrophoresis**\n- Manipulation of polarizable particles in nonuniform electric fields.\n- Positive and negative dielectrophoresis.\n- Frequency-dependent dielectric response.\n- Particle concentration, positioning, and assembly.\n\n**Electrostatic manipulation**\n- Charged-particle attraction and repulsion.\n- Electrostatic deposition.\n- Field-controlled particle distributions.\n\n**Electric-field-induced orientation**\n- Alignment of dielectric particles.\n- Orientation of anisotropic inclusions.\n- Control of electrically responsive materials.\n\n**Electrohydrodynamic processes**\n- Electric-field-driven fluid motion.\n- Electrohydrodynamic deposition and jetting.\n- Interactions between electric fields and interfaces.\n\n**Electrochemical fabrication**\n- Electrodeposition.\n- Electrochemical growth.\n- Localized material deposition.\n- Electrochemical bonding and transformation where supported.\n\n**Electrorheological materials**\n- Field-dependent changes in suspension rheology.\n- Reversible particle-chain formation.\n- Field-controlled viscosity and mechanical response.\n\nDocument the distinction between uniform-field polarization, field-gradient forces, charged-particle transport, and electrochemical reactions.\n\nEstablish an architectural requirement for spatially programmable electrode geometries and electric-field distributions.\n\nRESONANT should eventually be able to investigate how electrode placement, applied potentials, phase, frequency, and geometry create useful electric-field patterns within a fabrication volume.\n\n### 3.4 Magnetic fields\n\nEstablish magnetic fields as another major independent manipulation and transformation capability.\n\nInclude:\n\n**Magnetophoresis**\n- Movement of magnetically responsive particles in field gradients.\n- Positive and negative magnetophoresis.\n- Susceptibility contrast between particles and surrounding media.\n\n**Magnetic orientation**\n- Alignment of magnetic particles and anisotropic inclusions.\n- Magnetic torque.\n- Orientation of fibers and internal material structures.\n\n**Magnetic assembly**\n- Particle chaining.\n- Magnetic aggregation.\n- Programmable particle distributions.\n- Field-controlled internal architectures.\n\n**Magnetically responsive materials**\n- Ferromagnetic particles.\n- Superparamagnetic particles.\n- Paramagnetic materials.\n- Diamagnetic materials.\n- Magnetic composites.\n- Magnetorheological materials.\n\n**Time-varying magnetic fields**\n- Induced electrical effects.\n- Magnetic heating where appropriate.\n- Magnetic actuation.\n- Dynamic manipulation.\n\nExplicitly distinguish:\n\n- Translational forces produced by field gradients.\n- Rotational torque produced by magnetic fields.\n- Alignment of anisotropic particles.\n- Magnetic interactions between particles.\n- Heating and electromagnetic induction.\n\nA uniform magnetic field may align magnetic moments but does not automatically provide a net translational force on every particle.\n\nDocument the importance of magnetic susceptibility, magnetization, permeability, particle geometry, field gradients, and the surrounding medium.\n\nEstablish a future architecture for programmable magnetic-field generation using permanent magnets, electromagnets, coils, and shaped magnetic structures.\n\n### 3.5 Thermal fields\n\nInclude:\n\n- Controlled temperature distributions.\n- Localized heating.\n- Thermal curing.\n- Thermal polymerization.\n- Thermal softening.\n- Phase transitions.\n- Melting.\n- Sintering.\n- Diffusion-driven bonding.\n- Thermal gradients.\n- Thermophoresis.\n- Thermally induced particle transport.\n- Temperature-dependent material properties.\n\nDistinguish thermal energy deposition from the chemical and physical transformations it may initiate.\n\n### 3.6 Mechanical and vibrational fields\n\nInclude:\n\n- Mechanical vibration.\n- Ultrasonic vibration.\n- Static compression.\n- Dynamic compression.\n- Pressure fields.\n- Shear fields.\n- Contact loading.\n- Frictional heating.\n- Ultrasonic welding.\n- Vibration-assisted compaction.\n- Particle rearrangement and densification.\n\nClearly distinguish sustained external compressive stress from oscillatory acoustic pressure.\n\nInvestigate ultrasonic powder compaction as a distinct process involving pressure, vibration, contact mechanics, and material-dependent deformation.\n\n### 3.7 Additional field families\n\nCreate extension points for future research into:\n\n- Plasma and ionized-gas processing.\n- Fluid flow and hydrodynamic manipulation.\n- Shear-driven assembly.\n- Electrostatic and magnetic hybrid fields.\n- Chemical concentration and reaction-diffusion fields.\n- Gravitational and centrifugal processing where relevant.\n\nDo not implement these merely to populate the taxonomy.\n\nDocument their scientific basis, material compatibility, and prospective role.\n\n## 4. Establish the Field\u2013Material Interaction Model\n\nThis is a critical architectural requirement.\n\nRESONANT must not treat an external field as an abstract instruction to move or transform matter.\n\nEvery interaction must be represented through a physically meaningful coupling between the field and the material.\n\nEstablish a common conceptual model:\n\n**Field source \u2192 Field distribution \u2192 Material interaction \u2192 Physical response \u2192 Material-state change \u2192 Observable result**\n\nEvery field interaction should identify:\n\n- Field family.\n- Source geometry.\n- Boundary conditions.\n- Spatial distribution.\n- Temporal evolution.\n- Frequency.\n- Amplitude or intensity.\n- Phase.\n- Polarization or orientation, where relevant.\n- Spatial gradients.\n- Material properties.\n- Coupling mechanism.\n- Resulting force or torque.\n- Energy deposition.\n- Heat generation.\n- Reaction rate, if applicable.\n- Material response.\n- Validity conditions.\n- Uncertainty.\n\nSupport both externally prescribed fields and fields calculated by a solver.\n\nThe architecture should accommodate spatially uniform, localized, focused, standing, traveling, and dynamically changing fields.\n\n## 5. Establish field focusing and field synthesis as a major future capability\n\nRESONANT already has an important conceptual direction involving the ability to focus electric and magnetic fields.\n\nMake this an explicit part of the architecture.\n\nInvestigate how physical sources and geometries can create spatially controlled field distributions.\n\nInclude:\n\n**Optical field synthesis**\n- Focused beams.\n- Multiple beams.\n- Interference patterns.\n- Optical traps.\n- Spatial light modulation.\n- Holographic optical fields.\n\n**Electric field synthesis**\n- Electrode arrays.\n- Independently controlled electrodes.\n- Phase-controlled AC excitation.\n- Spatially varying potentials.\n- Electric-field gradients.\n- Programmable field patterns.\n\n**Magnetic field synthesis**\n- Coil arrays.\n- Electromagnet configurations.\n- Permanent-magnet geometries.\n- Soft magnetic structures.\n- Independently controlled magnetic sources.\n- Magnetic-field gradients.\n- Spatially programmable magnetic distributions.\n\n**Acoustic field synthesis**\n- Transducer arrays.\n- Phase-controlled sources.\n- Standing-wave formation.\n- Acoustic holography.\n- Three-dimensional acoustic trapping patterns.\n\nDocument the relationship between source geometry, boundary conditions, material properties, field distributions, and resulting forces.\n\nInvestigate inverse field design:\n\nGiven a desired particle distribution, orientation, material state, or fabrication result, determine what field configuration and source arrangement could produce it.\n\nDo not assume that a desired field distribution is physically realizable.\n\nFuture inverse design must account for source limitations, boundary conditions, power, heating, stability, resolution, and available actuators.\n\n## 6. Establish multi-field coordination\n\nA major long-term capability should be the simultaneous or sequential use of multiple external fields.\n\nCreate a formal architecture for coordinated field operations.\n\nExamples to investigate:\n\n**Acoustic + UV**\n- Acoustically arrange particles.\n- Maintain the arrangement.\n- Selectively cure the surrounding polymer.\n- Produce stable three-dimensional structures.\n\n**Acoustic + magnetic**\n- Use acoustic fields to position particles.\n- Use magnetic fields to orient magnetic inclusions.\n- Produce directionally engineered composite materials.\n\n**Acoustic + electric**\n- Acoustic particle positioning.\n- Electric-field alignment of polarizable constituents.\n- Electrically controlled internal structures.\n\n**Magnetic + electric**\n- Independently control particle orientation and polarization.\n- Investigate coupled electromagnetic material responses.\n\n**Acoustic + pressure + ultrasonic vibration**\n- Organize material.\n- Apply sustained compression.\n- Use vibration to assist rearrangement and densification.\n\n**Acoustic + optical + thermal**\n- Arrange material.\n- Selectively initiate curing.\n- Apply localized thermal treatment.\n\n**Optical + electric + magnetic**\n- Investigate multifunctional material processing, including localized activation and field-controlled orientation.\n\nThe architecture must support:\n\n- Sequential field application.\n- Simultaneous field application.\n- Time-dependent field programs.\n- Field synchronization.\n- Feedback-controlled field adjustment.\n- Interactions between fields.\n- Competing forces.\n- Cooperative forces.\n- Energy accounting.\n- Process stability.\n\nDo not assume that independently valid field models remain valid when combined. Identify cross-coupling effects and the need for coupled solvers or validated approximations.\n\n## 7. Establish a material-response and transformation architecture\n\nDefine material states and their transitions.\n\nThe material model should eventually accommodate:\n\n- Initial feedstock.\n- Particle position.\n- Particle orientation.\n- Particle velocity.\n- Particle temperature.\n- Particle contacts.\n- Packing fraction.\n- Porosity.\n- Local density.\n- Local composition.\n- Local concentration.\n- Surface chemistry.\n- Electrical properties.\n- Magnetic properties.\n- Optical properties.\n- Mechanical properties.\n- Binder state.\n- Degree of polymerization.\n- Degree of crosslinking.\n- Sintering state.\n- Bonding state.\n- Final consolidated material.\n\nDistinguish temporary field-induced configurations from permanent material transformations.\n\nA particle arrangement is not a consolidated object.\n\nA consolidated object must have a defined physical mechanism for retaining its shape and structure after the fields are removed.\n\n## 8. Support both initial fabrication experiments\n\nThe architecture must explicitly support both reference experiments already identified.\n\n### Experiment VME-1 \u2014 Acoustic Polymer Assembly and UV Consolidation\n\nEstablish a reference workflow for:\n\n1. Characterized particle feedstock.\n2. Suspension or compatible carrier medium.\n3. Acoustic particle manipulation.\n4. Three-dimensional particle organization.\n5. Local packing and contact evaluation.\n6. UV photoinitiator activation.\n7. Polymerization or crosslinking.\n8. Final structure characterization.\n\nInvestigate extensions involving visible-light curing, NIR photochemistry, two-photon polymerization, and other compatible curing mechanisms.\n\nDocument:\n\n- Particle distribution.\n- Acoustic field.\n- Particle trajectories.\n- Local packing.\n- Photoinitiator absorption.\n- Wavelength.\n- Irradiance.\n- Exposure time.\n- Cure depth.\n- Oxygen inhibition where applicable.\n- Polymer conversion.\n- Cure shrinkage.\n- Final geometry.\n- Mechanical integrity.\n\n### Experiment VME-2 \u2014 Ultrasonic Powder Compaction and Consolidation\n\nEstablish a reference workflow for:\n\n1. Characterized solid powder feedstock.\n2. Particle size and shape distributions.\n3. Die geometry.\n4. Applied static pressure.\n5. Controlled mechanical vibration.\n6. Particle rearrangement.\n7. Contact formation.\n8. Deformation and densification.\n9. Optional thermal sintering.\n10. Final material characterization.\n\nDocument:\n\n- Applied pressure.\n- Vibration frequency.\n- Vibration amplitude.\n- Contact mechanics.\n- Friction.\n- Particle deformation.\n- Porosity evolution.\n- Density distribution.\n- Temperature.\n- Sintering conditions.\n- Final microstructure.\n- Mechanical properties.\n\nKeep this experiment physically distinct from acoustic manipulation in a liquid.\n\nThe two reference experiments must share the same higher-level material, field, process, evidence, and reporting architecture without pretending that they use identical physics.\n\n## 9. Establish the scientific knowledge and reference library\n\nThis request must produce a meaningful scientific literature foundation.\n\nCreate or extend the existing RESONANT scientific reference infrastructure after auditing what already exists.\n\nEach scientific topic should have a structured record containing:\n\n- Topic name.\n- Physical description.\n- Governing equations.\n- Definitions of variables and units.\n- Assumptions.\n- Material requirements.\n- Applicable scale.\n- Relevant field families.\n- Coupling mechanisms.\n- Experimental evidence.\n- Numerical modeling approaches.\n- Model-validity limits.\n- Known failure modes.\n- Related RESONANT capabilities.\n- Research gaps.\n- Primary scientific references.\n\nEach reference should preserve:\n\n- Full title.\n- Authors.\n- Publication.\n- Publication year.\n- DOI.\n- Stable URL.\n- Abstract or concise research summary.\n- Relevant scientific findings.\n- Which architectural concept or model it supports.\n- Whether it is theoretical, experimental, review, or computational research.\n\nWhere available, record the specific equations, figures, experimental conditions, and measured quantities relevant to the architectural decision.\n\nDo not fabricate bibliographic information.\n\nDo not claim that a paper validates a model unless its results actually support that claim.\n\n### Initial literature foundation\n\nStart with the following research references. Verify bibliographic metadata and DOI resolution before registering them.\n\n1. **Hu, Y. \u2014 Recent progress in field-assisted additive manufacturing: materials, methodologies, and applications.** Materials Horizons, 2021.\n   DOI: https://doi.org/10.1039/D0MH01322F\n\n2. **Field assisted additive manufacturing for polymers and metals: materials and methods.** Progress in Additive Manufacturing.\n   DOI: https://doi.org/10.1080/17452759.2023.2256707\n\n3. **Two-Photon Polymerization: Fundamentals, Materials, and Chemical Modification Strategies.** Advanced Science.\n   DOI: https://doi.org/10.1002/advs.202204072\n\n4. **Hu et al. \u2014 Dielectrophoresis: Measurement technologies and auxiliary sensing applications.** Electrophoresis, 2024.\n   DOI: https://doi.org/10.1002/elps.202300299\n\n5. **Munaz, A., Shiddiky, M. J., and Nguyen, N.-T. \u2014 Recent advances and current challenges in magnetophoresis based micro magnetofluidics.** Biomicrofluidics, 2018.\n   DOI: https://doi.org/10.1063/1.5035388\n\n6. **Electromagnetic Forces and Torques: From Dielectrophoresis to Optical Tweezers.** Chemical Reviews.\n   DOI: https://doi.org/10.1021/acs.chemrev.2c00576\n\n7. **Directed Assembly of Particles for Additive Manufacturing of Particle-Polymer Composites.**\n   PMID: 34470709.\n\n8. **A review of strengthening mechanisms and applications of the multifield-coupled manufacturing process.** Journal of Materials Processing Technology, 2023.\n   DOI: https://doi.org/10.1016/j.jmatprotec.2023.118128\n\n9. **Review on field assisted metal additive manufacturing.** Journal of Manufacturing Processes.\n   DOI: https://doi.org/10.1016/j.ijmachtools.2023.104032\n\n10. **Shaping Matter with Acoustic Waves: From Particles to Functional Structures.** 2026 review. Verify final publication metadata and DOI.\n\nThese are starting points, not an exhaustive bibliography.\n\nOrganize the literature into separate subject collections for acoustic manipulation, optical manipulation, photopolymerization, electric-field manipulation, magnetic-field manipulation, field-assisted manufacturing, powder compaction, and multi-field coupling.\n\n## 10. Architecture and documentation deliverables\n\nAudit the existing RESONANT architecture before making changes.\n\nDetermine which existing systems already provide relevant functionality:\n\n- Acoustic field solvers.\n- Electromagnetic or electric-field solvers.\n- Magnetic-field calculations.\n- Optical field models.\n- Thermal analysis.\n- Material constitutive models.\n- Particle systems.\n- Geometry and mesh infrastructure.\n- Multiphysics coupling.\n- Material state management.\n- Scientific visualization.\n- Experimental Laboratory.\n- Optimization and inverse design.\n- Demo Studio.\n- Automation and MCP.\n\nDo not create duplicate infrastructure.\n\nEstablish the architecture references needed to describe:\n\n1. Field-Programmable Matter Engineering.\n2. External Field Source and Field Distribution Model.\n3. Field\u2013Material Interaction Model.\n4. Material-State Transformation Model.\n5. Multi-Field Coordination Model.\n6. Fabrication Process and Consolidation Model.\n7. Scientific Knowledge and Evidence Library.\n8. Experimental Validation Framework.\n\nUpdate existing architecture documents and implementation status records where appropriate.\n\nCreate an ADR only when a genuine architectural decision needs to be formally recorded.\n\nCreate a WORK record and verification evidence in accordance with existing project governance.\n\nThe documentation should make it clear which capabilities are:\n\n- Already implemented.\n- Partially implemented.\n- Architecturally represented.\n- Planned.\n- Research-only.\n- Not yet physically or numerically validated.\n\n## 11. No unnecessary implementation\n\nThis request is principally about establishing scientific and architectural direction.\n\nDo not build a new general-purpose multiphysics solver simply to satisfy this request.\n\nDo not create placeholder interfaces that imply working field manipulation.\n\nDo not implement a large number of unvalidated physical models.\n\nDo not install new dependencies without an established need.\n\nCode changes are acceptable only when they are genuinely necessary to connect existing architecture references, metadata, or scientific documentation to existing systems.\n\nThe preferred result is a well-integrated scientific architecture and research foundation, not a large volume of speculative code.\n\nIf existing documentation or reference-library infrastructure is insufficient, document the gap and recommend the smallest appropriate future implementation.\n\n## 12. Scientific integrity requirements\n\nThese rules are mandatory.\n\n- Never equate field intensity with useful manipulation force without calculating the actual coupling.\n- Never assume all particles respond to electric or magnetic fields.\n- Never assume every laser wavelength can initiate polymerization.\n- Never confuse photothermal heating with photochemical activation.\n- Never confuse particle orientation with particle translation.\n- Never confuse acoustic organization with solid-state compaction.\n- Never confuse particle contact with permanent bonding.\n- Never claim sintering without a defensible physical model.\n- Never claim a structure is mechanically stable simply because a simulation snapshot looks stable.\n- Never invent experimental results.\n- Never present proposed processes as demonstrated processes.\n- Explicitly state model validity and scale limitations.\n- Track energy input, stored energy, useful output, dissipation, and residuals wherever relevant.\n\n## 13. Completion requirements\n\nThe request is complete when:\n\n1. Field-Programmable Matter Engineering is formally established as a RESONANT architectural discipline.\n2. The complete external-field taxonomy is documented.\n3. Field\u2013material interaction requirements are established.\n4. Electric and magnetic field focusing and synthesis are explicit future capabilities.\n5. Multi-field coordination is formally represented.\n6. UV, visible, and NIR photochemical and photothermal processes are distinguished.\n7. Both reference experiments are represented in the architecture.\n8. The scientific reference library contains verified initial references.\n9. Model-validity and evidence requirements are documented.\n10. Existing architecture and implementation status records are updated.\n11. Relevant ADR, WORK, and VER records are created according to project conventions.\n12. Existing builds and tests are run only if code changes warrant them and resources permit.\n13. The final report distinguishes documentation completed, architectural decisions made, existing capabilities reused, and future implementation work.\n\nDo not claim that RESONANT can perform field-programmable fabrication merely because the architecture now describes it.\n\n## 14. Closing architectural vision\n\nThe long-term direction of RESONANT is to engineer matter through the controlled interaction of physical fields.\n\nAcoustic fields can arrange it.\n\nElectric fields can polarize, orient, and manipulate it.\n\nMagnetic fields can align, transport, and organize responsive constituents.\n\nOptical fields can manipulate it, heat it, or initiate chemical transformations.\n\nThermal fields can transform and consolidate it.\n\nMechanical fields can compact and bond it.\n\nChemical processes can turn temporary arrangements into permanent structures.\n\nTogether, these capabilities point toward a new kind of fabrication engineering: one in which the geometry, internal architecture, density, interfaces, and functional properties of a material are deliberately programmed through physical interactions.\n\n**We are not simply designing the shape of an object. We are investigating how to program the physical processes through which matter becomes that object.**",
+  "file": "requests/inbox/2026-11-29-prompt-41-field-programmable-m-req-chat-20261129-005.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "b89569d8a98811d9eb1d3611b76fc5901d3556e139c7e071f811fbd72fda8bcf",
+  "classification": {
+    "proposed_type": "DOCUMENTATION",
+    "proposed_source": "override",
+    "normalized_type": "DOCUMENTATION",
+    "heuristic_type": "FEATURE",
+    "final_type": "DOCUMENTATION",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override DOCUMENTATION accepted (text alone suggests FEATURE: no framing in the request statement; body suggests feature: Create, Framework, Make , Produce)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Mission type:** Architecture, scientific foundations, research references, and capability planning."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implementation is not the objective of this request."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "evolve",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT must evolve beyond treating acoustic vibration as the sole mechanism for manipulating matter."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must recognize that different fields interact with materials through different physical mechanisms, and that multiple fields can be coordinated to create structures and material prope"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to establish the scientific and architectural foundations for a future unified fabrication environment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**This is not an instruction to implement every field solver, fabrication process, or experimental capability.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**This is not an instruction to implement every field solver, fabrication process, or experimental capability.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "First establish the scientific knowledge, architecture, terminology, reference literature, model boundaries, and future integration requirements."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Preserve existing working RESONANT capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing architecture wherever appropriate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creates",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A field that creates a temporary arrangement does not necessarily produce a stable structure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a formal architecture for external fields used in material manipulation and fabrication."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reference the Gor'kov potential framework where its assumptions apply."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document wavelength, irradiance, focal geometry, absorption, scattering, penetration depth, photoinitiator response, reaction kinetics, and thermal effects."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish electric fields as a major independent material manipulation and transformation capability."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document the distinction between uniform-field polarization, field-gradient forces, charged-particle transport, and electrochemical reactions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT should eventually be able to investigate how electrode placement, applied potentials, phase, frequency, and geometry create useful electric-field patterns within a fabrication volume."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT should eventually be able to investigate how electrode placement, applied potentials, phase, frequency, and geometry create useful electric-field patterns within a fabrication volume."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish magnetic fields as another major independent manipulation and transformation capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A uniform magnetic field may align magnetic moments but does not automatically provide a net translational force on every particle."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document the importance of magnetic susceptibility, magnetization, permeability, particle geometry, field gradients, and the surrounding medium."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create extension points for future research into:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not implement these merely to populate the taxonomy."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document their scientific basis, material compatibility, and prospective role."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support both",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support both externally prescribed fields and fields calculated by a solver."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "ability to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT already has an important conceptual direction involving the ability to focus electric and magnetic fields."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Make ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make this an explicit part of the architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Investigate how physical sources and geometries can create spatially controlled field distributions."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document the relationship between source geometry, boundary conditions, material properties, field distributions, and resulting forces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A major long-term capability should be the simultaneous or sequential use of multiple external fields."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a formal architecture for coordinated field operations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce stable three-dimensional structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce directionally engineered composite materials."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "support both",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture must explicitly support both reference experiments already identified."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document:"
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or extend the existing RESONANT scientific reference infrastructure after auditing what already exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or extend the existing RESONANT scientific reference infrastructure after auditing what already exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Related RESONANT capabilities."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 45
+      },
+      "BUG": {
+        "head": 0,
+        "body": 13
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 8
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 1
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 15
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 28
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 2
+      }
+    },
+    "evidence_total": 113,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000163"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:06:39.909406+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000163",
+        "at": "2026-12-01T00:06:19.691129+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261130T190021-4030469"
+        ]
+      }
+    ]
+  }
+}

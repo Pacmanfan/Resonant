@@ -241,7 +241,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-26-prompt-6-resonant-v0-1-applica-req-chat-20261126-002.md",
@@ -591,7 +591,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000002"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {
@@ -644,7 +644,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/004/output.log",
+   "log": "tmp/tr/35-3213326/004/output.log",
    "cases": []
   },
   {
@@ -653,7 +653,7 @@
    "seconds": 0.12,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/006/output.log",
+   "log": "tmp/tr/35-3213326/006/output.log",
    "cases": []
   },
   {
@@ -662,7 +662,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/007/output.log",
+   "log": "tmp/tr/35-3213326/007/output.log",
    "cases": []
   },
   {
@@ -671,7 +671,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/005/output.log",
+   "log": "tmp/tr/35-3213326/005/output.log",
    "cases": []
   },
   {
@@ -680,7 +680,7 @@
    "seconds": 205.03,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/001/output.log",
+   "log": "tmp/tr/35-3213326/001/output.log",
    "cases": []
   },
   {
@@ -689,7 +689,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/003/output.log",
+   "log": "tmp/tr/35-3213326/003/output.log",
    "cases": [
     "PASS 0.000 CommandStack/InsertUndoRedoKeepsTheSameObjectId",
     "PASS 0.000 CommandStack/RemoveUndoRestoresSubtreeAtItsPosition",
@@ -765,7 +765,7 @@
    "seconds": 5.75,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/002/output.log",
+   "log": "tmp/tr/35-3213326/002/output.log",
    "cases": [
     "PASS 0.000 Camera/EyeIsAtTheRequestedDistanceLookingAtTheTarget",
     "PASS 0.000 Camera/ViewMatrixPutsTheTargetOnTheNegativeViewAxis",
@@ -811,7 +811,7 @@
    "seconds": 5.78,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/009/output.log",
+   "log": "tmp/tr/35-3213326/009/output.log",
    "cases": []
   },
   {
@@ -820,7 +820,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-3213326/008/output.log",
+   "log": "tmp/tr/35-3213326/008/output.log",
    "cases": []
   }
  ]

@@ -3,6 +3,7 @@
 #include "acoustic_optimization/AcousticOptimization.h"
 #include "coupling/ElectricBellOptimization.h"
 #include "coupling/AdaptiveOptimization.h"
+#include "coupling/FpcmOptimization.h"
 #include "coupling/FunctionalAdapter.h"
 #include "coupling/HarvesterOptimization.h"
 #include "coupling/MatterAdapter.h"
@@ -21,6 +22,7 @@ void registerOptimizationAdapters(optimization::AdapterRegistry& registry)
     registerMatterOptimization(registry);
     registerAdaptiveOptimization(registry);
     registerBellOptimization(registry);
+    registerFpcmOptimization(registry);
     registerProgrammableOptimization(registry);
     registerHarvesterOptimization(registry);
 }

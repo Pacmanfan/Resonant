@@ -136,5 +136,5 @@ TEST(LaboratoryServices, ReportsAndExports)
     ASSERT_TRUE(js);
     EXPECT_EQ(json::parse(js.value())["data"]["points"], 161);
     auto models = f.s.laboratory.models(f.local());
-    EXPECT_EQ(models.value().size(), 15u);  // with matter.stack-metric (REQ-CHAT-20261127-001) and the five domain models (REQ-CHAT-20261128-009) and conversion.electric-bell (REQ-CHAT-20261128-072) and acoustic.energy-harvester (REQ-CHAT-20261128-120)
+    EXPECT_EQ(models.value().size(), 16u);  // with matter.stack-metric (REQ-CHAT-20261127-001) and the five domain models (REQ-CHAT-20261128-009) and conversion.electric-bell (REQ-CHAT-20261128-072) and computing.network-transfer (REQ-CHAT-20261128-151) and acoustic.energy-harvester (REQ-CHAT-20261128-120)
 }

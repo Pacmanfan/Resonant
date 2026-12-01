@@ -6,6 +6,7 @@
                                        --result "t2 PASS, 12 cases" [--test-run RUN_ID ...]
     python3 scripts/evidence.py attach-run VER-000045 RUN_ID
     python3 scripts/evidence.py show VER-000045
+    python3 scripts/evidence.py redact-runs --check | --request <request file>
 
 ``create`` allocates the VER id, writes the record with the fields the
 completion gate requires (Status, Requirements, Work, Command, Result,
@@ -16,6 +17,15 @@ disposable, evidence is committed, so another agent can verify the run
 (CI_CD_ROADMAP BLD-02). Every file is registered in the request's claim
 before it is written. The caller must own the claim of the request the work
 record links.
+
+The copy is made portable (REQ-DEVOPS-048, ADR-000284): the run record in the
+build tree keeps the absolute paths of this machine (its build tree, the
+command lines of its test programs, the logs of its jobs), but committed
+evidence carries no machine paths. Every path inside a worktree of this clone
+(this checkout, the main worktree, the linked ones) becomes repository-relative
+and the rest of the user's home directory ``~``. ``redact-runs`` applies the
+same to copies already in evidence/ (``--check`` lists them, exit 1, and
+changes nothing).
 """
 from __future__ import annotations
 
@@ -24,6 +34,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -61,14 +72,105 @@ def _run_record(root: Path, run_id: str) -> Path:
     return path
 
 
+def machine_prefixes(root: Path) -> list[tuple[str, str]]:
+    """(absolute path, replacement) pairs that make a run record portable,
+    longest first: every worktree of this clone (this checkout, the main
+    worktree, the linked ones) becomes repository-relative (``""``), and the
+    user's home directory ``~``. A path is matched as a whole path, so the
+    main worktree ``/x/Repo`` never cuts a sibling ``/x/Repo-worktrees``."""
+    trees = {proc.checkout_root(root), proc.main_checkout(root)}
+    out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=str(root), capture_output=True, text=True)
+    if out.returncode == 0:
+        trees.update(Path(line[len("worktree "):]) for line in out.stdout.splitlines()
+                     if line.startswith("worktree "))
+    pairs = {}
+    for tree in trees:
+        for form in (Path(tree), Path(tree).resolve()):
+            if str(form) not in ("", "/", "."):
+                pairs[str(form)] = ""
+    home = os.path.expanduser("~")
+    if home and home not in ("/", "~"):
+        for form in (Path(home), Path(home).resolve()):
+            pairs.setdefault(str(form), "~")
+    return sorted(pairs.items(), key=lambda kv: (-len(kv[0]), kv[0]))
+
+
+def _portable_text(text: str, prefixes: list[tuple[str, str]]) -> str:
+    for prefix, repl in prefixes:
+        if prefix not in text:
+            continue
+        whole = r"(?<![\w.~/-])" + re.escape(prefix)
+        # "<prefix>/rest" -> "rest" (repository-relative) or "~/rest"; the
+        # prefix alone -> "." or "~".
+        text = re.sub(whole + "/", (repl + "/") if repl else "", text)
+        text = re.sub(whole + r"(?![\w.-])", repl or ".", text)
+    return text
+
+
+def portable(value, prefixes: list[tuple[str, str]]):
+    """``value`` (a run record or any part of it) without machine paths."""
+    if isinstance(value, dict):
+        return {portable(k, prefixes): portable(v, prefixes) for k, v in value.items()}
+    if isinstance(value, list):
+        return [portable(v, prefixes) for v in value]
+    if isinstance(value, str):
+        return _portable_text(value, prefixes)
+    return value
+
+
+def _portable_json(path: Path, prefixes: list[tuple[str, str]]) -> str | None:
+    """The portable text of the run record at ``path`` (written as
+    scripts/run_tests.py writes it), or None when it is not JSON."""
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return json.dumps(portable(record, prefixes), indent=1)
+
+
 def attach_run(root: Path, request: str, agent_id: str, ver_id: str, run_id: str) -> Path:
     src = _run_record(root, run_id)
     dst = cfgmod.path(root, "evidence") / ver_id / f"run-{run_id}.json"
     worktool.ensure_owned(root, request, agent_id, [proc.rel(root, dst)])
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if src.resolve() != dst.resolve():
+    text = _portable_json(src, machine_prefixes(root))
+    if text is not None:
+        if not dst.is_file() or dst.read_text(encoding="utf-8") != text:
+            proc.atomic_write_text(dst, text)
+    elif src.resolve() != dst.resolve():
         shutil.copyfile(src, dst)
     return dst
+
+
+def run_copies_with_machine_paths(root: Path) -> list[tuple[Path, str]]:
+    """(copy, its portable text) for every evidence/*/run-*.json that still
+    carries a path of this machine."""
+    prefixes = machine_prefixes(root)
+    out = []
+    for path in sorted(cfgmod.path(root, "evidence").glob("*/run-*.json")):
+        text = _portable_json(path, prefixes)
+        if text is not None and text != path.read_text(encoding="utf-8"):
+            out.append((path, text))
+    return out
+
+
+def redact_runs(root: Path, request: str | None, agent_id: str | None, check: bool) -> int:
+    found = run_copies_with_machine_paths(root)
+    for path, _ in found:
+        print(f"{'MACHINE-PATHS' if check else 'REDACTED'} {proc.rel(root, path)}")
+    if check:
+        print(f"{len(found)} run record cop{'y' if len(found) == 1 else 'ies'} with machine paths"
+              + (" (python3 scripts/evidence.py redact-runs --request <file> rewrites them)" if found else ""))
+        return 1 if found else 0
+    if found:
+        if not request:
+            raise proc.ProcessError(proc.INVALID, "redact-runs rewrites files: name the request that owns them "
+                                    "(--request <file>), or use --check")
+        worktool.ensure_owned(root, Path(request).name, agent_id, [proc.rel(root, p) for p, _ in found])
+        for path, text in found:
+            proc.atomic_write_text(path, text)
+    print(f"{len(found)} run record cop{'y' if len(found) == 1 else 'ies'} redacted")
+    return 0
 
 
 def create(root: Path, work_id: str, agent_id: str, status: str, command: str, result: str, runs: list[str],
@@ -139,7 +241,10 @@ def main(argv=None) -> int:
     r.add_argument("run")
     s = sub.add_parser("show")
     s.add_argument("ver")
-    for p in (c, r):
+    x = sub.add_parser("redact-runs", help="make the run record copies in evidence/ portable (no machine paths)")
+    x.add_argument("--check", action="store_true", help="list the copies that carry machine paths; change nothing")
+    x.add_argument("--request", help="the request that registers the rewritten copies")
+    for p in (c, r, x):
         p.add_argument("--agent-id", default=os.environ.get("AGENT_ID"))
     a = ap.parse_args(argv)
     root = proc.repo_root()
@@ -163,6 +268,8 @@ def main(argv=None) -> int:
                 proc.atomic_write_text(ev[0], text.rstrip("\n") + f"\n**Test-Run:** {a.run}\n")
             print(f"ATTACHED {proc.rel(root, dst)}")
             return 0
+        if a.cmd == "redact-runs":
+            return redact_runs(root, a.request, a.agent_id, a.check)
         if a.cmd == "show":
             ev = sorted(cfgmod.path(root, "evidence").glob(f"{a.ver}-*.md"))
             if not ev:

@@ -172,7 +172,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-26-prompt-15-resonant-automation--req-chat-20261126-012.md",
@@ -461,7 +461,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000014"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "CACHED"
   },
   {
@@ -516,7 +516,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/15-3885079/001/output.log",
+   "log": "tmp/tr/15-3885079/001/output.log",
    "cases": []
   },
   {
@@ -525,7 +525,7 @@
    "seconds": 0.21,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/15-3885079/003/output.log",
+   "log": "tmp/tr/15-3885079/003/output.log",
    "cases": []
   },
   {
@@ -534,7 +534,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/15-3885079/004/output.log",
+   "log": "tmp/tr/15-3885079/004/output.log",
    "cases": []
   },
   {
@@ -543,7 +543,7 @@
    "seconds": 0.06,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/15-3885079/002/output.log",
+   "log": "tmp/tr/15-3885079/002/output.log",
    "cases": []
   },
   {
@@ -588,7 +588,7 @@
    "seconds": 214.85,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/15-3885079/005/output.log",
+   "log": "tmp/tr/15-3885079/005/output.log",
    "cases": []
   },
   {
