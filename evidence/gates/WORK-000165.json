@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000165",
+ "runs": [
+  {
+   "at": "2026-12-01T00:15:52.503824+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000165",
+   "request": "2026-11-28-part-viii-visualization-integr-req-chat-20261128-088.md",
+   "request_id": "REQ-CHAT-20261128-088",
+   "request_fingerprint": "39e7db032d30c078ef046da1bfb1ecf03c07f22b500edda855adf2d3fd8e8476",
+   "request_code_paths": [
+    "src/core/coupling/EngineeredStructureVisualization.cpp",
+    "src/core/coupling/EngineeredStructureVisualization.h",
+    "src/core/fdtd/StructureDisplay.cpp",
+    "src/core/fdtd/StructureDisplay.h",
+    "tests/core/test_structure_display.cpp",
+    "tests/core/test_structure_visualization.cpp"
+   ],
+   "test_runs": [
+    "20261130T190347-4118174"
+   ],
+   "evidence": [
+    "VER-000168"
+   ],
+   "head": "4aca74d7bd436ce5cf55eb3339cf03418fb1a47e",
+   "agent_id": "agent-dev-20261128212929-b0ddb3",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

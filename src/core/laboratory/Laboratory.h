@@ -28,6 +28,7 @@ namespace resonant::laboratory {
 inline constexpr const char* kExtension = "laboratory";
 
 // kinds: physical-system, functional-structure, material, material-state-study, design-revision,
+// physical-computing-design (REQ-CHAT-20261128-151),
 // multiscale-representation, scene-object, accounting-study
 struct ModelLink {
     std::string kind, id;

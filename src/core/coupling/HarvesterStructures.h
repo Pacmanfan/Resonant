@@ -65,4 +65,16 @@ struct StructureFlow {
 };
 StructureFlow structureFlow(const StructureNetwork& network, double frequencyHz, Complex endPressure, Complex endVolumeVelocity);
 
+// The state along the channel for an end state (REQ-CHAT-20261128-119, the structure's views): the mouth, the junction of
+// every element and the end, and points inside the ducts and fluid layers (their own transfer matrices over part of their
+// length). What the views of concentration, the standing wave in the channel and the power passed on read from.
+struct StructureStation {
+    double position = 0.0;  // m from the mouth along the channel
+    double radius = 0.0;    // m, the channel's at the station
+    Complex pressure, volumeVelocity;  // the volume velocity towards the collector
+    double flux() const { return 0.5 * std::real(pressure * std::conj(volumeVelocity)); }  // W, passed on towards the collector
+};
+std::vector<StructureStation> structureStations(const StructureNetwork& network, double frequencyHz, Complex endPressure, Complex endVolumeVelocity,
+                                                int pointsPerDuct = 8);
+
 }  // namespace resonant::coupling

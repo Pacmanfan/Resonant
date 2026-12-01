@@ -22,6 +22,7 @@ RES-EXP-012, RES-EXP-015.
 | average | - | mean of repetitions with the standard error per sample |
 | integrate-frequency | times | divided by (j omega)^times: acceleration -> velocity -> displacement; DC set to 0 |
 | scale | factor, quantity, reason | an inferred quantity (e.g. stress = E strain) with the model stated |
+| frequency-range | lowHz, highHz | the points of a spectrum, power spectrum or transfer function within the range, unchanged (the band an excitation covered) |
 
 Chains (`runChain`) apply steps to the run's bindings in order: a step names
 its `bindings` (default: every recorded binding, never the commanded
