@@ -870,6 +870,8 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), wi
 | Configurations of a region's cells and their property maps, each value from the cell's mechanism; graded configurations from a property field; resampling by integer factors (RES-FPCM-017..019) | 2 | cell-constant maps; a graded profile is quantized to the cells |
 | Flexural waves on a plate whose patches are programmed by their shunts: the laminate of every cell, the harmonic field, the targets' energy, the power balance (RES-FPCM-020, -021) | 1 | Kirchhoff plate finite elements; the bare plate's wavenumber against the closed form; input power equals dissipated power within 1e-6 |
 | Suppression, routing and comparison of configurations (RES-FPCM-022, -023) | 2 | equivalent isotropic cells; the absorbing border reflects a little |
+| Inverse design of a region's cells with the optimization framework: only the mechanism's shunts offered, each candidate solved, designs kept as commanded states (RES-FPCM-024, -025) | 1 | an exhaustive sweep agrees with solving every combination directly |
+| Each cell's sensitivity (RES-FPCM-026) | 2 | one cell changed at a time; no interaction terms |
 
 ## Distributed physical systems (Prompt 38) — `docs/requirements/distributed_physical_systems.md`, `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`
 

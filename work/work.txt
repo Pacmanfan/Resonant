@@ -149,3 +149,4 @@ WORK-000143 | completed | RAPN-1, the reference study of physical computing | co
 WORK-000158 | completed | Remove the duplicate WORK-000114 row from work.txt | completed/WORK-000158-remove-the-duplicate-work-000114-row-fro.md | RES-APP-019 | VER-000149
 WORK-000151 | completed | spatially programmed property fields | completed/WORK-000151-spatially-programmed-property-fields.md | RES-FPCM-017, RES-FPCM-018, RES-FPCM-019 | VER-000154
 WORK-000152 | completed | programmable elastic waves on a plate | completed/WORK-000152-programmable-elastic-waves-on-a-plate.md | RES-FPCM-020, RES-FPCM-021, RES-FPCM-022, RES-FPCM-023 | VER-000160
+WORK-000153 | completed | inverse design of the cells configuratio | completed/WORK-000153-inverse-design-of-the-cells-configuratio.md | RES-FPCM-024, RES-FPCM-025, RES-FPCM-026 | VER-000161

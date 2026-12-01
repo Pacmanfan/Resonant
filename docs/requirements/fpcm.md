@@ -1,6 +1,6 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..023`
+**Owner of:** `RES-FPCM-001..026`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
@@ -274,3 +274,33 @@ about 40 % of the energy behind it; opening the upper half while the lower stays
 shorted bends the wave towards the slower half (the lower target's energy 1.45 times
 the upper's, against 1.00 in the baseline).
 *Verification:* `FpcmWaves.TheShuntSetsThePatchesStiffnessAndAResistiveBandSuppressesWhatPassesIt`, `-ASecondConfigurationBendsTheWave`.
+
+### RES-FPCM-024 — An optimization adapter for the cells
+
+The optimization framework's adapter `fpcm.programmable-wave` offers each cell of a
+programmable region of shunted patches as a categorical variable whose choices are
+only shunts the mechanism has (short, open, a resistance - by default the cell's
+optimal resistance at the frequency); a choice it cannot produce is refused at
+binding. Its quantities are the targets' energies, their ratio to the baseline's
+(every cell in the baseline state), their suppression and share, the plate's energy,
+the input and dissipated power, the number of switched cells (the control's
+complexity) and the peak's location. Each candidate's field is solved by the
+programmable plate model (RES-FPCM-020); nothing is assigned.
+*Verification:* `FpcmOptimization.TheAdapterOffersTheCellsAchievableStatesAndSolvesEachCandidate`.
+
+### RES-FPCM-025 — Optimized configurations as commanded states
+
+The framework's engines search the configuration; the best found is the best of the
+evaluated candidates (an exhaustive sweep agrees with solving every combination
+directly). A promoted design is written into the project as a commanded state
+snapshot of the region (the state variables `shunt` and `shuntValue`), bound to the
+material's revision, from which the configuration is rebuilt exactly.
+*Verification:* `FpcmOptimization.TheEngineFindsTheBestConfigurationAndPromotesItAsACommandedState`.
+
+### RES-FPCM-026 — Sensitivity and robustness
+
+The sensitivity of a target's energy to each cell is the relative change when that
+cell alone takes each other choice (its robustness to one cell failing or being
+mis-set). Every optimized configuration is labelled a prediction of the model, not a
+validated device.
+*Verification:* `FpcmOptimization.TheEngineFindsTheBestConfigurationAndPromotesItAsACommandedState`.
