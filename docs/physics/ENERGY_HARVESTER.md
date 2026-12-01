@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1)
 
-**Status:** current (REQ-CHAT-20261128-114 to -118; RES-REH-001..033, ADR-000276). Milestone 33.
+**Status:** current (REQ-CHAT-20261128-114 to -119; RES-REH-001..038, ADR-000276). Milestone 33.
 **Code:** `src/core/coupling/EnergyHarvester.{h,cpp}` (the device), `src/core/coupling/EnergyHarvesterWorkspace.{h,cpp}` (in the project)
 **Tests:** `tests/core/test_energy_harvester.cpp`
 **Audit:** `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
@@ -624,6 +624,90 @@ problem's design space (here the damping ratio and the modulus, when only the
 cavity and the load are designed) used a value of zero. Every such sample was
 silently the nominal design. The engine now takes the parameter's present value,
 and the test fails without the fix.
+
+## Visualization, the instant and the workspace (stage 6)
+
+**Requirements:** RES-REH-034..038 (REQ-CHAT-20261128-119)
+**Code:**
+- `src/core/coupling/HarvesterOperations.{h,cpp}` (every evaluation by name);
+- `src/core/coupling/HarvesterVisualization.{h,cpp}` (the scene, the styles, the instant);
+- `src/core/coupling/HarvesterStructures.{h,cpp}` (`structureStations`);
+- `src/core/services/HarvesterServices.cpp`;
+- `proto/resonant/v1/harvester/energy_harvester_service.proto`;
+- `src/app/EnergyHarvesterPanel`, `src/app/EnergyHarvesterController`.
+
+**Tests:**
+- `tests/core/test_harvester_operations.cpp`;
+- `tests/core/test_harvester_scene.cpp`;
+- `tests/app/test_energy_harvester_panel.cpp`;
+- `python/tests/test_energy_harvester_api.py`.
+
+### One state in every view
+
+A scene is computed at one frequency: the device's power resonance in the
+range, or the one asked for. Every harmonic dataset is a part of the one
+steady solution there. The curves against frequency and load, and the records
+in time, come from the frequency response, the load sweep and the run of the
+same device. Nothing is drawn that the device does not compute.
+
+| Domain | Datasets | How |
+|---|---|---|
+| device | the cutaway | the definition's radii, lengths and thicknesses in the plane through the aperture along the beam |
+| acoustic | pressure, particle velocity, intensity on a plane in front of the wall | the incident wave with its reflection (bellPressureField), the aperture's re-radiation as a simple source of the solution's volume velocity; v = -grad p / (j omega rho): the incident part's gradient by second-order differences on and across the plane, the simple source's analytically; I = 1/2 Re(p v*) |
+| acoustic | the pressure along the normal | the standing wave 2 p_i cos(k d) with the simple source |
+| acoustic | along a structure's channel: pressure, concentration, power passed on | the channel's own two-ports from the collector's input back to the mouth (`structureStations`) |
+| acoustic | a resonator duct's unit cell | the Bloch phase and attenuation per cell (`resonatorDuctBloch`) |
+| mechanical | deflection, velocity, strain, stress, strain energy along the beam; the deformed beam in the cutaway; the mode shape; the coupled natural frequencies; the architected layers' moduli | the lumped model's static shape scaled by the solution's tip deflection (`bellBeamProfile`); stress = the transducer layer's modulus times its strain; strain energy 1/4 EI abs(kappa)^2 |
+| piezoelectric | field, the electrode's potential, the strain's charge, the electric displacement | the bending-layer reduction; D3 = the strain's charge + eps33 E3, the electrode's free charge per area |
+| electrical | voltage, current, power against frequency; power and voltage against the load; voltage, current, power in time | the frequency response, the load sweep, the run |
+| energy | the chain's stages; where the work goes; the efficiency's factors; the load's energy over a run | the chain, the steady state's powers, the record integrated |
+
+The datasets agree with each other on the one state (REH-1 at its power
+resonance, `HarvesterScene.TheLinkedViewsReadOneStateAcrossTheDomains`):
+- **The standing wave.** The pressure along the normal, minus the simple
+  source, is 2 p_i cos(k d) within 1e-4 of 2 p_i.
+- **The particle velocity at the plane's edge.** With the simple source
+  removed, it is 2 p_i sin(k d) / (rho c) within 2e-3 (the differences'
+  error, (k h)^2 / 6), and nothing lateral.
+- **The load current.** j omega times the electrode's free charge (the
+  electric displacement integrated over the electrode) is the load current
+  within 2 %.
+- **The elastic energy.** The strain energy integrated along the beam is the
+  solution's elastic energy within 2 %.
+- **The work at the aperture.** Re-radiation, the neck's viscous loss, the
+  structure, the structural damping, the other electrical losses and the load
+  add up to it.
+
+### The instant
+
+At a phase omega t of the steady state, each quantity is Re(X e^{j omega t})
+of the solution:
+- the blocked pressure, the aperture's flow and the work rate on it;
+- the cavity's pressure;
+- the tip's deflection and velocity;
+- the voltage, the current and the resistor's power v^2 / R.
+
+Their average over a period is the solution's time-averaged power to 1e-9.
+
+A run's instant is its record at that time, with the energy the load has
+received. The record's integral agrees with the run's own useful energy within
+2 %.
+
+### Styles
+
+The four styles (engineering, analytical, material science, cinematic) share
+one table of physical meanings: what a colour, an arrow's length, a width or
+a position stands for in each dataset, and what zero is. A style gives each
+kind (diverging, sequential, arrows, deformation, line, bars, categories,
+flow) its palette and overlays. A coloured kind is drawn with a built-in colour
+map of the visualization engine of the matching kind (`visualization/ColorMap`):
+blue-white-red or blue-orange (diverging), viridis or grey (sequential), the
+categories map.
+
+Signed fields are always diverging and symmetric about zero. Magnitudes are
+sequential from zero. A magnified deflection is always stated with its factor:
+the cinematic style magnifies it to a tenth of the beam's length. A dataset
+without a meaning is refused.
 
 ## Limits
 

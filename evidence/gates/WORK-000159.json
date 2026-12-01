@@ -1,0 +1,32 @@
+{
+ "work": "WORK-000159",
+ "runs": [
+  {
+   "at": "2026-12-01T00:00:36.349149+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000159",
+   "request": "2026-11-30-scripts-create-request-py-run--req-chat-20261130-004.md",
+   "request_id": "REQ-CHAT-20261130-004",
+   "request_fingerprint": "6d5fea36926d890b94b1a3fff9bd8f0be3d7b315651142c1d93cd7e4ae702655",
+   "request_code_paths": [
+    "scripts/agent_process.py",
+    "scripts/create_request.py",
+    "scripts/tests/test_submit_without_processing.py"
+   ],
+   "test_runs": [
+    "20261130T190012-4026255"
+   ],
+   "evidence": [
+    "VER-000150"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "209 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

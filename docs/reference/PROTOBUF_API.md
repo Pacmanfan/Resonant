@@ -19,6 +19,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [AuditService](#auditservice) (1 method)
 - [ElectricBellService](#electricbellservice) (6 methods)
 - [EmitterService](#emitterservice) (4 methods)
+- [EnergyHarvesterService](#energyharvesterservice) (6 methods)
 - [EventService](#eventservice) (2 methods)
 - [FunctionalStructureService](#functionalstructureservice) (15 methods)
 - [GeometryService](#geometryservice) (4 methods)
@@ -129,6 +130,19 @@ Acoustic point sources.
 | `GetEmitter` | `GetEmitterRequest` | `GetEmitterResponse` | One emitter with its source settings. |
 | `ListEmitters` | `ListEmittersRequest` | `ListEmittersResponse` | Every emitter. |
 | `UpdateEmitter` | `UpdateEmitterRequest` | `UpdateEmitterResponse` | Changes an emitter's source settings or transform. Only the fields that are set change. |
+
+## EnergyHarvesterService
+
+The Resonant Energy Harvester: a device of nine replaceable stages from an incident sound wave to an electrical load, solved by the reduced-order models of the application. Results name the device's revision, their fidelity and their control volume; nothing is validated against experiment unless a laboratory study says so.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DeleteEnergyHarvester` | `DeleteEnergyHarvesterRequest` | `DeleteEnergyHarvesterResponse` | Removes a device from the project, as an undoable change; its kept revisions stay. |
+| `EvaluateEnergyHarvester` | `EvaluateEnergyHarvesterRequest` | `EvaluateEnergyHarvesterResponse` | One evaluation by name (harmonic, transient, frequency-response, load-sweep, band, compare, array, ledger, diagnostics, ...). Nothing of the project is changed. |
+| `GetEnergyHarvesterCatalog` | `GetEnergyHarvesterCatalogRequest` | `GetEnergyHarvesterCatalogResponse` | The operations with their options, the stages and their kinds, the parameters by path and the fidelities. |
+| `KeepEnergyHarvesterRevision` | `KeepEnergyHarvesterRevisionRequest` | `KeepEnergyHarvesterRevisionResponse` | Keeps a device revision with its provenance; a kept revision is never overwritten. |
+| `ListEnergyHarvesters` | `ListEnergyHarvestersRequest` | `ListEnergyHarvestersResponse` | The devices and revisions the project keeps. |
+| `SetEnergyHarvester` | `SetEnergyHarvesterRequest` | `SetEnergyHarvesterResponse` | Stores a device in the project (replacing the one with the same id), as an undoable change. |
 
 ## EventService
 
@@ -1280,6 +1294,20 @@ Replaces the open project with a new, empty one. Refused (FAILED_PRECONDITION) w
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeleteEnergyHarvesterRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `device_id` | `string` |  |
+
+### DeleteEnergyHarvesterResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### DeleteFunctionalStructureRequest
 
 | Field | Type | Description |
@@ -1661,6 +1689,24 @@ operation: one of the matter capabilities' evaluations (elements, origins, histo
 | `balance` | `google.protobuf.Struct` |  |
 
 ### EvaluateEnergyBalanceResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
+### EvaluateEnergyHarvesterRequest
+
+{"operation", "device" (an id in the project), "revision" or "inline" (a definition), "changes" by path, "stages" by name, options}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### EvaluateEnergyHarvesterResponse
+
+{"operation", "device", "revision", "fidelity", "result", "definition"}
 
 | Field | Type | Description |
 |---|---|---|
@@ -2343,6 +2389,21 @@ Operations with their options, parameters by path, tabulated materials, circuits
 | `header` | `ResponseHeader` |  |
 | `emitter` | `Emitter` |  |
 
+### GetEnergyHarvesterCatalogRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetEnergyHarvesterCatalogResponse
+
+Operations with their options, the stages, collectors, structures and layer architectures, parameters by path with their basis, fidelities, REH-1.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` |  |
+
 ### GetFunctionalResultRequest
 
 | Field | Type | Description |
@@ -2824,6 +2885,22 @@ job.updated (state or progress; progress events are throttled)
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### KeepEnergyHarvesterRevisionRequest
+
+{"id", "label", "device", "revision" or "inline", "changes", "stages", "parent", "provenance"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `revision` | `google.protobuf.Struct` |  |
+
+### KeepEnergyHarvesterRevisionResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### ListAccountingRecordsRequest
 
 | Field | Type | Description |
@@ -2984,6 +3061,21 @@ Requests and responses of functionally architected matter (REQ-CHAT-20261127-001
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `emitters` | repeated `Emitter` |  |
+
+### ListEnergyHarvestersRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### ListEnergyHarvestersResponse
+
+{"devices": [...], "revisions": [...]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `workspace` | `google.protobuf.Struct` |  |
 
 ### ListEventsRequest
 
@@ -4051,6 +4143,22 @@ The definition (format resonant.electric-bell) with an id.
 | `system` | `google.protobuf.Struct` |  |
 
 ### SetElectricBellSystemResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetEnergyHarvesterRequest
+
+The definition (format resonant.energy-harvester) with an id.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `device` | `google.protobuf.Struct` |  |
+
+### SetEnergyHarvesterResponse
 
 | Field | Type | Description |
 |---|---|---|
