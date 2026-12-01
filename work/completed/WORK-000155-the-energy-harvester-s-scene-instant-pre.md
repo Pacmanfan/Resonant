@@ -1,6 +1,6 @@
 # WORK-000155: The energy harvester's scene, instant, presentation styles, service and workspace
 
-**Status:** active
+**Status:** completed
 **Type:** FEATURE
 **Request:** requests/processing/2026-11-28-12-visualization-and-scientifi-req-chat-20261128-119.md
 **Requirements:** RES-REH-034, RES-REH-035, RES-REH-036, RES-REH-037, RES-REH-038
@@ -8,7 +8,6 @@
 **Evidence:** VER-000162
 **Test-Suites:** core, app
 **Test-Run:** 20261130T190125-4056459
-**Test-Run:** 20261130T121815-527376
 
 ## Scope
 
@@ -129,3 +128,4 @@ REQ-CHAT-20261128-119 -> RES-REH-034, RES-REH-035, RES-REH-036, RES-REH-037, RES
 ## Transitions
 
 - 2026-11-30T09:13:50.260471+00:00 created in active by agent-dev-20261128230417-d19bcd
+- 2026-12-01T00:02:30.553806+00:00 active -> completed by agent-dev-20261128230417-d19bcd
