@@ -978,7 +978,11 @@ prepared, 4 not implemented.
 | The layer stack over one dataset registry (RES-VIS-071) | 1 | |
 | Techniques checked against the data (RES-VIS-072) | 1 | |
 | The stack drawn, saved and restored (RES-VIS-073) | 2 | translucent layers blend in stack order; not yet edited from the workspace (Part XIX) |
-| Presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-027..032) |
+| Engineering, cinematic, analytical and material-science presets (RES-VIS-074) | 1 | starting points: the stack they build is edited like any other |
+| Custom presets saved and loaded (RES-VIS-075) | 1 | |
+| Multidimensional encodings checked against technique and data (RES-VIS-076) | 2 | the channels are checked, given legends and saved; the stack renderer draws a layer's colour channel and its technique's own length, orientation and size - texture, animation speed and trail persistence are not yet drawn from an encoding |
+| A legend for every encoding (RES-VIS-077) | 1 | |
+| GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-028..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
