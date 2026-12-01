@@ -5,11 +5,13 @@
 #include "coupling/MatterExploration.h"
 #include "coupling/MatterManufacturing.h"
 #include "coupling/MatterMicrostructure.h"
+#include "coupling/MatterMultiphysics.h"
 #include "coupling/MatterSystems.h"
 #include "coupling/MatterVisualization.h"
 #include "geometry/StepWriter.h"
 #include "foundation/Time.h"
 #include "matter/Manufacturing.h"
+#include "matter/Manufacturability.h"
 #include "matter/MatterArchitecture.h"
 #include "matter/ArchitectureElements.h"
 #include "matter/Families.h"
@@ -824,6 +826,11 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         out = report.value();
     } else if (operation == "transfers") {
         out = coupling::transferStatus(a.value(), s_.project());
+    } else if (operation == "multiphysics") {
+        out = coupling::multiphysicsCoverage(a.value(), options.value("stack", a.value().stacks.empty() ? std::string() : a.value().stacks.front().id),
+                                             s_.project().materials);
+    } else if (operation == "manufacturability") {
+        out = fam::manufacturabilityReport(a.value(), residualOf(a.value(), s_.project().materials)).toJson();
     } else if (operation == "process-state") {
         out = coupling::processInducedState(a.value(), s_.project().materials, options.value("reference", 293.15));
     } else if (operation == "hierarchy") {
@@ -853,7 +860,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics"};
     return ops;
 }
 

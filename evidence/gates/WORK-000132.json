@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000132",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:04.616202+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000132",
+   "request": "2026-11-28-7-3-manufacturability-analysis-req-chat-20261128-104.md",
+   "request_id": "REQ-CHAT-20261128-104",
+   "request_fingerprint": "85b6ec38c882e2271e524bad2e158be9df2be71f67c68be36e810f2e75744aac",
+   "request_code_paths": [
+    "src/core/matter/Families.cpp",
+    "src/core/matter/Families.h",
+    "src/core/matter/Manufacturability.cpp",
+    "src/core/matter/Manufacturability.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_manufacturability.cpp",
+    "tests/core/test_matter_services.cpp"
+   ],
+   "test_runs": [
+    "20261130T190025-4031941"
+   ],
+   "evidence": [
+    "VER-000152"
+   ],
+   "head": "a170d4fc8809b6a9956db185851f739f03800f82",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "29 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

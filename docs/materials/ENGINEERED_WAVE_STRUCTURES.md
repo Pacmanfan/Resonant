@@ -660,6 +660,42 @@ structures. Nothing is added to the framework.
 A design that cannot exist (rods wider than their cell) is reported as an
 invalid design, not evaluated to a number.
 
+### Sensitivity and uncertainty (`coupling::engineeredToleranceStudy`)
+
+A result at nominal values is one number. A tolerance study shows the range
+that the stated tolerances allow.
+
+| Target | Meaning |
+|---|---|
+| `parameter:<id>` | a free parameter of the functional structure |
+| `structure:<key>` | a parameter of the description (a cell or assembly key) |
+| `material:<reference>/<property>` | density, soundSpeed or attenuation of a material, as an override |
+| `setting:<name>` | a numeric analysis setting, for example `frequencyHz` |
+
+Each tolerance has a half-width (absolute or relative), a distribution
+(a uniform band, or normal with the half-width as standard deviation,
+clipped at three), and a source. A tolerance without a source is refused: a
+number without an origin is not a tolerance.
+
+The study reports:
+
+- the nominal result;
+- for each tolerance alone, every metric at the two ends of its band, the
+  change and the relative change (the local sensitivity);
+- over Latin-hypercube samples of all tolerances together, each metric's
+  smallest, largest and mean value and its standard deviation;
+- the number of samples that gave no valid design, with the first reason.
+  The ranges are then those of the valid samples only, and the notes say so.
+
+Tolerances are treated as independent. The same seed gives the same study.
+
+A material value changed through `materialOverrides` (by a study or by
+hand) is marked in the result as an override, not library data.
+
+Robust optimization (mean, mean plus k sigma, worst case over common
+samples) is that of the optimization framework and reaches these structures
+through the same adapter.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has
