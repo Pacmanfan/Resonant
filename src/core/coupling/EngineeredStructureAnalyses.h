@@ -13,9 +13,12 @@
 //                 before it is analysed: this is how a design parameter of the functional structure drives
 //                 the geometry (e.g. "region/inclusion/radius": "r")
 //   "materialFrequencyHz"  the frequency at which frequency-dependent material values are read (0: nominal)
+//   "materialOverrides"    { "<material reference>": { "density" | "soundSpeed" | "attenuation": <number> } }: values used
+//                          instead of the library's, for what-if and tolerance studies; said in the result
 // Registered with the other functional analyses (coupling/FunctionalAnalyses.cpp).
 #include "acoustics/StructureMaterials.h"
 #include "foundation/Types.h"
+#include <cstdint>
 #include "functional/Analysis.h"
 #include "metastructure/CellAssembly.h"
 
@@ -58,6 +61,29 @@ struct AcousticRetrieval {
 Result<AcousticRetrieval> retrieveAcousticSlab(const std::vector<double>& frequenciesHz, const std::vector<Complex>& reflection,
                                                const std::vector<Complex>& transmission, double thickness, double cellSize,
                                                double surroundingSoundSpeed);
+
+// A tolerance on one input of an engineered structure's analysis (RES-META-029).
+//   target "parameter:<id>"                 a free parameter of the functional structure
+//          "structure:<key>"                a parameter of the structure's description (metastructure keys)
+//          "material:<reference>/<property>" density, soundSpeed or attenuation of a material, as an override
+//          "setting:<name>"                 a numeric analysis setting (e.g. frequencyHz, for frequency variation)
+struct StructureTolerance {
+    std::string target;
+    double halfWidth = 0.0;              // uniform: the half-width of the band; normal: the standard deviation
+    bool relative = false;               // as a fraction of the nominal value
+    std::string distribution = "uniform";  // "uniform" or "normal" (clipped at 3 sigma)
+    std::string source;                  // where the tolerance comes from (required: a number without a source is not a tolerance)
+};
+
+// A tolerance study of a functional structure's analysis: the nominal result; for each tolerance alone, each
+// metric at the two ends of its band (the local sensitivity and a ranking); and, over Latin-hypercube samples
+// of all tolerances together, each metric's smallest, largest and mean value and its standard deviation - a
+// robust range instead of a single ideal number. Samples that give no valid design are counted, not hidden.
+// `metrics` empty: every metric of the analysis. The same seed gives the same samples.
+Result<nlohmann::json> engineeredToleranceStudy(const functional::FunctionalStructure& structure, const Project& project,
+                                                const std::vector<StructureTolerance>& tolerances, int samples, std::uint64_t seed,
+                                                const std::vector<std::string>& metrics = {}, const std::string& modelId = {},
+                                                JobContext* context = nullptr);
 
 void registerEngineeredStructureAnalyses(functional::AnalysisRegistry& registry);
 

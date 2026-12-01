@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-104",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:56-05:00",
+  "created_utc": "2026-11-28T16:51:56+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 7.3 Manufacturability analysis\n\nEvaluate:\n\n- Geometric feasibility.\n- Feature-size violations.\n- Unsupported regions.\n- Accessibility.\n- Material compatibility.\n- Orientation sensitivity.\n- Expected dimensional deviations.\n\nProvide a structured manufacturing report.\n\n## 7.4 Process-induced material state\n\nWhere supported by physical models, account for manufacturing-induced changes.\n\nPotential effects include:\n\n- Residual stress.\n- Thermal distortion.\n- Porosity.\n- Anisotropy.\n- Microstructural variation.\n- Interfacial stress.\n- Material-property variation.\n\nClearly distinguish process metadata from physically simulated process outcomes.",
+  "file": "requests/inbox/2026-11-28-7-3-manufacturability-analysis-req-chat-20261128-104.md",
+  "attachments": [],
+  "context": "Step 11 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Manufacturability checks. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "55a3c1f6e509e023bf87d0af36e0fb0567edbd82a338e1a6f61492fffc01991c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: Evaluate)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "Evaluate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Evaluate:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "feasibility",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Geometric feasibility."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature-size violations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a structured manufacturing report."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000132"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:01:06.711001+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000132",
+        "at": "2026-12-01T00:01:04.616202+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "85b6ec38c882e2271e524bad2e158be9df2be71f67c68be36e810f2e75744aac",
+        "test_runs": [
+          "20261130T190025-4031941"
+        ]
+      }
+    ]
+  }
+}

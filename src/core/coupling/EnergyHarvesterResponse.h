@@ -78,6 +78,10 @@ struct HarvesterHarmonicResult {
     double mechanicalInput = 0.0;      // into the cantilevers (the work of the pressure on their faces)
     double structuralLoss = 0.0, transferred = 0.0, loadPower = 0.0, otherElectricalLoss = 0.0;
     double acousticStored = 0.0;       // J, time-averaged, in the neck's air and the cavity
+    // Behind an acoustic structure: the state at its end (the collector's input), from which the states along it follow
+    // (structureStations).
+    bool throughStructure = false;
+    Complex structureEndPressure, structureEndVolumeVelocity;
     std::vector<HarvesterResonatorResponse> resonators;  // the device's cantilever first
     std::vector<BellRatio> ratios;     // capture, conversion, delivery, overall; effective area
     conversion::ConversionChain chain;
@@ -107,7 +111,7 @@ Result<HarvesterNaturalFrequencies> harvesterNaturalFrequencies(const HarvesterD
 
 struct HarvesterFrequencyResponse {
     std::vector<double> frequency;  // Hz
-    std::vector<double> apertureWork, mechanicalInput, loadPower, tipDisplacement, voltage, cavityGain, captureEfficiency;
+    std::vector<double> apertureWork, mechanicalInput, loadPower, tipDisplacement, voltage, current, cavityGain, captureEfficiency;
     // The local maxima of the load power, refined between the grid points (ascending), and the largest.
     std::vector<double> powerPeaks;   // Hz
     double powerResonance = 0.0;      // Hz, the largest load power

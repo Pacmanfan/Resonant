@@ -218,4 +218,32 @@ StructureFlow structureFlow(const StructureNetwork& network, double f, Complex p
     return out;
 }
 
+std::vector<StructureStation> structureStations(const StructureNetwork& network, double f, Complex pEnd, Complex uEnd, int pointsPerDuct)
+{
+    // From the end towards the mouth: the state before each element is its matrix applied to the state after it.
+    std::vector<StructureStation> back;
+    double end = 0.0;
+    for (const auto& e : network.elements)
+        end += e.length;
+    std::array<Complex, 2> state = {pEnd, uEnd};
+    double position = end;
+    back.push_back({position, network.elements.empty() ? network.exitRadius : network.elements.back().outRadius, state[0], state[1]});
+    for (size_t i = network.elements.size(); i-- > 0;) {
+        const StructureElement& e = network.elements[i];
+        const std::array<Complex, 2> after = state;
+        if ((e.kind == "duct" || e.kind == "layer") && pointsPerDuct > 1) {
+            for (int k = 1; k < pointsPerDuct; ++k) {
+                acoustics::AcousticLayer part = e.layer;
+                part.thickness = e.layer.thickness * double(k) / pointsPerDuct;
+                const auto s = applyTwoPort(layerTwoPort(part, e.inRadius, f), after);
+                back.push_back({position - e.length * double(k) / pointsPerDuct, e.inRadius, s[0], s[1]});
+            }
+        }
+        state = applyTwoPort(elementTwoPort(e, f), after);
+        position -= e.length;
+        back.push_back({position, e.inRadius, state[0], state[1]});
+    }
+    return {back.rbegin(), back.rend()};
+}
+
 }  // namespace resonant::coupling

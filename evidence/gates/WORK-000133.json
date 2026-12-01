@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000133",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:18.984858+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000133",
+   "request": "2026-11-28-7-5-manufacturing-aware-optimi-req-chat-20261128-105.md",
+   "request_id": "REQ-CHAT-20261128-105",
+   "request_fingerprint": "67fc118dd54f32367609db9286c0959b8994dedb048af2b58bd9714bd6b731ad",
+   "request_code_paths": [
+    "src/core/coupling/MatterAdapter.cpp",
+    "src/core/coupling/MatterAdapter.h",
+    "src/core/coupling/MatterMicrostructure.cpp",
+    "src/core/coupling/MatterMicrostructure.h",
+    "src/core/coupling/MultiscaleDerivations.cpp",
+    "src/core/matter/Families.cpp",
+    "src/core/matter/Families.h",
+    "tests/core/test_matter_cell_design.cpp"
+   ],
+   "test_runs": [
+    "20261130T190026-4032533"
+   ],
+   "evidence": [
+    "VER-000153"
+   ],
+   "head": "40a911b246c66b049b5daebe503fa9139c178402",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "24 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000164",
+ "runs": [
+  {
+   "at": "2026-12-01T00:02:08.468850+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000164",
+   "request": "2026-11-29-prompt-40-the-vibrational-matt-req-chat-20261129-004.md",
+   "request_id": "REQ-CHAT-20261129-004",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261130T190140-4066836"
+   ],
+   "evidence": [
+    "VER-000163"
+   ],
+   "head": "d7ef52f6c7b10cdaea15a3a9fd80a78cffd14e9a",
+   "agent_id": "agent-dev-20261130145216-3b60d4",
+   "fails": [],
+   "warns": [
+    "5 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

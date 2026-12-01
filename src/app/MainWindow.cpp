@@ -25,6 +25,8 @@
 #include "AccountingPanel.h"
 #include "ElectricBellController.h"
 #include "ElectricBellPanel.h"
+#include "EnergyHarvesterController.h"
+#include "EnergyHarvesterPanel.h"
 #include "AdaptiveController.h"
 #include "AdaptivePanel.h"
 #include "PhysicalComputingController.h"
@@ -128,6 +130,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui_->menuPanels->addAction(ui_->materialStateDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->accountingDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->electricBellDock->toggleViewAction());
+    ui_->menuPanels->addAction(ui_->energyHarvesterDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->adaptiveDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->physicalComputingDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->laboratoryDock->toggleViewAction());
@@ -182,6 +185,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectMaterialState();
     connectAccounting();
     connectElectricBell();
+    connectEnergyHarvester();
     connectAdaptive();
     connectPhysicalComputing();
     connectLaboratory();
@@ -221,6 +225,7 @@ MainWindow::MainWindow(QWidget* parent)
     tabifyDockWidget(ui_->adaptiveDock, ui_->physicalComputingDock);
     tabifyDockWidget(ui_->accountingDock, ui_->laboratoryDock);
     tabifyDockWidget(ui_->accountingDock, ui_->electricBellDock);
+    tabifyDockWidget(ui_->electricBellDock, ui_->energyHarvesterDock);
     tabifyDockWidget(ui_->laboratoryDock, ui_->matterDock);
     tabifyDockWidget(ui_->matterDock, ui_->demoStudioDock);
     tabifyDockWidget(ui_->analysisDock, ui_->pythonConsoleDock);
@@ -722,6 +727,32 @@ void MainWindow::connectElectricBell()
     ui_->electricBellPanel->setController(electricBell_);
     connect(electricBell_, &ElectricBellController::failed, this,
             [this](const QString& message) { statusBar()->showMessage(tr("Electric Bell: %1").arg(message), 8000); });
+}
+
+EnergyHarvesterPanel& MainWindow::energyHarvesterPanel()
+{
+    return *ui_->energyHarvesterPanel;
+}
+
+// The Energy Harvester workspace (REQ-CHAT-20261128-119): every number from EnergyHarvesterService; optimization runs in the
+// Optimization panel, which the workspace adds its problem to and opens.
+void MainWindow::connectEnergyHarvester()
+{
+    energyHarvester_ = new EnergyHarvesterController(controller_, this);
+    ui_->energyHarvesterPanel->setController(energyHarvester_);
+    connect(energyHarvester_, &EnergyHarvesterController::failed, this,
+            [this](const QString& message) { statusBar()->showMessage(tr("Energy Harvester: %1").arg(message), 8000); });
+    connect(ui_->energyHarvesterPanel, &EnergyHarvesterPanel::optimizationTemplateRequested, this, [this](const QString& id) {
+        ui_->optimizationDock->show();
+        ui_->optimizationDock->raise();
+        ui_->optimizationPanel->addFromTemplate(id.toStdString());
+    });
+    connect(ui_->energyHarvesterPanel, &EnergyHarvesterPanel::optimizationPanelRequested, this, [this] {
+        ui_->optimizationDock->show();
+        ui_->optimizationDock->raise();
+    });
+    connect(optimization_, &OptimizationController::problemsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);
+    connect(optimization_, &OptimizationController::runsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);
 }
 
 MaterialStatePanel& MainWindow::materialStatePanel()

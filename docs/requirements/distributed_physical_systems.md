@@ -1,11 +1,13 @@
 # Distributed physical systems (RES-DPS)
 
-**Owner of:** `RES-DPS-001..007`
+**Owner of:** `RES-DPS-001..013`
 
 **Requests:** REQ-CHAT-20261128-173 (Prompt 38, distributed physical intelligence and
-cooperative wave systems: the audit, the architecture and the network foundation). The
-stages REQ-CHAT-20261128-174..180 extend this requirement file.
-**Decision:** ADR-000281. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+cooperative wave systems: the audit, the architecture and the network foundation),
+REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator). The
+stages REQ-CHAT-20261128-175..180 extend this requirement file.
+**Decisions:** ADR-000281, ADR-000283. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on).
 
 **Builds on:** `acoustics.md` (free-field propagation and the transfer matrix between point
 sets), `adaptive_systems.md` (state models, estimators, sensors, actuators, closed loops,
@@ -138,3 +140,107 @@ An abstract score is not a metric.
 
 **Verification (RES-DPS-001..007):** `tests/core/test_distributed_architecture.cpp`
 (`DistributedArchitecture`), `tools/check_layering.py`.
+
+## Stage 2: physical coupling between nodes (REQ-CHAT-20261128-174, ADR-000283)
+
+### RES-DPS-008 — What an interface does: port models
+
+An interface may carry a **port model** from a catalogue (`portModels()`). Each entry states
+its domain, the existing code that computes it, its parameters with units, its status and
+its limits:
+
+- `acoustic.rigid`: a compact rigid aperture. It takes no volume flow except its actuator's.
+  This is the default of an acoustic interface without a port model.
+- `acoustic.impedance`: a lumped impedance behind the aperture (resistance and reactance,
+  Pa s/m^3). The resistance must not be negative.
+- `acoustic.helmholtz`: a Helmholtz resonator behind the aperture, by its cavity and neck
+  (m). Its impedance is `manipulators::helmholtzImpedance` with the viscous loss; the network
+  supplies its radiation.
+- `mechanical.lumped`: one lumped coordinate on its own suspension (mass kg, stiffness N/m,
+  damping N s/m).
+
+A port model has exactly its parameters, in units of their dimension, and must match the
+interface's domain. It is stored with the interface and is a physical description, never a
+gain.
+
+### RES-DPS-009 — The acoustic network operator
+
+`coupling::solveNetwork(system, frequency, inputs)` builds the frequency-domain relation
+y(w) = H(w) x(w) from the port and coupling models alone:
+
+- **Inputs** x are the nodes' actuators: volume velocity (m^3/s) at acoustic interfaces,
+  force (N) at mechanical ones. **Outputs** y are the nodes' sensors (pressure; displacement,
+  velocity or acceleration) and any field points asked for (pressure).
+- **The medium** comes from the system's environment (density, sound speed, attenuation),
+  or from the temperature for air. Without either, nothing is computed.
+- **Free-field couplings** (`acoustic.freefield.point`) are the monopole Green's function
+  of `acoustics::FreeFieldModel` between compact apertures, with the self radiation
+  resistance rho c k^2 / 4 pi of each aperture. Only the pairs a coupling joins act on each
+  other; a one-way coupling acts in its direction only and is reported as non-reciprocal.
+- **Duct couplings** (`acoustic.duct.plane-wave`) are the exact plane-wave transfer matrix of
+  a duct (`acoustics::ductWavenumber`, with wall losses) between two apertures. An aperture
+  whose couplings are all ducts does not radiate into the medium.
+- **Feedback between nodes** is included: the apertures' pressures and flows are solved
+  together (every passive port re-radiates what reaches it, which reaches the others).
+- **For every coupling** the result states its endpoints, mechanism, model, the path length,
+  the travel time, the phase -k r, the attenuation e^(-alpha r), the frequency dependence
+  (whether the frequency is inside its band), whether it is one-way, the power it carries
+  between its two ends, and the fidelity of its model.
+- **Couplings computed elsewhere:** an `acoustic.fdtd` coupling is not part of the
+  frequency-domain operator; it is computed only by the full-wave run (RES-DPS-013), and the
+  result says so. *Interface* models compute nothing and are listed.
+
+### RES-DPS-010 — Energy and the reduced-order statement
+
+- **Balance:** the power the actuators inject equals the power radiated into the medium plus
+  what the ports absorb plus what the ducts lose. Every term is reported per port, per duct
+  and in total, with the residual.
+- **Independent check:** with every pair of radiating ports coupled, reciprocal and without
+  attenuation, the radiated power equals the far-field intensity integrated over a large
+  sphere (`farFieldPower`), computed from the field itself.
+- **Reduced order, stated:** every result says that it is a reduced-order, point-aperture
+  model (no reflection or scattering by structures, compact apertures) and lists what it
+  assumes. It reports how far the result is from the sum of the nodes' independent
+  responses and from single scattering, so the error of adding independent responses is
+  visible. Apertures that are not compact (ka > 0.5), apertures closer together than their
+  size, ducts above their first cross mode, couplings used outside their band and one-way
+  couplings are warned about.
+
+### RES-DPS-011 — Network-level answers
+
+From one solution the network answers:
+
+- **How much energy reaches each node:** the pressure at each aperture, the power each port
+  absorbs and each actuator injects.
+- **Which nodes contribute to a field point or region:** the contribution of each actuator
+  (through the whole coupled network) and of each port's own radiation, with their phases.
+- **Which paths dominate:** the field split into the direct field of the driven ports, the
+  singly scattered field and the rest of the multiple scattering.
+- **How nodes interfere:** coherent against incoherent sum in a region.
+- **How changing one node's state affects the others:** the change of every output when a
+  port's model changes (`portInfluence`).
+- **Whether a configuration improves the field or moves energy elsewhere:** the gain in a
+  region against the gain in the total radiated power.
+
+The answers come with a frequency sweep (`sweepNetwork`).
+
+### RES-DPS-012 — Mechanical couplings between nodes
+
+Mechanical interfaces with a `mechanical.lumped` port model, joined by `mechanical.spring`
+and `mechanical.damper` couplings, form an `oscillators::Network`. Its steady response to
+the force actuators (`oscillators::drivenResponse`) gives the mechanical block of H. The power
+supplied equals the power dissipated by each damper. No transduction between the acoustic and
+the mechanical interfaces of a node is modelled: H has no cross terms between the domains,
+and the result says so.
+
+### RES-DPS-013 — The full-wave reference
+
+`coupling::fullWaveCheck` runs the acoustic network as one fully coupled spatial simulation
+(`fdtd::run`): the driven apertures are volume-velocity sources, the Helmholtz ports lumped
+resonators in the grid, the medium the system's, with absorbing boundaries. The harmonic
+pressure at the field points and the flow of each resonator are compared with the network
+operator at the same (grid) positions, and the differences are reported with the grid. A
+system with ducts or impedance ports is refused by this check, with the reason.
+
+**Verification (RES-DPS-008..013):** `tests/core/test_distributed_network.cpp`
+(`DistributedNetwork`), the registry of `tests/core/test_reference_results.cpp`.

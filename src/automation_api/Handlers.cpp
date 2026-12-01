@@ -27,6 +27,7 @@
 #include "resonant/v1/adaptive/adaptive_service.pb.h"
 #include "resonant/v1/computing/physical_computing_service.pb.h"
 #include "resonant/v1/electricbell/electric_bell_service.pb.h"
+#include "resonant/v1/harvester/energy_harvester_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
 #include "resonant/v1/results/results_service.pb.h"
@@ -2803,6 +2804,63 @@ void Dispatcher::registerAutomation()
             if (!m)
                 return m.error();
             bellChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+
+    // The energy harvester (REQ-CHAT-20261128-119, RES-REH-034).
+    const auto harvesterChanged = [](v1::ResponseHeader* header, v1::ChangeSummary* changes, const services::Mutation& m) {
+        detail::mutated(header, m);
+        toProto(m.changes, changes);
+    };
+    unary<v1::GetEnergyHarvesterCatalogRequest, v1::GetEnergyHarvesterCatalogResponse>(
+        "EnergyHarvesterService", "GetEnergyHarvesterCatalog", Permission::Read, false, true,
+        [this](const v1::GetEnergyHarvesterCatalogRequest&, v1::GetEnergyHarvesterCatalogResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().energyHarvester.catalog(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::ListEnergyHarvestersRequest, v1::ListEnergyHarvestersResponse>(
+        "EnergyHarvesterService", "ListEnergyHarvesters", Permission::Read, false, true,
+        [this](const v1::ListEnergyHarvestersRequest&, v1::ListEnergyHarvestersResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().energyHarvester.devices(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_workspace());
+        });
+    unary<v1::EvaluateEnergyHarvesterRequest, v1::EvaluateEnergyHarvesterResponse>(
+        "EnergyHarvesterService", "EvaluateEnergyHarvester", Permission::Read, false, true,
+        [this](const v1::EvaluateEnergyHarvesterRequest& in, v1::EvaluateEnergyHarvesterResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().energyHarvester.evaluate(c, jsonOf(in.evaluation()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::SetEnergyHarvesterRequest, v1::SetEnergyHarvesterResponse>(
+        "EnergyHarvesterService", "SetEnergyHarvester", Permission::Modify, true, false,
+        [this, harvesterChanged](const v1::SetEnergyHarvesterRequest& in, v1::SetEnergyHarvesterResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().energyHarvester.setDevice(c, jsonOf(in.device()));
+            if (!m)
+                return m.error();
+            harvesterChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteEnergyHarvesterRequest, v1::DeleteEnergyHarvesterResponse>(
+        "EnergyHarvesterService", "DeleteEnergyHarvester", Permission::Modify, true, false,
+        [this, harvesterChanged](const v1::DeleteEnergyHarvesterRequest& in, v1::DeleteEnergyHarvesterResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().energyHarvester.deleteDevice(c, in.device_id());
+            if (!m)
+                return m.error();
+            harvesterChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::KeepEnergyHarvesterRevisionRequest, v1::KeepEnergyHarvesterRevisionResponse>(
+        "EnergyHarvesterService", "KeepEnergyHarvesterRevision", Permission::Modify, true, false,
+        [this, harvesterChanged](const v1::KeepEnergyHarvesterRevisionRequest& in, v1::KeepEnergyHarvesterRevisionResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().energyHarvester.keepRevision(c, jsonOf(in.revision()));
+            if (!m)
+                return m.error();
+            harvesterChanged(out.mutable_header(), out.mutable_changes(), m.value());
             return std::nullopt;
         });
 

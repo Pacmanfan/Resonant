@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1) — integrated wave-to-electrical conversion
 
-**Owner of:** `RES-REH-001..033`
+**Owner of:** `RES-REH-001..038`
 **Source:** REQ-CHAT-20261128-114 (Prompt 33, "Resonant Energy Harvester"; its stages are REQ-CHAT-20261128-115..122, which extend this document)
 **Refines:** `electric_bell.md` (the source, the layered cantilever, the transducer, the load network and the ledger are its stages, RES-BELL-002..015, -024..028), `energy_conversion.md` RES-CONV-001 (stages and ledgers), `adaptive_systems.md` RES-ADS-023 (REH-1A's baseline), `resonance.md` RES-RSN-006 (the Helmholtz resonator)
 **Decisions:** ADR-000276
@@ -629,3 +629,145 @@ cavity's length of the project's first device. Its objective is the load
 power, scaled by the device's available power and stated in W. A project
 without a device is told so.
 *Verification:* `HarvesterOptimization.TheTemplateStartsFromTheProjectsDevice`.
+
+## Visualization, the workspace and the interfaces (stage 6; REQ-CHAT-20261128-119)
+
+### RES-REH-034 — One evaluation by name through every interface
+
+Every evaluation of a device is one read-only operation by name
+(`coupling/HarvesterOperations` `evaluateHarvester`):
+- describe, parameters, stages;
+- harmonic, transient, natural-frequencies, frequency-response, load-sweep,
+  band;
+- ledger, diagnostics, compare, array;
+- scene, state.
+
+The same entry point serves:
+- `EnergyHarvesterService` (the catalog, the devices and revisions a project
+  keeps, evaluations; storing a device and keeping a revision are undoable
+  changes);
+- the automation interface (`resonant.v1.harvester.EnergyHarvesterService`)
+  and its MCP tools;
+- the workspace;
+- the demonstrations.
+
+A device is named by id, by revision or inline, with parameter changes and
+stage replacements applied to a copy.
+
+Every result carries:
+- the device and its revision;
+- the fidelity of what computed it;
+- the **configuration** (the request's settings);
+- the definition that was evaluated.
+
+So every result identifies the design revision and the simulation
+configuration that made it.
+*Verification:* `HarvesterOperations.EveryOperationOfTheCatalogRunsAndNamesItsRevision`.
+
+### RES-REH-035 — Every domain from one state
+
+`harvesterScene` gives the device's results as datasets of the visualization
+engine (Milestone 28), grouped by domain on one frequency and one time axis.
+Every harmonic dataset comes from **one** steady solution, so linked views show
+one state:
+- **device:** the cutaway through the aperture: the wall, the structure's
+  channel, the neck, the cavity, the beam's layers, the electrode;
+- **acoustic:**
+  - on a plane in front of the wall: the pressure (the incident wave, its
+    reflection, the aperture's re-radiation as a simple source of the
+    solution's own volume velocity), the particle velocity and the
+    time-averaged intensity;
+  - the pressure along the normal (the standing wave);
+  - the collector's state;
+  - behind a structure: the pressure, the concentration and the power passed
+    on along its channel;
+  - behind a resonator duct: the unit cell's Bloch phase and attenuation;
+- **mechanical:**
+  - the deflection, velocity, strain, stress and strain energy along the beam;
+  - its deformed geometry in the cutaway;
+  - the mode shape and the coupled natural frequencies;
+  - the architected layers' moduli;
+- **piezoelectric:** the field, the electrode's potential, the strain's charge
+  and the electric displacement;
+- **electrical:** voltage, current and power against frequency and the load,
+  and in time from rest;
+- **energy:** the chain's stages, where the sound's work goes, the efficiency's
+  factors, the load's energy over a run.
+
+What a device does not have is absent, not drawn. Nothing is animated that was
+not calculated.
+
+Quantities of different domains computed separately agree on the one state:
+- the velocity with the standing wave by hand;
+- j omega times the electrode's free charge with the load current (2 %);
+- the beam's strain energy with the solution's elastic energy (2 %);
+- the destinations of the work with the work.
+*Verification:* `HarvesterScene.EveryDomainIsTheDevicesOwnSolutionOnOneFrequency`,
+`HarvesterScene.TheLinkedViewsReadOneStateAcrossTheDomains`.
+
+### RES-REH-036 — The state at a selected instant
+
+A selected phase of the steady state gives every domain's instantaneous value
+Re(X e^{j phase}) from the one solution:
+- the blocked pressure, the aperture's flow and the work rate on it;
+- the cavity's pressure;
+- the tip's deflection and velocity;
+- the voltage, the current and the resistor's power.
+
+Over a period, the instantaneous powers average to the solution's
+time-averaged ones.
+
+A selected time of a run gives the record's values there and the energy the
+load has received. A time outside the run is refused.
+*Verification:* `HarvesterScene.AnInstantIsEveryDomainAtOnePhaseOrTime`.
+
+### RES-REH-037 — Presentation styles with physical encodings
+
+Four styles: **engineering**, **analytical**, **material science** and
+**cinematic**. They change how a dataset is drawn (palette, overlays,
+background, emphasis, the deflection's scale), never what it is.
+
+Every dataset of a harvester scene has, in every style:
+- an encoding;
+- its physical meaning (what a colour, a length, a width or a position
+  stands for, and what zero is).
+
+A dataset without a defined meaning is refused, not given a default colour
+map. A magnified deflection is always stated with its factor.
+*Verification:* `HarvesterScene.EveryStyleGivesEveryDatasetAPhysicalMeaning`.
+
+### RES-REH-038 — The Energy Harvester workspace
+
+One dock, **Energy Harvester** (`src/app/EnergyHarvesterPanel`, a Designer
+form), guides the engineering process in nine sections:
+1. **Device Architecture:** the stages with their models and fidelity, a
+   stage replaced by its form, revisions kept with their parent and
+   provenance.
+2. **Acoustic Environment:** the source, the medium and the boundary, with
+   what follows from them.
+3. **Structure and Materials.**
+4. **Transducer and Circuit.**
+
+   Sections 2 to 4 hold the parameters of their stages, each with its basis.
+   An edit is applied as one undoable change.
+5. **Simulation:** the analysis, frequency, range, band level, duration and
+   fidelity.
+6. **Results:**
+   - the result with its device, revision, fidelity and settings;
+   - the chain's stages and joins;
+   - the scene by domain with each dataset's encoding and meaning in the
+     chosen style;
+   - the instant at a selected phase across the domains.
+7. **Optimization:** adds the problem template `harvester.load-and-tuning` in
+   the Optimization panel and shows each run's candidates in the order
+   evaluated (the history). Runs, sensitivity and robustness stay in that
+   panel.
+8. **Validation:** the conservation diagnostics with their tolerances.
+9. **Comparison:** the device against the project's other devices and
+   revisions, with the gain's factors.
+
+The device is saved as a project artifact (the extension `energyHarvester`),
+with its complete definition, the basis of its values and its revisions.
+*Verification:* `EnergyHarvesterPanelTest.TheWorkflowRunsFromTheDeviceToItsComparison`,
+`EnergyHarvesterPanelTest.TheSceneAndTheInstantReadOneStateInTheChosenStyle`,
+`EnergyHarvesterPanelTest.TheOptimizationProblemIsAddedInTheOptimizationPanel`.

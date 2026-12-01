@@ -6,6 +6,8 @@
 #include "accounting/Conservation.h"
 #include "electromagnetics/Conventions.h"
 #include "electromagnetics/Retrieval.h"
+#include "functional/FunctionalStudy.h"
+#include "optimization/Random.h"
 #include "functional/EffectiveMaterial.h"
 #include "coupling/AccountingAdapters.h"
 #include "fdtd/StructureExperiment.h"
@@ -1151,7 +1153,218 @@ Result<acoustics::StructureMaterials> engineeredStructureMaterials(const Functio
     double f = number(structure.analysis.settings, "materialFrequencyHz", parameters, 0.0);
     if (f == 0.0 && structure.frequencyLow > 0.0 && structure.frequencyHigh > 0.0)
         f = 0.5 * (structure.frequencyLow + structure.frequencyHigh);
-    return acoustics::resolveStructureMaterials(project.materials, resolved, f);
+    auto materials = acoustics::resolveStructureMaterials(project.materials, resolved, f);
+    if (!materials)
+        return materials;
+    const json overrides = structure.analysis.settings.value("materialOverrides", json::object());
+    if (!overrides.is_object())
+        return Result<acoustics::StructureMaterials>::failure("'materialOverrides' maps material references to property values");
+    for (auto it = overrides.begin(); it != overrides.end(); ++it) {
+        const auto found = materials.value().byId.find(it.key());
+        if (found == materials.value().byId.end())
+            return Result<acoustics::StructureMaterials>::failure("'materialOverrides': the structure does not use a material '" + it.key() + "'");
+        acoustics::StructureMaterial& m = found->second;
+        for (auto v = it.value().begin(); v != it.value().end(); ++v) {
+            if (!v.value().is_number())
+                return Result<acoustics::StructureMaterials>::failure("'materialOverrides': '" + v.key() + "' of '" + it.key() + "' must be a number");
+            const double value = v.value().get<double>();
+            if (v.key() == "density" && value > 0.0)
+                m.density = value;
+            else if (v.key() == "soundSpeed" && value > 0.0)
+                m.soundSpeed = value;
+            else if (v.key() == "attenuation" && value >= 0.0)
+                m.attenuation = value;
+            else
+                return Result<acoustics::StructureMaterials>::failure("'materialOverrides': '" + v.key() + "' of '" + it.key() +
+                                                                      "' is not a usable density, soundSpeed or attenuation");
+            m.notes.push_back(v.key() + " overridden by the analysis settings (" + std::to_string(value) + "): not the library's value");
+        }
+        materials.value().notes.push_back("the properties of '" + it.key() + "' are overridden by the analysis settings: a what-if, not library data");
+    }
+    return materials;
+}
+
+Result<nlohmann::json> engineeredToleranceStudy(const FunctionalStructure& structure, const Project& project,
+                                                const std::vector<StructureTolerance>& tolerances, int samples, std::uint64_t seed,
+                                                const std::vector<std::string>& wanted, const std::string& modelId, JobContext* context)
+{
+    using JR = Result<json>;
+    if (tolerances.empty())
+        return JR::failure("a tolerance study needs at least one tolerance");
+    if (samples < 2 || samples > 2000)
+        return JR::failure("samples: 2 to 2000");
+    const AnalysisRegistry& registry = AnalysisRegistry::instance();
+    auto nominal = evaluateStructure(structure, project, registry, modelId, context);
+    if (!nominal)
+        return JR::failure("the nominal design does not evaluate: " + nominal.message());
+    // The nominal value of each tolerated input, and how to set it.
+    struct Input {
+        StructureTolerance tolerance;
+        double nominal = 0.0, width = 0.0;
+        std::function<void(FunctionalStructure&, double)> set;
+    };
+    std::vector<Input> inputs;
+    Values parameterValues;
+    for (const Parameter& q : structure.parameters)
+        if (q.kind == ParameterKind::Free)
+            parameterValues[q.id] = q.value;
+    for (const StructureTolerance& t : tolerances) {
+        Input in;
+        in.tolerance = t;
+        if (t.source.empty())
+            return JR::failure("the tolerance on '" + t.target + "' names no source (a data sheet, a process tolerance, a measurement)");
+        if (!(t.halfWidth > 0.0) || (t.distribution != "uniform" && t.distribution != "normal"))
+            return JR::failure("the tolerance on '" + t.target + "' needs a positive width and a uniform or normal distribution");
+        const size_t colon = t.target.find(':');
+        const std::string kind = t.target.substr(0, colon), name = colon == std::string::npos ? std::string() : t.target.substr(colon + 1);
+        if (kind == "parameter") {
+            const Parameter* q = structure.parameter(name);
+            if (!q || q->kind != ParameterKind::Free)
+                return JR::failure("tolerance: the structure has no free parameter '" + name + "'");
+            in.nominal = q->value;
+            in.set = [name](FunctionalStructure& s, double v) { s.parameter(name)->value = v; };
+        } else if (kind == "structure") {
+            auto assembly = engineeredStructureOf(structure, parameterValues);
+            if (!assembly)
+                return JR::failure(assembly.message());
+            auto value = assembly.value().parameter(name);
+            if (!value)
+                return JR::failure("tolerance: " + value.message());
+            in.nominal = value.value();
+            in.set = [name](FunctionalStructure& s, double v) { s.analysis.settings["parameters"][name] = v; };
+        } else if (kind == "material") {
+            const size_t slash = name.rfind('/');
+            if (slash == std::string::npos)
+                return JR::failure("tolerance: a material target is material:<reference>/<property>");
+            const std::string reference = name.substr(0, slash), property = name.substr(slash + 1);
+            auto assembly = engineeredStructureOf(structure, parameterValues);
+            if (!assembly)
+                return JR::failure(assembly.message());
+            auto resolved = assembly.value().resolve();
+            if (!resolved)
+                return JR::failure(resolved.message());
+            auto materials = engineeredStructureMaterials(structure, project, resolved.value(), parameterValues);
+            if (!materials)
+                return JR::failure(materials.message());
+            const acoustics::StructureMaterial* m = materials.value().find(reference);
+            if (!m)
+                return JR::failure("tolerance: the structure does not use a material '" + reference + "'");
+            if (property == "density")
+                in.nominal = m->density;
+            else if (property == "soundSpeed")
+                in.nominal = m->soundSpeed;
+            else if (property == "attenuation")
+                in.nominal = m->attenuation;
+            else
+                return JR::failure("tolerance: a material property is density, soundSpeed or attenuation");
+            in.set = [reference, property](FunctionalStructure& s, double v) { s.analysis.settings["materialOverrides"][reference][property] = v; };
+        } else if (kind == "setting") {
+            const auto it = structure.analysis.settings.find(name);
+            if (it == structure.analysis.settings.end() || !it->is_number())
+                return JR::failure("tolerance: the analysis has no numeric setting '" + name + "'");
+            in.nominal = it->get<double>();
+            in.set = [name](FunctionalStructure& s, double v) { s.analysis.settings[name] = v; };
+        } else {
+            return JR::failure("tolerance: the target '" + t.target + "' is not parameter:, structure:, material: or setting:");
+        }
+        in.width = t.relative ? t.halfWidth * std::abs(in.nominal) : t.halfWidth;
+        inputs.push_back(std::move(in));
+    }
+    std::vector<std::string> keys = wanted;
+    if (keys.empty())
+        for (const auto& [key, value] : nominal.value().metrics)
+            keys.push_back(key);
+    for (const std::string& key : keys)
+        if (!nominal.value().metrics.count(key))
+            return JR::failure("the analysis has no metric '" + key + "'");
+    const auto evaluate = [&](const std::vector<double>& values) {
+        FunctionalStructure copy = structure;
+        if (!copy.analysis.settings.contains("parameters"))
+            copy.analysis.settings["parameters"] = json::object();
+        for (size_t n = 0; n < inputs.size(); ++n)
+            inputs[n].set(copy, values[n]);
+        return evaluateStructure(copy, project, registry, modelId, context);
+    };
+    std::vector<double> centre;
+    for (const Input& in : inputs)
+        centre.push_back(in.nominal);
+    // One tolerance at a time: the two ends of its band.
+    json sensitivities = json::array();
+    for (size_t n = 0; n < inputs.size(); ++n) {
+        std::vector<double> low = centre, high = centre;
+        low[n] -= inputs[n].width;
+        high[n] += inputs[n].width;
+        auto a = evaluate(low), b = evaluate(high);
+        json entry{{"target", inputs[n].tolerance.target}, {"nominal", inputs[n].nominal}, {"width", inputs[n].width},
+                   {"distribution", inputs[n].tolerance.distribution}, {"source", inputs[n].tolerance.source},
+                   {"valid", static_cast<bool>(a) && static_cast<bool>(b)}};
+        json changes = json::object();
+        if (a && b)
+            for (const std::string& key : keys) {
+                const double base = nominal.value().metrics.at(key);
+                const double lo = a.value().metrics.at(key), hi = b.value().metrics.at(key);
+                changes[key] = {{"atLow", lo}, {"atHigh", hi}, {"change", 0.5 * (hi - lo)},
+                                {"relativeChange", base != 0.0 ? 0.5 * (hi - lo) / std::abs(base) : 0.0}};
+            }
+        else
+            entry["message"] = !a ? a.message() : b.message();
+        entry["metrics"] = changes;
+        sensitivities.push_back(entry);
+    }
+    // All tolerances together: Latin-hypercube samples.
+    optimization::Random random(seed);
+    const std::vector<std::vector<double>> unit = optimization::latinHypercube(samples, static_cast<int>(inputs.size()), random);
+    std::map<std::string, std::vector<double>> values;
+    int invalid = 0;
+    std::string firstFailure;
+    for (const std::vector<double>& u : unit) {
+        std::vector<double> x = centre;
+        for (size_t n = 0; n < inputs.size(); ++n) {
+            double offset = 2.0 * u[n] - 1.0;  // uniform in [-1, 1)
+            if (inputs[n].tolerance.distribution == "normal") {
+                // The inverse normal distribution of the stratified uniform sample, clipped at 3 sigma.
+                const double pr = std::clamp(u[n], 1e-9, 1.0 - 1e-9);
+                const double t = std::sqrt(-2.0 * std::log(pr < 0.5 ? pr : 1.0 - pr));
+                const double z = t - (2.515517 + 0.802853 * t + 0.010328 * t * t) / (1.0 + 1.432788 * t + 0.189269 * t * t + 0.001308 * t * t * t);
+                offset = std::clamp(pr < 0.5 ? -z : z, -3.0, 3.0);
+            }
+            x[n] += offset * inputs[n].width;
+        }
+        auto result = evaluate(x);
+        if (!result) {
+            ++invalid;
+            if (firstFailure.empty())
+                firstFailure = result.message();
+            continue;
+        }
+        for (const std::string& key : keys)
+            values[key].push_back(result.value().metrics.at(key));
+    }
+    json ranges = json::object();
+    for (const std::string& key : keys) {
+        const std::vector<double>& v = values[key];
+        json r{{"nominal", nominal.value().metrics.at(key)}, {"samples", v.size()}};
+        if (!v.empty()) {
+            double mean = 0.0, variance = 0.0;
+            for (double y : v)
+                mean += y;
+            mean /= static_cast<double>(v.size());
+            for (double y : v)
+                variance += (y - mean) * (y - mean);
+            r["minimum"] = *std::min_element(v.begin(), v.end());
+            r["maximum"] = *std::max_element(v.begin(), v.end());
+            r["mean"] = mean;
+            r["standardDeviation"] = v.size() > 1 ? std::sqrt(variance / static_cast<double>(v.size() - 1)) : 0.0;
+        }
+        ranges[key] = r;
+    }
+    json notes = json::array({"each tolerance alone at the two ends of its band (local sensitivity), then all together in Latin-hypercube samples",
+                              "tolerances are treated as independent", "a normal distribution is clipped at three standard deviations"});
+    if (invalid > 0)
+        notes.push_back(std::to_string(invalid) + " of " + std::to_string(samples) + " samples gave no valid design (first: " + firstFailure +
+                        "): the ranges are those of the valid samples only");
+    return json{{"structure", structure.id}, {"analysis", structure.analysis.kind}, {"model", nominal.value().modelId}, {"samples", samples},
+                {"seed", seed}, {"invalidSamples", invalid}, {"tolerances", sensitivities}, {"ranges", ranges}, {"notes", notes}};
 }
 
 void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)

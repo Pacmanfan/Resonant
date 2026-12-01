@@ -1,0 +1,435 @@
+{
+  "request_id": "REQ-CHAT-20261129-004",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-29T12:00:04-05:00",
+  "created_utc": "2026-11-29T17:00:04+00:00",
+  "id_date": "2026-11-29",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 40 \u2014 THE VIBRATIONAL MATTER FABRICATOR\n## From Chladni Patterns to Three-Dimensional Acoustic Assembly\n\n### Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Mission\n\nTake RESONANT beyond controlling how energy propagates through matter.\n\nBegin demonstrating how precisely controlled vibration can manipulate matter itself.\n\nBuild a flagship animated scientific demonstration called:\n\n# THE VIBRATIONAL MATTER FABRICATOR\n### Sculpting matter with engineered wave fields\n\nThe central concept is that a carefully engineered acoustic or mechanical field can create forces that organize, transport, separate, concentrate, and assemble physical material.\n\nThis milestone should demonstrate three connected phenomena:\n\n1. **Vibrational geometry:** physical objects develop intricate patterns determined by their resonant modes.\n2. **Vibrational fluid manipulation:** vibration transfers energy into fluids, producing surface waves, nonlinear motion, and droplet ejection.\n3. **Acoustic matter assembly:** controlled acoustic fields manipulate particles in three dimensions to create an intended physical arrangement.\n\nThe third capability is the long-term direction.\n\nRESONANT should begin establishing the scientific foundation for a system that can calculate how to use vibration to assemble physical structures from existing material.\n\nThis is not a science-fiction rendering exercise. Every demonstrated physical effect must be calculated from a defined physical model.\n\nThe final experience should be visually spectacular and interactive.\n\n**I want to watch matter organize itself under the influence of sound.**\n\n---\n\n# 1. Architecture audit and physical capability selection\n\nBefore implementation, audit the existing RESONANT architecture.\n\nInspect:\n\n- Acoustic wave solvers.\n- FDTD and time-domain simulation.\n- Frequency-domain acoustic models.\n- Structural vibration and modal analysis.\n- Three-dimensional solid mechanics.\n- Fluid and multiphysics infrastructure.\n- Material geometry and field models.\n- Acoustic focusing and lens systems.\n- Acoustic metamaterials.\n- Nonlinear dynamics.\n- Particle and volumetric visualization.\n- Scientific Visualization Engine.\n- Demo Studio and animation infrastructure.\n- Energy accounting.\n- Experimental Laboratory.\n\nIdentify which physical phenomena can already be calculated and which require new infrastructure.\n\nDo not assume a solver exists because it appeared in an earlier roadmap.\n\nEstablish three distinct fidelity levels:\n\n**Level 1 \u2014 Demonstrable existing physics**\n\nUse existing validated solvers directly.\n\n**Level 2 \u2014 New reduced-order physical models**\n\nImplement mathematically defensible models with clearly identified assumptions and validation.\n\n**Level 3 \u2014 Advanced multiphysics research**\n\nEstablish the architecture and requirements for future high-fidelity simulation where full implementation is beyond the current milestone.\n\nNever present Level 2 or Level 3 approximations as fully resolved multiphysics results.\n\n# 2. Demonstration A \u2014 The Geometry of Sound\n\n## Chladni patterns and vibrational mode formation\n\nCreate a physical demonstration of how geometry determines the vibrational patterns of an object.\n\nUse thin elastic plates with different geometries:\n\n- Circular.\n- Square.\n- Triangular.\n- Rectangular.\n- Irregular or custom geometry.\n\nEach plate should have configurable:\n- Dimensions.\n- Thickness.\n- Density.\n- Elastic properties.\n- Material.\n- Boundary conditions.\n- Support locations.\n- Excitation location.\n\nCalculate the plate's natural vibration modes using the most appropriate existing structural solver.\n\nWhere supported, calculate forced vibration responses as well as eigenmodes.\n\n## 2.1 Chladni visualization\n\nShow a thin layer of granular material on the plate.\n\nThe plate vibrates at a selected frequency.\n\nThe grains should migrate toward regions associated with low vibrational motion, forming visible nodal patterns.\n\nDo not simply draw the expected nodal lines.\n\nCalculate the plate displacement field and use it to drive the particle dynamics.\n\nAt minimum, implement a scientifically identified particle-transport model that represents the tendency of grains to move away from strongly vibrating regions and accumulate near nodal regions.\n\nClearly distinguish a simplified time-averaged transport model from fully resolved grain impacts and friction.\n\nDisplay:\n- Plate displacement.\n- Nodal regions.\n- Antinodal regions.\n- Particle positions.\n- Resonant frequency.\n- Mode number.\n- Material properties.\n- Accumulation over time.\n\n## 2.2 Interactive geometry exploration\n\nAllow the user to change plate geometry and observe how the patterns change.\n\nInclude:\n- Frequency scanning.\n- Mode selection.\n- Geometry comparison.\n- Boundary-condition changes.\n- Material changes.\n- Excitation location.\n\nThe user should be able to move from one mode to another and watch the granular pattern reorganize.\n\nThe same frequency must not be assumed to produce the same pattern on different geometries.\n\n## 2.3 Signature visual moment\n\nBegin with a nearly uniform distribution of grains.\n\nActivate the plate.\n\nAs the plate vibrates, the grains gradually migrate and collect along the calculated nodal lines.\n\nThe pattern should emerge progressively rather than appear instantly.\n\nCreate a camera sequence showing:\n1. The complete plate.\n2. The onset of vibration.\n3. Grain movement.\n4. Formation of nodal patterns.\n5. A close-up of the final geometry.\n\nThis should be the first visual demonstration of vibration organizing matter.\n\n# 3. Demonstration B \u2014 The Spouting Singing Bowl\n\n## Coupled structural vibration and fluid dynamics\n\nBuild a reference experiment inspired by the documented singing-bowl and spouting-bowl phenomena.\n\nThe experiment must represent the actual physical interaction between a resonating bowl and the water inside it.\n\nDo not model the bowl as a generic sound source aimed at a separate water surface.\n\nThe important mechanism is that the vibrating bowl wall transfers energy directly into the fluid.\n\n## 3.1 Bowl structural model\n\nCreate a configurable bowl geometry.\n\nRepresent:\n- Bowl dimensions.\n- Wall thickness.\n- Material density.\n- Elastic properties.\n- Boundary conditions.\n- Excitation location.\n- Excitation frequency.\n- Excitation amplitude.\n\nCalculate its relevant structural vibration modes.\n\nWhere possible, couple the structural response to the water domain.\n\n## 3.2 Fluid response\n\nModel:\n- Water depth.\n- Free-surface displacement.\n- Surface-wave propagation.\n- Fluid-wall interaction.\n- Surface-wave interference.\n- Gravity.\n- Surface tension where relevant.\n- Viscous dissipation.\n\nThe preferred implementation is a coupled structural-acoustic and nonlinear free-surface fluid model.\n\nInvestigate appropriate numerical approaches, including existing fluid solvers and suitable free-surface formulations.\n\nIf the current infrastructure cannot support a complete fluid simulation, implement a validated reduced-order model of the relevant surface-wave behavior and clearly label its limitations.\n\nDo not generate artificial jets or droplets solely for visual effect.\n\n## 3.3 Droplet generation\n\nThe defining visual event is water leaving the bowl.\n\nInvestigate the physical conditions under which surface waves become sufficiently large and nonlinear to produce droplet ejection.\n\nWhere the selected fluid model supports it, calculate:\n- Free-surface deformation.\n- Wave breaking.\n- Surface fracture.\n- Droplet detachment.\n- Droplet trajectories.\n- Gravity-driven motion.\n- Surface tension effects.\n\nIf the model cannot calculate droplet breakup, do not show physically invented droplets as solver results.\n\nInstead, provide a clearly labeled deferred capability and retain the validated surface-wave demonstration.\n\n## 3.4 Interactive bowl experiment\n\nAllow the user to vary:\n- Excitation frequency.\n- Excitation amplitude.\n- Water depth.\n- Bowl geometry.\n- Bowl material.\n- Excitation location.\n\nDisplay how the fluid response changes.\n\nIdentify the onset of nonlinear behavior and the conditions under which the model predicts it.\n\n## 3.5 Signature visual moment\n\nShow a resonating bowl in three dimensions.\n\nThe water surface begins with subtle motion.\n\nAs excitation increases, waves develop, interact, and grow.\n\nWhere the model supports the phenomenon, droplets rise from the water and fall back into the bowl.\n\nThe camera moves from a wide shot to a close-up of the moving surface.\n\nShow the bowl wall's vibration alongside the water response so the energy-transfer mechanism is visible.\n\n# 4. Demonstration C \u2014 The Acoustic Matter Sculptor\n\nThis is the central capability and the long-term direction of the project.\n\nCreate a physical system that uses acoustic wave fields to manipulate particles in three dimensions.\n\nThe reference system should contain:\n- A bounded three-dimensional workspace.\n- Acoustic sources or transducer array.\n- A fluid or gas propagation medium, explicitly defined.\n- Material particles.\n- A target arrangement.\n- A calculated acoustic field.\n- Particle-motion simulation.\n- Quantitative assembly metrics.\n\nThe system must calculate how the acoustic field generates forces on the particles.\n\n## 4.1 Acoustic radiation force\n\nImplement a suitable acoustic radiation-force model.\n\nFor small spherical particles in an appropriate standing-wave regime, investigate the Gor'kov potential formulation:\n\n\\[\nU =\nV_p\n\\left(\n\\frac{f_1\\kappa_0}{2}\n\\langle p^2\\rangle\n-\n\\frac{3f_2\\rho_0}{4}\n\\langle |\\mathbf v|^2\\rangle\n\\right)\n\\]\n\nwhere:\n- \\(V_p\\) is particle volume.\n- \\(p\\) is acoustic pressure.\n- \\(\\mathbf v\\) is acoustic particle velocity.\n- \\(\\rho_0\\) is medium density.\n- \\(\\kappa_0\\) is medium compressibility.\n- \\(f_1\\) and \\(f_2\\) are appropriate acoustic contrast factors.\n\nThe radiation force is:\n\n\\[\n\\mathbf F_{\\mathrm{rad}}=-\\nabla U\n\\]\n\nUse this formulation only within its applicable assumptions.\n\nFor particles or conditions outside its validity, use a more appropriate model or explicitly refuse the unsupported configuration.\n\nDo not assume all particles migrate to pressure nodes. The direction and location of stable trapping depend on particle-medium contrast and the physical regime.\n\n## 4.2 Particle dynamics\n\nImplement particle motion using an appropriate force balance.\n\nDepending on the physical regime, include:\n- Acoustic radiation force.\n- Drag.\n- Gravity.\n- Buoyancy.\n- Particle inertia.\n- Interparticle interactions where relevant.\n- Wall interactions.\n- Collision handling.\n- Acoustic streaming effects where supported.\n\nFor small particles in viscous fluids, an overdamped approximation may be appropriate, but its assumptions must be documented.\n\nFor larger particles or faster dynamics, include inertia.\n\nDo not make particles teleport between target locations.\n\nEvery particle trajectory must be calculated.\n\n## 4.3 Three-dimensional field manipulation\n\nBuild a programmable acoustic field that can create spatially controlled trapping regions.\n\nSupport:\n- Standing-wave patterns.\n- Multiple trapping locations.\n- Spatially varying field intensity.\n- Phase-controlled source configurations.\n- Amplitude-controlled source configurations.\n- Multiple particles.\n- Reconfigurable trapping patterns.\n\nUse the existing acoustic solver and array infrastructure wherever possible.\n\nIf a full holographic acoustic field solution is not currently supported, implement a defensible phased-source model and validate it against simpler analytical cases.\n\nThe user must be able to see the acoustic field and the particles simultaneously.\n\n## 4.4 Assembly patterns\n\nCreate several target arrangements.\n\nAt minimum:\n\n- A line.\n- A circular ring.\n- A square lattice.\n- A three-dimensional grid.\n- A simple user-defined three-dimensional object.\n\nEach pattern should be represented by target particle positions and tolerances.\n\nThe system must calculate how the acoustic field can move particles toward those positions.\n\nDo not simply draw particles at their final locations.\n\n## 4.5 Reconfiguration\n\nDemonstrate that the field can be changed to move particles from one arrangement to another.\n\nFor example:\n\n1. Begin with a disordered particle distribution.\n2. Generate a trapping field.\n3. Move particles into a regular lattice.\n4. Change the acoustic field.\n5. Rearrange the lattice into a different geometry.\n6. Return to a dispersed configuration where physically possible.\n\nShow the acoustic field changing alongside the particle movement.\n\nThis should be the first real demonstration of sound being used as a spatial material-organization tool.\n\n# 5. The fabrication question \u2014 from assembly to permanent structure\n\nDo not claim that acoustic vibration alone creates a permanent solid object.\n\nEstablish a reusable architecture for distinguishing:\n\n1. Particle transport.\n2. Particle positioning.\n3. Particle organization.\n4. Particle contact and packing.\n5. Binding or consolidation.\n6. Final material formation.\n\nInvestigate potential consolidation mechanisms:\n\n- Photopolymer curing.\n- Thermal sintering.\n- Chemical binding.\n- Gelation.\n- Polymerization.\n- Drying and solidification.\n- Other suitable material-specific processes.\n\nThese processes must be represented as separate physical stages.\n\nA particle arrangement that exists only while the acoustic field is active must be labeled temporary.\n\nA structure that remains after the field is removed must have a modeled stabilization mechanism.\n\nThe architecture should eventually allow RESONANT to investigate materials that can be acoustically positioned and subsequently bonded into a functional object.\n\n## 5.1 Fabrication architecture\n\nCreate a reusable model containing:\n\n**Feedstock**\n- Particle type.\n- Material.\n- Size distribution.\n- Density.\n- Shape.\n- Acoustic properties.\n- Fluid or gas compatibility.\n\n**Acoustic manipulation**\n- Source configuration.\n- Field distribution.\n- Particle trajectories.\n- Target positions.\n- Assembly sequence.\n\n**Consolidation**\n- Binding mechanism.\n- Required conditions.\n- Energy input.\n- Time.\n- Resulting material properties.\n\n**Final structure**\n- Geometry.\n- Material distribution.\n- Porosity.\n- Density.\n- Structural integrity where modeled.\n- Provenance.\n\nDo not claim structural strength or functional performance without a corresponding material and mechanical model.\n\n# 6. The next-level demonstration \u2014 assemble a three-dimensional object\n\nCreate a flagship reference study:\n\n**VMA-1 \u2014 Vibrational Matter Assembly**\n\nThe study should use the acoustic manipulation infrastructure to assemble a recognizable three-dimensional structure from particles.\n\nChoose an object that is visually obvious and physically manageable.\n\nRecommended first object: a small open lattice structure.\n\nThe structure should be assembled from discrete particles in a bounded volume.\n\nThe sequence should demonstrate:\n\n1. Initial disordered particle distribution.\n2. Acoustic field generation.\n3. Formation of stable trapping locations.\n4. Particle movement toward the intended positions.\n5. Progressive assembly of the lattice.\n6. Reconfiguration of the acoustic field.\n7. Final assembled geometry.\n8. Removal or reduction of the acoustic field.\n9. Assessment of whether the arrangement remains stable.\n10. Consolidation only if a validated physical model is available.\n\nThe reference study must calculate the particle positions, trajectories, assembly order, and final geometry.\n\nIf the full lattice cannot be assembled under the available physical model, reduce the number of particles rather than fabricate a successful result.\n\n## 6.1 Quantitative assembly metrics\n\nReport:\n- Number of particles.\n- Particle size distribution.\n- Target-position error.\n- Assembly time.\n- Particle collision count.\n- Trapping stability.\n- Particle loss.\n- Field intensity.\n- Acoustic radiation force.\n- Control energy where available.\n- Energy dissipation.\n- Final geometric deviation.\n- Stability after field removal.\n\nShow the difference between a visually assembled pattern and a physically stable material structure.\n\n# 7. Inverse design \u2014 calculate the sound required to make the object\n\nExtend RESONANT's inverse-design capabilities.\n\nThe user should be able to specify a target arrangement and ask:\n\n**What acoustic field would be required to assemble this?**\n\nCreate an optimization architecture that considers:\n- Source locations.\n- Source amplitudes.\n- Source phases.\n- Frequency.\n- Field geometry.\n- Particle properties.\n- Target positions.\n- Assembly time.\n- Force limits.\n- Particle interactions.\n- Stability.\n- Control energy.\n\nThe optimizer must use the actual acoustic and particle models.\n\nDo not allow the optimizer to directly assign particle positions.\n\nIt must find field configurations that produce the desired trajectories through the physical force model.\n\nSupport multiobjective optimization where appropriate:\n- Minimize assembly time.\n- Minimize positioning error.\n- Minimize energy.\n- Maximize trapping stability.\n- Minimize particle collisions.\n- Maximize assembly reliability.\n\nReport infeasible designs honestly.\n\n# 8. Scientific Visualization\n\nIntegrate all three demonstrations into the existing Scientific Visualization Engine.\n\nThe Matter Fabricator presentation should support:\n\n**Structural visualization**\n- Three-dimensional plate geometry.\n- Vibration modes.\n- Displacement fields.\n- Nodal and antinodal regions.\n\n**Fluid visualization**\n- Bowl geometry.\n- Fluid volume.\n- Free-surface deformation.\n- Surface-wave propagation.\n- Droplet trajectories where calculated.\n\n**Acoustic visualization**\n- Three-dimensional pressure field.\n- Phase.\n- Amplitude.\n- Standing-wave patterns.\n- Acoustic trapping regions.\n- Radiation-force vectors.\n\n**Particle visualization**\n- Individual particles.\n- Particle trajectories.\n- Velocity.\n- Force.\n- Target positions.\n- Assembly progress.\n- Final structure.\n\n**Material visualization**\n- Particle material identity.\n- Particle size.\n- Spatial material distribution.\n- Porosity.\n- Consolidation state.\n\nAll visualizations must be driven by calculated physical results.\n\nProvide cinematic, engineering, and analytical modes.\n\n# 9. The Matter Fabricator Studio\n\nCreate a dedicated workspace that unifies the three experiments.\n\nThe user should be able to switch between:\n\n- Chladni Plate.\n- Spouting Bowl.\n- Acoustic Matter Sculptor.\n- Three-Dimensional Assembly.\n\nThe workspace should support:\n- Geometry selection.\n- Material configuration.\n- Excitation configuration.\n- Frequency and amplitude controls.\n- Simulation playback.\n- Camera control.\n- Physical quantity selection.\n- Cross-sections.\n- Measurement probes.\n- Comparison.\n- Save and reload.\n\nFor the acoustic matter system, provide an object-design view where the user can define a target particle arrangement.\n\nThe workspace must reuse the existing project, simulation, and visualization infrastructure.\n\nDo not create a separate application framework.\n\n# 10. Flagship Demo Studio presentation\n\nCreate:\n\n**Demo W \u2014 The Vibrational Matter Fabricator**\n\nUse the existing Demo Studio infrastructure.\n\nThe presentation should progress through three increasingly ambitious demonstrations.\n\n### Act I \u2014 Geometry emerges from sound\n\nA plate begins vibrating.\n\nGranular material gradually migrates.\n\nA complex Chladni pattern emerges.\n\nThe camera reveals the relationship between the geometry, vibration mode, and resulting pattern.\n\nChange the plate geometry and frequency to create another pattern.\n\n### Act II \u2014 Water responds to vibration\n\nA singing bowl begins resonating.\n\nThe water surface develops increasingly complex motion.\n\nThe demonstration reveals the connection between bowl vibration and fluid response.\n\nWhere the fluid model supports it, show the transition to nonlinear waves and droplet ejection.\n\n### Act III \u2014 Sound assembles matter\n\nReveal the three-dimensional acoustic workspace.\n\nShow a disordered cloud of particles.\n\nActivate the acoustic field.\n\nThe particles begin moving toward calculated trapping positions.\n\nThe acoustic field changes.\n\nParticles rearrange.\n\nA three-dimensional lattice gradually emerges.\n\nShow the final structure, its measured geometry, and its stability assessment.\n\nThe final message should be:\n\n**We have moved from using sound to reveal the hidden geometry of vibration to using sound to manipulate and organize physical matter.**\n\nThe demonstration must use actual simulation results.\n\nNo pre-positioned particles masquerading as assembly.\n\nNo artificial water jets.\n\nNo fabricated physical metrics.\n\n# 11. Performance and numerical integrity\n\nThis milestone combines several demanding physical models.\n\nPreserve scientific validity.\n\nFor each model, document:\n- Governing equations.\n- Assumptions.\n- Boundary conditions.\n- Solver.\n- Numerical resolution.\n- Time-step.\n- Coupling approach.\n- Convergence.\n- Model limitations.\n\nValidate:\n- Structural modal frequencies.\n- Plate displacement fields.\n- Chladni nodal locations.\n- Bowl vibration response.\n- Fluid surface behavior.\n- Acoustic pressure fields.\n- Acoustic radiation forces.\n- Particle trajectories.\n- Particle trapping.\n- Energy accounting.\n\nFor the acoustic particle model, validate limiting cases and compare against analytical radiation-force results where appropriate.\n\nFor particle assembly, test whether particles actually converge toward target locations and whether the target configurations are stable under the modeled conditions.\n\nDo not sacrifice numerical validity to achieve a more impressive animation.\n\nUse precomputed simulation data if necessary.\n\nA precomputed, validated simulation is acceptable.\n\nA real-time animation with fabricated physical behavior is not.\n\n# 12. Testing and engineering governance\n\nAdd comprehensive tests for:\n\n- Structural modal analysis.\n- Geometry-dependent vibration.\n- Particle transport on vibrating plates.\n- Nodal accumulation.\n- Bowl structural response.\n- Fluid coupling where implemented.\n- Free-surface behavior.\n- Acoustic field calculations.\n- Radiation-force calculations.\n- Particle trajectories.\n- Particle trapping.\n- Assembly convergence.\n- Target-position error.\n- Consolidation-state handling.\n- Energy accounting.\n- Animation playback.\n- Simulation reproducibility.\n- Demo restart.\n- Export consistency.\n\nUpdate:\n- `IMPLEMENTATION_STATUS.md`\n- `DEMO_CATALOG.md`\n- Scientific Visualization documentation.\n- Matter Fabricator documentation.\n- Relevant physics and material architecture documents.\n- Test coverage reports.\n\nCreate the required ADR, WORK, and VER records using the established project workflow.\n\nDo not invent request identifiers.\n\nRun core, GUI, CMake, CTest, relevant audits, and the full T2 completion gate.\n\nCommit and push completed work according to project conventions.\n\nIf any stage cannot be completed, report it honestly.\n\n# 13. Implementation sequence\n\n**Stage 1 \u2014 Physical foundation**\n- Audit existing solvers.\n- Select validated models.\n- Establish the reference studies.\n- Document model fidelity.\n\n**Stage 2 \u2014 Chladni patterns**\n- Implement or extend structural modal analysis.\n- Calculate nodal patterns.\n- Implement particle transport.\n- Deliver the animated plate demonstration.\n\n**Stage 3 \u2014 Singing bowl**\n- Implement the bowl structural model.\n- Couple it to the fluid model.\n- Implement surface-wave behavior.\n- Add droplet dynamics only when supported.\n\n**Stage 4 \u2014 Acoustic matter manipulation**\n- Implement acoustic radiation force.\n- Implement particle dynamics.\n- Create three-dimensional trapping.\n- Demonstrate multiple particle arrangements.\n\n**Stage 5 \u2014 Three-dimensional assembly**\n- Implement target geometry.\n- Calculate particle trajectories.\n- Demonstrate assembly and reconfiguration.\n- Measure assembly accuracy and stability.\n\n**Stage 6 \u2014 Fabrication architecture**\n- Separate temporary organization from permanent consolidation.\n- Establish material and process interfaces.\n- Implement consolidation only where validated.\n\n**Stage 7 \u2014 Matter Fabricator Studio and Demo W**\n- Build the workspace.\n- Create the cinematic demonstration.\n- Verify actual simulation playback.\n- Add quantitative reports and reproducibility.\n\n**Stage 8 \u2014 Validation and completion**\n- Run all required tests.\n- Complete T2.\n- Update documentation and evidence.\n- Commit and push.\n\n# 14. Definition of done\n\nThis milestone is complete when:\n\n1. RESONANT can calculate and display geometry-dependent plate vibration.\n2. Chladni patterns emerge from calculated plate modes and particle transport.\n3. The user can change geometry and frequency to produce different patterns.\n4. A singing-bowl structural vibration experiment exists.\n5. Its fluid response is calculated using a documented physical model.\n6. Droplet ejection is demonstrated only if supported by the model.\n7. Acoustic radiation forces can be calculated in the applicable physical regime.\n8. Particles can move through a three-dimensional acoustic workspace.\n9. Multiple target arrangements can be assembled.\n10. Particle trajectories are calculated rather than scripted.\n11. The user can reconfigure the acoustic field and rearrange the particles.\n12. A reference three-dimensional assembly study exists.\n13. Temporary particle organization is distinguished from permanent material consolidation.\n14. The Matter Fabricator Studio is functional.\n15. Demo W runs through the existing Demo Studio.\n16. The animation is driven by actual simulation data.\n17. Quantitative measurements and physical limitations are documented.\n18. Relevant tests pass.\n19. The full T2 completion gate passes.\n20. Documentation, ADR, WORK, and VER records are complete.\n21. The application is launched and the demonstration is actually verified on screen.\n\n---\n\n# Final vision\n\nThis milestone is not simply about producing attractive Chladni patterns or making a singing bowl splash water.\n\nIt is about investigating a much larger possibility.\n\nWhat if vibration could become a programmable tool for manipulating physical matter?\n\nWhat if a machine could calculate a three-dimensional acoustic field, generate that field, and use it to position thousands of particles into a desired arrangement?\n\nWhat if multiple acoustic sources could cooperate to assemble structures without touching the material?\n\nWhat if those structures could then be stabilized, bonded, and tested?\n\nThat is the direction.\n\n**RESONANT should begin evolving from a wave-field engineering studio into a scientific platform for acoustically directed material fabrication.**\n\nStart with the physics we can validate today.\n\nBuild the architecture for what comes next.\n\nAnd make the demonstration extraordinary.",
+  "file": "requests/inbox/2026-11-29-prompt-40-the-vibrational-matt-req-chat-20261129-004.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "d1260d8e2f935f121a7281bcc48cf9d8daf0f984efe27553ea88763c59c509bf",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Build a ",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a flagship animated scientific demonstration called:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The central concept is that a carefully engineered acoustic or mechanical field can create forces that organize, transport, separate, concentrate, and assemble physical material."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone should demonstrate three connected phenomena:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Acoustic matter assembly:** controlled acoustic fields manipulate particles in three dimensions to create an intended physical arrangement."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The third capability is the long-term direction."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "I want",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**I want to watch matter organize itself under the influence of sound.**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "roadmap",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not assume a solver exists because it appeared in an earlier roadmap."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement mathematically defensible models with clearly identified assumptions and validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish the architecture and requirements for future high-fidelity simulation where full implementation is beyond the current milestone."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a physical demonstration of how geometry determines the vibrational patterns of an object."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each plate should have configurable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support locations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "At minimum, implement a scientifically identified particle-transport model that represents the tendency of grains to move away from strongly vibrating regions and accumulate near nodal regions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to change plate geometry and observe how the patterns change."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user should be able to move from one mode to another and watch the granular pattern reorganize."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a camera sequence showing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reference experiment inspired by the documented singing-bowl and spouting-bowl phenomena."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a configurable bowl geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a configurable bowl geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If the current infrastructure cannot support a complete fluid simulation, implement a validated reduced-order model of the relevant surface-wave behavior and clearly label its limitations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Instead, provide a clearly labeled deferred capability and retain the validated surface-wave demonstration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Instead, provide a clearly labeled deferred capability and retain the validated surface-wave demonstration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to vary:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is the central capability and the long-term direction of the project."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a physical system that uses acoustic wave fields to manipulate particles in three dimensions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a suitable acoustic radiation-force model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement particle motion using an appropriate force balance."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "faster",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For larger particles or faster dynamics, include inertia."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a programmable acoustic field that can create spatially controlled trapping regions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a programmable acoustic field that can create spatially controlled trapping regions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "If a full holographic acoustic field solution is not currently supported, implement a defensible phased-source model and validate it against simpler analytical cases."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to see the acoustic field and the particles simultaneously."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create several target arrangements."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Generate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Generate a trapping field."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "creates",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not claim that acoustic vibration alone creates a permanent solid object."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish a reusable architecture for distinguishing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The architecture should eventually allow RESONANT to investigate materials that can be acoustically positioned and subsequently bonded into a functional object."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable model containing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable model containing:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 85
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 16
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 13
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 20
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 2
+      }
+    },
+    "evidence_total": 143,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000164"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "a9161a4930159202dbaed246be5a656bbd2a1ecb",
+      "at": "2026-11-30T20:41:46.701601+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md",
+        "docs/architecture/README.md",
+        "docs/decisions/ADR-000293-vibrational-matter-fabricator.md",
+        "docs/decisions/decisions.txt",
+        "docs/requirements/matter_fabricator.md",
+        "docs/requirements/requirements.txt",
+        "work/active/WORK-000164-vibrational-matter-fabricator-stage-1-au.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:02:25.810278+00:00",
+    "by": "agent-dev-20261130145216-3b60d4",
+    "gates": [
+      {
+        "work": "WORK-000164",
+        "at": "2026-12-01T00:02:08.468850+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261130T190140-4066836"
+        ]
+      }
+    ]
+  }
+}
