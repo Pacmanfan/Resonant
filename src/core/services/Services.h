@@ -803,6 +803,32 @@ private:
     Session& s_;
 };
 
+// Programmable structures (REQ-CHAT-20261128-140, RES-PGM-040): the structures a project keeps, every
+// evaluation by name, design edits and state changes with the core's checks, and transitions that
+// move a structure only when they are feasible. See coupling/ProgrammableOperations.h.
+class ProgrammableStructureService {
+public:
+    explicit ProgrammableStructureService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"structures": [documents]}
+    Outcome<nlohmann::json> structures(const CallContext& c);
+    // {"operation", "structure" | "inline", ...}
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    Outcome<Mutation> setStructure(const CallContext& c, const nlohmann::json& document);
+    Outcome<Mutation> deleteStructure(const CallContext& c, const std::string& id);
+    // {"structure", "operation", "item" | "id"}
+    Outcome<Mutation> edit(const CallContext& c, const nlohmann::json& request);
+    // {"structure", "operation": save | define | remove | restore | setState, ...}
+    Outcome<Mutation> configure(const CallContext& c, const nlohmann::json& request);
+    // {"structure", "from", "to"}: the simulated transition, applied only when feasible
+    Outcome<nlohmann::json> transition(const CallContext& c, const nlohmann::json& request);
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+};
+
 // Every service of one session.
 class Services {
 public:
@@ -832,6 +858,7 @@ public:
     ApplicationService application;
     ElectricBellService electricBell;
     PhysicalComputingService computing;
+    ProgrammableStructureService programmable;
 
 private:
     Session& session_;

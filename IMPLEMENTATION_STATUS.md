@@ -815,6 +815,8 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-133..142), wi
 | Controller stability across configurations, gain scheduling with a passive fallback (RES-PGM-034) | 2 | the linearized loop only; no control during a transition |
 | Transition and operating ledgers in the accounting framework with a stated boundary; the holding and standby cost of a configuration (RES-PGM-035, -036) | 1 | the rigid-body model's energy (the mount's ringing is a separate staged result); steady-state operating ledgers |
 | Net useful energy of a reconfigurable harvester and the economics of reconfiguring (break-even dwell, cycles to recover a round trip) (RES-PGM-036, -037) | 2 | the harvesting load as a damper with a stated conversion efficiency; no electrical circuit model here |
+| Programmable structures in the visualization engine: configuration geometry, connectivity, the simulated motion of a transition, the wave field along the channels, the frame model's response, drive and energy series as data-model datasets (RES-PGM-038) | 1 | datasets for the engine's layers; the wave field is the plane-wave amplitude along the channel axes |
+| The Programmable Structures panel and the scene display of a state (RES-PGM-039); ProgrammableStructureService, its protobuf API, Python client and MCP tools (RES-PGM-040) | 1 | the panel shows the service's results; every change one undoable step |
 
 ## Physical information processing (Prompt 36) — `docs/requirements/physical_computing.md`, `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md`
 

@@ -31,6 +31,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
 - [PhysicalComputingService](#physicalcomputingservice) (9 methods)
+- [ProgrammableStructureService](#programmablestructureservice) (8 methods)
 - [ProjectService](#projectservice) (8 methods)
 - [ResonanceService](#resonanceservice) (1 method)
 - [ResultsService](#resultsservice) (4 methods)
@@ -340,6 +341,21 @@ Physical information processing (Prompt 36): designs of physical systems that pr
 | `SetPhysicalComputingDesign` | `SetPhysicalComputingDesignRequest` | `SetPhysicalComputingDesignResponse` | Keeps a valid design in the project, replacing the one with the same id (one undoable step). |
 | `StartPhysicalComputingJob` | `StartPhysicalComputingJobRequest` | `StartPhysicalComputingJobResponse` | Runs a request as a job (progress and cancellation as every job); its result is kept in the session. |
 | `ValidatePhysicalComputingDesign` | `ValidatePhysicalComputingDesignRequest` | `ValidatePhysicalComputingDesignResponse` | Validates a design against the catalog and itself; a document that is not a design is refused. |
+
+## ProgrammableStructureService
+
+Programmable structures: components with permanent identity, joints, switchable connections, mechanisms and configurations, with their kinematics, constraints, interference, transitions (planned and simulated with the actuators' limits), structural and wave responses per configuration, energy and manufacturing. Every change goes through the same physical checks as the workspace: an impossible configuration or an infeasible transition is refused.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `ConfigureProgrammableStructure` | `ConfigureProgrammableStructureRequest` | `ConfigureProgrammableStructureResponse` | Saves, defines, removes or restores a configuration, or sets the current state (checked as a physical configuration), as an undoable change. |
+| `DeleteProgrammableStructure` | `DeleteProgrammableStructureRequest` | `DeleteProgrammableStructureResponse` | Removes a structure from the project, as an undoable change. |
+| `EditProgrammableStructure` | `EditProgrammableStructureRequest` | `EditProgrammableStructureResponse` | One design edit (add or replace a component, joint, connection, mechanism, sensor, constraint; remove), validated, as an undoable change. |
+| `EvaluateProgrammable` | `EvaluateProgrammableRequest` | `EvaluateProgrammableResponse` | One evaluation by name (check, compare, plan, transition, sequence, structural, wave, ledger, manufacturing, export, scene, ...). Nothing of the project is changed. |
+| `GetProgrammableCatalog` | `GetProgrammableCatalogRequest` | `GetProgrammableCatalogResponse` | The kinds, operations and fidelities of programmable structures. |
+| `ListProgrammableStructures` | `ListProgrammableStructuresRequest` | `ListProgrammableStructuresResponse` | The programmable structures the project keeps. |
+| `PerformProgrammableTransition` | `PerformProgrammableTransitionRequest` | `PerformProgrammableTransitionResponse` | Plans and simulates a transition and moves the structure through it only when it is feasible, as an undoable change. |
+| `SetProgrammableStructure` | `SetProgrammableStructureRequest` | `SetProgrammableStructureResponse` | Stores a structure in the project (replacing the one with the same id), validated, as an undoable change. |
 
 ## ProjectService
 
@@ -924,6 +940,22 @@ A complex value (peak amplitude, phase convention exp(+j omega t)).
 | `header` | `ResponseHeader` |  |
 | `job` | `Job` |  |
 
+### ConfigureProgrammableStructureRequest
+
+{"structure", "operation" (save, define, remove, restore, setState), "id", "name", "intent", "state"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `configuration` | `google.protobuf.Struct` |  |
+
+### ConfigureProgrammableStructureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### ConservationAudit
 
 The conservation audit of a coupled run.
@@ -1397,6 +1429,20 @@ Deletes objects with their children, in one undoable step.
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeleteProgrammableStructureRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `structure_id` | `string` |  |
+
+### DeleteProgrammableStructureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### DeleteRepresentationRequest
 
 | Field | Type | Description |
@@ -1523,6 +1569,22 @@ Copies objects with their children (new ids), placed after the originals.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `objects` | repeated `SceneObject` |  |
+| `changes` | `ChangeSummary` |  |
+
+### EditProgrammableStructureRequest
+
+{"structure", "operation" (addComponent, addJoint, addConnection, ..., remove), "item" or "id"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `edit` | `google.protobuf.Struct` |  |
+
+### EditProgrammableStructureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
 ### ElementExcitation
@@ -1691,6 +1753,24 @@ operation: one of the matter capabilities' evaluations (elements, origins, histo
 | `options` | `google.protobuf.Struct` |  |
 
 ### EvaluatePathwayResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
+### EvaluateProgrammableRequest
+
+{"operation", "structure" (an id in the project) or "inline" (a document), options}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### EvaluateProgrammableResponse
+
+{"operation", "structure", "revision", "result"}
 
 | Field | Type | Description |
 |---|---|---|
@@ -2606,6 +2686,21 @@ field: empty for the geometry, or one of the view's fields (see the matter capab
 | `header` | `ResponseHeader` |  |
 | `system` | `PhysicalSystem` |  |
 
+### GetProgrammableCatalogRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetProgrammableCatalogResponse
+
+Component kinds, shapes, joints, engagements, mechanisms, actuator models, constraints, evaluations, edits, state changes and fidelities.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` |  |
+
 ### GetProjectRequest
 
 | Field | Type | Description |
@@ -3262,6 +3357,21 @@ Requests and responses of the laboratory (REQ-CHAT-20261126-023, RES-LAB-017). T
 | `header` | `ResponseHeader` |  |
 | `systems` | repeated `PhysicalSystem` |  |
 
+### ListProgrammableStructuresRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### ListProgrammableStructuresResponse
+
+{"structures": [documents of format resonant.programmable-structure]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `workspace` | `google.protobuf.Struct` |  |
+
 ### ListQuantityFamiliesRequest
 
 | Field | Type | Description |
@@ -3551,6 +3661,24 @@ One RPC of the contract and whether this server implements it.
 | `residual` | `double` |  |
 | `relative_residual` | `double` |  |
 | `solver_residual` | `double` |  |
+
+### PerformProgrammableTransitionRequest
+
+{"structure", "from", "to"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `transition` | `google.protobuf.Struct` |  |
+
+### PerformProgrammableTransitionResponse
+
+{"transition": the simulated transition (plan, fidelity, actuators, energy, path), "undoable"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
 
 ### PhysicalSystem
 
@@ -4129,6 +4257,22 @@ A valid design (it is validated as ValidatePhysicalComputingDesign validates it)
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `system` | `PhysicalSystem` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetProgrammableStructureRequest
+
+A structure document (format resonant.programmable-structure) with an id.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `structure` | `google.protobuf.Struct` |  |
+
+### SetProgrammableStructureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
 ### SetRepresentationRequest

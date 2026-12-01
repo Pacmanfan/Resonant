@@ -236,6 +236,51 @@ Result<WaveModel> waveModel(const Structure& s, const ConfigurationState& state,
     return out;
 }
 
+std::vector<std::pair<std::string, int>> freeChannelEnds(const Structure& s, const ConfigurationState& state, double tolerance)
+{
+    std::vector<std::pair<std::string, int>> out;
+    auto poses = worldPoses(s, state);
+    if (!poses)
+        return out;
+    struct End {
+        std::string channel;
+        int end;
+        Vec3 at;
+    };
+    std::vector<End> ends;
+    for (const Component& c : s.components) {
+        if (c.kind != ComponentKind::Channel || state.stowed.count(c.id))
+            continue;
+        auto g = channelGeometry(c, state);
+        if (!g)
+            continue;
+        const Mat4& pose = poses.value().at(c.id);
+        ends.push_back({c.id, 0, apply(pose, Vec3(-g.value().length / 2, 0, 0))});
+        ends.push_back({c.id, 1, apply(pose, Vec3(g.value().length / 2, 0, 0))});
+    }
+    for (const End& e : ends) {
+        bool joined = false;
+        for (const End& other : ends)
+            joined = joined || (&other != &e && (other.at - e.at).norm() <= tolerance);
+        for (const Component& c : s.components)
+            if ((c.kind == ComponentKind::Resonator || c.kind == ComponentKind::Aperture) && !state.stowed.count(c.id)
+                && (poses.value().at(c.id).topRightCorner<3, 1>() - e.at).norm() <= tolerance)
+                joined = true;
+        if (!joined)
+            out.push_back({e.channel, e.end});
+    }
+    return out;
+}
+
+WaveSettings suggestedPorts(const Structure& s, const ConfigurationState& state)
+{
+    WaveSettings w;
+    const auto ends = freeChannelEnds(s, state);
+    for (std::size_t i = 0; i < ends.size(); ++i)
+        w.ports.push_back({i == 0 ? "source" : ends[i].first, ends[i].first, ends[i].second, i == 0 ? "source" : "anechoic", 1.0});
+    return w;
+}
+
 json WaveResponse::toJson() const
 {
     return {{"fidelity", fidelity},   {"frequenciesHz", frequenciesHz}, {"transmission", transmission}, {"reflection", reflection},

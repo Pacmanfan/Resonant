@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..037`
+**Owner of:** `RES-PGM-001..040`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -563,3 +563,56 @@ periods of the gain that pay one round trip, and a verdict; with no net gain
 reconfiguring never pays. A larger instantaneous output is not called more
 efficient without the energy needed to reach and keep the state.
 *Verification:* `ProgrammableEnergy.AReconfigurableHarvesterIsJudgedOnItsNetUsefulEnergy` (the break-even dwell's closed form; a dwell below it does not pay).
+
+### RES-PGM-038 — Programmable structures in the visualization engine
+
+The configurations, their connectivity, the modelled transitions and the
+computed responses of a programmable structure are datasets of the
+visualization data model (milestone 28), grouped by domain, with no separate
+rendering architecture: the occupied shapes of the components in a state (a
+triangle mesh, one region per component, stowed components flagged), the
+joints and connections as lines with their engagement in that state, the
+motion through a simulated transition (a displacement field per sampled
+instant of the modelled trajectory, never an interpolation between the end
+states; an idealized change has none), the pressure amplitude along every
+channel of a configuration's waveguide at one frequency, the frame model's
+displacements and member stresses under a load case, and every drive's
+position, force and power and the transition's cumulative energy as series.
+Each dataset states its quantity, units, association and provenance
+(computed), and the scene of a request lists only what was computed for it.
+*Verification:* `ProgrammableServices.TheSceneShowsTheComputedConfigurationsTransitionAndFields`.
+
+### RES-PGM-039 — The Programmable Structures workspace
+
+A dockable panel, "Programmable Structures", shows the structures stored in
+the project: the components with their kind, the joint that moves them,
+mass and material; the connections with their current state and engagement;
+the configurations, restored (an idealized change, recorded so) and compared
+by their physical differences with the mechanisms that cause them; the
+transition between two configurations planned from the actuators' limits and
+simulated, its time, energy, peak forces, the reasons it is not feasible and
+its limitations, played back on its own sampled motion and performed only
+when feasible; the wave responses of the configurations compared on a plot
+drawn from the computed numbers; the load paths; the transition's energy
+ledger with its first-law check and the cost of keeping each configuration;
+the manufacturing check and the STEP export with what the CAD file loses.
+The structure's state is shown in the main scene as objects of the existing
+geometry kinds, grouped per structure (a display of the state: the structure
+stays the source). Every action goes through the service of RES-PGM-040 and
+every change is one undoable step.
+*Verification:* `ProgrammablePanelTest.TheStructureItsConfigurationsAndTheirPhysicalDifferences`, `ProgrammablePanelTest.ATransitionIsSimulatedPlayedBackAndPerformedOnlyWhenFeasible`, `ProgrammablePanelTest.TheWaveResponsesAreDrawnFromTheirNumbers`.
+
+### RES-PGM-040 — The automation interface of programmable structures
+
+`ProgrammableStructureService` (protobuf `resonant.v1.ProgrammableStructureService`,
+the automation server, the Python client and the MCP tools) gives every
+programmable-structure operation by name: the catalog; the stored
+structures; evaluations (describe, check, compare, kinematics, connectivity,
+path, plan, transition, sequence, structural, loadPaths, ports, wave,
+waveCompare, cell, ledger, holding, economics, manufacturing, export, scene)
+that change nothing; and the design edits, state changes and performed
+transitions as undoable changes of the project. A client goes through the
+same validation and physical checks as the workspace: an invalid design, an
+impossible configuration or an infeasible transition is refused with its
+reasons, never written.
+*Verification:* `ProgrammableServices.TheCatalogTheStructuresAndEvaluationsThatChangeNothing`, `ProgrammableServices.StateChangesAndEditsGoThroughTheCoresChecksAsUndoableSteps`, `ProgrammableServices.ATransitionMovesTheStructureOnlyWhenItIsFeasible`, `python/tests/test_programmable_api.py`.

@@ -69,6 +69,8 @@ FEATURES = [
     ("Adaptive resonant systems", "concepts.adaptive-systems", ["adaptive/ars-1.resonant"], ["demo-p-adaptive-resonator"],
      "resonant_api (AdaptiveSystemsService)"),
     ("Physical computing", "concepts.physical-computing", [], [], "resonant_api (PhysicalComputingService)"),
+    ("Programmable structures", "concepts.programmable-structures", ["programmable/waveguide-router.resonant"], [],
+     "resonant_api (ProgrammableStructureService)"),
 ]
 
 
