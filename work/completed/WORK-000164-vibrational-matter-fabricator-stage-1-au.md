@@ -1,11 +1,12 @@
 # WORK-000164: Vibrational Matter Fabricator stage 1: audit, fidelity levels, models and stage plan
 
-**Status:** active
+**Status:** completed
 **Type:** FEATURE
 **Request:** requests/processing/2026-11-29-prompt-40-the-vibrational-matt-req-chat-20261129-004.md
 **Requirements:** RES-VMF-001, RES-VMF-002, RES-VMF-003, RES-VMF-004, RES-VMF-005, RES-VMF-006, RES-VMF-007, RES-VMF-008, RES-VMF-009, RES-VMF-010
 **Decision:** ADR-000293
-**Evidence:** pending
+**Evidence:** VER-000163
+**Test-Run:** 20261130T190140-4066836
 
 ## Scope
 
@@ -30,8 +31,8 @@ owner), and plan the stages as separate requests. Documentation only: no capabil
 
 ## Tests
 
-- No code changed, so no unit test is added; the t2 run covers the documentation audits
-  (doc_integrity, drift, invariants) and the repository-content tests. Each later stage adds its
+- No code changed, so no unit test is added; the t2 run (20261130T190140-4066836, PASS: devsys/structure,
+  audits/drift, audits/doc_integrity, audits/invariants, layering/rules) covers the documentation audits. Each later stage adds its
   reference tests (RES-VMF-005).
 
 ## Regression impact and documentation
@@ -46,3 +47,4 @@ REQ-CHAT-20261129-004 -> RES-VMF-001, RES-VMF-002, RES-VMF-003, RES-VMF-004, RES
 ## Transitions
 
 - 2026-11-30T20:06:22.259793+00:00 created in active by agent-dev-20261130145216-3b60d4
+- 2026-12-01T00:02:24.620754+00:00 active -> completed by agent-dev-20261130145216-3b60d4
