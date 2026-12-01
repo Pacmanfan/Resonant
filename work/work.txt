@@ -147,6 +147,8 @@ WORK-000141 | completed | Nonlinear physical computing: bistable thresholds, mem
 WORK-000142 | completed | The Physical Computing Studio: stored designs, requests, jobs, views, the API and MCP | completed/WORK-000142-the-physical-computing-studio-stored-des.md | RES-PHC-036, RES-PHC-037, RES-PHC-038, RES-PHC-039 | VER-000147
 WORK-000143 | completed | RAPN-1, the reference study of physical computing | completed/WORK-000143-rapn-1-the-reference-study-of-physical-c.md | RES-PHC-040, RES-PHC-041, RES-PHC-042 | VER-000148
 WORK-000158 | completed | Remove the duplicate WORK-000114 row from work.txt | completed/WORK-000158-remove-the-duplicate-work-000114-row-fro.md | RES-APP-019 | VER-000149
+WORK-000146 | completed | Sensitivity and uncertainty of engineered structures: tolerances and robust ranges | completed/WORK-000146-sensitivity-and-uncertainty-of-engineere.md | RES-META-029 | VER-000155
+WORK-000159 | completed | Requests created in a git worktree reach the shared inbox | completed/WORK-000159-requests-created-in-a-git-worktree-reach.md | REQ-DEVOPS-014 | VER-000150
 WORK-000132 | completed | Add the manufacturability report of internal geometry, question by question | completed/WORK-000132-add-the-manufacturability-report-of-inte.md | RES-FAM-049 | VER-000152
 WORK-000133 | completed | Make internal architecture a design variable of the optimizer, manufacturing-aware | completed/WORK-000133-make-internal-architecture-a-design-vari.md | RES-FAM-050 | VER-000153
 WORK-000134 | completed | State the multiphysics coverage of architectures: coupled, one-way or not modeled | completed/WORK-000134-state-the-multiphysics-coverage-of-archi.md | RES-FAM-051 | VER-000158

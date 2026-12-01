@@ -496,13 +496,17 @@ def allocate_id(root: Path, series: str, agent_id: str = "") -> str:
 
 def create_request_files(root: Path, request_id: str, md_name: str, md_text: str, sidecar: dict) -> Path:
     """Create a new inbox request (markdown + JSON sidecar) without ever
-    overwriting or reusing anything; raises ProcessError(COLLISION)."""
+    overwriting or reusing anything; raises ProcessError(COLLISION).
+
+    The inbox is the main worktree's (``main_root``), like the claims: a
+    request created inside a linked worktree must reach the shared inbox
+    every agent reads (REQ-DEVOPS-014, ADR-000282)."""
     existing = find_request_files_by_id(root, request_id)
     if existing:
         raise ProcessError(COLLISION, f"request id {request_id} is already held by "
-                           + ", ".join(str(p.relative_to(main_root(root))) for p in existing)
+                           + ", ".join(rel(root, p) for p in existing)
                            + "; nothing was written (no renumbering, no overwrite)")
-    inbox = root / "requests" / "inbox"
+    inbox = main_root(root) / "requests" / "inbox"
     inbox.mkdir(parents=True, exist_ok=True)
     md = inbox / md_name
     js = md.with_suffix(".json")

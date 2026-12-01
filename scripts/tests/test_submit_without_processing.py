@@ -194,5 +194,64 @@ class ExistingWorkflow(Base):
         self.assertEqual([s for s, _ in proc.locate_request(self.repo.root, name)], ["completed"])
 
 
+class WorktreeIntake(Base):
+    """A request submitted inside a linked git worktree reaches the shared
+    inbox of the main worktree, where claims are resolved too (REQ-DEVOPS-014,
+    ADR-000282, REQ-CHAT-20261130-004). Before the fix it was written to the
+    worktree's own, untracked requests/inbox, invisible to every other agent."""
+
+    def setUp(self):
+        super().setUp()
+        self.repo.git("add", "-A")
+        self.repo.git("commit", "-q", "-m", "request store")
+        self.wt = self.repo.base / "wt-track"
+        self.repo.git("worktree", "add", "-q", "-b", "track/probe", str(self.wt))
+
+    def run_in_worktree(self, script, *args, agent=None):
+        env = dict(self.repo.env)
+        env["AGENT_PROCESS_ROOT"] = str(self.wt)
+        cmd = [sys.executable, str(SCRIPTS / script), *args]
+        if agent:
+            cmd += ["--agent-id", agent]
+        return subprocess.run(cmd, cwd=str(self.wt), env=env, capture_output=True, text=True, timeout=120)
+
+    def submit_in_worktree(self, text):
+        cp = self.run_in_worktree("create_request.py", "--source", "chat", "--text", text)
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+        rid = re.search(r"Request ID: (\S+)", cp.stdout).group(1)
+        return rid, cp
+
+    def test_a_request_created_in_a_worktree_is_in_the_shared_inbox(self):
+        rid, cp = self.submit_in_worktree("worktree intake probe request")
+        md = self.request_file(rid)                       # the main worktree's inbox
+        self.assertTrue(md.with_suffix(".json").is_file())
+        self.assertEqual([p.name for p in (self.wt / "requests" / "inbox").glob("*.md") if p.name != "README.md"],
+                         [], "nothing is written to the worktree's own inbox")
+        self.assertIn(f"Created requests/inbox/{md.name}", cp.stdout)
+        data = json.loads(md.with_suffix(".json").read_text(encoding="utf-8"))
+        self.assertEqual(data["file"], f"requests/inbox/{md.name}")
+        # The main worktree claims it like any other request.
+        claimed = self.repo.run("claim.py", "--claim-request", md.name, agent="agent-main")
+        self.assertEqual(claimed.returncode, 0, claimed.stdout + claimed.stderr)
+        self.assertEqual([s for s, _ in proc.locate_request(self.repo.root, md.name)], ["processing"])
+
+    def test_the_duplicate_check_and_follow_ups_see_the_shared_store_from_a_worktree(self):
+        rid, _ = self.submit("shared duplicate probe request")     # submitted in the main worktree
+        dup = self.run_in_worktree("create_request.py", "--source", "chat", "--text", "shared duplicate probe request")
+        self.assertEqual(dup.returncode, proc.COLLISION, dup.stdout + dup.stderr)
+        self.assertIn(f"DUPLICATE: {rid}", dup.stderr)
+        rid2, _ = self.submit_in_worktree("second worktree probe request")
+        again = self.repo.run("create_request.py", "--source", "chat", "--text", "second worktree probe request")
+        self.assertEqual(again.returncode, proc.COLLISION, again.stdout + again.stderr)
+        follow = self.run_in_worktree("create_request.py", "--follow-up", rid2, "--text", "context from the track")
+        self.assertEqual(follow.returncode, 0, follow.stdout + follow.stderr)
+        self.assertIn("context from the track", self.request_file(rid2).read_text(encoding="utf-8"))
+        review = self.run_in_worktree("create_request.py", "--review-all")
+        self.assertEqual(review.returncode, 0, review.stdout + review.stderr)
+        self.assertIn("2 records reviewed", review.stdout)
+        one = self.run_in_worktree("create_request.py", "--file", f"requests/inbox/{self.request_file(rid2).name}")
+        self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
