@@ -1,0 +1,145 @@
+{
+  "request_id": "REQ-CHAT-20261128-120",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:59-05:00",
+  "created_utc": "2026-11-28T16:51:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 14. Experimental validation\n\nIntegrate with the Experimental Laboratory from Milestone 32 and the existing measurement infrastructure.\n\nThe objective is to make the harvester experimentally testable, not to claim experimental validation without measurements.\n\nSupport import and comparison of relevant measurements, such as:\n\n- Acoustic pressure measurements.\n- Frequency sweeps.\n- Resonator displacement.\n- Accelerometer measurements.\n- Piezoelectric voltage.\n- Piezoelectric current.\n- Load power.\n- Impedance measurements.\n- Temperature measurements where available.\n\nPreserve original measurement files.\n\nRecord:\n\n- Instrument and acquisition method.\n- Sampling rate.\n- Calibration information.\n- Units.\n- Measurement uncertainty.\n- Sensor location.\n- Excitation conditions.\n- Environmental conditions.\n- Time and frequency references.\n\nProvide model-to-measurement comparisons and residual analysis.\n\nAllow parameter calibration using the existing Laboratory workflow.\n\nMaintain strict separation between:\n\n- Calibration data.\n- Independent validation data.\n- Synthetic demonstration data.\n- Simulated data.\n- Actual experimental data.\n\nDo not use the same observations for calibration and then present agreement with those observations as independent validation.\n\nWhen validation data is unavailable, report the model as unvalidated against experiment.",
+  "file": "requests/inbox/2026-11-28-14-experimental-validation-int-req-chat-20261128-120.md",
+  "attachments": [],
+  "context": "Step 7 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Experimental Laboratory integration. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "9468f820e2c1cabe45dac8a33402e427104b62cbdbeab83d2aa484b9a6d2c6e7",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Experimental Laboratory from Milestone 32 and the existing measurement infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Experimental Laboratory from Milestone 32 and the existing measurement infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make the harvester experimentally testable, not to claim experimental validation without measurements."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support import and comparison of relevant measurements, such as:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide model-to-measurement comparisons and residual analysis."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow parameter calibration using the existing Laboratory workflow."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000169"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:41:50.616718+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000169",
+        "at": "2026-12-01T00:41:47.475080+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6c357f7d1dc3fe94194d0425f288cdd67b2aceecd3faaf0b44027af6d6eefc36",
+        "test_runs": [
+          "20261130T192548-183083"
+        ]
+      }
+    ]
+  }
+}
