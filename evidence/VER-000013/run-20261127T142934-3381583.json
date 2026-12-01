@@ -388,7 +388,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-26-prompt-14-resonant-python-api--req-chat-20261126-010.md",
@@ -753,7 +753,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000013"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {
@@ -808,7 +808,7 @@
    "seconds": 0.06,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/34-3381583/002/output.log",
+   "log": "tmp/tr/34-3381583/002/output.log",
    "cases": []
   },
   {
@@ -817,7 +817,7 @@
    "seconds": 0.22,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/34-3381583/004/output.log",
+   "log": "tmp/tr/34-3381583/004/output.log",
    "cases": []
   },
   {
@@ -826,7 +826,7 @@
    "seconds": 0.11,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/34-3381583/005/output.log",
+   "log": "tmp/tr/34-3381583/005/output.log",
    "cases": []
   },
   {
@@ -835,7 +835,7 @@
    "seconds": 0.11,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/34-3381583/003/output.log",
+   "log": "tmp/tr/34-3381583/003/output.log",
    "cases": []
   },
   {
@@ -871,7 +871,7 @@
    "seconds": 81.24,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/34-3381583/001/output.log",
+   "log": "tmp/tr/34-3381583/001/output.log",
    "cases": [
     "PASS 1.239 AcousticsUiTest/AcousticObjectsAreCreatedShownAndPickable",
     "PASS 0.348 AcousticsUiTest/EmitterEditorEditsInDisplayUnitsAndKeepsUntouchedFields",
@@ -988,7 +988,7 @@
    "seconds": 157.22,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/34-3381583/006/output.log",
+   "log": "tmp/tr/34-3381583/006/output.log",
    "cases": []
   },
   {

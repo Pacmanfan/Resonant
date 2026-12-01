@@ -43,7 +43,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant-worktrees/p30-bell/build/debug",
+ "build_dir": "build/debug",
  "jobs": 2,
  "host": "dev",
  "request": "2026-11-28-part-v-energy-accounting-the-e-req-chat-20261128-063.md",
@@ -185,7 +185,7 @@
    "reasons": [
     "builds tests/app/app_tests.pro"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p30-bell/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {
@@ -273,7 +273,7 @@
    "seconds": 300.37,
    "rc": null,
    "detail": "passed when re-run alone",
-   "log": "/home/dev/Resonant-worktrees/p30-bell/build/debug/test-results/runs/20261129T104006-3987488/002-core_unit.log",
+   "log": "build/debug/test-results/runs/20261129T104006-3987488/002-core_unit.log",
    "cases": []
   },
   {

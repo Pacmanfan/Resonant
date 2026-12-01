@@ -37,7 +37,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-28-prompt-31-energy-focusing-meta-req-chat-20261128-074.md",
@@ -197,7 +197,7 @@
    "seconds": 0.11,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/37-1747985/001/output.log",
+   "log": "tmp/tr/37-1747985/001/output.log",
    "cases": []
   },
   {
@@ -206,7 +206,7 @@
    "seconds": 0.37,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/37-1747985/003/output.log",
+   "log": "tmp/tr/37-1747985/003/output.log",
    "cases": []
   },
   {
@@ -215,7 +215,7 @@
    "seconds": 0.22,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/37-1747985/004/output.log",
+   "log": "tmp/tr/37-1747985/004/output.log",
    "cases": []
   },
   {
@@ -224,7 +224,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/37-1747985/002/output.log",
+   "log": "tmp/tr/37-1747985/002/output.log",
    "cases": []
   },
   {
@@ -242,7 +242,7 @@
    "seconds": 265.17,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/37-1747985/006/output.log",
+   "log": "tmp/tr/37-1747985/006/output.log",
    "cases": []
   },
   {
@@ -251,7 +251,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/37-1747985/005/output.log",
+   "log": "tmp/tr/37-1747985/005/output.log",
    "cases": []
   }
  ]

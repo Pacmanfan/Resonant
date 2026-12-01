@@ -36,7 +36,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-28-prompt-32-architected-matter-m-req-chat-20261128-094.md",
@@ -154,7 +154,7 @@
    "seconds": 0.11,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/12-1952599/001/output.log",
+   "log": "tmp/tr/12-1952599/001/output.log",
    "cases": []
   },
   {
@@ -163,7 +163,7 @@
    "seconds": 0.42,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/12-1952599/003/output.log",
+   "log": "tmp/tr/12-1952599/003/output.log",
    "cases": []
   },
   {
@@ -172,7 +172,7 @@
    "seconds": 0.22,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/12-1952599/004/output.log",
+   "log": "tmp/tr/12-1952599/004/output.log",
    "cases": []
   },
   {
@@ -181,7 +181,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/12-1952599/002/output.log",
+   "log": "tmp/tr/12-1952599/002/output.log",
    "cases": []
   },
   {
@@ -190,7 +190,7 @@
    "seconds": 0.22,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/12-1952599/005/output.log",
+   "log": "tmp/tr/12-1952599/005/output.log",
    "cases": []
   }
  ]

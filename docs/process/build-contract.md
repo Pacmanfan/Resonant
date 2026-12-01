@@ -89,7 +89,10 @@ shard still runs; cases that need real hardware run in the live lane only
 (`**Test-Run:**`), which `scripts/completion_gate.py` checks, and copy it to
 `evidence/VER-NNNNNN/run-<run id>.json` (build trees are local; the gate reads
 either). `python3 scripts/evidence.py create --work W --test-run <run id> ...`
-does both.
+does both. The copy carries no machine paths: paths in a worktree
+of the clone become repository-relative and the rest of the home directory
+`~` (ADR-000284); `python3 scripts/evidence.py redact-runs --check` finds an
+older copy that still names them.
 
 Runners (direct use, PROJECT-SPECIFIC): selection flags accumulate
 (`<runner> --unit --integration` runs both), `--filter` repeats, per-case

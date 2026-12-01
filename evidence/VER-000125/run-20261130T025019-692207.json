@@ -30,7 +30,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-30-work-000112-req-chat-20261129--req-chat-20261130-001.md",
@@ -68,7 +68,7 @@
    "seconds": 272.17,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/019-692207/001/output.log",
+   "log": "tmp/tr/019-692207/001/output.log",
    "cases": []
   }
  ]

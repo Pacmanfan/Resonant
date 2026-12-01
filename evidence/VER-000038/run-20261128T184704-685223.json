@@ -50,7 +50,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-28-9-2-linux-distribution-produce-req-chat-20261128-010.md",
@@ -116,7 +116,7 @@
    "seconds": 57.26,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/704-685223/001/output.log",
+   "log": "tmp/tr/704-685223/001/output.log",
    "cases": [
     "PASS 0.000 checksum:",
     "PASS 0.000 sha256sum",
@@ -168,7 +168,7 @@
    "seconds": 205.05,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/704-685223/002/output.log",
+   "log": "tmp/tr/704-685223/002/output.log",
    "cases": [
     "PASS 0.000 ubuntu:24.04",
     "PASS 0.000 ubuntu:24.04",
