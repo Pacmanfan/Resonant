@@ -1,6 +1,7 @@
 #include "coupling/MatterMicrostructure.h"
 
 #include "coupling/MultiscaleDerivations.h"
+#include "electromagnetics/EmMaterial.h"
 #include "materials/TensorAnalysis.h"
 #include "matter/ArchitectureElements.h"
 #include "laboratory/Sha256.h"
@@ -110,11 +111,31 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
         warnings.push_back("the model is under-resolved: it is a voxel picture of the microstructure, and fields inside the thin phases are not meaningful");
 
     const std::string solve = options.value("solve", std::string());
-    if (solve == "thermal") {
+    const bool electrostatic = solve == "electrostatic";
+    if (solve == "thermal" || electrostatic) {
         std::vector<double> k(model.rve.phases.size(), 0.0);
         json conductivities = json::array();
         for (size_t p = 0; p < k.size(); ++p) {
             const std::string material = p < model.phaseMaterials.size() ? model.phaseMaterials[p] : std::string();
+            if (electrostatic) {
+                // Electrostatics of insulating phases (REQ-CHAT-20261128-106): the relative permittivity; an empty phase is vacuum.
+                if (material == "void") {
+                    k[p] = 1.0;
+                    conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", 1.0}, {"origin", "an empty phase: the permittivity of vacuum"}});
+                    continue;
+                }
+                const Material* m = material.empty() ? nullptr : project.materials.find(Id(material));
+                if (!m)
+                    return R::failure("the phase '" + model.rve.phases[p] + "' names no library material: its permittivity is missing, and none is assumed");
+                auto e = em::emMaterialOf(*m, options.value("frequency", 0.0));
+                if (!e)
+                    return R::failure("'" + m->name() + "': " + e.message());
+                if (e.value().conductivity > 0.0)
+                    warnings.push_back("the phase '" + model.rve.phases[p] + "' conducts: the static field in a conducting composite is not set by its permittivities");
+                k[p] = e.value().relativePermittivity;
+                conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", k[p]}, {"origin", "library material " + material}});
+                continue;
+            }
             if (material == "void") {
                 if (!options.contains("voidConductivity") || !options["voidConductivity"].is_number() || !(options["voidConductivity"].get<double>() > 0.0))
                     return R::failure("the empty phase '" + model.rve.phases[p] + "' has no conductivity of its own: state \"voidConductivity\" (still air: 0.026 W/(m K)); "
@@ -174,11 +195,17 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
         const int j = static_cast<int>((v / static_cast<size_t>(model.rve.n[0])) % static_cast<size_t>(model.rve.n[1]));
         const int kk = static_cast<int>(v / (static_cast<size_t>(model.rve.n[0]) * static_cast<size_t>(model.rve.n[1])));
         const double meanFluxNorm = lf.meanFlux.norm();
-        out["localFields"] = {{"physics", "steady heat conduction, periodic"},
+        // The electric field is minus the potential gradient: its concentration is the largest |grad| over the mean.
+        double largestGradient = 0.0;
+        for (const auto& g : lf.gradient)
+            largestGradient = std::max(largestGradient, g.norm());
+        out["localFields"] = {{"physics", electrostatic ? "electrostatics of insulating phases, periodic" : "steady heat conduction, periodic"},
                               {"gradient", {gradient.x(), gradient.y(), gradient.z()}},
-                              {"gradientUnit", "K/m"},
-                              {"fluxUnit", "W/m^2"},
-                              {"conductivities", conductivities},
+                              {"gradientUnit", electrostatic ? "V/m" : "K/m"},
+                              {"fluxUnit", electrostatic ? "C/m^2 divided by the permittivity of vacuum" : "W/m^2"},
+                              {"largestGradient", largestGradient},
+                              {"fieldConcentration", gradient.norm() > 0.0 ? largestGradient / gradient.norm() : 0.0},
+                              {electrostatic ? "permittivities" : "conductivities", conductivities},
                               {"meanFlux", {lf.meanFlux.x(), lf.meanFlux.y(), lf.meanFlux.z()}},
                               {"phases", perPhase},
                               {"largestFlux", lf.largestFlux},
@@ -192,7 +219,7 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
         if (!report.resolved)
             warnings.push_back("the local fields are those of an under-resolved model: they show where the flux goes, not its value inside the thin phases");
     } else if (!solve.empty()) {
-        return R::failure("the local fields of '" + solve + "' are not computed here (thermal: steady conduction)");
+        return R::failure("the local fields of '" + solve + "' are not computed here (thermal: steady conduction; electrostatic: insulating phases)");
     }
     json limitations = json::array();
     for (const auto& l : report.limitations)

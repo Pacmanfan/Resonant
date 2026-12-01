@@ -43,6 +43,9 @@ Result<MicrostructureModel> microstructureModel(const matter::Architecture& arch
 // Further options: "requiredVoxels" (default 4); "solve": "thermal" (the local fields under a
 // unit temperature gradient "gradient": [gx, gy, gz], default along x) with "voidConductivity"
 // (W/(m K)) for an empty phase - it has none of its own, and without one the solve is refused.
+// "solve": "electrostatic": the electric field in insulating phases under a unit potential
+// gradient, with the field concentration (the largest |E| over the applied one); an empty
+// phase is vacuum.
 Result<nlohmann::json> explicitMicrostructure(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
 
 // The effective properties of the same model (REQ-CHAT-20261128-101, RES-FAM-044):

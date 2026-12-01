@@ -557,6 +557,26 @@ The optimizer's `matter` adapter designs the internal geometry
 Not design variables: the placement of defects, and cell topology beyond the
 choice of a family.
 
+## Multiphysics: what is coupled and what is not (REQ-CHAT-20261128-106)
+
+The `multiphysics` evaluation lists every behaviour with the analysis that
+gives it and, for a stack, whether that analysis accepts it (RES-FAM-051).
+
+| Group | Available from an architecture | Not from an architecture |
+|---|---|---|
+| Structural | stiffness, stresses and failure indices, deformation, strain fields, Euler buckling of the stack, modes, harmonic response of the piezoelectric analyses, natural frequency and loss factor for isolation | local and post-buckling; a transmissibility curve; general transients |
+| Thermal | conduction, temperature profile with interface jumps, expansion and mismatch stress of a uniform temperature change, contact resistance, heat capacity per area | latent heat (the material-state studies) |
+| Acoustic and wave | normal-incidence transmission at interfaces; long-wavelength speeds of a homogenized cell | resonant inclusions, localization, dispersion, focusing: the wave-structure analyses |
+| Electrical | series resistance, capacitance, leakage; the field concentration in a cell of insulating phases | charge distributions |
+| Energy transformation | layered piezoelectric conversion | piezoelectric cellular structures; thermoelectric and acoustic harvesting: conversion stages |
+| Coupled | piezoelectric (two-way); thermomechanical (one-way, uniform temperature change) | acoustic-structural interaction |
+
+- **Coupled** means both domains are solved together. **One-way** means one
+  drives the other. Everything else is analyzed independently, and the
+  conduction analysis's temperature field is not passed to the mechanics.
+- A perfectly bonded laminate carries the mismatch stress; a compliant or
+  sliding interface does not relax it in this model.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

@@ -569,3 +569,18 @@ TEST(MatterServices, TheManufacturabilityReportAndTheProcessState)
     EXPECT_GT(report.value()["questions"]["layers"]["violated"].get<int>(), 0);
     EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
 }
+
+// REQ-CHAT-20261128-106: the multiphysics coverage of a stack, read-only.
+TEST(MatterServices, TheMultiphysicsCoverageOfAStack)
+{
+    Fixture f("b-energy-converter.resonant", "matter");
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    auto coverage = f.s.matter.evaluate(f.local(), "arch-bonded", "multiphysics", {{"stack", "st-beam"}});
+    ASSERT_TRUE(coverage) << coverage.error().message;
+    EXPECT_GE(coverage.value()["behaviours"].size(), 37u);
+    bool coupled = false;
+    for (const json& row : coverage.value()["behaviours"])
+        coupled = coupled || (row["id"] == "piezoelectric-response" && row["coupling"] == "coupled" && row["status"] == "available");
+    EXPECT_TRUE(coupled);
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+}

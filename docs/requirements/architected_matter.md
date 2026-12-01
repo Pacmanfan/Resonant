@@ -979,3 +979,33 @@ neither gives none.
 Not design variables here: the placement of defects, and the topology of a
 cell beyond the choice of a family.
 *Verification:* `MatterCellDesign.TheInternalGeometryIsADesignVariableAndItsCellAQuantity`, `-TheSolidFractionAndTheTopologyAreVariablesToo`, `-AnInverseDesignMeetsItsTargetWithTheLeastMaterialAndIsCheckedByADirectSearch` (the optimizer's design against a bisection on the same model), `-TheProcessToleranceGivesTheUncertainDimensionsOfARobustRun`; `MatterOptimization.*` (unchanged).
+
+### RES-FAM-051 — Multiphysics of an architecture: what is coupled, what is not
+
+Every behaviour an architected material is analyzed for is listed with the
+analysis that gives it (`coupling/MatterMultiphysics`): structural (stiffness,
+strength, deformation, stress, strain, buckling, modes, dynamic response,
+vibration isolation), thermal (conduction, temperature, expansion, gradients,
+thermal stress, contact resistance, storage), acoustic and wave, electrical,
+energy transformation, and coupled behaviour. For a behaviour of two domains
+the list states how they are connected:
+- **coupled:** both are solved together (the piezoelectric analyses);
+- **one-way:** one drives the other, which does not act back (a uniform
+  temperature change on the laminate);
+- **independent:** analyzed separately, nothing exchanged;
+- **not modeled:** no analysis here gives it. A behaviour another subsystem
+  provides (wave structures, conversion stages, the coupled engine) names it
+  and is not run from an architecture.
+
+The `multiphysics` evaluation gives this list for a stack with, per behaviour,
+whether its analyses accept the stack and the reasons they refuse it. A metric
+or analysis the list names must exist.
+
+Added with it, each against a closed form:
+- the laminate's buckling load per width as a wide column, pi^2 D* / (K L)^2,
+  for stated end conditions;
+- the thermal analysis's heat capacity per area, sum rho c h, given only when
+  every layer states density and specific heat;
+- the electrostatic local field in a cell of insulating phases (an empty phase
+  is vacuum) with the field concentration, by the periodic potential solver.
+*Verification:* `MatterMultiphysics.EveryBehaviourNamesAnAnalysisThatExistsOrSaysThatNoneDoes`, `-TheCoverageOfAStackSaysWhatIsCoupledWhatIsOneWayAndWhatIsRefused`, `-BucklingHeatCapacityAndTheElectrostaticFieldInClosedForm`.
