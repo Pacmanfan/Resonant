@@ -149,3 +149,4 @@ WORK-000143 | completed | RAPN-1, the reference study of physical computing | co
 WORK-000158 | completed | Remove the duplicate WORK-000114 row from work.txt | completed/WORK-000158-remove-the-duplicate-work-000114-row-fro.md | RES-APP-019 | VER-000149
 WORK-000146 | completed | Sensitivity and uncertainty of engineered structures: tolerances and robust ranges | completed/WORK-000146-sensitivity-and-uncertainty-of-engineere.md | RES-META-029 | VER-000155
 WORK-000159 | completed | Requests created in a git worktree reach the shared inbox | completed/WORK-000159-requests-created-in-a-git-worktree-reach.md | REQ-DEVOPS-014 | VER-000150
+WORK-000165 | completed | Engineered structures in the existing displays and the visualization engine | completed/WORK-000165-engineered-structures-in-the-existing-di.md | RES-META-030 | VER-000168

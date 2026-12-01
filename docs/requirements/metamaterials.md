@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..029`
+**Owner of:** `RES-META-001..030`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -551,3 +551,46 @@ through the same adapter.
 Verified against the scaling of every frequency with the fluid's sound
 speed, and by the signs of the geometric sensitivities.
 *Verification:* `StructureTolerance.*` (`tests/core/test_structure_tolerance.cpp`).
+
+### RES-META-030 — Engineered structures in the existing displays and the visualization engine
+
+No second visualization system is built for engineered wave structures. Their
+results are turned into the data the application already shows, always from
+solver values: the steady field of a focusing experiment as an acoustic
+field result (complex pressure at the solver's cell centres, with frequency,
+medium and assumptions), which the existing field display shows as
+magnitude, phase, instantaneous pressure and decibels and which the existing
+field comparison takes like any other field, for the run with the structure
+and for the run without it; band structures, transmission spectra,
+effective-property spectra and energy-density lines as curves of the
+analyses, plotted by the Functional Structures panel; band gaps, path nodes
+and inspected modes as data of the result; difference and ratio maps of two
+maps on the same grid with their extremes and totals, for comparing an
+engineered structure with its reference, two frequencies or two revisions;
+the incident, reflected, transmitted, absorbed and stored energy as a ledger
+for the existing energy-flow view; and the outline of a structure (cells,
+regions with role, material and treatment, defects, graded cells, placed
+cells, resonators) for inspection and overlays. Views that do not exist are
+named as missing, with the data that would feed them: a band diagram view
+with shaded gaps and clickable modes, interactive placement of the target
+region in the viewport, and linked side-by-side comparison views. Nothing
+here competes with the visualization engine of Prompt 28.
+
+The results also enter that data model as datasets of the visualization
+engine, with quantity, unit, time character, provenance, resolution and
+assumptions, so that its colour maps, contours, density maps, glyphs and
+particle layers take them like any other field: the steady pressure of a
+focusing experiment (a harmonic phasor wrapped without a copy, with and
+without the structure), the time-averaged energy density, the intensity as
+a vector field (the engine's glyphs draw it), the cells' materials, the
+instantaneous pressure over one period (the animated propagation, whose
+zero contours are the wavefronts), the energy density over the reference
+run's (the comparison with the reference structure, masked where the
+reference holds no energy), and a Bloch mode on its cell. Particle tracers
+are offered where their meaning is physical: fluid particles at rest
+positions in the fluid, displaced by the computed particle displacement
+`grad p / (w^2 rho)` (magnified, and saying by how much), flagged as
+visualization tracers and shown with a legend that says they show the
+fluid's oscillation and do not carry or represent the energy. Each is
+checked on a plane wave, whose values are closed forms.
+*Verification:* `StructureDisplay.*` (`tests/core/test_structure_display.cpp`); `StructureVisualization.*` (`tests/core/test_structure_visualization.cpp`).
