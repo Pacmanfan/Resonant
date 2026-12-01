@@ -1,6 +1,6 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..019`
+**Owner of:** `RES-FPCM-001..023`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
@@ -229,3 +229,48 @@ it. It is refined by an integer factor (each sub-cell keeps its cell's value) or
 coarsened by one (the mean of the merged cells, labelled so); any other resampling
 is refused rather than interpolated beyond the cells the mechanism was evaluated at.
 *Verification:* `FpcmPropertyFields.MapsAreResampledByIntegerFactorsOnly`, `-PerCellShuntsMakeAStiffnessAndDampingMap`.
+
+### RES-FPCM-020 — The plate and its programmed patches
+
+The flexural wave field of a substrate plate carrying a programmable region of
+shunted piezoelectric patches is solved for a configuration (one shunt per cell) by
+the existing Kirchhoff-plate finite elements (direct harmonic solution, complex
+stiffness). Each patch cell is a two-layer laminate: the patch in plane stress, its
+field across the thickness and its electrodes closed by the cell's shunt, adds
+Delta = e31p^2 / (eps33p + C_s t / A) to its dilatational stiffness (an effective
+change: c^E and the shear stiffness unchanged); the laminate's D11 and D12 about its
+neutral axis give the cell's element an equivalent isotropic plate with the mass per
+area kept and the loss factor Im(D11) / Re(D11). The mechanisms that act through
+in-plane prestress are refused: the plate has no geometric stiffness.
+*Verification:* `FpcmWaves.TheShuntSetsThePatchesStiffnessAndAResistiveBandSuppressesWhatPassesIt`, `-ASecondConfigurationBendsTheWave`.
+
+### RES-FPCM-021 — Resolution, border and power balance
+
+A field states its elements per flexural wavelength (a warning under 8) and its
+fidelity; an absorbing border of graded loss factor takes up most of the outgoing
+waves and is stated with its residual reflection (configurations are compared on the
+same plate). The source's input power 1/2 Re(F* v) equals the dissipated power
+1/2 omega u^H K_eta u. On a bare plate the solved phase advances at the substrate's
+flexural wavenumber.
+*Verification:* `FpcmWaves.TheFieldIsResolvedAndItsPowerBalances`.
+
+### RES-FPCM-022 — Energies and their comparison
+
+Energies are the time-averaged kinetic energy 1/4 m'' omega^2 |w|^2, by element, over
+the plate and over target regions. Two fields on the same plate and frequency are
+compared per target: the configured energy over the baseline's, the suppression
+S = 1 - E_cfg / E_base, each target's share of the plate's energy, and where the
+largest energy density lies in a search region. Fields on different plates or
+frequencies are not compared.
+*Verification:* `FpcmWaves.TheShuntSetsThePatchesStiffnessAndAResistiveBandSuppressesWhatPassesIt`.
+
+### RES-FPCM-023 — Electrically controlled wave transformations
+
+The transformations are computed, never assigned. On the reference plate (1 mm
+aluminium, 8 x 8 cells of 10 mm PZT-5A patches 0.5 mm thick, 5 kHz, all values
+illustrative): open patches are 17 % stiffer in bending than shorted ones; a band of
+resistively shunted patches at their optimal resistance (loss factor 0.079) removes
+about 40 % of the energy behind it; opening the upper half while the lower stays
+shorted bends the wave towards the slower half (the lower target's energy 1.45 times
+the upper's, against 1.00 in the baseline).
+*Verification:* `FpcmWaves.TheShuntSetsThePatchesStiffnessAndAResistiveBandSuppressesWhatPassesIt`, `-ASecondConfigurationBendsTheWave`.
