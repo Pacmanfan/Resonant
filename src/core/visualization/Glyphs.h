@@ -77,4 +77,8 @@ struct GlyphSet {
 
 Result<GlyphSet> vectorGlyphs(const FieldDataset& dataset, std::size_t frame, const GlyphOptions& options = {});
 
+// Every n-th glyph of a set when it holds more than `budget` (REQ-CHAT-20261128-028, RES-VIS-080):
+// the notice is added to the set's notes; a set within its budget is returned unchanged.
+GlyphSet decimateGlyphs(const GlyphSet& glyphs, std::size_t budget);
+
 }  // namespace resonant::visualization

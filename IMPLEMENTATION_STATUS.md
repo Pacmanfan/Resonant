@@ -982,7 +982,10 @@ prepared, 4 not implemented.
 | Custom presets saved and loaded (RES-VIS-075) | 1 | |
 | Multidimensional encodings checked against technique and data (RES-VIS-076) | 2 | the channels are checked, given legends and saved; the stack renderer draws a layer's colour channel and its technique's own length, orientation and size - texture, animation speed and trail persistence are not yet drawn from an encoding |
 | A legend for every encoding (RES-VIS-077) | 1 | |
-| GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-028..032) |
+| Large data on the GPU from the data model's memory (RES-VIS-078) | 2 | extraction (isosurfaces, contours, flow lines, LIC) runs on the CPU; measured on the test machine only (`docs/visualization/PERFORMANCE.md`) |
+| Diagnostics: frame rate, CPU and GPU times, memory, layers (RES-VIS-079) | 2 | GPU memory only where the driver reports it; shown in the dock (Part XIX) |
+| Budgets, level of detail, quality and stated fallbacks (RES-VIS-080) | 1 | mesh simplification is not implemented (triangle budgets are reported, not enforced) |
+| Configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-029..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 

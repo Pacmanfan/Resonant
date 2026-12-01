@@ -1,5 +1,7 @@
 #include "VolumeLayer.h"
 
+#include "visualization/Performance.h"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -355,7 +357,11 @@ Status VolumeLayer::setDataset(std::shared_ptr<const visualization::FieldDataset
     const vis::StructuredGrid& g = d.geometry->grid;
     const vis::ValueView& v = d.frames[frame].components[0];
     const int largest = std::max({g.nu, g.nv, g.nw});
-    const int stride = largest > maxTextureSize_ ? (largest + maxTextureSize_ - 1) / maxTextureSize_ : 1;
+    const int textureStride = largest > maxTextureSize_ ? (largest + maxTextureSize_ - 1) / maxTextureSize_ : 1;
+    const vis::VolumeResolution budget = voxelBudget_ > 0 ? vis::volumeResolution(g.nu, g.nv, g.nw, voxelBudget_) : vis::VolumeResolution{};
+    const int stride = std::max(textureStride, budget.factor);
+    if (budget.factor > textureStride)
+        notes_.push_back(budget.notice);
     ScalarFieldGrid grid;
     grid.origin = g.origin;
     grid.nu = (g.nu - 1) / stride + 1;
@@ -387,7 +393,7 @@ Status VolumeLayer::setDataset(std::shared_ptr<const visualization::FieldDataset
             notes_.push_back("values converted to single precision for the GPU (one copy of the frame)");
         if (d.mask)
             notes_.push_back("masked samples are not drawn (" + d.mask->reason + ")");
-        if (stride > 1)
+        if (stride > 1 && textureStride >= budget.factor)
             notes_.push_back("level of detail: every " + std::to_string(stride) + " sample(s) along each axis (the GPU holds at most " +
                              std::to_string(maxTextureSize_) + " per axis)");
     }

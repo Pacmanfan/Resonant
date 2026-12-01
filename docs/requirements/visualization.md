@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070), REQ-CHAT-20261128-026 (Part XIII, the layer manager; RES-VIS-071..073), REQ-CHAT-20261128-027 (Parts XIV and XV, presets and encodings; RES-VIS-074..077). The prompt's further parts are
-REQ-CHAT-20261128-028..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration), ADR-000269 (the layer stack), ADR-000270 (presets and encodings).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070), REQ-CHAT-20261128-026 (Part XIII, the layer manager; RES-VIS-071..073), REQ-CHAT-20261128-027 (Parts XIV and XV, presets and encodings; RES-VIS-074..077), REQ-CHAT-20261128-028 (Part XVI, GPU performance and rendering infrastructure; RES-VIS-078..080). The prompt's further parts are
+REQ-CHAT-20261128-029..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration), ADR-000269 (the layer stack), ADR-000270 (presets and encodings), ADR-000271 (GPU performance).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -834,3 +834,42 @@ Every encoding has a legend entry naming the channel, the quantity, its unit,
 the map's kind and the scaling; colour maps remain the colour-blind-friendly
 and cyclic set of RES-VIS-013, and the numbers stay available from the probe.
 *Verification:* the same test.
+
+
+## GPU performance and rendering infrastructure (Part XVI; REQ-CHAT-20261128-028, ADR-000271)
+
+### RES-VIS-078 — The GPU draws the large data, from the data model's memory
+
+Volumes, particles, glyphs, tensor glyphs, isosurfaces, surfaces and LIC
+textures are drawn on the GPU (3D textures with ray marching, instanced
+meshes, one draw per layer), from the data model's views without an
+intermediate copy beyond the packing a buffer needs; a new frame of the same
+geometry replaces values in place and a change of colour scale uploads only the
+colour table. The audit of the graphics stack (OpenGL 4.5 Core through Qt, no
+new dependency) and the measured costs are in
+`docs/visualization/PERFORMANCE.md`.
+*Verification:* `GpuPerformance.LargePopulationsAreOneDrawWithinTheirBudgets`,
+`ScalarFieldRender.AScaleChangeUploadsOnlyTheTableAndContoursAreDrawnOverTheField`,
+`GlyphRender.ManyGlyphsAreOneInstancedDrawAndAScaleChangeUploadsOnlyTheTable`.
+
+### RES-VIS-079 — Diagnostics: frame rate, times, memory, dimensions, layers
+
+The frame rate over a moving window, the CPU time of a frame, the GPU time from
+timer queries (read a frame later, never stalling), the GPU memory where the
+driver reports it, the process's resident memory, the data-preparation time,
+each layer's dataset dimensions, items and GPU bytes, and the active layer
+count are available as statistics and as one line of text; what a GPU does not
+report is said, not shown as zero.
+*Verification:* `VisualizationPerformance.TheFrameClockQualityAndFallbacksAreStated`,
+`GpuPerformance.TheGpuTimeMemoryAndCapabilitiesAreReportedOrSaidMissing`.
+
+### RES-VIS-080 — Budgets, level of detail and stated fallbacks
+
+Budgets of particles, glyphs, voxels, triangles and GPU bytes; above one, a view
+draws every n-th particle or glyph, or a volume sampled every n-th voxel on all
+axes, and the notice is part of the layer's legend and of the diagnostics; draft,
+normal and high quality state what they change; a feature the GPU lacks is a
+capability with its fallback, stated. A lower-quality picture is never
+substituted silently.
+*Verification:* `VisualizationPerformance.DecimationKeepsWithinTheBudgetAndSaysSo`,
+`GpuPerformance.LargePopulationsAreOneDrawWithinTheirBudgets`.
