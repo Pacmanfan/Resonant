@@ -994,3 +994,18 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-114..122), 
 | The useful operating band with its threshold and basis, both coupled modes counted (RES-REH-027) | 1 | from the steady response over a stated range |
 | Arrays of a device in one rigid wall coupled through the half-space mutual radiation impedance of their apertures, each copy's chain balanced, the interaction factor (RES-REH-028, -029) | 1 | identical copies, sound coupling only, the steady state only |
 | The device in the optimization framework (adapter `conversion.energy-harvester`): its parameters by path as design variables, each candidate at its own power resonance, its figures of merit as quantities, the lumped model's validity a required constraint, stated limits constrained or reported, the template `harvester.load-and-tuning`; an optimum verified by a direct load sweep; robustness under stated tolerances (RES-REH-030..033) | 1 | every candidate by the reduced-order model; outside its validity rejected, not extrapolated |
+
+## Field-programmable matter engineering (Prompt 41) — `docs/requirements/field_programmable_matter.md`, `docs/architecture/FIELD_PROGRAMMABLE_MATTER_ARCHITECTURE.md`
+
+Prompt 41 (REQ-CHAT-20261129-005) is architecture and knowledge: it adds no capability, no data type and no interface. **Resonant does not perform field-programmable fabrication.** What it reuses is listed with its own status in the architecture's audit (section 2).
+
+| Capability | Category | Notes |
+|---|---|---|
+| The discipline, its audit, the distinct operations, the field taxonomy and the source-to-result chain, the interaction, synthesis, coordination, material-state, process and validation models (RES-FPM-001..007, -011, -013, ADR-000287) | 3 | documents; nothing reads them; each future implementation is its own request (architecture section 15) |
+| Knowledge records of the field-material mechanisms (RES-FPM-008) | 3 | physics Resonant does not compute; each record states what exists for it |
+| The reference library: 38 references in nine collections, each verified against Crossref, the DOI handle service or PubMed; the request's ten starting references resolved (two wrong journals, one wrong PubMed id) (RES-FPM-009, -010) | 2 | Markdown read by no code; a record without an abstract supports nothing beyond its title; three classical sources without a registry record are named, not registered |
+| Acoustic radiation force on particles, streaming, trapping, particle dynamics in fields | 5 | Missing; planned by Prompt 40 (REQ-CHAT-20261129-004) |
+| Electrostatics outside piezoelectric bodies, dielectrophoresis, electrophoresis, magnetostatics, magnetophoresis, magnetic torque | 5 | Missing |
+| Optical trapping, photopolymerization and cure depth, two-photon and upconversion curing | 5 | Missing |
+| Powder compaction, ultrasonic consolidation, sintering | 5 | Missing |
+| The reference experiments VME-1 and VME-2 | 5 | research-only: represented in the architecture with what each step needs; nothing of them is simulated or measured |
