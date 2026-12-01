@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ProgrammablePanel</class>
+ <widget class="QWidget" name="ProgrammablePanel">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <layout class="QHBoxLayout" name="structureRow">
+     <item><widget class="QLabel" name="structureLabel"><property name="text"><string>Structure</string></property></widget></item>
+     <item><widget class="QComboBox" name="structureCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+     <item><widget class="QPushButton" name="sceneButton"><property name="text"><string>Show in scene</string></property><property name="toolTip"><string>Show the current state (or the transition sample under the slider) as scene objects: one undoable step.</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QTabWidget" name="sections">
+     <property name="currentIndex"><number>0</number></property>
+     <widget class="QWidget" name="structureTab">
+      <attribute name="title"><string>Structure</string></attribute>
+      <layout class="QVBoxLayout" name="structureLayout">
+       <item>
+        <widget class="QTableWidget" name="componentsTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Component</string></property></column>
+         <column><property name="text"><string>Kind</string></property></column>
+         <column><property name="text"><string>Moved by</string></property></column>
+         <column><property name="text"><string>Mass (kg)</string></property></column>
+         <column><property name="text"><string>Material</string></property></column>
+        </widget>
+       </item>
+       <item><widget class="QPlainTextEdit" name="designText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>140</height></size></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="editEdit"><property name="maximumSize"><size><width>16777215</width><height>70</height></size></property><property name="placeholderText"><string>A design edit as JSON, e.g. {"operation": "replaceJoint", "item": {...}}</string></property><property name="toolTip"><string>A design edit (addComponent, replaceComponent, addJoint, replaceJoint, addConnection, replaceConnection, addMechanism, addSensor, addConstraint, addAllowance, setEnvelope, remove) checked by the core: one undoable step.</string></property></widget></item>
+       <item><widget class="QPushButton" name="editButton"><property name="text"><string>Apply edit</string></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="connectionsTab">
+      <attribute name="title"><string>Connections</string></attribute>
+      <layout class="QVBoxLayout" name="connectionsLayout">
+       <item>
+        <widget class="QTableWidget" name="connectionsTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Connection</string></property></column>
+         <column><property name="text"><string>Between</string></property></column>
+         <column><property name="text"><string>State</string></property></column>
+         <column><property name="text"><string>Engagement</string></property></column>
+        </widget>
+       </item>
+       <item><widget class="QPlainTextEdit" name="topologyText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>120</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="configurationsTab">
+      <attribute name="title"><string>Configurations</string></attribute>
+      <layout class="QVBoxLayout" name="configurationsLayout">
+       <item><widget class="QListWidget" name="configurationList"><property name="maximumSize"><size><width>16777215</width><height>120</height></size></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="configurationRow">
+         <item><widget class="QPushButton" name="restoreButton"><property name="text"><string>Restore</string></property><property name="toolTip"><string>Place the structure in the selected configuration as the designer (an idealized change, recorded so; one undoable step).</string></property></widget></item>
+         <item><widget class="QLabel" name="compareLabel"><property name="text"><string>Compare with</string></property></widget></item>
+         <item><widget class="QComboBox" name="compareCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+         <item><widget class="QPushButton" name="compareButton"><property name="text"><string>Compare</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="saveRow">
+         <item><widget class="QLineEdit" name="saveIdEdit"><property name="placeholderText"><string>new configuration id</string></property></widget></item>
+         <item><widget class="QLineEdit" name="saveIntentEdit"><property name="placeholderText"><string>its intent (the engineering objective)</string></property></widget></item>
+         <item><widget class="QPushButton" name="saveButton"><property name="text"><string>Save current state</string></property><property name="toolTip"><string>Save the state the structure is in as a configuration (checked as a physical configuration; one undoable step).</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QPlainTextEdit" name="compareText"><property name="readOnly"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="transitionsTab">
+      <attribute name="title"><string>Transitions</string></attribute>
+      <layout class="QVBoxLayout" name="transitionsLayout">
+       <item>
+        <layout class="QHBoxLayout" name="transitionRow">
+         <item><widget class="QComboBox" name="fromCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+         <item><widget class="QLabel" name="arrowLabel"><property name="text"><string>to</string></property></widget></item>
+         <item><widget class="QComboBox" name="toCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="transitionButtons">
+         <item><widget class="QPushButton" name="simulateButton"><property name="text"><string>Simulate</string></property><property name="toolTip"><string>Plan the transition from the actuators' limits and simulate it (rigid-body mechanics): nothing changes.</string></property></widget></item>
+         <item><widget class="QPushButton" name="sequenceButton"><property name="text"><string>Plan a sequence</string></property><property name="toolTip"><string>The cheapest sequence of feasible transitions through the saved configurations.</string></property></widget></item>
+         <item><widget class="QPushButton" name="performButton"><property name="text"><string>Perform</string></property><property name="toolTip"><string>Move the structure through the simulated transition, only if it is feasible (one undoable step).</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="playbackRow">
+         <item><widget class="QLabel" name="playbackCaption"><property name="text"><string>Simulated time</string></property></widget></item>
+         <item>
+          <widget class="QSlider" name="playbackSlider">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="enabled"><bool>false</bool></property>
+           <property name="toolTip"><string>The samples of the simulated transition (its modelled trajectory, not an interpolation between the end states).</string></property>
+          </widget>
+         </item>
+         <item><widget class="QLabel" name="playbackLabel"><property name="text"><string>-</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QPlainTextEdit" name="transitionText"><property name="readOnly"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="wavesTab">
+      <attribute name="title"><string>Waves</string></attribute>
+      <layout class="QVBoxLayout" name="wavesLayout">
+       <item><widget class="QPlainTextEdit" name="waveSettingsEdit"><property name="maximumSize"><size><width>16777215</width><height>90</height></size></property><property name="toolTip"><string>The analysis as JSON: the ports (a source, anechoic or open ends) and the frequencies.</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="waveRow">
+         <item><widget class="QPushButton" name="waveButton"><property name="text"><string>Compare configurations</string></property></widget></item>
+         <item><widget class="QComboBox" name="portCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="PlotWidget" name="plot" native="true"><property name="minimumSize"><size><width>240</width><height>180</height></size></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="waveText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>110</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="mechanicsTab">
+      <attribute name="title"><string>Mechanics</string></attribute>
+      <layout class="QVBoxLayout" name="mechanicsLayout">
+       <item><widget class="QPlainTextEdit" name="loadEdit"><property name="maximumSize"><size><width>16777215</width><height>90</height></size></property><property name="toolTip"><string>The load case and the monitor as JSON (see the help page).</string></property></widget></item>
+       <item><widget class="QPushButton" name="mechanicsButton"><property name="text"><string>Compare load paths</string></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="mechanicsText"><property name="readOnly"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="energyTab">
+      <attribute name="title"><string>Energy</string></attribute>
+      <layout class="QVBoxLayout" name="energyLayout">
+       <item><widget class="QPushButton" name="energyButton"><property name="text"><string>Transition ledger</string></property><property name="toolTip"><string>The accounting ledger of the transition chosen on the Transitions tab, with its first-law check and the holding cost of both configurations.</string></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="energyText"><property name="readOnly"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="manufacturingTab">
+      <attribute name="title"><string>Manufacturing</string></attribute>
+      <layout class="QVBoxLayout" name="manufacturingLayout">
+       <item><widget class="QPlainTextEdit" name="manufacturingEdit"><property name="maximumSize"><size><width>16777215</width><height>70</height></size></property><property name="toolTip"><string>The stated constraints as JSON: process, minimumFeature, minimumClearance, jointTolerance.</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="manufacturingRow">
+         <item><widget class="QPushButton" name="manufacturingButton"><property name="text"><string>Check</string></property></widget></item>
+         <item><widget class="QPushButton" name="exportButton"><property name="text"><string>Export STEP</string></property><property name="toolTip"><string>The selected configuration's components as named solids, with the assembly document.</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QPlainTextEdit" name="manufacturingText"><property name="readOnly"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>PlotWidget</class><extends>QWidget</extends><header>PlotWidget.h</header><container>1</container></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

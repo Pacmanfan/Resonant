@@ -822,6 +822,8 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-133..142), wi
 | Controller stability across configurations, gain scheduling with a passive fallback (RES-PGM-034) | 2 | the linearized loop only; no control during a transition |
 | Transition and operating ledgers in the accounting framework with a stated boundary; the holding and standby cost of a configuration (RES-PGM-035, -036) | 1 | the rigid-body model's energy (the mount's ringing is a separate staged result); steady-state operating ledgers |
 | Net useful energy of a reconfigurable harvester and the economics of reconfiguring (break-even dwell, cycles to recover a round trip) (RES-PGM-036, -037) | 2 | the harvesting load as a damper with a stated conversion efficiency; no electrical circuit model here |
+| Programmable structures in the visualization engine: configuration geometry, connectivity, the simulated motion of a transition, the wave field along the channels, the frame model's response, drive and energy series as data-model datasets (RES-PGM-038) | 1 | datasets for the engine's layers; the wave field is the plane-wave amplitude along the channel axes |
+| The Programmable Structures panel and the scene display of a state (RES-PGM-039); ProgrammableStructureService, its protobuf API, Python client and MCP tools (RES-PGM-040) | 1 | the panel shows the service's results; every change one undoable step |
 
 ## Physical information processing (Prompt 36) — `docs/requirements/physical_computing.md`, `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md`
 
@@ -1013,7 +1015,17 @@ prepared, 4 not implemented.
 | The timeline (RES-VIS-068) | 1 | |
 | Comparisons of runs (RES-VIS-069) | 1 | series only at the same instants |
 | Measurement tools (RES-VIS-070) | 1 | |
-| Layer manager, presets, GPU diagnostics, configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-026..032) |
+| The layer stack over one dataset registry (RES-VIS-071) | 1 | |
+| Techniques checked against the data (RES-VIS-072) | 1 | |
+| The stack drawn, saved and restored (RES-VIS-073) | 2 | translucent layers blend in stack order; not yet edited from the workspace (Part XIX) |
+| Engineering, cinematic, analytical and material-science presets (RES-VIS-074) | 1 | starting points: the stack they build is edited like any other |
+| Custom presets saved and loaded (RES-VIS-075) | 1 | |
+| Multidimensional encodings checked against technique and data (RES-VIS-076) | 2 | the channels are checked, given legends and saved; the stack renderer draws a layer's colour channel and its technique's own length, orientation and size - texture, animation speed and trail persistence are not yet drawn from an encoding |
+| A legend for every encoding (RES-VIS-077) | 1 | |
+| Large data on the GPU from the data model's memory (RES-VIS-078) | 2 | extraction (isosurfaces, contours, flow lines, LIC) runs on the CPU; measured on the test machine only (`docs/visualization/PERFORMANCE.md`) |
+| Diagnostics: frame rate, CPU and GPU times, memory, layers (RES-VIS-079) | 2 | GPU memory only where the driver reports it; shown in the dock (Part XIX) |
+| Budgets, level of detail, quality and stated fallbacks (RES-VIS-080) | 1 | mesh simplification is not implemented (triangle budgets are reported, not enforced) |
+| Configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-029..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
@@ -1032,6 +1044,22 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-114..122), 
 | The useful operating band with its threshold and basis, both coupled modes counted (RES-REH-027) | 1 | from the steady response over a stated range |
 | Arrays of a device in one rigid wall coupled through the half-space mutual radiation impedance of their apertures, each copy's chain balanced, the interaction factor (RES-REH-028, -029) | 1 | identical copies, sound coupling only, the steady state only |
 | The device in the optimization framework (adapter `conversion.energy-harvester`): its parameters by path as design variables, each candidate at its own power resonance, its figures of merit as quantities, the lumped model's validity a required constraint, stated limits constrained or reported, the template `harvester.load-and-tuning`; an optimum verified by a direct load sweep; robustness under stated tolerances (RES-REH-030..033) | 1 | every candidate by the reduced-order model; outside its validity rejected, not extrapolated |
+
+## Field-programmable matter engineering (Prompt 41) — `docs/requirements/field_programmable_matter.md`, `docs/architecture/FIELD_PROGRAMMABLE_MATTER_ARCHITECTURE.md`
+
+Prompt 41 (REQ-CHAT-20261129-005) is architecture and knowledge: it adds no capability, no data type and no interface. **Resonant does not perform field-programmable fabrication.** What it reuses is listed with its own status in the architecture's audit (section 2).
+
+| Capability | Category | Notes |
+|---|---|---|
+| The discipline, its audit, the distinct operations, the field taxonomy and the source-to-result chain, the interaction, synthesis, coordination, material-state, process and validation models (RES-FPM-001..007, -011, -013, ADR-000287) | 3 | documents; nothing reads them; each future implementation is its own request (architecture section 15) |
+| Knowledge records of the field-material mechanisms (RES-FPM-008) | 3 | physics Resonant does not compute; each record states what exists for it |
+| The reference library: 38 references in nine collections, each verified against Crossref, the DOI handle service or PubMed; the request's ten starting references resolved (two wrong journals, one wrong PubMed id) (RES-FPM-009, -010) | 2 | Markdown read by no code; a record without an abstract supports nothing beyond its title; three classical sources without a registry record are named, not registered |
+| Acoustic radiation force on particles, streaming, trapping, particle dynamics in fields | 5 | Missing; planned by Prompt 40 (REQ-CHAT-20261129-004) |
+| Electrostatics outside piezoelectric bodies, dielectrophoresis, electrophoresis, magnetostatics, magnetophoresis, magnetic torque | 5 | Missing |
+| Optical trapping, photopolymerization and cure depth, two-photon and upconversion curing | 5 | Missing |
+| Powder compaction, ultrasonic consolidation, sintering | 5 | Missing |
+| The reference experiments VME-1 and VME-2 | 5 | research-only: represented in the architecture with what each step needs; nothing of them is simulated or measured |
 | Every evaluation of a device by name through `EnergyHarvesterService`, the automation interface (`resonant.v1.EnergyHarvesterService`), MCP and the workspace, each result naming the device, its revision, the fidelity and the configuration (RES-REH-034) | 1 | read-only; storing a device and keeping a revision are undoable changes |
 | The scene: every domain's datasets for the visualization engine from one steady solution (the cutaway, the pressure, velocity and intensity in front of the wall, the standing wave, a structure's channel, the beam's fields, the piezoelectric fields, the electrical curves, the energy flow), the state at a selected instant, and four presentation styles whose every encoding has a physical meaning and an engine colour map (RES-REH-035..037) | 1 | the beam's fields reconstructed from the lumped state; the air's field is the incident wave, its reflection and the aperture's simple source (not within the aperture's radius); no particle visualization |
 | The Energy Harvester workspace: nine sections from the device's architecture to its comparison, the optimization problem added in the Optimization panel with its runs' history (RES-REH-038) | 1 | measurements in the Laboratory panel; optimization runs in the Optimization panel |
+| The laboratory model `acoustic.energy-harvester` (voltage, current, power, tip displacement, velocity and acceleration, cavity and incident pressure, the terminals' impedance), calibration applied as a new device and revision, the status against experiment from the laboratory's records; the example's synthetic sweeps (RES-REH-039..042) | 2 | **no measurement of REH-1 exists: unvalidated against experiment**; the example's data are synthetic; steady harmonic outputs only |

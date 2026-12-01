@@ -1,0 +1,178 @@
+{
+  "request_id": "REQ-CHAT-20261128-028",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:13-05:00",
+  "created_utc": "2026-11-28T16:34:13+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XVI \u2014 GPU PERFORMANCE AND RENDERING INFRASTRUCTURE\n\nThis is a critical engineering requirement.\n\nAudit the current graphics stack before selecting new dependencies.\n\n## 16.1 GPU acceleration\n\nPrioritize GPU acceleration for:\n\n- Volume rendering.\n- Particle rendering.\n- Vector glyph rendering.\n- Streamlines where appropriate.\n- Surface rendering.\n- Isosurface rendering.\n- LIC.\n- Transparency.\n- Large field datasets.\n\n## 16.2 Data management\n\nImplement efficient handling of large scientific datasets.\n\nSupport:\n\n- Zero-copy access where feasible.\n- GPU-resident data.\n- Efficient buffers.\n- Progressive loading.\n- Streaming.\n- Caching.\n- Data reuse.\n- Memory budgeting.\n\n## 16.3 Level of detail\n\nProvide adaptive quality controls.\n\nExamples:\n\n- Particle sampling.\n- Vector glyph decimation.\n- Volume sampling resolution.\n- Mesh simplification.\n- Adaptive rendering quality.\n\n## 16.4 Performance diagnostics\n\nExpose:\n\n- Frame rate.\n- GPU memory usage where available.\n- CPU memory usage.\n- Rendering time.\n- Data preparation time.\n- Dataset dimensions.\n- Active layer count.\n\n## 16.5 Hardware compatibility\n\nSupport graceful fallback where GPU features are unavailable.\n\nDo not silently substitute a lower-quality visualization without communicating the change.",
+  "file": "requests/inbox/2026-11-28-part-xvi-gpu-performance-and-r-req-chat-20261128-028.md",
+  "attachments": [],
+  "context": "Step 17 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): GPU optimization and diagnostics. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "3948803a552e1a23ecaf091c878b3d0f9054cf7fd281bdc75877f7b1f6345e77",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Expose, Implement, Provide, Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement efficient handling of large scientific datasets."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Data reuse."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide adaptive quality controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Frame rate",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Frame rate."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "memory usage",
+        "strength": "strong",
+        "note": "",
+        "sentence": "GPU memory usage where available."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "memory usage",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "CPU memory usage."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support graceful fallback where GPU features are unavailable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support graceful fallback where GPU features are unavailable."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 11,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000179"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:33:52.729659+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000179",
+        "at": "2026-12-01T00:33:50.505311+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4b8e7ff68adc22413fb01a8c20bc055870bbfdd7d740557dbf8b5d42a3a98a22",
+        "test_runs": [
+          "20261130T191450-68683",
+          "20261130T193258-250304"
+        ]
+      }
+    ]
+  }
+}

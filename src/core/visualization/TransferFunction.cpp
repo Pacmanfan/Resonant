@@ -87,7 +87,10 @@ std::vector<std::array<float, 4>> TransferFunction::table(const ColorMap& map) c
     for (int j = 0; j < 256; ++j) {
         const double x = j / 255.0;
         const Rgb c = map.at(std::pow(x, 1.0 / contrast));
-        t[static_cast<std::size_t>(j)] = {static_cast<float>(c.r), static_cast<float>(c.g), static_cast<float>(c.b), static_cast<float>(opacityAt(x))};
+        // A signed quantity on a symmetric scale: the colour from the value, the opacity from its
+        // magnitude (|2x - 1|), so zero is transparent and both signs show.
+        const double o = signedMagnitude ? opacityAt(std::abs(2.0 * x - 1.0)) : opacityAt(x);
+        t[static_cast<std::size_t>(j)] = {static_cast<float>(c.r), static_cast<float>(c.g), static_cast<float>(c.b), static_cast<float>(o)};
     }
     return t;
 }

@@ -1,6 +1,7 @@
 #include "coupling/LaboratoryModels.h"
 
 #include "coupling/ElectricBellLaboratory.h"
+#include "coupling/HarvesterLaboratory.h"
 
 #include "coupling/MatterAnalyses.h"
 #include "matter/MatterArchitecture.h"
@@ -913,6 +914,8 @@ const std::vector<LabModel>& laboratoryModels()
          {"layers", "hotTemperature", "heatFlux", "coldTemperature", "output"}},
         // The Electric Bell (REQ-CHAT-20261128-072): its chain's harmonic output over frequency.
         bellLaboratoryModel(),
+        // The energy harvester (REQ-CHAT-20261128-120): its coupled output over frequency.
+        harvesterLaboratoryModel(),
         // Physical computing (REQ-CHAT-20261128-151): a stored design's transfer between two channels.
         computingLaboratoryModel(),
     };
@@ -967,6 +970,8 @@ Result<std::vector<LabModelParameter>> laboratoryModelParameters(const std::stri
         return conductionParameters(cfg);
     if (id == kBellLabModel)
         return bellLaboratoryParameters(cfg, project);
+    if (id == kHarvesterLabModel)
+        return harvesterLaboratoryParameters(cfg, project);
     if (id == kComputingLabModel)
         return computingNetworkParameters(cfg, project);
     return std::vector<LabModelParameter>{};
@@ -1020,6 +1025,8 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
         return predictConduction(cfg, p, axis);
     if (id == kBellLabModel)
         return predictBellLaboratory(cfg, p, axis, project);
+    if (id == kHarvesterLabModel)
+        return predictHarvesterLaboratory(cfg, p, axis, project);
     if (id == kComputingLabModel)
         return predictComputingNetwork(cfg, p, axis, project, ctx);
     if (id == "design-revision.metric") {

@@ -114,7 +114,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-26-prompt-23-dynamic-material-sta-req-chat-20261126-021.md",
@@ -346,7 +346,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000022"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {
@@ -399,7 +399,7 @@
    "seconds": 0.11,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/003/output.log",
+   "log": "tmp/tr/259-980638/003/output.log",
    "cases": []
   },
   {
@@ -408,7 +408,7 @@
    "seconds": 0.31,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/005/output.log",
+   "log": "tmp/tr/259-980638/005/output.log",
    "cases": []
   },
   {
@@ -417,7 +417,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/006/output.log",
+   "log": "tmp/tr/259-980638/006/output.log",
    "cases": []
   },
   {
@@ -426,7 +426,7 @@
    "seconds": 0.06,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/004/output.log",
+   "log": "tmp/tr/259-980638/004/output.log",
    "cases": []
   },
   {
@@ -453,7 +453,7 @@
    "seconds": 114.92,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/002/output.log",
+   "log": "tmp/tr/259-980638/002/output.log",
    "cases": [
     "PASS 0.665 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 0.552 AcceleratedYee/CudaMatchesTheCpuReference",
@@ -1081,7 +1081,7 @@
    "seconds": 98.92,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/001/output.log",
+   "log": "tmp/tr/259-980638/001/output.log",
    "cases": [
     "PASS 1.500 AcousticsUiTest/AcousticObjectsAreCreatedShownAndPickable",
     "PASS 0.436 AcousticsUiTest/EmitterEditorEditsInDisplayUnitsAndKeepsUntouchedFields",
@@ -1216,7 +1216,7 @@
    "seconds": 195.0,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/008/output.log",
+   "log": "tmp/tr/259-980638/008/output.log",
    "cases": []
   },
   {
@@ -1225,7 +1225,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/259-980638/007/output.log",
+   "log": "tmp/tr/259-980638/007/output.log",
    "cases": []
   }
  ]

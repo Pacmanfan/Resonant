@@ -126,7 +126,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-26-prompt-22-multiscale-material--req-chat-20261126-020.md",
@@ -369,7 +369,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000021"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "CACHED"
   },
   {
@@ -424,7 +424,7 @@
    "seconds": 0.06,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/245-830610/002/output.log",
+   "log": "tmp/tr/245-830610/002/output.log",
    "cases": []
   },
   {
@@ -433,7 +433,7 @@
    "seconds": 0.27,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/245-830610/004/output.log",
+   "log": "tmp/tr/245-830610/004/output.log",
    "cases": []
   },
   {
@@ -442,7 +442,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/245-830610/005/output.log",
+   "log": "tmp/tr/245-830610/005/output.log",
    "cases": []
   },
   {
@@ -451,7 +451,7 @@
    "seconds": 0.06,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/245-830610/003/output.log",
+   "log": "tmp/tr/245-830610/003/output.log",
    "cases": []
   },
   {
@@ -478,7 +478,7 @@
    "seconds": 91.39,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/245-830610/001/output.log",
+   "log": "tmp/tr/245-830610/001/output.log",
    "cases": [
     "PASS 0.699 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 0.507 AcceleratedYee/CudaMatchesTheCpuReference",
@@ -1084,7 +1084,7 @@
    "seconds": 190.88,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/245-830610/006/output.log",
+   "log": "tmp/tr/245-830610/006/output.log",
    "cases": []
   },
   {

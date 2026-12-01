@@ -178,7 +178,7 @@ TEST(VisualizationParticles, OpacityByDensityTrailsAndTheDisplayLimit)
     auto l = particleView(many, 0.0, limit);
     ASSERT_TRUE(l);
     EXPECT_EQ(l.value().positions.size(), 25u);  // every 4th
-    EXPECT_TRUE(noted(l.value(), "every 4 particle(s) shown"));
+    EXPECT_TRUE(noted(l.value(), "every 4th particle drawn: 25 of 100"));
 }
 
 TEST(VisualizationParticles, InspectionReadsEveryAttributeAndARayPicksTheFrontParticle)

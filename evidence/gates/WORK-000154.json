@@ -1,0 +1,58 @@
+{
+ "work": "WORK-000154",
+ "runs": [
+  {
+   "at": "2026-12-01T00:15:43.562703+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000154",
+   "request": "2026-11-28-16-scientific-visualization-in-req-chat-20261128-140.md",
+   "request_id": "REQ-CHAT-20261128-140",
+   "request_fingerprint": "7e88346af1982f6b430e6656fddf7e9ebfc7af8a6eb950df8ac1c014b5cdf270",
+   "request_code_paths": [
+    "examples/programmable/waveguide-router.resonant",
+    "proto/resonant/v1/programmable/programmable_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_programmable_api.py",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/ProgrammableController.cpp",
+    "src/app/ProgrammableController.h",
+    "src/app/ProgrammablePanel.cpp",
+    "src/app/ProgrammablePanel.h",
+    "src/app/forms/MainWindow.ui",
+    "src/app/forms/ProgrammablePanel.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/ProgrammableOperations.cpp",
+    "src/core/coupling/ProgrammableOperations.h",
+    "src/core/coupling/ProgrammableSceneSync.cpp",
+    "src/core/coupling/ProgrammableSceneSync.h",
+    "src/core/coupling/ProgrammableVisualization.cpp",
+    "src/core/coupling/ProgrammableVisualization.h",
+    "src/core/coupling/ProgrammableWaves.cpp",
+    "src/core/coupling/ProgrammableWaves.h",
+    "src/core/programmable/Serialization.cpp",
+    "src/core/programmable/Serialization.h",
+    "src/core/services/ProgrammableServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_programmable_panel.cpp",
+    "tests/core/test_programmable_services.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261130T190142-4067555"
+   ],
+   "evidence": [
+    "VER-000167"
+   ],
+   "head": "ece2c584da6d7f002412f1b8976eada0756ac7ea",
+   "agent_id": "agent-dev-20261129104852-c8369e",
+   "fails": [],
+   "warns": [
+    "43 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

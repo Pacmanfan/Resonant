@@ -2,6 +2,7 @@
 
 #include "DocumentController.h"
 
+#include "coupling/HarvesterLaboratory.h"
 #include "coupling/HarvesterOptimization.h"
 #include "optimization/Persistence.h"
 #include "services/Services.h"
@@ -99,4 +100,9 @@ json EnergyHarvesterController::optimizationRuns() const
         out.push_back(j);
     }
     return out;
+}
+
+json EnergyHarvesterController::validationStatus(const std::string& deviceId) const
+{
+    return resonant::coupling::harvesterValidationStatus(document_->project(), deviceId).toJson();
 }

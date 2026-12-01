@@ -1,0 +1,123 @@
+{
+  "request_id": "REQ-CHAT-20261130-002",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T03:09:02-05:00",
+  "created_utc": "2026-11-30T08:09:02+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The scripts suite can report a cached PASS although the repository files its tests read have changed: test_workers.Identity (e.g. test_no_machine_specific_paths) scans nearly every tracked file outside requests/ and evidence/, but the scripts suite's manifest inputs list only scripts/**, devsys.json, a process doc and tools/panel/**. A machine path in a landed work record (WORK-000112) failed the test on master while runs reported the suite CACHED.",
+  "file": "requests/inbox/2026-11-30-the-scripts-suite-can-report-a-req-chat-20261130-002.md",
+  "attachments": [],
+  "context": "Found 2026-11-30 by the lead (REQ-CHAT-20261130-001) and analysed by Rowan (REQ-CHAT-20261129-014, recorded in WORK-000108): declaring all scanned files as inputs would pull the 5-8 minute scripts suite into nearly every ticket's t2. A narrower fix: run the repository-scanning test classes as a light, always-run t0 group (they take seconds), with an inventory of which scripts tests read repository content. scripts/test_manifest.json and scripts/tests are protected: this is a PROCESS-CHANGE that needs the owner's approval.",
+  "text_sha256": "5221b61c60e45efbf57ad020b5fde69f16638ab3f6da8c5c7432d7fea374b05a",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "PROCESS-CHANGE",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as process-change: manifest, work record",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "manifest",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The scripts suite can report a cached PASS although the repository files its tests read have changed: test_workers.Identity (e.g. test_no_machine_specific_paths) scans nearly every tracked file outsid"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "work record",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A machine path in a landed work record (WORK-000112) failed the test on master while runs reported the suite CACHED."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 2,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py",
+    "history": [
+      {
+        "at": "2026-11-30T12:05:19-05:00",
+        "from": "BUG",
+        "to": "PROCESS-CHANGE",
+        "validation": "PASS",
+        "reason": "request statement is framed as process-change: manifest, work record",
+        "proposed": "PROCESS-CHANGE"
+      }
+    ]
+  },
+  "links": {
+    "work": [
+      "WORK-000162"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:05:11.319207+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000162",
+        "at": "2026-12-01T00:04:30.093677+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "3479b91be0b7adf81d8cfe64bd54a7867918d608311e1ede19e09a224dc92d0b",
+        "test_runs": [
+          "20261130T190018-4028959"
+        ]
+      }
+    ]
+  }
+}

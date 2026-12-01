@@ -1,0 +1,3052 @@
+{
+  "application": {
+    "name": "Resonant",
+    "version": "0.1.0"
+  },
+  "extensions": {
+    "programmable": {
+      "format": "resonant.programmable-structures",
+      "structures": [
+        {
+          "allowances": [
+            {
+              "a": "through-gate-plate",
+              "b": "through-a",
+              "reason": "the gate slides through the channel's wall"
+            },
+            {
+              "a": "through-gate-plate",
+              "b": "through-1",
+              "reason": "the gate slides through the channel's wall"
+            },
+            {
+              "a": "side-gate-plate",
+              "b": "side-a",
+              "reason": "the gate slides through the channel's wall"
+            },
+            {
+              "a": "side-gate-plate",
+              "b": "side-b",
+              "reason": "the gate slides through the channel's wall"
+            },
+            {
+              "a": "inlet",
+              "b": "through-a",
+              "reason": "joined channels"
+            },
+            {
+              "a": "inlet",
+              "b": "through-1",
+              "reason": "joined channels"
+            },
+            {
+              "a": "inlet",
+              "b": "through-2",
+              "reason": "joined channels"
+            },
+            {
+              "a": "inlet",
+              "b": "through-3",
+              "reason": "joined channels"
+            },
+            {
+              "a": "inlet",
+              "b": "through-4",
+              "reason": "joined channels"
+            },
+            {
+              "a": "inlet",
+              "b": "side-a",
+              "reason": "joined channels"
+            },
+            {
+              "a": "inlet",
+              "b": "side-b",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-a",
+              "b": "through-1",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-a",
+              "b": "through-2",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-a",
+              "b": "through-3",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-a",
+              "b": "through-4",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-a",
+              "b": "side-a",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-a",
+              "b": "side-b",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-1",
+              "b": "through-2",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-1",
+              "b": "through-3",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-1",
+              "b": "through-4",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-1",
+              "b": "side-a",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-1",
+              "b": "side-b",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-2",
+              "b": "through-3",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-2",
+              "b": "through-4",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-2",
+              "b": "side-a",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-2",
+              "b": "side-b",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-3",
+              "b": "through-4",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-3",
+              "b": "side-a",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-3",
+              "b": "side-b",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-4",
+              "b": "side-a",
+              "reason": "joined channels"
+            },
+            {
+              "a": "through-4",
+              "b": "side-b",
+              "reason": "joined channels"
+            },
+            {
+              "a": "side-a",
+              "b": "side-b",
+              "reason": "joined channels"
+            }
+          ],
+          "components": [
+            {
+              "createdIn": 4,
+              "frame": {
+                "position": [
+                  -0.15,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "inlet",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "3ca09b81-55cd-4d82-a792-6b1be5c4afad",
+              "shape": {
+                "halfExtents": [
+                  0.15,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 5,
+              "frame": {
+                "position": [
+                  0.025,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "through-a",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "cdee8105-1222-437f-bbc2-19a74855af72",
+              "shape": {
+                "halfExtents": [
+                  0.025,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 6,
+              "frame": {
+                "position": [
+                  0.1,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "through-1",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "7b75b5e4-7676-4bf9-b140-585bc9af8247",
+              "shape": {
+                "halfExtents": [
+                  0.049999999999999996,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 7,
+              "frame": {
+                "position": [
+                  0.2,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "through-2",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "482b0968-9b5d-469b-ba9c-3efbf5e7b581",
+              "shape": {
+                "halfExtents": [
+                  0.04999999999999999,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 8,
+              "frame": {
+                "position": [
+                  0.3,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "through-3",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "222df5fe-370b-46af-a0d3-691f2f674ae2",
+              "shape": {
+                "halfExtents": [
+                  0.04999999999999999,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 9,
+              "frame": {
+                "position": [
+                  0.4,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "through-4",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "53029e40-142b-4c93-91fa-6245a2d11a71",
+              "shape": {
+                "halfExtents": [
+                  0.05000000000000002,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 10,
+              "frame": {
+                "position": [
+                  0.0,
+                  0.025,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  1.5707963267948966
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "side-a",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "56f4fa8d-ecef-45f9-a843-424e6e67b765",
+              "shape": {
+                "halfExtents": [
+                  0.025,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 11,
+              "frame": {
+                "position": [
+                  0.0,
+                  0.25,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  1.5707963267948966
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "side-b",
+              "kind": "channel",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "73d100ef-6652-4364-b30a-897894566469",
+              "shape": {
+                "halfExtents": [
+                  0.2,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 12,
+              "frame": {
+                "position": [
+                  0.15,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "resonator-1",
+              "kind": "resonator",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {
+                "cavityLength": {
+                  "unit": "m",
+                  "value": 0.03
+                },
+                "cavityRadius": {
+                  "unit": "m",
+                  "value": 0.02
+                },
+                "neckLength": {
+                  "unit": "m",
+                  "value": 0.01
+                },
+                "neckRadius": {
+                  "unit": "m",
+                  "value": 0.006
+                }
+              },
+              "sceneObject": "",
+              "shape": {
+                "halfExtents": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "none",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": "covers"
+            },
+            {
+              "createdIn": 13,
+              "frame": {
+                "position": [
+                  0.25,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "resonator-2",
+              "kind": "resonator",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {
+                "cavityLength": {
+                  "unit": "m",
+                  "value": 0.03
+                },
+                "cavityRadius": {
+                  "unit": "m",
+                  "value": 0.02
+                },
+                "neckLength": {
+                  "unit": "m",
+                  "value": 0.01
+                },
+                "neckRadius": {
+                  "unit": "m",
+                  "value": 0.006
+                }
+              },
+              "sceneObject": "",
+              "shape": {
+                "halfExtents": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "none",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": "covers"
+            },
+            {
+              "createdIn": 14,
+              "frame": {
+                "position": [
+                  0.35,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "resonator-3",
+              "kind": "resonator",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {
+                "cavityLength": {
+                  "unit": "m",
+                  "value": 0.03
+                },
+                "cavityRadius": {
+                  "unit": "m",
+                  "value": 0.02
+                },
+                "neckLength": {
+                  "unit": "m",
+                  "value": 0.01
+                },
+                "neckRadius": {
+                  "unit": "m",
+                  "value": 0.006
+                }
+              },
+              "sceneObject": "",
+              "shape": {
+                "halfExtents": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "none",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": "covers"
+            },
+            {
+              "createdIn": 15,
+              "frame": {
+                "position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "through-gate-plate",
+              "kind": "rigid-body",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.05
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "c9c5de5f-0fde-476d-a328-49191e8b4b11",
+              "shape": {
+                "halfExtents": [
+                  0.001,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 17,
+              "frame": {
+                "position": [
+                  0.05,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "through-gate",
+              "kind": "aperture",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {
+                "openArea": {
+                  "gain": -0.04,
+                  "joint": "through-gate-slide",
+                  "unit": "m^2",
+                  "value": 0.0016
+                },
+                "thickness": {
+                  "unit": "m",
+                  "value": 0.002
+                }
+              },
+              "sceneObject": "",
+              "shape": {
+                "halfExtents": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "none",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 20,
+              "frame": {
+                "position": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "side-gate-plate",
+              "kind": "rigid-body",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.05
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {},
+              "sceneObject": "68487546-dc4a-4d5f-a976-88e07e53f7d8",
+              "shape": {
+                "halfExtents": [
+                  0.001,
+                  0.02,
+                  0.02
+                ],
+                "kind": "box",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            },
+            {
+              "createdIn": 22,
+              "frame": {
+                "position": [
+                  0.0,
+                  0.05,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  1.5707963267948966
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "id": "side-gate",
+              "kind": "aperture",
+              "mass": {
+                "centre": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "inertia": [
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "mass": 0.0
+              },
+              "material": {
+                "note": "",
+                "reference": "",
+                "revision": "",
+                "source": ""
+              },
+              "materialStates": [],
+              "name": "",
+              "parameters": {
+                "openArea": {
+                  "gain": -0.04,
+                  "joint": "side-gate-slide",
+                  "unit": "m^2",
+                  "value": 0.0016
+                },
+                "thickness": {
+                  "unit": "m",
+                  "value": 0.002
+                }
+              },
+              "sceneObject": "",
+              "shape": {
+                "halfExtents": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "kind": "none",
+                "length": 0.0,
+                "radius": 0.0
+              },
+              "stowMechanism": ""
+            }
+          ],
+          "configurations": [
+            {
+              "id": "direct",
+              "intent": "an unobstructed path",
+              "name": "A: direct transmission",
+              "state": {
+                "connections": {},
+                "joints": {
+                  "side-gate-slide": 0.04,
+                  "through-gate-slide": 0.0
+                },
+                "materialStates": {},
+                "stowed": [
+                  "resonator-1",
+                  "resonator-2",
+                  "resonator-3"
+                ]
+              },
+              "structureRevision": 53
+            },
+            {
+              "id": "attenuate",
+              "intent": "resonators open",
+              "name": "B: resonant attenuation",
+              "state": {
+                "connections": {},
+                "joints": {
+                  "side-gate-slide": 0.04,
+                  "through-gate-slide": 0.0
+                },
+                "materialStates": {},
+                "stowed": []
+              },
+              "structureRevision": 54
+            },
+            {
+              "id": "redirect",
+              "intent": "the side path",
+              "name": "C: redirected",
+              "state": {
+                "connections": {},
+                "joints": {
+                  "side-gate-slide": 0.0,
+                  "through-gate-slide": 0.04
+                },
+                "materialStates": {},
+                "stowed": [
+                  "resonator-1",
+                  "resonator-2",
+                  "resonator-3"
+                ]
+              },
+              "structureRevision": 55
+            }
+          ],
+          "connections": [],
+          "constraints": [],
+          "current": {
+            "connections": {},
+            "joints": {
+              "side-gate-slide": 0.04,
+              "through-gate-slide": 0.0
+            },
+            "materialStates": {},
+            "stowed": [
+              "resonator-1",
+              "resonator-2",
+              "resonator-3"
+            ]
+          },
+          "currentConfiguration": "direct",
+          "description": "A reconfigurable waveguide: an inlet, a junction, a through branch with a sliding gate and three side Helmholtz resonators under covers, and a side branch with a sliding gate. Three configurations: direct transmission, resonant attenuation, redirection. Illustrative dimensions; air at 20 degC.",
+          "envelope": null,
+          "format": "resonant.programmable-structure",
+          "history": [
+            {
+              "items": [
+                "through-drive"
+              ],
+              "operation": "add mechanism",
+              "revision": 1
+            },
+            {
+              "items": [
+                "side-drive"
+              ],
+              "operation": "add mechanism",
+              "revision": 2
+            },
+            {
+              "items": [
+                "covers"
+              ],
+              "operation": "add mechanism",
+              "revision": 3
+            },
+            {
+              "items": [
+                "inlet"
+              ],
+              "operation": "add component",
+              "revision": 4
+            },
+            {
+              "items": [
+                "through-a"
+              ],
+              "operation": "add component",
+              "revision": 5
+            },
+            {
+              "items": [
+                "through-1"
+              ],
+              "operation": "add component",
+              "revision": 6
+            },
+            {
+              "items": [
+                "through-2"
+              ],
+              "operation": "add component",
+              "revision": 7
+            },
+            {
+              "items": [
+                "through-3"
+              ],
+              "operation": "add component",
+              "revision": 8
+            },
+            {
+              "items": [
+                "through-4"
+              ],
+              "operation": "add component",
+              "revision": 9
+            },
+            {
+              "items": [
+                "side-a"
+              ],
+              "operation": "add component",
+              "revision": 10
+            },
+            {
+              "items": [
+                "side-b"
+              ],
+              "operation": "add component",
+              "revision": 11
+            },
+            {
+              "items": [
+                "resonator-1"
+              ],
+              "operation": "add component",
+              "revision": 12
+            },
+            {
+              "items": [
+                "resonator-2"
+              ],
+              "operation": "add component",
+              "revision": 13
+            },
+            {
+              "items": [
+                "resonator-3"
+              ],
+              "operation": "add component",
+              "revision": 14
+            },
+            {
+              "items": [
+                "through-gate-plate"
+              ],
+              "operation": "add component",
+              "revision": 15
+            },
+            {
+              "items": [
+                "through-gate-slide"
+              ],
+              "operation": "add joint",
+              "revision": 16
+            },
+            {
+              "items": [
+                "through-gate"
+              ],
+              "operation": "add component",
+              "revision": 17
+            },
+            {
+              "items": [
+                "through-gate-plate|through-a"
+              ],
+              "operation": "allow contact",
+              "revision": 18
+            },
+            {
+              "items": [
+                "through-gate-plate|through-1"
+              ],
+              "operation": "allow contact",
+              "revision": 19
+            },
+            {
+              "items": [
+                "side-gate-plate"
+              ],
+              "operation": "add component",
+              "revision": 20
+            },
+            {
+              "items": [
+                "side-gate-slide"
+              ],
+              "operation": "add joint",
+              "revision": 21
+            },
+            {
+              "items": [
+                "side-gate"
+              ],
+              "operation": "add component",
+              "revision": 22
+            },
+            {
+              "items": [
+                "side-gate-plate|side-a"
+              ],
+              "operation": "allow contact",
+              "revision": 23
+            },
+            {
+              "items": [
+                "side-gate-plate|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 24
+            },
+            {
+              "items": [
+                "inlet|through-a"
+              ],
+              "operation": "allow contact",
+              "revision": 25
+            },
+            {
+              "items": [
+                "inlet|through-1"
+              ],
+              "operation": "allow contact",
+              "revision": 26
+            },
+            {
+              "items": [
+                "inlet|through-2"
+              ],
+              "operation": "allow contact",
+              "revision": 27
+            },
+            {
+              "items": [
+                "inlet|through-3"
+              ],
+              "operation": "allow contact",
+              "revision": 28
+            },
+            {
+              "items": [
+                "inlet|through-4"
+              ],
+              "operation": "allow contact",
+              "revision": 29
+            },
+            {
+              "items": [
+                "inlet|side-a"
+              ],
+              "operation": "allow contact",
+              "revision": 30
+            },
+            {
+              "items": [
+                "inlet|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 31
+            },
+            {
+              "items": [
+                "through-a|through-1"
+              ],
+              "operation": "allow contact",
+              "revision": 32
+            },
+            {
+              "items": [
+                "through-a|through-2"
+              ],
+              "operation": "allow contact",
+              "revision": 33
+            },
+            {
+              "items": [
+                "through-a|through-3"
+              ],
+              "operation": "allow contact",
+              "revision": 34
+            },
+            {
+              "items": [
+                "through-a|through-4"
+              ],
+              "operation": "allow contact",
+              "revision": 35
+            },
+            {
+              "items": [
+                "through-a|side-a"
+              ],
+              "operation": "allow contact",
+              "revision": 36
+            },
+            {
+              "items": [
+                "through-a|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 37
+            },
+            {
+              "items": [
+                "through-1|through-2"
+              ],
+              "operation": "allow contact",
+              "revision": 38
+            },
+            {
+              "items": [
+                "through-1|through-3"
+              ],
+              "operation": "allow contact",
+              "revision": 39
+            },
+            {
+              "items": [
+                "through-1|through-4"
+              ],
+              "operation": "allow contact",
+              "revision": 40
+            },
+            {
+              "items": [
+                "through-1|side-a"
+              ],
+              "operation": "allow contact",
+              "revision": 41
+            },
+            {
+              "items": [
+                "through-1|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 42
+            },
+            {
+              "items": [
+                "through-2|through-3"
+              ],
+              "operation": "allow contact",
+              "revision": 43
+            },
+            {
+              "items": [
+                "through-2|through-4"
+              ],
+              "operation": "allow contact",
+              "revision": 44
+            },
+            {
+              "items": [
+                "through-2|side-a"
+              ],
+              "operation": "allow contact",
+              "revision": 45
+            },
+            {
+              "items": [
+                "through-2|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 46
+            },
+            {
+              "items": [
+                "through-3|through-4"
+              ],
+              "operation": "allow contact",
+              "revision": 47
+            },
+            {
+              "items": [
+                "through-3|side-a"
+              ],
+              "operation": "allow contact",
+              "revision": 48
+            },
+            {
+              "items": [
+                "through-3|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 49
+            },
+            {
+              "items": [
+                "through-4|side-a"
+              ],
+              "operation": "allow contact",
+              "revision": 50
+            },
+            {
+              "items": [
+                "through-4|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 51
+            },
+            {
+              "items": [
+                "side-a|side-b"
+              ],
+              "operation": "allow contact",
+              "revision": 52
+            },
+            {
+              "items": [
+                "direct"
+              ],
+              "operation": "define configuration",
+              "revision": 53
+            },
+            {
+              "items": [
+                "attenuate"
+              ],
+              "operation": "define configuration",
+              "revision": 54
+            },
+            {
+              "items": [
+                "redirect"
+              ],
+              "operation": "define configuration",
+              "revision": 55
+            }
+          ],
+          "id": "router",
+          "joints": [
+            {
+              "anchor": {
+                "position": [
+                  0.05,
+                  -0.04,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "child": "through-gate-plate",
+              "damping": 0.0,
+              "friction": 0.0,
+              "id": "through-gate-slide",
+              "kind": "prismatic",
+              "lower": 0.0,
+              "mechanism": "through-drive",
+              "name": "",
+              "parent": "ground",
+              "upper": 0.04
+            },
+            {
+              "anchor": {
+                "position": [
+                  0.04,
+                  0.05,
+                  0.0
+                ],
+                "rotation": [
+                  0.0,
+                  0.0,
+                  1.5707963267948966
+                ],
+                "scale": [
+                  1.0,
+                  1.0,
+                  1.0
+                ]
+              },
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "child": "side-gate-plate",
+              "damping": 0.0,
+              "friction": 0.0,
+              "id": "side-gate-slide",
+              "kind": "prismatic",
+              "lower": 0.0,
+              "mechanism": "side-drive",
+              "name": "",
+              "parent": "ground",
+              "upper": 0.04
+            }
+          ],
+          "mechanisms": [
+            {
+              "actuatorModel": "linear",
+              "description": "",
+              "id": "through-drive",
+              "kind": "actuator",
+              "name": "Through gate drive",
+              "parameters": {
+                "efficiency": 0.6,
+                "maxAcceleration": 1.0,
+                "maxForce": 20.0,
+                "maxSpeed": 0.1
+              }
+            },
+            {
+              "actuatorModel": "linear",
+              "description": "",
+              "id": "side-drive",
+              "kind": "actuator",
+              "name": "Side gate drive",
+              "parameters": {
+                "efficiency": 0.6,
+                "maxAcceleration": 1.0,
+                "maxForce": 20.0,
+                "maxSpeed": 0.1
+              }
+            },
+            {
+              "actuatorModel": "switch",
+              "description": "",
+              "id": "covers",
+              "kind": "actuator",
+              "name": "Resonator covers",
+              "parameters": {
+                "switchEnergy": 0.1,
+                "switchTime": 0.05
+              }
+            }
+          ],
+          "name": "Reconfigurable waveguide",
+          "retiredIds": [],
+          "revision": 55,
+          "schemaVersion": 4,
+          "sensors": [],
+          "transitions": [
+            {
+              "cause": "designer",
+              "details": {
+                "geometryFrom": "ec046de54d6f7b09",
+                "geometryTo": "33316962c44725df",
+                "note": "placed in the state, not moved there: the path is not modelled",
+                "topologyFrom": "3d4f1c917a17576e",
+                "topologyTo": "3d4f1c917a17576e"
+              },
+              "fidelity": "idealized",
+              "from": "",
+              "structureRevision": 55,
+              "to": "direct"
+            }
+          ]
+        }
+      ],
+      "version": 1
+    }
+  },
+  "format": "resonant-project",
+  "materials": [
+    {
+      "description": "Dry air near 20 degrees C at sea-level pressure (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Both depend on temperature, pressure and humidity.",
+            "value": 1.204
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Both depend on temperature, pressure and humidity.",
+            "value": 343.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 0.0
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 1.0006
+          }
+        }
+      },
+      "id": "mat-air",
+      "name": "Air"
+    },
+    {
+      "description": "Fresh water near 20 degrees C (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Sound speed depends on temperature, salinity and pressure.",
+            "value": 998.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Sound speed depends on temperature, salinity and pressure.",
+            "value": 1482.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Static permittivity; strongly frequency dependent. Conductivity varies by orders of magnitude with dissolved ions.",
+            "value": 0.005
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Static permittivity; strongly frequency dependent. Conductivity varies by orders of magnitude with dissolved ions.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Static permittivity; strongly frequency dependent. Conductivity varies by orders of magnitude with dissolved ions.",
+            "value": 80.0
+          }
+        }
+      },
+      "id": "mat-water",
+      "name": "Water"
+    },
+    {
+      "description": "Generic aluminum (example); alloys differ.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2700.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 6320.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 35000000.0
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 1.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 2700.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 0.33
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 69000000000.0
+          }
+        }
+      },
+      "id": "mat-aluminum",
+      "name": "Aluminum"
+    },
+    {
+      "description": "Generic carbon steel (example); grades differ widely.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 7850.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 5900.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permeability of steel varies from about 1 (austenitic stainless) to thousands and is nonlinear; 100 is only a placeholder. Relative permittivity is a placeholder.",
+            "value": 6000000.0
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permeability of steel varies from about 1 (austenitic stainless) to thousands and is nonlinear; 100 is only a placeholder. Relative permittivity is a placeholder.",
+            "value": 100.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permeability of steel varies from about 1 (austenitic stainless) to thousands and is nonlinear; 100 is only a placeholder. Relative permittivity is a placeholder.",
+            "value": 1.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 7850.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 0.29
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 200000000000.0
+          }
+        }
+      },
+      "id": "mat-steel",
+      "name": "Steel"
+    },
+    {
+      "description": "Generic copper (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 8960.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 4760.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 58000000.0
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 1.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 8960.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 0.34
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 117000000000.0
+          }
+        }
+      },
+      "id": "mat-copper",
+      "name": "Copper"
+    },
+    {
+      "description": "Generic soda-lime glass (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2500.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 5600.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on composition and frequency.",
+            "value": 1e-12
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on composition and frequency.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on composition and frequency.",
+            "value": 6.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 2500.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 0.22
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 70000000000.0
+          }
+        }
+      },
+      "id": "mat-glass",
+      "name": "Glass"
+    },
+    {
+      "description": "Generic cast acrylic, PMMA (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 1180.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2730.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+            "value": 1e-14
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+            "value": 3.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+            "value": 1180.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+            "value": 0.37
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+            "value": 3200000000.0
+          }
+        }
+      },
+      "id": "mat-acrylic",
+      "name": "Acrylic"
+    },
+    {
+      "description": "Generic structural concrete (example); mixes differ widely.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2400.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 3700.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 2400.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 0.2
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 30000000000.0
+          }
+        }
+      },
+      "id": "mat-concrete",
+      "name": "Concrete"
+    },
+    {
+      "description": "Generic soft rubber (example); compounds differ by orders of magnitude.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Longitudinal bulk-wave speed; rubber is strongly lossy and frequency dependent.",
+            "value": 1100.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Longitudinal bulk-wave speed; rubber is strongly lossy and frequency dependent.",
+            "value": 1600.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Stiffness varies by orders of magnitude between compounds and with frequency.",
+            "value": 1100.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Stiffness varies by orders of magnitude between compounds and with frequency.",
+            "value": 0.49
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Stiffness varies by orders of magnitude between compounds and with frequency.",
+            "value": 5000000.0
+          }
+        }
+      },
+      "id": "mat-rubber",
+      "name": "Rubber"
+    },
+    {
+      "description": "Generic softwood along the grain (example); wood is anisotropic.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; across the grain the speed is several times lower.",
+            "value": 500.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; across the grain the speed is several times lower.",
+            "value": 3300.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; wood is orthotropic and a single modulus is a simplification.",
+            "value": 500.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; wood is orthotropic and a single modulus is a simplification.",
+            "value": 0.3
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Along the grain; wood is orthotropic and a single modulus is a simplification.",
+            "value": 10000000000.0
+          }
+        }
+      },
+      "id": "mat-wood",
+      "name": "Wood"
+    },
+    {
+      "description": "Generic austenitic stainless steel, 304 type (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 8000.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 5790.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Austenitic grades are nearly non-magnetic; cold work raises the permeability. Relative permittivity is a placeholder.",
+            "value": 1400000.0
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Austenitic grades are nearly non-magnetic; cold work raises the permeability. Relative permittivity is a placeholder.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Austenitic grades are nearly non-magnetic; cold work raises the permeability. Relative permittivity is a placeholder.",
+            "value": 1.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical handbook value for annealed austenitic grades; cold work and grade change it.",
+            "value": 8000.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical handbook value for annealed austenitic grades; cold work and grade change it.",
+            "value": 0.29
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical handbook value for annealed austenitic grades; cold work and grade change it.",
+            "value": 193000000000.0
+          }
+        }
+      },
+      "id": "mat-stainless-steel",
+      "name": "Stainless steel"
+    },
+    {
+      "description": "Generic yellow brass (example); compositions differ.",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 8500.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 4700.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 15000000.0
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is not a meaningful quantity for a good conductor; 1 is a placeholder.",
+            "value": 1.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Varies with zinc content and temper.",
+            "value": 8500.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Varies with zinc content and temper.",
+            "value": 0.34
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Varies with zinc content and temper.",
+            "value": 100000000000.0
+          }
+        }
+      },
+      "id": "mat-brass",
+      "name": "Brass"
+    },
+    {
+      "description": "Generic Ti-6Al-4V titanium alloy (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 4430.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 6100.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is a placeholder.",
+            "value": 580000.0
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is a placeholder.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Relative permittivity is a placeholder.",
+            "value": 1.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical value for annealed Ti-6Al-4V; heat treatment and texture change it.",
+            "value": 4430.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical value for annealed Ti-6Al-4V; heat treatment and texture change it.",
+            "value": 0.34
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Typical value for annealed Ti-6Al-4V; heat treatment and texture change it.",
+            "value": 114000000000.0
+          }
+        }
+      },
+      "id": "mat-titanium",
+      "name": "Titanium alloy"
+    },
+    {
+      "description": "Generic acrylonitrile butadiene styrene, moulded (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 1050.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2250.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency, temperature and grade.",
+            "value": 1050.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency, temperature and grade.",
+            "value": 0.35
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency, temperature and grade.",
+            "value": 2200000000.0
+          }
+        }
+      },
+      "id": "mat-abs",
+      "name": "ABS"
+    },
+    {
+      "description": "Generic polylactic acid, bulk (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 1240.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2200.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Bulk value. 3D-printed parts are porous and anisotropic (layer direction, infill) and much softer than this; polymers are viscoelastic.",
+            "value": 1240.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Bulk value. 3D-printed parts are porous and anisotropic (layer direction, infill) and much softer than this; polymers are viscoelastic.",
+            "value": 0.36
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Bulk value. 3D-printed parts are porous and anisotropic (layer direction, infill) and much softer than this; polymers are viscoelastic.",
+            "value": 3500000000.0
+          }
+        }
+      },
+      "id": "mat-pla",
+      "name": "PLA"
+    },
+    {
+      "description": "Generic polyamide 6, dry as moulded (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 1140.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2600.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Dry value: absorbed moisture lowers the modulus by up to half. Viscoelastic.",
+            "value": 1140.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Dry value: absorbed moisture lowers the modulus by up to half. Viscoelastic.",
+            "value": 0.39
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Dry value: absorbed moisture lowers the modulus by up to half. Viscoelastic.",
+            "value": 2700000000.0
+          }
+        }
+      },
+      "id": "mat-nylon",
+      "name": "Nylon"
+    },
+    {
+      "description": "Generic polycarbonate (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 1200.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 2270.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+            "value": 1e-14
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on frequency.",
+            "value": 2.9
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+            "value": 1200.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+            "value": 0.37
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Polymers are viscoelastic: stiffness depends on frequency and temperature.",
+            "value": 2400000000.0
+          }
+        }
+      },
+      "id": "mat-polycarbonate",
+      "name": "Polycarbonate"
+    },
+    {
+      "description": "Generic 96 % alumina ceramic (example).",
+      "domains": {
+        "acoustic": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 3720.0
+          },
+          "referenceTemperature": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use.",
+            "value": 293.15
+          },
+          "soundSpeed": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Speed of sound is the longitudinal bulk-wave speed; shear and plate waves differ.",
+            "value": 9800.0
+          }
+        },
+        "electromagnetic": {
+          "conductivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on purity and frequency.",
+            "value": 1e-12
+          },
+          "relativePermeability": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on purity and frequency.",
+            "value": 1.0
+          },
+          "relativePermittivity": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Permittivity depends on purity and frequency.",
+            "value": 9.0
+          }
+        },
+        "mechanical": {
+          "density": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Depends strongly on purity and porosity.",
+            "value": 3720.0
+          },
+          "poissonsRatio": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Depends strongly on purity and porosity.",
+            "value": 0.21
+          },
+          "youngsModulus": {
+            "provenance": "illustrative",
+            "source": "Illustrative nominal room-temperature value (about 293 K); not authoritative. Replace with a measured or cited value before engineering use. Depends strongly on purity and porosity.",
+            "value": 300000000000.0
+          }
+        }
+      },
+      "id": "mat-alumina",
+      "name": "Alumina ceramic"
+    }
+  ],
+  "project": {
+    "createdUtc": "2026-11-30T09:09:56Z",
+    "id": "bafad128-8c14-4205-90c5-1741a369d027",
+    "modifiedUtc": "2026-11-30T09:09:56Z",
+    "name": "Reconfigurable waveguide"
+  },
+  "scene": {
+    "objects": [
+      {
+        "children": [
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.3
+              }
+            },
+            "id": "3ca09b81-55cd-4d82-a792-6b1be5c4afad",
+            "name": "inlet",
+            "transform": {
+              "position": [
+                -0.15,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.05
+              }
+            },
+            "id": "cdee8105-1222-437f-bbc2-19a74855af72",
+            "name": "through-a",
+            "transform": {
+              "position": [
+                0.025,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.09999999999999999
+              }
+            },
+            "id": "7b75b5e4-7676-4bf9-b140-585bc9af8247",
+            "name": "through-1",
+            "transform": {
+              "position": [
+                0.1,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.09999999999999998
+              }
+            },
+            "id": "482b0968-9b5d-469b-ba9c-3efbf5e7b581",
+            "name": "through-2",
+            "transform": {
+              "position": [
+                0.2,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.09999999999999998
+              }
+            },
+            "id": "222df5fe-370b-46af-a0d3-691f2f674ae2",
+            "name": "through-3",
+            "transform": {
+              "position": [
+                0.3,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.10000000000000003
+              }
+            },
+            "id": "53029e40-142b-4c93-91fa-6245a2d11a71",
+            "name": "through-4",
+            "transform": {
+              "position": [
+                0.4,
+                0.0,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.05
+              }
+            },
+            "id": "56f4fa8d-ecef-45f9-a843-424e6e67b765",
+            "name": "side-a",
+            "transform": {
+              "position": [
+                0.0,
+                0.025,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                1.5707963267948963
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.4
+              }
+            },
+            "id": "73d100ef-6652-4364-b30a-897894566469",
+            "name": "side-b",
+            "transform": {
+              "position": [
+                0.0,
+                0.25,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                1.5707963267948963
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.002
+              }
+            },
+            "id": "c9c5de5f-0fde-476d-a328-49191e8b4b11",
+            "name": "through-gate-plate",
+            "transform": {
+              "position": [
+                0.05,
+                -0.04,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          },
+          {
+            "children": [],
+            "geometry": {
+              "kind": "box",
+              "parameters": {
+                "depth": 0.04,
+                "height": 0.04,
+                "width": 0.002
+              }
+            },
+            "id": "68487546-dc4a-4d5f-a976-88e07e53f7d8",
+            "name": "side-gate-plate",
+            "transform": {
+              "position": [
+                0.0,
+                0.05000000000000001,
+                0.0
+              ],
+              "rotation": [
+                0.0,
+                -0.0,
+                1.5707963267948963
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ]
+            },
+            "type": "geometry",
+            "visible": true
+          }
+        ],
+        "id": "b53b4349-e789-417b-b164-13282aa6b60c",
+        "name": "Reconfigurable waveguide (programmable structure)",
+        "transform": {
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "type": "group",
+        "visible": true
+      }
+    ]
+  },
+  "schemaVersion": 1,
+  "simulations": [],
+  "units": {
+    "angle": "rad",
+    "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+    "frequency": "Hz",
+    "length": "m",
+    "mass": "kg",
+    "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+    "time": "s"
+  }
+}

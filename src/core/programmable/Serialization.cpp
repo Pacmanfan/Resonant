@@ -283,6 +283,35 @@ ConfigurationState readState(const json& j)
 
 }  // namespace
 
+json toJson(const Component& c) { return componentJson(c); }
+json toJson(const Joint& j) { return jointJson(j); }
+json toJson(const Connection& c) { return connectionJson(c); }
+json toJson(const Mechanism& m) { return mechanismJson(m); }
+json toJson(const GeometricConstraint& c) { return constraintJson(c); }
+
+namespace {
+
+template <typename T, typename F>
+Result<T> readItem(const json& document, F read, const char* what)
+{
+    try {
+        if (!document.is_object())
+            return Result<T>::failure(std::string("a ") + what + " is an object");
+        return read(document);
+    } catch (const std::exception& e) {
+        return Result<T>::failure(std::string("unreadable ") + what + ": " + e.what());
+    }
+}
+
+}  // namespace
+
+Result<Component> componentFromJson(const json& d) { return readItem<Component>(d, readComponent, "component"); }
+Result<Joint> jointFromJson(const json& d) { return readItem<Joint>(d, readJoint, "joint"); }
+Result<Connection> connectionFromJson(const json& d) { return readItem<Connection>(d, readConnection, "connection"); }
+Result<Mechanism> mechanismFromJson(const json& d) { return readItem<Mechanism>(d, readMechanism, "mechanism"); }
+Result<Sensor> sensorFromJson(const json& d) { return readItem<Sensor>(d, readSensor, "sensor"); }
+Result<GeometricConstraint> constraintFromJson(const json& d) { return readItem<GeometricConstraint>(d, readConstraint, "constraint"); }
+
 json toJson(const ConfigurationState& state)
 {
     return {{"joints", state.joints}, {"connections", state.connections}, {"materialStates", state.materialStates}, {"stowed", state.stowed}};

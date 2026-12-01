@@ -26,7 +26,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-29-raise-the-time-limits-of-the-c-req-chat-20261129-002.md",
@@ -186,7 +186,7 @@
    "seconds": 0.28,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/13-3317495/002/output.log",
+   "log": "tmp/tr/13-3317495/002/output.log",
    "cases": []
   },
   {
@@ -195,7 +195,7 @@
    "seconds": 5.48,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/13-3317495/004/output.log",
+   "log": "tmp/tr/13-3317495/004/output.log",
    "cases": []
   },
   {
@@ -204,7 +204,7 @@
    "seconds": 1.88,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/13-3317495/005/output.log",
+   "log": "tmp/tr/13-3317495/005/output.log",
    "cases": []
   },
   {
@@ -213,7 +213,7 @@
    "seconds": 1.23,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/13-3317495/003/output.log",
+   "log": "tmp/tr/13-3317495/003/output.log",
    "cases": []
   },
   {
@@ -231,7 +231,7 @@
    "seconds": 721.49,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/13-3317495/001/output.log",
+   "log": "tmp/tr/13-3317495/001/output.log",
    "cases": [
     "PASS 5.741 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 3.281 AcceleratedYee/CudaMatchesTheCpuReference",
@@ -1585,7 +1585,7 @@
    "seconds": 1.63,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/13-3317495/006/output.log",
+   "log": "tmp/tr/13-3317495/006/output.log",
    "cases": []
   }
  ]

@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-033",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:35:30-05:00",
+  "created_utc": "2026-11-28T16:35:30+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 29 \u2014 DEMO STUDIO EVOLUTION, CINEMATIC PRESENTATION AND SCIENTIFIC VIDEO PRODUCTION\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n# MISSION\n\nTransform the existing RESONANT Demo Studio into a comprehensive scientific demonstration, presentation, and video-production environment.\n\nThis milestone builds directly upon:\n\n- The existing Demo Studio architecture introduced in commit 5e62735.\n- Existing demonstration profiles A\u2013H.\n- The unified scientific visualization engine developed in Milestone 28.\n- The experimental laboratory.\n- The functionally architected matter system.\n- The coupled multiphysics engine.\n- The energy-accounting architecture.\n- The geometry and optimization systems.\n\nDo not rebuild the existing demonstration infrastructure.\n\nExtend it into a professional presentation and recording system.\n\nThe objective is to make it possible to create sophisticated, repeatable, scientifically accurate demonstrations that can be:\n\n1. Run interactively inside Resonant.\n2. Presented to an audience.\n3. Executed unattended.\n4. Recorded as high-quality videos.\n5. Reproduced from saved demonstration configurations.\n6. Exported as complete demonstration packages.\n\nRESONANT must be capable of presenting complicated physical phenomena through carefully coordinated geometry, volumetric fields, particles, vectors, animations, numerical plots, measurements, and explanatory sequences.\n\nThe final result should support both rigorous engineering demonstrations and cinematic scientific storytelling.\n\n**The demonstration system must show actual application functionality and actual simulation results. It must never manufacture scientific results to improve a presentation.**\n\n---\n\n# PART I \u2014 AUDIT THE EXISTING DEMO SYSTEM\n\nBefore implementation:\n\n1. Read AGENTS.md and all applicable engineering instructions.\n2. Inspect the existing Demo Studio implementation.\n3. Review commit 5e62735 and the original implementation decisions.\n4. Review all existing demonstration profiles A\u2013H.\n5. Read DEMO_CATALOG.md.\n6. Inspect docs/demos/.\n7. Review tests/app/test_demo_studio.cpp.\n8. Inspect the unattended command-line execution pathway.\n9. Review existing presenter mode, narration pauses, stop/restart, time limits, and failure handling.\n10. Inspect the screenshot and manifest generation system.\n11. Inspect the new visualization engine and its available interfaces.\n12. Review the current video, audio, image, and export dependencies.\n\nProduce an implementation gap report.\n\nExplicitly establish:\n\n- What already works.\n- What needs modification.\n- What can be reused.\n- What is missing.\n- Which visualization capabilities are available.\n- Which demonstration concepts depend on physics not yet implemented.\n\nPreserve all functioning capabilities.\n\nThe existing eight demonstrations must remain operational.\n\n---\n\n# PART II \u2014 DEMO STUDIO ARCHITECTURE\n\nExpand the existing demonstration profile architecture.\n\nA demonstration must be a reproducible sequence of scientific and presentation operations.\n\n## 2.1 Demonstration definition\n\nEach demonstration must describe:\n\n- Unique identifier.\n- Name.\n- Description.\n- Scientific objective.\n- Learning objectives.\n- Required physics capabilities.\n- Required datasets.\n- Initial simulation configuration.\n- Geometry.\n- Material configuration.\n- Visualization configuration.\n- Sequence of steps.\n- Camera choreography.\n- Presentation text.\n- Presenter notes.\n- Timing.\n- Expected observations.\n- Numerical verification criteria.\n- Export configuration.\n\n## 2.2 Demonstration execution\n\nSupport:\n\n- Interactive execution.\n- Presenter execution.\n- Unattended execution.\n- Recording execution.\n- Deterministic replay.\n\nPreserve the existing:\n\n- Start.\n- Stop.\n- Restart.\n- Time limits.\n- Narration pauses.\n- Failure handling.\n- Manifest generation.\n- Screenshot generation.\n\n## 2.3 Execution state\n\nImplement explicit demonstration states:\n\n- Not started.\n- Initializing.\n- Ready.\n- Running.\n- Paused.\n- Waiting for presenter.\n- Recording.\n- Completed.\n- Failed.\n- Cancelled.\n\nEnsure state transitions are deterministic.\n\n## 2.4 Step execution\n\nEach demonstration step must support:\n\n- Scientific operation.\n- Visualization operation.\n- Camera operation.\n- Data selection.\n- Annotation.\n- Presentation text.\n- Wait condition.\n- Numerical verification.\n- Screenshot capture.\n- Recording marker.\n\nSteps must be independently testable.\n\n## 2.5 Failure recovery\n\nIf a step fails:\n\n- Stop dependent operations.\n- Preserve the failure context.\n- Record the failed step.\n- Preserve relevant logs.\n- Restore a safe application state.\n- Allow controlled restart.\n\nDo not silently continue after a scientifically significant operation fails.\n\n---\n\n# PART III \u2014 CINEMATIC CAMERA SYSTEM\n\nThis is a major priority.\n\nImplement a professional camera choreography subsystem.\n\nThe objective is to make scientific demonstrations visually engaging without compromising spatial accuracy.\n\n## 3.1 Camera operations\n\nSupport:\n\n- Orbit.\n- Pan.\n- Zoom.\n- Dolly.\n- Tracking.\n- Fly-through.\n- Focus on object.\n- Focus on region.\n- Focus on field feature.\n- Camera path following.\n- Camera transitions.\n\n## 3.2 Camera keyframes\n\nImplement keyframe-based camera control.\n\nEach keyframe should support:\n\n- Position.\n- Orientation.\n- Focal target.\n- Field of view.\n- Camera distance.\n- Time.\n- Transition type.\n- Easing.\n\nSupport interpolation between keyframes.\n\nAvoid abrupt camera movement unless explicitly requested.\n\n## 3.3 Camera paths\n\nSupport:\n\n- Circular paths.\n- Elliptical paths.\n- Linear paths.\n- Spline paths.\n- User-defined paths.\n- Target-following paths.\n- Geometry-relative paths.\n\nAllow camera movement around structures while maintaining a specified focal target.\n\n## 3.4 Camera bookmarks\n\nAllow saved camera positions.\n\nBookmarks should be reusable across demonstrations.\n\nSupport:\n\n- Initial overview.\n- Front.\n- Side.\n- Top.\n- Isometric.\n- Close-up.\n- Field-focused views.\n- Custom views.\n\n## 3.5 Camera safety\n\nEnsure camera paths cannot accidentally:\n\n- Enter invalid geometry.\n- Clip important structures.\n- Lose the demonstration subject.\n- Create unintended extreme zoom.\n- Produce disorienting transitions.\n\nProvide configurable clipping and framing controls.\n\n---\n\n# PART IV \u2014 SCIENTIFIC PRESENTATION SEQUENCES\n\nDevelop a presentation sequence editor.\n\nThis is not intended to replace a full video-editing application.\n\nIt is a scientific presentation authoring environment.\n\n## 4.1 Presentation timeline\n\nProvide a timeline containing:\n\n- Demonstration steps.\n- Camera movements.\n- Simulation events.\n- Visualization changes.\n- Text annotations.\n- Graph visibility.\n- Numerical callouts.\n- Narration.\n- Recording markers.\n\n## 4.2 Timeline control\n\nSupport:\n\n- Play.\n- Pause.\n- Stop.\n- Scrubbing.\n- Step selection.\n- Timeline zoom.\n- Duration editing.\n- Event positioning.\n- Looping.\n- Restart.\n\n## 4.3 Transitions\n\nSupport:\n\n- Camera transitions.\n- Visualization layer transitions.\n- Color-map transitions.\n- Opacity transitions.\n- Geometry visibility transitions.\n- Annotation transitions.\n- Graph transitions.\n- Scene transitions.\n\nTransitions must preserve the underlying scientific data.\n\n## 4.4 Presentation pacing\n\nSupport:\n\n- Fixed-duration steps.\n- User-triggered pauses.\n- Presenter-controlled advancement.\n- Automatic advancement.\n- Wait-for-condition.\n- Wait-for-simulation-completion.\n\nA demonstration should not advance before a required calculation has completed.\n\n## 4.5 Presentation annotations\n\nSupport:\n\n- Text labels.\n- Arrows.\n- Leader lines.\n- Highlight regions.\n- Bounding boxes.\n- Coordinate markers.\n- Numerical callouts.\n- Physical quantity labels.\n- Units.\n- Equations.\n- Legends.\n\nAnnotations must be tied to meaningful scientific objects or coordinates where appropriate.\n\nAllow screen-space and world-space annotations.\n\n---\n\n# PART V \u2014 VISUALIZATION CHOREOGRAPHY\n\nIntegrate directly with Milestone 28.\n\nA demonstration must be capable of changing visualization configurations during execution.\n\n## 5.1 Visualization layer sequencing\n\nSupport:\n\n- Adding layers.\n- Removing layers.\n- Hiding layers.\n- Changing opacity.\n- Changing color maps.\n- Changing thresholds.\n- Changing vector density.\n- Changing particle density.\n- Changing volume rendering settings.\n- Changing rendering technique.\n\n## 5.2 Multitechnique demonstrations\n\nSupport coordinated combinations of:\n\n- Volumetric clouds.\n- Density maps.\n- Particle systems.\n- Vector fields.\n- Streamlines.\n- LIC.\n- Isosurfaces.\n- Cross-sections.\n- Tensor glyphs.\n- Wavefronts.\n- Deformation.\n- Energy-flow visualization.\n\n## 5.3 Synchronized views\n\nAllow demonstrations to coordinate:\n\n- 3D geometry.\n- 2D cross-sections.\n- Field plots.\n- Time series.\n- Spectrograms.\n- Energy accounting.\n- Numerical readouts.\n- Experimental comparisons.\n\nAll views must share the correct simulation time and data source.\n\n## 5.4 Scientific focus\n\nSupport spotlighting specific physical phenomena.\n\nExamples:\n\n- Isolate an acoustic pressure field.\n- Highlight a resonance mode.\n- Illuminate a region of concentrated energy.\n- Display the E-field while hiding other field components.\n- Reveal the H-field.\n- Show a tensor field's principal direction.\n- Highlight a material interface.\n- Display a thermal gradient.\n\n## 5.5 Visual comparison sequences\n\nAllow demonstrations to transition between:\n\n- Before and after.\n- Input and output.\n- Uniform and optimized.\n- Bare and coated structures.\n- Uncalibrated and calibrated models.\n- Simulation and measurement.\n- Original and modified material architectures.\n\n---\n\n# PART VI \u2014 SCIENTIFIC ANIMATION\n\nImplement animation control that is explicitly connected to simulation data.\n\n## 6.1 Time-dependent animation\n\nSupport:\n\n- Transient field animation.\n- Mechanical deformation.\n- Wave propagation.\n- Particle movement.\n- Vector field evolution.\n- Volume evolution.\n- Thermal diffusion.\n- Energy transfer.\n- Resonance.\n- Coupled dynamics.\n\n## 6.2 Frequency-domain animation\n\nWhere mathematically appropriate, support animated phase progression through frequency-domain results.\n\nProvide:\n\n- Frequency selection.\n- Phase selection.\n- Animation speed.\n- Cycle count.\n- Phase reference.\n- Amplitude scaling.\n\nClearly distinguish reconstructed time-harmonic fields from actual transient simulations.\n\n## 6.3 Modal animation\n\nSupport:\n\n- Mode selection.\n- Frequency display.\n- Modal deformation.\n- Amplitude scaling.\n- Phase control.\n- Reference geometry.\n- Multiple mode comparisons.\n\nDo not confuse modal visualization with a complete transient response.\n\n## 6.4 Synchronization\n\nEvery animation must have a common timeline reference.\n\nA particle animation, field visualization, structural deformation, and graph must remain synchronized.\n\n---\n\n# PART VII \u2014 VIDEO RECORDING ENGINE\n\nThis is one of the most important deliverables.\n\nImplement native demonstration video capture.\n\n## 7.1 Recording architecture\n\nCapture actual application output.\n\nThe recording system should support:\n\n- 3D viewport.\n- Scientific plots.\n- Numerical panels.\n- Presentation annotations.\n- Multiple coordinated views.\n- Camera movements.\n- Visualization transitions.\n\nWhere feasible, provide both full-workspace recording and a clean presentation composition.\n\n## 7.2 Video export\n\nSupport:\n\n- MP4.\n- H.264.\n- Appropriate high-quality encoding settings.\n- Configurable frame rate.\n- Configurable resolution.\n- Audio where available.\n\nInvestigate FFmpeg integration or another appropriate encoding solution.\n\nAvoid bundling unnecessary dependencies.\n\nDocument external dependency requirements.\n\n## 7.3 Recording quality\n\nSupport configurable recording profiles:\n\n- Preview.\n- Standard.\n- High quality.\n- Presentation.\n- High resolution.\n\nProvide controls for:\n\n- Resolution.\n- Frame rate.\n- Bitrate or quality factor.\n- Encoding quality.\n- Antialiasing.\n- Rendering quality.\n\nSupport 1080p as a minimum presentation target and investigate 4K recording.\n\nDo not claim a resolution or frame rate is supported without successful validation on the tested hardware.\n\n## 7.4 Deterministic recording\n\nThe recording system must be able to reproduce the same demonstration from the same configuration.\n\nSupport:\n\n- Fixed simulation parameters.\n- Controlled random seeds where applicable.\n- Deterministic simulation playback where supported.\n- Stable camera keyframes.\n- Stable visualization configurations.\n- Fixed output timing.\n- Recorded application version.\n- Recorded solver version.\n- Recorded dataset identifiers.\n\nWhere simulation nondeterminism exists, document it.\n\n## 7.5 Frame accuracy\n\nDo not rely exclusively on wall-clock timing.\n\nThe recording engine must support simulation-time-based frame capture.\n\nWhere a simulation is slower than real time, it should be possible to render the sequence offline without dropping scientific states.\n\nImplement a controlled frame scheduler.\n\n## 7.6 Recording diagnostics\n\nDisplay:\n\n- Current frame.\n- Target frame count.\n- Recording time.\n- Simulation time.\n- Rendering time.\n- Encoding progress.\n- Output size.\n- Errors.\n\nSupport cancellation without corrupting the output.\n\n---\n\n# PART VIII \u2014 AUDIO AND NARRATION\n\nProvide an optional narration system.\n\n## 8.1 Narration tracks\n\nSupport:\n\n- Presenter narration.\n- Recorded audio.\n- Imported narration.\n- Optional generated narration through supported local or external services.\n\nDo not require a cloud service.\n\n## 8.2 Audio synchronization\n\nSupport:\n\n- Audio tracks.\n- Timeline positioning.\n- Volume.\n- Fade-in.\n- Fade-out.\n- Pause.\n- Synchronization with presentation events.\n\n## 8.3 Presenter notes\n\nPreserve existing presenter notes.\n\nAllow notes to be associated with individual timeline steps.\n\nSupport:\n\n- Talking points.\n- Scientific explanations.\n- Key numerical results.\n- Warnings.\n- Suggested narration duration.\n\n## 8.4 Captions\n\nSupport subtitle and caption export where practical.\n\nPrefer standard subtitle formats such as SRT.\n\nNarration must never be required for a demonstration to function.\n\n---\n\n# PART IX \u2014 DEMONSTRATION AUTHORING INTERFACE\n\nExtend Demo Studio with an authoring workspace.\n\n## 9.1 Demonstration editor\n\nProvide a visual editor for:\n\n- Demonstration metadata.\n- Initial configuration.\n- Sequence steps.\n- Camera keyframes.\n- Visualization states.\n- Timeline events.\n- Presenter notes.\n- Recording configuration.\n\n## 9.2 Reusable components\n\nSupport reusable:\n\n- Camera sequences.\n- Visualization presets.\n- Presentation sequences.\n- Annotation sets.\n- Recording profiles.\n- Scientific data displays.\n\n## 9.3 Demonstration validation\n\nBefore execution, validate:\n\n- Required physics engines.\n- Required datasets.\n- Geometry references.\n- Visualization references.\n- Step dependencies.\n- Camera paths.\n- Recording configuration.\n- Output locations.\n\nReport missing capabilities clearly.\n\n## 9.4 Demonstration versioning\n\nSupport versioned demonstration profiles.\n\nPreserve compatibility with older profiles.\n\nProvide migration procedures when schemas change.\n\n## 9.5 Import and export\n\nAllow demonstration packages to be exported and imported.\n\nA package should include, where appropriate:\n\n- Demonstration definition.\n- Configuration.\n- Geometry.\n- Material references.\n- Required datasets.\n- Visualization presets.\n- Camera paths.\n- Narration.\n- Documentation.\n- Asset manifest.\n\nRespect licensing and data provenance.\n\nDo not include proprietary or user-private source data without explicit authorization.\n\n---\n\n# PART X \u2014 EXPAND THE DEMONSTRATION CATALOG\n\nPreserve demonstrations A\u2013H.\n\nAudit them against the new visualization system.\n\nUpdate them where appropriate without changing their scientific objectives.\n\nThe existing catalog is:\n\nA. Resonant overview.\n\nB. Acoustic focusing.\n\nC. Passive acoustic focusing.\n\nD. Mechanical resonance.\n\nE. RF antenna engineering.\n\nF. Inverse design.\n\nG. Experimental correlation.\n\nH. Python automation.\n\nDemo G is currently partial. Its synthetic measurement data can now support a more complete laboratory calibration and independent validation sequence.\n\nImplement this where the available laboratory capabilities support it.\n\nNever use the calibration dataset as its own independent validation dataset.\n\n## 10.1 New demonstration I \u2014 The Electric Bell\n\n<badge color=\"success\">Flagship demonstration</badge>\n\nImplement the foundation for the Electric Bell.\n\nScientific objective:\n\nDemonstrate the conversion of acoustic excitation into electrical output through a mechanical structure and piezoelectric material.\n\nThe intended sequence is:\n\n1. Introduce the bell geometry.\n2. Display the acoustic excitation.\n3. Reveal the acoustic field.\n4. Show pressure and wave propagation.\n5. Display mechanical response.\n6. Reveal the resonant behavior.\n7. Focus on the piezoelectric cantilever or structure.\n8. Show mechanical deformation.\n9. Display electromechanical coupling.\n10. Show electrical output.\n11. Display the energy-accounting pathway.\n12. Compare input, output, stored and dissipated energy.\n13. Present the final numerical results.\n\nUse the most appropriate visualization techniques:\n\n- Volumetric acoustic fields.\n- Wavefronts.\n- Pressure maps.\n- Particle tracers where physically justified.\n- Vector fields.\n- Structural deformation.\n- Electric potential.\n- Electrical output plots.\n- Energy-flow diagrams.\n\nImportant:\n\nThe demonstration must use genuinely implemented physics.\n\nThe current single-mode piezoelectric cantilever model must not be presented as a complete 3D coupled bell simulation.\n\nIf the necessary full coupling is unavailable, implement a scientifically honest demonstration using supported models and explicitly identify the modeled boundaries.\n\n## 10.2 New demonstration J \u2014 Energy-Focusing Metamaterial\n\nScientific objective:\n\nDemonstrate geometry-driven wave interaction and energy redistribution.\n\nSequence:\n\n1. Show the structure.\n2. Reveal its internal geometry.\n3. Display the material architecture.\n4. Introduce an incoming wave.\n5. Show propagation through the structure.\n6. Reveal focusing and interference.\n7. Compare against a reference geometry.\n8. Display energy distribution.\n9. Explore parameter changes.\n10. Present optimization or comparison results where supported.\n\nUse:\n\n- Volumetric fields.\n- Isosurfaces.\n- Wavefronts.\n- Particle tracers where appropriate.\n- Streamlines where the underlying vector field supports them.\n- Cross-sections.\n- Density maps.\n- Energy-density visualizations.\n\nDo not describe ordinary geometric focusing as metamaterial behavior unless the structure and physics actually justify that classification.\n\n## 10.3 New demonstration K \u2014 Architected Matter\n\nScientific objective:\n\nShow how internal material organization affects physical behavior.\n\nSequence:\n\n1. Introduce the material.\n2. Reveal its regions and layers.\n3. Display interface properties.\n4. Reveal graded material fields.\n5. Show the physical model.\n6. Display structural response.\n7. Display thermal response.\n8. Highlight stress concentrations.\n9. Explore manufacturing constraints.\n10. Compare alternative architectures.\n\nUse:\n\n- 3D material visualization.\n- Layer boundaries.\n- Tensor glyphs.\n- Stress and strain.\n- Thermal fields.\n- Interface visualization.\n- Deformation.\n- Manufacturing feasibility displays.\n\n## 10.4 New demonstration L \u2014 From Experiment to Model\n\nScientific objective:\n\nShow the experimental laboratory workflow.\n\nSequence:\n\n1. Import a measurement file.\n2. Display its import report.\n3. Visualize measured data.\n4. Compare against a physical model.\n5. Calibrate supported parameters.\n6. Display parameter identifiability.\n7. Validate using independent measurements.\n8. Show residuals.\n9. Apply calibration as a new material revision.\n10. Preserve the original record.\n\nUse actual laboratory capabilities and data.\n\nClearly identify synthetic examples.\n\n## 10.5 New demonstration M \u2014 The Energy Ledger\n\nScientific objective:\n\nMake energy transformations understandable.\n\nSequence:\n\n1. Introduce a physical system.\n2. Identify energy inputs.\n3. Display stored energy.\n4. Reveal energy transfer.\n5. Show conversion mechanisms.\n6. Display dissipative processes.\n7. Reveal the system energy ledger.\n8. Compare input and output.\n9. Examine conservation residuals.\n\nUse:\n\n- Spatial energy-density maps.\n- Energy flux vectors.\n- Animated flow.\n- Sankey diagrams.\n- Numerical energy panels.\n\n## 10.6 New demonstration N \u2014 Resonant Pendulum\n\nScientific objective:\n\nDemonstrate coupled dynamic systems.\n\nSequence:\n\n1. Introduce the geometry.\n2. Show the initial state.\n3. Apply excitation.\n4. Display motion.\n5. Reveal coupled response.\n6. Show energy transfer.\n7. Explore resonance.\n8. Display phase-space trajectories.\n9. Introduce damping.\n10. Show energy dissipation.\n\nUse:\n\n- Animated geometry.\n- Particle or marker trajectories.\n- Phase-space plots.\n- Time-series plots.\n- Energy accounting.\n- Camera choreography.\n\nOnly claim coupled behavior actually represented by the implemented model.\n\n---\n\n# PART XI \u2014 COVERAGE TRACKING\n\nThe previous coverage report identified 21 of 38 listed features without demonstrations.\n\nImplement a persistent demonstration coverage system.\n\n## 11.1 Coverage model\n\nEach major application capability must be associated with:\n\n- Demonstration identifier.\n- Demonstration status.\n- Relevant scientific objective.\n- Visualization techniques used.\n- Verification status.\n- Documentation reference.\n\n## 11.2 Coverage categories\n\nDistinguish:\n\n- Demonstrated.\n- Partially demonstrated.\n- Demonstration prepared.\n- Not demonstrated.\n- Not currently supported.\n\n## 11.3 Coverage report\n\nGenerate an updated coverage report.\n\nInclude:\n\n- Existing features.\n- New features.\n- Demonstration references.\n- Screenshot availability.\n- Scientific verification status.\n\nDo not claim that a feature is demonstrated simply because its panel is visible in a screenshot.\n\n## 11.4 Screenshot coverage\n\nExpand help documentation and the demonstration catalog.\n\nGenerate genuine application screenshots for new major features.\n\nAim to provide at least one useful screenshot for every major user-facing capability.\n\n---\n\n# PART XII \u2014 DEMONSTRATION ASSETS AND DOCUMENTATION\n\nImplement an organized demonstration asset structure.\n\nSupport:\n\n- Thumbnails.\n- Preview images.\n- Screenshots.\n- Camera sequences.\n- Narration.\n- Captions.\n- Exported videos.\n- Scientific result summaries.\n\nEvery asset must have identifiable provenance.\n\nProvide a demonstration catalog with:\n\n- Name.\n- Scientific objective.\n- Duration.\n- Required capabilities.\n- Preview image.\n- Available visualization techniques.\n- Execution instructions.\n- Limitations.\n\nUpdate DEMO_CATALOG.md and docs/demos/.\n\n---\n\n# PART XIII \u2014 VIDEO EXPORT AND PRESENTATION PACKAGES\n\nEach completed recording should be accompanied by a machine-readable manifest.\n\nInclude:\n\n- Demonstration ID.\n- Demonstration version.\n- Application version.\n- Solver versions.\n- Simulation configuration.\n- Dataset references.\n- Visualization configuration.\n- Camera sequence.\n- Output resolution.\n- Frame rate.\n- Duration.\n- Recording date.\n- Data provenance.\n- Scientific limitations.\n\nSupport export of a complete presentation package containing:\n\n- Video.\n- Captions.\n- Thumbnail.\n- Demonstration manifest.\n- Scientific result summary.\n- Relevant screenshots.\n- Presenter notes.\n- Reproduction instructions.\n\nEnsure video exports are independent of the live application session once completed.\n\n---\n\n# PART XIV \u2014 TESTING\n\nExpand existing Demo Studio tests.\n\nDo not discard or weaken current tests.\n\n## 14.1 Existing demonstrations\n\nRun every existing demonstration from a clean application state.\n\nVerify:\n\n- Initialization.\n- Execution.\n- Step progression.\n- Screenshots.\n- Manifest generation.\n- Stop and restart.\n- Failure handling.\n- Presenter mode.\n\n## 14.2 New demonstrations\n\nTest every new demonstration.\n\nVerify that each required physical calculation actually runs.\n\nVerify that visualization states reference valid data.\n\nVerify that presentation steps do not advance prematurely.\n\n## 14.3 Camera testing\n\nTest:\n\n- Keyframe interpolation.\n- Camera paths.\n- Transitions.\n- Bookmarks.\n- Focus targets.\n- Clipping.\n- Camera restoration.\n\n## 14.4 Recording testing\n\nTest:\n\n- Recording initialization.\n- Frame scheduling.\n- Simulation-time synchronization.\n- Frame capture.\n- Encoding.\n- Audio synchronization.\n- Cancellation.\n- Recovery.\n- Output validation.\n\nInspect exported video files for:\n\n- Correct duration.\n- Correct resolution.\n- Correct frame rate.\n- Valid encoding.\n- Correct synchronization.\n- Missing or duplicated frames.\n- Rendering artifacts.\n\n## 14.5 Reproducibility\n\nRun selected demonstrations twice from identical configurations.\n\nCompare:\n\n- Scientific outputs.\n- Numerical results.\n- Frame timing.\n- Camera positions.\n- Visualization configuration.\n- Export manifests.\n\nDistinguish acceptable rendering variation from actual scientific differences.\n\n## 14.6 Performance\n\nBenchmark:\n\n- Interactive demonstration execution.\n- Unattended execution.\n- High-resolution recording.\n- Multiple visualization layers.\n- Long recordings.\n- Memory usage.\n- Rendering throughput.\n- Encoding throughput.\n\nDocument tested hardware.\n\n---\n\n# PART XV \u2014 IMPLEMENTATION STRATEGY\n\nUse the existing request-management framework.\n\nThis is a substantial milestone and should be broken into coherent implementation requests.\n\nSuggested order:\n\n1. Demo Studio architecture audit.\n2. Expanded demonstration profile schema.\n3. Demonstration state and execution improvements.\n4. Camera choreography engine.\n5. Presentation timeline and sequencing.\n6. Visualization choreography.\n7. Scientific animation synchronization.\n8. Native recording architecture.\n9. Frame scheduler and deterministic capture.\n10. Video encoding and export.\n11. Audio and narration.\n12. Demonstration authoring GUI.\n13. Reusable presentation components.\n14. Demonstration package import/export.\n15. Upgrade demos A\u2013H.\n16. Implement demonstration I \u2014 Electric Bell.\n17. Implement demonstration J \u2014 Energy-Focusing Metamaterial.\n18. Implement demonstration K \u2014 Architected Matter.\n19. Implement demonstration L \u2014 From Experiment to Model.\n20. Implement demonstration M \u2014 The Energy Ledger.\n21. Implement demonstration N \u2014 Resonant Pendulum.\n22. Coverage tracking.\n23. Documentation and assets.\n24. Full regression testing.\n\nParallelize where appropriate.\n\nEstablish clear ownership of the shared demonstration schema and timeline architecture.\n\nDo not allow multiple agents to independently modify the same execution engine.\n\nIntegrate continuously.\n\n---\n\n# PART XVI \u2014 ENGINEERING GOVERNANCE\n\nEvery completed request must pass the appropriate T2 verification tier:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Completion gate.\n\nPreserve all existing tests.\n\nCommit and push completed work according to project conventions.\n\nDo not leave untracked implementation changes.\n\nUpdate:\n\n- IMPLEMENTATION_STATUS.md.\n- DEMO_CATALOG.md.\n- Architecture documentation.\n- Demo documentation.\n- ADR records.\n- WORK records.\n- VER evidence.\n\nRecord all external dependencies and packaging implications.\n\n---\n\n# FINAL ACCEPTANCE CRITERIA\n\nMilestone 29 is complete when:\n\n1. The existing Demo Studio has been extended rather than replaced.\n2. All existing demos A\u2013H remain functional.\n3. Demonstration profiles support the expanded scientific and presentation operations.\n4. Camera choreography is operational.\n5. A presentation timeline is operational.\n6. Visualization sequencing works with Milestone 28.\n7. Time-dependent visualizations remain synchronized.\n8. Native video recording is operational.\n9. Simulation-time-based recording is supported.\n10. Video export produces valid output.\n11. Audio and narration support is operational or its remaining limitations are documented.\n12. Demonstration authoring and configuration are supported.\n13. Demonstration packages can be exported and imported.\n14. The new demonstrations I\u2013N are implemented to the extent supported by actual physics capabilities.\n15. Experimental calibration and independent validation are demonstrated correctly.\n16. The coverage report is updated.\n17. Screenshot and demonstration asset coverage is improved.\n18. Recording manifests preserve scientific provenance.\n19. All demonstration tests pass.\n20. Performance and reproducibility are documented.\n\nFor every demonstration, distinguish:\n\n- Fully implemented.\n- Implemented with scientific limitations.\n- Prepared but dependent on another milestone.\n- Not implemented.\n\nDo not use visual presentation to conceal missing scientific functionality.\n\n---\n\n# THE ULTIMATE OBJECTIVE\n\nRESONANT should be able to take a complicated physical engineering problem and turn it into a coherent scientific presentation.\n\nA viewer should be able to watch a demonstration and understand:\n\n- What physical system is being studied.\n- What excitation is being applied.\n- What physical phenomena occur.\n- How energy moves through the system.\n- How geometry influences behavior.\n- How materials respond.\n- What the numerical results mean.\n- How the model has been validated.\n- What limitations remain.\n\nA researcher should be able to reproduce the demonstration and inspect its underlying numerical results.\n\nAn engineer should be able to use the demonstration as an interactive exploration tool.\n\nA presenter should be able to produce a polished video without manually operating the application throughout the recording.\n\n**We are not building a movie generator that happens to display engineering graphics. We are building a scientific presentation system that can turn genuine engineering computation into compelling visual communication.**\n\nThe scientific truth must remain intact from the simulation engine all the way through the final exported video.",
+  "file": "requests/inbox/2026-11-28-prompt-29-demo-studio-evolutio-req-chat-20261128-033.md",
+  "attachments": [],
+  "context": "User: 'add this as a ticket - process in order' (sent while REQ-CHAT-20261128-002 was in progress, after Prompt 28 was queued). Queued after Prompt 28 (REQ-CHAT-20261128-012..032). Processed as the prompt's 24 implementation steps, each its own request; this one carries the full statement and step 1 (the Demo Studio audit). Overlap: Prompt 27's phase 10 (REQ-CHAT-20261128-011) prepares the bell, metamaterial and pendulum scenarios' physics and projects; Prompt 28 step 19 (REQ-CHAT-20261128-030) connects Demo Studio to the visualization engine; this milestone builds the presentation and recording on both, without redoing them.",
+  "text_sha256": "fa28e38193ff1e4c1734c4b83947374ae9a13ddb1b1ab558446d8e47736585ec",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend, Milestone, create, make it possible",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone builds directly upon:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The unified scientific visualization engine developed in Milestone 28."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The geometry and optimization systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend it into a professional presentation and recording system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make it possible to create sophisticated, repeatable, scientifically accurate demonstrations that can be:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "make it possible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make it possible to create sophisticated, repeatable, scientifically accurate demonstrations that can be:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make it possible to create sophisticated, repeatable, scientifically accurate demonstrations that can be:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The final result should support both rigorous engineering demonstrations and cinematic scientific storytelling."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must show",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**The demonstration system must show actual application functionality and actual simulation results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an implementation gap report."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Which visualization capabilities are available."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Preserve all functioning capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Learning objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Required physics capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement explicit demonstration states:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each demonstration step must support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow controlled restart."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a professional camera choreography subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make scientific demonstrations visually engaging without compromising spatial accuracy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Focus on field feature."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement keyframe-based camera control."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each keyframe should support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support interpolation between keyframes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow camera movement around structures while maintaining a specified focal target."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow saved camera positions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Bookmarks should be reusable across demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create unintended extreme zoom."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce disorienting transitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide configurable clipping and framing controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide configurable clipping and framing controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Develop",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Develop a presentation sequence editor."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a timeline containing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 6,
+        "body": 140
+      },
+      "BUG": {
+        "head": 0,
+        "body": 17
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 10
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 3,
+        "body": 46
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 21
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 10
+      }
+    },
+    "evidence_total": 256,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000182"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:49:45.127764+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000182",
+        "at": "2026-12-01T00:49:44.238195+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "test_runs": [
+          "20261130T194842-374368"
+        ]
+      }
+    ]
+  }
+}

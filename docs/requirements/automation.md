@@ -573,3 +573,21 @@ frame.
   Every file is a copy, so the package needs neither the run folder nor the
   application. (REQ-CHAT-20261128-042, ADR-000280)
 *Verification:* `DemoRecording.TheEncoderSettingsReachFfmpegAndAreChecked`, `TheEncodersProgressIsReadFromItsOwnLines`, `TheRecordingProfilesAreValidAndSayWhatTheyAreFor`, `APresentationPackageSaysWhatTheRecordingIsWithoutTheApplication`; `DemoWalkthroughTest.ARecordingProfileMakesTheVideoItIsCheckedAndThePackageStandsAlone`, `DemoStudioRecordsWithAProfileAndSaysHowItWent`; the validation table in `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
+
+### RES-DEMO-021 — Demo Studio evolution: the audit, one owner of the engine
+
+Before Demo Studio is extended into a presentation and video-production system
+(Prompt 29), the existing system is audited and the result kept in
+`docs/demos/DEMO_STUDIO_GAP_REPORT.md`: what works, what needs modification,
+what is reused, what is missing, the visualization capabilities available, the
+demonstration concepts that depend on physics not implemented, and the external
+tools. The existing system is extended, never replaced: every bundled
+demonstration keeps running and its tests are never weakened. The
+demonstration schema, the execution engine (`DemoController`) and the timeline
+are changed by one track at a time, in the order of the milestone's steps;
+other demonstrations use the documented step actions and their own
+controllers. A demonstration concept is implemented only to the extent the
+physics behind it exists, with the boundary stated. (REQ-CHAT-20261128-033,
+ADR-000296)
+*Verification:* the gap report against the sources and tests it names
+(documentation review), `scripts/doc_integrity.py`.

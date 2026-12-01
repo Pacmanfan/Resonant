@@ -1,0 +1,46 @@
+{
+ "work": "WORK-000169",
+ "runs": [
+  {
+   "at": "2026-12-01T00:41:47.475080+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000169",
+   "request": "2026-11-28-14-experimental-validation-int-req-chat-20261128-120.md",
+   "request_id": "REQ-CHAT-20261128-120",
+   "request_fingerprint": "6c357f7d1dc3fe94194d0425f288cdd67b2aceecd3faaf0b44027af6d6eefc36",
+   "request_code_paths": [
+    "examples/conversion/data/harvester-voltage-run1.csv",
+    "examples/conversion/data/harvester-voltage-run2.csv",
+    "examples/conversion/energy-harvester.resonant",
+    "src/app/EnergyHarvesterController.cpp",
+    "src/app/EnergyHarvesterController.h",
+    "src/app/EnergyHarvesterPanel.cpp",
+    "src/app/EnergyHarvesterPanel.h",
+    "src/app/MainWindow.cpp",
+    "src/app/forms/EnergyHarvesterPanel.ui",
+    "src/core/coupling/HarvesterLaboratory.cpp",
+    "src/core/coupling/HarvesterLaboratory.h",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/services/LaboratoryServices.cpp",
+    "tests/app/test_energy_harvester_panel.cpp",
+    "tests/core/test_harvester_laboratory.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T192548-183083"
+   ],
+   "evidence": [
+    "VER-000171"
+   ],
+   "head": "d6a25ff79742b7916c1eaad9e9402cc000b8203e",
+   "agent_id": "agent-dev-20261128230417-d19bcd",
+   "fails": [],
+   "warns": [
+    "28 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -27,6 +27,7 @@
 #include "resonant/v1/adaptive/adaptive_service.pb.h"
 #include "resonant/v1/computing/physical_computing_service.pb.h"
 #include "resonant/v1/electricbell/electric_bell_service.pb.h"
+#include "resonant/v1/programmable/programmable_service.pb.h"
 #include "resonant/v1/harvester/energy_harvester_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
@@ -2862,6 +2863,81 @@ void Dispatcher::registerAutomation()
                 return m.error();
             harvesterChanged(out.mutable_header(), out.mutable_changes(), m.value());
             return std::nullopt;
+        });
+
+    // Programmable structures (REQ-CHAT-20261128-140, RES-PGM-040).
+    const auto programmableChanged = [](v1::ResponseHeader* header, v1::ChangeSummary* changes, const services::Mutation& m) {
+        detail::mutated(header, m);
+        toProto(m.changes, changes);
+    };
+    unary<v1::GetProgrammableCatalogRequest, v1::GetProgrammableCatalogResponse>(
+        "ProgrammableStructureService", "GetProgrammableCatalog", Permission::Read, false, true,
+        [this](const v1::GetProgrammableCatalogRequest&, v1::GetProgrammableCatalogResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().programmable.catalog(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::ListProgrammableStructuresRequest, v1::ListProgrammableStructuresResponse>(
+        "ProgrammableStructureService", "ListProgrammableStructures", Permission::Read, false, true,
+        [this](const v1::ListProgrammableStructuresRequest&, v1::ListProgrammableStructuresResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().programmable.structures(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_workspace());
+        });
+    unary<v1::EvaluateProgrammableRequest, v1::EvaluateProgrammableResponse>(
+        "ProgrammableStructureService", "EvaluateProgrammable", Permission::Read, false, true,
+        [this](const v1::EvaluateProgrammableRequest& in, v1::EvaluateProgrammableResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().programmable.evaluate(c, jsonOf(in.evaluation()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::SetProgrammableStructureRequest, v1::SetProgrammableStructureResponse>(
+        "ProgrammableStructureService", "SetProgrammableStructure", Permission::Modify, true, false,
+        [this, programmableChanged](const v1::SetProgrammableStructureRequest& in, v1::SetProgrammableStructureResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().programmable.setStructure(c, jsonOf(in.structure()));
+            if (!m)
+                return m.error();
+            programmableChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteProgrammableStructureRequest, v1::DeleteProgrammableStructureResponse>(
+        "ProgrammableStructureService", "DeleteProgrammableStructure", Permission::Modify, true, false,
+        [this, programmableChanged](const v1::DeleteProgrammableStructureRequest& in, v1::DeleteProgrammableStructureResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().programmable.deleteStructure(c, in.structure_id());
+            if (!m)
+                return m.error();
+            programmableChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::EditProgrammableStructureRequest, v1::EditProgrammableStructureResponse>(
+        "ProgrammableStructureService", "EditProgrammableStructure", Permission::Modify, true, false,
+        [this, programmableChanged](const v1::EditProgrammableStructureRequest& in, v1::EditProgrammableStructureResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().programmable.edit(c, jsonOf(in.edit()));
+            if (!m)
+                return m.error();
+            programmableChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::ConfigureProgrammableStructureRequest, v1::ConfigureProgrammableStructureResponse>(
+        "ProgrammableStructureService", "ConfigureProgrammableStructure", Permission::Modify, true, false,
+        [this, programmableChanged](const v1::ConfigureProgrammableStructureRequest& in, v1::ConfigureProgrammableStructureResponse& out,
+                                    const CallContext& c) -> Failure {
+            auto m = session_.services().programmable.configure(c, jsonOf(in.configuration()));
+            if (!m)
+                return m.error();
+            programmableChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::PerformProgrammableTransitionRequest, v1::PerformProgrammableTransitionResponse>(
+        "ProgrammableStructureService", "PerformProgrammableTransition", Permission::Modify, true, false,
+        [this](const v1::PerformProgrammableTransitionRequest& in, v1::PerformProgrammableTransitionResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().programmable.transition(c, jsonOf(in.transition()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
         });
 
     // Adaptive-system studies (REQ-CHAT-20261128-123, RES-ADS-006).

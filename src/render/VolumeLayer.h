@@ -110,6 +110,9 @@ public:
     // (every n-th sample), stated in notes().
     Status setDataset(std::shared_ptr<const visualization::FieldDataset> dataset, std::size_t frame = 0);
     const std::vector<std::string>& notes() const { return notes_; }
+    // The most samples a volume may hold (REQ-CHAT-20261128-028; 0: no budget beyond the GPU's texture
+    // limit); a larger dataset is sampled every n-th voxel on all axes and notes() says so.
+    void setVoxelBudget(std::size_t voxels) { voxelBudget_ = voxels; }
     // GPU memory the layer's textures hold (bytes).
     std::size_t gpuBytes() const;
     void setMaterial(const MaterialGrid& material);
@@ -150,6 +153,7 @@ private:
     std::shared_ptr<const visualization::FieldDataset> dataset_;
     std::shared_ptr<const std::vector<float>> converted_;  // the dataset's values as float when they are not packed float
     std::vector<std::string> notes_;
+    std::size_t voxelBudget_ = 0;
     int maxTextureSize_ = 2048;
     bool nearest_ = false;  // the dataset's values are nearest-sample (voxels): no trilinear filtering
     GLuint vertexArray_ = 0, vertexBuffer_ = 0;

@@ -104,7 +104,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-26-prompt-16-resonant-self-contai-req-chat-20261126-013.md",
@@ -181,7 +181,7 @@
    "seconds": 61.29,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/35-4069645/001/output.log",
+   "log": "tmp/tr/35-4069645/001/output.log",
    "cases": [
     "PASS 0.676 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "PASS 0.500 AcceleratedYee/CudaMatchesTheCpuReference",

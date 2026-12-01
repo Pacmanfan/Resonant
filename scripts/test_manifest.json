@@ -118,6 +118,23 @@
       "scripts/invariant_check.py"
      ],
      "expected_seconds": 3
+    },
+    "repository": {
+     "tiers": [
+      "t0"
+     ],
+     "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "scripts.tests.test_workers.Identity",
+      "scripts.tests.test_root_readme.RootReadme",
+      "scripts.tests.test_run_tests.ManifestTest",
+      "scripts.tests.test_drift_id_collisions.HistoricalCollisionTests.test_a_repository_historical_collisions_are_accepted",
+      "scripts.tests.test_doc_integrity_scope.DocIntegrityScope.test_this_repository_never_reports_node_modules_or_scratch",
+      "scripts.tests.test_devsys_tooling.NoShellNeeded.test_registered_commands_use_the_running_interpreter_and_no_shell"
+     ],
+     "expected_seconds": 15
     }
    }
   },

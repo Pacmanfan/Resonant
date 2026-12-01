@@ -1,0 +1,281 @@
+{
+  "request_id": "REQ-CHAT-20261128-140",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:36-05:00",
+  "created_utc": "2026-11-28T16:53:36+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 16. Scientific visualization\n\nIntegrate fully with the Universal Scientific Visualization Engine.\n\nDo not create a separate rendering architecture.\n\nThe user must be able to inspect both the current physical configuration and the process of changing between configurations.\n\nProvide:\n\n**Geometry**\n- Current configuration.\n- Previous configuration.\n- Target configuration.\n- Intermediate geometry.\n- Joint motion.\n- Component displacement.\n- Collision and clearance visualization.\n\n**Connectivity**\n- Active connections.\n- Disabled connections.\n- Coupling strength where calculated.\n- Connectivity graph.\n- Topology changes.\n\n**Mechanical response**\n- Deformation.\n- Stress.\n- Strain.\n- Mode shapes.\n- Natural frequencies.\n- Energy distribution.\n\n**Wave behavior**\n- Acoustic pressure.\n- Particle velocity.\n- Acoustic intensity.\n- Wave propagation.\n- Transmission and reflection.\n- Focusing.\n- Localization.\n- Dispersion and bandgaps where supported.\n\n**Control and actuation**\n- Actuator commands.\n- Actuator positions.\n- Transition progress.\n- Sensor readings.\n- Controller state.\n- Configuration state.\n\n**Energy accounting**\n- Transition energy.\n- Stored energy.\n- Dissipation.\n- Useful output.\n- Net energy.\n\n## 16.1 Configuration comparison\n\nProvide a synchronized comparison view.\n\nAllow the user to compare two or more configurations of the same physical design.\n\nDisplay:\n\n- Geometry differences.\n- Connectivity differences.\n- Material-state differences.\n- Resonance changes.\n- Wave-field changes.\n- Structural performance.\n- Energy performance.\n\n## 16.2 Transition playback\n\nProvide simulation-time-based playback of reconfiguration.\n\nThe visual representation must follow the actual modeled transition.\n\nDo not interpolate geometry merely to make a transition look smooth if that interpolation does not correspond to the physical mechanism.\n\nClearly distinguish a visual transition preview from a physically simulated transition.\n\n---\n\n# 17. Dedicated Programmable Structures workspace\n\nCreate a coherent workspace for designing reconfigurable physical systems.\n\nSuggested sections:\n\n1. **Structure** \u2014 define the base geometry and component architecture.\n2. **Materials** \u2014 assign architected and configuration-dependent materials.\n3. **Connections** \u2014 define joints, links, interfaces, and switchable coupling.\n4. **Configurations** \u2014 define valid physical states.\n5. **Actuation** \u2014 configure physical mechanisms.\n6. **Transitions** \u2014 define and validate transition paths.\n7. **Wave Engineering** \u2014 configure acoustic or mechanical wave behavior.\n8. **Simulation** \u2014 run structural, dynamic, and wave analyses.\n9. **Control** \u2014 configure automated reconfiguration.\n10. **Optimization** \u2014 optimize configuration and transition strategy.\n11. **Manufacturing** \u2014 inspect manufacturability and export geometry.\n12. **Validation** \u2014 compare simulated behavior with experimental measurements.\n\nThe workspace must integrate with existing geometry, materials, simulation, and optimization tools.\n\nAvoid duplicating those tools inside a new application-specific subsystem.\n\nThe workflow should support:\n\n1. Design a base structure.\n2. Define its reconfigurable components.\n3. Define valid configurations.\n4. Specify physical transition mechanisms.\n5. Simulate each configuration.\n6. Simulate transitions where supported.\n7. Compare wave and mechanical behavior.\n8. Optimize the configuration strategy.\n9. Validate against measurements.\n10. Export a reproducible engineering design.\n\n---\n\n# 18. Automation and API integration\n\nExpose programmable structure functionality through the existing service and automation architecture.\n\nProvide appropriate API and MCP operations for:\n\n- Creating programmable structures.\n- Adding components.\n- Defining joints.\n- Defining connections.\n- Creating configurations.\n- Validating configurations.\n- Planning transitions.\n- Simulating transitions.\n- Calculating configuration-dependent properties.\n- Running wave propagation analysis.\n- Comparing configurations.\n- Optimizing configuration sequences.\n- Exporting geometry and results.\n\nAutomation must use the same validation and constraint logic as the GUI.\n\nIt must not be possible to bypass physical constraints simply by calling an API directly.\n\nAll operations must preserve:\n\n- Structure revision.\n- Configuration identifier.\n- Geometry revision.\n- Material revision.\n- Connection topology.\n- Actuator configuration.\n- Solver configuration.\n- Simulation results.\n- Transition history.",
+  "file": "requests/inbox/2026-11-28-16-scientific-visualization-in-req-chat-20261128-140.md",
+  "attachments": [],
+  "context": "Stage 8 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Programmable Structures workspace, visualization and automation. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "046cff5bfc8846f653d3f35d986ccc86c2baee0db7a9e559317ff324a9ad9a85",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate fully with the Universal Scientific Visualization Engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create a separate rendering architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The user must be able to inspect both the current physical configuration and the process of changing between configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a synchronized comparison view."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the user to compare two or more configurations of the same physical design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide simulation-time-based playback of reconfiguration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a coherent workspace for designing reconfigurable physical systems."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "**Optimization**"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "optimize configuration and transition strategy."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "The workspace must integrate with existing geometry, materials, simulation, and optimization tools."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The workspace must integrate with existing geometry, materials, simulation, and optimization tools."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "new application",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Avoid duplicating those tools inside a new application-specific subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The workflow should support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design a base structure."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimize",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimize the configuration strategy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose programmable structure functionality through the existing service and automation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide appropriate API and MCP operations for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating programmable structures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Adding",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Adding components."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating configurations."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimizing",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimizing configuration sequences."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Automation must use the same validation and constraint logic as the GUI."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 17
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 5
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 29,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000154"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:16:02.434619+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000154",
+        "at": "2026-12-01T00:15:43.562703+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "7e88346af1982f6b430e6656fddf7e9ebfc7af8a6eb950df8ac1c014b5cdf270",
+        "test_runs": [
+          "20261130T190142-4067555"
+        ]
+      }
+    ]
+  }
+}

@@ -29,6 +29,8 @@
 #include "EnergyHarvesterPanel.h"
 #include "AdaptiveController.h"
 #include "AdaptivePanel.h"
+#include "ProgrammableController.h"
+#include "ProgrammablePanel.h"
 #include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
 #include "LaboratoryController.h"
@@ -132,6 +134,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui_->menuPanels->addAction(ui_->electricBellDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->energyHarvesterDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->adaptiveDock->toggleViewAction());
+    ui_->menuPanels->addAction(ui_->programmableDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->physicalComputingDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->laboratoryDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->matterDock->toggleViewAction());
@@ -187,6 +190,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectElectricBell();
     connectEnergyHarvester();
     connectAdaptive();
+    connectProgrammable();
     connectPhysicalComputing();
     connectLaboratory();
     connectMatter();
@@ -222,6 +226,7 @@ MainWindow::MainWindow(QWidget* parent)
     tabifyDockWidget(ui_->materialScalesDock, ui_->materialStateDock);
     tabifyDockWidget(ui_->materialStateDock, ui_->accountingDock);
     tabifyDockWidget(ui_->accountingDock, ui_->adaptiveDock);
+    tabifyDockWidget(ui_->accountingDock, ui_->programmableDock);
     tabifyDockWidget(ui_->adaptiveDock, ui_->physicalComputingDock);
     tabifyDockWidget(ui_->accountingDock, ui_->laboratoryDock);
     tabifyDockWidget(ui_->accountingDock, ui_->electricBellDock);
@@ -707,6 +712,17 @@ void MainWindow::connectAdaptive()
     ui_->adaptivePanel->setController(adaptive_);
 }
 
+ProgrammablePanel& MainWindow::programmablePanel()
+{
+    return *ui_->programmablePanel;
+}
+
+void MainWindow::connectProgrammable()
+{
+    programmable_ = new ProgrammableController(controller_, this);
+    ui_->programmablePanel->setController(programmable_);
+}
+
 void MainWindow::connectAccounting()
 {
     accounting_ = new AccountingController(controller_, this);
@@ -750,6 +766,11 @@ void MainWindow::connectEnergyHarvester()
     connect(ui_->energyHarvesterPanel, &EnergyHarvesterPanel::optimizationPanelRequested, this, [this] {
         ui_->optimizationDock->show();
         ui_->optimizationDock->raise();
+    });
+    // Measurements are the laboratory's (REQ-CHAT-20261128-120): the Validation section opens the Laboratory panel.
+    connect(ui_->energyHarvesterPanel, &EnergyHarvesterPanel::laboratoryPanelRequested, this, [this] {
+        ui_->laboratoryDock->show();
+        ui_->laboratoryDock->raise();
     });
     connect(optimization_, &OptimizationController::problemsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);
     connect(optimization_, &OptimizationController::runsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);

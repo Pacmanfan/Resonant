@@ -34,7 +34,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-29-how-should-cmake-be-verified-o-req-chat-20261129-013.md",
@@ -177,7 +177,7 @@
    "seconds": 0.12,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/29-3214919/002/output.log",
+   "log": "tmp/tr/29-3214919/002/output.log",
    "cases": []
   },
   {
@@ -186,7 +186,7 @@
    "seconds": 1.7,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/29-3214919/004/output.log",
+   "log": "tmp/tr/29-3214919/004/output.log",
    "cases": []
   },
   {
@@ -195,7 +195,7 @@
    "seconds": 0.32,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/29-3214919/005/output.log",
+   "log": "tmp/tr/29-3214919/005/output.log",
    "cases": []
   },
   {
@@ -204,7 +204,7 @@
    "seconds": 0.12,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/29-3214919/003/output.log",
+   "log": "tmp/tr/29-3214919/003/output.log",
    "cases": []
   },
   {
@@ -213,7 +213,7 @@
    "seconds": 266.69,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/29-3214919/001/output.log",
+   "log": "tmp/tr/29-3214919/001/output.log",
    "cases": []
   },
   {

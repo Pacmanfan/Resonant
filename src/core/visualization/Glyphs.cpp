@@ -1,6 +1,7 @@
 #include "visualization/Glyphs.h"
 
 #include "visualization/FieldSampling.h"
+#include "visualization/Performance.h"
 
 #include <algorithm>
 #include <cmath>
@@ -218,6 +219,21 @@ Result<GlyphSet> vectorGlyphs(const FieldDataset& d, std::size_t frame, const Gl
     if (zero > 0 && zero == samples.size())
         set.notes.push_back("the field is zero everywhere sampled");
     return set;
+}
+
+GlyphSet decimateGlyphs(const GlyphSet& glyphs, std::size_t budget)
+{
+    const Decimation d = decimate(glyphs.glyphs.size(), budget, "glyph");
+    if (d.stride == 1)
+        return glyphs;
+    GlyphSet out = glyphs;
+    out.glyphs.clear();
+    out.glyphs.reserve(d.kept);
+    for (std::size_t i = 0; i < glyphs.glyphs.size(); i += d.stride)
+        out.glyphs.push_back(glyphs.glyphs[i]);
+    out.leftOut += glyphs.glyphs.size() - out.glyphs.size();
+    out.notes.push_back(d.notice);
+    return out;
 }
 
 }  // namespace resonant::visualization
