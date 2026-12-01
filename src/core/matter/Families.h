@@ -108,6 +108,11 @@ struct FamilyInstance {
 };
 Result<std::vector<std::uint8_t>> voxelize(const std::vector<FamilyInstance>& instances, int n);
 
+// The solid fraction of each voxel of the cell (x fastest), from sub^3 low-discrepancy points inside it: a
+// voxel cut by a strut or a wall is partly solid. With these, a property of the cell changes
+// continuously with a dimension instead of in steps of one voxel (REQ-CHAT-20261128-105).
+Result<std::vector<double>> voxelSolidFractions(const std::vector<FamilyInstance>& instances, int n, int sub = 3);
+
 // The cell as the specification of a multiscale voxel RVE (generator "voxels",
 // periodic), with the names of its two phases. The cell size is that of the first
 // instance.

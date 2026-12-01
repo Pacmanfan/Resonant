@@ -942,3 +942,40 @@ valid geometry alone is never reported feasible. Supports that the process
 allows but whose removal from inside a feature is not assessed leave the
 question not assessed.
 *Verification:* `MatterManufacturability.StrutDirectionsAgainstTheBuildDirection` (the families' strut inclinations in closed form), `-AValidLatticeIsFeasibleOnlyWhenEveryQuestionIsAnswered`, `-InvalidReferenceGeometriesAreViolations`, `-ToolAccessAndTheLayerCheckAreInTheSameReport`; `MatterServices.TheManufacturabilityReportAndTheProcessState`.
+
+### RES-FAM-050 — Architecture as a design variable, manufacturing-aware
+
+The optimizer's architecture adapter (RES-FAM-014, -023) takes the internal
+geometry as design variables:
+- a feature's dimensions: cell size, strut diameter, wall thickness, radius;
+- the solid fraction of a feature of a family, which sets its strut diameter
+  or wall thickness through the family's geometry;
+- the unit-cell topology: the family, among stated choices;
+- the volume fraction of one of a region's two constituents;
+beside layer thicknesses, orientations, material choices, interface
+parameters and a field's grading exponent.
+
+Its quantities for a cell are the solid fraction (from the family's geometry),
+the effective density, and engineering constants and conductivities of the
+effective tensors, homogenized on a voxel model in which voxels cut by a
+surface are partly filled. A property then follows a dimension continuously;
+with whole voxels it would change in steps of one voxel and a search would
+stall. The evaluation says when the voxel model does not resolve the feature:
+its values then rank designs and are not converged.
+
+The manufacturing quantities come from the manufacturability report of the
+internal geometry and the layers together (RES-FAM-049): the violated answers,
+the questions not assessed, and feasibility. The violations are required of
+every problem by default, as before. Valid geometry is not thereby feasible.
+
+An inverse design is a problem of this adapter: a target on an effective
+property as a constraint, and the least material as the objective. Its result
+is a prediction of the search that was run, not a validated design and not a
+global optimum; every evaluation says so. The tolerance a process states for a
+dimension gives the uncertain dimensions of a robust run: uniform within the
+dimensional tolerance, or normal with the repeatability. A process that states
+neither gives none.
+
+Not design variables here: the placement of defects, and the topology of a
+cell beyond the choice of a family.
+*Verification:* `MatterCellDesign.TheInternalGeometryIsADesignVariableAndItsCellAQuantity`, `-TheSolidFractionAndTheTopologyAreVariablesToo`, `-AnInverseDesignMeetsItsTargetWithTheLeastMaterialAndIsCheckedByADirectSearch` (the optimizer's design against a bisection on the same model), `-TheProcessToleranceGivesTheUncertainDimensionsOfARobustRun`; `MatterOptimization.*` (unchanged).

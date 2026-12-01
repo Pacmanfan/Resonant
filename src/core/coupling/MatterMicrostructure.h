@@ -50,6 +50,10 @@ Result<nlohmann::json> explicitMicrostructure(const matter::Architecture& archit
 //                          tensor, its symmetry, engineering constants, density, waves)
 //   "property": "thermal"  the effective conductivity tensor by the potential homogenization,
 //                          with "voidConductivity" for an empty phase
+// "partialVolumes": true (a feature of a family, REQ-CHAT-20261128-105): voxels cut by a strut
+// or a wall are partly filled, in thirty-two levels, and carry the solid's property times their
+// share. The property then changes continuously with a dimension instead of in steps of one
+// voxel, which a design search needs; the resolution report stays that of the plain voxels.
 // The result is marked "homogenized" and carries the resolution of the model it came from
 // and, for a feature of a family, the family's own relation beside the computed value.
 Result<nlohmann::json> homogenizeMicrostructure(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);

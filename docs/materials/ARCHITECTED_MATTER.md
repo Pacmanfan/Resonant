@@ -514,6 +514,49 @@ whatever surrounds it; the gap closes as the count grows.
 See also [MANUFACTURING_AWARENESS.md](MANUFACTURING_AWARENESS.md): process descriptions,
 the manufacturability report and the process-induced state (REQ-CHAT-20261128-103, -104).
 
+## Architecture as a design variable (REQ-CHAT-20261128-105)
+
+The optimizer's `matter` adapter designs the internal geometry
+(`coupling/MatterAdapter`, RES-FAM-050).
+
+| Variable | Binding |
+|---|---|
+| a feature's cell size, strut diameter, wall thickness, radius | `matter/feature/<id>/dimension/<key>` |
+| the solid fraction of a feature of a family | `matter/feature/<id>/relativeDensity` |
+| the unit-cell topology (the family, among stated choices) | `matter/feature/<id>/family` |
+| the fraction of one of a region's two constituents | `matter/region/<id>/fraction/<constituent>` |
+| layer thickness, angle, electrode coverage; material; interface parameters; grading exponent | as before |
+
+| Quantity | From |
+|---|---|
+| `cell.<feature>.relativeDensity` | the family's geometry (exact closed form, or counted) |
+| `cell.<feature>.E1`, `.E2`, `.E3`, `.G12`, `.density` | the elastic homogenization of the voxelized cell |
+| `cell.<feature>.k11`, `.k22`, `.k33` | the potential homogenization of the same cell |
+| `manufacturing.violations`, `.unassessed`, `.feasible` | the manufacturability report of the internal geometry and the layers |
+| the stack analyses' metrics | as before |
+
+- **Partly filled voxels.** In a design search the cell is homogenized with
+  the voxels cut by a strut or a wall partly filled, in 32 levels. A property
+  then follows a dimension continuously. With whole voxels it changes in steps
+  of one voxel, and a search stalls on the plateaus.
+- **Not converged, and said so.** At the coarse resolution a search can
+  afford, the cell's values rank designs; the evaluation warns when the voxel
+  model does not resolve the feature. A design is confirmed by the
+  `homogenize` and `microstructure` evaluations at a resolution that does.
+- **Manufacturing** is required of every problem (mode `constrain`), now
+  including the internal geometry: a strut below the process minimum is a
+  violation. Questions the process descriptions do not answer are counted,
+  and a design with any is not feasible.
+- **Inverse design.** A target on an effective property is a constraint, the
+  least material the objective: "the lightest cubic cell of 2 GPa along its
+  struts". The result is the prediction of the search that was run. It is not
+  a global optimum and not a validated design.
+- **Robust runs.** The dimensional tolerance a process states makes a
+  feature's strut or wall an uncertain parameter (`featureTolerances`).
+
+Not design variables: the placement of defects, and cell topology beyond the
+choice of a family.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

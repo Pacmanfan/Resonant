@@ -357,6 +357,53 @@ Result<std::vector<std::uint8_t>> voxelize(const std::vector<FamilyInstance>& in
     return out;
 }
 
+Result<std::vector<double>> voxelSolidFractions(const std::vector<FamilyInstance>& instances, int n, int sub)
+{
+    using R = Result<std::vector<double>>;
+    if (instances.empty())
+        return R::failure("no family to voxelize");
+    if (n < 4 || n > 128 || sub < 1 || sub > 6)
+        return R::failure("the voxels per axis lie between 4 and 128, the points per voxel edge between 1 and 6");
+    std::vector<const Family*> fams;
+    for (const auto& instance : instances) {
+        const Family* f = findFamily(instance.family);
+        if (!f)
+            return R::failure("'" + instance.family + "' is not an architectural family");
+        if (f->topology == "implicit")
+            return R::failure("a custom implicit surface is voxelized from its own samples (voxelizeImplicit)");
+        if (auto ok = checkParameters(*f, instance.parameters); !ok)
+            return R::failure(ok.message());
+        fams.push_back(f);
+    }
+    // The points inside a voxel: a low-discrepancy set, the same in every voxel. A regular
+    // sub-grid would line up with struts and walls along the axes and give only sub^2 levels.
+    static const double g = 1.2207440846057596;
+    static const double a1 = 1.0 / g, a2 = 1.0 / (g * g), a3 = 1.0 / (g * g * g);
+    const int count = sub * sub * sub;
+    std::vector<P3> offsets;
+    for (int q = 0; q < count; ++q) {
+        const double x = 0.5 + a1 * q, y = 0.5 + a2 * q, z = 0.5 + a3 * q;
+        offsets.push_back({x - std::floor(x), y - std::floor(y), z - std::floor(z)});
+    }
+    std::vector<double> out(static_cast<size_t>(n) * n * n, 0.0);
+    size_t index = 0;
+    for (int k = 0; k < n; ++k)
+        for (int j = 0; j < n; ++j)
+            for (int i = 0; i < n; ++i, ++index) {
+                int inside = 0;
+                for (const P3& o : offsets) {
+                    const P3 x{(i + o[0]) / n, (j + o[1]) / n, (k + o[2]) / n};
+                    for (size_t f = 0; f < fams.size(); ++f)
+                        if (insideSolid(*fams[f], instances[f].parameters, x)) {
+                            ++inside;
+                            break;
+                        }
+                }
+                out[index] = static_cast<double>(inside) / count;
+            }
+    return out;
+}
+
 Result<json> rveSpecification(const std::vector<FamilyInstance>& instances, int n, const std::string& solidPhase, const std::string& emptyPhase)
 {
     auto voxels = voxelize(instances, n);

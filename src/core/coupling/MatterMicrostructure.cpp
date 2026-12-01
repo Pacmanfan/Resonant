@@ -230,6 +230,23 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         return rows;
     };
 
+    // Partly filled voxels, for a feature of a family: thirty-two levels of solid share.
+    const int levels = 32;
+    std::vector<int> level;  // per voxel, 0 (empty) .. levels (full); empty when not used
+    if (options.value("partialVolumes", false)) {
+        if (!feature || !family)
+            return R::failure("partly filled voxels are those of a feature of a family");
+        auto parameters = matter::familyParametersOf(*feature);
+        if (!parameters)
+            return R::failure(parameters.message());
+        auto shares = matter::voxelSolidFractions({{feature->family, parameters.value()}}, model.rve.n[0], 4);
+        if (!shares)
+            return R::failure(shares.message());
+        for (double share : shares.value())
+            level.push_back(static_cast<int>(std::lround(share * levels)));
+        out["partialVolumes"] = {{"levels", levels}, {"pointsPerVoxel", 64},
+                                 {"note", "voxels cut by a surface carry the solid's property times their solid share"}};
+    }
     if (property == "elastic") {
         // The model as a transient representation of the multiscale derivation.
         multiscale::Representation r;
@@ -238,12 +255,24 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         r.scale = multiscale::Scale::Microstructure;
         r.kind = "rve.voxel";
         json data = json::array();
-        for (auto v : model.rve.phase)
-            data.push_back(static_cast<int>(v));
-        r.data = {{"rve",
-                   {{"generator", "voxels"}, {"voxels", model.rve.n}, {"size", model.rve.size}, {"phases", model.rve.phases}, {"data", data},
-                    {"periodic", model.rve.periodic}}},
-                  {"phaseMaterials", model.phaseMaterials}};
+        if (level.empty()) {
+            for (auto v : model.rve.phase)
+                data.push_back(static_cast<int>(v));
+            r.data = {{"rve",
+                       {{"generator", "voxels"}, {"voxels", model.rve.n}, {"size", model.rve.size}, {"phases", model.rve.phases}, {"data", data},
+                        {"periodic", model.rve.periodic}}},
+                      {"phaseMaterials", model.phaseMaterials}};
+        } else {
+            json phases = json::array({"void"}), materials = json::array({"void"});
+            for (int k = 1; k <= levels; ++k) {
+                phases.push_back("solid-" + std::to_string(k) + "/" + std::to_string(levels));
+                materials.push_back({{"material", model.phaseMaterials.back()}, {"fraction", static_cast<double>(k) / levels}});
+            }
+            for (int v : level)
+                data.push_back(v);
+            r.data = {{"rve", {{"generator", "voxels"}, {"voxels", model.rve.n}, {"size", model.rve.size}, {"phases", phases}, {"data", data}, {"periodic", true}}},
+                      {"phaseMaterials", materials}};
+        }
         for (const auto& m : model.phaseMaterials)
             if (m != "void" && !m.empty())
                 r.constituents.push_back(m);
@@ -254,10 +283,34 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         for (const char* key : {"voidStiffnessRatio", "requiredVoxels", "tolerance", "solverTolerance"})
             if (options.contains(key))
                 settings[key] = options[key];
+        // With partly filled voxels the phases are levels of solid share, not geometry: what the
+        // model resolves is judged on the plain voxels below, not on those levels.
+        if (!level.empty())
+            settings["requiredVoxels"] = 1;
         auto derived = derive(r, project, "rve.elastic-stiffness", settings, nullptr);
         if (!derived)
             return R::failure(derived.message());
         json d = derived.value();
+        if (!level.empty()) {
+            const multiscale::ResolutionReport plain = multiscale::resolutionOf(model.rve, required);
+            d["resolution"] = plain.toJson();
+            d["resolution"]["elements"] = "trilinear hexahedra, one per voxel; voxels cut by a surface partly filled";
+            if (!plain.resolved) {
+                d["reliability"].push_back("the voxel model does not resolve every phase (" + std::to_string(required) +
+                                           " voxels across are required): thin members are too stiff in bending");
+                d["reliable"] = false;
+            }
+        }
+        // The feature's own smallest dimension against the voxel: a strut thinner than the required
+        // voxels is not resolved, whatever the voxels happen to hold of it.
+        if (model.nominalFeature) {
+            const double edge = std::min({model.rve.voxel(0), model.rve.voxel(1), model.rve.voxel(2)});
+            if (!multiscale::resolves(*model.nominalFeature, edge, required)) {
+                d["reliability"].push_back("the feature's smallest dimension spans " + std::to_string(*model.nominalFeature / edge) + " voxels, below the " +
+                                           std::to_string(required) + " required: the model does not resolve it");
+                d["reliable"] = false;
+            }
+        }
         d["inputs"].erase("rve");  // the voxels are the model's own: not repeated in the report
         out["derivation"] = d;
         // Relative to the solid: the stiffest phase's modulus.
@@ -296,8 +349,16 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         problem.n = model.rve.n;
         problem.size = model.rve.size;
         problem.periodic = model.rve.periodic;
-        for (auto phase : model.rve.phase)
-            problem.K.push_back(Eigen::Matrix3d::Identity() * k[phase]);
+        if (level.empty()) {
+            for (auto phase : model.rve.phase)
+                problem.K.push_back(Eigen::Matrix3d::Identity() * k[phase]);
+        } else {
+            // The solid and the pore of a partly filled voxel conduct side by side.
+            for (int v : level) {
+                const double share = static_cast<double>(v) / levels;
+                problem.K.push_back(Eigen::Matrix3d::Identity() * (share * k.back() + (1.0 - share) * k.front()));
+            }
+        }
         auto solved = multiscale::homogenize(problem, model.rve.periodic ? multiscale::Boundary::Periodic : multiscale::Boundary::Linear,
                                              options.value("solverTolerance", 1e-9));
         if (!solved)
