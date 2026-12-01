@@ -630,6 +630,84 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(run_tests.tier_set(manifest, "t2"), {"t0", "t1", "t2"})
         self.assertEqual(run_tests.tier_set(manifest, "perf"), {"perf"})
 
+    # The scripts tests that read the repository's own content rather than a
+    # throw-away fixture (REQ-CHAT-20261130-002, ADR-000285). The scripts
+    # suite is cached on its inputs (scripts/**, ...), so on their own these
+    # would only run when a script changed: a machine path in a landed work
+    # record failed Identity on master while every run reported the suite
+    # CACHED. They run again in audits/repository, on every run of every tier.
+    # Every other scripts test builds its own repository under tmp/;
+    # test_request_classification.RealRecords reads requests/ but its records
+    # are not in this repository (every case skips).
+    REPOSITORY_CONTENT = {
+        "scripts.tests.test_workers.Identity": "every file outside the records, tmp/ and build/: "
+                                               "vendor names, machine paths",
+        "scripts.tests.test_root_readme.RootReadme": "README.md and the paths and commands it names",
+        "scripts.tests.test_run_tests.ManifestTest": "the qmake projects against this manifest",
+        "scripts.tests.test_drift_id_collisions.HistoricalCollisionTests."
+        "test_a_repository_historical_collisions_are_accepted": "the records and manifests (drift)",
+        "scripts.tests.test_doc_integrity_scope.DocIntegrityScope."
+        "test_this_repository_never_reports_node_modules_or_scratch": "the repository's documentation files",
+        "scripts.tests.test_devsys_tooling.NoShellNeeded."
+        "test_registered_commands_use_the_running_interpreter_and_no_shell": ".audit/manifest.json and the "
+                                                                             "test manifests",
+    }
+
+    def test_the_repository_content_tests_run_on_every_run_and_are_never_cached(self):
+        manifest = run_tests.load_manifest()
+        audits = next(s for s in manifest["suites"] if s["id"] == "audits")
+        group = audits["groups"]["repository"]
+        # Selected in every tier: a suite whose groups are all t0 is "always".
+        self.assertTrue(all(set(g.get("tiers", [])) <= {"t0"} for g in audits["groups"].values()))
+        self.assertEqual(group["tiers"], ["t0"])
+        # Never CACHED: only a binary suite or one declaring inputs is cacheable.
+        self.assertEqual(audits["kind"], "command")
+        self.assertFalse(audits.get("inputs") or group.get("inputs"))
+        self.assertEqual(group["command"][:3], ["python3", "-m", "unittest"])
+        names = group["command"][3:]
+        self.assertEqual(set(names), set(self.REPOSITORY_CONTENT))
+        # Every name is a real test class or method (a rename must not empty the group).
+        for name in names:
+            parts = name.split(".")
+            path = REPO.joinpath(*parts[:3]).with_suffix(".py")
+            text = path.read_text(encoding="utf-8")
+            self.assertIn(f"class {parts[3]}(", text, name)
+            if len(parts) == 5:
+                self.assertIn(f"def {parts[4]}(self", text, name)
+
+
+class AlwaysRunGroups(unittest.TestCase):
+    """What audits/repository relies on (REQ-CHAT-20261130-002): a t0 command
+    group without inputs runs on every run, whatever changed, while a suite
+    with inputs is reused from its last pass."""
+
+    def test_a_content_check_without_inputs_fails_although_the_suite_with_inputs_is_cached(self):
+        sys.path.insert(0, str(REPO / "scripts" / "tests"))
+        from devsys_testlib import Project, fast_config
+        p = Project(fast_config())
+        self.addCleanup(p.close)
+        scan = ("import pathlib, sys; "
+                "sys.exit(1 if 'machine path' in pathlib.Path('notes/unrelated.txt').read_text() else 0)")
+        p.suites([{"id": "unit", "kind": "command", "results": "exit", "command": ["python3", "-c", "pass"],
+                   "inputs": ["src/**"], "groups": {"unit": {"tiers": ["t1"]}}},
+                  {"id": "content", "kind": "command", "results": "exit", "command": ["python3", "-c", scan],
+                   "groups": {"scan": {"tiers": ["t0"]}}}])
+        p.commit_all("suites")
+
+        def statuses():
+            cp = p.run("run_tests.py", "--tier", "t1", "--all")
+            record = json.loads((p.root / "build/debug/test-results/latest.json").read_text())
+            return cp.returncode, {j["label"]: j["status"] for j in record["jobs_detail"]}
+
+        self.assertEqual(statuses(), (0, {"unit/unit": "PASS", "content/scan": "PASS"}))
+        self.assertEqual(statuses(), (0, {"unit/unit": "CACHED", "content/scan": "PASS"}))
+        # A file no suite declares as an input breaks the content check: the
+        # cached suite stays CACHED, the check runs and fails the run.
+        p.write("notes/unrelated.txt", "a machine path\n")
+        code, got = statuses()
+        self.assertEqual(got, {"unit/unit": "CACHED", "content/scan": "FAIL"})
+        self.assertEqual(code, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
