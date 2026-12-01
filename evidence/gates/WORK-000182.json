@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000182",
+ "runs": [
+  {
+   "at": "2026-12-01T00:49:44.238195+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000182",
+   "request": "2026-11-28-prompt-29-demo-studio-evolutio-req-chat-20261128-033.md",
+   "request_id": "REQ-CHAT-20261128-033",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261130T194842-374368"
+   ],
+   "evidence": [
+    "VER-000172"
+   ],
+   "head": "037ae296657a9a12ec4f5ad89f6162ef2fa8aece",
+   "agent_id": "agent-dev-20261128230635-217366",
+   "fails": [],
+   "warns": [
+    "13 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

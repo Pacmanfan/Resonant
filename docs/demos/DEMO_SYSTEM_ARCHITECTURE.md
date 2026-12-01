@@ -1,6 +1,7 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..020. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280.
+**Requirements:** RES-DEMO-001..021. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296.
+**Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
