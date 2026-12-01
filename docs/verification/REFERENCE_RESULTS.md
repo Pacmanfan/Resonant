@@ -102,6 +102,7 @@ so they need no reference.
 | lab | `matter.stack-metric` | closed-form | `ReferenceResults.AStackMetricPredictionIsTheSeriesResistanceClosedForm` | temperature drop q (sum t/k + R_c) of the coated wall |
 | lab | `magnetic.magnetostrictive-harvester` | independent-implementation | `ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations` | the lumped parameters from the rod's data and an RK4 integration of the coupled equations to steady state |
 | lab | `conversion.electric-bell` | closed-form | `ElectricBellResponse.TheReferenceMatchesTheChainWrittenOutByHand` | the model is the chain's harmonic solution (BellLaboratory.TheModelIsTheChainsHarmonicSolution, with I = V/R and P = V^2/2R), whose reference is the chain written out by hand |
+| lab | `computing.network-transfer` | delegates | `ComputingExperiment.TheLaboratoryModelIsTheBackendsTransfer` | delegates to `computing/backends.acoustic.helmholtz-network`: the prediction is the design backend's transfer H(output, input) of the configuration, with the parameters written into it |
 | conversion | `conversion.magnetostrictive` | independent-implementation | `ReferenceResults.TheMagnetostrictiveHarvesterMatchesATimeIntegrationOfItsEquations` | the lumped parameters from the rod's data and an RK4 integration of the coupled equations |
 | coupling | `thermal.temperature-to-thermal-properties` | none | - | experimental: property laws are evaluated and tested, but no coupled conduction with k(T) is compared with an independent solution (Kirchhoff transform) yet |
 | adaptive | `nonlinear-transient` | closed-form | `NonlinearNetwork.DuffingFreePeriodMatchesTheEllipticIntegralHardeningAndSoftening` | the exact periods 4 K(m) / W of the free Duffing oscillator (cn solution) and 4 sqrt(L/g) K(sin^2(theta0/2)) of the pendulum; adaptive-system study kinds (REQ-CHAT-20261128-123) |
@@ -210,6 +211,10 @@ so they need no reference.
 | computing | `operations.threshold` | closed-form | `ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit` | the realized pulse threshold within 10 % of the static switching force; the decisions of a digital threshold (REQ-CHAT-20261128-148) |
 | computing | `operations.hysteretic-memory` | closed-form | `ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit` | the states after a pulse sequence against a digital set-reset register (REQ-CHAT-20261128-148) |
 | computing | `decodings.threshold` | delegates | `ComputingNonlinear.ABistableElementComputesAThresholdAndHoldsABit` | delegates to `computing/operations.threshold`: the nearest stable state (REQ-CHAT-20261128-148) |
+| computing | `excitations.harmonic` | closed-form | `ComputingExperiment.ExcitationsAreTheirFormulas` | A cos(2 pi f t + phi) sample by sample (REQ-CHAT-20261128-151) |
+| computing | `excitations.multitone` | closed-form | `ComputingExperiment.ExcitationsAreTheirFormulas` | each line's amplitude read over whole periods (REQ-CHAT-20261128-151) |
+| computing | `excitations.sweep` | closed-form | `ComputingExperiment.ExcitationsAreTheirFormulas` | 2 (f0 T + (f1 - f0) T / 2) zero crossings, silence after T (REQ-CHAT-20261128-151) |
+| computing | `excitations.noise` | closed-form | `ComputingExperiment.ExcitationsAreTheirFormulas` | the stated rms; no power outside the band (REQ-CHAT-20261128-151) |
 
 ## Gaps
 

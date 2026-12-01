@@ -663,6 +663,32 @@
        }
       }
      ],
+     "excitations": [
+      {
+       "id": "identification",
+       "name": "Identification noise at mouth 1",
+       "kind": "noise",
+       "device": "rapn",
+       "channels": [
+        "m1"
+       ],
+       "parameters": {
+        "rms": {
+         "value": 1.0,
+         "unit": "Pa"
+        },
+        "lowFrequency": {
+         "value": 100.0,
+         "unit": "Hz"
+        },
+        "highFrequency": {
+         "value": 1000.0,
+         "unit": "Hz"
+        },
+        "seed": 7
+       }
+      }
+     ],
      "readouts": [
       {
        "id": "mics",

@@ -1,0 +1,326 @@
+{
+ "run_id": "20261130T190104-4045208",
+ "runner_version": 2,
+ "started_at": "2026-12-01T00:01:06.620059+00:00",
+ "wall_seconds": 1.7,
+ "tier": "t2",
+ "scope": "affected",
+ "changes_from": "request 2026-11-28-5-spatially-programmable-mater-req-chat-20261128-157.md",
+ "changed": [
+  "IMPLEMENTATION_STATUS.md",
+  "docs/requirements/fpcm.md",
+  "docs/requirements/requirements.txt",
+  "requests/inbox/2026-11-28-5-spatially-programmable-mater-req-chat-20261128-157.json",
+  "requests/inbox/2026-11-28-5-spatially-programmable-mater-req-chat-20261128-157.md",
+  "requests/processing/2026-11-28-5-spatially-programmable-mater-req-chat-20261128-157.json",
+  "requests/processing/2026-11-28-5-spatially-programmable-mater-req-chat-20261128-157.md",
+  "src/core/coupling/FpcmPropertyFields.cpp",
+  "src/core/coupling/FpcmPropertyFields.h",
+  "tests/core/test_fpcm_property_fields.cpp",
+  "work/active/WORK-000151-spatially-programmed-property-fields.md",
+  "work/verification/WORK-000151-spatially-programmed-property-fields.md",
+  "work/work.txt"
+ ],
+ "unmapped": [],
+ "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+ "describe": "e299681",
+ "provenance": {
+  "dirty": true,
+  "dirty_paths": 5,
+  "diff_sha256": "e6795089ab7fd97d1b72c020b92ea65c38eaaf762960ae0cb285b1bd58fecdcc",
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "git": "git version 2.43.0",
+  "manifest_sha256": "0e0ab746f0f0abf58887306266a331c46c423c5572e312c655db89a176c6dd96",
+  "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
+  "build_system": "qmake"
+ },
+ "build_dir": "/home/dev/Resonant-worktrees/p30-bell/build/debug",
+ "jobs": 2,
+ "host": "dev",
+ "request": "2026-11-28-5-spatially-programmable-mater-req-chat-20261128-157.md",
+ "request_fingerprint": "97cbbdd8c2e8b932fb672221843e7220821e796f57c97f10b389dee723feee5c",
+ "request_code_paths": [
+  "src/core/coupling/FpcmPropertyFields.cpp",
+  "src/core/coupling/FpcmPropertyFields.h",
+  "tests/core/test_fpcm_property_fields.cpp"
+ ],
+ "allow_stale": false,
+ "classification": "PASS",
+ "warnings": [],
+ "groups": [
+  {
+   "suite": "devsys",
+   "group": "structure",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.06494114897213876,
+   "wall": 0.06494114897213876,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "t0 (always)"
+   ],
+   "command": "python3 scripts/devsys.py verify-structure",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "drift",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 1.669178495882079,
+   "wall": 1.669178495882079,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000151"
+   ],
+   "command": "python3 scripts/drift_detect.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "doc_integrity",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.21639949991367757,
+   "wall": 0.21639949991367757,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000151"
+   ],
+   "command": "python3 scripts/doc_integrity.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "audits",
+   "group": "invariants",
+   "shards": 1,
+   "statuses": [
+    "PASS"
+   ],
+   "seconds": 0.16548471106216311,
+   "wall": 0.16548471106216311,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [],
+   "reasons": [
+    "requested by WORK-000151"
+   ],
+   "command": "python3 scripts/invariant_check.py",
+   "status": "PASS"
+  },
+  {
+   "suite": "core",
+   "group": "unit",
+   "shards": 3,
+   "statuses": [
+    "CACHED",
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)"
+   ],
+   "reasons": [
+    "builds tests/core/core_tests.pro",
+    "requested by WORK-000151"
+   ],
+   "command": "resonant_core_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui",
+   "shards": 2,
+   "statuses": [
+    "CACHED",
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p30-bell/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "app",
+   "group": "gui-demos",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)"
+   ],
+   "reasons": [
+    "builds tests/app/app_tests.pro"
+   ],
+   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p30-bell/build/debug/tests/app/resonant_app_tests",
+   "status": "CACHED"
+  },
+  {
+   "suite": "layering",
+   "group": "rules",
+   "shards": 1,
+   "statuses": [
+    "CACHED"
+   ],
+   "seconds": 0.0,
+   "wall": 0.0,
+   "cases": 0,
+   "failed": [],
+   "flaky": [],
+   "expected": [],
+   "detail": [
+    "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)"
+   ],
+   "reasons": [
+    "input src/core/coupling/FpcmPropertyFields.cpp (+1)"
+   ],
+   "command": "python3 tools/check_layering.py",
+   "status": "CACHED"
+  }
+ ],
+ "jobs_detail": [
+  {
+   "label": "devsys/structure",
+   "status": "PASS",
+   "seconds": 0.06,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-04-4045208/001/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/drift",
+   "status": "PASS",
+   "seconds": 1.67,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-04-4045208/003/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/doc_integrity",
+   "status": "PASS",
+   "seconds": 0.22,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-04-4045208/004/output.log",
+   "cases": []
+  },
+  {
+   "label": "audits/invariants",
+   "status": "PASS",
+   "seconds": 0.17,
+   "rc": 0,
+   "detail": "",
+   "log": "/tmp/art-04-4045208/002/output.log",
+   "cases": []
+  },
+  {
+   "label": "core/unit[1/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[2/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "core/unit[3/3]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[1/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui[2/2]",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "app/gui-demos",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)",
+   "log": null,
+   "cases": []
+  },
+  {
+   "label": "layering/rules",
+   "status": "CACHED",
+   "seconds": 0.0,
+   "rc": null,
+   "detail": "unchanged since run 20261130T121710-509942 (2026-11-30T17:27:48)",
+   "log": null,
+   "cases": []
+  }
+ ]
+}

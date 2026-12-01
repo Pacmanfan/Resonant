@@ -2,7 +2,8 @@
 
 Prompt 38, *distributed physical intelligence and cooperative wave systems*
 (REQ-CHAT-20261128-173..180, requirements `docs/requirements/distributed_physical_systems.md`,
-RES-DPS; decision ADR-000281).
+RES-DPS; decisions ADR-000281, ADR-000283; physics of the network operator
+`docs/physics/DISTRIBUTED_NETWORK.md`).
 
 A distributed physical system is a set of spatially separated physical nodes. They act on
 one another through **physical couplings** and exchange messages through **information
@@ -47,7 +48,7 @@ src/core/distributed  (this module: description only, no physics)
    |-- matter          architectures                        (references, resolved)
    `-- project         the extension "distributed"
 
-coupling/Distributed*  (stage 2 on: the physics, in coupling)
+coupling/Distributed*  (stage 2 on: the physics, in coupling; DistributedNetwork, DistributedFullWave)
    |-- acoustics       FreeFieldModel, propagationMatrix, DuctNetwork, Focusing, Medium
    |-- fdtd            run: the full-wave reference
    |-- oscillators     springs, dampers, coupled resonators
@@ -85,14 +86,19 @@ Demo Studio infrastructure; services/ and proto/ for the automation API and MCP.
 - **Cannot yet be modelled with sufficient fidelity:**
   - elastic, thermal and electrical couplings between separate nodes;
   - near-field electromagnetic coupling;
-  - reflections and scattering in the network model. Only FDTD has them, not the
-    frequency-domain operator.
+  - reflection from and transmission through structures between the nodes. The network
+    operator (stage 2) has scattering by the nodes themselves (compact apertures, multiple
+    scattering solved), not by walls or obstacles; its full-wave reference holds the free
+    medium and the nodes' resonators only.
 
 ## The data model
 
 - **`System`:** an environment (named quantities: density, sound speed, temperature), nodes,
   physical couplings, information channels, regions and objectives. `validate()` checks
   every rule of RES-DPS-002..006.
+- **`Interface` port models (stage 2):** what sits behind an interface, from a catalogue
+  (`portModels()`): a rigid aperture, a lumped impedance, a Helmholtz resonator, a lumped
+  mechanical coordinate, each with exactly its parameters.
 - **`Node`:** identity, kind and position. Its models are referenced by kind and id. It has
   interfaces (a message port has the domain *information*), boundary conditions, a fidelity
   and the solvers it depends on. Its state values carry their origin (simulated, measured,
@@ -108,6 +114,32 @@ Demo Studio infrastructure; services/ and proto/ for the automation API and MCP.
   it can hear from.
 - **Persistence:** the extension `distributed`, schema 1. `unresolvedReferences` checks the
   references against the project.
+
+## The network operator (stage 2)
+
+`coupling/DistributedNetwork` assembles y(w) = H(w) x(w) from the port and coupling models:
+
+- **Acoustic part:** one modified-nodal linear system over the apertures, containing:
+  - free-field mutual radiation from `acoustics::FreeFieldModel`;
+  - duct admittances from `acoustics::ductWavenumber`;
+  - Helmholtz devices from `manipulators::helmholtzImpedance`;
+  - lumped impedances.
+
+  Multiple scattering is solved, not approximated. The independent-response and
+  single-scattering orders are reported as paths and as the error of adding independent
+  responses.
+- **Mechanical part:** an `oscillators::Network` solved by `oscillators::drivenResponse`.
+- **Results:** energy per port, per coupling and in total, with the far-field integral as the
+  independent check. Also: region analysis (interference, contributions, power gain against
+  concentration), port influence and sweeps.
+
+`coupling/DistributedFullWave` runs the same acoustic network through `fdtd::run`, with
+`fdtd::GridResonator` for the Helmholtz ports, as the fully coupled spatial reference.
+`acoustic.fdtd` couplings are computed only there.
+
+`coupling/HarvesterArrays` solves mutual radiation for harvesters in one baffle. It is
+specific to that device and to a half-space, so it was not generalized; the network operator
+is the general free-space form.
 
 ## Stages
 

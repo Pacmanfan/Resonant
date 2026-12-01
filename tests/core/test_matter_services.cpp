@@ -545,3 +545,42 @@ TEST(MatterServices, AnEffectiveDescriptionIsTransferredOnlyAsAnAcceptedRevision
     ASSERT_TRUE(history);
     EXPECT_NE(history.value()["history"][1]["basis"].get<std::string>().find("homogenization"), std::string::npos);
 }
+
+// REQ-CHAT-20261128-103, -104 (RES-FAM-047..049): process descriptions, the process-induced state
+// and the manufacturability report through the service.
+TEST(MatterServices, TheManufacturabilityReportAndTheProcessState)
+{
+    Fixture f("b-energy-converter.resonant", "matter");
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    auto caps = f.s.matter.capabilities(f.local());
+    ASSERT_TRUE(caps);
+    EXPECT_GE(caps.value()["processes"].size(), 25u);
+    EXPECT_GE(caps.value()["processConstraints"].size(), 20u);
+    auto state = f.s.matter.evaluate(f.local(), "arch-film", "process-state", json::object());
+    ASSERT_TRUE(state) << state.error().message;
+    EXPECT_GE(state.value()["counts"]["simulated"].get<int>(), 2);
+    auto report = f.s.matter.evaluate(f.local(), "arch-film", "manufacturability", json::object());
+    ASSERT_TRUE(report) << report.error().message;
+    // The sol-gel film's mismatch stress is a violation of the layer check here as it is there.
+    auto check = f.s.matter.manufacturability(f.local(), "arch-film");
+    ASSERT_TRUE(check);
+    EXPECT_EQ(report.value()["layers"]["status"], check.value()["status"]);
+    EXPECT_EQ(report.value()["status"], "infeasible");
+    EXPECT_GT(report.value()["questions"]["layers"]["violated"].get<int>(), 0);
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+}
+
+// REQ-CHAT-20261128-106: the multiphysics coverage of a stack, read-only.
+TEST(MatterServices, TheMultiphysicsCoverageOfAStack)
+{
+    Fixture f("b-energy-converter.resonant", "matter");
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    auto coverage = f.s.matter.evaluate(f.local(), "arch-bonded", "multiphysics", {{"stack", "st-beam"}});
+    ASSERT_TRUE(coverage) << coverage.error().message;
+    EXPECT_GE(coverage.value()["behaviours"].size(), 37u);
+    bool coupled = false;
+    for (const json& row : coverage.value()["behaviours"])
+        coupled = coupled || (row["id"] == "piezoelectric-response" && row["coupling"] == "coupled" && row["status"] == "available");
+    EXPECT_TRUE(coupled);
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+}

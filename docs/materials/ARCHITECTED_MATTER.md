@@ -514,6 +514,69 @@ whatever surrounds it; the gap closes as the count grows.
 See also [MANUFACTURING_AWARENESS.md](MANUFACTURING_AWARENESS.md): process descriptions,
 the manufacturability report and the process-induced state (REQ-CHAT-20261128-103, -104).
 
+## Architecture as a design variable (REQ-CHAT-20261128-105)
+
+The optimizer's `matter` adapter designs the internal geometry
+(`coupling/MatterAdapter`, RES-FAM-050).
+
+| Variable | Binding |
+|---|---|
+| a feature's cell size, strut diameter, wall thickness, radius | `matter/feature/<id>/dimension/<key>` |
+| the solid fraction of a feature of a family | `matter/feature/<id>/relativeDensity` |
+| the unit-cell topology (the family, among stated choices) | `matter/feature/<id>/family` |
+| the fraction of one of a region's two constituents | `matter/region/<id>/fraction/<constituent>` |
+| layer thickness, angle, electrode coverage; material; interface parameters; grading exponent | as before |
+
+| Quantity | From |
+|---|---|
+| `cell.<feature>.relativeDensity` | the family's geometry (exact closed form, or counted) |
+| `cell.<feature>.E1`, `.E2`, `.E3`, `.G12`, `.density` | the elastic homogenization of the voxelized cell |
+| `cell.<feature>.k11`, `.k22`, `.k33` | the potential homogenization of the same cell |
+| `manufacturing.violations`, `.unassessed`, `.feasible` | the manufacturability report of the internal geometry and the layers |
+| the stack analyses' metrics | as before |
+
+- **Partly filled voxels.** In a design search the cell is homogenized with
+  the voxels cut by a strut or a wall partly filled, in 32 levels. A property
+  then follows a dimension continuously. With whole voxels it changes in steps
+  of one voxel, and a search stalls on the plateaus.
+- **Not converged, and said so.** At the coarse resolution a search can
+  afford, the cell's values rank designs; the evaluation warns when the voxel
+  model does not resolve the feature. A design is confirmed by the
+  `homogenize` and `microstructure` evaluations at a resolution that does.
+- **Manufacturing** is required of every problem (mode `constrain`), now
+  including the internal geometry: a strut below the process minimum is a
+  violation. Questions the process descriptions do not answer are counted,
+  and a design with any is not feasible.
+- **Inverse design.** A target on an effective property is a constraint, the
+  least material the objective: "the lightest cubic cell of 2 GPa along its
+  struts". The result is the prediction of the search that was run. It is not
+  a global optimum and not a validated design.
+- **Robust runs.** The dimensional tolerance a process states makes a
+  feature's strut or wall an uncertain parameter (`featureTolerances`).
+
+Not design variables: the placement of defects, and cell topology beyond the
+choice of a family.
+
+## Multiphysics: what is coupled and what is not (REQ-CHAT-20261128-106)
+
+The `multiphysics` evaluation lists every behaviour with the analysis that
+gives it and, for a stack, whether that analysis accepts it (RES-FAM-051).
+
+| Group | Available from an architecture | Not from an architecture |
+|---|---|---|
+| Structural | stiffness, stresses and failure indices, deformation, strain fields, Euler buckling of the stack, modes, harmonic response of the piezoelectric analyses, natural frequency and loss factor for isolation | local and post-buckling; a transmissibility curve; general transients |
+| Thermal | conduction, temperature profile with interface jumps, expansion and mismatch stress of a uniform temperature change, contact resistance, heat capacity per area | latent heat (the material-state studies) |
+| Acoustic and wave | normal-incidence transmission at interfaces; long-wavelength speeds of a homogenized cell | resonant inclusions, localization, dispersion, focusing: the wave-structure analyses |
+| Electrical | series resistance, capacitance, leakage; the field concentration in a cell of insulating phases | charge distributions |
+| Energy transformation | layered piezoelectric conversion | piezoelectric cellular structures; thermoelectric and acoustic harvesting: conversion stages |
+| Coupled | piezoelectric (two-way); thermomechanical (one-way, uniform temperature change) | acoustic-structural interaction |
+
+- **Coupled** means both domains are solved together. **One-way** means one
+  drives the other. Everything else is analyzed independently, and the
+  conduction analysis's temperature field is not passed to the mechanics.
+- A perfectly bonded laminate carries the mismatch stress; a compliant or
+  sliding interface does not relax it in this model.
+
 ## Known limitations
 
 These are also listed in ADR-000228 and `IMPLEMENTATION_STATUS.md`.

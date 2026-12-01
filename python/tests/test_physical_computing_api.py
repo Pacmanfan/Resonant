@@ -118,6 +118,17 @@ class PhysicalComputingApiTests(unittest.TestCase):
         with self.assertRaises(ApiError):
             service.RunPhysicalComputing(spec={"kind": "characterize", "design": example, "configuration": "coupled"})
 
+    def test_the_laboratory_side_is_reached_and_guarded(self):
+        from resonant_api import ApiError
+
+        service = self.api.PhysicalComputingService
+        # A study that does not exist is refused; an acquisition changes the project, which a
+        # read-only session may not do.
+        with self.assertRaises(ApiError):
+            service.GetPhysicalComputingExperiment(study_id="no-such-study")
+        with self.assertRaises(ApiError):
+            service.AcquirePhysicalComputingMeasurement(spec={"design": self.catalog()["example"], "configuration": "coupled", "excitation": "none"})
+
     def test_the_mcp_tools_reach_the_service(self):
         from resonant_api import mcp
 
@@ -126,6 +137,8 @@ class PhysicalComputingApiTests(unittest.TestCase):
         self.assertEqual(mcp.TOOLS["run_physical_computing"].method, "PhysicalComputingService.RunPhysicalComputing")
         self.assertEqual(mcp.TOOLS["start_physical_computing_job"].level, "execute")
         self.assertEqual(mcp.TOOLS["set_physical_computing_design"].level, "modify")
+        self.assertEqual(mcp.TOOLS["acquire_physical_computing_measurement"].level, "modify")
+        self.assertEqual(mcp.TOOLS["get_physical_computing_experiment"].method, "PhysicalComputingService.GetPhysicalComputingExperiment")
 
 
 if __name__ == "__main__":

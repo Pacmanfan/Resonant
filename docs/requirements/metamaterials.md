@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..028`
+**Owner of:** `RES-META-001..029`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -528,3 +528,26 @@ Verified by widening a gap within bounds and a wall constraint, by the
 inverse design of a gap's centre against the scaling law of the lattice
 constant, and by a front between gap width and material usage.
 *Verification:* `MetastructureOptimization.*` (`tests/core/test_metastructure_optimization.cpp`).
+
+### RES-META-029 — Sensitivity and uncertainty: robust ranges instead of one ideal number
+
+A tolerance study of an engineered structure's analysis takes tolerances on
+geometry (parameters of the functional structure or of the description),
+material (density, sound speed or attenuation of a material, applied as a
+stated override), analysis settings (frequency, damping and loss values,
+boundary-related settings where the analysis has them) and manufacturing
+variation, each with a distribution (uniform band or normal) and a source;
+a tolerance without a source is refused. It reports the nominal result; for
+each tolerance alone, every metric at the two ends of its band (the local
+sensitivity, absolute and relative); and, over Latin-hypercube samples of
+all tolerances together, each metric's smallest, largest and mean value and
+its standard deviation, so that a result is shown as a range. Samples that
+give no valid design are counted and reported, not hidden; the same seed
+gives the same study. Material values overridden by the analysis settings
+are said in the result to be overrides, not library data. Robust
+optimization under uncertain parameters is that of the optimization
+framework (RES-OPT, robust settings) and applies to these structures
+through the same adapter.
+Verified against the scaling of every frequency with the fluid's sound
+speed, and by the signs of the geometric sensitivities.
+*Verification:* `StructureTolerance.*` (`tests/core/test_structure_tolerance.cpp`).

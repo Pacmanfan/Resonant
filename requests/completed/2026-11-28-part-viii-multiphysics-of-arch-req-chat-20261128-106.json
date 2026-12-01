@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261128-106",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:56-05:00",
+  "created_utc": "2026-11-28T16:51:56+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VIII \u2014 MULTIPHYSICS OF ARCHITECTED MATERIALS\n\nMake architected materials usable across the physical domains supported by Resonant.\n\n## 8.1 Structural behavior\n\nSupport applicable analyses of:\n\n- Stiffness.\n- Strength.\n- Deformation.\n- Stress.\n- Strain.\n- Buckling.\n- Modal behavior.\n- Dynamic response.\n- Vibration isolation.\n\n## 8.2 Thermal behavior\n\nSupport:\n\n- Thermal conduction.\n- Temperature distribution.\n- Thermal expansion.\n- Thermal gradients.\n- Thermal stress.\n- Thermal contact resistance.\n- Thermal energy storage where modeled.\n\n## 8.3 Acoustic and wave behavior\n\nIntegrate with Milestone 31.\n\nSupport analysis of:\n\n- Acoustic propagation.\n- Elastic waves.\n- Resonant inclusions.\n- Wave localization.\n- Attenuation.\n- Dispersion.\n- Energy focusing.\n- Vibration isolation.\n\nUse the correct physical solver for each domain.\n\n## 8.4 Electrical behavior\n\nWhere supported, model:\n\n- Electrical conductivity.\n- Dielectric behavior.\n- Electrical insulation.\n- Charge distribution.\n- Electrical field concentration.\n- Piezoelectric coupling.\n\n## 8.5 Energy transformation\n\nIntegrate with the Milestone 30 energy-conversion architecture.\n\nSupport architectures designed to transform energy between domains.\n\nExamples:\n\n- Piezoelectric cellular structures.\n- Thermoelectric architectures.\n- Electromechanical composites.\n- Acoustic energy harvesters.\n\nOnly claim conversion mechanisms for which a physical model exists.\n\n## 8.6 Coupled analysis\n\nSupport coupled analyses when the relevant solvers and coupling formulations exist.\n\nExamples:\n\n- Thermomechanical response.\n- Acoustic-structural interaction.\n- Piezoelectric electromechanical response.\n- Thermal expansion with interface effects.\n\nReport which domains are coupled and which are merely analyzed independently.",
+  "file": "requests/inbox/2026-11-28-part-viii-multiphysics-of-arch-req-chat-20261128-106.md",
+  "attachments": [],
+  "context": "Step 13 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Multiphysics material integration. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "312877237dba0e05a2d645d8245d434e34ede23d8bc91176df498d366ad3d966",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Make ",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Make ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make architected materials usable across the physical domains supported by Resonant."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support applicable analyses of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with Milestone 31."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support analysis of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Milestone 30 energy-conversion architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Milestone 30 energy-conversion architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support architectures designed to transform energy between domains."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support coupled analyses when the relevant solvers and coupling formulations exist."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 9
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 14,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000134"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:01:37.640507+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000134",
+        "at": "2026-12-01T00:01:33.750347+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "ba8101435a3d55b54c5d34055a3adfcad2d1342c2847da20a1f3b1e97f6a631a",
+        "test_runs": [
+          "20261130T190028-4033894"
+        ]
+      }
+    ]
+  }
+}

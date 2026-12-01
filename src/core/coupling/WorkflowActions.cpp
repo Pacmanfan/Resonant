@@ -1,5 +1,7 @@
 #include "coupling/WorkflowActions.h"
 
+#include "coupling/ComputingActions.h"
+
 #include "acoustics/Components.h"
 #include "acoustics/FieldEvaluator.h"
 #include "acoustics/FieldGrid.h"
@@ -902,6 +904,7 @@ ActionRegistry& ActionRegistry::instance()
     static ActionRegistry registry = [] {
         ActionRegistry created;
         coupling::registerWorkflowActions(created);
+        coupling::registerComputingActions(created);  // REQ-CHAT-20261128-152
         return created;
     }();
     return registry;
