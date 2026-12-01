@@ -25,6 +25,17 @@
 //   matter/region/<id>/material              categorical: index into the stated choices
 //   matter/interface/<id>/<model>/<param>    the interface model's parameter (its unit)
 //   matter/field/<id>/exponent               a power-law material field's exponent
+//
+// Architecture as a design variable (REQ-CHAT-20261128-105, RES-FAM-050):
+//   matter/feature/<id>/dimension/<key>      m: a feature's cell size, strut diameter, wall thickness, radius ...
+//   matter/feature/<id>/relativeDensity      the solid fraction of a feature of a family: sets its strut
+//                                            diameter or wall thickness through the family's geometry
+//   matter/feature/<id>/family               categorical: the unit-cell topology, among stated choices
+//   matter/region/<id>/fraction/<constituent> the volume fraction of one of a region's two constituents
+// Quantities of the cells named in "cells": cell.<feature>.relativeDensity, .density (kg/m^3),
+// .E1 .E2 .E3 .G12 (Pa, the elastic homogenization of the voxelized cell), .k11 .k22 .k33
+// (W/(m K), the potential homogenization). The manufacturing quantities come from the
+// manufacturability report of the internal geometry and the layers together.
 
 #include "foundation/Result.h"
 #include "matter/MatterArchitecture.h"
@@ -48,7 +59,10 @@ inline constexpr const char* kMatterAdapterId = "matter";
 //                 "materialChoices": {"<region>": ["<material id>", ...]},
 //                 "variables": ["<binding>", ...] (default: thicknesses, interface resistances,
 //                 angles of anisotropic layers, coverages of transduction layers, choices),
-//                 "manufacturing": "constrain" (default), "reject" or "report"}
+//                 "manufacturing": "constrain" (default), "reject" or "report",
+//                 "cells": [{"feature", "properties": ["elastic", "thermal"], "voxels" (default 12), "voidConductivity"}],
+//                 "familyChoices": {"<feature>": ["<family id>", ...]}}
+// A configuration with cells needs no stack and no stack analysis.
 Result<std::shared_ptr<const optimization::DesignEvaluator>> bindMatterAdapter(const nlohmann::json& snapshot, const nlohmann::json& configuration);
 void registerMatterOptimization(optimization::AdapterRegistry& registry);
 
@@ -58,5 +72,10 @@ void registerMatterOptimization(optimization::AdapterRegistry& registry);
 // so). Layers whose process states no repeatability are left out: no tolerance is
 // invented.
 std::vector<optimization::UncertainParameter> manufacturingTolerances(const matter::Architecture& architecture, const std::string& stack);
+
+// The dimensional tolerance of the features' struts and walls as uncertain parameters:
+// uniform within plus or minus the dimensionalTolerance the feature's process states, or
+// normal with its repeatability. Features whose process states neither are left out.
+std::vector<optimization::UncertainParameter> featureTolerances(const matter::Architecture& architecture);
 
 }  // namespace resonant::coupling

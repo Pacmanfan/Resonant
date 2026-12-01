@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>EnergyHarvesterPanel</class>
+ <widget class="QWidget" name="EnergyHarvesterPanel">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <layout class="QHBoxLayout" name="deviceRow">
+     <item><widget class="QLabel" name="deviceLabel"><property name="text"><string>Device</string></property></widget></item>
+     <item><widget class="QComboBox" name="deviceCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property></widget></item>
+     <item><widget class="QPushButton" name="referenceButton"><property name="text"><string>Add Reference Device</string></property><property name="toolTip"><string>Store REH-1 (a Helmholtz resonator in a rigid wall with a piezoelectric cantilever in its cavity's back wall, a resistive load) in the project</string></property></widget></item>
+    </layout>
+   </item>
+   <item><widget class="QLabel" name="provenanceLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Every result names the device, its revision, the model fidelity and the settings that computed it.</string></property></widget></item>
+   <item>
+    <widget class="QTabWidget" name="sections">
+     <property name="usesScrollButtons"><bool>true</bool></property>
+     <widget class="QWidget" name="architectureTab">
+      <attribute name="title"><string>1 Device Architecture</string></attribute>
+      <layout class="QVBoxLayout" name="architectureLayout">
+       <item><widget class="QLabel" name="architectureNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>The device's nine stages, each with the model that computes it and its fidelity. Replace a stage by editing its form; keep a revision to record the design with its provenance.</string></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="stageTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Stage</string></property></column>
+         <column><property name="text"><string>Kind</string></property></column>
+         <column><property name="text"><string>Model</string></property></column>
+         <column><property name="text"><string>Fidelity</string></property></column>
+         <column><property name="text"><string>Statement</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="stageRow">
+         <item><widget class="QLabel" name="stageLabel"><property name="text"><string>Stage form</string></property></widget></item>
+         <item><widget class="QComboBox" name="stageCombo"/></item>
+         <item><spacer name="stageSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         <item><widget class="QPushButton" name="replaceStageButton"><property name="text"><string>Replace Stage</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QPlainTextEdit" name="stageEdit"><property name="maximumSize"><size><width>16777215</width><height>160</height></size></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="revisionRow">
+         <item><widget class="QLabel" name="revisionLabel"><property name="text"><string>Revision label</string></property></widget></item>
+         <item><widget class="QLineEdit" name="revisionEdit"/></item>
+         <item><widget class="QPushButton" name="keepRevisionButton"><property name="text"><string>Keep Revision</string></property><property name="toolTip"><string>Record the device as it is now, with its parent revision and how it was made</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="revisionTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Revision</string></property></column>
+         <column><property name="text"><string>Label</string></property></column>
+         <column><property name="text"><string>Parent</string></property></column>
+         <column><property name="text"><string>Provenance</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="environmentTab">
+      <attribute name="title"><string>2 Acoustic Environment</string></attribute>
+      <layout class="QVBoxLayout" name="environmentLayout">
+       <item><widget class="QLabel" name="environmentNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>The incident sound, its medium and the accounting boundary. Edit a value and apply; the basis of each value is shown.</string></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="environmentTable">
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Parameter</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+         <column><property name="text"><string>Unit</string></property></column>
+         <column><property name="text"><string>Basis</string></property></column>
+        </widget>
+       </item>
+       <item><widget class="QPlainTextEdit" name="environmentText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>140</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="structureTab">
+      <attribute name="title"><string>3 Structure and Materials</string></attribute>
+      <layout class="QVBoxLayout" name="structureLayout">
+       <item><widget class="QLabel" name="structureNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>The collector, the acoustic structure, the resonator and its layers' architecture. A structure or an architected layer is configured by replacing its stage (Device Architecture).</string></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="structureTable">
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Parameter</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+         <column><property name="text"><string>Unit</string></property></column>
+         <column><property name="text"><string>Basis</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="circuitTab">
+      <attribute name="title"><string>4 Transducer and Circuit</string></attribute>
+      <layout class="QVBoxLayout" name="circuitLayout">
+       <item><widget class="QLabel" name="circuitNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>The piezoelectric layer and its electrodes, the load and the conditioning.</string></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="circuitTable">
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Parameter</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+         <column><property name="text"><string>Unit</string></property></column>
+         <column><property name="text"><string>Basis</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="simulationTab">
+      <attribute name="title"><string>5 Simulation</string></attribute>
+      <layout class="QVBoxLayout" name="simulationLayout">
+       <item>
+        <layout class="QFormLayout" name="simulationForm">
+         <item row="0" column="0"><widget class="QLabel" name="analysisLabel"><property name="text"><string>Analysis</string></property></widget></item>
+         <item row="0" column="1"><widget class="QComboBox" name="analysisCombo"/></item>
+         <item row="1" column="0"><widget class="QLabel" name="frequencyLabel"><property name="text"><string>Frequency</string></property></widget></item>
+         <item row="1" column="1"><widget class="QDoubleSpinBox" name="frequencySpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0</double></property><property name="maximum"><double>100000</double></property><property name="suffix"><string> Hz</string></property><property name="specialValueText"><string>the source's</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+         <item row="2" column="0"><widget class="QLabel" name="rangeLabel"><property name="text"><string>Range (sweeps and bands)</string></property></widget></item>
+         <item row="2" column="1">
+          <layout class="QHBoxLayout" name="rangeRow">
+           <item><widget class="QDoubleSpinBox" name="startSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0</double></property><property name="maximum"><double>100000</double></property><property name="suffix"><string> Hz</string></property><property name="specialValueText"><string>0.7 f</string></property></widget></item>
+           <item><widget class="QDoubleSpinBox" name="endSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0</double></property><property name="maximum"><double>100000</double></property><property name="suffix"><string> Hz</string></property><property name="specialValueText"><string>1.3 f</string></property></widget></item>
+           <item><widget class="QSpinBox" name="pointsSpin"><property name="minimum"><number>3</number></property><property name="maximum"><number>2001</number></property><property name="value"><number>121</number></property><property name="suffix"><string> points</string></property></widget></item>
+          </layout>
+         </item>
+         <item row="3" column="0"><widget class="QLabel" name="bandLabel"><property name="text"><string>Band level (rms)</string></property></widget></item>
+         <item row="3" column="1"><widget class="QDoubleSpinBox" name="bandSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>10000</double></property><property name="value"><double>2</double></property><property name="suffix"><string> Pa</string></property></widget></item>
+         <item row="4" column="0"><widget class="QLabel" name="durationLabel"><property name="text"><string>Duration (in time)</string></property></widget></item>
+         <item row="4" column="1"><widget class="QDoubleSpinBox" name="durationSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>10000</double></property><property name="value"><double>100</double></property><property name="suffix"><string> ms</string></property></widget></item>
+         <item row="5" column="0"><widget class="QLabel" name="fidelityLabel"><property name="text"><string>Fidelity</string></property></widget></item>
+         <item row="5" column="1"><widget class="QComboBox" name="fidelityCombo"/></item>
+         <item row="6" column="0"><widget class="QLabel" name="resistanceModeLabel"><property name="text"><string/></property></widget></item>
+         <item row="6" column="1"><widget class="QCheckBox" name="resistancesCheck"><property name="text"><string>Radiation and viscous resistances at each frequency</string></property><property name="checked"><bool>true</bool></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="runRow">
+         <item><spacer name="runSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         <item><widget class="QPushButton" name="runButton"><property name="text"><string>Run</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="resultsTab">
+      <attribute name="title"><string>6 Results</string></attribute>
+      <layout class="QVBoxLayout" name="resultsLayout">
+       <item><widget class="QPlainTextEdit" name="resultsText"><property name="readOnly"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="chainTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Stage or join</string></property></column>
+         <column><property name="text"><string>In</string></property></column>
+         <column><property name="text"><string>Out</string></property></column>
+         <column><property name="text"><string>Balance</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="sceneRow">
+         <item><widget class="QLabel" name="styleLabel"><property name="text"><string>Style</string></property></widget></item>
+         <item><widget class="QComboBox" name="styleCombo"/></item>
+         <item><widget class="QCheckBox" name="deviceCheck"><property name="text"><string>Device</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QCheckBox" name="acousticCheck"><property name="text"><string>Acoustic</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QCheckBox" name="mechanicalCheck"><property name="text"><string>Mechanical</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QCheckBox" name="piezoelectricCheck"><property name="text"><string>Piezoelectric</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QCheckBox" name="electricalCheck"><property name="text"><string>Electrical</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QCheckBox" name="energyCheck"><property name="text"><string>Energy</string></property><property name="checked"><bool>true</bool></property></widget></item>
+         <item><widget class="QPushButton" name="sceneButton"><property name="text"><string>Compute Scene</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="sceneTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Domain</string></property></column>
+         <column><property name="text"><string>Dataset</string></property></column>
+         <column><property name="text"><string>Quantity</string></property></column>
+         <column><property name="text"><string>Encoding</string></property></column>
+         <column><property name="text"><string>Physical meaning</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="instantRow">
+         <item><widget class="QLabel" name="phaseLabel"><property name="text"><string>Instant: phase of the steady state</string></property></widget></item>
+         <item><widget class="QSlider" name="phaseSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="minimum"><number>0</number></property><property name="maximum"><number>359</number></property><property name="singleStep"><number>5</number></property><property name="pageStep"><number>45</number></property></widget></item>
+         <item><widget class="QLabel" name="phaseValue"><property name="text"><string>0 deg</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="instantTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Domain</string></property></column>
+         <column><property name="text"><string>Quantity</string></property></column>
+         <column><property name="text"><string>At the instant</string></property></column>
+         <column><property name="text"><string>Average</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="optimizationTab">
+      <attribute name="title"><string>7 Optimization</string></attribute>
+      <layout class="QVBoxLayout" name="optimizationLayout">
+       <item><widget class="QLabel" name="optimizationNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Design variables, objectives and constraints are configured as an optimization problem on the adapter conversion.energy-harvester; the model's validity is always a required constraint. Runs, sensitivity and robustness are in the Optimization panel.</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="optimizationRow">
+         <item><widget class="QPushButton" name="templateButton"><property name="text"><string>Add Load and Tuning Problem</string></property></widget></item>
+         <item><spacer name="optimizationSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         <item><widget class="QPushButton" name="openOptimizationButton"><property name="text"><string>Open Optimization Panel</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="runTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Problem</string></property></column>
+         <column><property name="text"><string>Run</string></property></column>
+         <column><property name="text"><string>Candidates</string></property></column>
+         <column><property name="text"><string>Best</string></property></column>
+         <column><property name="text"><string>History (objective by candidate)</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="validationTab">
+      <attribute name="title"><string>8 Validation</string></attribute>
+      <layout class="QVBoxLayout" name="validationLayout">
+       <item>
+        <layout class="QHBoxLayout" name="validateRow">
+         <item><widget class="QLabel" name="validationSummary"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Not checked yet.</string></property></widget></item>
+         <item><widget class="QPushButton" name="checkButton"><property name="text"><string>Check Conservation</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="checkTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Check</string></property></column>
+         <column><property name="text"><string>Status</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+         <column><property name="text"><string>Tolerance</string></property></column>
+         <column><property name="text"><string>Basis</string></property></column>
+        </widget>
+       </item>
+       <item><widget class="QLabel" name="measurementNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Comparison with measurements is not yet available for the energy harvester: the checks above are the device's own (conservation at every stage and join, units, stability).</string></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="comparisonTab">
+      <attribute name="title"><string>9 Comparison</string></attribute>
+      <layout class="QVBoxLayout" name="comparisonLayout">
+       <item><widget class="QLabel" name="comparisonNote"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Tick the devices and revisions to compare with the selected device under its own incident wave, over the simulation's range.</string></property></widget></item>
+       <item><widget class="QListWidget" name="designList"><property name="maximumSize"><size><width>16777215</width><height>120</height></size></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="compareRow">
+         <item><spacer name="compareSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         <item><widget class="QPushButton" name="compareButton"><property name="text"><string>Compare</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="comparisonTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>Design</string></property></column>
+         <column><property name="text"><string>Power resonance</string></property></column>
+         <column><property name="text"><string>Load power</string></property></column>
+         <column><property name="text"><string>Bandwidth</string></property></column>
+         <column><property name="text"><string>Overall efficiency</string></property></column>
+         <column><property name="text"><string>Mass</string></property></column>
+         <column><property name="text"><string>Gain over the baseline (availability x collection x coupling x conversion x delivery)</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="statusRow">
+     <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Preferred"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property><property name="text"><string/></property></widget></item>
+     <item><widget class="QPushButton" name="applyButton"><property name="text"><string>Apply Changes</string></property><property name="toolTip"><string>Apply the edited values of sections 2 to 4 as one undoable change</string></property></widget></item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

@@ -33,6 +33,14 @@
         </layout>
        </item>
        <item><widget class="QPlainTextEdit" name="requestText"><property name="maximumHeight"><number>120</number></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="fieldRow">
+         <item><widget class="QLabel" name="fieldLabel"><property name="text"><string>Field</string></property></widget></item>
+         <item><widget class="QComboBox" name="fieldPlaneCombo"><property name="toolTip"><string>The plane of a full-wave run's field shown in the 3D view</string></property></widget></item>
+         <item><widget class="QPushButton" name="fieldPlayButton"><property name="text"><string>Play</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+         <item><widget class="QSlider" name="fieldFrameSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="toolTip"><string>The frame shown: one snapshot of the solver</string></property></widget></item>
+        </layout>
+       </item>
        <item><widget class="PlotWidget" name="plot"/></item>
        <item><widget class="QLabel" name="noteLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
        <item><widget class="QPlainTextEdit" name="resultText"><property name="readOnly"><bool>true</bool></property><property name="maximumHeight"><number>140</number></property></widget></item>

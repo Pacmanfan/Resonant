@@ -14,6 +14,9 @@
 //   {"kind": "characterize", "configuration", "noiseRms", "noiseTrials", "basinGrid", "driveAmplitude",
 //                            "driveFrequency", "lyapunovPeriods", "seed"}
 //   {"kind": "field",        "configuration", "frequency", "inputs": {channel: [re, im]}, "samples", "margin"}
+//   {"kind": "study",        "study": "rapn-1"}
+//   {"kind": "full-wave",    "configuration", "drive", "cellSize", "duration", "sourceHeight", "waveform" (ricker | burst),
+//                            "frequency", "cycles", "backend" (cpu | cuda | fastest), "frames", "frameStride", "viscous"}
 //
 // Unknown fields are refused. A result repeats its request and the design's content key.
 

@@ -51,6 +51,7 @@ its SHA-256 in `<project>.data/laboratory/sources/`.
 | `optical.photovoltaic-iv` | `conversion::cellCurrent` | saturation current, ideality, series and shunt resistance, collection fraction |
 | `thermal.layered-conduction` | steady Fourier conduction | each layer's conductivity and contact resistance |
 | `conversion.electric-bell` | `coupling::solveBellHarmonic` (the Electric Bell's chain, REQ-CHAT-20261128-072) | the modal damping ratio, d31, eps33^T, the layers' moduli, the tip mass |
+| `computing.network-transfer` | `coupling::computingTransfer` of a stored physical computing design's configuration (REQ-CHAT-20261128-151) | every numeric parameter of the configuration's nodes and couplings (`<element>.<parameter>`) |
 
 A calibration may vary only these parameters, never a correction factor. The
 last six state their quantity and axis, so a dataset of another dimension or

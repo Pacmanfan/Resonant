@@ -371,6 +371,9 @@ Result<HarvesterHarmonicResult> solveThroughStructure(const HarvesterDevice& dev
     fillIncident(device, f, out);
     out.blockedPressure = pb;
     out.apertureVolumeVelocity = Ua;
+    out.throughStructure = true;
+    out.structureEndPressure = pt;
+    out.structureEndVolumeVelocity = Ut;
     out.apertureWork = 0.5 * std::real(pb * std::conj(Ua));
     out.reradiated = 0.5 * Zrad.real() * std::norm(Ua);
     out.absorbed = out.apertureWork - out.reradiated;
@@ -726,6 +729,7 @@ json HarvesterFrequencyResponse::toJson() const
             {"loadPower", loadPower},
             {"tipDisplacement", tipDisplacement},
             {"voltage", voltage},
+            {"current", current},
             {"cavityGain", cavityGain},
             {"captureEfficiency", captureEfficiency},
             {"powerPeaks", powerPeaks},
@@ -757,6 +761,7 @@ Result<HarvesterFrequencyResponse> harvesterFrequencyResponse(const HarvesterDev
         out.loadPower.push_back(r.value().loadPower);
         out.tipDisplacement.push_back(std::abs(r.value().resonators.front().tipDisplacement));
         out.voltage.push_back(std::abs(r.value().resonators.front().voltage));
+        out.current.push_back(std::abs(r.value().resonators.front().current));
         out.cavityGain.push_back(r.value().cavityGain);
         out.captureEfficiency.push_back(captureOf(r.value()));
     }

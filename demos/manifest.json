@@ -76,7 +76,7 @@
    "data": [],
    "expected": [
     "dipole impedance near 73 + j42 ohm and directivity near 2.15 dBi",
-    "the array beam moves from (30°, 45°) to broadside"
+    "the array beam moves from (30\u00b0, 45\u00b0) to broadside"
    ],
    "screenshots": [
     "antenna-radiation-pattern.png",
@@ -160,11 +160,11 @@
    "requires": [],
    "data": [],
    "expected": [
-    "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 µs of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
+    "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 \u00b5s of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
     "the bell's partials with their nodal diameters and circles (325 Hz, the 793 Hz prime, 2179 Hz) and their decay",
     "the bell's sound at a listener, computed in this run and played (hand-bell-listener.wav in the run folder)",
     "the sound leaving the bell's surface (a full-wave run per partial) with its grid uncertainty; the pressure at the resonator's mouth",
-    "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 kΩ load",
+    "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 k\u03a9 load",
     "the ledger from the clapper's energy to the load, and the same strike fed to three other designs",
     "electric-bell-report.json in the run folder"
    ],
@@ -186,6 +186,26 @@
    ],
    "screenshots": [],
    "steps": 22
+  },
+  {
+   "id": "demo-r-computing-with-waves",
+   "name": "R. Computing With Waves",
+   "status": "available",
+   "project": "examples/computing/rapn-1.resonant",
+   "requires": [],
+   "data": [
+    "examples/computing/data/rapn-1-full-wave-A.json",
+    "examples/computing/data/rapn-1-full-wave-C.json"
+   ],
+   "expected": [
+    "the realized weights of the cancellation against the requested ones",
+    "the full-wave field of RAPN-1 on two planes, played in the viewport, with cavity 2's pressure from the full wave and the lumped network and a marker at the frame shown",
+    "the band moving when the sleeve lengthens neck 1-2, in the lumped filter and in the full-wave run",
+    "measured repeats of the cancellation, the decoded value against the digital reference and its error",
+    "the RAPN-1 study and the full-wave run written to the run folder"
+   ],
+   "screenshots": [],
+   "steps": 34
   }
  ]
 }

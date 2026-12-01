@@ -1,6 +1,7 @@
 #include "coupling/MatterMicrostructure.h"
 
 #include "coupling/MultiscaleDerivations.h"
+#include "electromagnetics/EmMaterial.h"
 #include "materials/TensorAnalysis.h"
 #include "matter/ArchitectureElements.h"
 #include "laboratory/Sha256.h"
@@ -110,11 +111,31 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
         warnings.push_back("the model is under-resolved: it is a voxel picture of the microstructure, and fields inside the thin phases are not meaningful");
 
     const std::string solve = options.value("solve", std::string());
-    if (solve == "thermal") {
+    const bool electrostatic = solve == "electrostatic";
+    if (solve == "thermal" || electrostatic) {
         std::vector<double> k(model.rve.phases.size(), 0.0);
         json conductivities = json::array();
         for (size_t p = 0; p < k.size(); ++p) {
             const std::string material = p < model.phaseMaterials.size() ? model.phaseMaterials[p] : std::string();
+            if (electrostatic) {
+                // Electrostatics of insulating phases (REQ-CHAT-20261128-106): the relative permittivity; an empty phase is vacuum.
+                if (material == "void") {
+                    k[p] = 1.0;
+                    conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", 1.0}, {"origin", "an empty phase: the permittivity of vacuum"}});
+                    continue;
+                }
+                const Material* m = material.empty() ? nullptr : project.materials.find(Id(material));
+                if (!m)
+                    return R::failure("the phase '" + model.rve.phases[p] + "' names no library material: its permittivity is missing, and none is assumed");
+                auto e = em::emMaterialOf(*m, options.value("frequency", 0.0));
+                if (!e)
+                    return R::failure("'" + m->name() + "': " + e.message());
+                if (e.value().conductivity > 0.0)
+                    warnings.push_back("the phase '" + model.rve.phases[p] + "' conducts: the static field in a conducting composite is not set by its permittivities");
+                k[p] = e.value().relativePermittivity;
+                conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", k[p]}, {"origin", "library material " + material}});
+                continue;
+            }
             if (material == "void") {
                 if (!options.contains("voidConductivity") || !options["voidConductivity"].is_number() || !(options["voidConductivity"].get<double>() > 0.0))
                     return R::failure("the empty phase '" + model.rve.phases[p] + "' has no conductivity of its own: state \"voidConductivity\" (still air: 0.026 W/(m K)); "
@@ -174,11 +195,17 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
         const int j = static_cast<int>((v / static_cast<size_t>(model.rve.n[0])) % static_cast<size_t>(model.rve.n[1]));
         const int kk = static_cast<int>(v / (static_cast<size_t>(model.rve.n[0]) * static_cast<size_t>(model.rve.n[1])));
         const double meanFluxNorm = lf.meanFlux.norm();
-        out["localFields"] = {{"physics", "steady heat conduction, periodic"},
+        // The electric field is minus the potential gradient: its concentration is the largest |grad| over the mean.
+        double largestGradient = 0.0;
+        for (const auto& g : lf.gradient)
+            largestGradient = std::max(largestGradient, g.norm());
+        out["localFields"] = {{"physics", electrostatic ? "electrostatics of insulating phases, periodic" : "steady heat conduction, periodic"},
                               {"gradient", {gradient.x(), gradient.y(), gradient.z()}},
-                              {"gradientUnit", "K/m"},
-                              {"fluxUnit", "W/m^2"},
-                              {"conductivities", conductivities},
+                              {"gradientUnit", electrostatic ? "V/m" : "K/m"},
+                              {"fluxUnit", electrostatic ? "C/m^2 divided by the permittivity of vacuum" : "W/m^2"},
+                              {"largestGradient", largestGradient},
+                              {"fieldConcentration", gradient.norm() > 0.0 ? largestGradient / gradient.norm() : 0.0},
+                              {electrostatic ? "permittivities" : "conductivities", conductivities},
                               {"meanFlux", {lf.meanFlux.x(), lf.meanFlux.y(), lf.meanFlux.z()}},
                               {"phases", perPhase},
                               {"largestFlux", lf.largestFlux},
@@ -192,7 +219,7 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
         if (!report.resolved)
             warnings.push_back("the local fields are those of an under-resolved model: they show where the flux goes, not its value inside the thin phases");
     } else if (!solve.empty()) {
-        return R::failure("the local fields of '" + solve + "' are not computed here (thermal: steady conduction)");
+        return R::failure("the local fields of '" + solve + "' are not computed here (thermal: steady conduction; electrostatic: insulating phases)");
     }
     json limitations = json::array();
     for (const auto& l : report.limitations)
@@ -230,6 +257,23 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         return rows;
     };
 
+    // Partly filled voxels, for a feature of a family: thirty-two levels of solid share.
+    const int levels = 32;
+    std::vector<int> level;  // per voxel, 0 (empty) .. levels (full); empty when not used
+    if (options.value("partialVolumes", false)) {
+        if (!feature || !family)
+            return R::failure("partly filled voxels are those of a feature of a family");
+        auto parameters = matter::familyParametersOf(*feature);
+        if (!parameters)
+            return R::failure(parameters.message());
+        auto shares = matter::voxelSolidFractions({{feature->family, parameters.value()}}, model.rve.n[0], 4);
+        if (!shares)
+            return R::failure(shares.message());
+        for (double share : shares.value())
+            level.push_back(static_cast<int>(std::lround(share * levels)));
+        out["partialVolumes"] = {{"levels", levels}, {"pointsPerVoxel", 64},
+                                 {"note", "voxels cut by a surface carry the solid's property times their solid share"}};
+    }
     if (property == "elastic") {
         // The model as a transient representation of the multiscale derivation.
         multiscale::Representation r;
@@ -238,12 +282,24 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         r.scale = multiscale::Scale::Microstructure;
         r.kind = "rve.voxel";
         json data = json::array();
-        for (auto v : model.rve.phase)
-            data.push_back(static_cast<int>(v));
-        r.data = {{"rve",
-                   {{"generator", "voxels"}, {"voxels", model.rve.n}, {"size", model.rve.size}, {"phases", model.rve.phases}, {"data", data},
-                    {"periodic", model.rve.periodic}}},
-                  {"phaseMaterials", model.phaseMaterials}};
+        if (level.empty()) {
+            for (auto v : model.rve.phase)
+                data.push_back(static_cast<int>(v));
+            r.data = {{"rve",
+                       {{"generator", "voxels"}, {"voxels", model.rve.n}, {"size", model.rve.size}, {"phases", model.rve.phases}, {"data", data},
+                        {"periodic", model.rve.periodic}}},
+                      {"phaseMaterials", model.phaseMaterials}};
+        } else {
+            json phases = json::array({"void"}), materials = json::array({"void"});
+            for (int k = 1; k <= levels; ++k) {
+                phases.push_back("solid-" + std::to_string(k) + "/" + std::to_string(levels));
+                materials.push_back({{"material", model.phaseMaterials.back()}, {"fraction", static_cast<double>(k) / levels}});
+            }
+            for (int v : level)
+                data.push_back(v);
+            r.data = {{"rve", {{"generator", "voxels"}, {"voxels", model.rve.n}, {"size", model.rve.size}, {"phases", phases}, {"data", data}, {"periodic", true}}},
+                      {"phaseMaterials", materials}};
+        }
         for (const auto& m : model.phaseMaterials)
             if (m != "void" && !m.empty())
                 r.constituents.push_back(m);
@@ -254,10 +310,34 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         for (const char* key : {"voidStiffnessRatio", "requiredVoxels", "tolerance", "solverTolerance"})
             if (options.contains(key))
                 settings[key] = options[key];
+        // With partly filled voxels the phases are levels of solid share, not geometry: what the
+        // model resolves is judged on the plain voxels below, not on those levels.
+        if (!level.empty())
+            settings["requiredVoxels"] = 1;
         auto derived = derive(r, project, "rve.elastic-stiffness", settings, nullptr);
         if (!derived)
             return R::failure(derived.message());
         json d = derived.value();
+        if (!level.empty()) {
+            const multiscale::ResolutionReport plain = multiscale::resolutionOf(model.rve, required);
+            d["resolution"] = plain.toJson();
+            d["resolution"]["elements"] = "trilinear hexahedra, one per voxel; voxels cut by a surface partly filled";
+            if (!plain.resolved) {
+                d["reliability"].push_back("the voxel model does not resolve every phase (" + std::to_string(required) +
+                                           " voxels across are required): thin members are too stiff in bending");
+                d["reliable"] = false;
+            }
+        }
+        // The feature's own smallest dimension against the voxel: a strut thinner than the required
+        // voxels is not resolved, whatever the voxels happen to hold of it.
+        if (model.nominalFeature) {
+            const double edge = std::min({model.rve.voxel(0), model.rve.voxel(1), model.rve.voxel(2)});
+            if (!multiscale::resolves(*model.nominalFeature, edge, required)) {
+                d["reliability"].push_back("the feature's smallest dimension spans " + std::to_string(*model.nominalFeature / edge) + " voxels, below the " +
+                                           std::to_string(required) + " required: the model does not resolve it");
+                d["reliable"] = false;
+            }
+        }
         d["inputs"].erase("rve");  // the voxels are the model's own: not repeated in the report
         out["derivation"] = d;
         // Relative to the solid: the stiffest phase's modulus.
@@ -296,8 +376,16 @@ Result<json> homogenizeMicrostructure(const matter::Architecture& a, const Proje
         problem.n = model.rve.n;
         problem.size = model.rve.size;
         problem.periodic = model.rve.periodic;
-        for (auto phase : model.rve.phase)
-            problem.K.push_back(Eigen::Matrix3d::Identity() * k[phase]);
+        if (level.empty()) {
+            for (auto phase : model.rve.phase)
+                problem.K.push_back(Eigen::Matrix3d::Identity() * k[phase]);
+        } else {
+            // The solid and the pore of a partly filled voxel conduct side by side.
+            for (int v : level) {
+                const double share = static_cast<double>(v) / levels;
+                problem.K.push_back(Eigen::Matrix3d::Identity() * (share * k.back() + (1.0 - share) * k.front()));
+            }
+        }
         auto solved = multiscale::homogenize(problem, model.rve.periodic ? multiscale::Boundary::Periodic : multiscale::Boundary::Linear,
                                              options.value("solverTolerance", 1e-9));
         if (!solved)

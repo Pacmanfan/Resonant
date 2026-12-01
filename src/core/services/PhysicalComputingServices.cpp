@@ -3,8 +3,14 @@
 // changes the project.
 #include "services/Services.h"
 
+#include <filesystem>
+#include <fstream>
+#include <optional>
+
 #include "computing/ComputingCatalog.h"
 #include "computing/ComputingDesign.h"
+#include "compute/Compute.h"
+#include "coupling/ComputingExperiment.h"
 #include "coupling/ComputingRequests.h"
 #include "coupling/ComputingViews.h"
 #include "project/ProjectSerializer.h"
@@ -78,14 +84,14 @@ json workspaceOf(const Project& p)
 
 class ComputingJob final : public Job {
 public:
-    ComputingJob(std::string name, computing::PhysicalComputingDesign design, json request)
-        : name_(std::move(name)), design_(std::move(design)), request_(std::move(request))
+    ComputingJob(std::string name, computing::PhysicalComputingDesign design, json request, std::optional<json> recorded = std::nullopt)
+        : name_(std::move(name)), design_(std::move(design)), request_(std::move(request)), recorded_(std::move(recorded))
     {
     }
     std::string name() const override { return name_; }
     JobEnd run(JobContext& context) override
     {
-        auto r = coupling::runComputingRequest(design_, request_, &context);
+        auto r = recorded_ ? Result<json>(*recorded_) : coupling::runComputingRequest(design_, request_, &context);  // a recorded run is not computed again
         if (context.cancelRequested())
             return JobEnd::cancelled();
         if (!r)
@@ -104,6 +110,7 @@ private:
     std::string name_;
     computing::PhysicalComputingDesign design_;
     json request_;
+    std::optional<json> recorded_;
     mutable std::mutex mutex_;
     std::shared_ptr<const json> result_;
 };
@@ -187,6 +194,49 @@ Result<computing::PhysicalComputingDesign> PhysicalComputingService::designOf(co
     return R::failure(id.empty() ? "a request names its design (design or designId)" : "there is no stored physical computing design '" + id + "'");
 }
 
+// A full-wave request may name a recorded run of the same design and configuration ("recorded":
+// a path relative to the project's folder): it is used, and says so, when this machine has no
+// usable CUDA device or the request asks for it ("useRecorded"); otherwise the run is computed
+// (REQ-CHAT-20261128-152, RES-PHC-050).
+static Result<std::optional<json>> recordedFullWave(Session& s, const computing::PhysicalComputingDesign& design, json& body)
+{
+    using R = Result<std::optional<json>>;
+    if (body.value("kind", std::string()) != "full-wave" || !body.contains("recorded"))
+        return std::optional<json>();
+    const std::string path = body["recorded"].is_string() ? body["recorded"].get<std::string>() : std::string();
+    const bool asked = body.value("useRecorded", false);
+    body.erase("recorded");
+    body.erase("useRecorded");
+    const auto caps = compute::detectCompute();
+    if (!asked && caps.cudaBuilt && !caps.cudaDevices.empty())
+        return std::optional<json>();
+    const std::string project = s.host().filePath();
+    if (path.empty() || project.empty())
+        return R::failure("the recorded run needs a path and a saved project to find it from");
+    const std::filesystem::path file = std::filesystem::path(project).parent_path() / path;
+    std::ifstream in(file);
+    if (!in)
+        return R::failure("the recorded run '" + path + "' cannot be read");
+    json rec;
+    try {
+        in >> rec;
+    } catch (const json::exception& e) {
+        return R::failure("the recorded run '" + path + "' is not JSON: " + e.what());
+    }
+    if (rec.value("format", std::string()) != coupling::kComputingResultFormat || rec.value("kind", std::string()) != "full-wave")
+        return R::failure("'" + path + "' is not a recorded full-wave result");
+    if (rec.value("designKey", std::string()) != computing::contentKey(design))
+        return R::failure("the recorded run '" + path + "' is of another revision of the design: compute it again");
+    if (rec["request"].value("configuration", std::string()) != body.value("configuration", std::string()))
+        return R::failure("the recorded run '" + path + "' is of the configuration '" + rec["request"].value("configuration", std::string()) + "'");
+    json& result = rec["result"];
+    result["computedIn"] = "a recorded run (computed " + result.value("created", std::string()) + " on " + result["grid"].value("backend", std::string()) +
+                           (asked ? "; the request asked for it)" : "; this machine has no usable CUDA device)");
+    result["recordedFrom"] = path;
+    rec["request"] = body;
+    return std::optional<json>(rec);
+}
+
 Outcome<json> PhysicalComputingService::run(const CallContext& c, const json& request)
 {
     if (auto a = s_.authorize(c, Permission::Read); !a)
@@ -196,6 +246,11 @@ Outcome<json> PhysicalComputingService::run(const CallContext& c, const json& re
         return invalid(d.message(), "request");
     json body = request;
     body.erase("design");
+    auto recorded = recordedFullWave(s_, d.value(), body);
+    if (!recorded)
+        return invalid(recorded.message(), "recorded");
+    if (recorded.value())
+        return *recorded.value();
     auto r = coupling::runComputingRequest(d.value(), body, nullptr);
     if (!r)
         return invalid(r.message(), "request");
@@ -212,8 +267,11 @@ Outcome<JobView> PhysicalComputingService::start(const CallContext& c, const jso
         return invalid(d.message(), "request");
     json body = request;
     body.erase("design");
+    auto recorded = recordedFullWave(s_, d.value(), body);
+    if (!recorded)
+        return invalid(recorded.message(), "recorded");
     const std::string name = "physical computing: " + body.value("kind", std::string("request"));
-    auto job = std::make_shared<ComputingJob>(name, d.take(), body);
+    auto job = std::make_shared<ComputingJob>(name, d.take(), body, recorded.value());
     const Id jobId = s_.host().jobs().submit(job);
     const std::uint64_t revision = s_.projectRevision();
     JobRecord record;
@@ -269,6 +327,47 @@ Outcome<json> PhysicalComputingService::views(const CallContext& c, const json& 
     } catch (const std::exception& e) {
         return invalid(std::string("the result is not complete: ") + e.what(), "result");
     }
+}
+
+Outcome<LabChange> PhysicalComputingService::acquire(const CallContext& c, const json& spec)
+{
+    if (auto a = s_.authorize(c, Permission::Modify); !a)
+        return a.error();
+    auto design = designOf(spec);
+    if (!design)
+        return ServiceError::make(ErrorCode::InvalidArgument, design.message());
+    static const std::set<std::string> known = {"design", "designId", "configuration", "excitation", "readout", "sampleRate", "duration", "settle",
+                                                "method", "truth", "seed", "fileName", "study", "role"};
+    for (const auto& [k, ignored] : spec.items())
+        if (!known.count(k))
+            return ServiceError::make(ErrorCode::InvalidArgument, "'" + k + "' is not a field of an acquisition");
+    coupling::AcquisitionSpec a;
+    a.configuration = spec.value("configuration", std::string());
+    a.excitation = spec.value("excitation", std::string());
+    a.readout = spec.value("readout", std::string());
+    a.sampleRateHz = spec.value("sampleRate", 0.0);
+    a.duration = spec.value("duration", 0.0);
+    a.settle = spec.value("settle", 0.0);
+    a.method = spec.value("method", std::string("periodic"));
+    a.seed = spec.value("seed", 1);
+    a.fileName = spec.value("fileName", std::string("synthetic-acquisition.csv"));
+    try {
+        a.truth = spec.value("truth", std::map<std::string, double>());
+    } catch (const json::exception&) {
+        return ServiceError::make(ErrorCode::InvalidArgument, "the truth is {\"<element>.<parameter>\": value in SI}");
+    }
+    auto acquired = coupling::syntheticAcquisition(design.value(), a, nullptr);
+    if (!acquired)
+        return ServiceError::make(ErrorCode::InvalidArgument, acquired.message());
+    json import = {{"content", acquired.value().csv}, {"fileName", a.fileName}, {"provenance", "synthetic"}, {"role", spec.value("role", std::string("raw"))}};
+    if (spec.contains("study"))
+        import["study"] = spec["study"];
+    auto imported = s_.services().laboratory.importDataset(c, import);
+    if (!imported)
+        return imported.error();
+    LabChange out = imported.take();
+    out.result = {{"acquisition", acquired.value().record}, {"import", out.result}};
+    return out;
 }
 
 }  // namespace resonant::services
