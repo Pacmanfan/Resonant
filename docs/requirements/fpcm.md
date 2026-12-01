@@ -1,6 +1,6 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..016`
+**Owner of:** `RES-FPCM-001..019`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
@@ -203,3 +203,29 @@ uncertainties by Monte Carlo (normal distributions, a fixed seed, reproducible):
 its mean, standard deviation and 95 % interval; samples outside the model's
 validity are not counted, and a parameter set without uncertainties is refused.
 *Verification:* `FpcmSwitching.ACycleCostsCVSquaredAndItsLimitsAreChecked`, `-APropertysSpreadFollowsItsParametersUncertainty`.
+
+### RES-FPCM-017 — Property maps from per-cell commands
+
+A configuration commands every addressable cell of a region (its control values, its
+shunt); the material's mechanism turns it into maps of the properties it changes -
+one map per property and component, one value per cell, cell-constant - each with
+the kind of the change, the material revision, the fidelity, the resolution and
+every cell's worst envelope class. A configuration that does not command every cell
+is refused.
+*Verification:* `FpcmPropertyFields.PerCellShuntsMakeAStiffnessAndDampingMap`.
+
+### RES-FPCM-018 — Graded and solved configurations
+
+A control can follow a one-dimensional field across the region (along x or y), each
+cell taking its value at its centre, with the discretization's relative error
+stated. The cells' mean solved field gives each cell its equivalent potential
+difference across the layer, so the response follows the solved field (one-way).
+*Verification:* `FpcmPropertyFields.AGradedCommandFollowsItsFieldAndTheSolvedFieldDrivesTheResponse`.
+
+### RES-FPCM-019 — Resolution without silent interpolation
+
+A map reads its cell's value at any point of the region and refuses points outside
+it. It is refined by an integer factor (each sub-cell keeps its cell's value) or
+coarsened by one (the mean of the merged cells, labelled so); any other resampling
+is refused rather than interpolated beyond the cells the mechanism was evaluated at.
+*Verification:* `FpcmPropertyFields.MapsAreResampledByIntegerFactorsOnly`, `-PerCellShuntsMakeAStiffnessAndDampingMap`.

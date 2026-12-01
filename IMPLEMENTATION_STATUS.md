@@ -867,6 +867,7 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), wi
 | A channel's switching through its drive: commanded and actual state, supplied, dissipated and stored energy, a verified conversion chain (RES-FPCM-013, -014) | 1 | a lumped RC drive and the material's transition law; the RC energies against C V2 (V2 - V1), 1/2 C (V2 - V1)^2 |
 | The energy and power of repeated switching, the envelope's switching frequency and cycles, the temperature rise (RES-FPCM-015) | 2 | a lumped thermal resistance; fatigue is the cycle count against the envelope, not a damage model |
 | A response property's spread from the parameters' uncertainties (RES-FPCM-016) | 2 | Monte Carlo with a fixed seed; independent normal parameters |
+| Configurations of a region's cells and their property maps, each value from the cell's mechanism; graded configurations from a property field; resampling by integer factors (RES-FPCM-017..019) | 2 | cell-constant maps; a graded profile is quantized to the cells |
 
 ## Distributed physical systems (Prompt 38) — `docs/requirements/distributed_physical_systems.md`, `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`
 
