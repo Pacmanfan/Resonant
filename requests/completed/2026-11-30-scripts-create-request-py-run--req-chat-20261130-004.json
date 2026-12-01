@@ -1,0 +1,123 @@
+{
+  "request_id": "REQ-CHAT-20261130-004",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T03:15:03-05:00",
+  "created_utc": "2026-11-30T08:15:03+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "scripts/create_request.py run inside a git worktree writes the new request into that worktree's own requests/inbox (untracked) instead of the shared inbox in the main checkout, so the request is invisible to every other agent; claim.py already resolves the shared state through git rev-parse --git-common-dir.",
+  "file": "requests/inbox/2026-11-30-scripts-create-request-py-run--req-chat-20261130-004.md",
+  "attachments": [],
+  "context": "Found 2026-11-29 when Willow's REQ-CHAT-20261129-008 existed only in the p30-bell worktree and was deleted, which led to a duplicate and a mistaken rejection (REQ-007/008/009). Workaround in force: run create_request.py only from the main checkout. Fix: resolve requests/ through the common git dir like claim.py, with a test. scripts/ is protected: a PROCESS-CHANGE needing the owner's approval.",
+  "text_sha256": "64485b72f9d8fa78badcfacdb1200bb26abd3259ef575815a4d9d5886fd645c4",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "PROCESS-CHANGE",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as process-change: claim.py, scripts/create_request.py",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "scripts/create_request.py",
+        "strength": "strong",
+        "note": "",
+        "sentence": "scripts/create_request.py run inside a git worktree writes the new request into that worktree's own requests/inbox (untracked) instead of the shared inbox in the main checkout, so the request is invis"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "claim.py",
+        "strength": "strong",
+        "note": "",
+        "sentence": "scripts/create_request.py run inside a git worktree writes the new request into that worktree's own requests/inbox (untracked) instead of the shared inbox in the main checkout, so the request is invis"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 2,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py",
+    "history": [
+      {
+        "at": "2026-11-30T11:50:37-05:00",
+        "from": "BUG",
+        "to": "PROCESS-CHANGE",
+        "validation": "PASS",
+        "reason": "request statement is framed as process-change: claim.py, scripts/create_request.py",
+        "proposed": "PROCESS-CHANGE"
+      }
+    ]
+  },
+  "links": {
+    "work": [
+      "WORK-000159"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:00:42.607774+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000159",
+        "at": "2026-12-01T00:00:36.349149+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6d5fea36926d890b94b1a3fff9bd8f0be3d7b315651142c1d93cd7e4ae702655",
+        "test_runs": [
+          "20261130T190012-4026255"
+        ]
+      }
+    ]
+  }
+}
