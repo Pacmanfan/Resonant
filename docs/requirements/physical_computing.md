@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..042`
+**Owner of:** `RES-PHC-001..052`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -511,3 +511,134 @@ cancellation through the cavity microphones (the benchmark: repeatability, SNR, 
 levels, cost inside its stated boundary). It states its limits: a lumped acoustic model, modelled
 loudspeakers and microphones, and no full-wave model of the network's geometry.
 *Verification:* `ComputingReferenceStudy.RapnRunsItsOperationsOnItsConfigurationsFromACleanProject`.
+
+### RES-PHC-043 — Excitation signals
+
+The design's excitation protocols are signals (REQ-CHAT-20261128-151): a harmonic drive
+A_c cos(2 pi f t + phi_c) per channel; a multitone of stated lines with Schroeder phases
+(-pi k (k - 1) / K, Schroeder 1970) on every channel; a linear sweep of stated amplitude
+(the catalog now requires it) over its duration, then silence; and seeded Gaussian noise,
+band-limited by zeroing its spectrum outside the stated band and scaled to the stated rms, an
+independent sequence per channel. Pulses and slot sequences carry information and are made by
+the encodings; an excitation of those kinds is refused here.
+*Verification:* `ComputingExperiment.ExcitationsAreTheirFormulas`.
+
+### RES-PHC-044 — Synthetic acquisition where no hardware is attached
+
+An acquisition can be synthesized from a configuration's model, driven by an excitation and read
+through the readout's sensor models, for a "built" device whose parameters may differ from the
+design (`truth`): periodically (the steady response to the drive repeated with the record as its
+period, from the frequency response, the frequency-dependent losses included; the record is a
+power of two samples long and the drive has no static part; the power balance at the drive's
+strongest lines is reported) or in time from rest (the lumped integrator, resistances frozen at
+the model's reference frequency; its energy ledger is reported). The result is a laboratory
+import file - a time column, the drive as applied, each sensor's reading - whose header says
+`provenance: synthetic`, "not a physical measurement", and the parameters, seed and method it
+was made with; it is imported through the laboratory, which keeps its bytes and checksum, and
+every dataset from it is labelled synthetic. Hardware is never a prerequisite.
+*Verification:* `ComputingExperiment.ASyntheticAcquisitionSaysWhatMadeIt`,
+`ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`.
+
+### RES-PHC-045 — The network as a laboratory model
+
+The laboratory model `computing.network-transfer` predicts H(output, input) over frequency of a
+design kept in the project, in one configuration, by the design's backend; its parameters are
+every numeric parameter of the configuration's nodes and active couplings
+(`<element>.<parameter>`, the configuration's effective values, SI units from the catalog), so
+the laboratory's comparison, calibration and validation apply to a physical computing network
+unchanged. A study links the design (model link kind `physical-computing-design`) at its
+revision, and a later change of the design is seen.
+*Verification:* `ComputingExperiment.TheLaboratoryModelIsTheBackendsTransfer`.
+
+### RES-PHC-046 — Transfer estimation in the laboratory
+
+The laboratory's processing reads a step's reference dataset (transfer function,
+cross-correlation, delay) as the step's second input, and an imported file is one recording
+(its columns share a run), so the H1 estimate of a response against its reference is taken from
+one file and a reference from another file is refused. A processing step `frequency-range`
+keeps the points of a spectrum, power spectrum or transfer function within a band - the band an
+excitation covered - with their values unchanged.
+*Verification:* `ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`.
+
+### RES-PHC-047 — The experimental workflow and its labels
+
+For a study that links a design, the workflow reports each step - network identification (the
+resonances of each estimated transfer, within its coherent band, against the model's modes),
+excitation, sensors, sensor calibration, acquisition (with each source file and whether it is
+kept), transfer estimation, input/output comparison, repeatability (repeated estimates against
+each other where both coherences are at least 0.9), uncertainty, model calibration, independent
+validation - with its status and records, and labels every dataset and result: synthetic,
+simulated, imported experimental, live experimental, calibrated model, independently validated
+(only for a validation on data the calibration did not consume that passed). The measured data
+are never changed and the design only by an explicit revision. The acquisition and the workflow
+are in the automation API and MCP.
+*Verification:* `ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`,
+`PhysicalComputingApiTests` (Python).
+
+### RES-PHC-048 — The full-wave model of a Helmholtz network
+
+A Helmholtz-resonator network whose couplings form a tree is laid out in three dimensions
+(REQ-CHAT-20261128-152): the first open resonator at the origin, each neighbour along the first
+free direction at the distance radius + neck length + radius, so that a coupling neck is the gap
+between two cavity walls, at one depth inside every cavity it joins; the mouths of the open
+resonators in a rigid baffle at z = 0. The layout is written into the acoustic FDTD grid: air
+inside cavities, mouth necks and open coupling necks and above the baffle, rigid walls
+elsewhere; a disabled coupling is plugged, a longer coupling a sleeve into the cavity it leads
+to (inside a rigid wall of at least one and a half cells); a configuration that changes a cavity
+is refused. The grid reports each neck's cross-section and each cavity's volume against the design.
+A loop, a cavity without a radius or a mouth without a baffle is refused with the reason.
+*Verification:* `ComputingFullWave.TheNetworkIsLaidOutWithItsNecksAsTheGapsBetweenCavities`,
+`ComputingFullWave.ConfigurationsArePlugsAndSleevesInTheGrid`,
+`ComputingFullWave.TheExampleDrawsTheNetworkWhereTheFullWaveModelLaysItOut`.
+
+### RES-PHC-049 — The full-wave run against the lumped network
+
+A full-wave run drives the network with a point source above a mouth (a Ricker pulse or a tone
+burst) on the CPU or a CUDA device (an explicit choice, recorded), probes the cavities, and
+compares their pressures with the lumped network driven by the blocked pressure the same source
+makes on every mouth (the source and its image in the baffle, averaged over the mouth): the
+relative RMS difference, the correlation and the peak ratio over the run and over its first 10 ms,
+against the lumped network of the design and of the grid's own neck sections and cavity volumes;
+inviscid by default, as the solver is. A run of at least 0.2 s matches the cavities' spectral
+peaks to the lumped network's undamped modes. Two runs of different cell sizes give the grid
+uncertainty. Frames of the pressure on the plane through the mouths and the plane through the
+coupling necks are kept for display. The result is labelled simulated and states what the solver
+omits. It is a request kind (`full-wave`) of the service, the API and MCP.
+*Verification:* `ComputingFullWave.AShortRunAgreesWithTheLumpedNetworkAndHoldsItsFrames`,
+`ComputingFullWave.TheGridStudyAndTheFramesEncoding`; the recorded 1 mm and 1.5 mm reference runs
+(`docs/computing/RAPN_1_FULL_WAVE.md`).
+
+### RES-PHC-050 — Recorded full-wave runs
+
+A full-wave request may name a recorded run of the same design revision and configuration; it is
+used when the machine has no usable CUDA device or the request asks for it, and the result says it
+is a recorded run, when and on what it was computed and where it came from. A recorded run of
+another revision of the design or of another configuration is refused. Recorded runs are the
+service's own results, written by `tools/computing/record_full_wave.py`.
+*Verification:* `ComputingFullWave.ARecordedRunIsUsedOnlyWhenAskedOrWithoutCuda`.
+
+### RES-PHC-051 — Demo R: Computing With Waves
+
+Demo R follows RAPN-1 through the twelve stages of a physical computation in the Physical
+Computing Studio and the 3D view - the problem, the network (camera moves over the network and
+its face), the input information, wave excitation, propagation and interference, resonant
+interaction (the full-wave field of the network's own geometry played in the viewport on two
+planes, with cavity 2's pressure from the full wave and the lumped network and a marker at the
+frame shown), physical transformation with a configuration change that moves the band,
+output measurement through modelled microphones, decoding, the digital reference, accuracy and
+uncertainty, and the interpretation - runs unattended and writes the RAPN-1 study and a
+full-wave run beside its artifact manifest. Its captions say what is computed and that nothing is
+measured; it does not present RAPN-1 as a built computer. The action
+`computing.network-visibility` shows or hides the network's scene objects.
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
+`PhysicalComputingPanelTest.AFullWaveFieldIsShownInTheViewportInStepWithThePlot`.
+
+### RES-PHC-052 — Documentation and governance of physical computing
+
+The architecture, encoding, network modelling, operations and references, measurement and
+decoding, benchmark methodology, the RAPN-1 study and its full-wave check, Demo R, the API and
+MCP, fidelity and limitations, and the validation procedures are documented in `docs/computing/`
+and `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md`; the catalog marks only the kinds an
+implementation executes as implemented, and every implemented kind has a registry row with its
+reference.
+*Verification:* `ReferenceResults.*`, the documentation audits.

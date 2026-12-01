@@ -73,6 +73,32 @@ message GetPhysicalComputingViewsResponse {
   google.protobuf.Struct views = 2;
 }
 
+// A synthetic acquisition of a design's configuration imported into the laboratory, where no
+// acquisition hardware is attached (REQ-CHAT-20261128-151). The file says it is synthetic and
+// states the parameters it was made with; the import keeps its bytes and checksum.
+message AcquirePhysicalComputingMeasurementRequest {
+  RequestHeader header = 1;
+  // {"design" (inline) or "designId" (stored), "configuration", "excitation", "readout",
+  //  "sampleRate", "duration", "method": periodic | transient, "settle",
+  //  "truth": {"<element>.<parameter>": value in SI}, "seed", "fileName", "study", "role"}
+  google.protobuf.Struct spec = 2;
+}
+message AcquirePhysicalComputingMeasurementResponse {
+  ResponseHeader header = 1;
+  ChangeSummary changes = 2;
+  // {"acquisition": what was done (label synthetic, method, truth, seed, power balance),
+  //  "import": the laboratory's import report (checksum, datasets, issues)}
+  google.protobuf.Struct result = 3;
+}
+
+message GetPhysicalComputingExperimentRequest { RequestHeader header = 1; string study_id = 2; }
+message GetPhysicalComputingExperimentResponse {
+  ResponseHeader header = 1;
+  // {"study", "design", "configuration", "steps": [{"step", "title", "status", "records", "note"}],
+  //  "done", "of", "labels": [{"dataset", "role", "label"}], "labelMeanings"}
+  google.protobuf.Struct workflow = 2;
+}
+
 // Physical information processing (Prompt 36): designs of physical systems that process
 // information through waves, resonance and coupling. The task is stated apart from the
 // device; every result names its computation class (physical, simulated, reduced-order,
@@ -97,4 +123,8 @@ service PhysicalComputingService {
   rpc GetPhysicalComputingResult(GetPhysicalComputingResultRequest) returns (GetPhysicalComputingResultResponse);
   // The views of a result: curves from its own numbers and the pipeline of the operation's stages.
   rpc GetPhysicalComputingViews(GetPhysicalComputingViewsRequest) returns (GetPhysicalComputingViewsResponse);
+  // A synthetic acquisition imported into the laboratory (one undoable step); labelled synthetic, never a measurement.
+  rpc AcquirePhysicalComputingMeasurement(AcquirePhysicalComputingMeasurementRequest) returns (AcquirePhysicalComputingMeasurementResponse);
+  // The experimental workflow of a laboratory study that links a design: each step, its records and their labels.
+  rpc GetPhysicalComputingExperiment(GetPhysicalComputingExperimentRequest) returns (GetPhysicalComputingExperimentResponse);
 }

@@ -1,0 +1,52 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-r-computing-with-waves",
+ "name": "R. Computing With Waves",
+ "description": "Physical information processing in a network of Helmholtz resonators: the problem, the network, the encoded inputs, the full-wave field of the network's own geometry in step with the lumped computation, a configuration change, measurement through modelled microphones, decoding, the digital reference, accuracy and uncertainty.",
+ "audience": "acousticians, wave-computing researchers and engineers",
+ "domain": "acoustic",
+ "status": "available",
+ "project": "examples/computing/rapn-1.resonant",
+ "workspace": "computing",
+ "requires": [],
+ "data": [
+  "examples/computing/data/rapn-1-full-wave-A.json",
+  "examples/computing/data/rapn-1-full-wave-C.json"
+ ],
+ "sequence": "demos/sequences/demo-r-computing-with-waves.json",
+ "expected": [
+  "the realized weights of the cancellation against the requested ones",
+  "the full-wave field of RAPN-1 on two planes, played in the viewport, with cavity 2's pressure from the full wave and the lumped network and a marker at the frame shown",
+  "the band moving when the sleeve lengthens neck 1-2, in the lumped filter and in the full-wave run",
+  "measured repeats of the cancellation, the decoded value against the digital reference and its error",
+  "the RAPN-1 study and the full-wave run written to the run folder"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-r-computing-with-waves.md",
+ "durationMinutes": 9,
+ "completion": [
+  "every step done",
+  "the study and the full-wave run written to the run folder"
+ ],
+ "limitations": [
+  "RAPN-1 is a design with illustrative dimensions: it has not been built, and nothing is measured; the microphones are models",
+  "the full-wave solver is inviscid and its walls are staircased at 2 mm in the demonstration (the stated comparison uses the 1 mm reference run)",
+  "without a CUDA device the full-wave runs are the recorded runs of the same configurations, labelled so",
+  "the lumped network omits the cavities' own inertia and higher modes and the mutual radiation of the mouths"
+ ],
+ "remaining": [
+  "a measurement of a built RAPN-1"
+ ],
+ "story": {
+  "problem": "Can a resonant acoustic network perform a band filter and a cancellation that a digital computer would otherwise do?",
+  "configure": "RAPN-1: four Helmholtz resonators, three necks, three configurations (all open, a plugged neck, a sleeved neck), loudspeaker inputs and microphone outputs, kept in the example project.",
+  "calculate": "The encoding, the lumped network's response, the full-wave field of the network's geometry, the readout's measurement and the decoding, the digital references.",
+  "meaning": "Resonances store and exchange energy; a filter is a resonance and a cancellation two paths in antiphase.",
+  "inspect": "Realized weights, the field on two planes, cavity pressures from both models, the band in two configurations, measured repeats, the error.",
+  "value": "A physical computation with its error, its uncertainty and an independent check of its model.",
+  "assumptions": "Lumped acoustics for the computation, linear inviscid full-wave acoustics for the field, modelled microphones; simulated, not measured."
+ }
+}

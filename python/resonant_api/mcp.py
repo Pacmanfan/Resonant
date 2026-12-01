@@ -221,6 +221,8 @@ TOOLS: Dict[str, ToolSpec] = {
     "start_physical_computing_job": ToolSpec("PhysicalComputingService.StartPhysicalComputingJob", "execute"),
     "get_physical_computing_result": ToolSpec("PhysicalComputingService.GetPhysicalComputingResult", "read"),
     "get_physical_computing_views": ToolSpec("PhysicalComputingService.GetPhysicalComputingViews", "read"),
+    "acquire_physical_computing_measurement": ToolSpec("PhysicalComputingService.AcquirePhysicalComputingMeasurement", "modify"),
+    "get_physical_computing_experiment": ToolSpec("PhysicalComputingService.GetPhysicalComputingExperiment", "read"),
     "create_primitive": ToolSpec("GeometryService.CreatePrimitive", "modify"),
     "update_geometry_parameters": ToolSpec("GeometryService.UpdateGeometryParameters", "modify"),
     "update_object": ToolSpec("SceneService.UpdateObject", "modify"),

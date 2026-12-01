@@ -1,6 +1,7 @@
 // The Physical Computing Studio in the real main window (REQ-CHAT-20261128-149, RES-PHC-039):
 // the catalog's example validated, kept in the project and found again; an operation run and
-// drawn from its own numbers; a wave field; a refused request shows nothing.
+// drawn from its own numbers; a wave field; a refused request shows nothing; the full-wave field
+// of RAPN-1 in the viewport in step with the plot (REQ-CHAT-20261128-152).
 #include "DocumentController.h"
 #include "MainWindow.h"
 #include "PhysicalComputingController.h"
@@ -80,4 +81,47 @@ TEST_F(PhysicalComputingPanelTest, ADesignIsKeptInTheProjectAndARefusedRequestSh
     EXPECT_TRUE(panel().viewChoices().isEmpty());
     EXPECT_EQ(panel().plot().curveCount(), 0);
     EXPECT_FALSE(panel().statusText().isEmpty());
+}
+
+TEST_F(PhysicalComputingPanelTest, AFullWaveFieldIsShownInTheViewportInStepWithThePlot)
+{
+    // RAPN-1's own geometry in the full-wave solver (REQ-CHAT-20261128-152): a coarse, short run.
+    const QString path = QStringLiteral(RESONANT_SOURCE_DIR "/examples/computing/rapn-1.resonant");
+    ASSERT_TRUE(window_->openProjectFile(path).ok());
+    int fields = 0;
+    bool lastEmpty = true;
+    QObject::connect(&window_->physicalComputing(), &PhysicalComputingController::fieldChanged, window_.get(),
+                     [&](const resonant::render::ComplexFieldGrid& g, const resonant::render::FieldDisplay&) {
+                         ++fields;
+                         lastEmpty = g.empty();
+                     });
+    panel().selectStored("rapn-1");
+    panel().setRequestText(QString::fromStdString(
+        json{{"kind", "full-wave"}, {"configuration", "A"}, {"cellSize", 3e-3}, {"duration", 0.01}, {"frames", 6}, {"frameStride", 2}}.dump()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    EXPECT_EQ(panel().fieldPlanes(), (QStringList{"mouths", "necks"}));
+    EXPECT_EQ(panel().fieldFrameCount(), 6);
+    ASSERT_GE(fields, 1);
+    EXPECT_FALSE(lastEmpty);
+    // The plot's marker is the time of the frame in the viewport.
+    ASSERT_TRUE(panel().viewChoices().contains("cavity-h2"));
+    panel().selectView("cavity-h2");
+    panel().showFieldFrame(3);
+    const double t = panel().result()["result"]["frames"]["times"][3].get<double>();
+    EXPECT_DOUBLE_EQ(panel().fieldTime(), t);
+    ASSERT_EQ(panel().plot().markers().size(), 1);
+    EXPECT_DOUBLE_EQ(panel().plot().markers()[0], 1e3 * t);
+    // Played, the frames advance; another plane, or none.
+    EXPECT_TRUE(panel().selectFieldPlane("necks"));
+    EXPECT_FALSE(panel().selectFieldPlane("nowhere"));
+    const int before = fields;
+    panel().playField(true);
+    QTest::qWait(400);
+    panel().playField(false);
+    EXPECT_GT(fields, before + 1);
+    // A run that is not a full-wave one clears the field.
+    panel().setRequestText(QString::fromStdString(json{{"kind", "topology"}, {"configuration", "A"}}.dump()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    EXPECT_EQ(panel().fieldFrameCount(), 0);
+    EXPECT_TRUE(lastEmpty);
 }

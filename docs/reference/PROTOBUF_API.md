@@ -31,7 +31,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
-- [PhysicalComputingService](#physicalcomputingservice) (9 methods)
+- [PhysicalComputingService](#physicalcomputingservice) (11 methods)
 - [ProjectService](#projectservice) (8 methods)
 - [ResonanceService](#resonanceservice) (1 method)
 - [ResultsService](#resultsservice) (4 methods)
@@ -345,8 +345,10 @@ Physical information processing (Prompt 36): designs of physical systems that pr
 
 | Method | Request | Response | Description |
 |---|---|---|---|
+| `AcquirePhysicalComputingMeasurement` | `AcquirePhysicalComputingMeasurementRequest` | `AcquirePhysicalComputingMeasurementResponse` | A synthetic acquisition imported into the laboratory (one undoable step); labelled synthetic, never a measurement. |
 | `DeletePhysicalComputingDesign` | `DeletePhysicalComputingDesignRequest` | `DeletePhysicalComputingDesignResponse` | Removes a stored design (one undoable step); an unknown id is refused. |
 | `DescribePhysicalComputing` | `DescribePhysicalComputingRequest` | `DescribePhysicalComputingResponse` | The catalog of physical computing with an example design. |
+| `GetPhysicalComputingExperiment` | `GetPhysicalComputingExperimentRequest` | `GetPhysicalComputingExperimentResponse` | The experimental workflow of a laboratory study that links a design: each step, its records and their labels. |
 | `GetPhysicalComputingResult` | `GetPhysicalComputingResultRequest` | `GetPhysicalComputingResultResponse` | The result of a finished job. |
 | `GetPhysicalComputingViews` | `GetPhysicalComputingViewsRequest` | `GetPhysicalComputingViewsResponse` | The views of a result: curves from its own numbers and the pipeline of the operation's stages. |
 | `ListPhysicalComputingDesigns` | `ListPhysicalComputingDesignsRequest` | `ListPhysicalComputingDesignsResponse` | The designs kept in the project (extension physical-computing). |
@@ -525,6 +527,23 @@ The plan of an acoustic field calculation on a field region, without running it.
 | `model_id` | `string` |  |
 | `frequency_hz` | `double` |  |
 | `warnings` | repeated `string` |  |
+
+### AcquirePhysicalComputingMeasurementRequest
+
+A synthetic acquisition of a design's configuration imported into the laboratory, where no acquisition hardware is attached (REQ-CHAT-20261128-151). The file says it is synthetic and states the parameters it was made with; the import keeps its bytes and checksum.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `spec` | `google.protobuf.Struct` | {"design" (inline) or "designId" (stored), "configuration", "excitation", "readout", "sampleRate", "duration", "method": periodic / transient, "settle", "truth": {"<element>.<parameter>": value in SI}, "seed", "fileName", "study", "role"} |
+
+### AcquirePhysicalComputingMeasurementResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+| `result` | `google.protobuf.Struct` | {"acquisition": what was done (label synthetic, method, truth, seed, power balance), "import": the laboratory's import report (checksum, datasets, issues)} |
 
 ### AddManufacturingRecordRequest
 
@@ -2624,6 +2643,20 @@ field: empty for the geometry, or one of the view's fields (see the matter capab
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `object` | `SceneObject` |  |
+
+### GetPhysicalComputingExperimentRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `study_id` | `string` |  |
+
+### GetPhysicalComputingExperimentResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `workflow` | `google.protobuf.Struct` | {"study", "design", "configuration", "steps": [{"step", "title", "status", "records", "note"}], "done", "of", "labels": [{"dataset", "role", "label"}], "labelMeanings"} |
 
 ### GetPhysicalComputingResultRequest
 

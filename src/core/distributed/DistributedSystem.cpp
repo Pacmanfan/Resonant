@@ -253,6 +253,48 @@ const std::vector<CouplingModel>& couplingModels()
     return models;
 }
 
+const std::vector<PortModelSpec>& portModels()
+{
+    static const std::vector<PortModelSpec> models{
+        {"acoustic.rigid", Domain::Acoustic,
+         "none: a compact rigid aperture takes no volume flow except its actuator's",
+         {},
+         "available",
+         "the scattering of a compact rigid body (of order (ka)^3) is neglected"},
+        {"acoustic.impedance", Domain::Acoustic,
+         "a lumped acoustic impedance behind the aperture: the flow into it is p / (R + jX)",
+         {{"resistance", "Pa s/m^3", "the impedance's real part (not negative: a passive port)"},
+          {"reactance", "Pa s/m^3", "the impedance's imaginary part at the solved frequency"}},
+         "available",
+         "one frequency: the reactance is a value, not a model of mass or stiffness"},
+        {"acoustic.helmholtz", Domain::Acoustic,
+         "manipulators::helmholtzImpedance: the lumped neck inertance (with the unflanged outer and the inner end "
+         "corrections), the cavity compliance and the neck's viscous resistance; the network supplies the radiation",
+         {{"cavity-radius", "m", "the cylindrical cavity's radius"},
+          {"cavity-length", "m", "the cavity's length"},
+          {"neck-radius", "m", "the circular neck's radius"},
+          {"neck-length", "m", "the neck's length"}},
+         "available",
+         "lumped: ka, kL and the cavity's size times k small; the neck opens into the free medium (unflanged)"},
+        {"mechanical.lumped", Domain::Mechanical,
+         "oscillators::Network: one coordinate with its mass, its own spring and damper to ground",
+         {{"mass", "kg", "the coordinate's mass"},
+          {"stiffness", "N/m", "its own spring to ground"},
+          {"damping", "N s/m", "its own viscous damper to ground"}},
+         "available",
+         "one translational coordinate along the interface's normal"},
+    };
+    return models;
+}
+
+const PortModelSpec* portModelSpec(std::string_view id)
+{
+    for (const auto& m : portModels())
+        if (m.id == id)
+            return &m;
+    return nullptr;
+}
+
 const CouplingModel* couplingModel(std::string_view id)
 {
     for (const auto& m : couplingModels())
@@ -346,6 +388,29 @@ Status validateNode(const Node& n, const System& s)
                 return st;
             if (i.area->value <= 0.0)
                 return fail(what + ": interface '" + i.id + "' has an area that is not positive");
+        }
+        if (i.port) {
+            const std::string where = what + " interface '" + i.id + "'";
+            const PortModelSpec* spec = portModelSpec(i.port->model);
+            if (!spec)
+                return fail(where + ": '" + i.port->model + "' is not a port model");
+            if (spec->domain != i.domain)
+                return fail(where + ": the port model '" + spec->id + "' is " + std::string(nameOf(spec->domain)) + ", the interface "
+                            + std::string(nameOf(i.domain)));
+            for (const auto& p : spec->parameters) {
+                const auto it = i.port->parameters.find(p.name);
+                if (it == i.port->parameters.end())
+                    return fail(where + ": the port model '" + spec->id + "' needs the parameter '" + p.name + "' (" + p.unit + ")");
+                if (auto st = sameDimension(it->second, p.unit, where + " " + p.name); !st.ok())
+                    return st;
+                // Sizes and masses are positive; a resistance, stiffness or damping is not negative; a reactance is any value.
+                const bool positive = p.unit == "m" || p.unit == "kg";
+                if (positive ? it->second.value <= 0.0 : (p.name != "reactance" && it->second.value < 0.0))
+                    return fail(where + ": '" + p.name + "' must be " + (positive ? "positive" : "zero or positive"));
+            }
+            for (const auto& [name, q] : i.port->parameters)
+                if (std::none_of(spec->parameters.begin(), spec->parameters.end(), [&](const ParameterSpec& p) { return p.name == name; }))
+                    return fail(where + ": '" + name + "' is not a parameter of the port model '" + spec->id + "'");
         }
     }
     const auto& kinds = modelReferenceKinds();
@@ -696,9 +761,17 @@ namespace {
 json nodeToJson(const Node& n)
 {
     json interfaces = json::array();
-    for (const auto& i : n.interfaces)
-        interfaces.push_back({{"id", i.id}, {"name", i.name}, {"domain", nameOf(i.domain)}, {"kind", i.kind},
-                              {"position", vec(i.position)}, {"normal", vec(i.normal)}, {"area", optionalQuantity(i.area)}});
+    for (const auto& i : n.interfaces) {
+        json x{{"id", i.id}, {"name", i.name}, {"domain", nameOf(i.domain)}, {"kind", i.kind},
+               {"position", vec(i.position)}, {"normal", vec(i.normal)}, {"area", optionalQuantity(i.area)}};
+        if (i.port) {
+            json parameters = json::object();
+            for (const auto& [name, q] : i.port->parameters)
+                parameters[name] = quantity(q);
+            x["port"] = {{"model", i.port->model}, {"parameters", parameters}, {"note", i.port->note}};
+        }
+        interfaces.push_back(x);
+    }
     json models = json::array();
     for (const auto& m : n.models)
         models.push_back({{"kind", m.kind}, {"id", m.id}, {"revision", m.revision}, {"role", m.role}});
@@ -786,6 +859,20 @@ Result<Node> nodeFromJson(const json& j)
         if (!area)
             return R::failure(area.message());
         i.area = area.value();
+        if (x.contains("port") && x["port"].is_object()) {
+            const json& port = x["port"];
+            PortModel pm;
+            pm.model = port.value("model", std::string());
+            pm.note = port.value("note", std::string());
+            const json parameters = port.value("parameters", json::object());
+            for (const auto& [name, value] : parameters.items()) {
+                auto q = quantityFrom(value, what + " interface " + i.id + " " + name);
+                if (!q)
+                    return R::failure(q.message());
+                pm.parameters[name] = q.value();
+            }
+            i.port = pm;
+        }
         n.interfaces.push_back(i);
     }
     const json boundaries = j.value("boundaries", json::array());

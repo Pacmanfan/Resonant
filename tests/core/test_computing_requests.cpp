@@ -71,7 +71,7 @@ TEST(ComputingRequests, EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused)
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "operation"}, {"operation", "select"}, {"configuraton", "coupled"}}));
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "telepathy"}}));
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "characterize"}, {"configuration", "coupled"}}));  // a linear device has no states to characterize
-    EXPECT_EQ(computingRequestCatalog()["requests"].size(), 8u);
+    EXPECT_EQ(computingRequestCatalog()["requests"].size(), 9u);
 }
 
 TEST(ComputingRequests, ViewsComeFromTheResultAndTheFieldFromTheSolver)
