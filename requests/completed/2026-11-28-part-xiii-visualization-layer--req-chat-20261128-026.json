@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-026",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:12-05:00",
+  "created_utc": "2026-11-28T16:34:12+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XIII \u2014 VISUALIZATION LAYER MANAGER\n\nImplement a dedicated visualization layer manager.\n\nUsers must be able to combine multiple visualization techniques in one viewport.\n\nEach layer should have:\n\n- Visibility.\n- Rendering technique.\n- Data source.\n- Physical quantity.\n- Color map.\n- Opacity.\n- Scale.\n- Sampling density.\n- Thresholds.\n- Units.\n- Time source.\n- Rendering quality.\n\nSupport layer ordering where relevant.\n\nAllow saving and restoring visualization configurations.\n\nExample configuration:\n\n- Volume rendering: acoustic pressure.\n- Isosurfaces: selected pressure thresholds.\n- Vector glyphs: particle velocity.\n- Streamlines: energy flux.\n- Geometry: physical structure.\n- Probe: selected spatial coordinate.\n- Graph: pressure versus time.\n\nAll visual layers must reference the same underlying simulation state where appropriate.",
+  "file": "requests/inbox/2026-11-28-part-xiii-visualization-layer--req-chat-20261128-026.md",
+  "attachments": [],
+  "context": "Step 15 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Visualization layer manager. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "705b9aae7738170ded58409c93d127f45e91c7568bdfcf8b6f9521430d36f2b7",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a dedicated visualization layer manager."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must be able",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Users must be able to combine multiple visualization techniques in one viewport."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support layer ordering where relevant."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow saving and restoring visualization configurations."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000149"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-01T00:28:30.396640+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000149",
+        "at": "2026-12-01T00:28:20.534104+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4451903604fae6107bfe812c7630f6ea241516fbbe4cceea9b563270b501e0cd",
+        "test_runs": [
+          "20261130T191450-68683"
+        ]
+      }
+    ]
+  }
+}
