@@ -61,6 +61,7 @@ Result:
 
 - `requests/inbox/<date>-<slug>-req-chat-*.md`  (canonical, persistent)
 - `requests/inbox/<slug>-req-chat-*.json`       (machine sidecar)
+- Run inside a linked git worktree, the files are written to the main worktree's `requests/inbox/`, the shared store every agent and `scripts/claim.py` read (resolved through `git rev-parse --git-common-dir`, like the claims; REQ-DEVOPS-014, ADR-000282).
 - Fields: `Request ID`, `Source: chat`, `Created`, `Type`, `Priority`, `Original User Statement` (verbatim preserved), `Inferred Intent` (separate), `Follow-up Context`, `Attachments`, `Traceability`.
 - `Request ID` is allocated atomically by the global monotonic allocator (REQ-DEVOPS-003, ADR-000090): it is never an id held by any request in any state, even when several intakes run at once. The files are created exclusively; a collision fails and writes nothing — requests are never renumbered after creation.
 

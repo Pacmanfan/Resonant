@@ -70,13 +70,30 @@ import agent_process as proc  # noqa: E402  (ADR-000090 concurrency-safe primiti
 import request_classification as rcls  # noqa: E402  (REQ-DEVOPS-045 vocabulary + validation)
 
 ROOT = proc.repo_root()
-INBOX = ROOT / "requests" / "inbox"
-PROCESSING = ROOT / "requests" / "processing"
+# The request store is shared by every worktree of a clone, like the claims,
+# the id allocator and the locks (REQ-DEVOPS-014, ADR-000282): run inside a
+# linked git worktree, the intake writes to and reads from the main worktree's
+# requests/ (resolved through `git rev-parse --git-common-dir`), never a
+# private, untracked requests/ of the worktree that no other agent sees.
+STORE = proc.main_root(ROOT)
+INBOX = STORE / "requests" / "inbox"
+PROCESSING = STORE / "requests" / "processing"
 
 import devsys_config as _cfg  # noqa: E402
 # The sources are fixed (their workflows differ); the id prefix of each is
 # configuration (devsys.json ids.request_sources, validated as REQ-<LETTERS>).
 SOURCE_PREFIX = dict(_cfg.get("ids.request_sources", ROOT))
+
+
+def shown(path: Path) -> str:
+    """``path`` as printed: relative to the request store (the main worktree)
+    or to this checkout when it lies in one of them, else as given."""
+    for base in (STORE, ROOT):
+        try:
+            return Path(path).resolve().relative_to(Path(base).resolve()).as_posix()
+        except ValueError:
+            continue
+    return str(path)
 
 
 def classify(text: str) -> str:
@@ -246,7 +263,7 @@ def create_request(source: str, text: str, req_type: str, priority: str, attachm
         dup = open_duplicate(text)
         if dup:
             intake_lock.__exit__(None, None, None)
-            print(f"DUPLICATE: {dup[0]} ({dup[1].relative_to(ROOT)}) is open with the same statement; nothing was "
+            print(f"DUPLICATE: {dup[0]} ({shown(dup[1])}) is open with the same statement; nothing was "
                   "written. Add context with --follow-up, or pass --allow-duplicate if it is a separate request.",
                   file=sys.stderr)
             sys.exit(proc.COLLISION)
@@ -283,10 +300,10 @@ def create_request(source: str, text: str, req_type: str, priority: str, attachm
     finally:
         intake_lock.__exit__(None, None, None)
     if as_json:
-        print(json.dumps({"created": str(path.relative_to(ROOT)), "request_id": req_id, "file": path.name,
+        print(json.dumps({"created": shown(path), "request_id": req_id, "file": path.name,
                           "type": classification.final_type, "priority": priority, "status": "inbox"}))
         return path, req_id
-    print(f"Created {path.relative_to(ROOT)}")
+    print(f"Created {shown(path)}")
     print(f"Request ID: {req_id}  (date {date['date']} {date['timezone']}, system-generated)")
     print(f"Type: {classification.final_type}  Priority: {priority}  Source: {source}")
     print_classification(classification)
@@ -340,7 +357,7 @@ def follow_up(request_id: str, text: str, attach: list = None):
             if data is not None:
                 data.setdefault("follow_ups", []).append({"timestamp": ts, "text": text, "attachments": attach or []})
                 proc.atomic_write_text(sidecar, json.dumps(data, indent=2) + "\n")
-    print(f"Appended follow-up to {target.relative_to(ROOT)}")
+    print(f"Appended follow-up to {shown(target)}")
     return target
 
 
@@ -354,7 +371,7 @@ def open_duplicate(text: str):
     import hashlib
     want = hashlib.sha256(normalized_text(text).encode()).hexdigest()
     for state in ("inbox", "processing", "needs-review"):
-        for js in sorted((ROOT / "requests" / state).glob("*.json")):
+        for js in sorted((STORE / "requests" / state).glob("*.json")):
             try:
                 data = json.loads(js.read_text(encoding="utf-8"))
             except (OSError, ValueError):
@@ -384,7 +401,7 @@ def review_file(p: Path, quiet: bool = False) -> dict:
     md, js, sidecar = _load_record(p)
     r = rcls.review_record(md, sidecar)
     if not quiet:
-        rel = p.relative_to(ROOT) if str(p).startswith(str(ROOT)) else p
+        rel = shown(p)
         print(f"{rel}")
         print(f"  stored_type: {r['stored_type']}   normalized: {r['normalized_type']}   "
               f"heuristic: {r['heuristic_type']} ({r['confidence']})")
@@ -427,7 +444,7 @@ def reclassify_file(p: Path, proposed: str = None) -> dict:
         d["history"] = hist
         sidecar["classification"] = d
         js.write_text(json.dumps(sidecar, indent=2) + "\n", encoding="utf-8")
-    rel = p.relative_to(ROOT) if str(p).startswith(str(ROOT)) else p
+    rel = shown(p)
     print(f"Reclassified {rel}: {stored} -> {new_type} [{c.validation}]")
     print_classification(c)
     return c.to_dict()
@@ -436,11 +453,11 @@ def reclassify_file(p: Path, proposed: str = None) -> dict:
 def review_all() -> int:
     bad = 0
     rows = []
-    for p in sorted((ROOT / "requests").glob("*/*.md")):
+    for p in sorted((STORE / "requests").glob("*/*.md")):
         if p.name == "README.md":
             continue
         r = review_file(p, quiet=True)
-        rows.append((p.relative_to(ROOT), r))
+        rows.append((shown(p), r))
         if r["verdict"] in ("INVALID-VOCABULARY", "UNSUPPORTED", "NON-CANONICAL"):
             bad += 1
     print(f"{'verdict':18} {'stored':14} {'heuristic':14} record")
@@ -494,7 +511,9 @@ def main():
     if args.file:
         p = Path(args.file)
         if not p.is_absolute():
-            p = ROOT / p
+            # A record path is a repository path of the shared store; a file
+            # of the worktree itself is still accepted.
+            p = next((b / p for b in (STORE, ROOT) if (b / p).exists()), STORE / p)
         if not p.exists():
             print(f"File not found: {p}", file=sys.stderr)
             sys.exit(1)
