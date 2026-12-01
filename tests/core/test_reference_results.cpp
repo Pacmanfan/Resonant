@@ -19,6 +19,7 @@
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MultiscaleDerivations.h"
 #include "functional/Analysis.h"
+#include "distributed/DistributedSystem.h"
 #include "fpcm/Mechanisms.h"
 #include "mechanics/Damage.h"
 #include "mechanics/Magnetostrictive.h"
@@ -111,6 +112,16 @@ const std::vector<Reference>& registry()
     // Field-programmable materials (REQ-CHAT-20261128-154): every implemented mechanism.
     {"fpcm", "piezoelectric.induced-strain", "FpcmMechanisms.TheConversePiezoelectricStrainAndPrestressAreTheClosedForms", "closed-form", "", "the free strain S1 = d31 V / t and the fully restrained in-plane prestress -d31 E V / ((1 - nu) t) of a thin layer"},
     {"fpcm", "piezoelectric.shunt-stiffness", "FpcmMechanisms.AShuntSetsTheLayersEffectiveStiffnessAndDamping", "closed-form", "", "the open-to-short modulus ratio 1 / (1 - k31^2), the capacitive shunt between them, and the resistive loss peak k31^2 / (2 sqrt(1 - k31^2)) at omega R C^T sqrt(1 - k31^2) = 1"},
+    // Distributed physical systems (REQ-CHAT-20261128-174): every available coupling and port model of the network operator.
+    {"distributed", "coupling:acoustic.freefield.point", "DistributedNetwork.TwoMonopolesRadiateTheClosedFormPowerAndField", "closed-form", "", "two monopoles W1 + W2 + 2 sqrt(W1 W2) sinc(kd) cos(dphi) and their summed Green's functions by hand; the radiated power against the far-field intensity integrated over a sphere; delay r / c, phase -k r, attenuation e^(-alpha r) (DistributedNetwork.AFreeFieldCouplingStatesItsDelayPhaseAttenuationAndBand)"},
+    {"distributed", "coupling:acoustic.duct.plane-wave", "DistributedNetwork.TheDuctCouplingMatchesTheDuctNetworkSolver", "independent-implementation", "", "acoustics::solveNetwork with an incident-wave source and an impedance termination: pressures, duct loss and transmitted power to 1e-9"},
+    {"distributed", "coupling:acoustic.fdtd", "DistributedNetwork.TheFullWaveRunAgreesWithTheNetwork", "independent-implementation", "", "fdtd::run of two sources and a Helmholtz resonator against the network operator at the same cell centres: field within 4 % and 0.05 rad"},
+    {"distributed", "coupling:mechanical.spring", "DistributedNetwork.MechanicalCouplingsFollowTheTwoMassClosedForm", "closed-form", "", "Cramer's rule on the 2 x 2 dynamic stiffness of two masses on springs and dampers; supplied = dissipated"},
+    {"distributed", "coupling:mechanical.damper", "DistributedNetwork.MechanicalCouplingsFollowTheTwoMassClosedForm", "closed-form", "", "the damper's dissipation c w^2 |u1 - u2|^2 / 2 and the two-mass response by hand"},
+    {"distributed", "port:acoustic.rigid", "DistributedNetwork.TwoMonopolesRadiateTheClosedFormPowerAndField", "closed-form", "", "rigid velocity sources do not scatter: the sum of the independent monopole fields by hand is exact"},
+    {"distributed", "port:acoustic.impedance", "DistributedNetwork.AMatchedMonopoleAbsorbsTheUnitaryLimitLambdaSquaredOverFourPi", "closed-form", "", "the unitary limit lambda^2 / 4 pi of a matched monopole absorber; the symmetric Foldy pair q = p_inc / (Z_dev + Z_self + Z_12) (DistributedNetwork.TwoIdenticalScatterersFollowTheSymmetricFoldySolution)"},
+    {"distributed", "port:acoustic.helmholtz", "DistributedNetwork.AHelmholtzPortAbsorbsTheClosedFormShareAtItsResonance", "closed-form", "", "at the lumped resonance the absorbed share R_v rho c / (R_v + R_rad)^2 of the incident intensity, and the absorption peak of a sweep there"},
+    {"distributed", "port:mechanical.lumped", "DistributedNetwork.MechanicalCouplingsFollowTheTwoMassClosedForm", "closed-form", "", "two lumped masses on their suspensions, solved by hand"},
     {"conversion", "conversion.energy-harvester", "EnergyHarvesterResponse.TheCollectorAndTheCantileverResonateTogetherNotAtTheirOwnFrequencies", "closed-form", "", "the product of the coupled undamped frequencies w1^2 w2^2 = wH^2 k/m by hand; the hand bell's cavity chain steady state to 1e-9 (EnergyHarvesterResponse.BehindTheHelmholtzResonatorItIsTheCavityChainsSteadyState) and the transient settling on the steady state to 1 %"},
     {"coupling", "mechanics.structure-to-acoustic.rayleigh", "MechanicalCoupling.PistonRadiationMatchesTheFarFieldAndAnAntisymmetricModeIsSilentOnAxis", "closed-form", "", "baffled piston far field rho omega^2 w A/(2 pi r)"},
     {"material-state", "mechanics.j2.point", "Plasticity.ElasticThenHardeningAgainstTheBilinearLaw", "closed-form", "", "the bilinear law written in the test; tangent E H/(E+H)"},
@@ -303,6 +314,13 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
     for (const auto& m : fpcm::mechanisms())
         if (m.status == "implemented")
             offered["fpcm"].insert(m.id);
+    // Distributed physical systems (REQ-CHAT-20261128-174 on): every available coupling and port model.
+    for (const auto& m : distributed::couplingModels())
+        if (m.status == "available")
+            offered["distributed"].insert("coupling:" + m.id);
+    for (const auto& m : distributed::portModels())
+        if (m.status == "available")
+            offered["distributed"].insert("port:" + m.id);
     // Physical computing (REQ-CHAT-20261128-144 on): every kind the catalog marks implemented.
     for (computing::CatalogSection section : computing::allCatalogSections())
         for (const auto& k : computing::kinds(section))

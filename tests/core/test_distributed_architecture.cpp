@@ -27,9 +27,9 @@ Node acousticNode(const std::string& id, Vec3 position)
     n.position = position;
     n.fidelity = Fidelity::Analytical;
     n.solvers = {"acoustic.freefield.point"};
-    n.interfaces = {{"mouth", "radiating aperture", Domain::Acoustic, "aperture", {0, 0, 0}, {1, 0, 0}, q(4e-4, "m^2")},
-                    {"radio", "controller port", Domain::Information, "port", {0, 0, 0}, {0, 0, 1}, std::nullopt},
-                    {"mount", "base mount", Domain::Mechanical, "mount", {0, 0, -0.1}, {0, 0, -1}, std::nullopt}};
+    n.interfaces = {{"mouth", "radiating aperture", Domain::Acoustic, "aperture", {0, 0, 0}, {1, 0, 0}, q(4e-4, "m^2"), std::nullopt},
+                    {"radio", "controller port", Domain::Information, "port", {0, 0, 0}, {0, 0, 1}, std::nullopt, std::nullopt},
+                    {"mount", "base mount", Domain::Mechanical, "mount", {0, 0, -0.1}, {0, 0, -1}, std::nullopt, std::nullopt}};
     n.boundaries = {{"mount", "clamped", std::nullopt, ""}};
     n.control.sensors = {{"mic", "pressure", "Pa", "mouth", "electret microphone at the aperture"}};
     n.control.actuators = {{"driver", "volume-velocity", "m^3/s", "mouth", -1e-4, 1e-4, false}};

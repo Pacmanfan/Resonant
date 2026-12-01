@@ -1,0 +1,73 @@
+{
+ "work": "WORK-000160",
+ "runs": [
+  {
+   "at": "2026-12-01T00:01:42.799321+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000160",
+   "request": "2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.md",
+   "request_id": "REQ-CHAT-20261128-174",
+   "request_fingerprint": "e0ed4dab8896375c13bcb7891971b1ee713e5f1b5d122f1cd78ebe9a8d86c88f",
+   "request_code_paths": [
+    "src/core/coupling/DistributedFullWave.cpp",
+    "src/core/coupling/DistributedFullWave.h",
+    "src/core/coupling/DistributedNetwork.cpp",
+    "src/core/coupling/DistributedNetwork.h",
+    "src/core/distributed/DistributedSystem.cpp",
+    "src/core/distributed/DistributedSystem.h",
+    "tests/core/test_distributed_architecture.cpp",
+    "tests/core/test_distributed_network.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T190102-4043556"
+   ],
+   "evidence": [
+    "VER-000159"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261129232431-8704f6",
+   "fails": [
+    "test run 20261130T122742-634299: FAIL (tier t2, affected scope) \u2014 a linked run failed"
+   ],
+   "warns": [
+    "23 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-01T00:02:24.031280+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000160",
+   "request": "2026-11-28-3-physical-coupling-between-di-req-chat-20261128-174.md",
+   "request_id": "REQ-CHAT-20261128-174",
+   "request_fingerprint": "e0ed4dab8896375c13bcb7891971b1ee713e5f1b5d122f1cd78ebe9a8d86c88f",
+   "request_code_paths": [
+    "src/core/coupling/DistributedFullWave.cpp",
+    "src/core/coupling/DistributedFullWave.h",
+    "src/core/coupling/DistributedNetwork.cpp",
+    "src/core/coupling/DistributedNetwork.h",
+    "src/core/distributed/DistributedSystem.cpp",
+    "src/core/distributed/DistributedSystem.h",
+    "tests/core/test_distributed_architecture.cpp",
+    "tests/core/test_distributed_network.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261130T190102-4043556"
+   ],
+   "evidence": [
+    "VER-000159"
+   ],
+   "head": "e299681ffa387f1d73189c6dab1546d99bb8655b",
+   "agent_id": "agent-dev-20261129232431-8704f6",
+   "fails": [],
+   "warns": [
+    "24 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
