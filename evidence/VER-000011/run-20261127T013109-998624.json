@@ -156,7 +156,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-26-prompt-12-resonant-experimenta-req-chat-20261126-008.md",
@@ -411,7 +411,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000011"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "CACHED"
   },
   {
@@ -466,7 +466,7 @@
    "seconds": 0.12,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/109-998624/003/output.log",
+   "log": "tmp/tr/109-998624/003/output.log",
    "cases": []
   },
   {
@@ -475,7 +475,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/109-998624/005/output.log",
+   "log": "tmp/tr/109-998624/005/output.log",
    "cases": []
   },
   {
@@ -484,7 +484,7 @@
    "seconds": 0.11,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/109-998624/006/output.log",
+   "log": "tmp/tr/109-998624/006/output.log",
    "cases": []
   },
   {
@@ -493,7 +493,7 @@
    "seconds": 0.06,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/109-998624/004/output.log",
+   "log": "tmp/tr/109-998624/004/output.log",
    "cases": []
   },
   {
@@ -502,7 +502,7 @@
    "seconds": 281.4,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/109-998624/001/output.log",
+   "log": "tmp/tr/109-998624/001/output.log",
    "cases": []
   },
   {
@@ -511,7 +511,7 @@
    "seconds": 131.26,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/109-998624/002/output.log",
+   "log": "tmp/tr/109-998624/002/output.log",
    "cases": [
     "PASS 0.631 AcceleratedYee/ThreadsGiveBitIdenticalResultsIn3DAnd2D",
     "SKIP 0.224 AcceleratedYee/CudaMatchesTheCpuReference",
@@ -825,7 +825,7 @@
    "seconds": 626.39,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/109-998624/007/output.log",
+   "log": "tmp/tr/109-998624/007/output.log",
    "cases": []
   },
   {

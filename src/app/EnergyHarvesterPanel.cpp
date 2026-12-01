@@ -114,6 +114,7 @@ EnergyHarvesterPanel::EnergyHarvesterPanel(QWidget* parent) : QWidget(parent), u
     });
     connect(ui_->templateButton, &QPushButton::clicked, this, [this] { emit optimizationTemplateRequested(QStringLiteral("harvester.load-and-tuning")); });
     connect(ui_->openOptimizationButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::optimizationPanelRequested);
+    connect(ui_->openLaboratoryButton, &QPushButton::clicked, this, &EnergyHarvesterPanel::laboratoryPanelRequested);
     for (QCheckBox* box : {ui_->deviceCheck, ui_->acousticCheck, ui_->mechanicalCheck, ui_->piezoelectricCheck, ui_->electricalCheck, ui_->energyCheck})
         connect(box, &QCheckBox::toggled, this, &EnergyHarvesterPanel::showScene);
     connect(ui_->phaseSlider, &QSlider::valueChanged, this, [this](int v) {
@@ -185,6 +186,7 @@ void EnergyHarvesterPanel::fillSections()
 {
     fillDesigns();
     fillOptimization();
+    fillValidation();
     if (!controller_ || device().empty())
         return;
     // The stages with their models, and what the definition gives.
@@ -321,6 +323,36 @@ void EnergyHarvesterPanel::fillOptimization()
             setCell(ui_->runTable, row, 1, tr("not run yet"));
         }
     }
+}
+
+void EnergyHarvesterPanel::fillValidation()
+{
+    // What the laboratory's records say about the device against experiment: its calibrations and their validations,
+    // each with whether its data were synthetic.
+    ui_->labTable->setRowCount(0);
+    if (!controller_ || device().empty()) {
+        ui_->experimentStatus->setText(tr("No device."));
+        return;
+    }
+    const json s = controller_->validationStatus(currentDevice().toStdString());
+    ui_->experimentStatus->setText(tr("Against experiment: %1").arg(str(s, "status")));
+    auto row = [&](const QString& kind, const json& r) {
+        const int n = ui_->labTable->rowCount();
+        ui_->labTable->insertRow(n);
+        QStringList datasets;
+        for (const json& d : r.value("datasets", json::array()))
+            if (d.is_string())
+                datasets << QString::fromStdString(d.get<std::string>());
+        setCell(ui_->labTable, n, 0, kind);
+        setCell(ui_->labTable, n, 1, str(r, "id"));
+        setCell(ui_->labTable, n, 2, str(r, "status"));
+        setCell(ui_->labTable, n, 3, datasets.join(", "));
+        setCell(ui_->labTable, n, 4, r.value("synthetic", false) ? tr("synthetic (not a measurement)") : tr("measured"));
+    };
+    for (const json& c : s.value("calibrations", json::array()))
+        row(tr("calibration"), c);
+    for (const json& v : s.value("validations", json::array()))
+        row(tr("validation"), v);
 }
 
 json EnergyHarvesterPanel::request(const char* operation) const
@@ -694,7 +726,7 @@ QTableWidget* EnergyHarvesterPanel::table(const QString& name) const
         {"chain", &Ui::EnergyHarvesterPanel::chainTable},         {"scene", &Ui::EnergyHarvesterPanel::sceneTable},
         {"instant", &Ui::EnergyHarvesterPanel::instantTable},     {"run", &Ui::EnergyHarvesterPanel::runTable},
         {"check", &Ui::EnergyHarvesterPanel::checkTable},         {"comparison", &Ui::EnergyHarvesterPanel::comparisonTable},
-        {"revision", &Ui::EnergyHarvesterPanel::revisionTable}};
+        {"revision", &Ui::EnergyHarvesterPanel::revisionTable},   {"lab", &Ui::EnergyHarvesterPanel::labTable}};
     const auto it = tables.find(name);
     return it == tables.end() ? nullptr : (*ui_).*(it->second);
 }
@@ -763,3 +795,4 @@ QString EnergyHarvesterPanel::cell(const QString& name, int row, int column) con
 }
 QString EnergyHarvesterPanel::statusText() const { return ui_->statusLabel->text(); }
 QString EnergyHarvesterPanel::validationSummary() const { return ui_->validationSummary->text(); }
+QString EnergyHarvesterPanel::experimentStatus() const { return ui_->experimentStatus->text(); }

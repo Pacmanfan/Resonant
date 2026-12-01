@@ -46,7 +46,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant-worktrees/p31-metamaterials/build/debug",
+ "build_dir": "build/debug",
  "jobs": 2,
  "host": "dev",
  "request": "2026-11-28-11-3-energy-verification-for-f-req-chat-20261128-083.md",
@@ -189,7 +189,7 @@
    "reasons": [
     "builds tests/app/app_tests.pro"
    ],
-   "command": "xvfb-run -a -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p31-metamaterials/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {

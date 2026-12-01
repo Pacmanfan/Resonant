@@ -52,7 +52,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 4,
  "host": "dev",
  "request": "2026-11-26-prompt-17-resonant-shape-funct-req-chat-20261126-015.md",
@@ -170,7 +170,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/06-4117096/001/output.log",
+   "log": "tmp/tr/06-4117096/001/output.log",
    "cases": []
   },
   {
@@ -179,7 +179,7 @@
    "seconds": 0.26,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/06-4117096/003/output.log",
+   "log": "tmp/tr/06-4117096/003/output.log",
    "cases": []
   },
   {
@@ -188,7 +188,7 @@
    "seconds": 0.16,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/06-4117096/004/output.log",
+   "log": "tmp/tr/06-4117096/004/output.log",
    "cases": []
   },
   {
@@ -197,7 +197,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/06-4117096/002/output.log",
+   "log": "tmp/tr/06-4117096/002/output.log",
    "cases": []
   },
   {
@@ -206,7 +206,7 @@
    "seconds": 0.11,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/06-4117096/005/output.log",
+   "log": "tmp/tr/06-4117096/005/output.log",
    "cases": []
   }
  ]

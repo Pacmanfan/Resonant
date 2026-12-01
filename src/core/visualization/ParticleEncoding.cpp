@@ -1,5 +1,7 @@
 #include "visualization/ParticleEncoding.h"
 
+#include "visualization/Performance.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -71,10 +73,11 @@ Result<ParticleView> particleView(const ParticleDataset& p, double time, const P
     if (!view.interpolated && std::abs(time - frames[k].time) > 1e-12 * std::max(1.0, std::abs(time)))
         view.notes.push_back("shown at the recorded frame t = " + number(frames[k].time) + " s (the population is not interpolated between frames)");
     const std::size_t count = frames[k].count;
-    const std::size_t stride = e.maximumParticles > 0 && count > e.maximumParticles ? (count + e.maximumParticles - 1) / e.maximumParticles : 1;
+    // The display limit (a budget, RES-VIS-080): every n-th particle, and said so.
+    const Decimation limit = decimate(count, e.maximumParticles > 0 ? e.maximumParticles : count, "particle");
+    const std::size_t stride = limit.stride;
     if (stride > 1)
-        view.notes.push_back("every " + std::to_string(stride) + " particle(s) shown (" + std::to_string((count + stride - 1) / stride) + " of " +
-                             std::to_string(count) + "): the display limit");
+        view.notes.push_back(limit.notice);
     for (std::size_t i = 0; i < count; i += stride) {
         Vec3 x = p.position(k, i);
         if (view.interpolated)

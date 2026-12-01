@@ -1,0 +1,631 @@
+{
+  "format": "resonant-project",
+  "schemaVersion": 1,
+  "application": {
+    "name": "Resonant",
+    "version": "0.1.0"
+  },
+  "units": {
+    "angle": "rad",
+    "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+    "frequency": "Hz",
+    "length": "m",
+    "mass": "kg",
+    "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+    "time": "s"
+  },
+  "project": {
+    "createdUtc": "2026-11-30T00:00:00Z",
+    "id": "ex-energy-harvester",
+    "modifiedUtc": "2026-11-30T00:00:00Z",
+    "name": "energy-harvester"
+  },
+  "materials": [],
+  "scene": {
+    "objects": [
+      {
+        "id": "ex-reh-wall",
+        "type": "geometry",
+        "name": "Rigid wall (drawn finite and thin; the model takes an infinite rigid plane with the neck's mouth flush in it)",
+        "visible": true,
+        "transform": {
+          "position": [
+            0.015,
+            0.0,
+            -0.002
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "children": [],
+        "geometry": {
+          "kind": "box",
+          "parameters": {
+            "width": 0.3,
+            "depth": 0.3,
+            "height": 0.004
+          }
+        }
+      },
+      {
+        "id": "ex-reh-neck",
+        "type": "geometry",
+        "name": "Helmholtz neck (air): radius 4 mm, length 6 mm",
+        "visible": true,
+        "transform": {
+          "position": [
+            0.015,
+            0.0,
+            -0.003
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "children": [],
+        "geometry": {
+          "kind": "cylinder",
+          "parameters": {
+            "radius": 0.004,
+            "height": 0.006
+          }
+        }
+      },
+      {
+        "id": "ex-reh-cavity",
+        "type": "geometry",
+        "name": "Helmholtz cavity (air): radius 30 mm, length 86.5 mm",
+        "visible": true,
+        "transform": {
+          "position": [
+            0.015,
+            0.0,
+            -0.049249999999999995
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "children": [],
+        "geometry": {
+          "kind": "cylinder",
+          "parameters": {
+            "radius": 0.03,
+            "height": 0.0865
+          }
+        }
+      },
+      {
+        "id": "ex-reh-piezo",
+        "type": "geometry",
+        "name": "Cantilever in the cavity's back wall: PZT-5A layer with full-length electrodes (0.2 mm), its face towards the cavity",
+        "visible": true,
+        "transform": {
+          "position": [
+            0.015,
+            0.0,
+            -0.0926
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "children": [],
+        "geometry": {
+          "kind": "box",
+          "parameters": {
+            "width": 0.03,
+            "depth": 0.01,
+            "height": 0.0002
+          }
+        }
+      },
+      {
+        "id": "ex-reh-substrate",
+        "type": "geometry",
+        "name": "Cantilever: brass substrate (0.2 mm)",
+        "visible": true,
+        "transform": {
+          "position": [
+            0.015,
+            0.0,
+            -0.0928
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "children": [],
+        "geometry": {
+          "kind": "box",
+          "parameters": {
+            "width": 0.03,
+            "depth": 0.01,
+            "height": 0.0002
+          }
+        }
+      },
+      {
+        "id": "ex-reh-wave",
+        "type": "geometry",
+        "name": "Incident plane wave, 100 dB at normal incidence (drawn as one wavefront; the model's wave is unbounded)",
+        "visible": true,
+        "transform": {
+          "position": [
+            0.015,
+            0.0,
+            0.3
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "children": [],
+        "geometry": {
+          "kind": "box",
+          "parameters": {
+            "width": 0.3,
+            "depth": 0.3,
+            "height": 0.001
+          }
+        }
+      },
+      {
+        "id": "ex-reh-load",
+        "type": "geometry",
+        "name": "Load resistor, 36 kOhm (schematic: its size and the leads are not modelled)",
+        "visible": true,
+        "transform": {
+          "position": [
+            -0.035,
+            0.0,
+            -0.0925
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "children": [],
+        "geometry": {
+          "kind": "box",
+          "parameters": {
+            "width": 0.006,
+            "depth": 0.002,
+            "height": 0.002
+          }
+        }
+      }
+    ]
+  },
+  "simulations": [],
+  "extensions": {
+    "energyHarvester": {
+      "devices": [
+        {
+          "architecture": [
+            {
+              "basis": "handbook brass",
+              "kind": "homogeneous",
+              "layer": 0,
+              "parameters": {}
+            },
+            {
+              "basis": "PZT-5A, commonly tabulated constants",
+              "kind": "homogeneous",
+              "layer": 1,
+              "parameters": {}
+            }
+          ],
+          "boundary": {
+            "incidentReference": "available",
+            "inflow": "aperture",
+            "interval": 0.0
+          },
+          "cavityResonators": [],
+          "collector": {
+            "helmholtz": {
+              "cavityLength": 0.0865,
+              "cavityRadius": 0.03,
+              "innerCorrection": true,
+              "neckLength": 0.006,
+              "neckRadius": 0.004,
+              "radiationLoss": true,
+              "viscosity": 1.81e-05,
+              "viscousLoss": true
+            },
+            "kind": "helmholtz"
+          },
+          "description": "A plane wave of 100 dB in air meets a Helmholtz resonator whose neck opens in a rigid wall; a brass / PZT-5A unimorph cantilever forms part of the cavity's back wall, and the resonator is tuned to it; the cantilever drives a matched resistor.",
+          "format": "resonant.energy-harvester",
+          "id": "reh-1",
+          "name": "REH-1: RESONANT Acoustic Energy Harvester",
+          "parameterSources": [
+            {
+              "basis": "assumed",
+              "path": "source.amplitude",
+              "source": "100 dB re 20 uPa (2 Pa rms): an illustrative loud environment, such as near machinery"
+            },
+            {
+              "basis": "derived",
+              "path": "source.frequency",
+              "source": "the cantilever's short-circuit resonance (single-mode Rayleigh), rounded to 1 Hz"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.endFrequency",
+              "source": "a single tone: no sweep"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.phase",
+              "source": "the reference phase"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.duration",
+              "source": "a steady tone: no burst"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.position.0",
+              "source": "the plane wave's phase is referred to the aperture's centre"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.position.1",
+              "source": "the plane wave's phase is referred to the aperture's centre"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.position.2",
+              "source": "the plane wave's phase is referred to the aperture's centre"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.direction.0",
+              "source": "normal incidence on the wall"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.direction.1",
+              "source": "normal incidence on the wall"
+            },
+            {
+              "basis": "assumed",
+              "path": "source.direction.2",
+              "source": "normal incidence on the wall"
+            },
+            {
+              "basis": "literature",
+              "path": "medium.density",
+              "source": "air at 20 C and 101.325 kPa"
+            },
+            {
+              "basis": "literature",
+              "path": "medium.soundSpeed",
+              "source": "air at 20 C"
+            },
+            {
+              "basis": "literature",
+              "path": "medium.ambientPressure",
+              "source": "standard atmosphere"
+            },
+            {
+              "basis": "assumed",
+              "path": "medium.attenuation",
+              "source": "no absorption along the way: the device is near the reference plane"
+            },
+            {
+              "basis": "assumed",
+              "path": "collector.helmholtz.neckRadius",
+              "source": "design choice"
+            },
+            {
+              "basis": "assumed",
+              "path": "collector.helmholtz.neckLength",
+              "source": "design choice"
+            },
+            {
+              "basis": "assumed",
+              "path": "collector.helmholtz.cavityRadius",
+              "source": "design choice: the cantilever fits in the cavity's back wall"
+            },
+            {
+              "basis": "derived",
+              "path": "collector.helmholtz.cavityLength",
+              "source": "the lumped Helmholtz resonance at the drive, rounded to 0.1 mm"
+            },
+            {
+              "basis": "literature",
+              "path": "collector.helmholtz.viscosity",
+              "source": "air at 20 C"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.length",
+              "source": "design choice (the Electric Bell's reference cantilever)"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.width",
+              "source": "design choice (the Electric Bell's reference cantilever)"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.tipMass",
+              "source": "none"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.dampingRatio",
+              "source": "a stated modal damping ratio, typical of a small clamped cantilever"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.rootStiffness",
+              "source": "rigidly clamped"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.layers.0.thickness",
+              "source": "design choice"
+            },
+            {
+              "basis": "literature",
+              "path": "resonator.layers.0.youngsModulus",
+              "source": "handbook brass"
+            },
+            {
+              "basis": "literature",
+              "path": "resonator.layers.0.poissonRatio",
+              "source": "handbook brass"
+            },
+            {
+              "basis": "literature",
+              "path": "resonator.layers.0.density",
+              "source": "handbook brass"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.layers.0.lossFactor",
+              "source": "typical of brass"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.layers.1.thickness",
+              "source": "design choice"
+            },
+            {
+              "basis": "literature",
+              "path": "resonator.layers.1.youngsModulus",
+              "source": "PZT-5A, 1 / s11E, commonly tabulated"
+            },
+            {
+              "basis": "literature",
+              "path": "resonator.layers.1.poissonRatio",
+              "source": "PZT-5A, commonly tabulated"
+            },
+            {
+              "basis": "literature",
+              "path": "resonator.layers.1.density",
+              "source": "PZT-5A, commonly tabulated"
+            },
+            {
+              "basis": "assumed",
+              "path": "resonator.layers.1.lossFactor",
+              "source": "typical of a soft PZT"
+            },
+            {
+              "basis": "literature",
+              "path": "transducers.0.d31",
+              "source": "PZT-5A, commonly tabulated (batches differ by 10-20 %)"
+            },
+            {
+              "basis": "literature",
+              "path": "transducers.0.eps33T",
+              "source": "PZT-5A, commonly tabulated"
+            },
+            {
+              "basis": "assumed",
+              "path": "transducers.0.poling",
+              "source": "along the exposed face's normal"
+            },
+            {
+              "basis": "assumed",
+              "path": "transducers.0.electrodeStart",
+              "source": "full-length electrodes"
+            },
+            {
+              "basis": "assumed",
+              "path": "transducers.0.electrodeEnd",
+              "source": "full-length electrodes"
+            },
+            {
+              "basis": "derived",
+              "path": "circuit.resistance",
+              "source": "matched to the transducer's capacitance at the drive, 1 / (omega C), two significant figures"
+            },
+            {
+              "basis": "assumed",
+              "path": "circuit.capacitance",
+              "source": "no load capacitance"
+            },
+            {
+              "basis": "assumed",
+              "path": "circuit.storageCapacitance",
+              "source": "no storage"
+            },
+            {
+              "basis": "assumed",
+              "path": "circuit.diodeDrop",
+              "source": "no rectifier"
+            },
+            {
+              "basis": "assumed",
+              "path": "boundary.interval",
+              "source": "one period of the steady state"
+            }
+          ],
+          "provenance": "illustrative reference design (not a measured device): air at 20 C; handbook brass; PZT-5A from the commonly tabulated constants (batches differ by 10-20 %); an assumed sound level, damping ratio and neck and cavity sizes; the drive, the cavity's length and the load derived from them",
+          "revision": "1",
+          "structure": {
+            "kind": "none",
+            "parameters": {}
+          },
+          "system": {
+            "circuit": {
+              "capacitance": 0.0,
+              "diodeDrop": 0.0,
+              "kind": "resistive",
+              "resistance": 36000.0,
+              "storageCapacitance": 0.0
+            },
+            "connection": "single",
+            "description": "The plane wave, the cantilever in the cavity's back wall, its PZT-5A layer and the resistive load of REH-1.",
+            "format": "resonant.electric-bell",
+            "id": "reh-1-system",
+            "medium": {
+              "ambientPressure": 101325.0,
+              "attenuation": 0.0,
+              "density": 1.204,
+              "name": "air at 20 C, 101.325 kPa",
+              "soundSpeed": 343.2
+            },
+            "name": "REH-1 source, cantilever, transducer and load",
+            "provenance": "illustrative reference configuration: handbook brass; PZT-5A from the commonly tabulated constants (Berlincourt; batches differ by 10-20 %); a stated modal damping ratio",
+            "resonator": {
+              "axis": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "dampingRatio": 0.01,
+              "kind": "cantilever",
+              "layers": [
+                {
+                  "density": 8500.0,
+                  "lossFactor": 0.002,
+                  "material": "brass",
+                  "name": "substrate",
+                  "poissonRatio": 0.33,
+                  "thickness": 0.0002,
+                  "youngsModulus": 100000000000.0
+                },
+                {
+                  "density": 7750.0,
+                  "lossFactor": 0.01,
+                  "material": "PZT-5A",
+                  "name": "piezoelectric layer",
+                  "poissonRatio": 0.35,
+                  "thickness": 0.0002,
+                  "youngsModulus": 61000000000.0
+                }
+              ],
+              "length": 0.03,
+              "mounting": "baffle",
+              "normal": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "rootStiffness": 0.0,
+              "tipMass": 0.0,
+              "width": 0.01
+            },
+            "source": {
+              "amplitude": 2.8284271247461903,
+              "direction": [
+                -0.0,
+                -0.0,
+                -1.0
+              ],
+              "duration": 0.0,
+              "endFrequency": 0.0,
+              "frequency": 224.0,
+              "model": "plane-wave",
+              "phase": 0.0,
+              "position": [
+                0.015,
+                0.0,
+                0.0
+              ],
+              "prescribed": true,
+              "waveform": "harmonic"
+            },
+            "transducers": [
+              {
+                "d31": -1.71e-10,
+                "electrodeEnd": 1.0,
+                "electrodeStart": 0.0,
+                "eps33T": 1700.0,
+                "layer": 1,
+                "material": "PZT-5A",
+                "poling": 1
+              }
+            ],
+            "version": 1
+          },
+          "version": 1
+        }
+      ],
+      "format": "resonant.energy-harvester-workspace",
+      "revisions": [],
+      "version": 1
+    }
+  }
+}

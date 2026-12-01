@@ -1,0 +1,42 @@
+{
+ "work": "WORK-000179",
+ "runs": [
+  {
+   "at": "2026-12-01T00:33:50.505311+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000179",
+   "request": "2026-11-28-part-xvi-gpu-performance-and-r-req-chat-20261128-028.md",
+   "request_id": "REQ-CHAT-20261128-028",
+   "request_fingerprint": "4b8e7ff68adc22413fb01a8c20bc055870bbfdd7d740557dbf8b5d42a3a98a22",
+   "request_code_paths": [
+    "src/core/visualization/Glyphs.cpp",
+    "src/core/visualization/Glyphs.h",
+    "src/core/visualization/ParticleEncoding.cpp",
+    "src/core/visualization/Performance.cpp",
+    "src/core/visualization/Performance.h",
+    "src/render/GpuDiagnostics.cpp",
+    "src/render/GpuDiagnostics.h",
+    "src/render/VolumeLayer.cpp",
+    "src/render/VolumeLayer.h",
+    "tests/app/test_gpu_performance.cpp",
+    "tests/core/test_visualization_particles.cpp",
+    "tests/core/test_visualization_performance.cpp"
+   ],
+   "test_runs": [
+    "20261130T191450-68683",
+    "20261130T193258-250304"
+   ],
+   "evidence": [
+    "VER-000170"
+   ],
+   "head": "6d8c955d5c72989510ed82fcdb2589ca3fe0619d",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "44 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

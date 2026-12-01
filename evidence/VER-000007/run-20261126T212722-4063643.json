@@ -32,7 +32,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant/build/debug",
+ "build_dir": "build/debug",
  "jobs": 8,
  "host": "dev",
  "request": "2026-11-26-the-github-for-this-repo-is-no-req-chat-20261126-011.md",
@@ -150,7 +150,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/22-4063643/001/output.log",
+   "log": "tmp/tr/22-4063643/001/output.log",
    "cases": []
   },
   {
@@ -159,7 +159,7 @@
    "seconds": 0.17,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/22-4063643/003/output.log",
+   "log": "tmp/tr/22-4063643/003/output.log",
    "cases": []
   },
   {
@@ -168,7 +168,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/22-4063643/004/output.log",
+   "log": "tmp/tr/22-4063643/004/output.log",
    "cases": []
   },
   {
@@ -177,7 +177,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/22-4063643/002/output.log",
+   "log": "tmp/tr/22-4063643/002/output.log",
    "cases": []
   },
   {
@@ -186,7 +186,7 @@
    "seconds": 0.07,
    "rc": 0,
    "detail": "",
-   "log": "/home/dev/Resonant/tmp/tr/22-4063643/005/output.log",
+   "log": "tmp/tr/22-4063643/005/output.log",
    "cases": []
   }
  ]

@@ -1,0 +1,33 @@
+{
+ "work": "WORK-000178",
+ "runs": [
+  {
+   "at": "2026-12-01T00:32:00.153565+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000178",
+   "request": "2026-11-28-part-xiv-visualization-persona-req-chat-20261128-027.md",
+   "request_id": "REQ-CHAT-20261128-027",
+   "request_fingerprint": "df78ca97f57fc8309bbc2343ccb188449fe32874e727c4145347f9440cfa9abe",
+   "request_code_paths": [
+    "src/core/visualization/Presets.cpp",
+    "src/core/visualization/Presets.h",
+    "tests/core/test_visualization_presets.cpp"
+   ],
+   "test_runs": [
+    "20261130T191450-68683",
+    "20261130T193100-232469"
+   ],
+   "evidence": [
+    "VER-000169"
+   ],
+   "head": "ce4e52e7ab930c23842f5fc573c3bfb9e68c886f",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "47 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

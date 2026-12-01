@@ -52,15 +52,17 @@ public:
     void checkDesign(int row, bool checked);
     int designRows() const;
     QString resultsText() const;
-    int rows(const QString& table) const;  // stage, environment, structure, circuit, chain, scene, instant, run, check, comparison, revision
+    int rows(const QString& table) const;  // stage, environment, structure, circuit, chain, scene, instant, run, check, comparison, revision, lab
     QString cell(const QString& table, int row, int column) const;
     QString statusText() const;
     QString validationSummary() const;
+    QString experimentStatus() const;
     const nlohmann::json& lastResult() const { return result_; }
 
 signals:
     void optimizationTemplateRequested(const QString& templateId);
     void optimizationPanelRequested();
+    void laboratoryPanelRequested();
 
 public slots:
     void refresh();
@@ -78,6 +80,7 @@ private:
     void fillStageForm();
     void fillDesigns();
     void fillOptimization();
+    void fillValidation();
     nlohmann::json request(const char* operation) const;
     void showResult(const nlohmann::json& out);
     void showScene();

@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1)
 
-**Status:** current (REQ-CHAT-20261128-114 to -119; RES-REH-001..038, ADR-000276). Milestone 33.
+**Status:** current (REQ-CHAT-20261128-114 to -120; RES-REH-001..042, ADR-000276). Milestone 33.
 **Code:** `src/core/coupling/EnergyHarvester.{h,cpp}` (the device), `src/core/coupling/EnergyHarvesterWorkspace.{h,cpp}` (in the project)
 **Tests:** `tests/core/test_energy_harvester.cpp`
 **Audit:** `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
@@ -708,6 +708,68 @@ Signed fields are always diverging and symmetric about zero. Magnitudes are
 sequential from zero. A magnified deflection is always stated with its factor:
 the cinematic style magnifies it to a tenth of the beam's length. A dataset
 without a meaning is refused.
+
+## Experimental validation (stage 7)
+
+**Requirements:** RES-REH-039..042 (REQ-CHAT-20261128-120)
+**Code:**
+- `src/core/coupling/HarvesterLaboratory.{h,cpp}`;
+- `src/core/coupling/LaboratoryModels.cpp` (the model's registration);
+- `src/core/services/LaboratoryServices.cpp` (a calibration applied).
+
+**Tests:** `tests/core/test_harvester_laboratory.cpp`, `tests/app/test_energy_harvester_panel.cpp`
+**Example:** `examples/conversion/energy-harvester.resonant` with `data/harvester-voltage-run{1,2}.csv` (synthetic)
+
+The harvester is made testable, not validated: the laboratory's one workflow
+(import, comparison, calibration, independent validation) applies to it through
+the model `acoustic.energy-harvester`. Nothing in the application has measured
+REH-1.
+
+### What the model predicts
+
+The coupled steady solution at each frequency gives:
+
+| Output | Measured with | From the solution |
+|---|---|---|
+| voltage, current, power | the load's terminals | abs(V), abs(I), the time-averaged load power |
+| displacement, velocity, acceleration | a vibrometer or an accelerometer at the tip | abs(q), abs(j omega q), omega^2 abs(q) |
+| cavity-pressure | a probe microphone in the cavity | abs(p_c) |
+| incident-pressure | the reference microphone, device absent | the incident wave's amplitude |
+| impedance | an impedance analyzer, sound off | abs(V_oc / I_sc): the open-circuit voltage over the short-circuit current of the same device |
+
+The impedance is checked against a separate solution. A resistive load on a
+source of impedance Z draws the most power at R = abs(Z). REH-1's load sweep
+finds that resistor within 1 % at 205, 212 and 240 Hz.
+
+### The example's synthetic data
+
+Each file states, line by line:
+- provenance *synthetic*;
+- the generator: REH-1 with a damping ratio of 0.013 (nominal 0.01) and d31
+  = -160 pC/N (nominal -171 pC/N), 1 % relative noise, seeds 1 and 2;
+- the instrument and acquisition (a synthetic stepped sine);
+- the calibration (none);
+- the uncertainty, the sensor, the excitation (100 dB at normal incidence),
+  the environment (the model's air) and the frequency reference.
+
+Run 1 (195 to 255 Hz in 0.5 Hz steps) is for calibration. Run 2 (the same
+range offset by 0.25 Hz) is for validation.
+
+The laboratory recovers both values within three standard errors, identified,
+and validates the calibration on run 2. The device's status then reads:
+*validated against synthetic data only (not experimental): unvalidated against
+experiment*. Agreement with data the model generated is a test of the
+workflow, not of the device.
+
+### Limits
+
+- **Steady harmonic responses only.** A rectifier's output is measured in
+  time; the laboratory model refuses it.
+- **No thermal state.** Temperature is recorded as a condition, not
+  predicted.
+- **Lumped parameters.** A calibrated parameter is the reduced-order model's
+  effective value, such as the cavity's effective length with its end
+  corrections, not a property measured on its own.
 
 ## Limits
 
