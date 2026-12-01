@@ -66,6 +66,13 @@ struct WaveModel {
 Result<WaveModel> waveModel(const programmable::Structure& structure, const programmable::ConfigurationState& state,
                             const WaveSettings& settings);
 
+// The channel ends joined to nothing in a state (no other channel, aperture or resonator), in
+// the order of the components: where ports can be.
+std::vector<std::pair<std::string, int>> freeChannelEnds(const programmable::Structure& structure,
+                                                         const programmable::ConfigurationState& state, double tolerance = 1e-6);
+// Ports a first analysis can use: a source at the first free end, anechoic ends at the others.
+WaveSettings suggestedPorts(const programmable::Structure& structure, const programmable::ConfigurationState& state);
+
 struct WaveResponse {
     std::string fidelity = "plane-wave network of one configuration (frequency domain)";
     std::vector<double> frequenciesHz;

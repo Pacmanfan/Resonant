@@ -27,6 +27,19 @@ Result<Structure> structureFromJson(const nlohmann::json& document);
 nlohmann::json toJson(const ConfigurationState& state);
 Result<ConfigurationState> stateFromJson(const nlohmann::json& document);
 
+// The items of a structure, in the document's form (for edits through the automation interface).
+nlohmann::json toJson(const Component& component);
+nlohmann::json toJson(const Joint& joint);
+nlohmann::json toJson(const Connection& connection);
+nlohmann::json toJson(const Mechanism& mechanism);
+nlohmann::json toJson(const GeometricConstraint& constraint);
+Result<Component> componentFromJson(const nlohmann::json& document);
+Result<Joint> jointFromJson(const nlohmann::json& document);
+Result<Connection> connectionFromJson(const nlohmann::json& document);
+Result<Mechanism> mechanismFromJson(const nlohmann::json& document);
+Result<Sensor> sensorFromJson(const nlohmann::json& document);
+Result<GeometricConstraint> constraintFromJson(const nlohmann::json& document);
+
 // The project extension "programmable" holds the structures of a project.
 inline constexpr const char* kExtensionKey = "programmable";
 
