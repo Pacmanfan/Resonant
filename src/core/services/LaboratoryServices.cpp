@@ -10,6 +10,7 @@
 #include "coupling/ComputingExperiment.h"
 #include "coupling/LaboratoryModels.h"
 #include "coupling/LaboratoryStudies.h"
+#include "coupling/MatterCharacterization.h"
 #include "experiments/ExperimentProject.h"
 #include "experiments/MeasurementStore.h"
 #include "experiments/Processing.h"
@@ -19,6 +20,8 @@
 #include "laboratory/LabImport.h"
 #include "laboratory/Laboratory.h"
 #include "materialstate/StateModel.h"
+#include "matter/ArchitectureElements.h"
+#include "matter/MatterArchitecture.h"
 #include "optimization/Expression.h"
 #include "project/ProjectSerializer.h"
 
@@ -866,6 +869,45 @@ Outcome<LabChange> LaboratoryService::applyCalibration(const CallContext& c, con
                 return invalid(st.message(), "revision");
             coupling::storeHarvesterWorkspace(p, hw.value());
             applied = {{"kind", "energy-harvester-device"}, {"device", copy.id}, {"revision", copy.id}, {"from", from}};
+        } else if (model == "matter.stack-metric" || model == "matter.cell-property") {
+            // An architecture's parameters: a calibrated revision beside the source, which stays (RES-FAM-053).
+            auto mw = matter::workspaceOf(p);
+            if (!mw)
+                return invalid(mw.message(), "architecture");
+            const std::string sourceId = cal.value("configuration", json::object()).value("architecture", std::string());
+            const matter::Architecture* source = mw.value().find(sourceId);
+            if (!source)
+                return notFound("there is no architecture '" + sourceId + "'", "architecture", sourceId);
+            auto lwNow = labOf(p);
+            if (!lwNow)
+                return lwNow.error();
+            auto plan = coupling::calibratedRevisionPlan(*source, cal, lwNow.value().validations, options);
+            if (!plan)
+                return ServiceError::make(ErrorCode::FailedPrecondition, plan.message());
+            auto changed = matter::Architecture::fromJson(plan.value()["architecture"]);
+            if (!changed)
+                return invalid(changed.message(), "architecture");
+            matter::RevisionRequest request;
+            request.newId = options.value("newId", sourceId + "-" + suffix);
+            request.name = source->name + " (calibrated " + date + ")";
+            request.reason = "calibrated";
+            request.basis = plan.value()["request"]["basis"].get<std::string>();
+            request.evidence = plan.value()["request"]["evidence"].get<std::vector<std::string>>();
+            request.date = utcNowIso8601();
+            if (mw.value().find(request.newId))
+                return ServiceError::make(ErrorCode::AlreadyExists, "the architecture '" + request.newId + "' exists already");
+            auto derived = matter::deriveRevision(*source, changed.value(), request);
+            if (!derived)
+                return invalid(derived.message(), "revision");
+            for (const auto& issue : matter::validate(derived.value(), &p))
+                if (issue.severity == "error")
+                    return invalid("the calibrated revision is not valid: " + issue.message, issue.element);
+            matter::Workspace ws = mw.value();
+            ws.architectures.push_back(derived.value());
+            matter::storeWorkspace(p, ws);
+            applied = {{"kind", "matter-architecture"}, {"architecture", request.newId}, {"parent", sourceId}, {"revision", matter::revision(derived.value())},
+                       {"applied", plan.value()["applied"]}, {"notApplied", plan.value()["notApplied"]}, {"validation", plan.value()["validation"]},
+                       {"warnings", plan.value()["warnings"]}};
         } else {
             return ServiceError::make(ErrorCode::FailedPrecondition,
                                       "nothing in the project holds the parameters of " + model + ": the calibration record keeps the values");

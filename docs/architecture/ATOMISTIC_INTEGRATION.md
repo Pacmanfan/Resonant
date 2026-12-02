@@ -62,6 +62,34 @@ xy and the mechanics xx yy zz xy yz zx, so the bridge converts explicitly.
 a region. Its provenance states the engine, the force field, the temperature,
 and that the tensor's axes are taken as the region's.
 
+## The workflow, step by step (REQ-CHAT-20261128-107)
+
+`coupling/AtomisticBridge` (RES-MSC-020) runs and records the bridge:
+
+| Step | What it does | Stops when |
+|---|---|---|
+| 1 define | structure, force field, conditions | the force field does not cover the species; the engine has no adapter |
+| 2 execute | runs the engine's adapter | the engine is not available: no result exists and none is invented |
+| 3 validate | a second strain amplitude; stability, symmetry; scope | the constants are unstable or not converged |
+| 4 extract | each property with its method | |
+| 5 uncertainty | the engine's, or the convergence change | |
+| 6 units | SI, tensor order and axes | |
+| 7 revision | a transfer plan for a region of an architecture | there is no validated result; the region does not exist |
+| 8 continuum | the stack analyses read the computed fields | an analysis that does not read tensor fields refuses the stack |
+
+- **Run it** as the `atomistic-bridge` evaluation of an architecture, with a
+  representation at the atomistic scale and, for step 7, a region.
+- **Convergence is checked, not assumed.** The in-house lattice's C12 of argon
+  changes by 14 % at a strain amplitude of 1e-3, where neighbours cross the
+  potential's cutoff. The workflow refuses that result.
+- **Scope.** The constants are those of a perfect crystal at 0 K. Where
+  C12 = C44 the workflow says that they are the constants of a pair potential.
+  The uncertainty of the force field is not estimated.
+- **One crystal.** The transfer takes the calculation's axes as the region's.
+  A polycrystal needs an orientation average, which is not done here.
+- **External engines.** With LAMMPS absent, step 2 reports what is missing.
+  Nothing was installed.
+
 ## Microstructure
 
 Of a voxel RVE (`multiscale/Microstructure`), the statistics are:

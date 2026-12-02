@@ -1,6 +1,6 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..030`
+**Owner of:** `RES-META-001..031`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
@@ -594,3 +594,25 @@ visualization tracers and shown with a legend that says they show the
 fluid's oscillation and do not carry or represent the energy. Each is
 checked on a plane wave, whose values are closed forms.
 *Verification:* `StructureDisplay.*` (`tests/core/test_structure_display.cpp`); `StructureVisualization.*` (`tests/core/test_structure_visualization.cpp`).
+
+### RES-META-031 — The design workspace is the existing application; a guided workflow
+
+Engineered wave structures are designed in the existing application, with
+its project and revision model and without duplicated geometry, material,
+optimization or visualization interfaces: a structure is a functional
+structure, the Functional Structures panel runs its analyses and shows
+their metrics, curves, modes, assumptions and warnings, the material
+library supplies its materials, the Optimization Studio optimizes it, and
+the services, Python and MCP reach it like any other functional structure.
+The workflow engine gains two actions, `functional.define` (add or replace
+a functional structure) and `functional.analyze` (run its analysis and
+return its metrics, model and fidelity), and the built-in guided workflow
+`acoustic.metamaterial-design`, which takes a design from the unit cell and
+its band gap through a finite slab with its energy balance to a focusing
+lens, and fails with the reason at the step where a structure does not do
+what it is designed for. The in-application help has a page that maps the
+twelve steps of the guided workflow to where each is done. The description
+of a structure is edited as text in the analysis settings: a graphical
+unit-cell editor and a dedicated dock do not exist and are stated as
+missing.
+*Verification:* `MetamaterialWorkflow.*` (`tests/core/test_metamaterial_workflow.cpp`); the help build (links and front matter of `help/src/optimization/engineered-wave-structures.md`).

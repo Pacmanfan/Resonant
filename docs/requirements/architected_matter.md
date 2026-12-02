@@ -1009,3 +1009,82 @@ Added with it, each against a closed form:
 - the electrostatic local field in a cell of insulating phases (an empty phase
   is vacuum) with the field concentration, by the periodic potential solver.
 *Verification:* `MatterMultiphysics.EveryBehaviourNamesAnAnalysisThatExistsOrSaysThatNoneDoes`, `-TheCoverageOfAStackSaysWhatIsCoupledWhatIsOneWayAndWhatIsRefused`, `-BucklingHeatCapacityAndTheElectrostaticFieldInClosedForm`.
+
+### RES-FAM-052 — Characterization of architected materials in the laboratory
+
+The laboratory (RES-LAB) is the characterization environment of an
+architecture; nothing of it is duplicated. Added to it:
+
+- **Specimen record.** A study may hold its specimen's record
+  (`laboratory::Specimen`): identifier, the material revision and the geometry
+  revision it was made to, manufacturing process, build orientation,
+  measurement method, instrument, calibration status (calibrated,
+  uncalibrated, expired, unknown), environment, temperature, frequency,
+  loading conditions and measurement uncertainty per quantity. Only the
+  identifier is required. What is not stated is listed as not stated and is
+  never filled in. It is written only when present.
+- **Specimen against model** (`coupling/MatterCharacterization`). For each
+  architecture a study links: whether the specimen's recorded revision is the
+  model's current one (a changed model predicts a different material than the
+  one measured), whether its process is one the architecture describes, and
+  what a missing statement costs. An instrument that is not calibrated does not
+  validate a model; without a stated uncertainty a verdict is "not assessable".
+- **Measurement kinds.** Each kind of measurement the request names is listed
+  with the laboratory model and metric it is compared with and whether that is
+  supported, partial or not modeled. A named model or metric must exist.
+- **Cell property model.** The laboratory model `matter.cell-property`
+  predicts one effective property of a feature's cell (E1, E2, E3, G12,
+  density, k11, k22, k33) by the homogenization of RES-FAM-044, with the
+  feature's dimensions as parameters. Comparison, units check, residuals and
+  uncertainty are the laboratory's own.
+- **Measured geometry.** A study's deviations that name a dimension of the
+  architecture (`feature.<id>.<dimension>`, `layer.<stack>.<layer>.thickness`)
+  give the plan of an as-built revision: those dimensions with provenance
+  `measured`, their source and uncertainty; everything else nominal. A unit
+  that is not the dimension's is not converted and not applied. The plan
+  changes nothing and is accepted by deriving a revision (RES-FAM-031).
+
+The `characterization` evaluation of an architecture gives the measurement
+kinds, the specimens of the studies that link it, and on request the as-built
+plan.
+
+Not modeled, and stated: a cell's stress-strain curve beyond its initial
+slope; nonlinear force-displacement; acoustic absorption of a stack; the
+analysis of microscopy images.
+*Verification:* `MatterCharacterization.ASpecimenRecordIsValidatedKeptAndSaysWhatItDoesNotState`, `-EveryKindOfMeasurementNamesAModelThatExistsOrSaysThatNoneDoes`, `-TheCellPropertyModelIsTheHomogenizationAndComparesWithAMeasuredModulus`, `-TheSpecimenIsHeldAgainstTheModelItWasMadeTo`, `-MeasuredGeometryBecomesAnAsBuiltPlanAndNothingElseChanges`; `MatterServices.TheCharacterizationOfAnArchitecture`.
+
+### RES-FAM-053 — Calibration of an architecture and the calibrated revision
+
+The laboratory's calibration (RES-LAB-008..010) fits the parameters of an
+architecture through its models `matter.stack-metric` and
+`matter.cell-property`: layer thicknesses, interface model parameters
+(contact resistance, stiffness, damping), values stated on regions (modulus,
+conductivity, piezoelectric coefficients where stated), and a feature's
+dimensions. Identifiability is the estimator's own and is reported per
+parameter.
+
+When a kept calibration is applied explicitly, a new architecture revision is
+derived (RES-FAM-031); nothing else creates one:
+- each identified parameter becomes the value, with provenance `calibrated`,
+  its standard error as uncertainty and the calibration as its source;
+- a parameter the data do not determine is not applied. It keeps the source's
+  value and is listed with the reason. A calibration that is not identifiable
+  as a whole, or not converged, is refused. Poorly identified parameters are
+  applied only on request and are marked;
+- a parameter estimated at a bound of its range is warned about;
+- the revision's record holds the calibration, its method, the calibration
+  datasets and the validation records with their datasets, kept apart;
+- the source architecture, its values, the calibration record and the
+  validation records are unchanged. The calibration record names the revision.
+
+Calibration data are not validation data (RES-LAB-010): a validation with a
+dataset the calibration used is refused, and a revision without an
+independent validation is reported as calibrated, not validated.
+
+Repeatability of repeated measurements is the sample statistic
+(`laboratory::repeatability`): mean, standard deviation with n - 1, standard
+uncertainty of the mean. Fewer than two values give none.
+
+The `characterization` evaluation previews what applying a kept calibration
+would revise and gives the repeatability of stated values.
+*Verification:* `MatterCalibration.RepeatabilityIsTheSampleStatisticOfRepeatedMeasurements`, `-ParametersTheDataDoNotDetermineAreReportedAndNotApplied`, `-AnAcceptedCalibrationBecomesARevisionAndTheSourceStays` (import, calibrate, refuse the same data as validation, validate on a second run, preview, apply, history, undo; synthetic data labelled synthetic).

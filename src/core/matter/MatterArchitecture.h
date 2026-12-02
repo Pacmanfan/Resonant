@@ -349,7 +349,7 @@ struct Reference {
 struct Transfer {
     std::string id;
     std::string source;      // the feature or region whose explicit model was homogenized
-    std::string sourceKind;  // feature, region
+    std::string sourceKind;  // feature, region; atomistic: a representation at the atomistic scale (REQ-CHAT-20261128-107)
     std::string property;    // elastic, thermal
     std::string method;      // the derivation or solver
     std::string modelKey;    // the content key of the voxel model it came from

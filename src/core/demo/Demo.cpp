@@ -40,6 +40,8 @@ const std::vector<std::string>& stepActions()
                           //         shows their recorded time steps, plays a piece of simulated time with a camera move
         "bell",           // params: op (prepare | await | show | play | export | expect | close) of the project's Electric Bell: calculates it in the
                           //         background, shows a scene, plays a clock with a camera move; `says` checks the numbers a narration states
+        "layers",         // params: op (import | add | update | remove | visible | move | technique | preset | clear | time | probe |
+                          //         save-state | restore-state | transition | screenshot) of the visualization workspace (REQ-CHAT-20261128-030)
     };
     return actions;
 }

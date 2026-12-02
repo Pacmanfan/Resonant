@@ -52,6 +52,7 @@
 #include "PropertiesPanel.h"
 #include "SceneTreePanel.h"
 #include "ViewportWidget.h"
+#include "VisualizationWorkspace.h"
 #include "DemoController.h"
 #include "WaveAnimationController.h"
 #include "BellPresentationController.h"
@@ -199,6 +200,7 @@ MainWindow::MainWindow(QWidget* parent)
     connectDemos();
     connectWaveAnimation();
     connectBellPresentation();
+    connectVisualization();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -1416,6 +1418,14 @@ void MainWindow::showContextHelp()
     if (w && helpWindow_ && (w == helpWindow_ || helpWindow_->isAncestorOf(w)))
         w = nullptr;
     showHelp(w ? HelpTopics::topicFor(w) : QString::fromLatin1(HelpTopics::kHome));
+}
+
+// --- the visualization workspace (REQ-CHAT-20261128-030) ----------------------
+
+void MainWindow::connectVisualization()
+{
+    visualization_ = new VisualizationWorkspace(this);
+    visualization_->attach(ui_->viewport);
 }
 
 // --- the animated wave experiment (the Living Wave Engine) --------------------

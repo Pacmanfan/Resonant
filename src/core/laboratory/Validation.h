@@ -102,4 +102,16 @@ Result<FieldComparison> compareFields(const std::vector<std::array<double, 3>>& 
                                       const std::vector<double>& measuredStandard, const std::string& measuredFrame, const FieldGrid& predicted,
                                       const std::array<double, 16>& transform, double coverage = 2.0);
 
+// Repeatability of repeated measurements of one quantity (REQ-CHAT-20261128-109): the mean,
+// the sample standard deviation (n - 1), the standard uncertainty of the mean and the spread
+// relative to the mean. Fewer than two values give no statistic: refused.
+struct Repeatability {
+    size_t count = 0;
+    double mean = 0.0, standardDeviation = 0.0, standardOfMean = 0.0, minimum = 0.0, maximum = 0.0;
+    std::optional<double> relative;  // standard deviation over |mean|; none for a zero mean
+    std::string unit;
+    nlohmann::json toJson() const;
+};
+Result<Repeatability> repeatability(const std::vector<double>& values, const std::string& unit = {});
+
 }  // namespace resonant::laboratory

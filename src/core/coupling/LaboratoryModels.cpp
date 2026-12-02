@@ -4,6 +4,7 @@
 #include "coupling/HarvesterLaboratory.h"
 
 #include "coupling/MatterAnalyses.h"
+#include "coupling/MatterMicrostructure.h"
 #include "matter/MatterArchitecture.h"
 
 #include "conversion/Photovoltaic.h"
@@ -479,6 +480,100 @@ Result<Prediction> predictMatter(const json& cfg, const std::map<std::string, do
     return out;
 }
 
+// --- matter.cell-property (REQ-CHAT-20261128-108, RES-FAM-052) -----------------------------------
+// One effective property of a feature's cell, by homogenizing its voxel model: what a
+// measured modulus or conductivity of an architected specimen is compared with. Parameters:
+// the feature's dimensions ("feature.<id>.<key>"). The constituents' own properties are the
+// library materials' and are not parameters here.
+
+Result<matter::Architecture> architectureWithFeature(const json& cfg, const Project& project)
+{
+    using R = Result<matter::Architecture>;
+    auto w = matter::workspaceOf(project);
+    if (!w)
+        return R::failure(w.message());
+    const matter::Architecture* a = w.value().find(cfg.value("architecture", std::string()));
+    if (!a)
+        return R::failure("there is no architecture '" + cfg.value("architecture", std::string()) + "'");
+    if (!a->feature(cfg.value("feature", std::string())))
+        return R::failure("the architecture has no feature '" + cfg.value("feature", std::string()) + "'");
+    return *a;
+}
+
+Result<std::vector<LabModelParameter>> cellParameters(const json& cfg, const Project& project)
+{
+    using R = Result<std::vector<LabModelParameter>>;
+    auto a = architectureWithFeature(cfg, project);
+    if (!a)
+        return R::failure(a.message());
+    const matter::Feature& f = *a.value().feature(cfg.value("feature", std::string()));
+    std::vector<LabModelParameter> out;
+    for (const auto& [key, v] : f.dimensions)
+        out.push_back(mp("feature." + f.id + "." + key, key + " of " + f.id, v.unit, v.value, 0.0, 1e300, "a dimension of the feature"));
+    return out;
+}
+
+Result<Prediction> predictCell(const json& cfg, const std::map<std::string, double>& p, const Project& project)
+{
+    using R = Result<Prediction>;
+    auto base = architectureWithFeature(cfg, project);
+    if (!base)
+        return R::failure(base.message());
+    matter::Architecture a = base.value();
+    const std::string featureId = cfg.value("feature", std::string());
+    for (auto& f : a.features) {
+        if (f.id != featureId)
+            continue;
+        for (const auto& [key, value] : p) {
+            const std::string prefix = "feature." + f.id + ".";
+            auto it = key.rfind(prefix, 0) == 0 ? f.dimensions.find(key.substr(prefix.size())) : f.dimensions.end();
+            if (it == f.dimensions.end())
+                return R::failure("'" + key + "' is not a dimension of the feature '" + f.id + "'");
+            it->second.value = value;
+        }
+    }
+    const std::string quantity = cfg.value("quantity", std::string("E1"));
+    static const std::map<std::string, std::pair<std::string, std::string>> known{
+        {"E1", {"elastic", "Pa"}}, {"E2", {"elastic", "Pa"}}, {"E3", {"elastic", "Pa"}}, {"G12", {"elastic", "Pa"}}, {"density", {"elastic", "kg/m^3"}},
+        {"k11", {"thermal", "W/(m K)"}}, {"k22", {"thermal", "W/(m K)"}}, {"k33", {"thermal", "W/(m K)"}}};
+    const auto k = known.find(quantity);
+    if (k == known.end())
+        return R::failure("the cell's quantity is E1, E2, E3, G12, density, k11, k22 or k33, not '" + quantity + "'");
+    json options{{"feature", featureId}, {"property", k->second.first}, {"voxels", cfg.value("voxels", 12)}, {"partialVolumes", true}};
+    if (cfg.contains("voidConductivity"))
+        options["voidConductivity"] = cfg["voidConductivity"];
+    auto h = homogenizeMicrostructure(a, project, options);
+    if (!h)
+        return R::failure(h.message());
+    Prediction out;
+    out.model = "matter.cell-property";
+    out.solver = k->second.first == "elastic" ? "rve.elastic-stiffness" : "potential homogenization";
+    out.scalar = true;
+    out.unit = k->second.second;
+    double value = 0.0;
+    bool reliable = true;
+    if (k->second.first == "elastic") {
+        const json& d = h.value()["derivation"];
+        reliable = d.value("reliable", false);
+        if (quantity == "density") {
+            for (const json& prop : d["properties"])
+                if (prop["key"] == "density")
+                    value = prop["value"].get<double>();
+        } else {
+            value = d["engineeringConstants"][quantity].get<double>();
+        }
+    } else {
+        const int i = quantity[1] - '1';
+        value = h.value()["tensor"][i][i].get<double>();
+        reliable = h.value().value("reliable", false);
+    }
+    out.values = {value};
+    out.details = {{"architecture", a.id}, {"feature", featureId}, {"quantity", quantity}, {"voxels", options["voxels"]}, {"reliable", reliable},
+                   {"note", reliable ? "homogenized on a voxel model that resolves the feature"
+                                     : "the voxel model does not resolve the feature at this resolution: the value is not converged"}};
+    return out;
+}
+
 // --- the other measurement domains (RES-LAB-019) ---------------------------------------------------
 
 double num(const json& cfg, const char* key, double fallback)
@@ -893,6 +988,10 @@ const std::vector<LabModel>& laboratoryModels()
         {"matter.stack-metric", "Architecture: a stack analysis metric", "general", "one metric of a stack analysis (per axis value, or one value)",
          "the option the axis sets (heat flux, frequency ...)", "the stack analysis's own assumptions (lamination theory, series conduction, the lumped cantilever ...)",
          false, false, {}, {"architecture", "stack", "analysis", "metric", "options", "axisOption"}},
+        {"matter.cell-property", "Architecture: an effective property of a feature's cell", "general",
+         "one effective property of the homogenized cell (E1, E2, E3, G12, density, k11, k22, k33)", "-",
+         "periodic homogenization of the voxelized cell with partly filled voxels; linear; the constituents' properties are the library's", false, true, {},
+         {"architecture", "feature", "quantity", "voxels", "voidConductivity"}},
         {"acoustic.helmholtz-gain", "Helmholtz resonator: cavity pressure gain", "acoustic", "|p_cavity / p_incident|", "frequency (Hz)",
          "lumped (cavity and neck small against the wavelength), radiation and viscous losses, a flanged mouth", false, false,
          helmholtzParameters(json::object()),
@@ -958,6 +1057,8 @@ Result<std::vector<LabModelParameter>> laboratoryModelParameters(const std::stri
     }
     if (id == "matter.stack-metric")
         return matterParameters(cfg, project);
+    if (id == "matter.cell-property")
+        return cellParameters(cfg, project);
     if (id == "acoustic.helmholtz-gain")
         return helmholtzParameters(cfg);
     if (id == "magnetic.magnetostrictive-harvester")
@@ -1013,6 +1114,8 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
     }
     if (id == "matter.stack-metric")
         return predictMatter(cfg, p, axis, project);
+    if (id == "matter.cell-property")
+        return predictCell(cfg, p, project);
     if (id == "acoustic.helmholtz-gain")
         return predictHelmholtz(cfg, p, axis);
     if (id == "magnetic.magnetostrictive-harvester")

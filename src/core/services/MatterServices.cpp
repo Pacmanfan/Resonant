@@ -2,9 +2,14 @@
 #include "services/Services.h"
 
 #include "coupling/MatterAnalyses.h"
+#include "coupling/MatterCharacterization.h"
+#include "laboratory/Laboratory.h"
+#include "laboratory/Validation.h"
 #include "coupling/MatterExploration.h"
 #include "coupling/MatterManufacturing.h"
+#include "coupling/AtomisticBridge.h"
 #include "coupling/MatterMicrostructure.h"
+#include "coupling/MultiscaleDerivations.h"
 #include "coupling/MatterMultiphysics.h"
 #include "coupling/MatterSystems.h"
 #include "coupling/MatterVisualization.h"
@@ -826,6 +831,81 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         out = report.value();
     } else if (operation == "transfers") {
         out = coupling::transferStatus(a.value(), s_.project());
+    } else if (operation == "atomistic-bridge") {
+        // The atomistic-to-continuum workflow (RES-MSC-020): from a representation at the atomistic
+        // scale to a transfer plan for a region. Nothing is changed.
+        const std::string representation = options.value("representation", std::string());
+        auto multiscaleModel = multiscale::modelOf(s_.project());
+        if (!multiscaleModel)
+            return ServiceError::make(ErrorCode::FailedPrecondition, "the project's multiscale model cannot be read: " + multiscaleModel.message());
+        const multiscale::Representation* rep = multiscaleModel.value().find(representation);
+        if (!rep)
+            return ServiceError::make(ErrorCode::NotFound, "the atomistic bridge starts from a representation at the atomistic scale: '" + representation + "' is not one");
+        auto model = coupling::atomisticModelOf(*rep);
+        if (!model)
+            return ServiceError::make(ErrorCode::FailedPrecondition, model.message());
+        coupling::AtomisticTask task;
+        task.property = options.value("property", std::string("elastic-constants"));
+        task.structure = model.value().structure;
+        task.forceField = model.value().forceField;
+        task.temperature = options.value("temperature", 0.0);
+        task.pressure = options.value("pressure", 0.0);
+        task.strain = options.value("strain", 1e-4);
+        const coupling::BridgeWorkflow workflow = coupling::runBridgeWorkflow(options.value("engine", std::string("resonant.lattice-statics")), task, options);
+        out = workflow.toJson();
+        out["representation"] = representation;
+        if (options.contains("region")) {
+            auto plan = coupling::bridgeTransferPlan(a.value(), workflow, options["region"].get<std::string>(), representation);
+            if (plan)
+                out["plan"] = plan.value();
+            else
+                out["planRefused"] = plan.message();
+        }
+    } else if (operation == "characterization") {
+        // The laboratory's view of this architecture (RES-FAM-052): what each kind of measurement is
+        // compared with, the specimens of the studies that link it, and with "asBuilt": <study id> the
+        // plan of an as-built revision from that study's measured dimensions.
+        json kinds = json::array();
+        for (const auto& k : coupling::characterizationKinds())
+            kinds.push_back({{"id", k.id}, {"title", k.title}, {"measured", k.measured}, {"model", k.model}, {"analysis", k.analysis}, {"metric", k.metric},
+                             {"axisOption", k.axisOption}, {"comparison", k.comparison}, {"status", k.status}, {"note", k.note}});
+        auto lab = laboratory::workspaceOf(s_.project());
+        if (!lab)
+            return ServiceError::make(ErrorCode::FailedPrecondition, "the project's laboratory cannot be read: " + lab.message());
+        json specimens = json::array();
+        for (const auto& study : lab.value().studies)
+            for (const auto& link : study.models)
+                if (link.kind == "matter-architecture" && link.id == architectureId) {
+                    specimens.push_back(coupling::specimenAssessment(study, s_.project()));
+                    break;
+                }
+        out = {{"architecture", architectureId}, {"revision", fam::revision(a.value())}, {"measurements", kinds}, {"specimens", specimens}};
+        // "repeatability": {"values": [...], "unit"}: the statistics of repeated measurements (RES-FAM-053).
+        if (options.contains("repeatability")) {
+            auto r = laboratory::repeatability(options["repeatability"].value("values", std::vector<double>{}), options["repeatability"].value("unit", std::string()));
+            if (!r)
+                return ServiceError::make(ErrorCode::InvalidArgument, r.message());
+            out["repeatability"] = r.value().toJson();
+        }
+        // "calibration": <id>: what applying that kept calibration would revise; nothing is changed.
+        if (options.contains("calibration")) {
+            const json* cal = lab.value().record("calibrations", options["calibration"].get<std::string>());
+            if (!cal)
+                return ServiceError::make(ErrorCode::NotFound, "there is no kept calibration '" + options["calibration"].get<std::string>() + "'");
+            auto plan = coupling::calibratedRevisionPlan(a.value(), *cal, lab.value().validations, options);
+            if (!plan)
+                return ServiceError::make(ErrorCode::FailedPrecondition, plan.message());
+            out["calibration"] = plan.value();
+        }
+        if (options.contains("asBuilt")) {
+            const laboratory::Study* study = lab.value().study(options["asBuilt"].get<std::string>());
+            if (!study)
+                return ServiceError::make(ErrorCode::NotFound, "there is no study '" + options["asBuilt"].get<std::string>() + "'");
+            auto plan = coupling::asBuiltPlan(a.value(), *study);
+            if (!plan)
+                return ServiceError::make(ErrorCode::FailedPrecondition, plan.message());
+            out["asBuilt"] = plan.value();
+        }
     } else if (operation == "multiphysics") {
         out = coupling::multiphysicsCoverage(a.value(), options.value("stack", a.value().stacks.empty() ? std::string() : a.value().stacks.front().id),
                                              s_.project().materials);
@@ -860,7 +940,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge", "characterization"};
     return ops;
 }
 

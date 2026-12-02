@@ -21,6 +21,7 @@
 #include "ScriptEditor.h"
 #include "WorkflowsDialog.h"
 #include "MainWindow.h"
+#include "VisualizationWorkspace.h"
 #include "MechanicsController.h"
 #include "MechanicsPanel.h"
 #include "AnnotationOverlay.h"
@@ -536,6 +537,8 @@ void DemoController::runStep()
         if (!beginBell(p, step, error))
             finishStep(false, error);
         return;
+    } else if (a == "layers") {
+        status = window_.visualization().demoAction(p, result, window_);
     }
     finishStep(status.ok(), status.ok() ? QString() : qs(status.message()), result);
 }
@@ -2689,7 +2692,10 @@ void DemoController::replayStep()
         window_.showHelp(qs(str(step.params, "topic")));
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
-    else if (a == "bell" && str(step.params, "op") == "show") {
+    else if (a == "layers") {
+        json shown;
+        status = window_.visualization().demoAction(step.params, shown, window_);
+    } else if (a == "bell" && str(step.params, "op") == "show") {
         json shown;
         bool waits = false;
         status = window_.bellPresentation().demoStep(step.params, runDirectory_, shown, waits);

@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000191",
+ "runs": [
+  {
+   "at": "2026-12-02T17:47:07.793341+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000191",
+   "request": "2026-11-28-part-xviii-demo-studio-integra-req-chat-20261128-030.md",
+   "request_id": "REQ-CHAT-20261128-030",
+   "request_fingerprint": "8a45ad324c5693fea90a54811f6d2dfa776dd11a03ef881c67425890d58c6ea7",
+   "request_code_paths": [
+    "src/app/DemoController.cpp",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/VisualizationWorkspace.cpp",
+    "src/app/VisualizationWorkspace.h",
+    "src/core/demo/Demo.cpp",
+    "tests/app/test_visualization_demo.cpp"
+   ],
+   "test_runs": [
+    "20261202T124513-186710"
+   ],
+   "evidence": [
+    "VER-000184"
+   ],
+   "head": "79593c6612ce491018fbf6e8a77fe715f5bf7634",
+   "agent_id": "agent-dev-20261129101237-91b41e",
+   "fails": [],
+   "warns": [
+    "30 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

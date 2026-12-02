@@ -720,6 +720,14 @@ json transferStatus(const matter::Architecture& a, const Project& project)
     for (const auto& t : a.transfers) {
         json row{{"id", t.id}, {"source", t.source}, {"sourceKind", t.sourceKind}, {"property", t.property}, {"method", t.method}, {"region", t.region},
                  {"assigned", t.assigned}, {"validity", t.validity}, {"recordedModel", t.modelKey}};
+        if (t.sourceKind == "atomistic") {
+            // An atomistic result has no detailed model inside the architecture to compare with: its
+            // input is recorded by digest, and it is checked by running the bridge workflow again.
+            row["current"] = nullptr;
+            row["reason"] = "an atomistic result: its input is recorded by digest and is not re-derived here";
+            rows.push_back(row);
+            continue;
+        }
         json options{{t.sourceKind, t.source}};
         if (t.summary.contains("voxels"))
             options["voxels"] = t.summary["voxels"];

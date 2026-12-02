@@ -69,6 +69,7 @@ class AutomationServerDialog;
 class WorkflowsDialog;
 class DemoController;
 class WaveAnimationController;
+class VisualizationWorkspace;
 class BellPresentationController;
 class WaveAnimationPanel;
 class QDockWidget;
@@ -176,6 +177,9 @@ public:
     bool startLivingWaveEngine();
     // The Electric Bell's presentation (REQ-CHAT-20261128-070) and its demonstration from the interface.
     BellPresentationController& bellPresentation() { return *bellPresentation_; }
+    // The visualization workspace (REQ-CHAT-20261128-030): the layer stack over the application's results,
+    // drawn in the viewport; the Demo Studio's "layers" action and the visualization dock edit it.
+    VisualizationWorkspace& visualization() { return *visualization_; }
     bool startElectricBell();
     PresenterOverlay& presenterOverlay();
     AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
@@ -232,6 +236,7 @@ private:
     void connectHelp();
     void connectDemos();
     void connectWaveAnimation();
+    void connectVisualization();
     void connectBellPresentation();
     void fillExtensionsMenu();
     void callExtension(const QString& pluginId, const QString& extensionId, const QString& kind);
@@ -284,6 +289,7 @@ private:
     WaveAnimationPanel* waveAnimationPanel_ = nullptr;
     QDockWidget* waveAnimationDock_ = nullptr;
     BellPresentationController* bellPresentation_ = nullptr;
+    VisualizationWorkspace* visualization_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;
