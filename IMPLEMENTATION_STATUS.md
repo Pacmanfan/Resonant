@@ -1025,7 +1025,10 @@ prepared, 4 not implemented.
 | Large data on the GPU from the data model's memory (RES-VIS-078) | 2 | extraction (isosurfaces, contours, flow lines, LIC) runs on the CPU; measured on the test machine only (`docs/visualization/PERFORMANCE.md`) |
 | Diagnostics: frame rate, CPU and GPU times, memory, layers (RES-VIS-079) | 2 | GPU memory only where the driver reports it; shown in the dock (Part XIX) |
 | Budgets, level of detail, quality and stated fallbacks (RES-VIS-080) | 1 | mesh simplification is not implemented (triangle budgets are reported, not enforced) |
-| Configurations, Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-029..032) |
+| Every view one serializable configuration (RES-VIS-081) | 1 | datasets by reference: re-running a simulation is the user's step |
+| Reproducible, or the difference said (RES-VIS-082) | 1 | |
+| Versioned and migrated; presets imported and exported (RES-VIS-083) | 1 | |
+| Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-030..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 
