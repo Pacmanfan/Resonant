@@ -2,6 +2,8 @@
 #include "services/Services.h"
 
 #include "coupling/MatterAnalyses.h"
+#include "coupling/MatterCharacterization.h"
+#include "laboratory/Laboratory.h"
 #include "coupling/MatterExploration.h"
 #include "coupling/MatterManufacturing.h"
 #include "coupling/AtomisticBridge.h"
@@ -858,6 +860,34 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
             else
                 out["planRefused"] = plan.message();
         }
+    } else if (operation == "characterization") {
+        // The laboratory's view of this architecture (RES-FAM-052): what each kind of measurement is
+        // compared with, the specimens of the studies that link it, and with "asBuilt": <study id> the
+        // plan of an as-built revision from that study's measured dimensions.
+        json kinds = json::array();
+        for (const auto& k : coupling::characterizationKinds())
+            kinds.push_back({{"id", k.id}, {"title", k.title}, {"measured", k.measured}, {"model", k.model}, {"analysis", k.analysis}, {"metric", k.metric},
+                             {"axisOption", k.axisOption}, {"comparison", k.comparison}, {"status", k.status}, {"note", k.note}});
+        auto lab = laboratory::workspaceOf(s_.project());
+        if (!lab)
+            return ServiceError::make(ErrorCode::FailedPrecondition, "the project's laboratory cannot be read: " + lab.message());
+        json specimens = json::array();
+        for (const auto& study : lab.value().studies)
+            for (const auto& link : study.models)
+                if (link.kind == "matter-architecture" && link.id == architectureId) {
+                    specimens.push_back(coupling::specimenAssessment(study, s_.project()));
+                    break;
+                }
+        out = {{"architecture", architectureId}, {"revision", fam::revision(a.value())}, {"measurements", kinds}, {"specimens", specimens}};
+        if (options.contains("asBuilt")) {
+            const laboratory::Study* study = lab.value().study(options["asBuilt"].get<std::string>());
+            if (!study)
+                return ServiceError::make(ErrorCode::NotFound, "there is no study '" + options["asBuilt"].get<std::string>() + "'");
+            auto plan = coupling::asBuiltPlan(a.value(), *study);
+            if (!plan)
+                return ServiceError::make(ErrorCode::FailedPrecondition, plan.message());
+            out["asBuilt"] = plan.value();
+        }
     } else if (operation == "multiphysics") {
         out = coupling::multiphysicsCoverage(a.value(), options.value("stack", a.value().stacks.empty() ? std::string() : a.value().stacks.front().id),
                                              s_.project().materials);
@@ -892,7 +922,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge", "characterization"};
     return ops;
 }
 

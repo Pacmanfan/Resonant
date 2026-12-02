@@ -138,6 +138,7 @@ const std::vector<Reference>& registry()
     {"lab", "thermal.evolution-probe", "LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision", "delegates", "material-state/coupled.evolution", "equals the coupled evolution's field, itself checked against adiabatic heating"},
     {"lab", "material-state.j2-uniaxial", "LaboratoryModels.ResonatorLayeredAndJ2PredictionsAreTheSolvers", "closed-form", "", "the bilinear law"},
     {"lab", "material.property", "LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision", "record", "", "reads a library value with its provenance; calculates nothing"},
+    {"lab", "matter.cell-property", "MatterCharacterization.TheCellPropertyModelIsTheHomogenizationAndComparesWithAMeasuredModulus", "delegates", "multiscale/rve.elastic-stiffness", "equals the elastic homogenization of the cell, itself compared with the Backus average"},
     {"lab", "design-revision.metric", "LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision", "record", "", "reads a promoted candidate's stored evaluation; calculates nothing"},
     {"lab", "acoustic.helmholtz-gain", "HelmholtzResonator.LumpedModelFollowsItsClosedForms", "closed-form", "", "f0 = c/(2 pi) sqrt(S/(V Leff)) and the half-power bandwidth f0/Q of the function the model evaluates"},
     {"lab", "electrical.thermoelectric-generator", "LaboratoryDomains.ThermoelectricOutputFollowsTheClosedForm", "closed-form", "", "V = Voc R/(R + R_int)"},

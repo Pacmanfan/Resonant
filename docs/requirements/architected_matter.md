@@ -1009,3 +1009,46 @@ Added with it, each against a closed form:
 - the electrostatic local field in a cell of insulating phases (an empty phase
   is vacuum) with the field concentration, by the periodic potential solver.
 *Verification:* `MatterMultiphysics.EveryBehaviourNamesAnAnalysisThatExistsOrSaysThatNoneDoes`, `-TheCoverageOfAStackSaysWhatIsCoupledWhatIsOneWayAndWhatIsRefused`, `-BucklingHeatCapacityAndTheElectrostaticFieldInClosedForm`.
+
+### RES-FAM-052 — Characterization of architected materials in the laboratory
+
+The laboratory (RES-LAB) is the characterization environment of an
+architecture; nothing of it is duplicated. Added to it:
+
+- **Specimen record.** A study may hold its specimen's record
+  (`laboratory::Specimen`): identifier, the material revision and the geometry
+  revision it was made to, manufacturing process, build orientation,
+  measurement method, instrument, calibration status (calibrated,
+  uncalibrated, expired, unknown), environment, temperature, frequency,
+  loading conditions and measurement uncertainty per quantity. Only the
+  identifier is required. What is not stated is listed as not stated and is
+  never filled in. It is written only when present.
+- **Specimen against model** (`coupling/MatterCharacterization`). For each
+  architecture a study links: whether the specimen's recorded revision is the
+  model's current one (a changed model predicts a different material than the
+  one measured), whether its process is one the architecture describes, and
+  what a missing statement costs. An instrument that is not calibrated does not
+  validate a model; without a stated uncertainty a verdict is "not assessable".
+- **Measurement kinds.** Each kind of measurement the request names is listed
+  with the laboratory model and metric it is compared with and whether that is
+  supported, partial or not modeled. A named model or metric must exist.
+- **Cell property model.** The laboratory model `matter.cell-property`
+  predicts one effective property of a feature's cell (E1, E2, E3, G12,
+  density, k11, k22, k33) by the homogenization of RES-FAM-044, with the
+  feature's dimensions as parameters. Comparison, units check, residuals and
+  uncertainty are the laboratory's own.
+- **Measured geometry.** A study's deviations that name a dimension of the
+  architecture (`feature.<id>.<dimension>`, `layer.<stack>.<layer>.thickness`)
+  give the plan of an as-built revision: those dimensions with provenance
+  `measured`, their source and uncertainty; everything else nominal. A unit
+  that is not the dimension's is not converted and not applied. The plan
+  changes nothing and is accepted by deriving a revision (RES-FAM-031).
+
+The `characterization` evaluation of an architecture gives the measurement
+kinds, the specimens of the studies that link it, and on request the as-built
+plan.
+
+Not modeled, and stated: a cell's stress-strain curve beyond its initial
+slope; nonlinear force-displacement; acoustic absorption of a stack; the
+analysis of microscopy images.
+*Verification:* `MatterCharacterization.ASpecimenRecordIsValidatedKeptAndSaysWhatItDoesNotState`, `-EveryKindOfMeasurementNamesAModelThatExistsOrSaysThatNoneDoes`, `-TheCellPropertyModelIsTheHomogenizationAndComparesWithAMeasuredModulus`, `-TheSpecimenIsHeldAgainstTheModelItWasMadeTo`, `-MeasuredGeometryBecomesAnAsBuiltPlanAndNothingElseChanges`; `MatterServices.TheCharacterizationOfAnArchitecture`.

@@ -77,6 +77,55 @@ into one score (`MatterOptimization.CompetingObjectivesGiveAParetoSet`).
   validated on independent data.
 - Manufacturing records list the measured datasets of what was made.
 
+## Characterization in the laboratory (REQ-CHAT-20261128-108)
+
+The laboratory is where an architecture is measured (RES-FAM-052). Imports
+keep the original file, comparisons give overlaid series, residuals and
+uncertainty ranges, and units are checked: all of that is the laboratory's
+own and unchanged.
+
+### What each measurement is compared with
+
+| Measurement | Compared with | Status |
+|---|---|---|
+| stress-strain curve | the initial slope against `matter.cell-property` E1, or `laminate.Ex` | partial: no plateau, densification or failure of a cell |
+| force-displacement | `layered-solid.compliance` | partial: linear only |
+| dynamic mechanical response | `interface-response.lossFactor` over frequency | partial: the interfaces' share of the damping |
+| frequency response | `harvester.tipDisplacement` over frequency; `resonator.lumped` | supported |
+| modal frequencies | `modes.f1`, `layered-solid.f1` | supported |
+| thermal conductivity | `thermal.effectiveConductivity`; `matter.cell-property` k11..k33 | supported |
+| temperature-dependent data | `thermal.layered-conduction`, `thermal.evolution-probe` | partial: properties are read at one state |
+| acoustic transmission | `interfaces.minAcousticTransmission` | partial: normal incidence, no frequency dependence |
+| acoustic absorption | nothing | not modeled |
+| electrical response | `electrical.seriesResistance`, capacitance, leakage | supported |
+| piezoelectric response | `harvester.voltage` over frequency | supported |
+| microscopy-derived geometry | deviations, then an as-built revision | partial: images are not analyzed |
+
+### The specimen
+
+A study's `specimenRecord` holds the specimen's identifier, the revision it
+was made to, process, build orientation, method, instrument, calibration
+status, environment, temperature, frequency, loading and uncertainty. The
+`characterization` evaluation holds it against the architecture:
+
+- **Revision.** If the model changed after the specimen was made, the
+  prediction is of a different material. That is reported.
+- **Process.** A process the architecture does not describe was not assessed
+  for its constraints or induced state.
+- **Calibration.** Agreement with an uncalibrated instrument's data does not
+  validate a model.
+- **Uncertainty.** Without one, a comparison's verdict is "not assessable".
+- **Not stated** is listed, never filled in.
+
+### Measured geometry
+
+Deviations named `feature.<id>.<dimension>` or
+`layer.<stack>.<layer>.thickness` give an as-built plan
+(`characterization` with `asBuilt`): the measured dimensions with provenance
+`measured`, source and uncertainty. Everything not measured stays nominal. A
+value in another unit is not converted and not applied. Deriving the revision
+accepts it; the nominal architecture stays.
+
 ## Accounting
 
 Each evaluated stage of a transformation pathway has a ledger checked by the

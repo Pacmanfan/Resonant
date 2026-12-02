@@ -634,3 +634,32 @@ TEST(MatterServices, TheAtomisticBridgeEndsInADerivedRevision)
     ASSERT_TRUE(source);
     EXPECT_FALSE(source.value().contains("transfers"));
 }
+
+// REQ-CHAT-20261128-108: the laboratory's view of an architecture, read-only.
+TEST(MatterServices, TheCharacterizationOfAnArchitecture)
+{
+    Fixture f("b-energy-converter.resonant", "matter");
+    const json arch = f.s.matter.architecture(f.local(), "arch-bonded").value();
+    const json& stack = arch["stacks"][0];
+    const std::string layer = "layer." + stack["id"].get<std::string>() + "." + stack["layers"][0]["id"].get<std::string>() + ".thickness";
+    json study{{"id", "study-built"},
+               {"specimen", "MM-3"},
+               {"models", {{{"kind", "matter-architecture"}, {"id", "arch-bonded"}}}},
+               {"specimenRecord", {{"id", "MM-3"}, {"materialRevision", arch["revision"]}, {"calibrationStatus", "calibrated"}}},
+               {"deviations", {{{"id", "d1"}, {"parameter", layer}, {"unit", "m"}, {"measured", 1.1 * stack["layers"][0]["thickness"].get<double>()}}}}};
+    ASSERT_TRUE(f.s.laboratory.setStudy(f.local(), study));
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    auto view = f.s.matter.evaluate(f.local(), "arch-bonded", "characterization", {{"asBuilt", "study-built"}});
+    ASSERT_TRUE(view) << view.error().message;
+    EXPECT_EQ(view.value()["measurements"].size(), 12u);
+    ASSERT_EQ(view.value()["specimens"].size(), 1u);
+    EXPECT_EQ(view.value()["specimens"][0]["models"][0]["revision"], "current");
+    EXPECT_EQ(view.value()["asBuilt"]["applied"].size(), 1u);
+    EXPECT_EQ(view.value()["asBuilt"]["architecture"]["representation"], "as-built");
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-bonded", "characterization", {{"asBuilt", "no-study"}}));
+    // The study keeps its specimen record.
+    auto kept = f.s.laboratory.study(f.local(), "study-built");
+    ASSERT_TRUE(kept);
+    EXPECT_EQ(kept.value()["specimenRecord"]["id"], "MM-3");
+}

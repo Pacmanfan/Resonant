@@ -88,6 +88,7 @@ so they need no reference.
 | lab | `thermal.evolution-probe` | delegates | `LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision` | equals the coupled evolution's field, itself checked against adiabatic heating (delegates to material-state/coupled.evolution) |
 | lab | `material-state.j2-uniaxial` | closed-form | `LaboratoryModels.ResonatorLayeredAndJ2PredictionsAreTheSolvers` | the bilinear law |
 | lab | `material.property` | record | `LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision` | reads a library value with its provenance; calculates nothing |
+| lab | `matter.cell-property` | delegates | `MatterCharacterization.TheCellPropertyModelIsTheHomogenizationAndComparesWithAMeasuredModulus` | equals the elastic homogenization of the cell, itself compared with the Backus average |
 | lab | `design-revision.metric` | record | `LaboratoryModels.CoupledEvolutionFunctionalMetricPropertyAndRevision` | reads a promoted candidate's stored evaluation; calculates nothing |
 | lab | `acoustic.helmholtz-gain` | closed-form | `HelmholtzResonator.LumpedModelFollowsItsClosedForms` | f0 = c/(2 pi) sqrt(S/(V Leff)) and the half-power bandwidth f0/Q of the function the model evaluates |
 | lab | `electrical.thermoelectric-generator` | closed-form | `LaboratoryDomains.ThermoelectricOutputFollowsTheClosedForm` | V = Voc R/(R + R_int) |
