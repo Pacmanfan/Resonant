@@ -181,7 +181,7 @@ Built buildMesh(const LayeredBody& body, const std::function<bool(int)>& shared)
                             index.add(b.nodes[static_cast<size_t>(node)], node);
                         continue;
                     }
-                    const Vec3 x = bodyPoint(body, static_cast<int>(layer), I / (2.0 * nu), J / (2.0 * nv), K / (2.0 * nt));
+                    const Vec3 x = bodyPoint(body, static_cast<int>(layer), body.uAt(I / 2.0), J / (2.0 * nv), K / (2.0 * nt));
                     int node = index.find(x, b.nodes);
                     if (node < 0) {
                         node = static_cast<int>(b.nodes.size());
@@ -200,7 +200,7 @@ Built buildMesh(const LayeredBody& body, const std::function<bool(int)>& shared)
                     }
                     b.elements.push_back(e);
                     b.elementLayer.push_back(static_cast<int>(layer));
-                    b.elementParameter.push_back({(i + 0.5) / nu, (j + 0.5) / nv, (k + 0.5) / nt});
+                    b.elementParameter.push_back({body.uAt(i + 0.5), (j + 0.5) / nv, (k + 0.5) / nt});
                     b.elementCell.push_back({i, j, k});
                 }
     }
@@ -452,6 +452,18 @@ std::string_view toString(InterfaceMechanics kind)
     return "";
 }
 
+double LayeredBody::uAt(double x) const
+{
+    const int n = elementsU;
+    x = std::clamp(x, 0.0, double(n));
+    if (std::abs(gradingU - 1.0) < 1e-12)
+        return x / n;
+    // Boundary i at (1 - q^i) / (1 - q^n): consecutive elements in the ratio q; linear inside each.
+    const auto edge = [&](int i) { return (1.0 - std::pow(gradingU, i)) / (1.0 - std::pow(gradingU, n)); };
+    const int i = std::min(int(std::floor(x)), n - 1);
+    return edge(i) + (x - i) * (edge(i + 1) - edge(i));
+}
+
 double LayeredBody::thicknessAt(double u, double v) const
 {
     double t = 0.0;
@@ -471,6 +483,8 @@ Status LayeredBody::validate() const
                                " interfaces, one between every two consecutive layers (none is assumed)");
     if (elementsU < 1 || elementsV < 1)
         return Status::failure("the body needs at least one element along u and along v");
+    if (!(gradingU >= 0.05 && gradingU <= 20.0))
+        return Status::failure("the grading along u is a ratio of consecutive element lengths between 0.05 and 20");
     long total = 0;
     for (const auto& l : layers) {
         const std::string who = "layer '" + l.name + "'";
@@ -610,7 +624,7 @@ Result<LayeredMesh> meshLayeredGeometry(const LayeredBody& body)
                 for (int I = 0; I <= 2 * b.nu; ++I) {
                     const int node = b.lattice[layer][static_cast<size_t>(I + (2 * b.nu + 1) * (J + (2 * b.nv + 1) * K))];
                     if (node >= 0)
-                        out.nodeParameter[static_cast<size_t>(node)] = {I / (2.0 * b.nu), J / (2.0 * b.nv)};
+                        out.nodeParameter[static_cast<size_t>(node)] = {body.uAt(I / 2.0), J / (2.0 * b.nv)};
                 }
     }
     out.assumptions.push_back("geometry only, for drawing: not a model to solve");
@@ -745,7 +759,7 @@ Result<LayeredMesh> meshLayeredBody(const LayeredBody& body, const LayeredSuppor
         for (int gi = 0; gi < 3; ++gi)
             for (int gj = 0; gj < 3; ++gj) {
                 const size_t gp = static_cast<size_t>(3 * gi + gj);
-                uv[gp] = {(face.i + 0.5 + b.sigma * kGauss3[gi] / 2) / b.nu, (face.j + 0.5 + kGauss3[gj] / 2) / b.nv};
+                uv[gp] = {body.uAt(face.i + 0.5 + b.sigma * kGauss3[gi] / 2), (face.j + 0.5 + kGauss3[gj] / 2) / b.nv};
                 debonded[gp] = std::any_of(li.debonded.begin(), li.debonded.end(), [&](const ParameterBox& box) { return box.contains(uv[gp][0], uv[gp][1]); });
                 if (debonded[gp])
                     ie.normalFactor[gp] = ie.shearFactor[gp] = 0.0;
@@ -765,7 +779,7 @@ Result<LayeredMesh> meshLayeredBody(const LayeredBody& body, const LayeredSuppor
                     const int node = b.lattice[layer][static_cast<size_t>(I + (2 * b.nu + 1) * (J + (2 * b.nv + 1) * K))];
                     if (node < 0)
                         continue;
-                    out.nodeParameter[static_cast<size_t>(node)] = {I / (2.0 * b.nu), J / (2.0 * b.nv)};
+                    out.nodeParameter[static_cast<size_t>(node)] = {body.uAt(I / 2.0), J / (2.0 * b.nv)};
                     if (K == 0)
                         out.layerFaceNodes[layer][0].push_back(node);
                     if (K == 2 * nt)
@@ -1254,7 +1268,7 @@ Result<LayeredStaticResult> solveLayeredStatic(const LayeredBody& body, const La
                     LayeredInterfaceResult p;
                     p.interface = static_cast<int>(i);
                     const auto& cell = out.mesh.elementCell[e];
-                    p.parameter = {(cell[0] + 0.5 + kGauss3[a] / 2) / body.elementsU, (cell[1] + 0.5 + kGauss3[c] / 2) / body.elementsV};
+                    p.parameter = {body.uAt(cell[0] + 0.5 + kGauss3[a] / 2), (cell[1] + 0.5 + kGauss3[c] / 2) / body.elementsV};
                     p.position = point;
                     p.normalTraction = t.dot(normal);
                     p.shearTraction = (t - p.normalTraction * normal).norm();

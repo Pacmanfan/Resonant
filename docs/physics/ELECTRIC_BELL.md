@@ -697,32 +697,59 @@ reduced-order or modal model.
 
 **Requirements:** RES-BELL-024..027 (REQ-CHAT-20261129-006)
 **Code:** `src/core/coupling/HandBell.{h,cpp}` (the bell, its modes, the strike, the ringing), `src/core/coupling/SurfaceRadiation.{h,cpp}` (a vibrating surface's sound by the full-wave solver), `src/core/coupling/ElectricBellResponse.{h,cpp}` (the chain driven by a given pressure)
-**Tests:** `tests/core/test_hand_bell.cpp`, `tests/core/test_surface_radiation.cpp`, `tests/core/test_bell_response.cpp`
+**Tests:** `tests/core/test_hand_bell.cpp`, `tests/core/test_hand_bell_mesh.cpp`, `tests/core/test_surface_radiation.cpp`, `tests/core/test_bell_response.cpp`
 
 Owner's decisions: the bell is a hand bell struck by its clapper, and its
 computed ringing is heard.
 
 | Stage | Model | Check |
 |---|---|---|
-| the bell | a bronze shell of revolution, 20-node elements, clamped at the crown by the handle | a thin ring's closed form; refinement |
+| the bell | a bronze shell of revolution, 20-node elements (48 around, 2 through the wall, 20 along the meridian graded towards the crown), clamped at the crown by the handle | a thin ring's closed form; every quoted mode within 0.5 % of a finer mesh |
 | its modes | the finite-element eigenproblem; kind, n, m, degenerate pairs | classification of the lip's motion |
 | the strike | Hertz contact of a steel ball on the lip, through the bell's lowest 24 modes | the rigid-wall contact time; the energy balance |
 | the ringing | free decay of every mode with the stated damping | |
 | its sound | the full-wave solver with the bell rigid and its surface velocity injected; one harmonic run per kept partial | a pulsating and an oscillating sphere; a monopole on a wall; box flux against surface work |
 | the chain | the existing transient driven by the face's pressure; the cantilever retuned to the prime | the same chain driven by a plane wave's sampled pressure |
 
-The reference bell's partials (illustrative profile, typical constants):
+The reference bell's lowest modes (illustrative profile, typical constants):
 
 | Mode | n, m | Frequency |
 |---|---|---|
-| rocking pair | 1, 0 | 325 Hz (depends on the handle's clamp, idealized as rigid) |
-| prime pair | 2, 0 | 793 Hz |
-| breathing | 0, 0 | 2125 Hz |
-| pair | 3, 0 | 2179 Hz |
-| pair | 4, 0 | 4091 Hz |
+| rocking pair | 1, 0 | 278 Hz (depends on the handle's clamp, idealized as rigid) |
+| prime pair | 2, 0 | 772 Hz |
+| torsional | 0, 0 | 1378 Hz |
+| axial | 0, 0 | 1861 Hz (depends on the clamp) |
+| pair | 3, 0 | 2105 Hz |
+
+**The mesh is converged** (REQ-CHAT-20261130-020). The first reference mesh
+(24 around, 10 uniform along, 1 through) was not: the prime read 793 Hz and the
+(3, 0) pair 2179 Hz, 2.7 % and 3.6 % above a mesh with 64 elements around. The
+rocking pair and the axial mode are set by the crown's rigid clamp, where the
+wall's bending changes fast; a uniform meridian converges slowly there (325 Hz
+on the first mesh, 284 Hz on 48 × 24 × 2 uniform elements), so the meridian is
+graded towards the crown,
+each element 0.85 times the one before it (`LayeredBody::gradingU`). The
+frequencies in Hz of the same solver on finer meshes (around × along × through,
+graded at 0.85):
+
+| Mesh | (1, 0) | (2, 0) | torsional | axial | (3, 0) |
+|---|---|---|---|---|---|
+| 24 × 10 × 1, uniform (the first reference) | 325.10 | 793.24 | 1382.24 | 2125.13 | 2178.69 |
+| 48 × 20 × 2 (the reference) | 278.34 | 772.19 | 1378.15 | 1860.98 | 2104.90 |
+| 48 × 20 × 3 | 278.10 | 772.08 | 1378.15 | 1859.88 | 2104.47 |
+| 60 × 26 × 2 | 277.93 | 771.24 | 1378.17 | 1859.05 | 2101.42 |
+| 64 × 30 × 2 | 277.86 | 771.07 | 1378.17 | 1858.85 | 2100.82 |
+
+The reference lies within 0.2 % of the finest, and
+`HandBellMesh.TheReferenceMeshIsWithinHalfAPercentOfAFinerOne` fails when it is
+more than 0.5 % from the 60 × 26 mesh. Every degenerate pair is complete. The
+finer mesh costs time: the bell's 24 lowest modes take about ten times longer
+than on the first mesh (tens of seconds), so the demonstration's ringing reuses
+the modes of its first part instead of solving them again. Unit tests that quote
+no number from the mesh use the first mesh for speed (`tests/core/HandBellFixture.h`).
 
 The clapper (steel, 6 mm radius, 7 g, 1 m/s) is in contact for about 45 µs;
-of its 3.5 mJ about 2.6 mJ stay in the bell, the rest is its rebound.
+of its 3.5 mJ about 2.4 mJ stay in the bell, the rest is its rebound.
 
 **Where the bell hangs.** A bell's partials with n > 0 radiate nothing straight
 down its axis: their pressure is antisymmetric about it. A face right under the
@@ -737,8 +764,9 @@ radius and 5 % at six (Rowan's sphere and dipole checks,
 by at least six cells (6 mm cells: 8.3), and every partial is run again on a
 grid 1.4 times coarser. The change between the two is stated with every
 radiated number. For the reference (six partials, the bell 0.12 m above the
-wall and beside the face): the face's pressure 21 % (RMS of the change), the
-listener's 14 %, the radiated energy 21 %.
+wall and beside the face, four seconds of ringing as in the demonstration): the
+face's pressure 12 % (RMS of the change), the listener's 14 %, the radiated
+energy 23 %.
 
 **What is a modal sum.** Each partial radiates at its own frequency, through
 a transfer computed by a harmonic run; seconds of ringing are the sum of the
@@ -764,7 +792,7 @@ m q'' + c q' + k q + θ V = -a p_c,   E V' + A V = θ q'
 
 The cantilever's static volume compliance a²/k is only 0.8 % of the cavity's,
 but the two are tuned to the same frequency, so near it they exchange energy
-strongly: the coupled pair has two resonances, about 760 and 830 Hz, and at
+strongly: the coupled pair has two resonances, about 740 and 804 Hz, and at
 the prime between them the cavity's pressure is 4.4 times the mouth's, not
 the empty cavity's 38. The first version of this resonator (REQ-CHAT-20261129-009)
 left out the cantilever's action on the cavity; its cantilever took about
@@ -773,16 +801,16 @@ seven times more energy than the sound delivered at the mouth.
 | | Reference |
 |---|---|
 | neck | 5 mm radius, 10 mm long |
-| cavity | 15 mm radius, 31.6 mm long (the most load power at the 793 Hz prime; empty, it resonates at 792 Hz) |
+| cavity | 15 mm radius, 33.3 mm long (the most load power at the 772 Hz prime; empty, it resonates at 771 Hz) |
 | quality, empty | 38 (re-radiation and the neck's viscous loss) |
 | cavity over mouth pressure at the prime | 4.4 with the cantilever (38 empty) |
 | the cantilever's static volume compliance | 0.8 % of the cavity's |
 
-The reference strike over 2 s (the bell 0.12 m above the wall and beside the
-mouth): the sound does 20.1 nJ of work at the mouth; the resonator re-radiates
-1.1 nJ, loses 1.6 nJ in its neck and passes 17.4 nJ to the cantilever's face;
-the load receives 8.4 nJ (peak power 81 nW), about RATIO times as much as the
-cantilever's face open to the air. The chain's report checks both joins: what
+The reference strike over four seconds (the demonstration's run; the bell
+0.12 m above the wall and beside the mouth): the sound does 22.6 nJ of work at
+the mouth; the resonator re-radiates 1.2 nJ, loses 1.8 nJ in its neck and
+passes 19.6 nJ to the cantilever's face; the load receives 9.5 nJ (peak power
+92 nW), about 20 times as much as the cantilever's face open to the air. The chain's report checks both joins: what
 the resonator passes on from its own balance against the cavity pressure's
 work on the face, and what the cantilever passes on against the work its
 transducer receives. The same equations solved steady (`cavityChainHarmonic`)

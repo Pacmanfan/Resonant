@@ -24,9 +24,9 @@ runs.
 ## What happens when you start it
 
 1. The example opens. The bell's modes and the clapper's strike are calculated
-   in about a second; the bell's sound (a full-wave calculation of the air for
-   each partial) takes tens of seconds and runs in the background while the
-   first scenes are shown.
+   first, in tens of seconds (the bell's finely meshed shell); the bell's sound
+   (a full-wave calculation of the air for each partial) takes longer and runs
+   in the background while the first scenes are shown.
 2. The system, with the fidelity of every stage on screen.
 3. The strike, in slow motion: the clapper meets the lip (the bell cut away to
    show it), the contact force, the bell's deformation drawn larger by the

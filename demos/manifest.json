@@ -160,8 +160,8 @@
    "requires": [],
    "data": [],
    "expected": [
-    "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 \u00b5s of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
-    "the bell's partials with their nodal diameters and circles (325 Hz, the 793 Hz prime, 2179 Hz) and their decay",
+    "the bell's 24 shell modes and the clapper's Hertz strike: about 45.1 \u00b5s of contact, a 454 N peak, 68 % of the clapper's 3.53 mJ into the bell",
+    "the bell's partials with their nodal diameters and circles (278 Hz, the 772 Hz prime, 2105 Hz) and their decay",
     "the bell's sound at a listener, computed in this run and played (hand-bell-listener.wav in the run folder)",
     "the sound leaving the bell's surface (a full-wave run per partial) with its grid uncertainty; the pressure at the resonator's mouth",
     "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 k\u03a9 load",
@@ -206,6 +206,21 @@
    ],
    "screenshots": [],
    "steps": 34
+  },
+  {
+   "id": "demo-q-matter-that-reconfigures",
+   "name": "Q. Matter That Reconfigures",
+   "status": "available",
+   "project": "examples/programmable/pws-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "configuration A sends most of the sound to the through exit, C to the side exit, and B lowers the through transmission around the resonators' frequency",
+    "the transitions' duration, actuator work and energy, and the frame's motion on its mounts, computed in the run",
+    "the reference study written to the run folder"
+   ],
+   "screenshots": [],
+   "steps": 28
   }
  ]
 }

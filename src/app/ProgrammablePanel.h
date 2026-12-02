@@ -67,6 +67,15 @@ public:
     void setManufacturingText(const QString& json);
     const PlotWidget& plot() const;
     const nlohmann::json& lastExport() const { return export_; }
+    QPushButton* studyButton() const;
+    QString studyText() const;
+    const nlohmann::json& study() const { return study_; }
+
+    // For Demo Studio (REQ-CHAT-20261128-141): PWS-1's reference study run within the call, and
+    // the views of the panel by name, each computed by the service when it is shown.
+    bool runReferenceStudy(QString* error = nullptr);
+    QStringList viewChoices() const;
+    bool showView(const QString& view, const nlohmann::json& params, QString* error = nullptr);
 
 public slots:
     void refresh();
@@ -90,6 +99,9 @@ private:
     void exportStep();
     void applyEdit();
     void saveConfiguration();
+    void showStudy();
+    void showCell(const nlohmann::json& params);
+    void showStudyMechanics();
     void status(const QString& text);
 
     std::unique_ptr<Ui::ProgrammablePanel> ui_;
@@ -98,5 +110,6 @@ private:
     nlohmann::json transition_ = nlohmann::json::object();
     nlohmann::json waves_ = nlohmann::json::object();
     nlohmann::json export_ = nlohmann::json::object();
+    nlohmann::json study_ = nlohmann::json::object();
     bool filling_ = false;
 };

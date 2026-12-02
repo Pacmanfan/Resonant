@@ -124,12 +124,13 @@ TEST_F(ElectricBellDemo, TheDemonstrationRunsToCompletionAndEveryNarratedNumberA
 
 TEST_F(ElectricBellDemo, ANarrationThatStatesAnotherNumberFailsItsStep)
 {
-    // The strike needs only the bell's modes and the strike (seconds), so this check does not wait for the sound.
+    // The strike needs only the bell's modes and the strike (tens of seconds on the converged mesh), so this
+    // check does not wait for the sound. 454 N is the reference strike's computed peak force (REQ-CHAT-20261130-020).
     const nlohmann::json prepare = {{"id", "prepare"}, {"action", "bell"}, {"params", {{"op", "prepare"}}}};
     const nlohmann::json await = {{"id", "await"}, {"action", "bell"}, {"params", {{"op", "await"}, {"part", "preview"}}}};
     nlohmann::json right = {{"id", "show"}, {"action", "bell"},
                             {"params", {{"op", "show"}, {"scene", "strike"}, {"clock", "strike"}, {"time", -0.002},
-                                        {"says", {{{"key", "strike.force.peak"}, {"value", 446}, {"unit", "N"}, {"digits", 3}}}}}}};
+                                        {"says", {{{"key", "strike.force.peak"}, {"value", 454}, {"unit", "N"}, {"digits", 3}}}}}}};
     ASSERT_EQ(runSequence({kOpen, prepare, await, right}), QStringLiteral("completed")) << window_->demos().lastRun().message;
     nlohmann::json wrong = right;
     wrong["params"]["says"][0]["value"] = 500;

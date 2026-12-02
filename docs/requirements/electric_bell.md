@@ -528,7 +528,21 @@ kind (bending, torsional, axial), its nodal diameters n and nodal circles m,
 and degenerate pairs are kept as pairs. The meshing and the eigensolver are
 checked against a thin ring's closed form, and the bell's modes against mesh
 refinement.
-*Verification:* `HandBell.TheRevolvedMeshRingsLikeAThinRing`, `-TheReferenceBellsModesAreClassifiedAndConverge`.
+
+The reference bell's mesh is converged for every mode that is quoted from it
+(REQ-CHAT-20261130-020): the rocking pair (1, 0), the prime (2, 0), the
+torsional and the axial mode and the (3, 0) pair lie within 0.5 % of a mesh
+refined around the circumference and along the meridian, and every degenerate
+pair is complete. The rocking pair and the axial mode are set by the crown's
+clamp, idealized as rigid; they converge only with a meridian graded towards
+the clamp, so the layered solid takes a ratio of consecutive element lengths
+along u (`LayeredBody::gradingU`, uniform by default). The reference mesh has
+48 elements around, 2 through the wall and 20 along the meridian, graded at
+0.85 (`HandBell::gradingAlong`, `mesh.grading` in its JSON). Every number
+quoted from the bell - the partials, the strike, the retuned cantilever and
+resonator, the demonstration's narration and the documents - is computed on
+this mesh. Tests that quote no number from the mesh may use a coarser one.
+*Verification:* `HandBell.TheRevolvedMeshRingsLikeAThinRing`, `-TheReferenceBellsModesAreClassifiedAndConverge`, `HandBellMesh.TheReferenceMeshIsWithinHalfAPercentOfAFinerOne`, `LayeredSolid.AGradedMeshShortensItsElementsGeometricallyAndKeepsTheBeamsAnswer`.
 
 ### RES-BELL-025 — The clapper's strike
 

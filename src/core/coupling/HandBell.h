@@ -58,7 +58,11 @@ struct HandBell {
     double strikeHeight = 0.0;                        // m above the lip where it hits (on the profile)
     Vec3 position = Vec3::Zero();                     // world: the lip's centre
     Vec3 axis = Vec3(0, 0, 1);                        // from the lip towards the crown
-    int elementsAlong = 10, elementsAround = 24, elementsThrough = 1;
+    // The mesh: 20-node solids. The reference resolves the partials with n >= 2 to within 0.5 % of a finer
+    // mesh around the circumference, and the rocking pair (n = 1) with a meridian graded towards the
+    // crown's clamp (REQ-CHAT-20261130-020).
+    int elementsAlong = 20, elementsAround = 48, elementsThrough = 2;
+    double gradingAlong = 0.85;  // the ratio of consecutive element lengths from the lip to the crown
     Status validate() const;
     nlohmann::json toJson() const;
     static Result<HandBell> fromJson(const nlohmann::json& j);
@@ -241,6 +245,12 @@ struct HandBellRinging {
 // and (options.chain) the electrical chain driven by it. The bell hangs beside the resonator's
 // face (options.height, options.offset); the system's own source is not used.
 Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSystem& system, const HandBellRingingOptions& options = {});
+// The same from the bell's modes already computed, handBellModes(bell, handBellRingingModeCount(options)),
+// such as the demonstration's preview: the same result without solving the eigenproblem again (on the
+// converged reference mesh the solve takes tens of seconds, REQ-CHAT-20261130-020).
+Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, const ElectricBellSystem& system, const HandBellRingingOptions& options = {});
+// How many of the bell's lowest modes the ringing computes: its strike is integrated through them.
+int handBellRingingModeCount(const HandBellRingingOptions& options);
 
 // The listener's pressure as audio: 16-bit PCM, normalized to its peak (the scale is stated in
 // the returned description), and written to a WAV file.

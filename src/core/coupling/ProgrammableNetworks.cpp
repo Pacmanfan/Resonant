@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <numeric>
+#include <set>
 
 namespace resonant::coupling {
 
@@ -69,11 +70,26 @@ Result<ProgrammableNetwork> lumpedNetwork(const Structure& s, const Configuratio
         }
     }
     const int ground = find(0);
+    // The groups that carry mass, and the groups a spring or damper attaches to: a massless group
+    // with nothing attached (an aperture, a resonator's mouth, a sensor's housing) is not part
+    // of the mechanical network.
+    std::map<int, double> groupMass;
+    std::set<int> attached;
+    for (const Component& c : s.components)
+        groupMass[find(index.at(c.id))] += c.mass.mass;
+    for (const Element& e : elements) {
+        attached.insert(find(index.at(e.a)));
+        attached.insert(find(index.at(e.b)));
+    }
     std::map<int, int> coordinate;  // root -> coordinate index
     for (const Component& c : s.components) {
         const int root = find(index.at(c.id));
         if (root == ground) {
             out.grounded.push_back(c.id);
+            continue;
+        }
+        if (!(groupMass[root] > 0) && !attached.count(root)) {
+            out.notes.push_back(c.id + ": massless and joined to nothing elastic: not part of the network");
             continue;
         }
         if (!coordinate.count(root)) {

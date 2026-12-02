@@ -1,0 +1,571 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-q-matter-that-reconfigures",
+ "sequenceVersion": "1",
+ "name": "Q. Matter That Reconfigures",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open PWS-1, the programmable acoustic wave structure",
+   "params": {
+    "path": "examples/programmable/pws-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Most materials and structures answer a wave in one way, fixed when they are made. This demonstration asks what changes when the structure itself can move."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Programmable Structures panel beside the scene",
+   "params": {
+    "panel": "programmable",
+    "docks": [
+     "programmable"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "static",
+   "action": "show",
+   "description": "Scene 1 - a static structure: a duct with a junction",
+   "params": {
+    "panel": "programmable",
+    "view": "configuration",
+    "configuration": "direct"
+   },
+   "timeoutSeconds": 120,
+   "narration": "First, a conventional acoustic structure: a square duct with a junction, every part held still.",
+   "caption": {
+    "text": "A fixed square duct, 40 mm inside, with a junction: the arrangement placed in the scene. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "static-waves",
+   "action": "show",
+   "description": "Its wave response",
+   "params": {
+    "panel": "programmable",
+    "view": "waves",
+    "configurations": [
+     "direct"
+    ],
+    "port": "through-4"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Sound enters on the left. Most of it leaves through the far end; the closed side branch reflects a share back.",
+   "caption": {
+    "text": "Transmitted and reflected power over 400 to 1200 Hz, from the plane-wave network of this geometry. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   },
+   "screenshot": "q-static-response.png"
+  },
+  {
+   "id": "cell",
+   "action": "show",
+   "description": "Scene 2 - architected matter: a periodic resonator cell and its stop band",
+   "params": {
+    "panel": "programmable",
+    "view": "cell",
+    "configuration": "attenuate",
+    "resonator": "resonator-1",
+    "channel": "through-1",
+    "spacing": 0.1,
+    "frequencies": [
+     300,
+     310,
+     320,
+     330,
+     340,
+     350,
+     360,
+     370,
+     380,
+     390,
+     400,
+     410,
+     420,
+     430,
+     440,
+     450,
+     460,
+     470,
+     480,
+     490,
+     500,
+     510,
+     520,
+     530,
+     540,
+     550,
+     560,
+     570,
+     580,
+     590,
+     600,
+     610,
+     620,
+     630,
+     640,
+     650,
+     660,
+     670,
+     680,
+     690,
+     700,
+     710,
+     720,
+     730,
+     740,
+     750,
+     760,
+     770,
+     780,
+     790,
+     800,
+     810,
+     820,
+     830,
+     840,
+     850,
+     860,
+     870,
+     880,
+     890,
+     900,
+     910,
+     920,
+     930,
+     940,
+     950,
+     960,
+     970,
+     980,
+     990,
+     1000,
+     1010,
+     1020,
+     1030,
+     1040,
+     1050,
+     1060,
+     1070,
+     1080,
+     1090,
+     1100,
+     1110,
+     1120,
+     1130,
+     1140,
+     1150,
+     1160,
+     1170,
+     1180,
+     1190,
+     1200,
+     1210,
+     1220,
+     1230,
+     1240,
+     1250,
+     1260,
+     1270,
+     1280,
+     1290,
+     1300,
+     1310,
+     1320,
+     1330,
+     1340,
+     1350,
+     1360,
+     1370,
+     1380,
+     1390,
+     1400,
+     1410,
+     1420,
+     1430,
+     1440,
+     1450,
+     1460,
+     1470,
+     1480,
+     1490,
+     1500
+    ],
+    "gapSearchMaxHz": 2400
+   },
+   "timeoutSeconds": 120,
+   "narration": "Architected matter changes the response through its internal geometry. A duct lined with side resonators every ten centimetres is a periodic medium: around the resonators' frequency it stops waves.",
+   "caption": {
+    "text": "One cell of the resonator-lined duct, as an infinite periodic medium: its attenuation per metre and its stop band (Bloch-Floquet transfer matrix). Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   },
+   "screenshot": "q-cell-stop-band.png"
+  },
+  {
+   "id": "adaptive-open",
+   "action": "open-project",
+   "description": "Scene 3 - an adaptive resonator: the example of Demo P",
+   "params": {
+    "path": "examples/adaptive/ars-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "An adaptive resonator goes further: its dynamic properties are changed while it runs."
+  },
+  {
+   "id": "adaptive-layout",
+   "action": "workspace",
+   "description": "The Adaptive Systems panel",
+   "params": {
+    "panel": "adaptive",
+    "docks": [
+     "adaptive"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "adaptive-run",
+   "action": "run",
+   "description": "Its retuning loop",
+   "params": {
+    "what": "adaptive.study",
+    "study": "6-adaptive-resonator"
+   },
+   "timeoutSeconds": 180,
+   "narration": "A loop measures the excitation and retunes the resonator's stiffness to follow it.",
+   "caption": {
+    "text": "Calculated in this run: the adaptive resonator of Demo P following a drifting excitation. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "adaptive-view",
+   "action": "show",
+   "description": "Its resonance follows the excitation",
+   "params": {
+    "panel": "adaptive",
+    "view": "frequencies"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Its resonance moves. But its shape, its connections and its wave paths stay what they were.",
+   "caption": {
+    "text": "The tuned resonance over time: a property changes, the structure does not. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "back",
+   "action": "open-project",
+   "description": "Scene 4 - a programmable structure: back to PWS-1",
+   "params": {
+    "path": "examples/programmable/pws-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "A programmable structure changes the structure itself."
+  },
+  {
+   "id": "back-layout",
+   "action": "workspace",
+   "description": "The Programmable Structures panel beside the scene",
+   "params": {
+    "panel": "programmable",
+    "docks": [
+     "programmable"
+    ]
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "structure",
+   "action": "show",
+   "description": "Its components, joints and drives",
+   "params": {
+    "panel": "programmable",
+    "view": "structure"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The structure has channels on a frame on rubber mounts, two steel gate plates on sliding joints with linear drives, and three side resonators behind solenoid covers.",
+   "caption": {
+    "text": "The design: components with their identity, joints, mechanisms and materials, shown in the scene in the state the structure is in.",
+    "provenance": "explanatory"
+   },
+   "screenshot": "q-structure.png"
+  },
+  {
+   "id": "topology",
+   "action": "show",
+   "description": "Its connection topology",
+   "params": {
+    "panel": "programmable",
+    "view": "connections"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Every connection is a physical engagement: bolted, compliant on the mounts, or switched by a mechanism.",
+   "caption": {
+    "text": "The connections and their states: the topology the analyses read.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "study",
+   "action": "run",
+   "description": "Scene 5 - configuration A: the reference study is computed",
+   "params": {
+    "what": "programmable.study"
+   },
+   "timeoutSeconds": 300,
+   "narration": "Now the reference study runs: every configuration, and every transition between them, computed from the models.",
+   "caption": {
+    "text": "Calculated in this run: PWS-1's reconfiguration study. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "a-config",
+   "action": "show",
+   "description": "Configuration A, direct transmission",
+   "params": {
+    "panel": "programmable",
+    "view": "configuration",
+    "configuration": "direct"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Configuration A: both gates set for a clear path to the far end, the resonators covered.",
+   "caption": {
+    "text": "Configuration A placed in the scene. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "a-waves",
+   "action": "show",
+   "description": "Its wave response",
+   "params": {
+    "panel": "programmable",
+    "view": "waves",
+    "configurations": [
+     "direct"
+    ],
+    "port": "through-4"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Here is what the plane-wave network computes for it: the share of the incident power reaching each exit, and the share reflected.",
+   "caption": {
+    "text": "Configuration A: transmitted power to the through exit over the band. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   },
+   "screenshot": "q-config-a.png"
+  },
+  {
+   "id": "transition",
+   "action": "show",
+   "description": "Scene 6 - the physical transition from A to B",
+   "params": {
+    "panel": "programmable",
+    "view": "transition",
+    "from": "direct",
+    "to": "attenuate",
+    "at": 1.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "To go from A to B, the solenoid covers open the three resonators. The planner sequences the actuators and the model returns the time and the energy it takes.",
+   "caption": {
+    "text": "The transition A to B: the covers' solenoids switch with their stated switch time and switching energy (a characteristic, not a simulated motion); the time and energy shown are this run's.",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "transition-energy",
+   "action": "show",
+   "description": "Its energy, with the first-law check",
+   "params": {
+    "panel": "programmable",
+    "view": "energy",
+    "from": "direct",
+    "to": "attenuate"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Every joule of the transition is in the ledger: what the supply gives, what the actuators do, what is lost.",
+   "caption": {
+    "text": "The transition's energy ledger with its first-law check. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "b-config",
+   "action": "show",
+   "description": "Scene 7 - configuration B, resonant attenuation",
+   "params": {
+    "panel": "programmable",
+    "view": "configuration",
+    "configuration": "attenuate",
+    "compareWith": "direct"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Configuration B differs from A by the three open resonators: the comparison names each physical difference and the mechanism that makes it.",
+   "caption": {
+    "text": "Configuration B placed in the scene, compared with A by its physical differences. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "b-waves",
+   "action": "show",
+   "description": "Its wave response against A's",
+   "params": {
+    "panel": "programmable",
+    "view": "waves",
+    "configurations": [
+     "direct",
+     "attenuate"
+    ],
+    "port": "through-4"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Around the resonators' frequency the transmission to the far end falls. Away from it, B behaves like A.",
+   "caption": {
+    "text": "Transmission to the through exit: A and B over the band, from the plane-wave network. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   },
+   "screenshot": "q-config-b.png"
+  },
+  {
+   "id": "c-motion",
+   "action": "show",
+   "description": "Scene 8 - the gates move: the transition from B to C",
+   "params": {
+    "panel": "programmable",
+    "view": "transition",
+    "from": "attenuate",
+    "to": "redirect",
+    "at": 0.5
+   },
+   "timeoutSeconds": 120,
+   "narration": "To reach C, both gate plates slide: the drives push them along their guides against friction. Here they are half-way, a sample of the simulated motion.",
+   "caption": {
+    "text": "Half-way through the transition B to C: a sample of the simulated rigid-body motion with the drives' limits, shown in the scene. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "c-motion-end",
+   "action": "show",
+   "description": "The end of the motion",
+   "params": {
+    "panel": "programmable",
+    "view": "transition",
+    "from": "attenuate",
+    "to": "redirect",
+    "at": 1.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "At the end of the stroke the through path is closed and the side path open. The time and energy are the simulation's.",
+   "caption": {
+    "text": "The end of the transition B to C: its duration, actuator work, electrical energy and the frame's motion on its mounts. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "c-config",
+   "action": "show",
+   "description": "Configuration C, redirected propagation",
+   "params": {
+    "panel": "programmable",
+    "view": "configuration",
+    "configuration": "redirect",
+    "compareWith": "direct"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Configuration C: the same parts, rearranged, send the sound another way.",
+   "caption": {
+    "text": "Configuration C placed in the scene, compared with A. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "c-waves",
+   "action": "show",
+   "description": "Where the sound goes in each configuration",
+   "params": {
+    "panel": "programmable",
+    "view": "waves",
+    "port": "side-b"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Transmission to the side exit: in C the sound leaves through the side branch.",
+   "caption": {
+    "text": "Transmission to the side exit in A, B and C, from the plane-wave network. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   },
+   "screenshot": "q-config-c.png"
+  },
+  {
+   "id": "compare",
+   "action": "show",
+   "description": "Scene 9 - the configurations compared",
+   "params": {
+    "panel": "programmable",
+    "view": "study"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Side by side: transmission, reflection, the resonance, the closed gate plate's response, the holding power and the transitions' time and energy.",
+   "caption": {
+    "text": "PWS-1's reference study: every configuration and transition, with the models used. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   },
+   "screenshot": "q-comparison.png"
+  },
+  {
+   "id": "structural",
+   "action": "show",
+   "description": "The structural side",
+   "params": {
+    "panel": "programmable",
+    "view": "mechanics"
+   },
+   "timeoutSeconds": 120,
+   "narration": "A closed gate carries the pressure difference across it; the frame rings on its mounts when the gates move. Both are computed.",
+   "caption": {
+    "text": "The closed gate plates' deflection, stress and first bending frequency, and the frame's transient on its mounts. Simulated: computed in this run from the structure's models; no measurement.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "export",
+   "action": "export",
+   "description": "Write the reference study into the run folder",
+   "params": {
+    "method": "ProgrammableStructureService/EvaluateProgrammable",
+    "request": {
+     "evaluation": {
+      "operation": "referenceStudy",
+      "structure": "pws-1"
+     }
+    },
+    "file": "pws-1-study.json"
+   },
+   "timeoutSeconds": 300,
+   "narration": "The complete study, with its manifest of models and settings, is written next to the run's record."
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "Scene 10 - the engineering conclusion",
+   "params": {
+    "text": "One structure, three functions: the same channels, gates and resonators send the sound through, absorb it near the resonance or send it aside, because the structure was reconfigured. All of it was computed in this run; nothing was measured."
+   },
+   "timeoutSeconds": 60,
+   "narration": "One structure, three functions: the same channels, gates and resonators send the sound through, absorb it near the resonance or send it aside, because the structure was reconfigured. All of it was computed in this run; nothing was measured.",
+   "caption": {
+    "text": "One structure, three functions: the same channels, gates and resonators send the sound through, absorb it near the resonance or send it aside, because the structure was reconfigured. All of it was computed in this run; nothing was measured.",
+    "provenance": "explanatory"
+   }
+  }
+ ]
+}

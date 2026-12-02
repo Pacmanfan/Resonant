@@ -5,6 +5,7 @@
 
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MatterMicrostructure.h"
+#include "coupling/ProgrammableLaboratory.h"
 #include "matter/MatterArchitecture.h"
 
 #include "conversion/Photovoltaic.h"
@@ -964,7 +965,8 @@ json LabModel::toJson() const
 
 const std::vector<LabModel>& laboratoryModels()
 {
-    static const std::vector<LabModel> m = {
+    static const std::vector<LabModel> m = [] {
+        std::vector<LabModel> v = {
         {"resonator.lumped", "Lumped resonator: driven response", "mechanical", "receptance, mobility or accelerance (per unit force)", "frequency (Hz)",
          "linear, viscous damping, a single input; a mass-spring-damper unless a network is configured", true, false,
          resonatorParameters(json::object()), {"response", "drive", "coordinate", "network", "mass", "stiffness", "damping"}},
@@ -1017,7 +1019,12 @@ const std::vector<LabModel>& laboratoryModels()
         harvesterLaboratoryModel(),
         // Physical computing (REQ-CHAT-20261128-151): a stored design's transfer between two channels.
         computingLaboratoryModel(),
-    };
+        };
+        // Programmable structures (REQ-CHAT-20261128-141): per configuration and through a transition.
+        for (LabModel& x : programmableLabModels())
+            v.push_back(std::move(x));
+        return v;
+    }();
     return m;
 }
 
@@ -1082,6 +1089,8 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
                                           const Project& project, JobContext* ctx)
 {
     using R = Result<Prediction>;
+    if (id.rfind("programmable.", 0) == 0)
+        return predictProgrammable(id, cfg, axis, project);
     if (id == "resonator.lumped")
         return predictResonator(cfg, p, axis);
     if (id == "em.layered-reflection")

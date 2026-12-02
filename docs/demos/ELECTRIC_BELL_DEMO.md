@@ -29,10 +29,11 @@ bell's sound is heard as it was calculated.
   is the illustrative reference hand bell (`coupling::HandBell::reference`).
 
 The calculation starts in the background as soon as the project is opened, in two
-parts: the bell's modes and the clapper's strike (about a second), then the
-ringing - a full-wave run of the air for each kept partial, again on a coarser grid
-for the uncertainty - the resonator, the chain it drives and the readings (40 to
-110 s in the development runs, depending on the machine's load). The system and the
+parts: the bell's modes and the clapper's strike (38 s in a development run on a
+loaded machine: the bell's converged mesh, REQ-CHAT-20261130-020), then the ringing -
+a full-wave run of the air for each kept partial, again on a coarser grid for the
+uncertainty - the resonator, the chain it drives and the readings (155 s in the same
+run; the ringing reuses the first part's modes). Both depend on the machine's load. The system and the
 strike are narrated while the second part runs; the step that needs it waits for it
 with the state on screen. A configuration opened again in the same session shows
 the same calculation and says so.
@@ -67,21 +68,23 @@ carries every value):
 
 | Quantity | Value |
 |---|---|
-| the strike: contact, largest force, the clapper's rebound | 44.7 µs, 446 N, 0.52 m/s |
-| the clapper's energy; into the bell | 3.53 mJ; 2.59 mJ (73 %) |
-| the partials in the sound (n, m) | 325 Hz (1, 0), 793 Hz (2, 0), 2179 Hz (3, 0) |
-| the prime; the cantilever retuned to it | 793.2 Hz; 16.1 mm (from 30 mm) |
-| largest pressure at the mouth / at the listener | 1.08 Pa ± 18 % / 621 mPa ± 13 % |
-| sound radiated over the ringing; heat in the bronze | 41.3 µJ ± 20 %; 2.54 mJ |
-| the resonator: neck, cavity | 10 mm × 10 mm; 30 mm across, 31.6 mm deep |
-| tuned to (empty), Q; gain empty / with the cantilever | 792.2 Hz, Q 37.9; 75 / 4.4 |
-| the coupled pair's resonances | 762 Hz and 825 Hz |
-| sound's work at the mouth: re-radiated, viscous, on the cantilever | 20.5 nJ: 1.13 nJ, 1.63 nJ, 17.8 nJ |
-| largest tip deflection, voltage, load power | 557 nm, 55.7 mV, 86.3 nW |
-| energy into the load (of the work on the cantilever); of the clapper's | 8.58 nJ (48.2 %); 0.00024 % |
-| the same strike without the resonator / not retuned / ten times the load | 428 pJ / 95.8 pJ / 1.20 nJ into the load |
+| the strike: contact, largest force, the clapper's rebound | 45.1 µs, 454 N, 0.56 m/s |
+| the clapper's energy; into the bell | 3.53 mJ; 2.41 mJ (68 %) |
+| the partials in the sound (n, m) | 278 Hz (1, 0), 772 Hz (2, 0), 2105 Hz (3, 0) |
+| the prime; the cantilever retuned to it | 772.2 Hz; 16.3 mm (from 30 mm) |
+| largest pressure at the mouth / at the listener | 1.05 Pa ± 12 % / 561 mPa ± 14 % |
+| sound radiated over the ringing; heat in the bronze | 36.8 µJ ± 23 %; 2.37 mJ |
+| the resonator: neck, cavity | 10 mm × 10 mm; 30 mm across, 33.3 mm deep |
+| tuned to (empty), Q; gain empty / with the cantilever | 771.1 Hz, Q 38.0; 75 / 4.4 |
+| the coupled pair's resonances | 740 Hz and 804 Hz |
+| sound's work at the mouth: re-radiated, viscous, on the cantilever | 22.6 nJ: 1.19 nJ, 1.78 nJ, 19.6 nJ |
+| largest tip deflection, voltage, load power | 590 nm, 57.5 mV, 91.7 nW |
+| energy into the load (of the work on the cantilever); of the clapper's | 9.49 nJ (48.4 %); 0.00027 % |
+| the same strike without the resonator / not retuned / ten times the load | 481 pJ / 131 pJ / 1.33 nJ into the load |
 
-These are computed values of an illustrative design, not measurements.
+These are computed values of an illustrative design, not measurements. They were
+recomputed on the bell's converged mesh (REQ-CHAT-20261130-020); on the first, coarse
+mesh the prime read 793 Hz.
 
 ## How it is checked
 
