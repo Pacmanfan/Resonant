@@ -104,6 +104,14 @@ struct MetricSpec {
 };
 const std::vector<MetricSpec>& objectiveMetrics();
 
+// The control laws the stage-3 executor runs (RES-DPS-018), each of one policy kind, with what it
+// needs to know and through which channel. A law is a description here; coupling/DistributedCoordination
+// executes it.
+struct CoordinationLaw {
+    std::string id, kind, description, measurements, communication;
+};
+const std::vector<CoordinationLaw>& coordinationLaws();
+
 // What a node's models may be (by id, in the project's other extensions or its scene).
 const std::vector<std::string>& modelReferenceKinds();
 
@@ -123,6 +131,7 @@ struct ModelReference {
 struct PortModel {
     std::string model;  // a port model's id
     std::map<std::string, Quantity> parameters;
+    std::string material;  // a field-programmable material of the project (fpcm), for the models that need one (stage 4)
     std::string note;
 };
 
@@ -135,6 +144,7 @@ struct PortModelSpec {
     std::vector<ParameterSpec> parameters;
     std::string status;  // available, interface
     std::string limits;
+    std::string material;  // the fpcm mechanism its material must have ("" when it needs none)
 };
 const std::vector<PortModelSpec>& portModels();
 const PortModelSpec* portModelSpec(std::string_view id);
@@ -166,10 +176,29 @@ struct StateValue {
     std::string source;    // the model, sensor or estimator that produced it
 };
 
+// How an instrument measures (RES-DPS-014, REQ-CHAT-20261128-175): the terms of
+// control::SensorModel and those it lacks (drift, bandwidth, failure), in the sensor's unit.
+struct SensorCharacteristics {
+    double sampleRateHz = 0.0;     // 0: one reading per control update
+    double bandwidthHz = 0.0;      // 0: not limited; else a first-order low-pass on the true value
+    double noiseRms = 0.0;         // white, per reading
+    double resolution = 0.0;       // the least significant step (0: none)
+    double bias = 0.0;
+    double gainError = 0.0;        // relative
+    double driftPerSecond = 0.0;   // the bias's growth, unit/s
+    double latency = 0.0;          // s
+    std::optional<double> rangeMin, rangeMax;  // saturation
+    double calibrationGain = 1.0, calibrationOffset = 0.0;
+    std::vector<std::pair<double, double>> dropouts;  // [from, to) s without readings
+    std::optional<double> failsAt;  // s: a permanent failure
+    std::string failureMode = "dead";  // dead (no readings), stuck (the last reading repeats)
+};
+
 struct SensorDeclaration {
     std::string id, quantity, unit;
     std::string interface;  // where it measures
     std::string note;
+    std::optional<SensorCharacteristics> characteristics;  // none: an ideal instrument (stated as such)
 };
 
 struct ActuatorDeclaration {
@@ -177,9 +206,10 @@ struct ActuatorDeclaration {
     std::string interface;  // where it acts
     std::optional<double> minimum, maximum;  // in `unit`
     bool idealized = false;  // a mathematical input with no physical mechanism modelled
+    double responseTime = 0.0;  // s: a first-order lag between command and output (0: immediate)
 };
 
-// A local policy as declared; executed from stage 3 on (REQ-CHAT-20261128-175).
+// A local policy: what it reads, does, needs and promises (RES-DPS-005, -018).
 struct PolicyDeclaration {
     std::string id;
     std::string kind;  // fixed-rule, state-dependent, cooperative-rule, model-predictive, optimization, learned
@@ -189,11 +219,26 @@ struct PolicyDeclaration {
     double updateRateHz = 0.0;
     std::string failureBehaviour;           // what it does when its inputs fail
     std::string status = "declared";        // declared, implemented, validated
+    // Stage 3: the executable description.
+    std::string controlLaw;                 // the law the executor runs (coordinationLaws()); empty: not executable
+    std::string objective;                  // the objective function, in words and metric ids
+    std::vector<std::string> estimates;     // the estimated state it needs
+    std::vector<MessageKind> sends;         // what it sends
+    std::vector<std::string> constraints;   // e.g. actuator limits, envelope bounds
+    std::string calibration;                // training or calibration it needs ("none" for a model-based law)
+    std::string envelope;                   // where it is valid
 };
 
 struct Decision {
     double time = 0.0;  // s
     std::string action, reason;
+};
+
+// A node's local clock (RES-DPS-016): local time = t + offset + drift t (+ jitter per reading).
+struct ClockModel {
+    double offset = 0.0;      // s at t = 0
+    double driftPpm = 0.0;    // parts per million
+    double jitterRms = 0.0;   // s per time stamp
 };
 
 struct LocalControl {
@@ -203,6 +248,7 @@ struct LocalControl {
     std::optional<PolicyDeclaration> policy;
     OperatingMode mode = OperatingMode::Standby;
     std::vector<Decision> history;
+    ClockModel clock;  // the default is an ideal clock
 };
 
 struct Node {
@@ -245,6 +291,15 @@ struct PhysicalCoupling {
     std::string note;
 };
 
+// How a wave-mediated channel signals (RES-DPS-015): M-ary frequency-shift keying on the physical
+// wave field, detected noncoherently, at the sender's actuator amplitude.
+struct WaveSignalling {
+    double carrierHz = 0.0;        // the lowest tone
+    double symbolRateHz = 0.0;     // symbols per second; the tones are spaced by it
+    int alphabet = 2;              // M
+    double sourceAmplitude = 0.0;  // the sender's actuator amplitude (its unit)
+};
+
 struct InformationChannel {
     Identity identity;
     std::string name;
@@ -255,6 +310,8 @@ struct InformationChannel {
     std::vector<std::string> couplings;  // a wave-mediated channel's physical paths; none for digital
     std::optional<Quantity> latency, bandwidth;
     double lossProbability = 0.0;
+    std::optional<Quantity> energyPerBit;     // J, digital channels
+    std::optional<WaveSignalling> signalling;  // acoustic and mechanical channels
     Provenance provenance;
     std::string note;
 };
@@ -284,6 +341,22 @@ struct Environment {
     std::string note;
 };
 
+// Who decides (RES-DPS-017): the coordination architecture executed by the stage-3 engine.
+//   centralized    the central node observes through messages and commands every node
+//   hierarchical   regional controllers (the first node of each group) command their group; the
+//                  central (supervisory) node aligns the groups
+//   decentralized  every node decides from its own sensors and the messages it receives
+//   hybrid         local autonomy runs continuously; the central (supervisory) node sets objectives
+//                  and intervenes when the objective degrades
+struct Coordination {
+    std::string architecture = "decentralized";
+    std::string central;                          // the central or supervisory node
+    std::vector<std::vector<std::string>> groups; // hierarchical: each group's regional controller first
+    std::string target;                           // the node whose sensor measures the shared objective
+    std::string note;
+};
+const std::vector<std::string>& coordinationArchitectures();
+
 // How two nodes are related: the four cases are distinct and none implies another.
 enum class Relation { Independent, PhysicalOnly, InformationOnly, Both };
 std::string_view nameOf(Relation value);
@@ -297,6 +370,7 @@ struct System {
     std::vector<InformationChannel> channels;
     std::vector<Region> regions;
     std::vector<Objective> objectives;
+    std::optional<Coordination> coordination;  // stage 3 on
     Provenance provenance;
 
     const Node* node(std::string_view id) const;

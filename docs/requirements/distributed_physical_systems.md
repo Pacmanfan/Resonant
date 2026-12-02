@@ -1,13 +1,14 @@
 # Distributed physical systems (RES-DPS)
 
-**Owner of:** `RES-DPS-001..013`
+**Owner of:** `RES-DPS-001..020`
 
 **Requests:** REQ-CHAT-20261128-173 (Prompt 38, distributed physical intelligence and
 cooperative wave systems: the audit, the architecture and the network foundation),
-REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator). The
-stages REQ-CHAT-20261128-175..180 extend this requirement file.
-**Decisions:** ADR-000281, ADR-000283. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
-**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on).
+REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator),
+REQ-CHAT-20261128-175 (stage 3: sensing, messages, clocks and coordination). The stages
+REQ-CHAT-20261128-176..180 extend this requirement file.
+**Decisions:** ADR-000281, ADR-000283, ADR-000286. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3).
 
 **Builds on:** `acoustics.md` (free-field propagation and the transfer matrix between point
 sets), `adaptive_systems.md` (state models, estimators, sensors, actuators, closed loops,
@@ -244,3 +245,153 @@ system with ducts or impedance ports is refused by this check, with the reason.
 
 **Verification (RES-DPS-008..013):** `tests/core/test_distributed_network.cpp`
 (`DistributedNetwork`), the registry of `tests/core/test_reference_results.cpp`.
+
+
+## Stage 3: sensing, estimation, messages, clocks and coordination (REQ-CHAT-20261128-175, ADR-000286)
+
+### RES-DPS-014 — Instruments with their characteristics; true, measured and estimated apart
+
+A sensor declaration may state its **characteristics**: sample rate, bandwidth, noise, resolution,
+bias, gain error, drift, latency, range (saturation), calibration, dropouts and a permanent
+failure (*dead*: no readings; *stuck*: the last reading repeats). Without them the instrument is
+ideal, and the run says so.
+
+- **Phasor sensor** (`coupling::PhasorSensor`): a pressure sensor reads the complex amplitude of
+  the field, as a lock-in does, over one control period. This happens through:
+  - the node's clock (a reading against local time sees P e^{-j w delta});
+  - the bandwidth (a first-order low-pass);
+  - the drift (a growing bias);
+  - `control::Sensor` on the in-phase and quadrature components;
+  - the failure.
+
+  The noise of a component is sigma sqrt(2 / N) over the N samples of a control period when a
+  sample rate is stated.
+- **Estimator** (`coupling::PhasorEstimator`): a node's local estimate is `control::KalmanFilter`
+  on a random walk of the phasor. Its assumptions are stated, and its normalized innovation
+  squared is the consistency check.
+- **No unscented filter is added:** the estimated states of this stage are linear in their
+  models. `control::ExtendedKalmanFilter` covers nonlinear state models.
+- **Kept apart:** a run records the true value, the measurement and the estimate of every node
+  separately, with the measurement and estimation errors against the truth seen through the
+  node's clock.
+
+### RES-DPS-015 — Messages: one protocol, several channels
+
+- **Messages** (`coupling::Message`) carry a kind from the closed list (RES-DPS-004), a sequence
+  number per sender, the sender's local time stamp, an expiry, a topic and a payload.
+- **Receiver checks:**
+  - duplicates are dropped;
+  - expired messages are dropped, judged by the receiver's own clock;
+  - stale messages (older than the stated maximum age) are flagged, and no law uses them.
+- **Reliable messages** are acknowledged and repeated after a time-out, so a lost
+  acknowledgment produces a counted duplicate.
+- **Digital channels:** latency + bits / bandwidth, the stated loss probability, energy per bit.
+  A digital channel is not a physical mechanism.
+- **Wave-mediated channels** (acoustic, mechanical) state their **signalling**: carrier, symbol
+  rate, alphabet M and the sender's actuator amplitude. Then:
+  - the received amplitude at each destination is the network operator's field there;
+  - the receiver's sensor noise and sample rate give Es / N0;
+  - in-band operating fields count as noise;
+  - detection is noncoherent M-ary FSK (`computing::noncoherentOrthogonalErrorProbability`);
+  - the latency is the travel time plus the symbols;
+  - the energy is the sender's injected power over the message.
+
+The protocol does not depend on the channel.
+
+### RES-DPS-016 — Clocks and synchronization
+
+- **Clocks:** every node has a clock: an offset, a drift (ppm) and a time-stamp jitter. No
+  global time is assumed unless a run asks for ideal clocks, and the run then says so.
+- **Timing to phase:** a phasor read against a local clock carries -w delta, and one emitted
+  against it +w delta (`timingPhaseError`). Phase conjugation of a pilot carries the offset
+  twice: its coherence is |sum w_i e^{2 j w delta_i}|^2 / (sum w_i)^2
+  (`conjugationCoherence`), and for Gaussian offsets exp(-(2 w sigma)^2).
+- **Synchronization** uses synchronization messages, time-stamped by the receiver at arrival:
+  - **reference:** correction += gain x the measured offset from one node;
+  - **consensus:** each node moves towards what its neighbours report.
+
+### RES-DPS-017 — Four coordination architectures as execution models
+
+`System::coordination` names the architecture, the central (supervisory) node, the groups (each
+led by its regional controller) and the target node. `coupling::runCoordination` executes the
+system at one frequency in control epochs. In each epoch:
+
+- actuators move with their response time;
+- the field is the network operator's steady state (quasi-static, checked against the delays);
+- sensors read through clocks;
+- messages pass the protocol;
+- each law runs with only its readings, estimates and received messages;
+- the true objective is recorded.
+
+The architectures differ in who decides and from what:
+
+| Architecture | Who decides | From what |
+|---|---|---|
+| Centralized | the central node, by phase stepping | the target's reports, with commands sent to every driven node |
+| Hierarchical | the supervisor gives each regional controller its turn; the regional controller steps its group and reports back | the supervisor then steps the groups' common phases through their regional controllers |
+| Decentralized | each node: phase conjugation of the target's physical pilot | its own sensor; no message |
+| Hybrid | the decentralized laws, under a supervisor | the supervisor watches the target's reports and orders a pilot when the objective falls; it switches a node that reports a failed sensor to fallback |
+
+A changing environment (a node moves) is part of a run; the nodes learn of it only through
+what they measure.
+
+### RES-DPS-018 — Executable policies declare everything they need
+
+A policy may name an executable **control law** from `coordinationLaws()`:
+
+| Law | Policy kind |
+|---|---|
+| hold | fixed rule |
+| report | fixed rule |
+| pilot | fixed rule |
+| phase-conjugation | state-dependent |
+| phase-stepping | cooperative rule |
+| model-phase | model-predictive |
+| supervise | cooperative rule |
+
+The law's kind must be the policy's kind. An executable policy needs an update rate. A
+policy also states:
+
+- its objective;
+- its estimated state;
+- what it sends;
+- its constraints;
+- its calibration or training requirement;
+- its operating envelope;
+- its failure behaviour;
+- its validation status.
+
+**A learned policy cannot name a law:** none is trained or validated, and a run lists any
+declared policy without a law as not executed.
+
+### RES-DPS-019 — Cooperative objectives are measured physically
+
+A run measures its objective (the pressure at the target node's sensor) against the
+**optimum**: every driven node at its largest amplitude with ideal phases, on the true network
+of that epoch. It reports:
+
+- the efficiency over the run and at its end, over the epochs without a pilot (during a pilot slot the
+  target hears its own pilot and the conjugating emitters listen: the objective is not measured there,
+  and the record marks those epochs);
+- the control energy (the acoustic power the actuators inject);
+- the communication energy;
+- the message flow (who told whom what);
+- the decisions with their reasons.
+
+An optimization score is never reported as physical performance.
+
+### RES-DPS-020 — Stability is established where the mathematics permits, and only there
+
+- `delayedCorrectionStability(g, d)`: the roots of z^{d+1} - z^d + g. This covers the
+  synchronization and any phase-correction loop with a delay. Closed forms: 0 < g < 2 for
+  d = 0, and 0 < g < 1 for d = 1.
+- `consensusStability(L, eps)`: the disagreement modes of x <- (I - eps L) x, stable when
+  eps lambda_max < 2, on the Laplacian of the information graph (`informationLaplacian`).
+- `iterationStability`: the spectral radius of the Jacobian of an iteration at its fixed
+  point. It is local and says so; it makes no global claim.
+
+A loop outside these forms (switching laws, saturation, lossy or asymmetric links) has no
+stability statement. The scope of each result says what it covers.
+
+**Verification (RES-DPS-014..020):** `tests/core/test_distributed_control.cpp`
+(`DistributedControl`).

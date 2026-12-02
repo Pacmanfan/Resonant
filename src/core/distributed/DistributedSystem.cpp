@@ -253,6 +253,37 @@ const std::vector<CouplingModel>& couplingModels()
     return models;
 }
 
+const std::vector<CoordinationLaw>& coordinationLaws()
+{
+    static const std::vector<CoordinationLaw> laws{
+        {"hold", "fixed-rule", "keeps the actuator at its declared command", "none", "none"},
+        {"report", "fixed-rule", "sends the node's measurements to the nodes its channels reach", "its sensors", "a channel to the receivers"},
+        {"pilot", "fixed-rule", "emits a pilot tone at the operating frequency in the pilot slots", "none", "none"},
+        {"phase-conjugation", "state-dependent",
+         "measures the pilot's phasor at its own sensor with its own clock and emits its complex conjugate at the actuator's largest "
+         "amplitude (focusing by reciprocity)",
+         "its pressure sensor during the pilot slots", "none: the pilot is a physical wave"},
+        {"phase-stepping", "cooperative-rule",
+         "steps each commanded node's phase by 0, pi/2, pi, 3 pi/2 in turn, reads the target's reported |p|^2 and sets the phase that "
+         "maximizes it",
+         "the target's measurement messages", "measurement messages in, configuration updates out"},
+        {"model-phase", "model-predictive",
+         "sets each node's phase to -arg(H_target,i) of the network operator of the system as described (open loop)",
+         "none", "configuration updates out"},
+        {"supervise", "cooperative-rule",
+         "watches the target's reported |p|^2, switches a node to fallback (silent) when the objective falls and does not recover, and "
+         "re-issues objectives",
+         "the target's measurement messages and the nodes' health status", "configuration and objective updates out"},
+    };
+    return laws;
+}
+
+const std::vector<std::string>& coordinationArchitectures()
+{
+    static const std::vector<std::string> a{"centralized", "hierarchical", "decentralized", "hybrid"};
+    return a;
+}
+
 const std::vector<PortModelSpec>& portModels()
 {
     static const std::vector<PortModelSpec> models{
@@ -260,13 +291,15 @@ const std::vector<PortModelSpec>& portModels()
          "none: a compact rigid aperture takes no volume flow except its actuator's",
          {},
          "available",
-         "the scattering of a compact rigid body (of order (ka)^3) is neglected"},
+         "the scattering of a compact rigid body (of order (ka)^3) is neglected",
+         ""},
         {"acoustic.impedance", Domain::Acoustic,
          "a lumped acoustic impedance behind the aperture: the flow into it is p / (R + jX)",
          {{"resistance", "Pa s/m^3", "the impedance's real part (not negative: a passive port)"},
           {"reactance", "Pa s/m^3", "the impedance's imaginary part at the solved frequency"}},
          "available",
-         "one frequency: the reactance is a value, not a model of mass or stiffness"},
+         "one frequency: the reactance is a value, not a model of mass or stiffness",
+         ""},
         {"acoustic.helmholtz", Domain::Acoustic,
          "manipulators::helmholtzImpedance: the lumped neck inertance (with the unflanged outer and the inner end "
          "corrections), the cavity compliance and the neck's viscous resistance; the network supplies the radiation",
@@ -275,14 +308,41 @@ const std::vector<PortModelSpec>& portModels()
           {"neck-radius", "m", "the circular neck's radius"},
           {"neck-length", "m", "the neck's length"}},
          "available",
-         "lumped: ka, kL and the cavity's size times k small; the neck opens into the free medium (unflanged)"},
+         "lumped: ka, kL and the cavity's size times k small; the neck opens into the free medium (unflanged)",
+         ""},
         {"mechanical.lumped", Domain::Mechanical,
          "oscillators::Network: one coordinate with its mass, its own spring and damper to ground",
          {{"mass", "kg", "the coordinate's mass"},
           {"stiffness", "N/m", "its own spring to ground"},
           {"damping", "N s/m", "its own viscous damper to ground"}},
          "available",
-         "one translational coordinate along the interface's normal"},
+         "one translational coordinate along the interface's normal",
+         ""},
+        {"mechanical.piezo-shunted", Domain::Mechanical,
+         "oscillators::Network with the suspension's stiffness from coupling::evaluateMechanism (piezoelectric.shunt-stiffness): a "
+         "piezoelectric strip loaded along its length in the 31 mode, k = Y_eff(shunt) w t / L, beside a structural spring and damper",
+         {{"mass", "kg", "the coordinate's mass"},
+          {"stiffness", "N/m", "the structural spring beside the layer"},
+          {"damping", "N s/m", "the structural damper"},
+          {"layer-length", "m", "the strip's length along the load"},
+          {"layer-width", "m", "its width"},
+          {"layer-thickness", "m", "its thickness, between the face electrodes"}},
+         "available",
+         "a thin strip in uniaxial stress; a linear passive shunt; the material's state is its shunt",
+         "piezoelectric.shunt-stiffness"},
+        {"acoustic.piezo-membrane", Domain::Acoustic,
+         "a piston of area S on a piezoelectric strip suspension: Z = (c + j w m + (k + Y_eff(shunt) w t / L) / (j w)) / S^2, the "
+         "modulus from coupling::evaluateMechanism (piezoelectric.shunt-stiffness); the network supplies the radiation",
+         {{"area", "m^2", "the piston's area"},
+          {"mass", "kg", "the piston's mass"},
+          {"stiffness", "N/m", "the structural suspension beside the layer"},
+          {"damping", "N s/m", "the structural damping"},
+          {"layer-length", "m", "the strip's length along the load"},
+          {"layer-width", "m", "its width"},
+          {"layer-thickness", "m", "its thickness"}},
+         "available",
+         "a rigid piston small against the wavelength; a thin strip in uniaxial stress; a linear passive shunt",
+         "piezoelectric.shunt-stiffness"},
     };
     return models;
 }
@@ -404,13 +464,17 @@ Status validateNode(const Node& n, const System& s)
                 if (auto st = sameDimension(it->second, p.unit, where + " " + p.name); !st.ok())
                     return st;
                 // Sizes and masses are positive; a resistance, stiffness or damping is not negative; a reactance is any value.
-                const bool positive = p.unit == "m" || p.unit == "kg";
+                const bool positive = p.unit == "m" || p.unit == "kg" || p.unit == "m^2";
                 if (positive ? it->second.value <= 0.0 : (p.name != "reactance" && it->second.value < 0.0))
                     return fail(where + ": '" + p.name + "' must be " + (positive ? "positive" : "zero or positive"));
             }
             for (const auto& [name, q] : i.port->parameters)
                 if (std::none_of(spec->parameters.begin(), spec->parameters.end(), [&](const ParameterSpec& p) { return p.name == name; }))
                     return fail(where + ": '" + name + "' is not a parameter of the port model '" + spec->id + "'");
+            if (!spec->material.empty() && i.port->material.empty())
+                return fail(where + ": the port model '" + spec->id + "' needs a field-programmable material (" + spec->material + ")");
+            if (spec->material.empty() && !i.port->material.empty())
+                return fail(where + ": the port model '" + spec->id + "' takes no material");
         }
     }
     const auto& kinds = modelReferenceKinds();
@@ -437,6 +501,26 @@ Status validateNode(const Node& n, const System& s)
             return fail(what + ": sensor '" + sensor.id + "' measures at the unknown interface '" + sensor.interface + "'");
         if (auto u = parseUnit(sensor.unit.empty() ? "1" : sensor.unit); !u)
             return fail(what + ": sensor '" + sensor.id + "' has the unit '" + sensor.unit + "', which is not understood");
+        if (const auto& c = sensor.characteristics) {
+            const std::string where = what + ": sensor '" + sensor.id + "'";
+            for (double v : {c->sampleRateHz, c->bandwidthHz, c->noiseRms, c->resolution, c->latency})
+                if (!std::isfinite(v) || v < 0.0)
+                    return fail(where + ": sample rate, bandwidth, noise, resolution and latency must be finite and not negative");
+            for (double v : {c->bias, c->gainError, c->driftPerSecond, c->calibrationGain, c->calibrationOffset})
+                if (!std::isfinite(v))
+                    return fail(where + ": bias, gain error, drift and calibration must be finite");
+            if (c->gainError <= -1.0)
+                return fail(where + ": a gain error of -100 % or less leaves no signal");
+            if (c->rangeMin && c->rangeMax && *c->rangeMin >= *c->rangeMax)
+                return fail(where + ": the range's minimum is not below its maximum");
+            for (const auto& [from, to] : c->dropouts)
+                if (!(from < to))
+                    return fail(where + ": a dropout must end after it starts");
+            if (c->failsAt && (!std::isfinite(*c->failsAt) || *c->failsAt < 0.0))
+                return fail(where + ": the failure time must be finite and not negative");
+            if (c->failureMode != "dead" && c->failureMode != "stuck")
+                return fail(where + ": the failure mode is dead or stuck");
+        }
     }
     for (const auto& a : n.control.actuators) {
         if (a.id.empty() || !controls.insert(a.id).second)
@@ -447,6 +531,13 @@ Status validateNode(const Node& n, const System& s)
             return fail(what + ": actuator '" + a.id + "' has its minimum above its maximum");
         if (auto u = parseUnit(a.unit.empty() ? "1" : a.unit); !u)
             return fail(what + ": actuator '" + a.id + "' has the unit '" + a.unit + "', which is not understood");
+        if (!std::isfinite(a.responseTime) || a.responseTime < 0.0)
+            return fail(what + ": actuator '" + a.id + "' needs a finite response time that is not negative");
+    }
+    {
+        const ClockModel& c = n.control.clock;
+        if (!std::isfinite(c.offset) || !std::isfinite(c.driftPpm) || !std::isfinite(c.jitterRms) || c.jitterRms < 0.0)
+            return fail(what + ": the clock needs a finite offset and drift and a jitter that is not negative");
     }
     for (const auto& o : n.control.objectives)
         if (!s.objective(o))
@@ -464,6 +555,20 @@ Status validateNode(const Node& n, const System& s)
             return fail(what + ": the policy needs messages but the node has no message port");
         if (p->updateRateHz < 0.0 || !std::isfinite(p->updateRateHz))
             return fail(what + ": the policy's update rate must be finite and not negative");
+        if (!p->sends.empty() && !n.communicates())
+            return fail(what + ": the policy sends messages but the node has no message port");
+        if (!p->controlLaw.empty()) {
+            const auto& laws = coordinationLaws();
+            const auto law = std::find_if(laws.begin(), laws.end(), [&](const CoordinationLaw& l) { return l.id == p->controlLaw; });
+            if (law == laws.end())
+                return fail(what + ": '" + p->controlLaw + "' is not an executable control law");
+            if (p->kind == "learned")
+                return fail(what + ": a learned policy has no executable law: no training or validation data exists for one");
+            if (law->kind != p->kind)
+                return fail(what + ": the law '" + law->id + "' is a " + law->kind + " policy, not " + p->kind);
+            if (p->updateRateHz <= 0.0)
+                return fail(what + ": an executable policy needs an update rate");
+        }
     }
     return Status::success();
 }
@@ -564,6 +669,16 @@ Status validateChannel(const InformationChannel& ch, const System& s)
     if (ch.bandwidth)
         if (auto st = sameDimension(*ch.bandwidth, "Hz", what + " bandwidth"); !st.ok())
             return st;
+    if (ch.energyPerBit)
+        if (auto st = sameDimension(*ch.energyPerBit, "J", what + " energy per bit"); !st.ok())
+            return st;
+    if (const auto& w = ch.signalling) {
+        if (ch.transport == Transport::Digital)
+            return fail(what + ": a digital channel does not signal through a wave field");
+        if (!(w->carrierHz > 0.0) || !(w->symbolRateHz > 0.0) || w->alphabet < 2 || !(w->sourceAmplitude > 0.0)
+            || !std::isfinite(w->carrierHz + w->symbolRateHz + w->sourceAmplitude))
+            return fail(what + ": the signalling needs a positive carrier, symbol rate and source amplitude and an alphabet of at least 2");
+    }
     if (ch.transport == Transport::Digital) {
         if (!ch.couplings.empty())
             return fail(what + ": a digital channel is not a physical coupling and names none");
@@ -661,6 +776,37 @@ Status System::validate() const
     for (const auto& o : objectives)
         if (auto st = validateObjective(o, *this); !st.ok())
             return st;
+    if (coordination) {
+        const Coordination& c = *coordination;
+        const auto& archs = coordinationArchitectures();
+        if (std::find(archs.begin(), archs.end(), c.architecture) == archs.end())
+            return fail("coordination: '" + c.architecture + "' is not an architecture (centralized, hierarchical, decentralized, hybrid)");
+        const bool needsCentral = c.architecture != "decentralized";
+        if (needsCentral) {
+            const Node* central = node(c.central);
+            if (!central)
+                return fail("coordination: the " + c.architecture + " architecture needs a central node that exists ('" + c.central + "')");
+            if (!central->communicates())
+                return fail("coordination: the central node '" + c.central + "' has no message port");
+        }
+        if (!c.target.empty() && !node(c.target))
+            return fail("coordination: the unknown target node '" + c.target + "'");
+        if (c.architecture == "hierarchical" && c.groups.empty())
+            return fail("coordination: a hierarchical architecture needs groups, each led by its regional controller");
+        std::set<std::string> grouped;
+        for (const auto& g : c.groups) {
+            if (g.empty())
+                return fail("coordination: an empty group");
+            for (const auto& id : g) {
+                if (!node(id))
+                    return fail("coordination: a group names the unknown node '" + id + "'");
+                if (!grouped.insert(id).second)
+                    return fail("coordination: node '" + id + "' is in two groups");
+            }
+            if (!node(g.front())->communicates())
+                return fail("coordination: the regional controller '" + g.front() + "' has no message port");
+        }
+    }
     return Status::success();
 }
 
@@ -750,6 +896,9 @@ std::vector<std::string> unresolvedReferences(const System& system, const Projec
             if (!found)
                 out.push_back(where + " is not in the project");
         }
+        for (const auto& i : n.interfaces)
+            if (i.port && !i.port->material.empty() && !(fpcmWorkspace && fpcmWorkspace.value().material(i.port->material)))
+                out.push_back("node '" + n.identity.id + "': interface '" + i.id + "': fpcm-material '" + i.port->material + "' is not in the project");
     }
     return out;
 }
@@ -768,7 +917,7 @@ json nodeToJson(const Node& n)
             json parameters = json::object();
             for (const auto& [name, q] : i.port->parameters)
                 parameters[name] = quantity(q);
-            x["port"] = {{"model", i.port->model}, {"parameters", parameters}, {"note", i.port->note}};
+            x["port"] = {{"model", i.port->model}, {"parameters", parameters}, {"material", i.port->material}, {"note", i.port->note}};
         }
         interfaces.push_back(x);
     }
@@ -783,13 +932,26 @@ json nodeToJson(const Node& n)
         state.push_back({{"quantity", v.quantity}, {"value", quantity(v.value)}, {"origin", nameOf(v.origin)},
                          {"time", v.time}, {"source", v.source}});
     json sensors = json::array();
-    for (const auto& s : n.control.sensors)
-        sensors.push_back({{"id", s.id}, {"quantity", s.quantity}, {"unit", s.unit}, {"interface", s.interface}, {"note", s.note}});
+    for (const auto& s : n.control.sensors) {
+        json x{{"id", s.id}, {"quantity", s.quantity}, {"unit", s.unit}, {"interface", s.interface}, {"note", s.note}};
+        if (const auto& c = s.characteristics) {
+            json dropouts = json::array();
+            for (const auto& [from, to] : c->dropouts)
+                dropouts.push_back(json::array({from, to}));
+            x["characteristics"] = {{"sampleRateHz", c->sampleRateHz}, {"bandwidthHz", c->bandwidthHz}, {"noiseRms", c->noiseRms},
+                                    {"resolution", c->resolution}, {"bias", c->bias}, {"gainError", c->gainError},
+                                    {"driftPerSecond", c->driftPerSecond}, {"latency", c->latency},
+                                    {"rangeMin", optionalNumberJson(c->rangeMin)}, {"rangeMax", optionalNumberJson(c->rangeMax)},
+                                    {"calibrationGain", c->calibrationGain}, {"calibrationOffset", c->calibrationOffset},
+                                    {"dropouts", dropouts}, {"failsAt", optionalNumberJson(c->failsAt)}, {"failureMode", c->failureMode}};
+        }
+        sensors.push_back(x);
+    }
     json actuators = json::array();
     for (const auto& a : n.control.actuators)
         actuators.push_back({{"id", a.id}, {"quantity", a.quantity}, {"unit", a.unit}, {"interface", a.interface},
                              {"minimum", optionalNumberJson(a.minimum)}, {"maximum", optionalNumberJson(a.maximum)},
-                             {"idealized", a.idealized}});
+                             {"idealized", a.idealized}, {"responseTime", a.responseTime}});
     json history = json::array();
     for (const auto& d : n.control.history)
         history.push_back({{"time", d.time}, {"action", d.action}, {"reason", d.reason}});
@@ -798,15 +960,21 @@ json nodeToJson(const Node& n)
         json messages = json::array();
         for (auto m : p->messages)
             messages.push_back(nameOf(m));
+        json sends = json::array();
+        for (auto m : p->sends)
+            sends.push_back(nameOf(m));
         policy = {{"id", p->id}, {"kind", p->kind}, {"measurements", p->measurements}, {"actuators", p->actuators},
                   {"messages", messages}, {"updateRateHz", p->updateRateHz}, {"failureBehaviour", p->failureBehaviour},
-                  {"status", p->status}};
+                  {"status", p->status}, {"controlLaw", p->controlLaw}, {"objective", p->objective}, {"estimates", p->estimates},
+                  {"sends", sends}, {"constraints", p->constraints}, {"calibration", p->calibration}, {"envelope", p->envelope}};
     }
     return {{"identity", idJson(n.identity)}, {"name", n.name}, {"kind", nameOf(n.kind)}, {"position", vec(n.position)},
             {"models", models}, {"interfaces", interfaces}, {"boundaries", boundaries}, {"fidelity", nameOf(n.fidelity)},
             {"solvers", n.solvers}, {"state", state},
             {"control", {{"sensors", sensors}, {"actuators", actuators}, {"objectives", n.control.objectives},
-                         {"policy", policy}, {"mode", nameOf(n.control.mode)}, {"history", history}}},
+                         {"policy", policy}, {"mode", nameOf(n.control.mode)}, {"history", history},
+                         {"clock", {{"offset", n.control.clock.offset}, {"driftPpm", n.control.clock.driftPpm},
+                                    {"jitterRms", n.control.clock.jitterRms}}}}},
             {"provenance", provJson(n.provenance)}};
 }
 
@@ -863,6 +1031,7 @@ Result<Node> nodeFromJson(const json& j)
             const json& port = x["port"];
             PortModel pm;
             pm.model = port.value("model", std::string());
+            pm.material = port.value("material", std::string());
             pm.note = port.value("note", std::string());
             const json parameters = port.value("parameters", json::object());
             for (const auto& [name, value] : parameters.items()) {
@@ -910,9 +1079,38 @@ Result<Node> nodeFromJson(const json& j)
     }
     const json control = j.value("control", json::object());
     const json sensors = control.value("sensors", json::array());
-    for (const auto& x : sensors)
-        n.control.sensors.push_back({x.value("id", std::string()), x.value("quantity", std::string()), x.value("unit", std::string()),
-                                     x.value("interface", std::string()), x.value("note", std::string())});
+    for (const auto& x : sensors) {
+        SensorDeclaration sd;
+        sd.id = x.value("id", std::string());
+        sd.quantity = x.value("quantity", std::string());
+        sd.unit = x.value("unit", std::string());
+        sd.interface = x.value("interface", std::string());
+        sd.note = x.value("note", std::string());
+        if (x.contains("characteristics") && x["characteristics"].is_object()) {
+            const json& c = x["characteristics"];
+            SensorCharacteristics sc;
+            sc.sampleRateHz = c.value("sampleRateHz", 0.0);
+            sc.bandwidthHz = c.value("bandwidthHz", 0.0);
+            sc.noiseRms = c.value("noiseRms", 0.0);
+            sc.resolution = c.value("resolution", 0.0);
+            sc.bias = c.value("bias", 0.0);
+            sc.gainError = c.value("gainError", 0.0);
+            sc.driftPerSecond = c.value("driftPerSecond", 0.0);
+            sc.latency = c.value("latency", 0.0);
+            sc.rangeMin = optionalNumber(c, "rangeMin");
+            sc.rangeMax = optionalNumber(c, "rangeMax");
+            sc.calibrationGain = c.value("calibrationGain", 1.0);
+            sc.calibrationOffset = c.value("calibrationOffset", 0.0);
+            const json dropouts = c.value("dropouts", json::array());
+            for (const auto& d : dropouts)
+                if (d.is_array() && d.size() == 2 && d[0].is_number() && d[1].is_number())
+                    sc.dropouts.emplace_back(d[0].get<double>(), d[1].get<double>());
+            sc.failsAt = optionalNumber(c, "failsAt");
+            sc.failureMode = c.value("failureMode", std::string("dead"));
+            sd.characteristics = sc;
+        }
+        n.control.sensors.push_back(sd);
+    }
     const json actuators = control.value("actuators", json::array());
     for (const auto& x : actuators) {
         ActuatorDeclaration a;
@@ -923,6 +1121,7 @@ Result<Node> nodeFromJson(const json& j)
         a.minimum = optionalNumber(x, "minimum");
         a.maximum = optionalNumber(x, "maximum");
         a.idealized = x.value("idealized", false);
+        a.responseTime = x.value("responseTime", 0.0);
         n.control.actuators.push_back(a);
     }
     n.control.objectives = control.value("objectives", std::vector<std::string>{});
@@ -943,7 +1142,26 @@ Result<Node> nodeFromJson(const json& j)
         d.updateRateHz = p.value("updateRateHz", 0.0);
         d.failureBehaviour = p.value("failureBehaviour", std::string());
         d.status = p.value("status", std::string("declared"));
+        d.controlLaw = p.value("controlLaw", std::string());
+        d.objective = p.value("objective", std::string());
+        d.estimates = p.value("estimates", std::vector<std::string>{});
+        const json sends = p.value("sends", json::array());
+        for (const auto& m : sends) {
+            auto messageKind = parse(m.is_string() ? m.get<std::string>() : std::string(), kMessages);
+            if (!messageKind)
+                return R::failure(what + ": the policy sends an unknown kind of message");
+            d.sends.push_back(*messageKind);
+        }
+        d.constraints = p.value("constraints", std::vector<std::string>{});
+        d.calibration = p.value("calibration", std::string());
+        d.envelope = p.value("envelope", std::string());
         n.control.policy = d;
+    }
+    if (control.contains("clock") && control["clock"].is_object()) {
+        const json& c = control["clock"];
+        n.control.clock.offset = c.value("offset", 0.0);
+        n.control.clock.driftPpm = c.value("driftPpm", 0.0);
+        n.control.clock.jitterRms = c.value("jitterRms", 0.0);
     }
     auto mode = enumFrom(control, "mode", OperatingMode::Standby, kModes, what);
     if (!mode)
@@ -1023,10 +1241,15 @@ json channelToJson(const InformationChannel& c)
     json carriesJson = json::array();
     for (auto m : c.carries)
         carriesJson.push_back(nameOf(m));
-    return {{"identity", idJson(c.identity)}, {"name", c.name}, {"from", c.from}, {"to", c.to},
-            {"carries", carriesJson}, {"transport", nameOf(c.transport)}, {"couplings", c.couplings},
-            {"latency", optionalQuantity(c.latency)}, {"bandwidth", optionalQuantity(c.bandwidth)},
-            {"lossProbability", c.lossProbability}, {"provenance", provJson(c.provenance)}, {"note", c.note}};
+    json out{{"identity", idJson(c.identity)}, {"name", c.name}, {"from", c.from}, {"to", c.to},
+             {"carries", carriesJson}, {"transport", nameOf(c.transport)}, {"couplings", c.couplings},
+             {"latency", optionalQuantity(c.latency)}, {"bandwidth", optionalQuantity(c.bandwidth)},
+             {"lossProbability", c.lossProbability}, {"energyPerBit", optionalQuantity(c.energyPerBit)},
+             {"provenance", provJson(c.provenance)}, {"note", c.note}};
+    if (const auto& w = c.signalling)
+        out["signalling"] = {{"carrierHz", w->carrierHz}, {"symbolRateHz", w->symbolRateHz}, {"alphabet", w->alphabet},
+                             {"sourceAmplitude", w->sourceAmplitude}};
+    return out;
 }
 
 Result<InformationChannel> channelFromJson(const json& j)
@@ -1061,6 +1284,15 @@ Result<InformationChannel> channelFromJson(const json& j)
     c.latency = latency.value();
     c.bandwidth = bandwidth.value();
     c.lossProbability = j.value("lossProbability", 0.0);
+    auto energy = optionalQuantityFrom(j, "energyPerBit", what);
+    if (!energy)
+        return R::failure(energy.message());
+    c.energyPerBit = energy.value();
+    if (j.contains("signalling") && j["signalling"].is_object()) {
+        const json& w = j["signalling"];
+        c.signalling = WaveSignalling{w.value("carrierHz", 0.0), w.value("symbolRateHz", 0.0), w.value("alphabet", 2),
+                                      w.value("sourceAmplitude", 0.0)};
+    }
     c.provenance = provenanceFrom(j.value("provenance", json::object()));
     c.note = j.value("note", std::string());
     return c;
@@ -1087,10 +1319,14 @@ json System::toJson() const
         objectivesJson.push_back({{"identity", idJson(o.identity)}, {"name", o.name}, {"scope", o.scope}, {"kind", o.kind},
                                   {"region", o.region}, {"metrics", o.metrics}, {"sense", o.sense},
                                   {"target", optionalQuantity(o.target)}, {"frequency", optionalQuantity(o.frequency)}});
-    return {{"identity", idJson(identity)}, {"name", name}, {"description", description},
-            {"environment", {{"properties", env}, {"note", environment.note}}}, {"nodes", nodesJson},
-            {"couplings", couplingsJson}, {"channels", channelsJson}, {"regions", regionsJson},
-            {"objectives", objectivesJson}, {"provenance", provJson(provenance)}};
+    json out{{"identity", idJson(identity)}, {"name", name}, {"description", description},
+             {"environment", {{"properties", env}, {"note", environment.note}}}, {"nodes", nodesJson},
+             {"couplings", couplingsJson}, {"channels", channelsJson}, {"regions", regionsJson},
+             {"objectives", objectivesJson}, {"provenance", provJson(provenance)}};
+    if (coordination)
+        out["coordination"] = {{"architecture", coordination->architecture}, {"central", coordination->central},
+                               {"groups", coordination->groups}, {"target", coordination->target}, {"note", coordination->note}};
+    return out;
 }
 
 Result<System> System::fromJson(const json& j)
@@ -1166,6 +1402,16 @@ Result<System> System::fromJson(const json& j)
         o.target = target.value();
         o.frequency = frequency.value();
         s.objectives.push_back(o);
+    }
+    if (j.contains("coordination") && j["coordination"].is_object()) {
+        const json& c = j["coordination"];
+        Coordination co;
+        co.architecture = c.value("architecture", std::string("decentralized"));
+        co.central = c.value("central", std::string());
+        co.groups = c.value("groups", std::vector<std::vector<std::string>>{});
+        co.target = c.value("target", std::string());
+        co.note = c.value("note", std::string());
+        s.coordination = co;
     }
     s.provenance = provenanceFrom(j.value("provenance", json::object()));
     return s;

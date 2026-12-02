@@ -40,9 +40,9 @@ Node aperture(const std::string& id, Vec3 position, std::optional<PortModel> por
     Interface mouth{"mouth", "aperture", Domain::Acoustic, "aperture", {0, 0, 0}, {0, 0, 1}, area, port};
     n.interfaces = {mouth};
     if (driven)
-        n.control.actuators = {{"driver", "volume-velocity", "m^3/s", "mouth", std::nullopt, std::nullopt, true}};
+        n.control.actuators = {{"driver", "volume-velocity", "m^3/s", "mouth", std::nullopt, std::nullopt, true, 0.0}};
     if (sensed)
-        n.control.sensors = {{"mic", "pressure", "Pa", "mouth", ""}};
+        n.control.sensors = {{"mic", "pressure", "Pa", "mouth", "", std::nullopt}};
     return n;
 }
 
@@ -69,7 +69,7 @@ System base(const std::string& id)
 
 PortModel impedancePort(double resistance, double reactance)
 {
-    return PortModel{"acoustic.impedance", {{"resistance", q(resistance, "Pa s/m^3")}, {"reactance", q(reactance, "Pa s/m^3")}}, ""};
+    return PortModel{"acoustic.impedance", {{"resistance", q(resistance, "Pa s/m^3")}, {"reactance", q(reactance, "Pa s/m^3")}}, "", ""};
 }
 
 PortModel helmholtzPort(double cavityRadius, double cavityLength, double neckRadius, double neckLength)
@@ -77,7 +77,7 @@ PortModel helmholtzPort(double cavityRadius, double cavityLength, double neckRad
     return PortModel{"acoustic.helmholtz",
                      {{"cavity-radius", q(cavityRadius, "m")}, {"cavity-length", q(cavityLength, "m")},
                       {"neck-radius", q(neckRadius, "m")}, {"neck-length", q(neckLength, "m")}},
-                     ""};
+                     "", ""};
 }
 
 // The monopole transfer j w rho e^{-jkr} / (4 pi r), by hand.
@@ -148,7 +148,7 @@ TEST(DistributedNetwork, PortModelsAreValidatedAndKeptWithTheirInterface)
     EXPECT_TRUE(refused([](System& t) { t.nodes[1].interfaces[0].port->parameters["gain"] = q(2, "1"); }));
     EXPECT_TRUE(refused([](System& t) { t.nodes[0].interfaces[0].port->parameters.erase("neck-length"); }));
     EXPECT_TRUE(refused([](System& t) { t.nodes[0].interfaces[0].port->parameters["neck-length"] = q(2, "kg"); }));
-    EXPECT_TRUE(refused([](System& t) { t.nodes[0].interfaces[0].port = PortModel{"mechanical.lumped", {}, ""}; }));
+    EXPECT_TRUE(refused([](System& t) { t.nodes[0].interfaces[0].port = PortModel{"mechanical.lumped", {}, "", ""}; }));
     EXPECT_TRUE(refused([](System& t) { t.nodes[1].interfaces[0].port->parameters["resistance"] = q(-1, "Pa s/m^3"); }));
     EXPECT_TRUE(refused([](System& t) { t.nodes[0].interfaces[0].port->parameters["cavity-radius"] = q(0, "m"); }));
     // A negative reactance (a compliance) is a value like any other.
@@ -388,11 +388,11 @@ TEST(DistributedNetwork, MechanicalCouplingsFollowTheTwoMassClosedForm)
         n.kind = NodeKind::ResonatorAssembly;
         n.position = x;
         Interface mount{"mount", "mount", Domain::Mechanical, "mount", {0, 0, 0}, {1, 0, 0}, std::nullopt,
-                        PortModel{"mechanical.lumped", {{"mass", q(m, "kg")}, {"stiffness", q(k, "N/m")}, {"damping", q(c, "N s/m")}}, ""}};
+                        PortModel{"mechanical.lumped", {{"mass", q(m, "kg")}, {"stiffness", q(k, "N/m")}, {"damping", q(c, "N s/m")}}, "", ""}};
         n.interfaces = {mount};
-        n.control.sensors = {{"x", "displacement", "m", "mount", ""}, {"v", "velocity", "m/s", "mount", ""}};
+        n.control.sensors = {{"x", "displacement", "m", "mount", "", std::nullopt}, {"v", "velocity", "m/s", "mount", "", std::nullopt}};
         if (driven)
-            n.control.actuators = {{"shaker", "force", "N", "mount", std::nullopt, std::nullopt, true}};
+            n.control.actuators = {{"shaker", "force", "N", "mount", std::nullopt, std::nullopt, true, 0.0}};
         return n;
     };
     System s = base("masses");
@@ -503,7 +503,7 @@ TEST(DistributedNetwork, TheNetworkStatesWhatItDoesNotComputeAndRefusesWhatItCan
     Node m;
     m.identity.id = "M";
     m.interfaces = {{"mount", "mount", Domain::Mechanical, "mount", {0, 0, 0}, {1, 0, 0}, std::nullopt, std::nullopt}};
-    m.control.actuators = {{"shaker", "force", "N", "mount", std::nullopt, std::nullopt, true}};
+    m.control.actuators = {{"shaker", "force", "N", "mount", std::nullopt, std::nullopt, true, 0.0}};
     bare.nodes = {m};
     EXPECT_FALSE(coupling::solveNetwork(bare, 10.0, {}).ok());
     // The temperature alone gives dry air.

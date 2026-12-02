@@ -31,8 +31,8 @@ Node acousticNode(const std::string& id, Vec3 position)
                     {"radio", "controller port", Domain::Information, "port", {0, 0, 0}, {0, 0, 1}, std::nullopt, std::nullopt},
                     {"mount", "base mount", Domain::Mechanical, "mount", {0, 0, -0.1}, {0, 0, -1}, std::nullopt, std::nullopt}};
     n.boundaries = {{"mount", "clamped", std::nullopt, ""}};
-    n.control.sensors = {{"mic", "pressure", "Pa", "mouth", "electret microphone at the aperture"}};
-    n.control.actuators = {{"driver", "volume-velocity", "m^3/s", "mouth", -1e-4, 1e-4, false}};
+    n.control.sensors = {{"mic", "pressure", "Pa", "mouth", "electret microphone at the aperture", std::nullopt}};
+    n.control.actuators = {{"driver", "volume-velocity", "m^3/s", "mouth", -1e-4, 1e-4, false, 0.0}};
     n.state = {{"pressure", q(0.0, "Pa"), Origin::Simulated, 0.0, "acoustic.freefield.point"},
                {"pressure", q(0.01, "Pa"), Origin::Measured, 0.0, "mic"},
                {"pressure", q(0.008, "Pa"), Origin::Estimated, 0.0, "local-estimator"}};
@@ -87,8 +87,15 @@ System square()
     focus.frequency = q(686, "Hz");
     s.objectives = {focus};
     s.nodes[0].control.objectives = {"focus"};
-    s.nodes[0].control.policy = PolicyDeclaration{"phase-follow", "cooperative-rule", {"mic"}, {"driver"},
-                                                  {MessageKind::Measurement}, 50.0, "hold the last command", "declared"};
+    PolicyDeclaration policy;
+    policy.id = "phase-follow";
+    policy.kind = "cooperative-rule";
+    policy.measurements = {"mic"};
+    policy.actuators = {"driver"};
+    policy.messages = {MessageKind::Measurement};
+    policy.updateRateHz = 50.0;
+    policy.failureBehaviour = "hold the last command";
+    s.nodes[0].control.policy = policy;
     return s;
 }
 

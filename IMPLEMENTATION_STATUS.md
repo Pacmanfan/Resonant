@@ -903,6 +903,11 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-173..180), wi
 | Network answers: contributions per input and per port, paths by scattering order, interference, port influence, power gain against concentration, sweeps (RES-DPS-011) | 1 | influence = the port made rigid; the region is sampled on up to 9 x 9 x 9 points |
 | Mechanical couplings between nodes through springs and dampers on lumped coordinates (RES-DPS-012) | 1 | no transduction between a node's acoustic and mechanical interfaces: H has no cross-domain terms |
 | The full-wave reference of the network with FDTD and lumped grid resonators (RES-DPS-013) | 1 | free medium only; ducts and impedance ports refused; field within 4 % in the test, the resonator's flow within 15 % (the grid's cell reactance) |
+| Sensors with their characteristics (bias, drift, noise, latency, range, dropouts, failures), estimators, true / measured / estimated kept apart (RES-DPS-014) | 1 | phasor readings per epoch; the estimator is the existing control/ one |
+| One message protocol over digital and wave-mediated channels: latency, bandwidth, loss, expiry, acknowledgment, energy per bit; FSK signalling on the wave field with its error probability (RES-DPS-015) | 1 | wave channels are evaluated per message from the network operator's transfer, not simulated sample by sample |
+| Local clocks (offset, drift, jitter) and their synchronization (reference, consensus) with the stability of the correction loop (RES-DPS-016, -020) | 1 | stability is established for the linear loops the mathematics covers; elsewhere it is stated as not established |
+| Centralized, hierarchical, decentralized and hybrid coordination executed on the network operator with executable policies (hold, report, pilot, phase conjugation, phase stepping, model phase, supervise) (RES-DPS-017, -018) | 1 | quasi-static epochs: each epoch is a steady state of the operator; no learned policy executes (none has training data) |
+| Objectives measured physically: efficiency against the coherent optimum over the epochs without a pilot, control and communication energy, message flow, decisions (RES-DPS-019) | 1 | the optimum is the coherent sum at full amplitude on the true network of each epoch |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 

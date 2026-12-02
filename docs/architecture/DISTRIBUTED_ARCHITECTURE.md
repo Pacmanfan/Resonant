@@ -81,8 +81,11 @@ Demo Studio infrastructure; services/ and proto/ for the automation API and MCP.
   - information channels with transports and message kinds;
   - regions and measurable objectives;
   - the relation of two nodes.
-- **Partial:** a node's local policy is declared, not executed (stage 3). Material-state
-  cooperation depends on fpcm mechanisms, which are not executed yet (stage 4).
+- **Executed since stage 3:** a local policy whose law is in the catalogue
+  (`distributed::coordinationLaws()`) runs in `coupling/DistributedCoordination` with its
+  sensors, clock and messages (`docs/physics/DISTRIBUTED_CONTROL.md`); a learned policy stays
+  declared (no training data). **Partial:** material-state cooperation depends on fpcm
+  mechanisms, which are not executed yet (stage 4).
 - **Cannot yet be modelled with sufficient fidelity:**
   - elastic, thermal and electrical couplings between separate nodes;
   - near-field electromagnetic coupling;
