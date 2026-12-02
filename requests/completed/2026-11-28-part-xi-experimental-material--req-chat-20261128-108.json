@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-108",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:57-05:00",
+  "created_utc": "2026-11-28T16:51:57+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XI \u2014 EXPERIMENTAL MATERIAL CHARACTERIZATION\n\nExtend the existing experimental laboratory into an architected-material characterization environment.\n\n## 11.1 Measurement ingestion\n\nSupport relevant measurement data, including:\n\n- Stress-strain curves.\n- Force-displacement data.\n- Dynamic mechanical response.\n- Frequency response.\n- Modal frequencies.\n- Thermal conductivity.\n- Temperature-dependent measurements.\n- Acoustic transmission.\n- Acoustic absorption.\n- Electrical response.\n- Piezoelectric response.\n- Microscopy-derived geometry where supported.\n\nReuse existing import formats and validation infrastructure.\n\nPreserve original files.\n\n## 11.2 Measurement metadata\n\nCapture:\n\n- Specimen identifier.\n- Material revision.\n- Geometry revision.\n- Manufacturing process.\n- Build orientation.\n- Measurement method.\n- Instrument information.\n- Environmental conditions.\n- Temperature.\n- Frequency.\n- Loading conditions.\n- Calibration status.\n- Measurement uncertainty.\n\n## 11.3 Simulation correlation\n\nCompare experimental data against the appropriate model.\n\nSupport:\n\n- Overlaid curves.\n- Difference plots.\n- Residual maps.\n- Frequency-dependent comparison.\n- Parameter sensitivity.\n- Uncertainty ranges.\n\nEnsure the compared quantities have matching definitions and units.",
+  "file": "requests/inbox/2026-11-28-part-xi-experimental-material--req-chat-20261128-108.md",
+  "attachments": [],
+  "context": "Step 15 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Experimental material characterization. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "b8bad17cecc4ae87987a7822d13c144744c5368e4b9280fc16c4aa63a2ca7c06",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the existing experimental laboratory into an architected-material characterization environment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support relevant measurement data, including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing import formats and validation infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build orientation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000167"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:56:05.755509+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000167",
+        "at": "2026-12-02T17:56:01.179415+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a5553d02216073a502423e67f3793872b7a18425d6dc2b95b34fa946f2a01ba5",
+        "test_runs": [
+          "20261202T125402-252353"
+        ]
+      }
+    ]
+  }
+}

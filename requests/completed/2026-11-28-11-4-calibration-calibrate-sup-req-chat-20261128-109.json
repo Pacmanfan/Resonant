@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-109",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:57-05:00",
+  "created_utc": "2026-11-28T16:51:57+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 11.4 Calibration\n\nCalibrate supported material and interface parameters.\n\nExamples:\n\n- Elastic modulus.\n- Damping.\n- Thermal conductivity.\n- Contact resistance.\n- Piezoelectric coefficients.\n- Effective material parameters.\n\nReport parameter identifiability.\n\nDo not fit parameters that cannot be identified from the available data without clearly reporting the ambiguity.\n\n## 11.5 Independent validation\n\nPreserve the laboratory's existing rule:\n\nCalibration data must not be presented as independent validation data.\n\nSupport:\n\n- Separate validation datasets.\n- Held-out measurements.\n- Repeatability analysis.\n- Residual analysis.\n- Uncertainty-aware comparisons.\n\n## 11.6 Material revision creation\n\nWhen calibration is explicitly accepted, create a new material revision.\n\nPreserve:\n\n- Original material.\n- Original properties.\n- Calibration data.\n- Fitted parameters.\n- Validation data.\n- Calibration method.\n- Revision history.\n\nNever silently modify the source material.",
+  "file": "requests/inbox/2026-11-28-11-4-calibration-calibrate-sup-req-chat-20261128-109.md",
+  "attachments": [],
+  "context": "Step 16 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Calibration and independent-validation integration. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "81e05b3155334d675f4753a164fc6b625259205d0addfb0700644ca28a3d97a8",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Support, create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "When calibration is explicitly accepted, create a new material revision."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000168"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:56:40.834993+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000168",
+        "at": "2026-12-02T17:56:37.058440+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "c8a48bffa81e91ac02ce42365dcb58e5d47929aab1b6411c35be34bb5197c7c5",
+        "test_runs": [
+          "20261202T125414-254577"
+        ]
+      }
+    ]
+  }
+}
