@@ -7,6 +7,7 @@
 // material with a derivation record. The physics is in the domains (thermal, electromagnetics
 // for the constituents, atomistic) and multiscale (the homogenization solver).
 
+#include "atomistic/Crystal.h"
 #include "foundation/Result.h"
 #include "materials/Material.h"
 #include "multiscale/Representation.h"
@@ -59,5 +60,14 @@ struct Assignment {
 };
 Result<Assignment> planAssignment(const nlohmann::json& derivationDocument, const Project& project, const multiscale::MultiscaleModel& model,
                                   const nlohmann::json& options, const std::string& calculation);
+
+// The structure and the force field of an atomistic representation (kind crystal or
+// atomic-structure): {"structure": ..., "forceField": id}. Used by the derivations and by
+// the atomistic bridge (REQ-CHAT-20261128-107).
+struct AtomisticModel {
+    atomistic::Crystal structure;
+    std::string forceField;
+};
+Result<AtomisticModel> atomisticModelOf(const multiscale::Representation& representation);
 
 }  // namespace resonant::coupling

@@ -854,6 +854,14 @@ std::vector<std::string> applicability(const DerivationMethod& m, const ms::Repr
     return issues;
 }
 
+Result<AtomisticModel> atomisticModelOf(const ms::Representation& r)
+{
+    auto cf = crystalOf(r);
+    if (!cf)
+        return Result<AtomisticModel>::failure(cf.message());
+    return AtomisticModel{cf.value().first, cf.value().second->id};
+}
+
 R derive(const ms::Representation& r, const Project& project, const std::string& methodId, const json& settings, JobContext* ctx)
 {
     const DerivationMethod* m = findDerivationMethod(methodId);

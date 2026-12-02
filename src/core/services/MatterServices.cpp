@@ -4,7 +4,9 @@
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MatterExploration.h"
 #include "coupling/MatterManufacturing.h"
+#include "coupling/AtomisticBridge.h"
 #include "coupling/MatterMicrostructure.h"
+#include "coupling/MultiscaleDerivations.h"
 #include "coupling/MatterMultiphysics.h"
 #include "coupling/MatterSystems.h"
 #include "coupling/MatterVisualization.h"
@@ -826,6 +828,36 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         out = report.value();
     } else if (operation == "transfers") {
         out = coupling::transferStatus(a.value(), s_.project());
+    } else if (operation == "atomistic-bridge") {
+        // The atomistic-to-continuum workflow (RES-MSC-020): from a representation at the atomistic
+        // scale to a transfer plan for a region. Nothing is changed.
+        const std::string representation = options.value("representation", std::string());
+        auto multiscaleModel = multiscale::modelOf(s_.project());
+        if (!multiscaleModel)
+            return ServiceError::make(ErrorCode::FailedPrecondition, "the project's multiscale model cannot be read: " + multiscaleModel.message());
+        const multiscale::Representation* rep = multiscaleModel.value().find(representation);
+        if (!rep)
+            return ServiceError::make(ErrorCode::NotFound, "the atomistic bridge starts from a representation at the atomistic scale: '" + representation + "' is not one");
+        auto model = coupling::atomisticModelOf(*rep);
+        if (!model)
+            return ServiceError::make(ErrorCode::FailedPrecondition, model.message());
+        coupling::AtomisticTask task;
+        task.property = options.value("property", std::string("elastic-constants"));
+        task.structure = model.value().structure;
+        task.forceField = model.value().forceField;
+        task.temperature = options.value("temperature", 0.0);
+        task.pressure = options.value("pressure", 0.0);
+        task.strain = options.value("strain", 1e-4);
+        const coupling::BridgeWorkflow workflow = coupling::runBridgeWorkflow(options.value("engine", std::string("resonant.lattice-statics")), task, options);
+        out = workflow.toJson();
+        out["representation"] = representation;
+        if (options.contains("region")) {
+            auto plan = coupling::bridgeTransferPlan(a.value(), workflow, options["region"].get<std::string>(), representation);
+            if (plan)
+                out["plan"] = plan.value();
+            else
+                out["planRefused"] = plan.message();
+        }
     } else if (operation == "multiphysics") {
         out = coupling::multiphysicsCoverage(a.value(), options.value("stack", a.value().stacks.empty() ? std::string() : a.value().stacks.front().id),
                                              s_.project().materials);
@@ -860,7 +892,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge"};
     return ops;
 }
 

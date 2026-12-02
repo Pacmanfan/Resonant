@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000166",
+ "runs": [
+  {
+   "at": "2026-12-02T17:55:20.332905+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000166",
+   "request": "2026-11-28-part-x-atomistic-and-multiscal-req-chat-20261128-107.md",
+   "request_id": "REQ-CHAT-20261128-107",
+   "request_fingerprint": "68c4aefa53979811808220b311416704f8edf932d3ce6a47ddbb05da46dc5e44",
+   "request_code_paths": [
+    "src/core/coupling/AtomisticBridge.cpp",
+    "src/core/coupling/AtomisticBridge.h",
+    "src/core/coupling/MatterMicrostructure.cpp",
+    "src/core/coupling/MultiscaleDerivations.cpp",
+    "src/core/coupling/MultiscaleDerivations.h",
+    "src/core/matter/MatterArchitecture.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_atomistic_bridge.cpp",
+    "tests/core/test_matter_services.cpp"
+   ],
+   "test_runs": [
+    "20261202T124309-168504"
+   ],
+   "evidence": [
+    "VER-000185"
+   ],
+   "head": "1cc56a8da99db0b3695ed14c3ba137cb0163325d",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "35 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

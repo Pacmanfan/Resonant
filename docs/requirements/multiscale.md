@@ -225,3 +225,31 @@ The document is marked homogenized: it holds no stress or strain inside the
 cell. A phase may be `void`. A uniaxial phase, an RVE that is not periodic and
 a phase without a library material are refused.
 *Verification:* `MultiscaleElastic.TheStiffnessOfALaminateIsTheBackusAverageOfTheLibrarysValues`, `MultiscaleElastic.ALatticeCellWithAnEmptyPhaseAndWhatIsRefused`.
+
+### RES-MSC-020 — The atomistic bridge as a recorded workflow
+
+`coupling/AtomisticBridge` runs the steps from an atomistic model to a
+continuum material and records what each did and found:
+1. **define:** structure, force field, conditions. A force field that does not
+   cover the species is refused.
+2. **execute:** through the engine's adapter (RES-MSC-015). An engine that is
+   not available stops the workflow here. No result exists then, and none is
+   invented.
+3. **validate:** convergence, by repeating the calculation at a second strain
+   amplitude; mechanical stability and symmetry of the constants; the physical
+   scope (0 K, a perfect crystal, the Cauchy relation of a pair potential). A
+   result that is unstable, or changes by more than the tolerance, is refused.
+4. **extract:** each property with the method that derived it.
+5. **uncertainty:** the engine's own, or the convergence study's change. The
+   uncertainty of the force field itself is not in it, and that is said.
+6. **units:** SI, the tensor's order and axes.
+7. **revision:** a plan that assigns the properties as computed fields of a
+   region with a transfer record of kind `atomistic` (engine, force field,
+   method, input digest, validation). It changes nothing; it is accepted by
+   deriving a revision (RES-FAM-031). The source architecture stays.
+8. **continuum:** the stack analyses read the fields (RES-FAM-021).
+
+The `atomistic-bridge` evaluation of an architecture runs this from a
+representation at the atomistic scale. The transfer warns that the region is
+treated as one perfect crystal with the calculation's axes.
+*Verification:* `AtomisticBridge.TheWorkflowRunsItsStepsAndRecordsWhatEachFound`, `-AnEngineThatIsNotHereStopsTheWorkflowAndNothingIsInvented`, `-TheResultBecomesADerivedRevisionThatTheContinuumReads`.
