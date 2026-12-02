@@ -1,0 +1,41 @@
+{
+ "work": "WORK-000170",
+ "runs": [
+  {
+   "at": "2026-12-02T16:39:38.419357+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000170",
+   "request": "2026-11-30-plates-of-any-outline-prompt-4-req-chat-20261130-009.md",
+   "request_id": "REQ-CHAT-20261130-009",
+   "request_fingerprint": "d28144295f4b4b184ac7b6104b4df7c33d5486a4653ac786879d78eb5851864d",
+   "request_code_paths": [
+    "src/core/mechanics/DisplayMesh.cpp",
+    "src/core/mechanics/HarmonicPower.cpp",
+    "src/core/mechanics/HarmonicPower.h",
+    "src/core/mechanics/PlateOutline.cpp",
+    "src/core/mechanics/PlateOutline.h",
+    "src/core/mechanics/PlateTriangle.cpp",
+    "src/core/mechanics/PlateTriangle.h",
+    "src/core/mechanics/StructuralModel.cpp",
+    "src/core/mechanics/StructuralModel.h",
+    "src/core/mechanics/Study.cpp",
+    "tests/core/test_plate_outlines.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261202T112345-3537188"
+   ],
+   "evidence": [
+    "VER-000173"
+   ],
+   "head": "ae00279c6845b5b0a267a5079b3818894fc1c0c0",
+   "agent_id": "agent-dev-20261130145216-3b60d4",
+   "fails": [],
+   "warns": [
+    "9 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -9,8 +9,9 @@
 // milestone executes it (the stage is named), and nothing else; a design that asks a backend to
 // execute a specified kind is told so, never given a substitute.
 //
-// Later prompts extend the catalog (Prompt 37: material-state encodings, field-programmable
-// networks); the design format does not change for a new kind.
+// Later prompts extend the catalog (Prompt 37, REQ-CHAT-20261128-163..172: programmable
+// geometries, material-state encodings, field-programmable networks); the design format does
+// not change for a new kind.
 
 #include "foundation/Result.h"
 
@@ -60,7 +61,8 @@ enum class CatalogSection {
     ReferenceMethod,
     Metric,
     BoundaryComponent,
-    Backend
+    Backend,
+    ProgrammableGeometry  // how a programmable region's cells become a network parameter (Prompt 37)
 };
 std::string_view toString(CatalogSection section);
 const std::vector<CatalogSection>& allCatalogSections();

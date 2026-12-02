@@ -25,6 +25,9 @@ constexpr const char* kStage5 = "REQ-CHAT-20261128-147";   // benchmarking and r
 constexpr const char* kStage6 = "REQ-CHAT-20261128-148";   // nonlinear physical computing
 constexpr const char* kStage8 = "REQ-CHAT-20261128-150";   // RAPN-1
 constexpr const char* kStage9 = "REQ-CHAT-20261128-151";   // laboratory
+// Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172).
+constexpr const char* kP37Stage3 = "REQ-CHAT-20261128-165";  // linear processing: programmed networks
+constexpr const char* kP37Stage2 = "REQ-CHAT-20261128-164";  // material-state encoding
 
 ParameterSpec q(std::string name, std::string unit, std::string meaning, bool required = false, std::optional<double> lo = std::nullopt,
                 std::optional<double> hi = std::nullopt)
@@ -166,11 +169,40 @@ std::vector<KindSpec> couplings()
              {}, kStage3, {{"domain", "acoustic"}, {"physical", true}}),
         kind("abstract", "Abstract connectivity", "a relation of the graph only: no element is built from it and no wave travels along it", {}, kStage4,
              {{"domain", "any"}, {"physical", false}}),
+        kind("acoustic-piston", "Resonant piston",
+             "a rigid piston of radius a and mass m on a suspension of stiffness k (and damping c) in the wall between two cavities, or between a "
+             "cavity and the outside: it moves volume like a neck, with the acoustic inertance m / (pi a^2)^2 plus the fluid's mass on its faces "
+             "(the end corrections of an orifice of its radius), its own acoustic stiffness k / (pi a^2)^2 and the resistance c / (pi a^2)^2; a "
+             "resonant coupling path whose band moves with k (Prompt 37)",
+             {q("radius", "m", "", true, 0.0), q("mass", "kg", "the piston's", true, 0.0), q("stiffness", "N/m", "the suspension's", true, 0.0),
+              q("damping", "N s/m", "the suspension's loss", false, 0.0)},
+             kP37Stage3, {{"domain", "acoustic"}, {"physical", true}}),
         kind("polynomial-spring", "Polynomial spring",
              "a nonlinear spring f = k1 x + k2 x^2 + k3 x^3 + k5 x^5 between two coordinates or to the ground (oscillators' polynomial-stiffness element); "
              "k1 may be negative (a snap-through element: two wells when k3 > 0)",
              {q("linear", "N/m", "k1"), q("quadratic", "N/m^2", "k2"), q("cubic", "N/m^3", "k3"), q("quintic", "N/m^5", "k5")}, kStage6,
              {{"domain", "mechanical"}, {"physical", true}}),
+    };
+}
+
+// How the constitutive response of a programmable region's cells becomes one parameter of a
+// node or coupling (REQ-CHAT-20261128-163, RES-PHC-054). "property" is the constitutive property
+// the geometry needs a mechanism to change; "targets" the node and coupling parameters it can set.
+std::vector<KindSpec> programmableGeometries()
+{
+    return {
+        kind("axial-strip", "Axially loaded strips",
+             "each cell of the element is a strip of the programmable layer - the cell's length and width, the region's thickness - loaded "
+             "along its length (the 31 mode): k = sum over the cells of Y_eff w t / L, with Y_eff the cell's effective in-plane modulus from "
+             "its mechanism (complex with a resistive shunt: the loss factor), in parallel with a stated passive stiffness; quasi-static "
+             "(below the strips' own longitudinal resonance)",
+             {typed("axis", "string", "the strips' length direction in the region's frame (default x)", false, {"x", "y"}),
+              q("passiveStiffness", "N/m", "a passive stiffness in parallel (a frame, a substrate), stated", false, 0.0)},
+             kP37Stage3,
+             {{"property", "mechanical.stiffness"},
+              {"targets", json::array({{{"kind", "spring"}, {"parameter", "stiffness"}},
+                                       {{"kind", "mass-resonator"}, {"parameter", "stiffness"}},
+                                       {{"kind", "acoustic-piston"}, {"parameter", "stiffness"}}})}}),
     };
 }
 
@@ -213,6 +245,21 @@ std::vector<KindSpec> encodings()
              kStage2),
         kind("multichannel", "Multi-channel encoding", "a vector carried by several channels, each with its own encoding",
              {typed("components", "object", "channel id -> encoding id")}, kStage2),
+        kind("material-state", "Material-state encoding",
+             "a value or symbol is carried by a commanded material state of a programmable element's cells (a shunt capacitance, a channel's "
+             "voltage) within the range and at the step the device declares, and read back from the constitutive property of the actual "
+             "state or from the actual control (Prompt 37)",
+             {typed("base", "string", "the configuration whose material state the encoded one modifies", true),
+              typed("mapping", "string", "the value is linear in the control, or in the constitutive property (default control)", false,
+                    {"control", "property"}),
+              typed("readout", "string", "decode from the measured property or from the actual control (default property)", false,
+                    {"property", "control"}),
+              typed("property", "string", "the constitutive property read (default mechanical.stiffness)"),
+              typed("component", "integer", "its component (stiffness: 0 the real modulus, 1 the loss factor)"),
+              q("frequency", "Hz", "where the property is evaluated (a resistive shunt depends on it)", false, 0.0),
+              q("settlingTime", "s", "the state is read this long after the command", false, 0.0),
+              q("readoutUncertainty", "1", "the relative standard uncertainty of the measured property or control", false, 0.0, 1.0)},
+             kP37Stage2, {{"carrier", "programmable element"}}),
     };
 }
 
@@ -363,7 +410,7 @@ std::vector<KindSpec> backends()
              "by the lumped-network solver; driven by a pressure at an open mouth, read as cavity pressures",
              {}, kStage3,
              {{"domain", "acoustic"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::ReducedOrder)}, {"nodes", {"helmholtz-resonator", "acoustic-cavity"}},
-              {"couplings", {"acoustic-neck"}}, {"inputs", {"pressure"}}, {"outputs", {"pressure"}},
+              {"couplings", {"acoustic-neck", "acoustic-piston"}}, {"inputs", {"pressure"}}, {"outputs", {"pressure"}},
               {"operations", {"weighted-combination", "cancellation", "linear-transform", "frequency-selective-filter", "band-separation",
                               "feature-extraction", "phase-shift", "convolution", "correlation"}},
               {"solver", "manipulators Helmholtz elements, oscillators::transferMatrix, oscillators::integrate"}}),
@@ -409,6 +456,16 @@ std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSect
     implement(t[CatalogSection::Encoding], "time", kStage2, symbolRate + " with a known delay");
     implement(t[CatalogSection::Encoding], "spatial", kStage2, "round trip of the excited channel");
     implement(t[CatalogSection::Encoding], "multichannel", kStage2, "round trip of each component through its own encoding");
+    // REQ-CHAT-20261128-165: programmed networks.
+    implement(t[CatalogSection::ProgrammableGeometry], "axial-strip", kP37Stage3,
+              "k = Y_eff w t / L per strip against the shunted layer's closed forms (short: Y^E, open: Y^E / (1 - k31^2)); the programmed "
+              "network's resonance against sqrt(k / m)");
+    implement(t[CatalogSection::Coupling], "acoustic-piston", kP37Stage3,
+              "a piston path between two cavities against the closed-form three-coordinate network and the power balance");
+    // REQ-CHAT-20261128-164: material-state encoding through the material model.
+    implement(t[CatalogSection::Encoding], "material-state", kP37Stage2,
+              "round trip decode(property(actual(encode(v)))) = v within the control's step and the settling residual; the decoded uncertainty "
+              "against the Monte Carlo spread of the material's parameters (coupling/FpcmSwitching) and the stated readout uncertainty");
     implement(t[CatalogSection::Decoding], "amplitude", kStage2, roundTrip);
     implement(t[CatalogSection::Decoding], "phase", kStage2, roundTrip);
     implement(t[CatalogSection::Decoding], "frequency-band", kStage2, symbolRate);
@@ -495,6 +552,7 @@ const std::map<CatalogSection, std::vector<KindSpec>>& table()
         {CatalogSection::Metric, metrics()},
         {CatalogSection::BoundaryComponent, boundaryComponents()},
         {CatalogSection::Backend, backends()},
+        {CatalogSection::ProgrammableGeometry, programmableGeometries()},
     });
     return t;
 }
@@ -616,6 +674,7 @@ std::string_view toString(CatalogSection s)
     case CatalogSection::Metric: return "metrics";
     case CatalogSection::BoundaryComponent: return "boundaryComponents";
     case CatalogSection::Backend: return "backends";
+    case CatalogSection::ProgrammableGeometry: return "programmableGeometries";
     }
     return "";
 }

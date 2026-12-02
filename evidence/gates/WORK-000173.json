@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000173",
+ "runs": [
+  {
+   "at": "2026-12-02T17:16:27.438259+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000173",
+   "request": "2026-11-28-3-information-encoding-impleme-req-chat-20261128-164.md",
+   "request_id": "REQ-CHAT-20261128-164",
+   "request_fingerprint": "51566a9ba4bf391d290034d1695902855620ff775ae8eee5306790d0c7072989",
+   "request_code_paths": [
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/computing/ComputingDesign.cpp",
+    "src/core/coupling/ComputingMaterialState.cpp",
+    "src/core/coupling/ComputingMaterialState.h",
+    "tests/core/test_computing_material_state.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261202T121404-4104088"
+   ],
+   "evidence": [
+    "VER-000177"
+   ],
+   "head": "5ffee56ceda1de304f64487f0aacb17920969020",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "25 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

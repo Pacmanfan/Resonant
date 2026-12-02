@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000171",
+ "runs": [
+  {
+   "at": "2026-12-02T16:39:56.061441+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000171",
+   "request": "2026-11-30-grains-on-a-vibrating-plate-pr-req-chat-20261130-010.md",
+   "request_id": "REQ-CHAT-20261130-010",
+   "request_fingerprint": "0c4fca8845e96fc81e3cdf7064f0bf8fa55ded1a60cac4d6f12a200689a10211",
+   "request_code_paths": [
+    "src/core/coupling/ChladniPlate.cpp",
+    "src/core/coupling/ChladniPlate.h",
+    "tests/core/test_chladni.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261202T112345-3537188",
+    "20261202T113744-3694662"
+   ],
+   "evidence": [
+    "VER-000174"
+   ],
+   "head": "ae00279c6845b5b0a267a5079b3818894fc1c0c0",
+   "agent_id": "agent-dev-20261130145216-3b60d4",
+   "fails": [],
+   "warns": [
+    "10 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}
