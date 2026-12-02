@@ -1,0 +1,249 @@
+{
+  "request_id": "REQ-CHAT-20261128-032",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:13-05:00",
+  "created_utc": "2026-11-28T16:34:13+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XX \u2014 TESTING AND SCIENTIFIC VALIDATION\n\nEvery visualization method must be tested against known mathematical or geometric cases.\n\n## 20.1 Data model tests\n\nTest:\n\n- Scalar datasets.\n- Vector datasets.\n- Tensor datasets.\n- Complex datasets.\n- Particle datasets.\n- Mesh datasets.\n- Time-dependent datasets.\n- Uncertainty metadata.\n- Unit conversions.\n- Coordinate transformations.\n\n## 20.2 Algorithm tests\n\nTest:\n\n- Isosurface extraction.\n- Volume sampling.\n- Interpolation.\n- Streamline integration.\n- Pathline integration.\n- Tensor eigendecomposition.\n- Phase mapping.\n- LIC.\n- Contour generation.\n- Field probing.\n- Temporal interpolation.\n\n## 20.3 Rendering tests\n\nTest:\n\n- Color mapping.\n- Transparency.\n- Multiple layers.\n- Volume rendering.\n- Particle rendering.\n- Vector glyphs.\n- Deformation.\n- Camera behavior.\n- Large datasets.\n- GPU fallback.\n\n## 20.4 Scientific correctness\n\nVisualization must not alter simulation results.\n\nVerify:\n\n- Correct physical units.\n- Correct coordinate systems.\n- Correct field magnitudes.\n- Correct phase handling.\n- Correct tensor transformations.\n- Correct interpolation behavior.\n- Correct temporal alignment.\n\nExaggerated visualization must be clearly distinguished from physical scale.\n\n## 20.5 GUI testing\n\nAdd automated GUI coverage for:\n\n- Creating layers.\n- Editing layer properties.\n- Switching visualization techniques.\n- Using probes.\n- Changing time.\n- Comparing simulations.\n- Saving and restoring configurations.\n- Loading existing demos.\n\n## 20.6 Performance benchmarks\n\nCreate benchmark datasets with increasing complexity.\n\nMeasure:\n\n- Rendering time.\n- Memory usage.\n- Frame rate.\n- GPU utilization where available.\n- Dataset loading.\n- Interaction latency.\n\nDocument tested hardware and dataset dimensions.\n\nDo not claim million-particle or large-volume performance without actual benchmark evidence.\n\n---\n\n# PART XXI \u2014 DOCUMENTATION\n\nUpdate:\n\n- Architecture documentation.\n- Visualization API documentation.\n- Physics-to-visualization data contracts.\n- Visualization technique reference.\n- Color-map documentation.\n- Units and coordinate-system documentation.\n- Performance guidance.\n- GUI user documentation.\n- Demo Studio documentation.\n- Example projects.\n\nCreate a visualization catalog showing:\n\n1. Technique.\n2. Supported data types.\n3. Appropriate physical applications.\n4. Limitations.\n5. Performance characteristics.\n6. Example usage.\n\nProvide screenshots for the new visualization techniques.\n\nEnsure screenshots are generated from actual application output.",
+  "file": "requests/inbox/2026-11-28-part-xx-testing-and-scientific-req-chat-20261128-032.md",
+  "attachments": [],
+  "context": "Step 21 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Documentation and comprehensive audit. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "3528260c869b6f518471026ff9ead5e4390b5e03e1674d42c7e40d6eddd079cc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "DOCUMENTATION",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests DOCUMENTATION: no framing in the request statement; body suggests documentation: Document, documentation, screenshots)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Streamline integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Pathline integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add automated GUI coverage for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating layers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create benchmark datasets with increasing complexity."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Memory usage",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Memory usage."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Frame rate",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Frame rate."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Interaction latency."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "Document",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Document tested hardware and dataset dimensions."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "documentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Architecture documentation."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "documentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Visualization API documentation."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "documentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Color-map documentation."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "documentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Units and coordinate-system documentation."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "documentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "GUI user documentation."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "documentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Demo Studio documentation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a visualization catalog showing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide screenshots for the new visualization techniques."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "screenshots",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide screenshots for the new visualization techniques."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "screenshots",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Ensure screenshots are generated from actual application output."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 9
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 19,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000193"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T19:17:30.504609+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000193",
+        "at": "2026-12-02T19:17:30.297055+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4df5b7ab26eca9d7647187cad48123b212abb11daf4f381745756350c51f9ebb",
+        "test_runs": [
+          "20261202T140908-780300"
+        ]
+      }
+    ]
+  }
+}
