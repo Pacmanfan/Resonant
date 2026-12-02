@@ -1,6 +1,7 @@
 // Built-in workflow templates (RES-AUTO-009): one or more per domain, each
 // made only of implemented actions. They are data: the same JSON a user or a
 // workflow plugin writes.
+#include "coupling/EngineeredStructureWorkflows.h"
 #include "coupling/WorkflowActions.h"
 
 #include "foundation/Log.h"
@@ -160,6 +161,7 @@ void registerBuiltinWorkflows(automation::WorkflowLibrary& library)
         }
         library.add(w.take(), "built-in");
     }
+    registerEngineeredStructureWorkflows(library);
 }
 
 }  // namespace resonant::coupling
