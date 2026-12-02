@@ -1,0 +1,28 @@
+{
+ "work": "WORK-000184",
+ "runs": [
+  {
+   "at": "2026-12-02T17:23:12.457023+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000184",
+   "request": "2026-11-30-evidence-run-copies-written-be-req-auto-20261130-001.md",
+   "request_id": "REQ-AUTO-20261130-001",
+   "request_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "request_code_paths": [],
+   "test_runs": [
+    "20261202T122013-4178305"
+   ],
+   "evidence": [
+    "VER-000180"
+   ],
+   "head": "1293d24fa4b03d3bcc34b3ef3eb33816f631ae5c",
+   "agent_id": "agent-dev-20261130195356-b7f10a",
+   "fails": [],
+   "warns": [
+    "25 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

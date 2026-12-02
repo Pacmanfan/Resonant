@@ -51,7 +51,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant-worktrees/p39-lwe/build/debug",
+ "build_dir": "build/debug",
  "jobs": 6,
  "host": "dev",
  "request": "2026-11-28-14-experimental-validation-int-req-chat-20261128-120.md",
@@ -208,7 +208,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000169"
    ],
-   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p39-lwe/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "FLAKY"
   },
   {
@@ -229,7 +229,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000169"
    ],
-   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p39-lwe/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "PASS"
   },
   {
@@ -1907,7 +1907,7 @@
    "seconds": 642.97,
    "rc": 1,
    "detail": "passed alone: LivingWaveEngineUi/ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock",
-   "log": "/home/dev/Resonant-worktrees/p39-lwe/build/debug/test-results/runs/20261130T192548-183083/004-app_gui_1_3_.log",
+   "log": "build/debug/test-results/runs/20261130T192548-183083/004-app_gui_1_3_.log",
    "cases": [
     "PASS 2.632 AccountingPanelTest/RunsAStudyAndShowsFlowsChecksForcesAndHistory",
     "PASS 1.215 AcousticsUiTest/EmitterEditorEditsInDisplayUnitsAndKeepsUntouchedFields",

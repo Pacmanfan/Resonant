@@ -49,7 +49,7 @@
   "config_sha256": "373797242bd5edccb39ec6184d416ba85a780c7f323ef80920326b005964964a",
   "build_system": "qmake"
  },
- "build_dir": "/home/dev/Resonant-worktrees/p28-viz/build/debug",
+ "build_dir": "build/debug",
  "jobs": 6,
  "host": "dev",
  "request": "2026-11-28-part-xvi-gpu-performance-and-r-req-chat-20261128-028.md",
@@ -198,7 +198,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000179"
    ],
-   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -n 300 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "CACHED"
   },
   {
@@ -221,7 +221,7 @@
     "builds tests/app/app_tests.pro",
     "requested by WORK-000179"
    ],
-   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 /home/dev/Resonant-worktrees/p28-viz/build/debug/tests/app/resonant_app_tests",
+   "command": "xvfb-run -a -n 350 -s -screen 0 1600x1000x24 build/debug/tests/app/resonant_app_tests",
    "status": "CACHED"
   },
   {
