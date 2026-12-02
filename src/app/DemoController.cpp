@@ -12,6 +12,8 @@
 #include "DocumentController.h"
 #include "EmController.h"
 #include "EmPanel.h"
+#include "EnergyHarvesterController.h"
+#include "EnergyHarvesterPanel.h"
 #include "ExperimentsController.h"
 #include "ExperimentsPanel.h"
 #include "FdtdController.h"
@@ -58,6 +60,7 @@
 #include <QDir>
 #include <QDockWidget>
 #include <QFile>
+#include <QPushButton>
 #include <QFileInfo>
 #include <QImage>
 #include <QPainter>
@@ -96,6 +99,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
         {QStringLiteral("programmable"), QStringLiteral("programmableDock")},
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
+        {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -1336,6 +1340,32 @@ Status DemoController::doShow(const json& p)
         if (!window_.programmablePanel().showView(qs(str(p, "view")), p, &why))
             return Status::failure("the programmable view '" + str(p, "view") + "' could not be shown: " + why.toStdString());
     }
+    // The Energy Harvester workspace (REQ-CHAT-20261128-121): a device, a section, the instant's phase, the style; and the
+    // workspace's own buttons that calculate nothing - keep the device as a revision, add its optimization problem.
+    if (panel == QLatin1String("energy-harvester")) {
+        EnergyHarvesterPanel& h = window_.energyHarvesterPanel();
+        if (p.contains("device") && !h.selectDevice(qs(str(p, "device"))))
+            return Status::failure("the project has no energy harvester '" + str(p, "device") + "'");
+        if (p.contains("section") && !h.showSection(qs(str(p, "section"))))
+            return Status::failure("the workspace has no section '" + str(p, "section") + "'");
+        if (p.contains("style"))
+            h.setStyle(qs(str(p, "style")));
+        if (p.contains("phase") && p["phase"].is_number())
+            h.setPhase(p["phase"].get<int>());
+        if (p.contains("keepRevision")) {
+            const int before = h.rows("revision");
+            h.setRevisionLabel(qs(str(p, "keepRevision")));
+            h.keepRevision();
+            if (h.rows("revision") != before + 1)
+                return Status::failure("the revision was not kept: " + h.statusText().toStdString());
+        }
+        if (p.value("optimizationTemplate", false)) {
+            const size_t before = window_.optimization().workspace().problems.size();
+            h.templateButton()->click();
+            if (window_.optimization().workspace().problems.size() != before + 1)
+                return Status::failure("the optimization problem was not added: " + window_.optimizationPanel().statusText().toStdString());
+        }
+    }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
         if (!window_.emPanel().calculatePattern() || !window_.emPanel().showPattern3D())
             return Status::failure("the 3D pattern could not be shown: " + window_.emPanel().patternText().toStdString());
@@ -2564,6 +2594,17 @@ bool DemoController::beginRun(const json& p, QString& error)
                         {"transitions", study.value("transitions", json::array()).size()},
                         {"provenance", "computed (a simulation of the structure's models; no measurement)"}};
         };
+    } else if (what.rfind("harvester.", 0) == 0) {
+        // The Energy Harvester workspace (REQ-CHAT-20261128-121): each operation runs within this call through the panel, and a
+        // result that is not verified fails the step.
+        auto outcome = runHarvester(what, p);
+        if (!outcome) {
+            error = qs(outcome.message());
+            return false;
+        }
+        const json r = outcome.take();
+        collect = [r] { return r; };
+        started = true;
     } else {
         error = QStringLiteral("unknown run '%1'").arg(qs(what));
         return false;
@@ -2577,6 +2618,113 @@ bool DemoController::beginRun(const json& p, QString& error)
         needSignal_ = false;
     startJobWait(before, collect, failed);
     return true;
+}
+
+// The Energy Harvester steps of a demonstration (REQ-CHAT-20261128-121, Demo O): each one an operation of the workspace,
+// so what the viewer sees is what the panel computed; a result that is not verified, or a check that fails, fails the step.
+resonant::Result<json> DemoController::runHarvester(const std::string& what, const json& p)
+{
+    using R = resonant::Result<json>;
+    EnergyHarvesterPanel& h = window_.energyHarvesterPanel();
+    if (auto* dock = dockFor(window_, QStringLiteral("energy-harvester"))) {
+        dock->show();
+        dock->raise();
+    }
+    if (p.contains("device") && !h.selectDevice(qs(str(p, "device"))))
+        return R::failure("the project has no energy harvester '" + str(p, "device") + "'");
+    if (p.contains("startHz") || p.contains("endHz") || p.contains("points"))
+        h.setRange(p.value("startHz", 0.0), p.value("endHz", 0.0), p.value("points", 121));
+    if (p.contains("frequencyHz"))
+        h.setFrequency(p.value("frequencyHz", 0.0));
+    const json provenance = "computed (reduced-order models of this run; no measurement)";
+    if (what == "harvester.analysis") {
+        h.setAnalysis(qs(str(p, "analysis", "harmonic")));
+        h.run();
+        const json& out = h.lastResult();
+        if (out.empty() || out.value("operation", std::string()) != str(p, "analysis", "harmonic"))
+            return R::failure("the analysis did not run: " + h.statusText().toStdString());
+        const json result = out.value("result", json::object());
+        if (out["operation"] == "harmonic" && !result.value("verified", false))
+            return R::failure("the steady state's energy accounting is not verified");
+        return R(json{{"device", out.value("device", json())}, {"revision", out.value("revision", json())}, {"operation", out["operation"]},
+                      {"fidelity", out.value("fidelity", json())}, {"configuration", out.value("configuration", json())}, {"provenance", provenance}});
+    }
+    if (what == "harvester.scene") {
+        if (p.contains("style"))
+            h.setStyle(qs(str(p, "style")));
+        h.computeScene();
+        if (h.rows("scene") <= 0)
+            return R::failure("no scene: " + h.statusText().toStdString());
+        return R(json{{"datasets", h.rows("scene")}, {"instant", h.rows("instant")}, {"status", h.statusText().toStdString()}, {"provenance", provenance}});
+    }
+    if (what == "harvester.compare") {
+        int ticked = 0;
+        const json designs = p.value("designs", json::array());
+        for (int row = 0; row < h.designRows(); ++row)
+            h.checkDesign(row, false);
+        for (const json& id : designs) {
+            const int row = h.designRow(qs(id.get<std::string>()));
+            if (row < 0)
+                return R::failure("no device or revision '" + id.get<std::string>() + "' to compare with");
+            h.checkDesign(row, true);
+            ++ticked;
+        }
+        h.compare();
+        if (h.rows("comparison") != ticked + 1)
+            return R::failure("the comparison did not run: " + h.statusText().toStdString());
+        return R(json{{"designs", h.rows("comparison")}, {"status", h.statusText().toStdString()}, {"provenance", provenance}});
+    }
+    if (what == "harvester.check") {
+        h.check();
+        if (h.rows("check") <= 0)
+            return R::failure("no diagnostics: " + h.statusText().toStdString());
+        for (int row = 0; row < h.rows("check"); ++row)
+            if (h.cell("check", row, 1) == QLatin1String("fail"))
+                return R::failure("a conservation check failed: " + h.cell("check", row, 0).toStdString());
+        return R(json{{"checks", h.rows("check")}, {"summary", h.validationSummary().toStdString()}, {"provenance", provenance}});
+    }
+    if (what == "harvester.study") {
+        // The reference study through the service; its report and exports go into the run folder as application output.
+        json request = {{"operation", "reference-study"}};
+        for (const char* key : {"device", "revision", "startHz", "endHz", "points", "optimizationEvaluations", "robustSamples", "optimizationPoints"})
+            if (p.contains(key))
+                request[key] = p[key];
+        auto out = window_.energyHarvester().evaluate(request);
+        if (!out)
+            return R::failure("the reference study did not run: " + out.message());
+        const json r = out.value().value("result", json::object());
+        const json study = r.value("study", json::object());
+        const std::string runId = study.value("runId", std::string());
+        if (runId.empty())
+            return R::failure("the reference study returned no run id");
+        std::vector<std::pair<std::string, std::string>> files = {{runId + "-report.md", r.value("report", std::string())},
+                                                                   {runId + "-report.html", r.value("reportHtml", std::string())},
+                                                                   {runId + ".json", study.dump(2)}};
+        // Bound to a named value first: items() of a temporary dangles in a range-for.
+        const json exports = r.value("exports", json::object());
+        for (const auto& [what_, csv] : exports.items())
+            files.push_back({runId + "-" + what_ + ".csv", csv.get<std::string>()});
+        json written = json::array();
+        for (const auto& [name, content] : files) {
+            const QString path = QDir(runDirectory_).absoluteFilePath(qs(name));
+            QFile f(path);
+            if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+                return R::failure("the study's file " + name + " could not be written");
+            f.write(QByteArray::fromStdString(content));
+            f.close();
+            RunExport e;
+            e.step = sequence_.steps[static_cast<size_t>(index_)].id;
+            e.file = name;
+            e.method = "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)";
+            e.sha256 = sha256OfFile(path.toStdString());
+            e.bytes = static_cast<std::uint64_t>(content.size());
+            run_.exports.push_back(e);
+            written.push_back({{"file", name}, {"sha256", e.sha256}});
+        }
+        return R(json{{"runId", runId}, {"device", study.value("device", json())}, {"revision", study.value("revision", json())}, {"files", written},
+                      {"provenance", provenance}});
+    }
+    return R::failure("unknown energy-harvester step '" + what + "'");
 }
 
 bool DemoController::beginWorkflow(const json& p, QString& error)

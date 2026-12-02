@@ -221,6 +221,27 @@
    ],
    "screenshots": [],
    "steps": 28
+  },
+  {
+   "id": "demo-o-energy-harvester",
+   "name": "O. The Resonant Energy Harvester",
+   "status": "available",
+   "project": "examples/conversion/energy-harvester.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the incident wave's level, intensity and available power, calculated from the definition",
+    "the coupled device's power peaks and coupled modes; the sound in front of the wall and the device in a cutaway",
+    "the quarter-wave channel, the Helmholtz resonator and the bare face compared under one wave with the gain's factors",
+    "the graded substrate's sublayers and its changed response against the homogeneous one",
+    "the state of every domain at a chosen instant of the cycle",
+    "the load sweep with its optimum; the chain's balances and the conservation diagnostics within their tolerances",
+    "an optimization of the load and the cavity's length, its best candidate applied, compared with the kept baseline",
+    "the reference study's report, its CSV exports and its JSON in the run folder, each naming the device revision and the study run",
+    "the device reported as unvalidated against experiment"
+   ],
+   "screenshots": [],
+   "steps": 33
   }
  ]
 }

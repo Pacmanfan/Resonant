@@ -46,6 +46,11 @@
    "demo": "demo-i-electric-bell",
    "optional": true,
    "narration": "Finally: the electric bell."
+  },
+  {
+   "demo": "demo-o-energy-harvester",
+   "optional": true,
+   "narration": "Then: the resonant energy harvester, from sound to electrical power."
   }
  ]
 }

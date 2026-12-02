@@ -1,0 +1,490 @@
+{
+  "format": "resonant.demo-sequence",
+  "version": 1,
+  "id": "demo-o-energy-harvester",
+  "sequenceVersion": "1",
+  "name": "O. The Resonant Energy Harvester",
+  "steps": [
+    {
+      "id": "open",
+      "action": "open-project",
+      "description": "Open the energy harvester example",
+      "params": {
+        "path": "examples/conversion/energy-harvester.resonant",
+        "copyToRunDirectory": true
+      },
+      "timeoutSeconds": 60,
+      "narration": "Sound carries energy. This demonstration follows a little of it from the air into a resistor, and accounts for every part.",
+      "caption": {
+        "text": "The reference harvester defined in the project: a resonant acoustic energy harvester with the basis of every value.",
+        "provenance": "explanatory"
+      }
+    },
+    {
+      "id": "layout",
+      "action": "workspace",
+      "description": "The Energy Harvester workspace",
+      "params": {
+        "panel": "energy-harvester",
+        "docks": [
+          "energy-harvester",
+          "scene"
+        ]
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "source",
+      "action": "show",
+      "description": "Scene 1 - the energy source: the incident wave and the power it makes available",
+      "params": {
+        "panel": "energy-harvester",
+        "section": "Acoustic Environment",
+        "device": "reh-1"
+      },
+      "timeoutSeconds": 120,
+      "narration": "A plane wave of loud sound arrives at a rigid wall. Its level, its intensity and its wavelength follow from the definition, and so does the most power a small opening in the wall can draw from it.",
+      "caption": {
+        "text": "The incident wave's level and intensity, and the available power of a compact aperture, calculated from the definition. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "source-shot",
+      "action": "capture",
+      "description": "The energy source",
+      "params": {
+        "name": "demo-o-1-source.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "conventional",
+      "action": "run",
+      "description": "Scene 2 - the conventional resonator: a Helmholtz resonator with a cantilever in its cavity",
+      "params": {
+        "what": "harvester.analysis",
+        "device": "reh-1",
+        "analysis": "frequency-response",
+        "startHz": 150.0,
+        "endHz": 320.0,
+        "points": 171
+      },
+      "timeoutSeconds": 120,
+      "narration": "Behind the opening sits a Helmholtz resonator. A brass and ceramic cantilever closes its cavity. The air in the neck and the cantilever are coupled: they ring together, not at their own frequencies.",
+      "caption": {
+        "text": "The coupled device's frequency response: its power peaks and its coupled natural frequencies. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "conventional-scene",
+      "action": "run",
+      "description": "The sound in front of the wall and the device in a cutaway",
+      "params": {
+        "what": "harvester.scene",
+        "style": "engineering"
+      },
+      "timeoutSeconds": 120,
+      "narration": "The incident and reflected waves form a standing wave in front of the wall; the opening draws sound in and re-radiates some of it.",
+      "caption": {
+        "text": "Every dataset of the scene from one steady solution at the device's power resonance. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "conventional-shot",
+      "action": "capture",
+      "description": "The conventional resonator",
+      "params": {
+        "name": "demo-o-2-conventional.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "engineered",
+      "action": "run",
+      "description": "Scene 3 - engineered propagation: the same cantilever behind a quarter-wave channel",
+      "params": {
+        "what": "harvester.scene",
+        "device": "reh-1-channel",
+        "style": "analytical"
+      },
+      "timeoutSeconds": 120,
+      "narration": "Now the same cantilever closes a channel a quarter of a wavelength long. The channel concentrates the pressure towards its end.",
+      "caption": {
+        "text": "The pressure, its concentration and the power passed on along the channel, from the channel's own two-port models. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "engineered-compare",
+      "action": "run",
+      "description": "The channel, the resonator and the bare face under one wave",
+      "params": {
+        "what": "harvester.compare",
+        "device": "reh-1-channel",
+        "designs": [
+          "reh-1",
+          "reh-1-face"
+        ],
+        "startHz": 150.0,
+        "endHz": 320.0,
+        "points": 171
+      },
+      "timeoutSeconds": 120,
+      "narration": "Under the same wave, the channel, the resonator and the bare cantilever deliver very different powers, and the comparison says at which stage each gain arises.",
+      "caption": {
+        "text": "The designs compared at their own power resonances; each gain factored into availability, collection, coupling, conversion and delivery. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "engineered-shot",
+      "action": "capture",
+      "description": "Engineered propagation",
+      "params": {
+        "name": "demo-o-3-engineered.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "architected",
+      "action": "show",
+      "description": "Scene 4 - architected matter: a graded substrate",
+      "params": {
+        "panel": "energy-harvester",
+        "section": "Structure and Materials",
+        "device": "reh-1-graded"
+      },
+      "timeoutSeconds": 120,
+      "narration": "Inside the cantilever, the brass substrate is replaced by one graded from aluminium to brass. The layers the models solve come from the gradient.",
+      "caption": {
+        "text": "The graded substrate's sublayers and their constants, from the architecture's rule of mixtures. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "architected-scene",
+      "action": "run",
+      "description": "The moduli through the thickness and the changed response",
+      "params": {
+        "what": "harvester.scene",
+        "device": "reh-1-graded",
+        "style": "material-science"
+      },
+      "timeoutSeconds": 120,
+      "narration": "The stiffness now changes through the thickness, and the cantilever's resonance moves with it.",
+      "caption": {
+        "text": "The sublayers' moduli and the beam's strain and stress, from the graded device's own solution. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "architected-compare",
+      "action": "run",
+      "description": "The graded and the homogeneous substrate",
+      "params": {
+        "what": "harvester.compare",
+        "device": "reh-1-graded",
+        "designs": [
+          "reh-1"
+        ],
+        "startHz": 150.0,
+        "endHz": 320.0,
+        "points": 171
+      },
+      "timeoutSeconds": 120,
+      "caption": {
+        "text": "The architected and the conventional substrate compared under one wave. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      },
+      "narration": "Under the same wave, the graded substrate moves the resonance and changes the power, and the comparison names the stage where the difference arises."
+    },
+    {
+      "id": "architected-shot",
+      "action": "capture",
+      "description": "Architected matter",
+      "params": {
+        "name": "demo-o-4-architected.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "mode",
+      "action": "run",
+      "description": "Scene 5 - mechanical resonance: the coupled modes",
+      "params": {
+        "what": "harvester.analysis",
+        "device": "reh-1",
+        "analysis": "natural-frequencies"
+      },
+      "timeoutSeconds": 120,
+      "narration": "Back to the conventional device. Its two coupled modes are where the cantilever moves most.",
+      "caption": {
+        "text": "The coupled undamped natural frequencies with the terminals shorted and open. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "mode-scene",
+      "action": "run",
+      "description": "The beam's mode shape and its deflection at the power resonance",
+      "params": {
+        "what": "harvester.scene",
+        "device": "reh-1",
+        "style": "cinematic"
+      },
+      "timeoutSeconds": 120,
+      "narration": "Driven at its power resonance, the beam bends in its first mode; the picture magnifies the deflection and says by how much.",
+      "caption": {
+        "text": "The beam's deflection at its physical amplitude, magnified on screen by a stated factor. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "mode-shot",
+      "action": "capture",
+      "description": "Mechanical resonance",
+      "params": {
+        "name": "demo-o-5-resonance.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "piezo",
+      "action": "show",
+      "description": "Scene 6 - electromechanical conversion: the state at one instant",
+      "params": {
+        "panel": "energy-harvester",
+        "section": "Results",
+        "phase": 90
+      },
+      "timeoutSeconds": 120,
+      "narration": "Pick an instant of the cycle. The bending strain in the ceramic generates charge on its electrode, and the voltage follows - all from the same solution.",
+      "caption": {
+        "text": "Every domain's value at the selected phase of the one steady solution: pressure, deflection, voltage, current, power. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "piezo-shot",
+      "action": "capture",
+      "description": "Electromechanical conversion",
+      "params": {
+        "name": "demo-o-6-conversion.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "load",
+      "action": "run",
+      "description": "Scene 7 - the electrical load: power against the resistor",
+      "params": {
+        "what": "harvester.analysis",
+        "device": "reh-1",
+        "analysis": "load-sweep"
+      },
+      "timeoutSeconds": 120,
+      "narration": "The resistor decides how much of the converted energy is delivered. Too small or too large a load delivers less.",
+      "caption": {
+        "text": "The load's power over a decade either side of the device's resistor, with the refined optimum and its validity. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "load-shot",
+      "action": "capture",
+      "description": "The electrical load",
+      "params": {
+        "name": "demo-o-7-load.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "ledger",
+      "action": "run",
+      "description": "Scene 8 - follow the energy: the steady state's chain and its checks",
+      "params": {
+        "what": "harvester.analysis",
+        "device": "reh-1",
+        "analysis": "harmonic"
+      },
+      "timeoutSeconds": 120,
+      "narration": "Follow the energy: the work of the sound at the opening, what is re-radiated, what the neck's air and the beam dissipate, and what reaches the load.",
+      "caption": {
+        "text": "Every stage's balance and every join between stages, each within its tolerance. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "ledger-check",
+      "action": "run",
+      "description": "The conservation diagnostics",
+      "params": {
+        "what": "harvester.check",
+        "device": "reh-1"
+      },
+      "timeoutSeconds": 120,
+      "narration": "The residual is what the numbers leave unexplained; it is checked against a stated tolerance before any result is shown as a design result.",
+      "caption": {
+        "text": "The conservation diagnostics: imbalance, missing pathways, double counting, units, stability. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "ledger-shot",
+      "action": "capture",
+      "description": "Follow the energy",
+      "params": {
+        "name": "demo-o-8-ledger.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "keep-baseline",
+      "action": "show",
+      "description": "Keep the conventional design as a revision before it is optimized",
+      "params": {
+        "panel": "energy-harvester",
+        "device": "reh-1",
+        "section": "Comparison",
+        "keepRevision": "REH-1 baseline, before optimization"
+      },
+      "timeoutSeconds": 60,
+      "caption": {
+        "text": "The conventional design kept as a revision with its provenance; the optimization changes the device, never the revision.",
+        "provenance": "explanatory"
+      },
+      "narration": "Before anything changes, the conventional design is kept as a revision, so the optimized device can be compared with it."
+    },
+    {
+      "id": "optimize-problem",
+      "action": "show",
+      "description": "Scene 9 - optimization: the load and the tuning",
+      "params": {
+        "panel": "energy-harvester",
+        "device": "reh-1",
+        "optimizationTemplate": true
+      },
+      "timeoutSeconds": 120,
+      "narration": "Now let the optimizer choose the load and the cavity's length, without leaving the model's validity.",
+      "caption": {
+        "text": "The problem: the most load power at the power resonance, the lumped model's validity a required constraint.",
+        "provenance": "explanatory"
+      }
+    },
+    {
+      "id": "optimize",
+      "action": "run",
+      "description": "The optimization run",
+      "params": {
+        "what": "optimization",
+        "problem": "harvester-load-and-tuning"
+      },
+      "timeoutSeconds": 600,
+      "caption": {
+        "text": "The optimization engine's run on the device's own parameters. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      },
+      "narration": "The optimization engine evaluates candidate designs with the same models, and rejects every one outside the lumped model's validity."
+    },
+    {
+      "id": "promote",
+      "action": "promote",
+      "description": "The best candidate becomes the device",
+      "params": {
+        "candidate": "best"
+      },
+      "timeoutSeconds": 60,
+      "caption": {
+        "text": "The best feasible candidate applied to the device as one undoable change. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "optimize-compare",
+      "action": "run",
+      "description": "The optimized design against the conventional one",
+      "params": {
+        "what": "harvester.compare",
+        "device": "reh-1",
+        "designs": [
+          "reh-1-r1"
+        ],
+        "startHz": 150.0,
+        "endHz": 320.0,
+        "points": 171
+      },
+      "timeoutSeconds": 120,
+      "narration": "The optimized design against the conventional one, under the same wave.",
+      "caption": {
+        "text": "The optimized and the baseline design compared at their own power resonances. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "optimize-shot",
+      "action": "capture",
+      "description": "Optimization",
+      "params": {
+        "name": "demo-o-9-optimization.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    },
+    {
+      "id": "study",
+      "action": "run",
+      "description": "Scene 10 - the engineering conclusion: the reference study and its report",
+      "params": {
+        "what": "harvester.study",
+        "points": 121,
+        "optimizationEvaluations": 40,
+        "robustSamples": 8,
+        "optimizationPoints": 41,
+        "revision": "reh-1-r1"
+      },
+      "timeoutSeconds": 600,
+      "narration": "The reference study repeats everything from the definition alone, with sensitivities, a robustness check and the measurement that would validate it. Its report goes into the run folder.",
+      "caption": {
+        "text": "The reference device's baseline and optimization study and its engineering report, written into the run folder with the device revision and the study run. Simulation-based: calculated by this run with reduced-order models; nothing measured.",
+        "provenance": "computed"
+      }
+    },
+    {
+      "id": "conclusion",
+      "action": "show",
+      "description": "Its status against experiment",
+      "params": {
+        "panel": "energy-harvester",
+        "section": "Validation",
+        "device": "reh-1"
+      },
+      "timeoutSeconds": 120,
+      "narration": "Every number here was calculated. Nothing has been measured, and the device is reported as unvalidated against experiment.",
+      "caption": {
+        "text": "The device's status against experiment: unvalidated. Every result in this demonstration is a simulation.",
+        "provenance": "explanatory"
+      }
+    },
+    {
+      "id": "conclusion-shot",
+      "action": "capture",
+      "description": "The conclusion",
+      "params": {
+        "name": "demo-o-10-conclusion.png",
+        "target": "window"
+      },
+      "timeoutSeconds": 60
+    }
+  ]
+}

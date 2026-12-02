@@ -1,6 +1,6 @@
 # The Resonant Energy Harvester (REH-1) — integrated wave-to-electrical conversion
 
-**Owner of:** `RES-REH-001..042`
+**Owner of:** `RES-REH-001..045`
 **Source:** REQ-CHAT-20261128-114 (Prompt 33, "Resonant Energy Harvester"; its stages are REQ-CHAT-20261128-115..122, which extend this document)
 **Refines:** `electric_bell.md` (the source, the layered cantilever, the transducer, the load network and the ledger are its stages, RES-BELL-002..015, -024..028), `energy_conversion.md` RES-CONV-001 (stages and ledgers), `adaptive_systems.md` RES-ADS-023 (REH-1A's baseline), `resonance.md` RES-RSN-006 (the Helmholtz resonator)
 **Decisions:** ADR-000276
@@ -851,3 +851,94 @@ Synthetic or simulated data never make a device validated against experiment.
 The workspace's Validation section shows the status and the records.
 *Verification:* as RES-REH-040, and
 `EnergyHarvesterPanelTest.TheValidationSectionShowsTheStatusAgainstExperiment`.
+
+## The reference study, the report and Demo O (stage 8; REQ-CHAT-20261128-121)
+
+### RES-REH-043 — The REH-1 reference study
+
+`runHarvesterStudy` (`coupling/HarvesterStudy`) runs *REH-1: Resonant Acoustic
+Energy Harvester - Baseline and Optimization Study* from the device's
+definition alone. It needs no project, so it runs from a clean application
+state. Its parts:
+1. the acoustic environment;
+2. the conventional resonator (the Helmholtz collector and its cantilever);
+3. the piezoelectric transducer;
+4. the load (1 to 4 with every value's basis);
+5. the complete ledger and the conservation diagnostics at the power
+   resonance;
+6. the frequency-response sweep;
+7. a material architecture comparison (homogeneous, graded, lattice
+   substrate);
+8. an engineered-propagation comparison (the bare face, a quarter-wave
+   channel, a locally resonant channel, REH-1);
+9. an optimization run of the load, the collector's cavity and neck, and the
+   cantilever's length and transducer thickness, by the optimization engine.
+   The optimum is verified by a direct load sweep (a separate code path),
+   placed against the lumped model's validity, and compared with the baseline;
+10. local sensitivities at the baseline and at the optimum, and the optimum's
+    robustness over Latin-hypercube samples of stated tolerances;
+11. a validation-ready measurement configuration: the laboratory model, the
+    sensors with the outputs they compare with, the excitation, the range,
+    the parameters to calibrate, the data roles, and the status
+    (unvalidated);
+12. the report (RES-REH-044).
+
+The run's id is a fingerprint of the definition and the options. The same
+inputs give the same id and the same numbers.
+*Verification:* `HarvesterStudy.TheReferenceStudyRunsAndIsReproducible`.
+
+### RES-REH-044 — The engineering report and the exports
+
+`harvesterStudyReport` writes the report in markdown or HTML. Its sections:
+- device; geometry and material architecture;
+- acoustic environment; the mechanical, piezoelectric and electrical models;
+- solver configuration and fidelity; assumptions and exclusions;
+- frequency response; electrical output and energy accounting;
+- the two comparisons; optimization; sensitivity and uncertainty;
+- validation status; limitations.
+
+It separates calculated results, assumptions and observations, of which there
+are none.
+
+`harvesterStudyExport` gives the sweep, the comparisons and the ledger as
+CSV, and the study as JSON. Every export names the device, its revision and
+the study run.
+
+The operation `reference-study` (`EnergyHarvesterService`) returns the study,
+both reports and the exports.
+*Verification:* `HarvesterStudy.TheReportAndTheExportsNameTheRevisionAndTheRun`.
+
+### RES-REH-045 — Demo O, the Resonant Energy Harvester
+
+Demo Studio's demonstration `demo-o-energy-harvester` tells the story in ten
+scenes on the Energy Harvester workspace:
+1. the energy source;
+2. the conventional resonator;
+3. engineered propagation;
+4. architected matter;
+5. mechanical resonance;
+6. electromechanical conversion at a chosen instant;
+7. the load;
+8. the energy followed with its checks;
+9. an optimization, its best candidate applied and compared with the kept
+   baseline;
+10. the reference study's report, and the status against experiment.
+
+It runs on the example `examples/conversion/energy-harvester.resonant`, which
+holds REH-1, its bare face, the quarter-wave channel and the graded substrate.
+
+Every number is computed in the run:
+- the demonstration's steps (`run` with `what: harvester.analysis`,
+  `harvester.scene`, `harvester.compare`, `harvester.check`,
+  `harvester.study`; `show` with `panel: energy-harvester`, which also keeps
+  a revision and adds the optimization problem, steps that calculate
+  nothing) operate the workspace;
+- an unverified steady state, a failed conservation check or a missing
+  result fails its step;
+- no number is written into a caption or the narration.
+
+The captions say "simulation-based". The study's report and exports go into
+the run folder with their SHA-256 in the run manifest, with Demo Studio's
+deterministic execution, timeline, captures and video.
+*Verification:* `EnergyHarvesterDemoTest.DemoORunsFromACleanStateAndWritesItsReport`,
+`DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`.

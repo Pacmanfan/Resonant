@@ -234,6 +234,7 @@ private:
     resonant::Status doCamera(const nlohmann::json& p);
     resonant::Status doVisualization(const nlohmann::json& p);
     resonant::Status doShow(const nlohmann::json& p);
+    resonant::Result<nlohmann::json> runHarvester(const std::string& what, const nlohmann::json& p);
     resonant::Status doCapture(const nlohmann::json& p, const resonant::demo::DemoStep& step, nlohmann::json& result);
     resonant::Status doProjectAction(const nlohmann::json& p, nlohmann::json& result);
     resonant::Status doPromote(const nlohmann::json& p, nlohmann::json& result);

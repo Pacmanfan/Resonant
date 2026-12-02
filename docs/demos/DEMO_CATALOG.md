@@ -26,6 +26,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | `examples/adaptive/ars-1.resonant` | 22 | 8 |
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
+| O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
 
 ## A. Resonant overview
 
@@ -159,3 +160,12 @@ From a static duct to a structure that reconfigures, in ten scenes on the Progra
 - **Calculated:** The plane-wave network of each configuration, a periodic cell's Bloch dispersion, the transitions (rigid-body motion of the gates with the drives' limits; the covers' stated switching), their energy ledgers, the closed gate plates' frame model and the frame's mount transient, PWS-1's reference study.
 - **Assumptions:** Plane waves below the first cross mode, lumped resonators, a gate's opening as an orifice of equal area; the covers are switch characteristics (their motion is not simulated); illustrative dimensions and actuators; nothing measured, not experimentally validated.
 - **Measured in a run:** nothing is measured; the reference study is written into the run folder.
+
+## O. The Resonant Energy Harvester
+
+From incident sound to useful electrical power in ten scenes on the Energy Harvester workspace: the energy source and its available power, the Helmholtz resonator coupled with its cantilever, a quarter-wave channel and the bare face compared under one wave, a graded substrate, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed with its conservation checks, an optimization of the load, the collector and the cantilever against the kept baseline, and the reference study's engineering report. Every number is computed in the run; no caption or narration states one. Simulation-based: nothing measured, and the device is reported as unvalidated against experiment. Details and limitations: `docs/demos/ENERGY_HARVESTER_DEMO.md`, `docs/physics/REH_1_REFERENCE_STUDY.md`.
+
+- **Problem:** Show how much of a loud sound a small resonant device can turn into electrical power, where the rest goes, and how design changes the answer.
+- **Calculated:** The incident field and the available power, the coupled steady states and frequency responses, the scenes of every domain from one solution, the comparisons with their gain factors, the load sweep, the conservation diagnostics, an optimization and the reference study.
+- **Assumptions:** An illustrative design with handbook constants, a prescribed incident wave, reduced-order models (the lumped collector, the cantilever's first mode, linear piezoelectricity); nothing measured.
+- **Measured in a run:** nothing is measured; the reference study's report (markdown and HTML), its CSV exports and its JSON are written into the run folder, each naming the device revision and the study run.

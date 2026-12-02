@@ -158,7 +158,8 @@ TEST_F(EnergyHarvesterPanelTest, TheValidationSectionShowsTheStatusAgainstExperi
     // The example's device has no laboratory record: it is unvalidated against experiment, and the section says so.
     ASSERT_TRUE(window_->openProjectFile(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/energy-harvester.resonant"))));
     QTest::qWait(20);
-    ASSERT_EQ(panel().deviceCount(), 1);
+    ASSERT_GE(panel().deviceCount(), 1);
+    ASSERT_TRUE(panel().selectDevice(QStringLiteral("reh-1")));
     EXPECT_EQ(panel().experimentStatus(), "Against experiment: unvalidated against experiment");
     EXPECT_EQ(panel().rows("lab"), 0);
 }

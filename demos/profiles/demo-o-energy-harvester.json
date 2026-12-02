@@ -1,0 +1,52 @@
+{
+  "format": "resonant.demo-profile",
+  "version": 1,
+  "id": "demo-o-energy-harvester",
+  "name": "O. The Resonant Energy Harvester",
+  "description": "From incident sound to useful electrical power: REH-1's energy source, its conventional Helmholtz resonator and cantilever, an engineered channel and an architected substrate compared under one wave, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed stage by stage, an optimization of the load and the tuning, and the reference study's engineering report - every number computed in the run, nothing measured.",
+  "audience": "engineers and scientists: the flagship acoustic energy-harvesting demonstration",
+  "domain": "cross-domain",
+  "status": "available",
+  "project": "examples/conversion/energy-harvester.resonant",
+  "workspace": "energy-harvester",
+  "requires": [],
+  "data": [],
+  "sequence": "demos/sequences/demo-o-energy-harvester.json",
+  "expected": [
+    "the incident wave's level, intensity and available power, calculated from the definition",
+    "the coupled device's power peaks and coupled modes; the sound in front of the wall and the device in a cutaway",
+    "the quarter-wave channel, the Helmholtz resonator and the bare face compared under one wave with the gain's factors",
+    "the graded substrate's sublayers and its changed response against the homogeneous one",
+    "the state of every domain at a chosen instant of the cycle",
+    "the load sweep with its optimum; the chain's balances and the conservation diagnostics within their tolerances",
+    "an optimization of the load and the cavity's length, its best candidate applied, compared with the kept baseline",
+    "the reference study's report, its CSV exports and its JSON in the run folder, each naming the device revision and the study run",
+    "the device reported as unvalidated against experiment"
+  ],
+  "camera": {},
+  "visualization": {},
+  "screenshots": [],
+  "notes": "demos/presenter_notes/demo-o-energy-harvester.md",
+  "durationMinutes": 5.0,
+  "completion": [
+    "every step done",
+    "every steady state verified and every conservation check passed",
+    "the optimum applied and compared with the baseline",
+    "the study's report and exports in the run folder with their SHA-256 in the manifest"
+  ],
+  "limitations": [
+    "REH-1 is an illustrative design with handbook constants; the demonstration is simulation-based and nothing is measured",
+    "reduced-order models: the lumped Helmholtz collector, the cantilever's first bending mode, linear piezoelectricity; the incident wave is prescribed",
+    "the channel is a plane-wave two-port; the graded substrate is homogenized by sublayers"
+  ],
+  "remaining": [],
+  "story": {
+    "problem": "Show how much of a loud sound a small resonant device can turn into electrical power, where the rest goes, and how design changes the answer.",
+    "configure": "REH-1: a plane wave at normal incidence on a rigid wall; a Helmholtz resonator in the wall with a brass and PZT-5A cantilever in its cavity's back wall, wired to a resistor; and the same cantilever behind a quarter-wave channel, flush in the wall, and on a graded substrate.",
+    "calculate": "The incident field and the available power, the coupled steady states and frequency responses, the scenes of every domain from one solution, the comparisons with their gain factors, the load sweep, the conservation diagnostics, an optimization and the reference study.",
+    "meaning": "A tuned collector multiplies the power a cantilever draws from sound; most of what it absorbs is still lost to damping and re-radiation, and the comparison says at which stage each gain or loss arises.",
+    "inspect": "Move through the nine sections of the workspace, change the style, pick an instant, compare the designs, and read the report.",
+    "value": "The same workspace, models and checks apply to any harvester the user defines: the demonstration is an ordinary project.",
+    "assumptions": "Illustrative design, handbook constants, a prescribed incident wave, reduced-order models; simulation-based, nothing measured."
+  }
+}
