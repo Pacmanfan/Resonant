@@ -220,7 +220,7 @@ milestones below.)
 | Shells, multi-member frames, trusses, layered and composite structures | Missing | |
 | Mesh generation for arbitrary geometry; Gmsh | Missing | structured meshes only |
 | Static analysis with stresses | Tested | beam, plate, solid; refuses structures that are not held |
-| Modal analysis: frequencies, shapes, effective mass, residuals | Tested | dense and shift-invert Lanczos |
+| Modal analysis: frequencies, shapes, effective mass, residuals | Tested | dense and shift-invert Lanczos; deflated restarts return every member of a degenerate cluster within the count (rigid-body modes, symmetric pairs; REQ-CHAT-20261130-021), at the cost of at least one more Lanczos run per solve |
 | Harmonic analysis: direct and modal superposition, Rayleigh / loss factor / modal damping | Tested | |
 | Transient analysis: Newmark, actuator signals and delays, sensors, snapshots, energy | Tested | stress and strain histories not recorded |
 | Actuator, sensor, vibration-target objects; property editor; markers | Tested | prescribed displacement / velocity and physical actuator response models: Missing |
