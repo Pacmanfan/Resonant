@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-030",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:13-05:00",
+  "created_utc": "2026-11-28T16:34:13+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XVIII \u2014 DEMO STUDIO INTEGRATION\n\nThe existing Demo Studio is operational and tested.\n\nDo not rebuild it.\n\nExtend it to use the new visualization engine.\n\nEnsure demonstrations can:\n\n- Select visualization layers.\n- Change rendering techniques.\n- Animate fields.\n- Control camera movements.\n- Synchronize plots and 3D views.\n- Display field probes.\n- Transition between visualization configurations.\n- Save presentation states.\n- Restore previous states.\n- Capture deterministic screenshots.\n\nAudit all eight existing demos, A\u2013H.\n\nPreserve their functionality.\n\nIdentify which new visualization techniques materially improve each existing demonstration.\n\nPrepare the foundation for new demos:\n\n- Electric Bell.\n- Energy-Focusing Metamaterial.\n- Architected Matter.\n- Experimental Calibration and Validation.\n- Energy Accounting.\n- Resonant Pendulum.\n\nDo not fabricate missing physics to complete these demos.",
+  "file": "requests/inbox/2026-11-28-part-xviii-demo-studio-integra-req-chat-20261128-030.md",
+  "attachments": [],
+  "context": "Step 19 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Demo Studio integration. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "a311f2bd20c06939a1dd4ccb3f6ca01925edf36a029706db85305714ed49547a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: INTEGRATION",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "INTEGRATION",
+        "strength": "strong",
+        "note": "",
+        "sentence": "DEMO STUDIO INTEGRATION"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend it to use the new visualization engine."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000191"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:47:08.737909+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000191",
+        "at": "2026-12-02T17:47:07.793341+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8a45ad324c5693fea90a54811f6d2dfa776dd11a03ef881c67425890d58c6ea7",
+        "test_runs": [
+          "20261202T124513-186710"
+        ]
+      }
+    ]
+  }
+}
