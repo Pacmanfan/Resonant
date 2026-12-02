@@ -1,11 +1,12 @@
 # WORK-000171: Grains on a vibrating plate: Chladni patterns from the computed deflection
 
-**Status:** active
+**Status:** completed
 **Type:** FEATURE
 **Request:** requests/processing/2026-11-30-grains-on-a-vibrating-plate-pr-req-chat-20261130-010.md
 **Requirements:** RES-VMF-015, RES-VMF-016, RES-VMF-017, RES-VMF-018, RES-VMF-019
 **Decision:** ADR-000293
-**Evidence:** pending
+**Evidence:** VER-000174
+**Test-Run:** 20261202T113744-3694662, 20261202T112345-3537188
 
 ## Scope
 
@@ -26,8 +27,9 @@ Prompt 40 stage 2b (REQ-CHAT-20261130-010, part of REQ-CHAT-20261129-004): Chlad
 
 ## Traceability
 
-REQ-CHAT-20261130-010 -> RES-VMF-015, RES-VMF-016, RES-VMF-017, RES-VMF-018, RES-VMF-019 -> WORK-000171 -> evidence (pending)
+REQ-CHAT-20261130-010 -> RES-VMF-015, RES-VMF-016, RES-VMF-017, RES-VMF-018, RES-VMF-019 -> WORK-000171 -> VER-000174
 
 ## Transitions
 
 - 2026-12-01T00:05:12.232662+00:00 created in active by agent-dev-20261130145216-3b60d4
+- 2026-12-02T16:40:12.146535+00:00 active -> completed by agent-dev-20261130145216-3b60d4
