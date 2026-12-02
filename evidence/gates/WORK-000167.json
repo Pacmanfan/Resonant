@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000167",
+ "runs": [
+  {
+   "at": "2026-12-02T17:56:01.179415+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000167",
+   "request": "2026-11-28-part-xi-experimental-material--req-chat-20261128-108.md",
+   "request_id": "REQ-CHAT-20261128-108",
+   "request_fingerprint": "a5553d02216073a502423e67f3793872b7a18425d6dc2b95b34fa946f2a01ba5",
+   "request_code_paths": [
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/MatterCharacterization.cpp",
+    "src/core/coupling/MatterCharacterization.h",
+    "src/core/laboratory/Laboratory.cpp",
+    "src/core/laboratory/Laboratory.h",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_matter_characterization.cpp",
+    "tests/core/test_matter_services.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261202T125402-252353"
+   ],
+   "evidence": [
+    "VER-000186"
+   ],
+   "head": "0b52250550b6df92311d13ecff74fdfa73797b5a",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "25 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

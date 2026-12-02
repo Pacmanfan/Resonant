@@ -1,0 +1,153 @@
+{
+  "request_id": "REQ-CHAT-20261128-107",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:56-05:00",
+  "created_utc": "2026-11-28T16:51:56+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART X \u2014 ATOMISTIC AND MULTISCALE INTEGRATION\n\nAdvance the multiscale architecture established in earlier milestones.\n\nThe purpose is to connect material behavior at smaller scales with continuum-scale engineering models.\n\n## 10.1 Integration architecture\n\nInspect existing atomistic integration foundations and available engine integrations.\n\nConsider suitable external engines such as:\n\n- LAMMPS.\n- GROMACS where its physical scope is appropriate.\n- Other scientifically justified molecular or atomistic tools.\n\nDo not assume that all engines can calculate all material properties.\n\n## 10.2 Engine adapters\n\nDefine a common adapter interface for:\n\n- Input generation.\n- Material and structure definition.\n- Simulation configuration.\n- Execution.\n- Progress reporting.\n- Result retrieval.\n- Unit conversion.\n- Provenance.\n- Failure reporting.\n\nExternal tools must remain optional dependencies.\n\nDo not make the core Resonant application depend on an installed atomistic engine.\n\n## 10.3 Property extraction\n\nWhere scientifically supported, extract useful quantities such as:\n\n- Elastic response.\n- Thermal transport.\n- Diffusion.\n- Structure information.\n- Temperature-dependent behavior.\n- Relevant constitutive parameters.\n\nRecord the method used to derive each quantity.\n\n## 10.4 Scale bridging\n\nSupport a documented workflow:\n\n1. Define an atomistic or molecular model.\n2. Execute the external calculation.\n3. Validate its convergence and physical scope.\n4. Extract relevant properties.\n5. Estimate uncertainty.\n6. Convert units.\n7. Create a derived material revision.\n8. Use the result in a continuum model.\n\nDo not invent atomistic results if an external engine is unavailable.\n\nDo not treat an empirical force field as a universally valid representation of a material.\n\n## 10.5 Provenance and uncertainty\n\nPreserve:\n\n- Engine name and version.\n- Potential or force-field identifier.\n- Input files.\n- Simulation settings.\n- Boundary conditions.\n- Temperature.\n- Sampling information.\n- Convergence information.\n- Extracted-property methodology.\n- Uncertainty.\n\nClearly identify whether a property is measured, simulated, fitted, or estimated.",
+  "file": "requests/inbox/2026-11-28-part-x-atomistic-and-multiscal-req-chat-20261128-107.md",
+  "attachments": [],
+  "context": "Step 14 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Atomistic adapter and property-transfer improvements. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "57a07b1b45968086b118dfb3d87a48873c151caf4c30d2ee5dd0c4c424088a9a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Advance, INTEGRATION, milestones",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "INTEGRATION",
+        "strength": "strong",
+        "note": "",
+        "sentence": "ATOMISTIC AND MULTISCALE INTEGRATION"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Advance",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advance the multiscale architecture established in earlier milestones."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestones",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Advance the multiscale architecture established in earlier milestones."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect existing atomistic integration foundations and available engine integrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrations",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect existing atomistic integration foundations and available engine integrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support a documented workflow:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a derived material revision."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 10,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000166"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:55:26.603922+00:00",
+    "by": "agent-dev-20261128213103-dd8d61",
+    "gates": [
+      {
+        "work": "WORK-000166",
+        "at": "2026-12-02T17:55:20.332905+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "68c4aefa53979811808220b311416704f8edf932d3ce6a47ddbb05da46dc5e44",
+        "test_runs": [
+          "20261202T124309-168504"
+        ]
+      }
+    ]
+  }
+}

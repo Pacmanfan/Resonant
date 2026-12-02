@@ -375,4 +375,41 @@ Result<FieldComparison> compareFields(const std::vector<std::array<double, 3>>& 
     return c;
 }
 
+json Repeatability::toJson() const
+{
+    json j{{"count", count}, {"mean", mean}, {"standardDeviation", standardDeviation}, {"standardOfMean", standardOfMean},
+           {"minimum", minimum}, {"maximum", maximum}, {"unit", unit}};
+    if (relative)
+        j["relative"] = *relative;
+    return j;
+}
+
+Result<Repeatability> repeatability(const std::vector<double>& values, const std::string& unit)
+{
+    using R = Result<Repeatability>;
+    if (values.size() < 2)
+        return R::failure("repeatability needs at least two repeated measurements; " + std::to_string(values.size()) + " given");
+    Repeatability r;
+    r.count = values.size();
+    r.unit = unit;
+    r.minimum = r.maximum = values.front();
+    double sum = 0.0;
+    for (double v : values) {
+        if (!std::isfinite(v))
+            return R::failure("a repeated measurement is not finite");
+        sum += v;
+        r.minimum = std::min(r.minimum, v);
+        r.maximum = std::max(r.maximum, v);
+    }
+    r.mean = sum / static_cast<double>(r.count);
+    double squares = 0.0;
+    for (double v : values)
+        squares += (v - r.mean) * (v - r.mean);
+    r.standardDeviation = std::sqrt(squares / static_cast<double>(r.count - 1));
+    r.standardOfMean = r.standardDeviation / std::sqrt(static_cast<double>(r.count));
+    if (r.mean != 0.0)
+        r.relative = r.standardDeviation / std::abs(r.mean);
+    return r;
+}
+
 }  // namespace resonant::laboratory

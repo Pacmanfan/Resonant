@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-175",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:52-05:00",
+  "created_utc": "2026-11-28T17:47:52+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 4. Distributed sensing and local state estimation\n\nA cooperative system needs to understand its own state.\n\nImplement a reusable local sensing and state-estimation architecture.\n\nSupport:\n- Local pressure and acoustic measurements.\n- Displacement and acceleration.\n- Strain and stress measurements where available.\n- Temperature.\n- Electrical voltage and current.\n- Resonant frequency estimates.\n- Phase and amplitude measurements.\n- Material-state estimates.\n- Actuator position and status.\n- Node health and operating conditions.\n\nSensors must have realistic measurement characteristics.\n\nRepresent:\n- Sampling rate.\n- Measurement bandwidth.\n- Noise.\n- Resolution.\n- Bias.\n- Calibration.\n- Drift.\n- Latency.\n- Saturation.\n- Dropout and failure.\n- Uncertainty.\n\nSeparate true physical state from measured state and estimated state.\n\nA node must not have perfect knowledge of the entire network unless that information is actually available through a modeled communication or measurement process.\n\nWhere supported, integrate existing state-estimation techniques:\n- Kalman filtering.\n- Extended Kalman filtering.\n- Unscented Kalman filtering.\n- Other suitable estimation methods.\n\nDo not add an algorithm merely to expand a feature list. Each estimator must have a clearly defined state model, observation model, assumptions, and validation.\n\nAllow local estimates to be compared against the actual simulated state so estimation error can be measured.\n\n# 5. Distributed control and cooperative decision-making\n\nBuild a reusable architecture for local and network-level control.\n\nA distributed physical system should not require every decision to originate from a central controller.\n\nSupport several coordination architectures.\n\n**Centralized**\n- A central controller observes the network and issues commands.\n- Local nodes execute assigned actions.\n- Centralized coordination provides a useful baseline.\n\n**Hierarchical**\n- Local controllers manage individual nodes.\n- Regional controllers coordinate groups of nodes.\n- A supervisory controller manages system-wide objectives.\n\n**Decentralized**\n- Each node makes decisions using local measurements and permitted messages from neighboring nodes.\n- Nodes coordinate without relying on a continuously available central controller.\n\n**Hybrid**\n- Local autonomy operates continuously.\n- Higher-level coordination provides objectives and constraints.\n- A supervisory controller can intervene when necessary.\n\nThese must be actual execution models with different information and control dependencies, not merely different labels in a UI.\n\n## 5.1 Local control policies\n\nEach node should be able to operate using a defined local policy.\n\nExamples:\n- Maintain a target resonance.\n- Maximize local transmission within a frequency band.\n- Minimize reflection.\n- Maintain a desired phase relationship.\n- Reduce unwanted vibration.\n- Maintain a material state within operating limits.\n- Route energy toward a designated interface.\n- Suppress a local unwanted response.\n- Maintain a specified temperature or electrical condition.\n\nPolicies must declare:\n- Required measurements.\n- Required estimated state.\n- Available actuators.\n- Objective function.\n- Constraints.\n- Update rate.\n- Control law.\n- Communication dependencies.\n- Failure behavior.\n\nIntegrate the existing adaptive-control infrastructure rather than building an unrelated control framework.\n\n## 5.2 Cooperative objectives\n\nCreate system-level objectives that can be distributed across nodes.\n\nExamples:\n- Focus energy at a shared target.\n- Improve transmission along a selected route.\n- Suppress energy in a protected region.\n- Maintain a specified field distribution.\n- Maximize useful energy capture across multiple harvesting nodes.\n- Reduce unwanted resonant coupling.\n- Maintain a target frequency response.\n- Reconfigure a network to accommodate a changing environment.\n\nA cooperative objective must be measurable.\n\nFor example, an acoustic focusing objective might include:\n- Target-region pressure or intensity.\n- Focal-region size.\n- Sidelobe levels.\n- Unwanted-region exposure.\n- Energy delivered to the target.\n- Energy dissipated.\n- Control energy consumed.\n\nDo not treat an abstract optimization score as proof of physical performance.\n\n# 6. Physical communication and wave-mediated coordination\n\nThis is a particularly important capability.\n\nExplore the possibility of nodes communicating through the physical wave fields they already generate and receive.\n\nExamples include:\n- Acoustic signaling between nodes.\n- Mechanical vibration as a communication channel.\n- Resonant frequency signatures.\n- Phase-coded signals.\n- Amplitude-coded signals.\n- Frequency-selective signaling.\n- Modulated waveforms.\n- Physical responses that encode local state.\n\nBuild a reusable communication-channel abstraction that can model:\n\n- Signal generation.\n- Encoding.\n- Propagation.\n- Channel attenuation.\n- Interference.\n- Noise.\n- Delay.\n- Bandwidth.\n- Signal detection.\n- Decoding.\n- Error rate.\n- Communication energy.\n\nDistinguish physical communication from digital communication.\n\nA digital controller message can be used as a reference channel, but it must not be represented as a physical acoustic or mechanical communication mechanism.\n\nWhere a node uses the physical environment to communicate, the simulation must account for the actual wave channel.\n\nDo not claim that a system has developed emergent physical communication merely because two nodes exchange ordinary software messages.\n\n## 6.1 Communication protocols\n\nImplement a small set of reusable message types:\n\n- Measurement.\n- State estimate.\n- Synchronization.\n- Objective update.\n- Control proposal.\n- Configuration update.\n- Health status.\n- Fault notification.\n- Acknowledgment.\n\nSupport:\n- Message timestamps.\n- Sequence identifiers.\n- Expiration.\n- Delivery failure.\n- Duplicate handling.\n- Latency.\n- Packet loss where appropriate.\n- Stale information detection.\n\nKeep protocol design independent from the physical channel implementation.\n\nThis will allow the same distributed system to be studied using digital, acoustic, mechanical, or hybrid communication.\n\n# 7. Synchronization, timing, and coordination stability\n\nDistributed physical systems are sensitive to timing.\n\nImplement a reusable synchronization model.\n\nRepresent:\n- Local clocks.\n- Clock offset.\n- Clock drift.\n- Synchronization uncertainty.\n- Update intervals.\n- Communication latency.\n- Actuator response time.\n- Sensor acquisition time.\n- Physical propagation delay.\n\nSupport synchronized and asynchronous operation.\n\nInvestigate the consequences of imperfect synchronization for:\n- Cooperative focusing.\n- Phase-controlled interference.\n- Coupled resonator operation.\n- Distributed filtering.\n- Adaptive control.\n- Physical communication.\n\nFor phase-sensitive acoustic cooperation, calculate the effect of timing error on phase alignment.\n\nDo not assume ideal global time unless the simulation explicitly configures it.\n\n## 7.1 Network stability\n\nInvestigate stability at both local and network levels.\n\nSupport analysis of:\n- Local controller stability.\n- Coupled-system stability.\n- Synchronization stability.\n- Delayed feedback.\n- Oscillatory coordination.\n- Loss of communication.\n- Control saturation.\n- Unstable configuration transitions.\n\nWhere mathematical assumptions permit, use eigenvalue analysis, linearized models, or appropriate stability criteria.\n\nFor nonlinear systems, distinguish local stability results from global claims.\n\nThe application must identify cases where stability has not been established.\n\n# 12. Distributed physical intelligence and learning\n\nEstablish an architecture that can accommodate more sophisticated adaptive behavior without prematurely introducing unsupported artificial intelligence claims.\n\nSupport a progression of control sophistication:\n\n1. Fixed local control rules.\n2. State-dependent local control.\n3. Cooperative rule-based coordination.\n4. Model-based predictive control.\n5. Optimization-driven adaptation.\n6. Learning-based policies where suitable training and validation data exist.\n\nEvery policy must declare:\n- Inputs.\n- Outputs.\n- State dependencies.\n- Training or calibration requirements.\n- Operating envelope.\n- Constraints.\n- Failure behavior.\n- Validation status.\n\nWhere learning-based approaches are introduced, compare them against deterministic baselines.\n\nDo not use a black-box policy when a validated physical or mathematical model is sufficient.\n\nDo not call a network intelligent simply because it contains an AI component.\n\nThe scientific contribution is the interaction of physical systems, local state, communication, and coordinated behavior.",
+  "file": "requests/inbox/2026-11-28-4-distributed-sensing-and-loca-req-chat-20261128-175.md",
+  "attachments": [],
+  "context": "Stage 3 of 8 of Prompt 38 (REQ-CHAT-20261128-173, distributed physical intelligence and cooperative wave systems): Local sensing, estimation, distributed control, communication and synchronization. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "95aefc61f17f959a39e4ab96b004f26ccd8bad90f666e9eb7ecc9b23765efa84",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: understand)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "understand",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A cooperative system needs to understand its own state."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable local sensing and state-estimation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable local sensing and state-estimation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where supported, integrate existing state-estimation techniques:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not add an algorithm merely to expand a feature list."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not add an algorithm merely to expand a feature list."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow local estimates to be compared against the actual simulated state so estimation error can be measured."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reusable architecture for local and network-level control."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reusable architecture for local and network-level control."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support several coordination architectures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provides",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Centralized coordination provides a useful baseline."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A supervisory controller manages system-wide objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "provides",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Higher-level coordination provides objectives and constraints."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Higher-level coordination provides objectives and constraints."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each node should be able to operate using a defined local policy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective function."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the existing adaptive-control infrastructure rather than building an unrelated control framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the existing adaptive-control infrastructure rather than building an unrelated control framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create system-level objectives that can be distributed across nodes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create system-level objectives that can be distributed across nodes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A cooperative objective must be measurable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "For example, an acoustic focusing objective might include:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is a particularly important capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reusable communication-channel abstraction that can model:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build a reusable communication-channel abstraction that can model:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a small set of reusable message types:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a small set of reusable message types:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective update."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This will allow the same distributed system to be studied using digital, acoustic, mechanical, or hybrid communication."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable synchronization model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable synchronization model."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Communication latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support synchronized and asynchronous operation."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Investigate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Investigate the consequences of imperfect synchronization for:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Investigate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Investigate stability at both local and network levels."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support analysis of:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 36
+      },
+      "BUG": {
+        "head": 0,
+        "body": 7
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 4
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 53,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000175"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:09:46.461658+00:00",
+    "by": "agent-dev-20261129232431-8704f6",
+    "gates": [
+      {
+        "work": "WORK-000175",
+        "at": "2026-12-02T17:09:37.195623+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d95227c4e4e1a3e968910495c2578838e4ee1c305fc656dc7adbf54cb2bddb53",
+        "test_runs": [
+          "20261202T114533-3781997"
+        ]
+      }
+    ]
+  }
+}

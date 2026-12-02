@@ -1,0 +1,36 @@
+{
+ "work": "WORK-000168",
+ "runs": [
+  {
+   "at": "2026-12-02T17:56:37.058440+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000168",
+   "request": "2026-11-28-11-4-calibration-calibrate-sup-req-chat-20261128-109.md",
+   "request_id": "REQ-CHAT-20261128-109",
+   "request_fingerprint": "c8a48bffa81e91ac02ce42365dcb58e5d47929aab1b6411c35be34bb5197c7c5",
+   "request_code_paths": [
+    "src/core/coupling/MatterCharacterization.cpp",
+    "src/core/coupling/MatterCharacterization.h",
+    "src/core/laboratory/Validation.cpp",
+    "src/core/laboratory/Validation.h",
+    "src/core/services/LaboratoryServices.cpp",
+    "src/core/services/MatterServices.cpp",
+    "tests/core/test_matter_calibration.cpp"
+   ],
+   "test_runs": [
+    "20261202T125414-254577"
+   ],
+   "evidence": [
+    "VER-000187"
+   ],
+   "head": "3dfe1e37cb28b1a20cdb6e18fee88988f03e96a1",
+   "agent_id": "agent-dev-20261128213103-dd8d61",
+   "fails": [],
+   "warns": [
+    "16 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

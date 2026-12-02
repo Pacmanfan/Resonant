@@ -107,6 +107,107 @@ std::vector<std::string> Study::datasetsWith(DatasetRole role) const
     return out;
 }
 
+const std::vector<std::string>& calibrationStatuses()
+{
+    static const std::vector<std::string> k = {"calibrated", "uncalibrated", "expired", "unknown"};
+    return k;
+}
+
+std::vector<std::string> Specimen::notStated() const
+{
+    std::vector<std::string> out;
+    auto need = [&](bool stated, const char* what) {
+        if (!stated)
+            out.push_back(what);
+    };
+    need(!materialRevision.empty(), "material revision");
+    need(!geometryRevision.empty(), "geometry revision");
+    need(!process.empty(), "manufacturing process");
+    need(!buildOrientation.empty(), "build orientation");
+    need(!method.empty(), "measurement method");
+    need(!instrument.empty(), "instrument");
+    need(!environment.empty(), "environmental conditions");
+    need(temperature.has_value(), "temperature");
+    need(frequency.has_value(), "frequency");
+    need(!loading.empty(), "loading conditions");
+    need(calibrationStatus != "unknown", "calibration status");
+    need(!uncertainty.empty(), "measurement uncertainty");
+    return out;
+}
+
+Status Specimen::validate() const
+{
+    if (id.empty())
+        return Status::failure("a specimen needs an identifier");
+    if (std::find(calibrationStatuses().begin(), calibrationStatuses().end(), calibrationStatus) == calibrationStatuses().end())
+        return Status::failure("the calibration status is calibrated, uncalibrated, expired or unknown, not '" + calibrationStatus + "'");
+    if (temperature && !(*temperature > 0.0))
+        return Status::failure("the specimen's temperature is absolute (K) and positive");
+    if (frequency && !(*frequency >= 0.0))
+        return Status::failure("the specimen's frequency is not negative");
+    if (!uncertainty.is_object() || !environment.is_object())
+        return Status::failure("a specimen's uncertainty and environment are objects");
+    for (const auto& [quantity, u] : uncertainty.items())
+        if (!u.is_object() || !u.contains("standard") || !u["standard"].is_number() || u["standard"].get<double>() < 0.0)
+            return Status::failure("the uncertainty of '" + quantity + "' states a standard uncertainty that is not negative");
+    return Status::success();
+}
+
+json Specimen::toJson() const
+{
+    json j{{"id", id}, {"calibrationStatus", calibrationStatus}};
+    auto put = [&](const char* key, const std::string& v) {
+        if (!v.empty())
+            j[key] = v;
+    };
+    put("materialRevision", materialRevision);
+    put("geometryRevision", geometryRevision);
+    put("process", process);
+    put("buildOrientation", buildOrientation);
+    put("method", method);
+    put("instrument", instrument);
+    put("calibrationReference", calibrationReference);
+    put("loading", loading);
+    put("note", note);
+    if (temperature)
+        j["temperature"] = *temperature;
+    if (frequency)
+        j["frequency"] = *frequency;
+    if (!environment.empty())
+        j["environment"] = environment;
+    if (!uncertainty.empty())
+        j["uncertainty"] = uncertainty;
+    return j;
+}
+
+Result<Specimen> Specimen::fromJson(const json& j)
+{
+    using R = Result<Specimen>;
+    if (!j.is_object())
+        return R::failure("a specimen record is an object");
+    Specimen s;
+    s.id = j.value("id", std::string());
+    s.materialRevision = j.value("materialRevision", std::string());
+    s.geometryRevision = j.value("geometryRevision", std::string());
+    s.process = j.value("process", std::string());
+    s.buildOrientation = j.value("buildOrientation", std::string());
+    s.method = j.value("method", std::string());
+    s.instrument = j.value("instrument", std::string());
+    s.calibrationStatus = j.value("calibrationStatus", std::string("unknown"));
+    s.calibrationReference = j.value("calibrationReference", std::string());
+    s.loading = j.value("loading", std::string());
+    s.note = j.value("note", std::string());
+    if (j.contains("temperature") && j["temperature"].is_number())
+        s.temperature = j["temperature"].get<double>();
+    if (j.contains("frequency") && j["frequency"].is_number())
+        s.frequency = j["frequency"].get<double>();
+    s.environment = j.value("environment", json::object());
+    s.uncertainty = j.value("uncertainty", json::object());
+    if (Status v = s.validate(); !v)
+        return R::failure(v.message());
+    return s;
+}
+
 Status Study::validate() const
 {
     if (id.empty())
@@ -135,6 +236,8 @@ json Study::toJson() const
     j["deviations"] = json::array();
     for (const Deviation& d : deviations)
         j["deviations"].push_back(d.toJson());
+    if (specimenRecord)
+        j["specimenRecord"] = specimenRecord->toJson();
     j["datasets"] = json::array();
     for (const DatasetUse& d : datasets)
         j["datasets"].push_back({{"measurement", d.measurementId}, {"role", std::string(toString(d.role))}, {"note", d.note}});
@@ -170,6 +273,12 @@ Result<Study> Study::fromJson(const json& j)
         if (!v)
             return R::failure(v.message());
         s.deviations.push_back(v.take());
+    }
+    if (j.contains("specimenRecord") && !j["specimenRecord"].is_null()) {
+        auto record = Specimen::fromJson(j["specimenRecord"]);
+        if (!record)
+            return R::failure(record.message());
+        s.specimenRecord = record.take();
     }
     for (const json& d : j.value("datasets", json::array())) {
         auto role = datasetRoleFromString(d.value("role", std::string("raw")));

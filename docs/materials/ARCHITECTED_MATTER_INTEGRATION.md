@@ -77,6 +77,83 @@ into one score (`MatterOptimization.CompetingObjectivesGiveAParetoSet`).
   validated on independent data.
 - Manufacturing records list the measured datasets of what was made.
 
+## Characterization in the laboratory (REQ-CHAT-20261128-108)
+
+The laboratory is where an architecture is measured (RES-FAM-052). Imports
+keep the original file, comparisons give overlaid series, residuals and
+uncertainty ranges, and units are checked: all of that is the laboratory's
+own and unchanged.
+
+### What each measurement is compared with
+
+| Measurement | Compared with | Status |
+|---|---|---|
+| stress-strain curve | the initial slope against `matter.cell-property` E1, or `laminate.Ex` | partial: no plateau, densification or failure of a cell |
+| force-displacement | `layered-solid.compliance` | partial: linear only |
+| dynamic mechanical response | `interface-response.lossFactor` over frequency | partial: the interfaces' share of the damping |
+| frequency response | `harvester.tipDisplacement` over frequency; `resonator.lumped` | supported |
+| modal frequencies | `modes.f1`, `layered-solid.f1` | supported |
+| thermal conductivity | `thermal.effectiveConductivity`; `matter.cell-property` k11..k33 | supported |
+| temperature-dependent data | `thermal.layered-conduction`, `thermal.evolution-probe` | partial: properties are read at one state |
+| acoustic transmission | `interfaces.minAcousticTransmission` | partial: normal incidence, no frequency dependence |
+| acoustic absorption | nothing | not modeled |
+| electrical response | `electrical.seriesResistance`, capacitance, leakage | supported |
+| piezoelectric response | `harvester.voltage` over frequency | supported |
+| microscopy-derived geometry | deviations, then an as-built revision | partial: images are not analyzed |
+
+### The specimen
+
+A study's `specimenRecord` holds the specimen's identifier, the revision it
+was made to, process, build orientation, method, instrument, calibration
+status, environment, temperature, frequency, loading and uncertainty. The
+`characterization` evaluation holds it against the architecture:
+
+- **Revision.** If the model changed after the specimen was made, the
+  prediction is of a different material. That is reported.
+- **Process.** A process the architecture does not describe was not assessed
+  for its constraints or induced state.
+- **Calibration.** Agreement with an uncalibrated instrument's data does not
+  validate a model.
+- **Uncertainty.** Without one, a comparison's verdict is "not assessable".
+- **Not stated** is listed, never filled in.
+
+### Measured geometry
+
+Deviations named `feature.<id>.<dimension>` or
+`layer.<stack>.<layer>.thickness` give an as-built plan
+(`characterization` with `asBuilt`): the measured dimensions with provenance
+`measured`, source and uncertainty. Everything not measured stays nominal. A
+value in another unit is not converted and not applied. Deriving the revision
+accepts it; the nominal architecture stays.
+
+## Calibration and the calibrated revision (REQ-CHAT-20261128-109)
+
+Calibration, identifiability, held-out data and validation are the
+laboratory's (RES-LAB-008..010). For an architecture (RES-FAM-053):
+
+| Step | Call | Result |
+|---|---|---|
+| fit | `Calibrate` with `matter.stack-metric` or `matter.cell-property` | estimates, standard errors, identifiability per parameter |
+| keep | `AcceptCalibration` | the calibration record |
+| validate | `Validate` with other datasets | a validation record; the calibration's own datasets are refused |
+| preview | `characterization` evaluation with `calibration` | what would be revised and what would not |
+| apply | `ApplyCalibration` | a derived architecture revision; the source stays |
+
+- **What can be calibrated:** layer thicknesses, interface parameters, values
+  stated on regions, a feature's dimensions. A library material's own
+  property is calibrated as a material (`thermal.evolution-probe`), not here.
+- **Identifiability.** Two contact resistances in series cannot be told apart
+  from the total temperature drop. The estimator reports that, and such a
+  calibration is not applied. Within a kept calibration, a parameter that is
+  not identified keeps the source's value.
+- **The revision** holds each applied value with provenance `calibrated`, its
+  standard error and the calibration as source. Its history names the
+  calibration data and the validation records separately.
+- **Calibrated is not validated.** Without an independent validation the
+  preview and the result say so.
+- **Repeatability** of repeated measurements: mean, sample standard deviation,
+  standard uncertainty of the mean (`characterization` with `repeatability`).
+
 ## Accounting
 
 Each evaluated stage of a transformation pathway has a ledger checked by the

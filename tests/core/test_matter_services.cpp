@@ -9,6 +9,8 @@
 
 #include <gtest/gtest.h>
 
+#include <fstream>
+
 using namespace laboratory_test;
 
 TEST(MatterServices, ArchitecturesAreSetValidatedDuplicatedAndUndone)
@@ -583,4 +585,81 @@ TEST(MatterServices, TheMultiphysicsCoverageOfAStack)
         coupled = coupled || (row["id"] == "piezoelectric-response" && row["coupling"] == "coupled" && row["status"] == "available");
     EXPECT_TRUE(coupled);
     EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+}
+
+// REQ-CHAT-20261128-107: the atomistic bridge from a representation of the project to a
+// transfer plan, accepted only as a derived revision.
+TEST(MatterServices, TheAtomisticBridgeEndsInADerivedRevision)
+{
+    Fixture f("a-homogeneous-plate.resonant", "matter");
+    std::ifstream in(std::string(RESONANT_SOURCE_DIR) + "/examples/multiscale/a-crystalline-argon.resonant");
+    ASSERT_TRUE(in.good());
+    const json argon = json::parse(in);
+    json representation;
+    for (const json& r : argon["extensions"]["multiscale"]["representations"])
+        if (r["scale"] == "atomistic" && r["data"].contains("structure"))
+            representation = r;
+    ASSERT_FALSE(representation.is_null());
+    representation["materialId"] = "";  // the argon of that example is not in this project's library
+    auto stored = f.s.multiscale.setRepresentation(f.local(), representation);
+    ASSERT_TRUE(stored) << stored.error().message;
+    const std::string rep = representation["id"].get<std::string>();
+    auto arch = f.s.matter.architecture(f.local(), "arch-plate");
+    ASSERT_TRUE(arch);
+    const std::string region = arch.value()["regions"][0]["id"].get<std::string>();
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    auto bridge = f.s.matter.evaluate(f.local(), "arch-plate", "atomistic-bridge", {{"representation", rep}, {"region", region}});
+    ASSERT_TRUE(bridge) << bridge.error().message;
+    ASSERT_TRUE(bridge.value()["complete"].get<bool>()) << bridge.value()["steps"].dump(1);
+    ASSERT_TRUE(bridge.value().contains("plan")) << bridge.value().value("planRefused", std::string());
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);  // nothing changed
+    // An engine that is not here gives no plan.
+    auto absent = f.s.matter.evaluate(f.local(), "arch-plate", "atomistic-bridge", {{"representation", rep}, {"region", region}, {"engine", "gromacs"}});
+    ASSERT_TRUE(absent);
+    EXPECT_FALSE(absent.value()["complete"].get<bool>());
+    EXPECT_FALSE(absent.value().contains("plan"));
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-plate", "atomistic-bridge", {{"representation", "none"}}));
+    // Accepted: a derived revision holds the transfer; the source is as it was.
+    const json& plan = bridge.value()["plan"];
+    json request = plan["request"];
+    request["newId"] = "arch-plate-argon";
+    auto derived = f.s.matter.deriveRevision(f.local(), "arch-plate", plan["architecture"], request);
+    ASSERT_TRUE(derived) << derived.error().message;
+    auto status = f.s.matter.evaluate(f.local(), "arch-plate-argon", "transfers", json::object());
+    ASSERT_TRUE(status) << status.error().message;
+    ASSERT_EQ(status.value()["transfers"].size(), 1u);
+    EXPECT_EQ(status.value()["transfers"][0]["sourceKind"], "atomistic");
+    EXPECT_EQ(status.value()["stale"], 0);
+    auto source = f.s.matter.architecture(f.local(), "arch-plate");
+    ASSERT_TRUE(source);
+    EXPECT_FALSE(source.value().contains("transfers"));
+}
+
+// REQ-CHAT-20261128-108: the laboratory's view of an architecture, read-only.
+TEST(MatterServices, TheCharacterizationOfAnArchitecture)
+{
+    Fixture f("b-energy-converter.resonant", "matter");
+    const json arch = f.s.matter.architecture(f.local(), "arch-bonded").value();
+    const json& stack = arch["stacks"][0];
+    const std::string layer = "layer." + stack["id"].get<std::string>() + "." + stack["layers"][0]["id"].get<std::string>() + ".thickness";
+    json study{{"id", "study-built"},
+               {"specimen", "MM-3"},
+               {"models", {{{"kind", "matter-architecture"}, {"id", "arch-bonded"}}}},
+               {"specimenRecord", {{"id", "MM-3"}, {"materialRevision", arch["revision"]}, {"calibrationStatus", "calibrated"}}},
+               {"deviations", {{{"id", "d1"}, {"parameter", layer}, {"unit", "m"}, {"measured", 1.1 * stack["layers"][0]["thickness"].get<double>()}}}}};
+    ASSERT_TRUE(f.s.laboratory.setStudy(f.local(), study));
+    const auto revision = f.s.project.get(f.local()).value().revision;
+    auto view = f.s.matter.evaluate(f.local(), "arch-bonded", "characterization", {{"asBuilt", "study-built"}});
+    ASSERT_TRUE(view) << view.error().message;
+    EXPECT_EQ(view.value()["measurements"].size(), 12u);
+    ASSERT_EQ(view.value()["specimens"].size(), 1u);
+    EXPECT_EQ(view.value()["specimens"][0]["models"][0]["revision"], "current");
+    EXPECT_EQ(view.value()["asBuilt"]["applied"].size(), 1u);
+    EXPECT_EQ(view.value()["asBuilt"]["architecture"]["representation"], "as-built");
+    EXPECT_EQ(f.s.project.get(f.local()).value().revision, revision);
+    EXPECT_FALSE(f.s.matter.evaluate(f.local(), "arch-bonded", "characterization", {{"asBuilt", "no-study"}}));
+    // The study keeps its specimen record.
+    auto kept = f.s.laboratory.study(f.local(), "study-built");
+    ASSERT_TRUE(kept);
+    EXPECT_EQ(kept.value()["specimenRecord"]["id"], "MM-3");
 }
