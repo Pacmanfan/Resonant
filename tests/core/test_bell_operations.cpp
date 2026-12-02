@@ -5,6 +5,7 @@
 #include "coupling/ElectricBellResponse.h"
 #include "coupling/ElectricBellWorkspace.h"
 #include "project/Project.h"
+#include "HandBellFixture.h"
 
 #include <gtest/gtest.h>
 
@@ -13,6 +14,8 @@
 using namespace resonant;
 using namespace resonant::coupling;
 using nlohmann::json;
+
+using hand_bell_test::coarseBellJson;
 
 namespace {
 
@@ -65,10 +68,12 @@ TEST(ElectricBellOperations, TheCatalogListsEveryOperationAndEveryListedOperatio
         {"spatial-modes", {{"count", 1}, {"elementsAlong", 8}, {"elementsAcross", 1}, {"elementsThrough", 1}}},
         {"pressure-field", {{"points", 11}}},
         {"compare", {{"otherChanges", {{"circuit.resistance", 18e3}}}}},
-        // The struck hand bell, light: a few modes, one partial on a coarse grid.
-        {"hand-bell", {{"modes", 8}}},
-        {"hand-bell-strike", {{"modes", 8}}},
-        {"hand-bell-ring", {{"partials", 1}, {"duration", 0.1}, {"cellSize", 0.01}, {"resolutionCheck", 0.0}, {"minimumFrequency", 500.0}, {"height", 0.2}, {"offset", 0.15}, {"samples", 200}}},
+        // The struck hand bell, light: a coarse mesh (the shipped one is converged and much slower,
+        // REQ-CHAT-20261130-020), a few modes, one partial on a coarse grid.
+        {"hand-bell", {{"modes", 8}, {"bell", coarseBellJson()}}},
+        {"hand-bell-strike", {{"modes", 8}, {"bell", coarseBellJson()}}},
+        {"hand-bell-ring", {{"partials", 1}, {"duration", 0.1}, {"cellSize", 0.01}, {"resolutionCheck", 0.0}, {"minimumFrequency", 500.0}, {"height", 0.2}, {"offset", 0.15}, {"samples", 200},
+                            {"bell", coarseBellJson()}}},
     };
     for (const auto& id : operations) {
         json request = {{"operation", id}};

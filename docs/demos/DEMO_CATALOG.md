@@ -125,7 +125,7 @@ The multiphysics energy-conversion flagship: a hand bell is struck by its clappe
 - **Problem:** Show that the application can follow energy from a struck bell through the air, a resonator, a structure, a piezoelectric material and a circuit - and account for every part of it.
 - **Calculated:** The bell's shell modes and the clapper's Hertz contact, its free ringing, each partial's sound by a full-wave run (and on a coarser grid for the uncertainty), the resonator, the cantilever, transducer and circuit driven by it, the ledger of the strike, and three other designs fed the same strike.
 - **Assumptions:** An illustrative bell with assumed damping, one-way air coupling, a lumped resonator, a reduced-order cantilever, handbook constants; nothing measured.
-- **Measured in a run:** the strike (44.7 µs, 446 N, 73 % of the clapper's 3.53 mJ into the bell), the partials and their decay, the sound at the resonator's mouth with its grid uncertainty, the resonator's gain, the cantilever's deflection and voltage, the energy in the 36 kΩ load and the ledger, in `electric-bell-report.json`; the bell's sound in `hand-bell-listener.wav`.
+- **Measured in a run:** the strike (45.1 µs, 454 N, 68 % of the clapper's 3.53 mJ into the bell), the partials and their decay, the sound at the resonator's mouth with its grid uncertainty, the resonator's gain, the cantilever's deflection and voltage, the energy in the 36 kΩ load and the ledger, in `electric-bell-report.json`; the bell's sound in `hand-bell-listener.wav`.
 
 ## P. The Adaptive Resonator
 

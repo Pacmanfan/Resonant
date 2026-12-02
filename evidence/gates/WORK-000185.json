@@ -1,0 +1,46 @@
+{
+ "work": "WORK-000185",
+ "runs": [
+  {
+   "at": "2026-12-02T19:10:01.476375+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000185",
+   "request": "2026-11-30-the-hand-bell-reference-mesh-i-req-chat-20261130-020.md",
+   "request_id": "REQ-CHAT-20261130-020",
+   "request_fingerprint": "b1475f703d222068afd8ac07358ff008d5f1231a29de56e1cc210da0dfeb7bea",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-i-electric-bell.json",
+    "demos/sequences/demo-i-electric-bell.json",
+    "src/core/coupling/BellDemonstration.cpp",
+    "src/core/coupling/HandBell.cpp",
+    "src/core/coupling/HandBell.h",
+    "src/core/mechanics/LayeredSolid.cpp",
+    "src/core/mechanics/LayeredSolid.h",
+    "tests/app/test_electric_bell_demo.cpp",
+    "tests/core/HandBellFixture.h",
+    "tests/core/test_bell_demonstration.cpp",
+    "tests/core/test_bell_operations.cpp",
+    "tests/core/test_bell_visualization.cpp",
+    "tests/core/test_eigensolver_clusters.cpp",
+    "tests/core/test_hand_bell.cpp",
+    "tests/core/test_hand_bell_mesh.cpp",
+    "tests/core/test_layered_solid.cpp"
+   ],
+   "test_runs": [
+    "20261202T135943-684421"
+   ],
+   "evidence": [
+    "VER-000191"
+   ],
+   "head": "c8731f6b5d3203ffeaf87d86f62485fbadfab4d3",
+   "agent_id": "agent-dev-20261128212938-380e63",
+   "fails": [],
+   "warns": [
+    "29 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

@@ -13,8 +13,8 @@
  "data": [],
  "sequence": "demos/sequences/demo-i-electric-bell.json",
  "expected": [
-  "the bell's 24 shell modes and the clapper's Hertz strike: about 44.7 µs of contact, a 446 N peak, 73 % of the clapper's 3.53 mJ into the bell",
-  "the bell's partials with their nodal diameters and circles (325 Hz, the 793 Hz prime, 2179 Hz) and their decay",
+  "the bell's 24 shell modes and the clapper's Hertz strike: about 45.1 µs of contact, a 454 N peak, 68 % of the clapper's 3.53 mJ into the bell",
+  "the bell's partials with their nodal diameters and circles (278 Hz, the 772 Hz prime, 2105 Hz) and their decay",
   "the bell's sound at a listener, computed in this run and played (hand-bell-listener.wav in the run folder)",
   "the sound leaving the bell's surface (a full-wave run per partial) with its grid uncertainty; the pressure at the resonator's mouth",
   "the Helmholtz resonator tuned to the prime and its gain; the cantilever retuned to the prime, its deflection, voltage and the energy in the 36 kΩ load",

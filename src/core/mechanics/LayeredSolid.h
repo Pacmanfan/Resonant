@@ -137,8 +137,14 @@ struct LayeredBody {
     std::vector<BodyLayer> layers;             // from the reference surface outwards
     std::vector<LayerInterface> interfaces;    // layers.size() - 1: between layer i and i + 1
     int elementsU = 8, elementsV = 4;
+    // The ratio of consecutive element lengths along u: 1 is uniform; below 1 the elements shorten
+    // geometrically towards u = 1 (to resolve a clamped edge there), above 1 towards u = 0.
+    double gradingU = 1.0;
     Status validate() const;
     double thicknessAt(double u, double v) const;
+    // The u of a position counted in elements along u, x in [0, elementsU]: x = i is the i-th element
+    // boundary, and u is linear between boundaries (uniform: x / elementsU).
+    double uAt(double x) const;
 };
 
 enum class BodyEdge { U0, U1, V0, V1 };
