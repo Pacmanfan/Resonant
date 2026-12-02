@@ -1,0 +1,119 @@
+{
+ "camera": {
+  "distance": 0.616942167105443,
+  "pitch": 0.0,
+  "target": [
+   0.0,
+   0.0,
+   0.1515
+  ],
+  "verticalFov": 0.7853981633974483,
+  "yaw": -1.5707963267948966
+ },
+ "datasets": [
+  {
+   "id": "acoustics/pressure",
+   "quantity": "acoustic pressure",
+   "sourceResult": "Field plane @ 40000 Hz, run 1 (361726ee-28fe-4971-9917-b69824d3f029)",
+   "sourceSolver": "acoustic.freefield.analytical",
+   "unit": "Pa"
+  }
+ ],
+ "display": {},
+ "encodings": {},
+ "format": "resonant.vis-configuration",
+ "layers": {
+  "format": "resonant.vis-layers",
+  "layers": [
+   {
+    "dataset": "acoustics/pressure",
+    "fixedTime": 0.0,
+    "glyphScale": 0.0,
+    "id": "magnitude",
+    "levels": [],
+    "name": "pressure magnitude",
+    "opacity": 1.0,
+    "quality": "normal",
+    "quantity": {
+     "component": "",
+     "derivation": "magnitude",
+     "index": 0,
+     "phase": 0.0,
+     "power": false,
+     "reference": 1.0
+    },
+    "scale": {
+     "automaticRange": true,
+     "bands": 0,
+     "colorMap": "viridis",
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "opacity": 1.0,
+     "scaling": "linear"
+    },
+    "stride": 1,
+    "technique": "color-map",
+    "timeSource": "shared",
+    "visible": true
+   },
+   {
+    "dataset": "acoustics/pressure",
+    "fixedTime": 0.0,
+    "glyphScale": 0.0,
+    "id": "contours",
+    "levels": [
+     100.0,
+     110.0,
+     120.0,
+     130.0
+    ],
+    "name": "level contours",
+    "opacity": 1.0,
+    "quality": "normal",
+    "quantity": {
+     "component": "",
+     "derivation": "level",
+     "index": 0,
+     "phase": 0.0,
+     "power": false,
+     "reference": 2e-05
+    },
+    "scale": {
+     "automaticRange": true,
+     "bands": 0,
+     "colorMap": "gray",
+     "maximum": 1.0,
+     "minimum": 0.0,
+     "opacity": 1.0,
+     "scaling": "linear"
+    },
+    "stride": 1,
+    "technique": "contours",
+    "timeSource": "shared",
+    "visible": true
+   }
+  ],
+  "version": 1
+ },
+ "migrations": [],
+ "name": "linear array: magnitude and level contours",
+ "playback": {
+  "bookmarks": {},
+  "loop": false,
+  "playing": false,
+  "reverse": false,
+  "speed": 1.0,
+  "time": 0.0
+ },
+ "probes": [
+  [
+   0.0,
+   0.0,
+   0.25
+  ]
+ ],
+ "rendering": {},
+ "slices": [],
+ "transferFunctions": {},
+ "version": 2
+}

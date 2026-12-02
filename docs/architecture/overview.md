@@ -143,6 +143,14 @@ Everything a viewer shows is described by one scientific visualization data mode
 physics): datasets on grids, meshes, point sets and axes, with units, frames, time, interpolation, provenance,
 uncertainty and declared unknowns, wrapping the solvers' memory; the results are mapped onto it in
 `coupling/VisualizationAdapters` (ADR-000248, `docs/visualization/DATA_MODEL.md`).
+The techniques (colour maps, contours, glyphs, volumes, particles, flow lines, LIC,
+isosurfaces, tensor glyphs, wave, structure, analytical, uncertainty, energy-flow and
+exploration views) are algorithms on that model in the same module; the render layers in
+`src/render` only draw their results; a layer stack over one dataset registry
+(`render/LayerStackRenderer`) is what a viewport shows, and the application's one
+visualization workspace (`app/VisualizationWorkspace`) is edited by the Visualization dock and
+driven by the Demo Studio's `layers` action (ADR-000253 onwards; `docs/visualization/API.md`,
+`docs/visualization/TECHNIQUES.md`, `docs/visualization/VALIDATION.md`).
 The audit of the
 current architecture against this direction is
 `SHAPE_FUNCTION_ENERGY_AUDIT.md`; the plan is `ENERGY_MATTER_RESEARCH_ROADMAP.md`.

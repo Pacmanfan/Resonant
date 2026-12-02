@@ -1133,6 +1133,275 @@
     "target": "window"
    },
    "caption": "The focus: every element's wave arrives in phase at the target."
+  },
+  {
+   "name": "visualization-workspace.png",
+   "page": "ui.visualization-workspace",
+   "title": "The Visualization dock",
+   "description": "A linear array's calculated field drawn as a colour map of the pressure magnitude with contour lines over it, and the Visualization dock with its layers and sections.",
+   "caption": "The Visualization dock and a linear array's field as a colour map of the pressure magnitude with contour lines over it",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open b-linear-array.resonant",
+     "params": {
+      "path": "examples/acoustics/b-linear-array.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "acoustics",
+      "docks": [
+       "scene",
+       "visualizationDock"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "field",
+     "action": "run",
+     "description": "Field",
+     "params": {
+      "what": "acoustics.field",
+      "region": "ex-b-region"
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "Camera",
+     "params": {
+      "preset": "front"
+     }
+    },
+    {
+     "id": "import",
+     "action": "layers",
+     "description": "The results as datasets",
+     "params": {
+      "op": "import"
+     }
+    },
+    {
+     "id": "map",
+     "action": "layers",
+     "description": "Colour map",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "magnitude",
+       "name": "pressure magnitude",
+       "technique": "color-map",
+       "dataset": "acoustics/pressure",
+       "quantity": {
+        "derivation": "magnitude"
+       }
+      }
+     }
+    },
+    {
+     "id": "lines",
+     "action": "layers",
+     "description": "Contours",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "contours",
+       "name": "contours",
+       "technique": "contours",
+       "dataset": "acoustics/pressure",
+       "quantity": {
+        "derivation": "magnitude"
+       },
+       "scale": {
+        "colorMap": "gray"
+       }
+      }
+     }
+    }
+   ],
+   "capture": {
+    "target": "window"
+   }
+  },
+  {
+   "name": "visualization-phase.png",
+   "page": "ui.visualization-workspace",
+   "title": "Phase and magnitude",
+   "description": "The same field's phasors as they are: hue the phase through the isoluminant phase circle, brightness the magnitude on a logarithmic scale from 1 to 300 Pa.",
+   "caption": "Phase by hue and magnitude by brightness (logarithmic, 1 to 300 Pa) of a linear array's field",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "Open b-linear-array.resonant",
+     "params": {
+      "path": "examples/acoustics/b-linear-array.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "Layout",
+     "params": {
+      "panel": "acoustics",
+      "docks": [
+       "scene",
+       "visualizationDock"
+      ],
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "field",
+     "action": "run",
+     "description": "Field",
+     "params": {
+      "what": "acoustics.field",
+      "region": "ex-b-region"
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "Camera",
+     "params": {
+      "preset": "front"
+     }
+    },
+    {
+     "id": "import",
+     "action": "layers",
+     "description": "The results as datasets",
+     "params": {
+      "op": "import"
+     }
+    },
+    {
+     "id": "phase",
+     "action": "layers",
+     "description": "Phase and magnitude",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "phasors",
+       "name": "phase and magnitude",
+       "technique": "color-map",
+       "dataset": "acoustics/pressure",
+       "scale": {
+        "colorMap": "phase-circle",
+        "scaling": "logarithmic",
+        "automaticRange": false,
+        "minimum": 1.0,
+        "maximum": 300.0
+       }
+      }
+     }
+    }
+   ],
+   "capture": {
+    "target": "viewport"
+   }
+  },
+  {
+   "name": "visualization-volume.png",
+   "page": "ui.visualization-workspace",
+   "title": "A full-wave pulse as a volume",
+   "description": "The 3D full-wave pulse example after its run: the panel's own slices through the snapshot, and around them the layer stack's volume of the same snapshots through a transfer function (blue-white-red on a symmetric scale, the opacity from the magnitude) at 0.2 ms, where the spherical wavefront is about to leave the box.",
+   "caption": "A 3D full-wave pulse: the panel's slices and, around them, the stack's volume of the same snapshots through a transfer function",
+   "steps": [
+    {
+     "id": "open",
+     "action": "open-project",
+     "description": "open",
+     "params": {
+      "path": "examples/advanced_acoustics/a-free-field-pulse-3d.resonant"
+     }
+    },
+    {
+     "id": "layout",
+     "action": "workspace",
+     "description": "layout",
+     "params": {
+      "panel": "full-wave",
+      "windowSize": [
+       1600,
+       1000
+      ]
+     }
+    },
+    {
+     "id": "run",
+     "action": "run",
+     "description": "run",
+     "params": {
+      "what": "full-wave",
+      "region": "ex-ab-region"
+     }
+    },
+    {
+     "id": "camera",
+     "action": "camera",
+     "description": "camera",
+     "params": {
+      "preset": "frame-all",
+      "yaw": -50,
+      "pitch": 25
+     }
+    },
+    {
+     "id": "import",
+     "action": "layers",
+     "description": "import",
+     "params": {
+      "op": "import"
+     }
+    },
+    {
+     "id": "time",
+     "action": "layers",
+     "description": "time",
+     "params": {
+      "op": "time",
+      "seconds": 0.0002
+     }
+    },
+    {
+     "id": "volume",
+     "action": "layers",
+     "description": "volume",
+     "params": {
+      "op": "add",
+      "layer": {
+       "id": "pulse",
+       "name": "pulse",
+       "technique": "volume",
+       "dataset": "full-wave/snapshots",
+       "quantity": {
+        "derivation": "as-is"
+       },
+       "scale": {
+        "colorMap": "blue-white-red",
+        "scaling": "symmetric"
+       }
+      }
+     }
+    }
+   ],
+   "capture": {
+    "target": "viewport"
+   }
   }
  ],
  "outputDirectory": "help/src/images/screenshots",

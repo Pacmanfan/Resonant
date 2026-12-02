@@ -1,7 +1,7 @@
 # Visualization performance
 
-**Requirements:** RES-VIS-078..080 (`docs/requirements/visualization.md`).
-**Decision:** ADR-NNNNNN. **Code:** `src/core/visualization/Performance` (budgets, level of
+**Requirements:** RES-VIS-078..080, RES-VIS-092 (`docs/requirements/visualization.md`).
+**Decision:** ADR-000271, ADR-000275 (benchmarks). **Code:** `src/core/visualization/Performance` (budgets, level of
 detail, statistics), `src/render/GpuDiagnostics` (GPU timer, GPU memory, capabilities),
 the render layers. **Tests:** `tests/core/test_visualization_performance.cpp`,
 `tests/app/test_gpu_performance.cpp`.
@@ -76,3 +76,36 @@ memory" here is what the driver says, not a graphics card's.
 |---|---|
 | 1 000 000 particles drawn as points within a 250 000 budget (every 4th) and 300 000 line glyphs within a 100 000 budget (every 3rd), 256 x 256 pixels | 7.8 frames per second; 128.5 ms per frame on the CPU, 100.9 ms on the GPU (timer queries); the two layers hold 12 MB; the process 579 MB |
 | GPU memory, capabilities | reported through `GL_NVX_gpu_memory_info`; no capability missing (timer queries, memory report, 3D textures of 512 per side, instancing) |
+
+
+## Benchmarks of increasing size
+
+`VisualizationBenchmark.DatasetsOfIncreasingSize` (run with `RESONANT_VIS_BENCHMARK=1`;
+`RESONANT_VIS_BENCHMARK_OUT` writes the JSON report), on the machine and renderer above,
+viewport 256 x 256 pixels, 2026-11-29. Synthetic datasets; each case adds one layer, draws
+a first frame (with its upload), then 5 to 10 frames to completion (`glFinish`), then changes
+the colour scale and draws again (the interaction latency). Counts above the default budgets
+are decimated and the layer's notes say so: the 1 000 000 particles are within the particle
+budget (2 000 000) and all drawn as spheres; the 512 x 512 arrows exceed the glyph budget
+(250 000) and every 2nd is drawn (131 072).
+
+| Technique | Dataset | Items drawn | Preparation (s) | First frame (s) | Frame (ms, fps) | GPU (ms) | Layer GPU bytes | Process memory | Scale change (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---|---:|
+| colour map | 128 x 128 grid | 16 384 | 0.000 | 0.067 | 4.6 (218.5) | 1.1 | 80 kB | 161 MB -> 166 MB | 0.003 |
+| colour map | 512 x 512 grid | 262 144 | 0.008 | 0.008 | 1.9 (526.6) | 0.3 | 1 MB | 166 MB -> 170 MB | 0.001 |
+| colour map | 2048 x 2048 grid | 4 194 304 | 0.122 | 0.043 | 1.4 (728.1) | 0.3 | 20 MB | 170 MB -> 206 MB | 0.001 |
+| volume | 64^3 grid | 262 144 | 0.007 | 0.226 | 60.0 (16.7) | 61.2 | 1 MB | 190 MB -> 196 MB | 0.118 |
+| volume | 128^3 grid | 2 097 152 | 0.200 | 0.123 | 76.6 (13.1) | 50.9 | 8 MB | 196 MB -> 212 MB | 0.066 |
+| volume | 256^3 grid | 16 777 216 | 0.841 | 0.217 | 55.3 (18.1) | 21.3 | 64 MB | 212 MB -> 340 MB | 0.059 |
+| particles | 10000 particles | 10 000 | 0.005 | 0.027 | 14.5 (68.9) | 6.0 | 352 kB | 340 MB -> 343 MB | 0.018 |
+| particles | 100000 particles | 100 000 | 0.009 | 0.074 | 63.6 (15.7) | 46.9 | 3 MB | 343 MB -> 410 MB | 0.089 |
+| particles | 1000000 particles | 1 000 000 | 0.065 | 0.467 | 366.5 (2.7) | 304.1 | 34 MB | 410 MB -> 668 MB | 0.335 |
+| glyphs | 64 x 64 arrows | 4 096 | 0.000 | 0.043 | 28.6 (35.0) | 7.9 | 128 kB | 646 MB -> 646 MB | 0.038 |
+| glyphs | 256 x 256 arrows | 65 536 | 0.003 | 0.402 | 402.3 (2.5) | 379.1 | 2 MB | 646 MB -> 646 MB | 0.395 |
+| glyphs | 512 x 512 arrows | 131 072 | 0.013 | 0.784 | 688.8 (1.5) | 454.8 | 4 MB | 646 MB -> 646 MB | 0.553 |
+
+Read with the renderer in mind: on llvmpipe every fragment is shaded by the CPU, so
+fill-heavy techniques (sphere impostors, glyph meshes, ray-marched volumes) are slow and a
+discrete GPU would change the picture completely; planar colour maps, which are one
+texture lookup per fragment, are fast even here. No performance is claimed beyond these
+measurements.

@@ -1069,7 +1069,9 @@ prepared, 4 not implemented.
 | The Visualization dock: layers, technique and quantity, colour map, transfer function, glyph controls (RES-VIS-087) | 1 | the transfer function is chosen from the presets (its opacity curve is edited as data, not drawn) |
 | Probe, time, slice, camera and comparison controls (RES-VIS-088) | 1 | the probe position is typed (picking in the viewport is not wired to the probe) |
 | Presets, states, diagnostics, discoverable (RES-VIS-089) | 1 | |
-| Testing, validation and documentation | 4 | the later parts of the prompt (REQ-CHAT-20261128-032..032) |
+| Every method against a known case, mapped item by item (RES-VIS-090) | 1 | `docs/visualization/VALIDATION.md` |
+| GUI coverage of the visualization workspace (RES-VIS-091) | 1 | |
+| Benchmarks with their hardware; documentation and screenshots from the application (RES-VIS-092) | 1 | benchmarks measured on a virtual display with Mesa llvmpipe (software rendering); no discrete-GPU numbers are claimed |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 

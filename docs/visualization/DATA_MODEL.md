@@ -52,6 +52,23 @@ dataset.
 - Phase: wrapped to (-pi, pi]; harmonic datasets state their convention
   (`e^{+j omega t}` everywhere in Resonant today).
 
+## Units and coordinate frames
+
+- Every quantity's unit is a string the project's unit parser reads (`foundation/Dimensions`:
+  SI units and their prefixes, products, quotients and powers such as `W/m^2`, `Pa^2 s`,
+  `1/m`), or `dB` / `FS` for levels; `1` marks a dimensionless quantity. A dataset whose unit
+  does not parse is invalid.
+- Values are stored in the quantity's unit; comparisons convert the second dataset to the first's
+  unit (`difference`, `residuals`) and refuse units of another dimension.
+- Positions are metres in the dataset's frame; `world` is the project's right-handed frame (the
+  scene's axes). A dataset in another frame states it (a body frame) and is brought to the world
+  frame by a proper rigid transform (`transformDataset`), vectors as R v and tensors as R T R^T.
+- Time is seconds: a series counts from the origin it states, a harmonic dataset states its
+  frequency, its phase convention (`e^{+j omega t}` throughout Resonant) and whether amplitudes
+  are peak or RMS.
+- Phases are radians wrapped to (-pi, pi]; levels state their reference (20 log10 for field
+  quantities, 10 log10 for power quantities).
+
 ## Derived quantities (`DerivedQuantities.h`)
 
 `magnitude`, `realPart`, `imaginaryPart`, `phase`, `instantaneous`,
