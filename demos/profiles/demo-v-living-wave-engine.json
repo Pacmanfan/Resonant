@@ -19,9 +19,7 @@
   "four captured views: the focus, the comparison, the engineering and the analytical mode"
  ],
  "camera": {},
- "visualization": {
-  "wave": "cinematic"
- },
+ "visualization": {},
  "screenshots": [],
  "notes": "demos/presenter_notes/demo-v-living-wave-engine.md",
  "durationMinutes": 3,

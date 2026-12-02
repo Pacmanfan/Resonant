@@ -591,3 +591,55 @@ physics behind it exists, with the boundary stated. (REQ-CHAT-20261128-033,
 ADR-000296)
 *Verification:* the gap report against the sources and tests it names
 (documentation review), `scripts/doc_integrity.py`.
+
+### RES-DEMO-022 — The demonstration definition: objectives, configuration and numerical checks
+
+A demonstration profile describes the whole demonstration
+(`docs/demos/DEMO_PROFILE_FORMAT.md`). The fields that already existed keep
+their meaning: identity (`id`), `name`, `description`, the required datasets
+(`data`), the visualization and camera configuration, the sequence of steps,
+presentation text (the steps' narration and captions), presenter notes,
+`durationMinutes` and the expected observations (`expected`). These optional
+fields are added to version 1 of the format:
+
+- **Objectives.** `objective` (the scientific objective) and
+  `learningObjectives`.
+- **Physics.** `capabilities`: the physics the demonstration needs, from a
+  fixed vocabulary (the `run` kinds and the calculating step actions). When a
+  profile declares them, every calculation of its sequence must be declared.
+- **Configuration.** `simulation` (the initial simulation configuration, as
+  described), `geometry` and `materials`.
+- **Initial view.** `camera` and `visualization` are checked like the `camera`
+  and `visualization` steps. They are applied after the first `open-project`
+  step, or before the first step of a sequence that opens no project.
+- **Timing.** `timing.budgetSeconds` is the time limit of an unattended run.
+  A run that exceeds it is stopped and recorded as failed.
+- **Numerical verification.** `verification` holds criteria. Each one reads a
+  number at a JSON pointer from the result an earlier step recorded (`step`)
+  or from a JSON file an `export` step wrote into the run folder (`file`), and
+  checks it against `min` and/or `max`, with a `unit` and a `description`.
+  The criteria are evaluated when the sequence has completed. A failing
+  criterion fails the demonstration: a presentation never covers a wrong
+  number. A `verify` step checks one criterion at its place in the sequence.
+- **Export.** `export.recordingProfile` (a recording profile id,
+  RES-DEMO-020) and `export.package` are the defaults Demo Studio preselects
+  for a recording. Choices made in Demo Studio afterwards, and command-line
+  options, are what a run uses.
+- **Checked on load.** Unknown capabilities, camera or visualization
+  parameters, recording profiles, criteria without exactly one source, a JSON
+  pointer, a range or a unique id, a criterion reading a step the sequence does
+  not have, a file no `export` step writes, a time budget outside 0..86400 s,
+  and empty list entries are refused with the reason. A profile without the
+  new fields is read as before.
+- **Recorded.** The run manifest carries the definition as it ran
+  (`definition`, with the initial view that was applied) and every
+  criterion's result (`verification`: value, passed, message).
+- **Shown.** Demo Studio shows the objective, learning objectives,
+  capabilities, geometry, materials, the checked numbers with their ranges
+  and the time limit.
+- **Bundled.** Demonstration D (mechanical resonance) gives the whole
+  definition. It checks its first natural frequency against the
+  Euler-Bernoulli cantilever (16.33 Hz, within 3 %). The other bundled
+  demonstrations gain their definitions when they are upgraded (Prompt 29,
+  step 15). (REQ-CHAT-20261128-034, ADR-000297)
+*Verification:* `DemoDefinition.AProfileDescribesItsObjectivesConfigurationAndChecksAndKeepsThemThroughJson`, `AWrongDefinitionIsRefusedWithTheReason`, `AProfileMatchesItsSequenceCapabilitiesStepsAndExports`, `ACriterionChecksTheComputedNumberAndSaysWhy`, `MarkersWaitsAndVerificationStepsAreCheckedBeforeARun`, `DemonstrationDDescribesEveryPartOfItsDefinitionAndChecksItsFirstModeAgainstTheory`; `DemoStudioTest.AProfilesInitialViewNumericalChecksAndTimeBudgetApplyToItsRun`, `EveryDemonstrationRunsFromACleanStateWithRealResults` (demonstration D's check against its computed modes).

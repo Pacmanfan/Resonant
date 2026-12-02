@@ -6,6 +6,7 @@
 
 #include <gtest/gtest.h>
 
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <set>
@@ -134,3 +135,213 @@ TEST(Demo, CaptionsStateTheirProvenanceAndExportsStayInTheRunFolder)
     EXPECT_NE(j["applicationOutput"].get<std::string>().find("application"), std::string::npos);
 }
 
+
+// --- The demonstration definition (REQ-CHAT-20261128-034, RES-DEMO-022) -----------------------
+
+namespace {
+nlohmann::json minimalProfile()
+{
+    return {{"format", kProfileFormat}, {"version", 1}, {"id", "demo-x"}, {"name", "X"}, {"status", "available"},
+            {"sequence", "demos/sequences/x.json"},
+            {"story", {{"problem", "p"}, {"calculate", "c"}, {"assumptions", "a"}}}};
+}
+nlohmann::json sequenceWith(const nlohmann::json& steps)
+{
+    return {{"format", kSequenceFormat}, {"version", 1}, {"id", "x"}, {"steps", steps}};
+}
+std::string refusal(const nlohmann::json& profile)
+{
+    auto p = profileFromJson(profile);
+    return p.ok() ? std::string() : p.message();
+}
+std::string sequenceRefusal(const nlohmann::json& steps)
+{
+    auto s = sequenceFromJson(sequenceWith(steps));
+    return s.ok() ? std::string() : s.message();
+}
+}  // namespace
+
+TEST(DemoDefinition, AProfileDescribesItsObjectivesConfigurationAndChecksAndKeepsThemThroughJson)
+{
+    nlohmann::json j = minimalProfile();
+    j["objective"] = "show how the focus of an array follows its phases";
+    j["learningObjectives"] = {"what a focal gain is", "how steering changes it"};
+    j["capabilities"] = {"acoustics.field", "acoustics.focus"};
+    j["simulation"] = {{"frequencyHz", 40000}, {"model", "free field"}};
+    j["geometry"] = {"array", "focus marker"};
+    j["materials"] = {"air"};
+    j["timing"] = {{"budgetSeconds", 120}};
+    j["verification"] = {{{"id", "gain"}, {"step", "focus"}, {"pointer", "/gain"}, {"min", 1.0}, {"unit", "1"}, {"description", "the focus gains"}}};
+    j["export"] = {{"recordingProfile", "standard"}, {"package", true}};
+    j["camera"] = {{"preset", "frame-all"}, {"yaw", -90}, {"pitch", 10}};
+    j["visualization"] = {{"acoustics", "decibels"}};
+    auto p = profileFromJson(j);
+    ASSERT_TRUE(p.ok()) << p.message();
+    const DemoProfile& profile = p.value();
+    EXPECT_EQ(profile.objective, "show how the focus of an array follows its phases");
+    EXPECT_EQ(profile.learningObjectives.size(), 2u);
+    EXPECT_EQ(profile.capabilities, (std::vector<std::string>{"acoustics.field", "acoustics.focus"}));
+    EXPECT_EQ(profile.simulation.value("frequencyHz", 0), 40000);
+    EXPECT_EQ(profile.geometry.size(), 2u);
+    EXPECT_DOUBLE_EQ(profile.budgetSeconds, 120.0);
+    ASSERT_EQ(profile.verification.size(), 1u);
+    EXPECT_EQ(profile.verification[0].step, "focus");
+    ASSERT_TRUE(profile.verification[0].min.has_value());
+    EXPECT_FALSE(profile.verification[0].max.has_value());
+    EXPECT_EQ(profile.exportConfig.recordingProfile, "standard");
+    EXPECT_TRUE(profile.exportConfig.package);
+    EXPECT_EQ(toJson(profileFromJson(toJson(profile)).take()), toJson(profile));
+    // A profile written before the definition existed is still read, with an empty definition.
+    auto old = profileFromJson(minimalProfile());
+    ASSERT_TRUE(old.ok());
+    EXPECT_TRUE(old.value().capabilities.empty());
+    EXPECT_FALSE(toJson(old.value()).contains("verification"));
+}
+
+TEST(DemoDefinition, AWrongDefinitionIsRefusedWithTheReason)
+{
+    const auto with = [](const char* key, const nlohmann::json& value) {
+        nlohmann::json j = minimalProfile();
+        j[key] = value;
+        return refusal(j);
+    };
+    EXPECT_NE(with("capabilities", {"teleportation"}).find("unknown physics capability 'teleportation'"), std::string::npos);
+    EXPECT_NE(with("timing", {{"budgetSeconds", -1}}).find("time budget"), std::string::npos);
+    EXPECT_NE(with("geometry", {""}).find("empty entry"), std::string::npos);
+    EXPECT_NE(with("camera", {{"preset", "underneath"}}).find("unknown camera preset 'underneath'"), std::string::npos);
+    EXPECT_NE(with("camera", {{"roll", 3}}).find("unknown camera parameter 'roll'"), std::string::npos);
+    EXPECT_NE(with("visualization", {{"wave", "cinematic"}}).find("unknown visualization domain 'wave'"), std::string::npos);
+    EXPECT_NE(with("visualization", {{"acoustics", "loudness"}}).find("unknown acoustics quantity 'loudness'"), std::string::npos);
+    EXPECT_NE(with("export", {{"recordingProfile", "cinema"}}).find("unknown recording profile 'cinema'"), std::string::npos);
+    EXPECT_NE(with("export", "standard").find("export is {recordingProfile, package}"), std::string::npos);
+    EXPECT_NE(with("timing", {{"budgetSeconds", "two minutes"}}).find("timing is {budgetSeconds}"), std::string::npos);
+    // Verification criteria: one source, a JSON pointer, a range, unique ids.
+    EXPECT_NE(with("verification", {{{"id", "a"}, {"pointer", "/x"}, {"min", 0}}}).find("step or file"), std::string::npos);
+    EXPECT_NE(with("verification", {{{"id", "a"}, {"step", "s"}, {"file", "f.json"}, {"pointer", "/x"}, {"min", 0}}}).find("step or file"),
+              std::string::npos);
+    EXPECT_NE(with("verification", {{{"id", "a"}, {"step", "s"}, {"pointer", "x"}, {"min", 0}}}).find("JSON pointer"), std::string::npos);
+    EXPECT_NE(with("verification", {{{"id", "a"}, {"step", "s"}, {"pointer", "/x"}}}).find("checks a range"), std::string::npos);
+    EXPECT_NE(with("verification", {{{"id", "a"}, {"step", "s"}, {"pointer", "/x"}, {"min", 2}, {"max", 1}}}).find("min is not above max"),
+              std::string::npos);
+    EXPECT_NE(with("verification", {{{"id", "a"}, {"file", "../x.json"}, {"pointer", "/x"}, {"min", 0}}}).find("plain name"), std::string::npos);
+    EXPECT_NE(with("verification", {{{"id", "a"}, {"step", "s"}, {"pointer", "/x"}, {"min", 0}}, {{"id", "a"}, {"step", "s"}, {"pointer", "/y"}, {"max", 1}}})
+                  .find("used twice"),
+              std::string::npos);
+    // The engine's step parameters are checked before a run too.
+    EXPECT_NE(sequenceRefusal({{{"id", "c"}, {"action", "camera"}, {"params", {{"preset", "sideways"}}}}}).find("unknown camera preset"),
+              std::string::npos);
+    EXPECT_NE(sequenceRefusal({{{"id", "v"}, {"action", "visualization"}, {"params", {{"domain", "acoustics"}, {"slices", 3}}}}})
+                  .find("unknown visualization parameter 'slices'"),
+              std::string::npos);
+}
+
+TEST(DemoDefinition, AProfileMatchesItsSequenceCapabilitiesStepsAndExports)
+{
+    auto seq = sequenceFromJson(sequenceWith({{{"id", "open"}, {"action", "open-project"}, {"params", {{"path", "p.resonant"}}}},
+                                              {{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}}}},
+                                              {{"id", "save"}, {"action", "export"}, {"params", {{"method", "acoustics.results"}, {"file", "field.json"}}}}}));
+    ASSERT_TRUE(seq.ok()) << seq.message();
+    DemoProfile p = profileFromJson(minimalProfile()).take();
+    EXPECT_TRUE(checkDefinition(p, seq.value()).ok()) << "no capabilities declared: nothing to match";
+    p.capabilities = {"mechanics.modal"};
+    resonant::Status st = checkDefinition(p, seq.value());
+    ASSERT_FALSE(st.ok());
+    EXPECT_NE(st.message().find("uses 'acoustics.field'"), std::string::npos);
+    p.capabilities = {"acoustics.field"};
+    EXPECT_TRUE(checkDefinition(p, seq.value()).ok());
+    VerificationCriterion c;
+    c.id = "peak";
+    c.step = "missing";
+    c.pointer = "/peak";
+    c.max = 1.0;
+    p.verification = {c};
+    st = checkDefinition(p, seq.value());
+    ASSERT_FALSE(st.ok());
+    EXPECT_NE(st.message().find("does not have"), std::string::npos);
+    p.verification[0].step.clear();
+    p.verification[0].file = "other.json";
+    st = checkDefinition(p, seq.value());
+    ASSERT_FALSE(st.ok());
+    EXPECT_NE(st.message().find("no export step"), std::string::npos);
+    p.verification[0].file = "field.json";
+    EXPECT_TRUE(checkDefinition(p, seq.value()).ok());
+}
+
+TEST(DemoDefinition, ACriterionChecksTheComputedNumberAndSaysWhy)
+{
+    const nlohmann::json result = {{"modes", {{{"frequency", 412.5}}, {{"frequency", 1290.0}}}}, {"name", "plate"}};
+    VerificationCriterion c;
+    c.id = "first-mode";
+    c.step = "modal";
+    c.pointer = "/modes/0/frequency";
+    c.unit = "Hz";
+    c.min = 400.0;
+    c.max = 425.0;
+    VerificationResult r = evaluateCriterion(c, result);
+    EXPECT_TRUE(r.passed) << r.message;
+    ASSERT_TRUE(r.value.has_value());
+    EXPECT_DOUBLE_EQ(*r.value, 412.5);
+    c.max = 410.0;
+    r = evaluateCriterion(c, result);
+    EXPECT_FALSE(r.passed);
+    EXPECT_NE(r.message.find("outside [400, 410] Hz"), std::string::npos) << r.message;
+    c.pointer = "/modes/5/frequency";
+    r = evaluateCriterion(c, result);
+    EXPECT_FALSE(r.passed);
+    EXPECT_NE(r.message.find("no value at /modes/5/frequency"), std::string::npos);
+    c.pointer = "/name";
+    r = evaluateCriterion(c, result);
+    EXPECT_FALSE(r.passed);
+    EXPECT_NE(r.message.find("holds no number"), std::string::npos);
+    EXPECT_EQ(toJson(r).value("passed", true), false);
+}
+
+TEST(DemoDefinition, MarkersWaitsAndVerificationStepsAreCheckedBeforeARun)
+{
+    EXPECT_NE(sequenceRefusal({{{"id", "m"}, {"action", "marker"}, {"params", nlohmann::json::object()}}}).find("a marker needs a name"),
+              std::string::npos);
+    EXPECT_NE(sequenceRefusal({{{"id", "w"}, {"action", "wait"}, {"params", {{"until", "tomorrow"}}}}}).find("until 'idle'"), std::string::npos);
+    EXPECT_NE(sequenceRefusal({{{"id", "v"}, {"action", "verify"}, {"params", {{"step", "later"}, {"pointer", "/x"}, {"min", 0}}}},
+                               {{"id", "later"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}}}}})
+                  .find("result of an earlier step"),
+              std::string::npos);
+    EXPECT_TRUE(sequenceRefusal({{{"id", "field"}, {"action", "run"}, {"params", {{"what", "acoustics.field"}}}},
+                                 {{"id", "m"}, {"action", "marker"}, {"params", {{"name", "field shown"}}}},
+                                 {{"id", "w"}, {"action", "wait"}, {"params", {{"until", "idle"}}}},
+                                 {{"id", "v"}, {"action", "verify"}, {"params", {{"step", "field"}, {"pointer", "/results"}, {"min", 1}}}}})
+                    .empty());
+}
+
+TEST(DemoDefinition, DemonstrationDDescribesEveryPartOfItsDefinitionAndChecksItsFirstModeAgainstTheory)
+{
+    const DemoLibrary library = loadDemoLibrary(kSource);
+    const LoadedDemo* d = library.find("demo-d-mechanical-resonance");
+    ASSERT_NE(d, nullptr);
+    const DemoProfile& p = d->profile;
+    // Identity, description, objectives, physics, configuration, geometry, materials, view, steps,
+    // notes, timing, expected observations, numerical checks and export (REQ-CHAT-20261128-034).
+    EXPECT_FALSE(p.id.empty() || p.name.empty() || p.description.empty() || p.objective.empty());
+    EXPECT_GE(p.learningObjectives.size(), 2u);
+    EXPECT_EQ(p.capabilities, (std::vector<std::string>{"mechanics.modal", "mechanics.harmonic"}));
+    EXPECT_FALSE(p.simulation.empty());
+    EXPECT_FALSE(p.geometry.empty() || p.materials.empty() || p.expected.empty() || p.notes.empty());
+    EXPECT_FALSE(p.camera.empty());
+    EXPECT_FALSE(d->sequence.steps.empty());
+    EXPECT_GT(p.budgetSeconds, 0.0);
+    EXPECT_EQ(p.exportConfig.recordingProfile, "standard");
+    EXPECT_TRUE(checkDefinition(p, d->sequence).ok());
+    // The criterion's range is the Euler-Bernoulli cantilever's first bending frequency +-3 %,
+    // computed here independently of the profile: f1 = (beta1 L)^2 / (2 pi L^2) sqrt(E I / (rho A)).
+    ASSERT_EQ(p.verification.size(), 1u);
+    const VerificationCriterion& c = p.verification[0];
+    const double L = 0.5, b = 0.03, h = 0.005, E = 69e9, rho = 2700.0, beta1L = 1.875104068711961;
+    const double f1 = beta1L * beta1L / (2.0 * 3.14159265358979323846 * L * L) * std::sqrt(E * (b * h * h * h / 12.0) / (rho * b * h));
+    EXPECT_NEAR(f1, 16.33, 0.01);
+    ASSERT_TRUE(c.min && c.max);
+    EXPECT_NEAR(*c.min, 0.97 * f1, 0.01);
+    EXPECT_NEAR(*c.max, 1.03 * f1, 0.01);
+    EXPECT_EQ(c.step, "modal");
+    EXPECT_EQ(c.unit, "Hz");
+    EXPECT_TRUE(evaluateCriterion(c, {{"frequenciesHz", {f1, 98.0}}}).passed);
+    EXPECT_FALSE(evaluateCriterion(c, {{"frequenciesHz", {2.0 * f1}}}).passed) << "the second bending mode is no first mode";
+}

@@ -1,7 +1,10 @@
 #include "demo/Demo.h"
 
+#include "demo/Recording.h"
+
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <cstdint>
 #include <fstream>
@@ -19,10 +22,12 @@ const std::vector<std::string>& stepActions()
         "open-project",   // params: path (relative to the resource root)
         "workspace",      // params: panel, tab
         "select",         // params: object (id or name)
-        "camera",         // params: preset (front|top|right|iso|frame-all|reset) and/or yaw, pitch (deg), distance, target
-        "visualization",  // params: domain, quantity, slices, mode, component, grid, axes
-        "run",            // params: what (acoustics.field|full-wave|mechanics.modal|mechanics.harmonic|em.pattern|em.analyse|
-                          //         em.steer|em.taper|optimization|experiment|acoustics.focus), ...; waits for completion
+        "camera",         // params: preset (front|top|right|iso|reset|frame-all|frame-selection) and/or yaw, pitch (deg),
+                          //         distance, zoom (a factor), target [x, y, z], grid, axes (bool)
+        "visualization",  // params: domain (acoustics|mechanics|em), quantity (visualizationQuantities()), animate (bool)
+        "run",            // params: what (acoustics.field|acoustics.focus|full-wave|mechanics.modal|mechanics.harmonic|
+                          //         mechanics.transient|mechanics.static|em.analyse|em.pattern|em.array|optimization|experiment|
+                          //         computing.request|adaptive.study), ...; waits for completion
         "show",           // params: panel, tab, result (index), item
         "help",           // params: topic
         "capture",        // params: name, target (window|viewport|<dock>), page, annotations
@@ -42,6 +47,9 @@ const std::vector<std::string>& stepActions()
                           //         background, shows a scene, plays a clock with a camera move; `says` checks the numbers a narration states
         "layers",         // params: op (import | add | update | remove | visible | move | technique | preset | clear | time | probe |
                           //         save-state | restore-state | transition | screenshot) of the visualization workspace (REQ-CHAT-20261128-030)
+        "marker",         // params: name, description; records a recording marker (step, time, frame) in the manifest (RES-DEMO-023)
+        "wait",           // params: until (idle: every running calculation has finished); event-based, bounded by the time limit
+        "verify",         // params: a numerical verification criterion (step or file, pointer, min and/or max, unit, description)
     };
     return actions;
 }
@@ -50,6 +58,193 @@ const std::vector<std::string>& captionProvenances()
 {
     static const std::vector<std::string> p = {"computed", "idealized", "synthetic", "measured", "explanatory"};
     return p;
+}
+
+const std::vector<std::string>& physicsCapabilities()
+{
+    static const std::vector<std::string> c = {
+        // the `run` kinds
+        "acoustics.field", "acoustics.focus", "full-wave", "mechanics.modal", "mechanics.harmonic", "mechanics.transient",
+        "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
+        "adaptive.study",
+        // the calculations of other step actions
+        "workflow", "python", "experiment-data", "wave-experiment", "electric-bell"};
+    return c;
+}
+
+const std::vector<std::pair<std::string, std::vector<std::string>>>& visualizationQuantities()
+{
+    static const std::vector<std::pair<std::string, std::vector<std::string>>> q = {
+        {"acoustics", {"magnitude", "phase", "instantaneous", "intensity", "decibels"}},
+        {"mechanics", {"displacement", "normal", "x", "y", "z", "velocity", "acceleration", "von-mises"}},
+        {"em", {"magnitude", "phase", "instantaneous", "decibels"}}};
+    return q;
+}
+
+Status validateCameraParams(const json& p)
+{
+    if (!p.is_object())
+        return Status::failure("a camera description is an object");
+    static const std::set<std::string> keys = {"preset", "yaw", "pitch", "distance", "zoom", "target", "grid", "axes"};
+    static const std::set<std::string> presets = {"front", "top", "right", "iso", "reset", "frame-all", "frame-selection"};
+    for (const auto& [key, value] : p.items()) {
+        if (!keys.count(key))
+            return Status::failure("unknown camera parameter '" + key + "'");
+        if (key == "preset" && (!value.is_string() || !presets.count(value.get<std::string>())))
+            return Status::failure("unknown camera preset '" + (value.is_string() ? value.get<std::string>() : value.dump()) + "'");
+        if ((key == "yaw" || key == "pitch" || key == "distance" || key == "zoom") && !value.is_number())
+            return Status::failure("the camera's " + key + " is a number");
+        if ((key == "distance" || key == "zoom") && !(value.get<double>() > 0.0))
+            return Status::failure("the camera's " + key + " is positive");
+        if (key == "target" && !(value.is_array() && value.size() == 3 &&
+                                 std::all_of(value.begin(), value.end(), [](const json& v) { return v.is_number(); })))
+            return Status::failure("the camera's target is [x, y, z]");
+        if ((key == "grid" || key == "axes") && !value.is_boolean())
+            return Status::failure("the camera's " + key + " is true or false");
+    }
+    return Status::success();
+}
+
+Status validateVisualizationParams(const json& p)
+{
+    if (!p.is_object())
+        return Status::failure("visualization parameters are an object");
+    for (const auto& [key, value] : p.items())
+        if (key != "domain" && key != "quantity" && key != "animate")
+            return Status::failure("unknown visualization parameter '" + key + "'");
+    const std::string domain = p.value("domain", std::string("acoustics"));
+    const auto& all = visualizationQuantities();
+    const auto it = std::find_if(all.begin(), all.end(), [&](const auto& d) { return d.first == domain; });
+    if (it == all.end())
+        return Status::failure("unknown visualization domain '" + domain + "'");
+    if (p.contains("quantity")) {
+        const std::string q = p["quantity"].is_string() ? p["quantity"].get<std::string>() : std::string();
+        if (std::find(it->second.begin(), it->second.end(), q) == it->second.end())
+            return Status::failure("unknown " + domain + " quantity '" + q + "'");
+    }
+    if (p.contains("animate") && !p["animate"].is_boolean())
+        return Status::failure("animate is true or false");
+    if (p.contains("animate") && domain == "em")
+        return Status::failure("the electromagnetic view is not animated by a visualization step");
+    return Status::success();
+}
+
+namespace {
+bool plainRunFile(const std::string& file)
+{
+    return !file.empty() && file.find("..") == std::string::npos && file.front() != '/' && file.find('/') == std::string::npos;
+}
+}  // namespace
+
+Status VerificationCriterion::validate(bool needsId) const
+{
+    const std::string who = id.empty() ? std::string("a verification criterion") : "the verification criterion '" + id + "'";
+    if (needsId && id.empty())
+        return Status::failure("a verification criterion needs an id");
+    if (step.empty() == file.empty())
+        return Status::failure(who + " reads the result of one step or one file of the run (step or file)");
+    if (!file.empty() && !plainRunFile(file))
+        return Status::failure(who + ": its file is a plain name inside the run folder");
+    if (pointer.empty() || pointer.front() != '/')
+        return Status::failure(who + ": its pointer is a JSON pointer such as /modes/0/frequency");
+    try {
+        (void)json::json_pointer(pointer);
+    } catch (const std::exception&) {
+        return Status::failure(who + ": '" + pointer + "' is not a JSON pointer");
+    }
+    if (!min && !max)
+        return Status::failure(who + " checks a range: give min, max or both");
+    if (min && max && !(*min <= *max))
+        return Status::failure(who + ": min is not above max");
+    return Status::success();
+}
+
+json toJson(const VerificationCriterion& c)
+{
+    json j = json::object();
+    if (!c.id.empty())
+        j["id"] = c.id;
+    if (!c.description.empty())
+        j["description"] = c.description;
+    if (!c.step.empty())
+        j["step"] = c.step;
+    if (!c.file.empty())
+        j["file"] = c.file;
+    j["pointer"] = c.pointer;
+    if (!c.unit.empty())
+        j["unit"] = c.unit;
+    if (c.min)
+        j["min"] = *c.min;
+    if (c.max)
+        j["max"] = *c.max;
+    return j;
+}
+
+Result<VerificationCriterion> criterionFromJson(const json& j)
+{
+    using R = Result<VerificationCriterion>;
+    if (!j.is_object())
+        return R::failure("a verification criterion is an object");
+    VerificationCriterion c;
+    c.id = j.value("id", std::string());
+    c.description = j.value("description", std::string());
+    c.step = j.value("step", std::string());
+    c.file = j.value("file", std::string());
+    c.pointer = j.value("pointer", std::string());
+    c.unit = j.value("unit", std::string());
+    for (const char* key : {"min", "max"})
+        if (j.contains(key) && !j[key].is_number())
+            return R::failure(std::string("a verification criterion's ") + key + " is a number");
+    if (j.contains("min"))
+        c.min = j["min"].get<double>();
+    if (j.contains("max"))
+        c.max = j["max"].get<double>();
+    return c;
+}
+
+VerificationResult evaluateCriterion(const VerificationCriterion& c, const json& source)
+{
+    VerificationResult r;
+    r.id = c.id;
+    const std::string where = c.step.empty() ? c.file : "the result of step '" + c.step + "'";
+    try {
+        const json::json_pointer ptr(c.pointer);
+        if (!source.contains(ptr)) {
+            r.message = where + " has no value at " + c.pointer;
+            return r;
+        }
+        const json& v = source.at(ptr);
+        if (!v.is_number()) {
+            r.message = where + " holds no number at " + c.pointer + " (" + std::string(v.type_name()) + ")";
+            return r;
+        }
+        const double x = v.get<double>();
+        r.value = x;
+        const auto number = [](double d) {
+            std::ostringstream os;
+            os << std::setprecision(6) << d;
+            return os.str();
+        };
+        const std::string unit = c.unit.empty() ? std::string() : " " + c.unit;
+        const std::string range = std::string("[") + (c.min ? number(*c.min) : "-inf") + ", " + (c.max ? number(*c.max) : "+inf") + "]" + unit;
+        if ((c.min && x < *c.min) || (c.max && x > *c.max) || !std::isfinite(x)) {
+            r.message = number(x) + unit + " at " + c.pointer + " of " + where + " is outside " + range;
+            return r;
+        }
+        r.passed = true;
+        r.message = number(x) + unit + " within " + range;
+    } catch (const std::exception& e) {
+        r.message = std::string("cannot read ") + c.pointer + ": " + e.what();
+    }
+    return r;
+}
+
+json toJson(const VerificationResult& r)
+{
+    json j = {{"id", r.id}, {"passed", r.passed}, {"message", r.message}};
+    if (r.value)
+        j["value"] = *r.value;
+    return j;
 }
 
 std::string narrationText(const DemoStep& step)
@@ -238,6 +433,36 @@ Status DemoSequence::validate() const
             if (file.find('/') != std::string::npos || file.size() < 5 || file.substr(file.size() - 4) != ".png")
                 return Status::failure(id + "/" + s.id + ": a screenshot name is a file name ending in .png");
         }
+        // The parameters the engine reads, checked before a run (RES-DEMO-022, RES-DEMO-023).
+        if (s.action == "camera")
+            if (Status st = validateCameraParams(s.params); !st)
+                return Status::failure(id + "/" + s.id + ": " + st.message());
+        if (s.action == "visualization")
+            if (Status st = validateVisualizationParams(s.params); !st)
+                return Status::failure(id + "/" + s.id + ": " + st.message());
+        if (s.action == "marker") {
+            const auto markerName = s.params.find("name");
+            if (markerName == s.params.end() || !markerName->is_string() || markerName->get<std::string>().empty())
+                return Status::failure(id + "/" + s.id + ": a marker needs a name");
+        }
+        if (s.action == "wait") {
+            if (s.params.value("until", std::string()) != "idle")
+                return Status::failure(id + "/" + s.id + ": a wait waits until 'idle' (every running calculation has finished)");
+        }
+        if (s.action == "verify") {
+            auto c = criterionFromJson(s.params);
+            if (!c)
+                return Status::failure(id + "/" + s.id + ": " + c.message());
+            if (Status st = c.value().validate(false); !st)
+                return Status::failure(id + "/" + s.id + ": " + st.message());
+            if (!c.value().step.empty()) {
+                // A step's result is read once it is recorded: the step comes earlier in the sequence.
+                const std::string& target = c.value().step;
+                const auto self = std::find_if(steps.begin(), steps.end(), [&](const DemoStep& d) { return &d == &s; });
+                if (std::find_if(steps.begin(), self, [&](const DemoStep& d) { return d.id == target; }) == self)
+                    return Status::failure(id + "/" + s.id + ": a verification reads the result of an earlier step ('" + target + "' is not one)");
+            }
+        }
     }
     return Status::success();
 }
@@ -254,6 +479,71 @@ Status DemoProfile::validate() const
         return Status::failure(id + ": a partial demonstration says what remains");
     if (story.problem.empty() || story.calculate.empty() || story.assumptions.empty())
         return Status::failure(id + ": the story must say the problem, what Resonant calculates and the assumptions");
+    // The definition (RES-DEMO-022).
+    const auto& known = physicsCapabilities();
+    for (const std::string& c : capabilities)
+        if (std::find(known.begin(), known.end(), c) == known.end())
+            return Status::failure(id + ": unknown physics capability '" + c + "' (see DEMO_PROFILE_FORMAT.md)");
+    for (const auto* list : {&learningObjectives, &geometry, &materials})
+        for (const std::string& item : *list)
+            if (item.empty())
+                return Status::failure(id + ": an empty entry in its learning objectives, geometry or materials");
+    if (!simulation.is_object())
+        return Status::failure(id + ": the simulation configuration is an object");
+    if (!(budgetSeconds >= 0.0 && budgetSeconds <= 86400.0))
+        return Status::failure(id + ": a time budget is between 0 and 86400 seconds");
+    std::set<std::string> criteria;
+    for (const VerificationCriterion& c : verification) {
+        if (Status st = c.validate(); !st)
+            return Status::failure(id + ": " + st.message());
+        if (!criteria.insert(c.id).second)
+            return Status::failure(id + ": the verification criterion id '" + c.id + "' is used twice");
+    }
+    if (!camera.empty())
+        if (Status st = validateCameraParams(camera); !st)
+            return Status::failure(id + ": initial camera - " + st.message());
+    if (!visualization.empty()) {
+        if (!visualization.is_object())
+            return Status::failure(id + ": the initial visualization is an object of domain: quantity");
+        for (const auto& [shownDomain, quantity] : visualization.items())
+            if (Status st = validateVisualizationParams(json{{"domain", shownDomain}, {"quantity", quantity}}); !st)
+                return Status::failure(id + ": initial visualization - " + st.message());
+    }
+    if (!exportConfig.recordingProfile.empty() && !findRecordingProfile(exportConfig.recordingProfile))
+        return Status::failure(id + ": unknown recording profile '" + exportConfig.recordingProfile + "' in its export configuration");
+    return Status::success();
+}
+
+Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)
+{
+    const auto need = [&](const std::string& capability, const DemoStep& step) -> Status {
+        if (profile.capabilities.empty() ||
+            std::find(profile.capabilities.begin(), profile.capabilities.end(), capability) != profile.capabilities.end())
+            return Status::success();
+        return Status::failure(profile.id + "/" + step.id + ": the step uses '" + capability + "', which the profile's capabilities do not declare");
+    };
+    std::set<std::string> exported;
+    for (const DemoStep& step : sequence.steps) {
+        Status st = Status::success();
+        if (step.action == "run")
+            st = need(step.params.value("what", std::string()), step);
+        else if (step.action == "workflow" || step.action == "python" || step.action == "experiment-data")
+            st = need(step.action, step);
+        else if (step.action == "animate" && step.params.value("op", std::string()) == "prepare")
+            st = need("wave-experiment", step);
+        else if (step.action == "bell" && step.params.value("op", std::string()) == "prepare")
+            st = need("electric-bell", step);
+        if (!st)
+            return st;
+        if (step.action == "export")
+            exported.insert(step.params.value("file", std::string()));
+    }
+    for (const VerificationCriterion& c : profile.verification) {
+        if (!c.step.empty() && std::none_of(sequence.steps.begin(), sequence.steps.end(), [&](const DemoStep& d) { return d.id == c.step; }))
+            return Status::failure(profile.id + ": the verification criterion '" + c.id + "' reads the step '" + c.step + "', which the sequence does not have");
+        if (!c.file.empty() && !exported.count(c.file))
+            return Status::failure(profile.id + ": the verification criterion '" + c.id + "' reads '" + c.file + "', which no export step of the sequence writes");
+    }
     return Status::success();
 }
 
@@ -446,6 +736,31 @@ Result<DemoProfile> profileFromJson(const json& j)
         p.story = {story.value("problem", std::string()),   story.value("configure", std::string()), story.value("calculate", std::string()),
                    story.value("meaning", std::string()),   story.value("inspect", std::string()),   story.value("value", std::string()),
                    story.value("assumptions", std::string())};
+        p.objective = j.value("objective", std::string());
+        p.learningObjectives = listOf<std::string>(j, "learningObjectives");
+        p.capabilities = listOf<std::string>(j, "capabilities");
+        p.simulation = j.value("simulation", json::object());
+        p.geometry = listOf<std::string>(j, "geometry");
+        p.materials = listOf<std::string>(j, "materials");
+        if (j.contains("timing")) {
+            const json& t = j["timing"];
+            if (!t.is_object() || (t.contains("budgetSeconds") && !t["budgetSeconds"].is_number()))
+                return R::failure(p.id + ": timing is {budgetSeconds}");
+            p.budgetSeconds = t.value("budgetSeconds", 0.0);
+        }
+        for (const json& c : j.value("verification", json::array())) {
+            auto criterion = criterionFromJson(c);
+            if (!criterion)
+                return R::failure(p.id + ": " + criterion.message());
+            p.verification.push_back(criterion.take());
+        }
+        if (j.contains("export")) {
+            const json& e = j["export"];
+            if (!e.is_object())
+                return R::failure(p.id + ": export is {recordingProfile, package}");
+            p.exportConfig.recordingProfile = e.value("recordingProfile", std::string());
+            p.exportConfig.package = e.value("package", false);
+        }
         if (Status st = p.validate(); !st)
             return R::failure(st.message());
         return p;
@@ -456,7 +771,7 @@ Result<DemoProfile> profileFromJson(const json& j)
 
 json toJson(const DemoProfile& p)
 {
-    return {{"format", kProfileFormat},
+    json j = {{"format", kProfileFormat},
             {"version", kFormatVersion},
             {"id", p.id},
             {"name", p.name},
@@ -486,6 +801,29 @@ json toJson(const DemoProfile& p)
               {"inspect", p.story.inspect},
               {"value", p.story.value},
               {"assumptions", p.story.assumptions}}}};
+    if (!p.objective.empty())
+        j["objective"] = p.objective;
+    if (!p.learningObjectives.empty())
+        j["learningObjectives"] = p.learningObjectives;
+    if (!p.capabilities.empty())
+        j["capabilities"] = p.capabilities;
+    if (!p.simulation.empty())
+        j["simulation"] = p.simulation;
+    if (!p.geometry.empty())
+        j["geometry"] = p.geometry;
+    if (!p.materials.empty())
+        j["materials"] = p.materials;
+    if (p.budgetSeconds > 0.0)
+        j["timing"] = {{"budgetSeconds", p.budgetSeconds}};
+    if (!p.verification.empty()) {
+        json v = json::array();
+        for (const VerificationCriterion& c : p.verification)
+            v.push_back(toJson(c));
+        j["verification"] = v;
+    }
+    if (!p.exportConfig.empty())
+        j["export"] = {{"recordingProfile", p.exportConfig.recordingProfile}, {"package", p.exportConfig.package}};
+    return j;
 }
 
 Result<DemoSequence> loadSequence(const std::filesystem::path& file)
@@ -539,6 +877,10 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& root)
                     continue;
                 }
                 d.sequence = s.take();
+                if (Status st = checkDefinition(d.profile, d.sequence); !st) {
+                    library.errors.push_back(st.message());
+                    continue;
+                }
                 // A recording a step names must be there: a missing voice-over is reported, not skipped.
                 bool missing = false;
                 for (const DemoStep& step : d.sequence.steps) {
@@ -588,6 +930,8 @@ json toJson(const DemoRun& r)
             step["narration"] = s.narration;
         if (!s.sounds.empty())
             step["sounds"] = s.sounds;
+        if (!s.operations.empty())
+            step["operations"] = s.operations;
         steps.push_back(step);
     }
     json exports = json::array();
@@ -632,6 +976,18 @@ json toJson(const DemoRun& r)
         out["recording"] = r.recording;
     if (!r.package.empty())
         out["package"] = r.package;
+    if (!r.definition.empty())
+        out["definition"] = r.definition;
+    if (!r.verification.empty())
+        out["verification"] = r.verification;
+    if (!r.mode.empty())
+        out["mode"] = r.mode;
+    if (!r.states.empty())
+        out["states"] = r.states;
+    if (!r.markers.empty())
+        out["markers"] = r.markers;
+    if (!r.failure.empty())
+        out["failure"] = r.failure;
     return out;
 }
 

@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -122,6 +123,52 @@ struct DemoStory {
     std::string problem, configure, calculate, meaning, inspect, value, assumptions;
 };
 
+// A numerical verification criterion (RES-DEMO-022): a number the run computed, read from the
+// result a step recorded (`step`) or from a JSON file an export step wrote into the run folder
+// (`file`), at a JSON pointer, and checked against a range. A demonstration whose criterion fails
+// has failed: the presentation never covers a wrong number.
+struct VerificationCriterion {
+    std::string id, description;
+    std::string step;     // the id of the step whose recorded result holds the number ...
+    std::string file;     // ... or a plain file name in the run folder (written by an `export` step)
+    std::string pointer;  // a JSON pointer to a number in it, e.g. "/modes/0/frequency"
+    std::string unit;     // the number's unit, as stated (for the record; the range is in it)
+    std::optional<double> min, max;
+    Status validate(bool needsId = true) const;
+};
+nlohmann::json toJson(const VerificationCriterion& c);
+Result<VerificationCriterion> criterionFromJson(const nlohmann::json& j);
+
+struct VerificationResult {
+    std::string id;
+    bool passed = false;
+    std::optional<double> value;
+    std::string message;  // why it failed, or what was checked
+};
+// The criterion checked against the JSON it names (the step's result or the file's content).
+VerificationResult evaluateCriterion(const VerificationCriterion& c, const nlohmann::json& source);
+nlohmann::json toJson(const VerificationResult& r);
+
+// What a recording of the demonstration is made with by default (RES-DEMO-022): a recording
+// profile id (RES-DEMO-020), whether a presentation package is written. Command-line options and
+// Demo Studio choices override it.
+struct DemoExportConfig {
+    std::string recordingProfile;
+    bool package = false;
+    bool empty() const { return recordingProfile.empty() && !package; }
+};
+
+// The physics capabilities a profile may declare it needs (the `run` kinds and the calculations of
+// the other step actions); see docs/demos/DEMO_PROFILE_FORMAT.md.
+const std::vector<std::string>& physicsCapabilities();
+// The quantities each visualization domain shows (the `visualization` step and a profile's initial
+// visualization): domain -> quantities.
+const std::vector<std::pair<std::string, std::vector<std::string>>>& visualizationQuantities();
+// A camera description (the `camera` step's parameters and a profile's initial camera) checked.
+Status validateCameraParams(const nlohmann::json& p);
+// A visualization step's parameters (domain, quantity, animate, grid, axes) checked.
+Status validateVisualizationParams(const nlohmann::json& p);
+
 struct DemoProfile {
     std::string id, name, description, audience, domain;
     std::string status = "available";  // available | partial | planned
@@ -140,6 +187,18 @@ struct DemoProfile {
     std::vector<std::string> limitations;
     std::vector<std::string> remaining;  // what a partial demonstration still lacks
     DemoStory story;
+    // The definition of the demonstration (RES-DEMO-022). `expected` above holds the expected
+    // observations; `camera` and `visualization` are the initial view, applied after the first
+    // `open-project` step (or before the first step when the sequence opens no project).
+    std::string objective;                     // the scientific objective
+    std::vector<std::string> learningObjectives;
+    std::vector<std::string> capabilities;     // physics capabilities it needs (physicsCapabilities())
+    nlohmann::json simulation = nlohmann::json::object();  // the initial simulation configuration, as described
+    std::vector<std::string> geometry;         // the scene objects it shows
+    std::vector<std::string> materials;        // the materials it uses
+    double budgetSeconds = 0.0;                // an unattended run's time limit; 0: none
+    std::vector<VerificationCriterion> verification;
+    DemoExportConfig exportConfig;
     Status validate() const;
 };
 
@@ -190,6 +249,10 @@ Result<std::vector<TourStop>> resolveTour(const DemoTour& tour, const DemoLibrar
 DemoSequence withTourIntroduction(const LoadedDemo& demo, const TourEntry& entry);
 inline constexpr const char* kTourIntroductionStep = "tour-introduction";
 DemoLibrary loadDemoLibrary(const std::filesystem::path& resourceRoot);
+// A profile against its sequence (RES-DEMO-022): every capability a `run` (or another calculating
+// action) of the sequence uses is declared when the profile declares capabilities; a criterion's
+// step exists; a criterion's file is written by an `export` step.
+Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence);
 Result<DemoSequence> loadSequence(const std::filesystem::path& file);
 
 // The manifest of one run (request section 33).
@@ -208,7 +271,9 @@ struct StepRun {
     // seconds, startSeconds, reason}. Empty: the step said nothing.
     nlohmann::json narration = nlohmann::json::object();
     // The step's other sounds as they were placed: [{file, label, source: "supplied" or "computed", startSeconds, seconds, ...}].
-    nlohmann::json sounds = nlohmann::json::array();
+    nlohmann::json sounds = nlohmann::json::array();    // The operations the step performed (RES-DEMO-023): its primary kind, then annotation, text,
+    // verification, screenshot and wait where it had them.
+    std::vector<std::string> operations;
 };
 
 // A file a step wrote into the run folder (an `export`).
@@ -244,6 +309,15 @@ struct DemoRun {
     // composition, and the diagnostics (frames, drawing time, encoding, size, errors).
     nlohmann::json recording = nlohmann::json::object();
     nlohmann::json package = nlohmann::json::object();  // the presentation package, or why there is none
+    // The demonstration's definition as it ran: objective, learning objectives, capabilities,
+    // simulation, geometry, materials, budget, expected observations (RES-DEMO-022).
+    nlohmann::json definition = nlohmann::json::object();
+    nlohmann::json verification = nlohmann::json::array();  // each criterion's result (RES-DEMO-022)
+    // How the run was executed and the states it went through, with their times (RES-DEMO-023).
+    std::string mode;
+    nlohmann::json states = nlohmann::json::array();
+    nlohmann::json markers = nlohmann::json::array();   // recording markers: {name, step, seconds, frame}
+    nlohmann::json failure = nlohmann::json::object();  // what failed, where, and the preserved context
 };
 nlohmann::json toJson(const DemoRun& run);
 
