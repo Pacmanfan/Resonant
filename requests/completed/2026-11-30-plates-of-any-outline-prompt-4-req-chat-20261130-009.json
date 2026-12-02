@@ -1,0 +1,134 @@
+{
+  "request_id": "REQ-CHAT-20261130-009",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:14-05:00",
+  "created_utc": "2026-11-30T20:32:14+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Plates of any outline (Prompt 40 stage 2a): add a triangular Kirchhoff plate element (the discrete Kirchhoff triangle) to the structural model beside the rectangular element, an outline mesher for discs, rectangles, regular and custom star-shaped polygons, edge conditions (free, simply supported, clamped) and point supports, the deflection sampled inside elements, and the time-averaged input and dissipated power of a harmonic response. Validate against closed forms - simply supported square (Navier) and equilateral triangle (Lame), clamped and free circular plates (Bessel), a cantilever square, convergence under refinement, the patch test - and register the references.",
+  "file": "requests/inbox/2026-11-30-plates-of-any-outline-prompt-4-req-chat-20261130-009.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 2a of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md. A tested draft exists in tmp/p40/draft-2 (track p40-fabricator).",
+  "text_sha256": "5f2d3a56dbfff83b1b84b2142ebffa6851960b60568e75987be73f1c81c17768",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: add",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Plates of any outline (Prompt 40 stage 2a): add a triangular Kirchhoff plate element (the discrete Kirchhoff triangle) to the structural model beside the rectangular element, an outline mesher for dis"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000170"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "383450fed5b212b445ff3d38092cd2ab519c0ec1",
+      "at": "2026-12-01T00:23:12.214505+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md",
+        "docs/mechanics/PLATE_OUTLINES.md",
+        "docs/mechanics/STRUCTURAL_MECHANICS.md",
+        "docs/requirements/matter_fabricator.md",
+        "docs/requirements/requirements.txt",
+        "docs/verification/REFERENCE_RESULTS.md",
+        "src/core/mechanics/DisplayMesh.cpp",
+        "src/core/mechanics/HarmonicPower.cpp",
+        "src/core/mechanics/HarmonicPower.h",
+        "src/core/mechanics/PlateOutline.cpp",
+        "src/core/mechanics/PlateOutline.h",
+        "src/core/mechanics/PlateTriangle.cpp",
+        "src/core/mechanics/PlateTriangle.h",
+        "src/core/mechanics/StructuralModel.cpp",
+        "src/core/mechanics/StructuralModel.h",
+        "src/core/mechanics/Study.cpp",
+        "tests/core/test_plate_outlines.cpp",
+        "tests/core/test_reference_results.cpp",
+        "work/active/WORK-000170-plates-of-any-outline-triangular-kirchho.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T16:40:12.923069+00:00",
+    "by": "agent-dev-20261130145216-3b60d4",
+    "gates": [
+      {
+        "work": "WORK-000170",
+        "at": "2026-12-02T16:39:38.419357+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "d28144295f4b4b184ac7b6104b4df7c33d5486a4653ac786879d78eb5851864d",
+        "test_runs": [
+          "20261202T112345-3537188"
+        ]
+      }
+    ]
+  }
+}

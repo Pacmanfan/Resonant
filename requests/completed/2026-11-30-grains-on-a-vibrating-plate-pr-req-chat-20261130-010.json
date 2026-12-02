@@ -1,0 +1,127 @@
+{
+  "request_id": "REQ-CHAT-20261130-010",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:15-05:00",
+  "created_utc": "2026-11-30T20:32:15+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Grains on a vibrating plate (Prompt 40 stage 2b): implement the Chladni study - the plate's steady response at a drive frequency, a Level 2 time-averaged hop-diffusion transport of individual grains driven by the computed deflection (grains are never drawn on nodal lines), progressive emergence from a uniform layer, mode changes that reorganize the grains, free edges that lose grains or a rim that keeps them, the energy ledger with the grains' one-way coupling error flagged above its bound, and the grains as a particle dataset. Validate the transport model against its own closed forms and on computed plate modes.",
+  "file": "requests/inbox/2026-11-30-grains-on-a-vibrating-plate-pr-req-chat-20261130-010.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 2b of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md. A tested draft exists in tmp/p40/draft-2 (track p40-fabricator).",
+  "text_sha256": "aca81f5cdd221b9fe7affbbb39622c3e864ca29a43bc2395551277920634d924",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "REFACTOR",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests REFACTOR: request statement is framed as refactor: reorganize)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Grains on a vibrating plate (Prompt 40 stage 2b): implement the Chladni study - the plate's steady response at a drive frequency, a Level 2 time-averaged hop-diffusion transport of individual grains d"
+      },
+      {
+        "category": "REFACTOR",
+        "where": "head",
+        "phrase": "reorganize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Grains on a vibrating plate (Prompt 40 stage 2b): implement the Chladni study - the plate's steady response at a drive frequency, a Level 2 time-averaged hop-diffusion transport of individual grains d"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 1,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000171"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "f224a4b8d2cd27a8bc1f406f6ab73fc885edd51f",
+      "at": "2026-12-01T00:23:17.464050+00:00",
+      "paths": [
+        "docs/physics/CHLADNI_PATTERNS.md",
+        "src/core/coupling/ChladniPlate.cpp",
+        "src/core/coupling/ChladniPlate.h",
+        "tests/core/test_chladni.cpp",
+        "work/active/WORK-000171-grains-on-a-vibrating-plate-chladni-patt.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T16:40:13.638440+00:00",
+    "by": "agent-dev-20261130145216-3b60d4",
+    "gates": [
+      {
+        "work": "WORK-000171",
+        "at": "2026-12-02T16:39:56.061441+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0c4fca8845e96fc81e3cdf7064f0bf8fa55ded1a60cac4d6f12a200689a10211",
+        "test_runs": [
+          "20261202T112345-3537188",
+          "20261202T113744-3694662"
+        ]
+      }
+    ]
+  }
+}
