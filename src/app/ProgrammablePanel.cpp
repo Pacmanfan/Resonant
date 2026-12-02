@@ -8,6 +8,7 @@
 #include <QSlider>
 #include <QTableWidgetItem>
 
+#include <algorithm>
 #include <cmath>
 
 using nlohmann::json;
@@ -44,6 +45,7 @@ ProgrammablePanel::ProgrammablePanel(QWidget* parent) : QWidget(parent), ui_(std
     connect(ui_->exportButton, &QPushButton::clicked, this, &ProgrammablePanel::exportStep);
     connect(ui_->editButton, &QPushButton::clicked, this, &ProgrammablePanel::applyEdit);
     connect(ui_->saveButton, &QPushButton::clicked, this, &ProgrammablePanel::saveConfiguration);
+    connect(ui_->studyButton, &QPushButton::clicked, this, [this] { runReferenceStudy(); });
     ui_->manufacturingEdit->setPlainText(R"({"minimumClearance": 0.0005, "jointTolerance": 0.0005})");
 }
 
@@ -249,6 +251,8 @@ QString ProgrammablePanel::statusText() const { return ui_->statusLabel->text();
 void ProgrammablePanel::setLoadText(const QString& t) { ui_->loadEdit->setPlainText(t); }
 void ProgrammablePanel::setManufacturingText(const QString& t) { ui_->manufacturingEdit->setPlainText(t); }
 const PlotWidget& ProgrammablePanel::plot() const { return *ui_->plot; }
+QPushButton* ProgrammablePanel::studyButton() const { return ui_->studyButton; }
+QString ProgrammablePanel::studyText() const { return ui_->studyText->toPlainText(); }
 
 void ProgrammablePanel::restore()
 {
@@ -580,4 +584,229 @@ void ProgrammablePanel::exportStep()
     for (const json& l : export_.value("lost", json::array()))
         t += "- " + text(l.get<std::string>()) + "\n";
     ui_->manufacturingText->setPlainText(t);
+}
+
+bool ProgrammablePanel::runReferenceStudy(QString* error)
+{
+    if (!controller_)
+        return false;
+    auto r = controller_->evaluate(request("referenceStudy"));
+    if (!r) {
+        study_ = json::object();
+        ui_->studyText->setPlainText("Not computed: " + text(r.message()));
+        if (error)
+            *error = text(r.message());
+        return false;
+    }
+    study_ = r.value().value("result", json::object());
+    showStudy();
+    status("The reference study was computed now (a simulation; nothing measured).");
+    return true;
+}
+
+void ProgrammablePanel::showStudy()
+{
+    if (study_.empty()) {
+        ui_->studyText->setPlainText("Run the reference study first.");
+        return;
+    }
+    const json resonance = study_.value("resonance", json::object());
+    QString t = "Side resonators: lumped resonance " + number(resonance.value("frequencyHz", 0.0)) + " Hz, Q " + number(resonance.value("quality", 0.0), 3) + "\n\n";
+    t += "Configuration   through   side   reflected   absorbed   through at f0   gate plate deflection / stress / 1st bending   holding\n";
+    for (const json& c : study_.value("configurations", json::array())) {
+        const json w = c.value("wave", json::object());
+        const json band = w.value("bandTransmission", json::object());
+        const json res = w.value("transmissionAtResonance", json::object());
+        QString plate = "-";
+        for (const json& p : c.value("structure", json::object()).value("closedGatePlates", json::array()))
+            plate = text(p.value("gate", std::string())) + " " + number(p.value("deflection", 0.0), 3) + " m / " + number(p.value("stress", 0.0), 3) + " Pa / "
+                    + number(p.value("firstBendingHz", 0.0), 4) + " Hz";
+        t += text(c.value("id", std::string())) + "   " + number(band.value("through", 0.0), 3) + "   " + number(band.value("side", 0.0), 3) + "   "
+             + number(w.value("bandReflection", 0.0), 3) + "   " + number(w.value("bandAbsorption", 0.0), 3) + "   " + number(res.value("through", 0.0), 3) + "   "
+             + plate + "   " + number(c.value("holdingPower", 0.0), 3) + " W\n";
+    }
+    t += "(band means over " + number(study_["manifest"]["settings"]["bandHz"][0].get<double>()) + "-" + number(study_["manifest"]["settings"]["bandHz"][1].get<double>())
+         + " Hz; transmitted, reflected and absorbed shares of the incident power)\n\nTransitions\n";
+    for (const json& x : study_.value("transitions", json::array())) {
+        t += text(x.value("from", std::string())) + " -> " + text(x.value("to", std::string())) + ": "
+             + (x.value("feasible", false) ? QString("feasible") : QString("NOT feasible")) + ", " + number(x.value("duration", 0.0), 3) + " s, "
+             + number(x.value("energy", 0.0), 3) + " J (actuator work " + number(x.value("actuatorWork", 0.0), 3) + " J, switching "
+             + number(x.value("switchingEnergy", 0.0), 3) + " J), frame on its mounts: peak "
+             + number(x.value("mount", json::object()).value("peakDisplacement", 0.0), 3) + " m\n";
+        for (const json& r : x.value("reasons", json::array()))
+            t += "   why not: " + text(r.get<std::string>()) + "\n";
+    }
+    t += "\nEvery configuration reachable under the modelled constraints: " + QString(study_.value("reachable", false) ? "yes" : "no") + "\n";
+    t += "Models: ";
+    QStringList models;
+    for (const json& m : study_["manifest"].value("models", json::array()))
+        models << text(m.get<std::string>());
+    t += models.join("; ") + ".\n" + text(study_["manifest"].value("provenance", std::string()));
+    ui_->studyText->setPlainText(t);
+}
+
+void ProgrammablePanel::showCell(const json& params)
+{
+    if (!controller_)
+        return;
+    json r = request("cell");
+    for (const auto& [k, v] : params.items())
+        r[k] = v;
+    if (!r.contains("ports"))
+        r["ports"] = json::parse(ui_->waveSettingsEdit->toPlainText().toStdString(), nullptr, false).value("ports", json::array());
+    auto c = controller_->evaluate(r);
+    if (!c) {
+        ui_->waveText->setPlainText("No cell: " + text(c.message()));
+        return;
+    }
+    const json x = c.value().value("result", json::object());
+    QString t = "One cell, " + number(x.value("spacing", 0.0)) + " m long, with " + text(r.value("resonator", std::string())) + ": ";
+    const json gaps = x.value("gaps", json::array());
+    if (gaps.empty())
+        t += "no stop band below the search limit.";
+    for (const json& g : gaps)
+        t += "stop band " + number(g.value("lowerHz", 0.0)) + "-" + number(g.value("upperHz", 0.0)) + " Hz  ";
+    t += "\n" + text(x.value("approximation", std::string()));
+    ui_->waveText->setPlainText(t);
+    // The attenuation per metre over frequency (Im of the Bloch wavenumber).
+    std::vector<double> f = x.value("frequenciesHz", std::vector<double>{});
+    QVector<double> fx, att;
+    const json q = x.value("blochWavenumber", json::array());
+    for (std::size_t i = 0; i < f.size() && i < q.size(); ++i) {
+        fx << f[i];
+        att << std::abs(q[i][1].get<double>());
+    }
+    ui_->plot->clear();
+    if (!fx.isEmpty()) {
+        ui_->plot->setCurve(fx, att, "The periodic cell's attenuation", "frequency (Hz)", "attenuation per metre (1/m)");
+        ui_->plot->addCurve(fx, att, "Im q", kColors[0]);
+    }
+}
+
+void ProgrammablePanel::showStudyMechanics()
+{
+    if (study_.empty())
+        return ui_->mechanicsText->setPlainText("Run the reference study first.");
+    QString t;
+    for (const json& c : study_.value("configurations", json::array()))
+        for (const json& p : c.value("structure", json::object()).value("closedGatePlates", json::array()))
+            t += text(c.value("id", std::string())) + ": the closed " + text(p.value("gate", std::string())) + " under a peak pressure difference of "
+                 + number(p.value("peakPressureDifference", 0.0), 3) + " Pa (" + number(p.value("atHz", 0.0)) + " Hz): deflection "
+                 + number(p.value("deflection", 0.0), 3) + " m, stress " + number(p.value("stress", 0.0), 3) + " Pa, first bending "
+                 + number(p.value("firstBendingHz", 0.0), 4) + " Hz - " + text(p.value("note", std::string())) + "\n";
+    for (const json& x : study_.value("transitions", json::array())) {
+        const json m = x.value("mount", json::object());
+        t += text(x.value("from", std::string())) + " -> " + text(x.value("to", std::string())) + ": the frame on its rubber mounts "
+             + (m.value("computed", false) ? "moves by up to " + number(m.value("peakDisplacement", 0.0), 3) + " m, " + number(m.value("residualEnergy", 0.0), 3)
+                                               + " J left ringing"
+                                         : QString("does not move")) + "\n";
+    }
+    t += "Model: finite-element frame strip of each closed plate; the mount transient driven by the drives' reactions (one-way).";
+    ui_->mechanicsText->setPlainText(t);
+}
+
+QStringList ProgrammablePanel::viewChoices() const
+{
+    return {"structure", "connections", "configuration", "waves", "cell", "transition", "energy", "mechanics", "study"};
+}
+
+bool ProgrammablePanel::showView(const QString& view, const json& params, QString* error)
+{
+    auto fail = [&](const QString& why) {
+        if (error)
+            *error = why;
+        return false;
+    };
+    if (!controller_)
+        return fail("the panel has no controller");
+    if (params.contains("structure"))
+        selectStructure(text(params["structure"].get<std::string>()));
+    auto tab = [&](QWidget* w) { ui_->sections->setCurrentWidget(w); };
+    if (view == "structure") {
+        tab(ui_->structureTab);
+        showInScene();
+        return true;
+    }
+    if (view == "connections") {
+        tab(ui_->connectionsTab);
+        return true;
+    }
+    if (view == "configuration") {
+        const QString id = text(params.value("configuration", std::string()));
+        if (!configurationChoices().contains(id))
+            return fail("the structure has no configuration '" + id + "'");
+        tab(ui_->configurationsTab);
+        selectConfiguration(id);
+        restore();
+        if (!ui_->statusLabel->text().startsWith("Restored"))
+            return fail(ui_->statusLabel->text());
+        transition_ = json::object();
+        ui_->playbackSlider->setEnabled(false);
+        showInScene();
+        if (params.contains("compareWith")) {
+            selectComparison(text(params["compareWith"].get<std::string>()));
+            compare();
+        }
+        return true;
+    }
+    if (view == "waves") {
+        tab(ui_->wavesTab);
+        json settings = json::parse(ui_->waveSettingsEdit->toPlainText().toStdString(), nullptr, false);
+        if (!settings.is_object())
+            settings = json::object();
+        if (params.contains("configurations"))
+            settings["configurations"] = params["configurations"];
+        else
+            settings.erase("configurations");
+        ui_->waveSettingsEdit->setPlainText(text(settings.dump()));
+        compareWaves();
+        if (waves_.empty())
+            return fail(ui_->waveText->toPlainText());
+        if (params.contains("port")) {
+            const int i = ui_->portCombo->findText(text(params["port"].get<std::string>()));
+            if (i < 0)
+                return fail("the analysis has no port " + text(params["port"].get<std::string>()));
+            ui_->portCombo->setCurrentIndex(i);
+            plotPort();
+        }
+        return true;
+    }
+    if (view == "cell") {
+        tab(ui_->wavesTab);
+        showCell(params);
+        return !ui_->waveText->toPlainText().startsWith("No cell");
+    }
+    if (view == "transition" || view == "energy") {
+        const QString from = text(params.value("from", std::string())), to = text(params.value("to", std::string()));
+        selectTransition(from, to);
+        if (ui_->fromCombo->currentData().toString() != from || ui_->toCombo->currentData().toString() != to)
+            return fail("the structure has no transition " + from + " -> " + to);
+        if (view == "energy") {
+            tab(ui_->energyTab);
+            ledger();
+            return !ui_->energyText->toPlainText().startsWith("No ledger");
+        }
+        tab(ui_->transitionsTab);
+        simulate();
+        if (transition_.empty())
+            return fail(ui_->transitionText->toPlainText());
+        // A sample of the simulated motion: "at" is the fraction of the samples (1 = the end).
+        if (ui_->playbackSlider->isEnabled()) {
+            const double at = std::clamp(params.value("at", 1.0), 0.0, 1.0);
+            ui_->playbackSlider->setValue(static_cast<int>(std::lround(at * ui_->playbackSlider->maximum())));
+        }
+        showInScene();
+        return true;
+    }
+    if (view == "mechanics") {
+        tab(ui_->mechanicsTab);
+        showStudyMechanics();
+        return !study_.empty() || fail("run the reference study first");
+    }
+    if (view == "study") {
+        tab(ui_->studyTab);
+        showStudy();
+        return !study_.empty() || fail("run the reference study first");
+    }
+    return fail("the Programmable Structures panel has no view '" + view + "'");
 }

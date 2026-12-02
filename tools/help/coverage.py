@@ -69,8 +69,8 @@ FEATURES = [
     ("Adaptive resonant systems", "concepts.adaptive-systems", ["adaptive/ars-1.resonant"], ["demo-p-adaptive-resonator"],
      "resonant_api (AdaptiveSystemsService)"),
     ("Physical computing", "concepts.physical-computing", ["computing/rapn-1.resonant"], ["demo-r-computing-with-waves"], "resonant_api (PhysicalComputingService)"),
-    ("Programmable structures", "concepts.programmable-structures", ["programmable/waveguide-router.resonant"], [],
-     "resonant_api (ProgrammableStructureService)"),
+    ("Programmable structures", "concepts.programmable-structures", ["programmable/waveguide-router.resonant", "programmable/pws-1.resonant"],
+     ["demo-q-matter-that-reconfigures"], "resonant_api (ProgrammableStructureService)"),
 ]
 
 
