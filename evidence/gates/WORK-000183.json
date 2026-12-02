@@ -1,0 +1,53 @@
+{
+ "work": "WORK-000183",
+ "runs": [
+  {
+   "at": "2026-12-02T19:09:26.798356+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000183",
+   "request": "2026-11-28-19-experimental-validation-int-req-chat-20261128-141.md",
+   "request_id": "REQ-CHAT-20261128-141",
+   "request_fingerprint": "50e3f1adcb64fcf95f22dace695fc2e75d524b2007185b8a5066b6b83bbf10cf",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-q-matter-that-reconfigures.json",
+    "demos/sequences/demo-q-matter-that-reconfigures.json",
+    "examples/programmable/pws-1.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/ProgrammablePanel.cpp",
+    "src/app/ProgrammablePanel.h",
+    "src/app/forms/ProgrammablePanel.ui",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/coupling/ProgrammableLaboratory.cpp",
+    "src/core/coupling/ProgrammableLaboratory.h",
+    "src/core/coupling/ProgrammableNetworks.cpp",
+    "src/core/coupling/ProgrammableOperations.cpp",
+    "src/core/coupling/ProgrammableOperations.h",
+    "src/core/coupling/Pws1.cpp",
+    "src/core/coupling/Pws1.h",
+    "src/core/laboratory/Laboratory.cpp",
+    "src/core/laboratory/Laboratory.h",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_programmable_laboratory.cpp",
+    "tests/core/test_pws1.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261202T135955-695073"
+   ],
+   "evidence": [
+    "VER-000190"
+   ],
+   "head": "17d586ccf2b575783325aefd92d0d5e905d93839",
+   "agent_id": "agent-dev-20261129104852-c8369e",
+   "fails": [],
+   "warns": [
+    "40 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

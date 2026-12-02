@@ -26,6 +26,7 @@
 //   manufacturing  {"process", "minimumFeature", "minimumClearance", "jointTolerance"}
 //   export         {"configuration", "format"}: CAD text and the assembly document
 //   scene          {"configurations", "transition": [from, to], "ports", "frequencyHz", "load"}: the datasets
+//   referenceStudy {"settings"}: PWS-1's reconfiguration study (the structure pws-1 only)
 // Design edits ({"operation": "addComponent" | "replaceComponent" | "addJoint" | "replaceJoint" |
 // "addConnection" | "replaceConnection" | "addMechanism" | "addSensor" | "addConstraint" |
 // "addAllowance" | "setEnvelope" | "remove", "item" | "id"}) and state changes ({"operation":

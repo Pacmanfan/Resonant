@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000190",
+ "runs": [
+  {
+   "at": "2026-12-02T18:36:54.747295+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000190",
+   "request": "2026-11-28-9-fault-tolerance-resilience-a-req-chat-20261128-177.md",
+   "request_id": "REQ-CHAT-20261128-177",
+   "request_fingerprint": "92e31dcf9ace692c597234295978b62dabeaa1fb7b15bee89b5d56c846df6487",
+   "request_code_paths": [
+    "src/core/coupling/DistributedOptimization.cpp",
+    "src/core/coupling/DistributedOptimization.h",
+    "src/core/coupling/DistributedResilience.cpp",
+    "src/core/coupling/DistributedResilience.h",
+    "tests/core/test_distributed_resilience.cpp"
+   ],
+   "test_runs": [
+    "20261202T125827-285752"
+   ],
+   "evidence": [
+    "VER-000188"
+   ],
+   "head": "a72abcd22a3e8aa4f8b1d982e9c1b8b0b721c55e",
+   "agent_id": "agent-dev-20261129232431-8704f6",
+   "fails": [],
+   "warns": [
+    "18 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

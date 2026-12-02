@@ -206,6 +206,21 @@
    ],
    "screenshots": [],
    "steps": 34
+  },
+  {
+   "id": "demo-q-matter-that-reconfigures",
+   "name": "Q. Matter That Reconfigures",
+   "status": "available",
+   "project": "examples/programmable/pws-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "configuration A sends most of the sound to the through exit, C to the side exit, and B lowers the through transmission around the resonators' frequency",
+    "the transitions' duration, actuator work and energy, and the frame's motion on its mounts, computed in the run",
+    "the reference study written to the run folder"
+   ],
+   "screenshots": [],
+   "steps": 28
   }
  ]
 }

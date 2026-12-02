@@ -829,6 +829,9 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-133..142), wi
 | Net useful energy of a reconfigurable harvester and the economics of reconfiguring (break-even dwell, cycles to recover a round trip) (RES-PGM-036, -037) | 2 | the harvesting load as a damper with a stated conversion efficiency; no electrical circuit model here |
 | Programmable structures in the visualization engine: configuration geometry, connectivity, the simulated motion of a transition, the wave field along the channels, the frame model's response, drive and energy series as data-model datasets (RES-PGM-038) | 1 | datasets for the engine's layers; the wave field is the plane-wave amplitude along the channel axes |
 | The Programmable Structures panel and the scene display of a state (RES-PGM-039); ProgrammableStructureService, its protobuf API, Python client and MCP tools (RES-PGM-040) | 1 | the panel shows the service's results; every change one undoable step |
+| PWS-1, the programmable acoustic wave structure: the reference design in three configurations and its reproducible reconfiguration study (wave, resonance, structural, energy per configuration; the transitions' time, energy and mount transient; reachability; manifest) (RES-PGM-041, -042) | 1 | illustrative dimensions and actuators; plane-wave and lumped models; a simulation, nothing measured |
+| Demo Q, Matter That Reconfigures: ten scenes from a static duct to the reconfigured structure, every number computed in the run (RES-PGM-043) | 1 | the covers are switch characteristics, not simulated motions; the 3D view shows the states and samples, the fields are plots |
+| Programmable structures in the Experimental Laboratory: transmission, joint trajectory and transition energy models, the configuration state recorded with a measurement and checked before a comparison, the programmable-structure model link (RES-PGM-044) | 1 | no measured PWS-1 data; the comparison method is verified with synthetic data |
 
 ## Physical information processing (Prompt 36) — `docs/requirements/physical_computing.md`, `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md`
 
@@ -924,6 +927,20 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-173..180), wi
 | Network answers: contributions per input and per port, paths by scattering order, interference, port influence, power gain against concentration, sweeps (RES-DPS-011) | 1 | influence = the port made rigid; the region is sampled on up to 9 x 9 x 9 points |
 | Mechanical couplings between nodes through springs and dampers on lumped coordinates (RES-DPS-012) | 1 | no transduction between a node's acoustic and mechanical interfaces: H has no cross-domain terms |
 | The full-wave reference of the network with FDTD and lumped grid resonators (RES-DPS-013) | 1 | free medium only; ducts and impedance ports refused; field within 4 % in the test, the resonator's flow within 15 % (the grid's cell reactance) |
+| Sensors with their characteristics (bias, drift, noise, latency, range, dropouts, failures), estimators, true / measured / estimated kept apart (RES-DPS-014) | 1 | phasor readings per epoch; the estimator is the existing control/ one |
+| One message protocol over digital and wave-mediated channels: latency, bandwidth, loss, expiry, acknowledgment, energy per bit; FSK signalling on the wave field with its error probability (RES-DPS-015) | 1 | wave channels are evaluated per message from the network operator's transfer, not simulated sample by sample |
+| Local clocks (offset, drift, jitter) and their synchronization (reference, consensus) with the stability of the correction loop (RES-DPS-016, -020) | 1 | stability is established for the linear loops the mathematics covers; elsewhere it is stated as not established |
+| Centralized, hierarchical, decentralized and hybrid coordination executed on the network operator with executable policies (hold, report, pilot, phase conjugation, phase stepping, model phase, supervise) (RES-DPS-017, -018) | 1 | quasi-static epochs: each epoch is a steady state of the operator; no learned policy executes (none has training data) |
+| Objectives measured physically: efficiency against the coherent optimum over the epochs without a pilot, control and communication energy, message flow, decisions (RES-DPS-019) | 1 | the optimum is the coherent sum at full amplitude on the true network of each epoch |
+| Material ports in the network: a lumped mass or a piston on a shunted piezoelectric strip, through the chain command -> actual shunt -> Y_eff -> network, reported link by link (RES-DPS-021) | 1 | one mechanism (piezoelectric.shunt-stiffness, linear passive shunts); the other fpcm mechanisms are not in the network |
+| Transitions by the material's law, with the network along them (RES-DPS-022) | 1 | instantaneous (quasi-static) and first-order; threshold and hysteresis laws refused (no model) |
+| Costs and limits of a material state: switching time, switching-loss bound, shunt power, voltage in the envelope, reversibility (RES-DPS-023); uncertainty through the chain (RES-DPS-024) | 1 | thermal effects, fatigue and degradation not modelled |
+| Coordinated against independently chosen material states, measured on the network (RES-DPS-025) | 1 | the joint choice is computed from the model at one place (exhaustive up to 4096 combinations); it is not executed through the coordination engine's messages |
+| Faults as models in a coordination run (sensor, actuator, node shutdown, communication loss, delay, stale information, reduced authority, controller instability, coupling degradation, material failure) with detection, isolation, fallback, reconfiguration and recovery (RES-DPS-026, -027) | 1 | detection by a central controller from health reports only; decentralized nodes do not supervise each other; recovery stability only for the linear loops |
+| Node criticality and compensation recalculated on the network operator (RES-DPS-028) | 1 | phase-aligned focusing as the objective; simulated fault tolerance, not verified reliability |
+| Independent, centralized and decentralized optimization compared against the closed-form optimum (RES-DPS-029) | 1 | focusing only; no hierarchical optimization, decomposition, robust optimization or reconfiguration planning; the adapter is not in the Optimization Studio |
+| Emergence assessed against isolated nodes (RES-DPS-030) | 1 | an assessment of a stated claim; the isolated prediction exists for focusing (the incoherent sum) |
+| The network ledger in the accounting framework: transfers once, losses, radiation out, control overhead, net useful energy and an efficiency that includes it (RES-DPS-031) | 1 | quasi-static (no storage between epochs); regenerative actuation not modelled |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 
@@ -1052,7 +1069,10 @@ prepared, 4 not implemented.
 | The visualization workspace and the Demo Studio's layers action (RES-VIS-084) | 1 | imports the displayed acoustic field and the latest full-wave and electromagnetic results |
 | Presentation states, transitions, deterministic screenshots (RES-VIS-085) | 1 | an unattended transition completes its camera path at once |
 | The existing demonstrations audited and preserved; foundations of the planned ones (RES-VIS-086) | 1 | the improvements are recorded (`docs/visualization/DEMOS.md`), not yet made to the recorded sequences |
-| GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-031..032) |
+| The Visualization dock: layers, technique and quantity, colour map, transfer function, glyph controls (RES-VIS-087) | 1 | the transfer function is chosen from the presets (its opacity curve is edited as data, not drawn) |
+| Probe, time, slice, camera and comparison controls (RES-VIS-088) | 1 | the probe position is typed (picking in the viewport is not wired to the probe) |
+| Presets, states, diagnostics, discoverable (RES-VIS-089) | 1 | |
+| Testing, validation and documentation | 4 | the later parts of the prompt (REQ-CHAT-20261128-032..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 

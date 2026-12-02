@@ -1,0 +1,40 @@
+{
+ "work": "WORK-000175",
+ "runs": [
+  {
+   "at": "2026-12-02T17:09:37.195623+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000175",
+   "request": "2026-11-28-4-distributed-sensing-and-loca-req-chat-20261128-175.md",
+   "request_id": "REQ-CHAT-20261128-175",
+   "request_fingerprint": "d95227c4e4e1a3e968910495c2578838e4ee1c305fc656dc7adbf54cb2bddb53",
+   "request_code_paths": [
+    "src/core/coupling/DistributedCoordination.cpp",
+    "src/core/coupling/DistributedCoordination.h",
+    "src/core/coupling/DistributedMessaging.cpp",
+    "src/core/coupling/DistributedMessaging.h",
+    "src/core/coupling/DistributedSensing.cpp",
+    "src/core/coupling/DistributedSensing.h",
+    "src/core/distributed/DistributedSystem.cpp",
+    "src/core/distributed/DistributedSystem.h",
+    "tests/core/test_distributed_architecture.cpp",
+    "tests/core/test_distributed_control.cpp",
+    "tests/core/test_distributed_network.cpp"
+   ],
+   "test_runs": [
+    "20261202T114533-3781997"
+   ],
+   "evidence": [
+    "VER-000175"
+   ],
+   "head": "d42474cf9fc0fcb46ab7be8f9d15ec4ab5726cfd",
+   "agent_id": "agent-dev-20261129232431-8704f6",
+   "fails": [],
+   "warns": [
+    "36 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

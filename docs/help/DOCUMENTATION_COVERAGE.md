@@ -5,8 +5,8 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**41 features.** Help topic: 41/41. Illustrated with a screenshot: 19/41. Example project: 33/41. Demonstration: 19/41. Python API: 32/41.
-Help: 137 topics in 12 categories.
+**41 features.** Help topic: 41/41. Illustrated with a screenshot: 19/41. Example project: 33/41. Demonstration: 20/41. Python API: 32/41.
+Help: 138 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -50,7 +50,7 @@ Help: 137 topics in 12 categories.
 | Demo Studio and presenter mode | `ui.demo-studio` | available | demo-studio.png, presenter-mode.png | - | A | - |
 | Adaptive resonant systems | `concepts.adaptive-systems` | available | - | adaptive/ars-1.resonant | P | resonant_api (AdaptiveSystemsService) |
 | Physical computing | `concepts.physical-computing` | available | - | computing/rapn-1.resonant | R | resonant_api (PhysicalComputingService) |
-| Programmable structures | `concepts.programmable-structures` | available | - | programmable/waveguide-router.resonant | - | resonant_api (ProgrammableStructureService) |
+| Programmable structures | `concepts.programmable-structures` | available | - | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
 
 ## Topics that are not fully available
 

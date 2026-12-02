@@ -1,13 +1,16 @@
 # Distributed physical systems (RES-DPS)
 
-**Owner of:** `RES-DPS-001..013`
+**Owner of:** `RES-DPS-001..031`
 
 **Requests:** REQ-CHAT-20261128-173 (Prompt 38, distributed physical intelligence and
 cooperative wave systems: the audit, the architecture and the network foundation),
-REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator). The
-stages REQ-CHAT-20261128-175..180 extend this requirement file.
-**Decisions:** ADR-000281, ADR-000283. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
-**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on).
+REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator),
+REQ-CHAT-20261128-175 (stage 3: sensing, messages, clocks and coordination),
+REQ-CHAT-20261128-176 (stage 4: cooperative field-programmable materials),
+REQ-CHAT-20261128-177 (stage 5: resilience, distributed optimization and network energy). The
+stages REQ-CHAT-20261128-178..180 extend this requirement file.
+**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288, ADR-000289. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3), `docs/physics/DISTRIBUTED_MATERIALS.md` (stage 4), `docs/physics/DISTRIBUTED_RESILIENCE.md` (stage 5).
 
 **Builds on:** `acoustics.md` (free-field propagation and the transfer matrix between point
 sets), `adaptive_systems.md` (state models, estimators, sensors, actuators, closed loops,
@@ -244,3 +247,314 @@ system with ducts or impedance ports is refused by this check, with the reason.
 
 **Verification (RES-DPS-008..013):** `tests/core/test_distributed_network.cpp`
 (`DistributedNetwork`), the registry of `tests/core/test_reference_results.cpp`.
+
+
+## Stage 3: sensing, estimation, messages, clocks and coordination (REQ-CHAT-20261128-175, ADR-000286)
+
+### RES-DPS-014 — Instruments with their characteristics; true, measured and estimated apart
+
+A sensor declaration may state its **characteristics**: sample rate, bandwidth, noise, resolution,
+bias, gain error, drift, latency, range (saturation), calibration, dropouts and a permanent
+failure (*dead*: no readings; *stuck*: the last reading repeats). Without them the instrument is
+ideal, and the run says so.
+
+- **Phasor sensor** (`coupling::PhasorSensor`): a pressure sensor reads the complex amplitude of
+  the field, as a lock-in does, over one control period. This happens through:
+  - the node's clock (a reading against local time sees P e^{-j w delta});
+  - the bandwidth (a first-order low-pass);
+  - the drift (a growing bias);
+  - `control::Sensor` on the in-phase and quadrature components;
+  - the failure.
+
+  The noise of a component is sigma sqrt(2 / N) over the N samples of a control period when a
+  sample rate is stated.
+- **Estimator** (`coupling::PhasorEstimator`): a node's local estimate is `control::KalmanFilter`
+  on a random walk of the phasor. Its assumptions are stated, and its normalized innovation
+  squared is the consistency check.
+- **No unscented filter is added:** the estimated states of this stage are linear in their
+  models. `control::ExtendedKalmanFilter` covers nonlinear state models.
+- **Kept apart:** a run records the true value, the measurement and the estimate of every node
+  separately, with the measurement and estimation errors against the truth seen through the
+  node's clock.
+
+### RES-DPS-015 — Messages: one protocol, several channels
+
+- **Messages** (`coupling::Message`) carry a kind from the closed list (RES-DPS-004), a sequence
+  number per sender, the sender's local time stamp, an expiry, a topic and a payload.
+- **Receiver checks:**
+  - duplicates are dropped;
+  - expired messages are dropped, judged by the receiver's own clock;
+  - stale messages (older than the stated maximum age) are flagged, and no law uses them.
+- **Reliable messages** are acknowledged and repeated after a time-out, so a lost
+  acknowledgment produces a counted duplicate.
+- **Digital channels:** latency + bits / bandwidth, the stated loss probability, energy per bit.
+  A digital channel is not a physical mechanism.
+- **Wave-mediated channels** (acoustic, mechanical) state their **signalling**: carrier, symbol
+  rate, alphabet M and the sender's actuator amplitude. Then:
+  - the received amplitude at each destination is the network operator's field there;
+  - the receiver's sensor noise and sample rate give Es / N0;
+  - in-band operating fields count as noise;
+  - detection is noncoherent M-ary FSK (`computing::noncoherentOrthogonalErrorProbability`);
+  - the latency is the travel time plus the symbols;
+  - the energy is the sender's injected power over the message.
+
+The protocol does not depend on the channel.
+
+### RES-DPS-016 — Clocks and synchronization
+
+- **Clocks:** every node has a clock: an offset, a drift (ppm) and a time-stamp jitter. No
+  global time is assumed unless a run asks for ideal clocks, and the run then says so.
+- **Timing to phase:** a phasor read against a local clock carries -w delta, and one emitted
+  against it +w delta (`timingPhaseError`). Phase conjugation of a pilot carries the offset
+  twice: its coherence is |sum w_i e^{2 j w delta_i}|^2 / (sum w_i)^2
+  (`conjugationCoherence`), and for Gaussian offsets exp(-(2 w sigma)^2).
+- **Synchronization** uses synchronization messages, time-stamped by the receiver at arrival:
+  - **reference:** correction += gain x the measured offset from one node;
+  - **consensus:** each node moves towards what its neighbours report.
+
+### RES-DPS-017 — Four coordination architectures as execution models
+
+`System::coordination` names the architecture, the central (supervisory) node, the groups (each
+led by its regional controller) and the target node. `coupling::runCoordination` executes the
+system at one frequency in control epochs. In each epoch:
+
+- actuators move with their response time;
+- the field is the network operator's steady state (quasi-static, checked against the delays);
+- sensors read through clocks;
+- messages pass the protocol;
+- each law runs with only its readings, estimates and received messages;
+- the true objective is recorded.
+
+The architectures differ in who decides and from what:
+
+| Architecture | Who decides | From what |
+|---|---|---|
+| Centralized | the central node, by phase stepping | the target's reports, with commands sent to every driven node |
+| Hierarchical | the supervisor gives each regional controller its turn; the regional controller steps its group and reports back | the supervisor then steps the groups' common phases through their regional controllers |
+| Decentralized | each node: phase conjugation of the target's physical pilot | its own sensor; no message |
+| Hybrid | the decentralized laws, under a supervisor | the supervisor watches the target's reports and orders a pilot when the objective falls; it switches a node that reports a failed sensor to fallback |
+
+A changing environment (a node moves) is part of a run; the nodes learn of it only through
+what they measure.
+
+### RES-DPS-018 — Executable policies declare everything they need
+
+A policy may name an executable **control law** from `coordinationLaws()`:
+
+| Law | Policy kind |
+|---|---|
+| hold | fixed rule |
+| report | fixed rule |
+| pilot | fixed rule |
+| phase-conjugation | state-dependent |
+| phase-stepping | cooperative rule |
+| model-phase | model-predictive |
+| supervise | cooperative rule |
+
+The law's kind must be the policy's kind. An executable policy needs an update rate. A
+policy also states:
+
+- its objective;
+- its estimated state;
+- what it sends;
+- its constraints;
+- its calibration or training requirement;
+- its operating envelope;
+- its failure behaviour;
+- its validation status.
+
+**A learned policy cannot name a law:** none is trained or validated, and a run lists any
+declared policy without a law as not executed.
+
+### RES-DPS-019 — Cooperative objectives are measured physically
+
+A run measures its objective (the pressure at the target node's sensor) against the
+**optimum**: every driven node at its largest amplitude with ideal phases, on the true network
+of that epoch. It reports:
+
+- the efficiency over the run and at its end, over the epochs without a pilot (during a pilot slot the
+  target hears its own pilot and the conjugating emitters listen: the objective is not measured there,
+  and the record marks those epochs);
+- the control energy (the acoustic power the actuators inject);
+- the communication energy;
+- the message flow (who told whom what);
+- the decisions with their reasons.
+
+An optimization score is never reported as physical performance.
+
+### RES-DPS-020 — Stability is established where the mathematics permits, and only there
+
+- `delayedCorrectionStability(g, d)`: the roots of z^{d+1} - z^d + g. This covers the
+  synchronization and any phase-correction loop with a delay. Closed forms: 0 < g < 2 for
+  d = 0, and 0 < g < 1 for d = 1.
+- `consensusStability(L, eps)`: the disagreement modes of x <- (I - eps L) x, stable when
+  eps lambda_max < 2, on the Laplacian of the information graph (`informationLaplacian`).
+- `iterationStability`: the spectral radius of the Jacobian of an iteration at its fixed
+  point. It is local and says so; it makes no global claim.
+
+A loop outside these forms (switching laws, saturation, lossy or asymmetric links) has no
+stability statement. The scope of each result says what it covers.
+
+**Verification (RES-DPS-014..020):** `tests/core/test_distributed_control.cpp`
+(`DistributedControl`).
+
+
+## Stage 4: cooperative field-programmable materials (REQ-CHAT-20261128-176, ADR-000288)
+
+### RES-DPS-021 — Material ports and the explicit chain
+
+- A port model may need a **field-programmable material** (`PortModelSpec::material`, the fpcm
+  mechanism its material must have). Two do: `mechanical.piezo-shunted` (a lumped coordinate
+  beside a piezoelectric strip in the 31 mode) and `acoustic.piezo-membrane` (a piston on such
+  a strip).
+- A port names its material (`PortModel::material`). Validation refuses a material port
+  without a material and a material on a port model that takes none. The material is the
+  project's (`fpcm` workspace, `coupling::networkMaterials`); an unknown one is an unresolved
+  reference.
+- The network acts only through the chain **control input -> material state (the actual
+  shunt) -> constitutive response (Y_eff from `coupling::evaluateMechanism`) -> network
+  response (the network operator)**. A command is never mapped onto a field or a gain.
+- `coupling::materialChain` reports the four links with their values and units.
+- A material port reports its modulus, layer stiffness, loss factor, the shunt's power and the
+  layer's voltage. The power balance of the network closes with them.
+
+### RES-DPS-022 — Transitions take their time
+
+- The actual shunt follows the command by the material's transition law
+  (`coupling::actualShunt`): *instantaneous* (labelled quasi-static) or *first-order* (the
+  conductance and capacitance relax with tau; the switching time is tau ln 100).
+- Threshold and hysteresis laws are refused: no switching mechanism with such a law has a
+  model.
+- `coupling::switchingHistory` solves the network along a transition.
+
+### RES-DPS-023 — Costs and limits come with every state
+
+A chain carries:
+
+- the switching time;
+- the bound 1/2 C^S V^2 of the switching loss;
+- the shunt's power (the control energy, delivered to its circuit);
+- the layer's voltage classified in the material's operating envelope, with a warning outside
+  the validated range;
+- the reversibility of the law.
+
+Thermal effects, fatigue and degradation are not modelled, and every chain states it.
+
+### RES-DPS-024 — Uncertainty through the whole chain
+
+`coupling::objectiveSpread` samples the material parameters that state an uncertainty and
+solves the network for each sample. It reports the nominal value, mean, standard deviation and
+the 95 % interval of the objective. Without a stated uncertainty there is nothing to propagate,
+and it is refused.
+
+### RES-DPS-025 — Coordinated against independent material states
+
+`coupling::compareMaterialCoordination` answers the stage's principal question on the
+network:
+
+- **independent:** each node takes the candidate state best for its own shunt's power, without
+  knowing the others' choices, and all apply together;
+- **cooperative:** the joint state best for a network objective (an output's magnitude, the
+  shunts' total power, or the devices' absorbed power), exhaustive up to 4096 combinations,
+  otherwise coordinate ascent labelled as not guaranteed;
+- both measured with the same objective on the same network, the improvement signed in the
+  objective's sense, and the cooperative state of every port reported as a full chain.
+
+The cooperative choice is computed from the model at one place; executing it through the
+coordination engine's messages is not part of this stage.
+
+**Verification (RES-DPS-021..025):** `tests/core/test_distributed_materials.cpp`
+(`DistributedMaterials`), the registry of `tests/core/test_reference_results.cpp`.
+
+
+## Stage 5: resilience, distributed optimization and network energy (REQ-CHAT-20261128-177, ADR-000289)
+
+### RES-DPS-026 — Faults are models in a run
+
+A coordination run takes faults, each over a time interval (`CoordinationOptions::faults`):
+
+- sensor failure, actuator failure, node shutdown (with its restart);
+- communication loss, delayed information, stale measurements (flagged by the receiver's age
+  check);
+- reduced actuator authority;
+- controller instability (a synchronization gain past its bound);
+- coupling degradation (the coupling is gone from the physics and the network is solved
+  again);
+- material failure (a shunt sticking open).
+
+An unknown fault is refused. The run logs when each fault begins and ends. Its effect is what
+the models give: the test checks the field against the closed-form sums.
+
+### RES-DPS-027 — Detection, isolation, fallback, reconfiguration and recovery
+
+- A central controller detects a node from its missing health reports and isolates it. A node
+  failure and a link failure are not told apart, and the diagnosis says so.
+- Phase stepping reconfigures around the isolated node; supervision commands it to its
+  fallback; a node reporting a failed sensor is switched to its fallback when the objective
+  degrades.
+- A node heard again is reintegrated.
+- Every detection records its latency after the injected fault.
+- Decentralized nodes do not supervise each other.
+- Stability during recovery is stated only where ADR-000286's loop analysis covers it.
+
+### RES-DPS-028 — Criticality is recalculated, never a node removed from a graph
+
+`coupling::analyzeResilience` answers, for every driven node:
+
+- whether the objective survives its failure;
+- the performance lost;
+- whether the others can compensate within their declared authority;
+- the additional control power;
+- whether the synchronization graph stays connected.
+
+The failed node stays in the field as a rigid body, and the network operator is solved again.
+The report states that this is simulated fault tolerance under the stated models, not verified
+physical reliability.
+
+### RES-DPS-029 — Distributed optimization is compared, not presumed better
+
+`coupling::compareOptimization` compares independent, centralized (the existing optimization
+engine through the `DistributedEvaluator` adapter) and decentralized (simultaneous
+perturbation from broadcast measurements) choices on cooperative focusing, against the
+closed-form optimum. It measures:
+
+- objective quality, convergence, evaluations, messages, time and control power;
+- the spread over random starts;
+- the loss under clock uncertainty;
+- a node failing half-way;
+- the Pareto points of a weighted trade-off.
+
+A decentralized result that is slower, less accurate or short of 90 % of the optimum is
+reported as such. Hierarchical optimization, objective decomposition, robust optimization and
+reconfiguration planning are not implemented, and the documents say so.
+
+### RES-DPS-030 — Emergence is assessed against isolated nodes, not claimed
+
+A claim (`coupling::EmergenceClaim`) states its local rules, physical coupling, communication
+assumptions, initial conditions and reproducible test; without them it is not assessed.
+
+`coupling::assessEmergence` compares the collective result with the prediction from isolated
+nodes (for focusing, `isolatedFocusPrediction`: the incoherent sum). It calls a result
+emergent only in the request's sense: it cannot be understood from the isolated nodes.
+
+### RES-DPS-031 — Network energy accounting
+
+`coupling::networkLedger` books a solved network in the accounting framework:
+
+- nodes, the medium and the far field as entities;
+- each transfer between nodes as one exchange;
+- devices, dampers, couplings and shunt circuits as sinks;
+- coordination as its own supply and sink, outside the physical balance.
+
+`coupling::energyStatement` and `runEnergyStatement` report:
+
+- entering, gross useful, control overhead, net useful, losses, radiated beyond the boundary,
+  transferred between nodes (once), stored change and residual;
+- the balance check;
+- an efficiency whose denominator includes the control overhead;
+- the boundary.
+
+More useful energy bought with more control energy is not called more efficient.
+
+**Verification (RES-DPS-026..031):** `tests/core/test_distributed_resilience.cpp`
+(`DistributedResilience`).
