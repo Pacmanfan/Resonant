@@ -1,0 +1,201 @@
+{
+  "request_id": "REQ-CHAT-20261128-141",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:53:36-05:00",
+  "created_utc": "2026-11-28T16:53:36+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 19. Experimental validation\n\nIntegrate with the Experimental Laboratory.\n\nThe capability should be experimentally testable using appropriate physical measurements.\n\nPotential measurements include:\n\n- Component position.\n- Joint angle.\n- Actuator displacement.\n- Actuator force.\n- Structural vibration.\n- Acoustic pressure.\n- Wave transmission.\n- Resonant frequency.\n- Electrical power.\n- Transition time.\n- Energy consumption.\n\nRecord:\n\n- Measurement source.\n- Sensor calibration.\n- Units.\n- Sampling rate.\n- Time synchronization.\n- Sensor placement.\n- Environmental conditions.\n- Measurement uncertainty.\n- Configuration state during acquisition.\n\nSupport comparison of measured and predicted responses for each configuration.\n\nWhere a physical transition is measured, preserve its time history rather than reducing it to only initial and final configurations.\n\nMaintain strict separation between:\n\n- Calibration measurements.\n- Independent validation measurements.\n- Synthetic examples.\n- Simulated data.\n- Actual experimental data.\n\nDo not describe a structure as experimentally validated without appropriate measurements.\n\n---\n\n# 20. Flagship engineering application\n\nCreate a complete reference application:\n\n**PWS-1 \u2014 Programmable Acoustic Wave Structure**\n\nThe reference design should demonstrate a physical structure that can change its acoustic response through mechanical reconfiguration.\n\nThe design should use supported existing acoustic, mechanical, metamaterial, and control capabilities.\n\nA suitable reference architecture is a reconfigurable lattice or waveguide containing movable resonant elements and switchable connections.\n\nThe structure should have at least three meaningfully different configurations.\n\nFor example:\n\n**Configuration A \u2014 Direct transmission**\n\nA relatively unobstructed propagation path.\n\n**Configuration B \u2014 Resonant attenuation**\n\nA configuration that introduces resonant interaction and reduces transmission over a defined frequency range.\n\n**Configuration C \u2014 Redirected propagation**\n\nA physically reconfigured geometry that changes the propagation path.\n\nThese are engineering objectives, not predetermined results.\n\nThe application must calculate the actual behavior of each configuration.\n\nFor every state, report:\n\n- Geometry.\n- Connectivity.\n- Material assignments.\n- Boundary conditions.\n- Resonance characteristics.\n- Wave transmission.\n- Reflection.\n- Energy distribution.\n- Structural response.\n- Configuration limitations.\n- Model fidelity.\n\n## 20.1 Reconfiguration study\n\nRun a reproducible study comparing the three configurations.\n\nWhere supported, include the transition between them.\n\nCalculate:\n\n- Transition duration.\n- Actuator work.\n- Energy consumption.\n- Transient structural response.\n- Wave-field changes.\n- Final operating performance.\n\nThe study must establish whether the structure can physically reach the intended configurations under the modeled constraints.\n\n---\n\n# 21. Flagship demonstration\n\nCreate a Demo Studio demonstration:\n\n**Demo Q \u2014 Matter That Reconfigures**\n\nThe demonstration should communicate the difference between a static material, an adaptive resonator, and a physically reconfigurable structure.\n\nSuggested sequence:\n\n**Scene 1 \u2014 Static structure**\n\nIntroduce a conventional fixed acoustic structure and its wave response.\n\n**Scene 2 \u2014 Architected matter**\n\nShow how internal geometry changes its physical response.\n\n**Scene 3 \u2014 Adaptive resonator**\n\nIntroduce a resonator whose dynamic properties can be controlled.\n\n**Scene 4 \u2014 Programmable structure**\n\nReveal the reconfigurable components, joints, and connection topology.\n\n**Scene 5 \u2014 Configuration A**\n\nCalculate and display the first wave-propagation state.\n\n**Scene 6 \u2014 Physical transition**\n\nShow the modeled actuators and mechanical transition.\n\nDisplay the actual transition energy and time.\n\n**Scene 7 \u2014 Configuration B**\n\nCalculate the new wave response.\n\n**Scene 8 \u2014 Configuration C**\n\nShow a different physical configuration and its resulting wave behavior.\n\n**Scene 9 \u2014 Configuration comparison**\n\nCompare transmission, reflection, resonance, structural response, and energy consumption.\n\n**Scene 10 \u2014 Engineering conclusion**\n\nDemonstrate how one physical structure can perform different functions through deliberate reconfiguration.\n\nThe demonstration must use actual outputs from the application.\n\nDo not hardcode numerical performance claims or generate fictional field behavior.\n\nUse the existing Demo Studio timeline, camera system, visualization sequencing, and video export.\n\nClearly identify simulated results and model limitations.",
+  "file": "requests/inbox/2026-11-28-19-experimental-validation-int-req-chat-20261128-141.md",
+  "attachments": [],
+  "context": "Stage 9 of 10 of Prompt 35 (REQ-CHAT-20261128-133, programmable matter and reconfigurable wave structures): Experimental validation, PWS-1 reference study and Demo Q. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "f6285d014081e39e039b47ffc723e1642cfee5074b76a679d58d2cf5f19ff6e7",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Experimental Laboratory."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The capability should be experimentally testable using appropriate physical measurements."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support comparison of measured and predicted responses for each configuration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a complete reference application:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The design should use supported existing acoustic, mechanical, metamaterial, and control capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The design should use supported existing acoustic, mechanical, metamaterial, and control capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduces",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A configuration that introduces resonant interaction and reduces transmission over a defined frequency range."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "These are engineering objectives, not predetermined results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must establish",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The study must establish whether the structure can physically reach the intended configurations under the modeled constraints."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a Demo Studio demonstration:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a conventional fixed acoustic structure and its wave response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a resonator whose dynamic properties can be controlled."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration must use actual outputs from the application."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 12
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 21,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000183"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T19:09:33.562999+00:00",
+    "by": "agent-dev-20261129104852-c8369e",
+    "gates": [
+      {
+        "work": "WORK-000183",
+        "at": "2026-12-02T19:09:26.798356+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "50e3f1adcb64fcf95f22dace695fc2e75d524b2007185b8a5066b6b83bbf10cf",
+        "test_runs": [
+          "20261202T135955-695073"
+        ]
+      }
+    ]
+  }
+}
