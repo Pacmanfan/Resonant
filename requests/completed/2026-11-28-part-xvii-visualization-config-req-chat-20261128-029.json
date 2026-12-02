@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261128-029",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:34:13-05:00",
+  "created_utc": "2026-11-28T16:34:13+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XVII \u2014 VISUALIZATION CONFIGURATION AND REPRODUCIBILITY\n\nEvery visualization configuration must be serializable.\n\nSave:\n\n- Selected dataset.\n- Selected physical quantity.\n- Rendering technique.\n- Color mapping.\n- Transfer functions.\n- Layer stack.\n- Camera position.\n- Camera orientation.\n- Probe locations.\n- Slice definitions.\n- Time position.\n- Playback settings.\n- Display options.\n- Relevant rendering parameters.\n\nA saved visualization must be reproducible.\n\nProvide import/export of visualization presets.\n\nThe configuration must be versioned and migrated appropriately.",
+  "file": "requests/inbox/2026-11-28-part-xvii-visualization-config-req-chat-20261128-029.md",
+  "attachments": [],
+  "context": "Step 18 of 21 of Prompt 28 (REQ-CHAT-20261128-012, the universal scientific visualization engine): Serialization and reproducibility. Builds on the unified data model of step 1; the common data model is not redesigned here.",
+  "text_sha256": "28f963cd0d076774210f24c1bd3226eef54da30be5ecefba57e47300ac3e072b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "BUG",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests BUG: no framing in the request statement; body suggests bug: reproducible)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "body",
+        "phrase": "reproducible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A saved visualization must be reproducible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide import/export of visualization presets."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000180"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:44:07.904132+00:00",
+    "by": "agent-dev-20261129101237-91b41e",
+    "gates": [
+      {
+        "work": "WORK-000180",
+        "at": "2026-12-02T17:43:58.235391+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1b599165470ca8301638e6a4e7299d38cc8b50876b0256efdc79acac939d0363",
+        "test_runs": [
+          "20261202T123242-87041"
+        ]
+      }
+    ]
+  }
+}
