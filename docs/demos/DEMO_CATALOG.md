@@ -25,6 +25,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
 | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | `examples/adaptive/ars-1.resonant` | 22 | 8 |
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
+| Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 
 ## A. Resonant overview
 
@@ -125,7 +126,7 @@ The multiphysics energy-conversion flagship: a hand bell is struck by its clappe
 - **Problem:** Show that the application can follow energy from a struck bell through the air, a resonator, a structure, a piezoelectric material and a circuit - and account for every part of it.
 - **Calculated:** The bell's shell modes and the clapper's Hertz contact, its free ringing, each partial's sound by a full-wave run (and on a coarser grid for the uncertainty), the resonator, the cantilever, transducer and circuit driven by it, the ledger of the strike, and three other designs fed the same strike.
 - **Assumptions:** An illustrative bell with assumed damping, one-way air coupling, a lumped resonator, a reduced-order cantilever, handbook constants; nothing measured.
-- **Measured in a run:** the strike (44.7 µs, 446 N, 73 % of the clapper's 3.53 mJ into the bell), the partials and their decay, the sound at the resonator's mouth with its grid uncertainty, the resonator's gain, the cantilever's deflection and voltage, the energy in the 36 kΩ load and the ledger, in `electric-bell-report.json`; the bell's sound in `hand-bell-listener.wav`.
+- **Measured in a run:** the strike (45.1 µs, 454 N, 68 % of the clapper's 3.53 mJ into the bell), the partials and their decay, the sound at the resonator's mouth with its grid uncertainty, the resonator's gain, the cantilever's deflection and voltage, the energy in the 36 kΩ load and the ledger, in `electric-bell-report.json`; the bell's sound in `hand-bell-listener.wav`.
 
 ## P. The Adaptive Resonator
 
@@ -149,3 +150,12 @@ interpretation. Details and limitations: `docs/computing/DEMO_R.md`.
 - **Calculated:** The encoding, the lumped network's response, the FDTD field of the network's geometry, the readout's measurement and the decoding, the digital references, the RAPN-1 study.
 - **Assumptions:** Lumped acoustics for the computation; linear inviscid full-wave acoustics, staircased walls, for the field; modelled microphones; illustrative dimensions.
 - **Measured in a run:** nothing is measured; RAPN-1 has not been built. Without a CUDA device the full-wave runs are the recorded runs of the same configurations, labelled so.
+
+## Q. Matter That Reconfigures
+
+From a static duct to a structure that reconfigures, in ten scenes on the Programmable Structures panel: a fixed duct's wave response, a periodic resonator cell and its stop band, Demo P's adaptive resonator, PWS-1's components, joints and connections, configuration A, the covers' transition to B with its time and energy, B against A, the gates' simulated motion to C and C's redirected response, the comparison of transmission, reflection, resonance, structural response and energy, and the conclusion. Every number is computed in the run from the example project. Details and limitations: `docs/programmable/PWS_1_REFERENCE_STUDY.md`.
+
+- **Problem:** Show one physical structure doing different acoustic jobs by reconfiguring itself, with the cost and time of each change counted.
+- **Calculated:** The plane-wave network of each configuration, a periodic cell's Bloch dispersion, the transitions (rigid-body motion of the gates with the drives' limits; the covers' stated switching), their energy ledgers, the closed gate plates' frame model and the frame's mount transient, PWS-1's reference study.
+- **Assumptions:** Plane waves below the first cross mode, lumped resonators, a gate's opening as an orifice of equal area; the covers are switch characteristics (their motion is not simulated); illustrative dimensions and actuators; nothing measured, not experimentally validated.
+- **Measured in a run:** nothing is measured; the reference study is written into the run folder.

@@ -151,6 +151,35 @@ TEST(LayeredSolid, CantileverStripModesMatchBeamTheory)
     EXPECT_NEAR(r.value().frequencies.front(), f1, 0.015 * f1);
 }
 
+// A mesh graded along u (REQ-CHAT-20261130-020): consecutive elements in the stated ratio, the ends
+// where they were, the nodes at the graded boundaries, and the same cantilever as the uniform mesh
+// against Timoshenko's tip deflection; a ratio outside 0.05 .. 20 is refused.
+TEST(LayeredSolid, AGradedMeshShortensItsElementsGeometricallyAndKeepsTheBeamsAnswer)
+{
+    const double L = 0.2, W = 0.02, h = 0.01, E = 200e9, P = 100.0, q = 1.15;
+    auto body = plate(L, W, {layer("steel", iso("steel", E, 0.0, 7800), h, 2)}, {}, 20, 2);
+    body.gradingU = q;  // above 1: the elements shorten towards u = 0, the clamped end
+    EXPECT_DOUBLE_EQ(body.uAt(0.0), 0.0);
+    EXPECT_DOUBLE_EQ(body.uAt(20.0), 1.0);
+    for (int i = 0; i + 2 <= 20; ++i)
+        EXPECT_NEAR((body.uAt(i + 2.0) - body.uAt(i + 1.0)) / (body.uAt(i + 1.0) - body.uAt(i)), q, 1e-9) << i;
+    EXPECT_NEAR(body.uAt(3.5), 0.5 * (body.uAt(3.0) + body.uAt(4.0)), 1e-15);  // linear inside an element
+    const LayeredStaticResult r = cantilever(body, P);
+    const double first = L * body.uAt(1.0);  // the first element boundary, shorter than the uniform L / 20
+    EXPECT_LT(first, L / 20);
+    bool found = false;
+    for (const Vec3& x : r.mesh.structure.nodes)
+        found = found || std::abs(x.x() - first) < 1e-12;
+    EXPECT_TRUE(found) << "no node at the first graded boundary";
+    const double I = W * h * h * h / 12, G = E / 2, kappa = 5.0 / 6.0;
+    const double expected = P * L * L * L / (3 * E * I) + P * L / (kappa * G * W * h);
+    EXPECT_NEAR(tipDeflection(r, L), expected, 0.01 * expected);
+    body.gradingU = 0.0;
+    EXPECT_FALSE(body.validate().ok());
+    body.gradingU = 30.0;
+    EXPECT_FALSE(body.validate().ok());
+}
+
 TEST(LayeredSolid, PerfectlyBondedBilayerMatchesLaminateTheoryAsItsThinLimit)
 {
     // Steel on aluminium, nu = 0 (narrow beam): laminate theory's reduced bending

@@ -143,6 +143,13 @@
        <item><widget class="QPlainTextEdit" name="manufacturingText"><property name="readOnly"><bool>true</bool></property></widget></item>
       </layout>
      </widget>
+     <widget class="QWidget" name="studyTab">
+      <attribute name="title"><string>Study</string></attribute>
+      <layout class="QVBoxLayout" name="studyLayout">
+       <item><widget class="QPushButton" name="studyButton"><property name="text"><string>Run the reference study</string></property><property name="toolTip"><string>PWS-1's reconfiguration study: every configuration and the transitions between them, computed now (the structure pws-1 only).</string></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="studyText"><property name="readOnly"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
     </widget>
    </item>
    <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>

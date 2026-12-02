@@ -7,6 +7,7 @@
 #include "coupling/ElectricBellStudies.h"
 #include "coupling/HandBell.h"
 #include "mechanics/LayeredSolid.h"
+#include "HandBellFixture.h"
 
 #include <gtest/gtest.h>
 
@@ -17,6 +18,8 @@
 
 using namespace resonant;
 using namespace resonant::coupling;
+
+using hand_bell_test::coarseBell;
 
 namespace {
 
@@ -64,7 +67,7 @@ TEST(HandBell, TheRevolvedMeshRingsLikeAThinRing)
 
 TEST(HandBell, TheReferenceBellsModesAreClassifiedAndConverge)
 {
-    HandBell b = HandBell::reference();
+    HandBell b = coarseBell();
     auto modes = handBellModes(b, 12);
     ASSERT_TRUE(modes.ok()) << modes.message();
     const auto& m = modes.value().modes;
@@ -98,6 +101,11 @@ TEST(HandBell, TheReferenceBellsModesAreClassifiedAndConverge)
     EXPECT_NEAR(fineFirst / first->frequency, 1.0, 0.02);
     EXPECT_GE(modes.value().strikeNode, 0);
     EXPECT_NEAR(modes.value().strikeNormal.norm(), 1.0, 1e-12);
+    // The ringing reuses given modes only when they are the ones it would compute: the lowest
+    // handBellRingingModeCount of this bell's mesh (REQ-CHAT-20261130-020).
+    EXPECT_EQ(handBellRingingModeCount(HandBellRingingOptions{}), 24);
+    EXPECT_FALSE(ringHandBell(b, modes.value(), ElectricBellSystem::reference()).ok());       // 12 modes, not 24
+    EXPECT_FALSE(ringHandBell(fine, refined.value(), ElectricBellSystem::reference()).ok());  // 4 modes
 }
 
 // The strike: against a nearly rigid bell the contact time is Hertz's for a ball on a rigid wall,
@@ -105,7 +113,7 @@ TEST(HandBell, TheReferenceBellsModesAreClassifiedAndConverge)
 // contact is longer, part of the energy stays in the bell, and the balance closes.
 TEST(HandBell, TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor)
 {
-    HandBell b = HandBell::reference();
+    HandBell b = coarseBell();
     auto modes = handBellModes(b, 24);
     ASSERT_TRUE(modes.ok()) << modes.message();
     auto strike = strikeHandBell(b, modes.value());
@@ -144,7 +152,7 @@ TEST(HandBell, TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor)
 // the strike to the load.
 TEST(HandBell, TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain)
 {
-    const HandBell b = HandBell::reference();
+    const HandBell b = coarseBell();
     const ElectricBellSystem s = ElectricBellSystem::reference();
     HandBellRingingOptions o;
     o.modes = 2;
@@ -266,7 +274,7 @@ TEST(HandBell, TheStruckBellRingsHeardAtTheListenerAndDrivesTheChain)
 // chain (the cantilever's face open to the air) is verified with its own radiation.
 TEST(HandBell, WithoutTheHelmholtzResonatorTheLoadReceivesLess)
 {
-    const HandBell b = HandBell::reference();
+    const HandBell b = coarseBell();
     const ElectricBellSystem s = ElectricBellSystem::reference();
     HandBellRingingOptions o;
     o.modes = 1;

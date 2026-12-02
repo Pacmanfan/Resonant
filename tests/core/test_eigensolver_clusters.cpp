@@ -4,6 +4,7 @@
 // problem (an independent method), the six rigid modes a free body has, the pairs symmetry implies.
 
 #include "coupling/HandBell.h"
+#include "HandBellFixture.h"
 #include "mechanics/Analyses.h"
 #include "mechanics/Eigensolver.h"
 #include "mechanics/LayeredSolid.h"
@@ -123,9 +124,12 @@ TEST(EigensolverClusters, AFreeOpenCylinderReturnsBothMembersOfEveryPair)
     EXPECT_EQ(unpaired(f, 1.0, 1e-6), 0);
 }
 
+// On the hand bell's first, coarse mesh (24 around): the solver's pairing does not depend on the mesh, and the
+// converged reference mesh's pairs are checked by HandBellMesh.TheReferenceMeshIsWithinHalfAPercentOfAFinerOne
+// (REQ-CHAT-20261130-020; its 24 modes take tens of seconds).
 TEST(EigensolverClusters, TheHandBellsModesComeInPairs)
 {
-    auto modes = coupling::handBellModes(coupling::HandBell::reference(), 12);
+    auto modes = coupling::handBellModes(hand_bell_test::coarseBell(), 12);
     ASSERT_TRUE(modes) << modes.message();
     for (const auto& m : modes.value().modes) {
         if (m.nodalDiameters > 0) {

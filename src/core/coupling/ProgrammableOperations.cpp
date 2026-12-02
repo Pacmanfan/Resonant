@@ -9,6 +9,7 @@
 #include "coupling/ProgrammableTransitions.h"
 #include "coupling/ProgrammableVisualization.h"
 #include "coupling/ProgrammableWaves.h"
+#include "coupling/Pws1.h"
 #include "programmable/ConfigurationCheck.h"
 #include "programmable/Configurations.h"
 #include "programmable/Connectivity.h"
@@ -132,7 +133,7 @@ json programmableCatalog()
             {"constraints", {"coincident", "distance", "point-on-line", "angle", "contact"}},
             {"transitionFidelity", {"idealized", "kinematic", "quasi-static", "dynamic"}},
             {"evaluations", {"describe", "check", "compare", "kinematics", "connectivity", "path", "plan", "transition", "sequence", "structural",
-                             "loadPaths", "ports", "wave", "waveCompare", "cell", "ledger", "holding", "economics", "manufacturing", "export", "scene"}},
+                             "loadPaths", "ports", "wave", "waveCompare", "cell", "ledger", "holding", "economics", "manufacturing", "export", "scene", "referenceStudy"}},
             {"edits", {"addComponent", "replaceComponent", "addJoint", "replaceJoint", "addConnection", "replaceConnection", "addMechanism", "addSensor",
                        "addConstraint", "addAllowance", "setEnvelope", "remove"}},
             {"stateChanges", {"save", "define", "remove", "restore", "setState"}},
@@ -405,6 +406,26 @@ Result<json> evaluateProgrammable(const json& request, const Project* project)
         if (!scene)
             return R::failure(scene.message());
         out["result"] = scene.value().toJson(request.value("values", false));
+        return out;
+    }
+    if (op == "referenceStudy") {
+        // PWS-1's reproducible reconfiguration study (REQ-CHAT-20261128-141): its three
+        // configurations and the transitions between them, every number computed here.
+        if (s.id != kPws1Id)
+            return R::failure("the reference study is PWS-1's: '" + s.id + "' is another structure");
+        if (!project)
+            return R::failure("the reference study needs the project's material library");
+        Pws1Settings settings;
+        const json given = request.value("settings", json::object());
+        settings.sourceAmplitude = given.value("sourceAmplitude", settings.sourceAmplitude);
+        settings.bandLowHz = given.value("bandLowHz", settings.bandLowHz);
+        settings.bandHighHz = given.value("bandHighHz", settings.bandHighHz);
+        settings.frequencies = given.value("frequencies", settings.frequencies);
+        settings.operatingSeconds = given.value("operatingSeconds", settings.operatingSeconds);
+        auto study = pws1Study(s, project->materials, settings);
+        if (!study)
+            return R::failure(study.message());
+        out["result"] = study.take();
         return out;
     }
     return R::failure("unknown operation \"" + op + "\" (see the catalog)");

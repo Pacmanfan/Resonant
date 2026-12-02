@@ -3,6 +3,7 @@
 // on one timeline, and can be shown together or alone.
 
 #include "coupling/ElectricBellVisualization.h"
+#include "HandBellFixture.h"
 
 #include <gtest/gtest.h>
 
@@ -12,6 +13,8 @@
 using namespace resonant;
 using namespace resonant::coupling;
 namespace vis = resonant::visualization;
+
+using hand_bell_test::coarseBell;
 
 namespace {
 
@@ -179,7 +182,7 @@ TEST(ElectricBellVisualization, DomainsCanBeIsolatedAndTheFrameFollowsTheSystem)
 // rotated into the world), its partials, its sound around it at the same instants, and the chain it drives.
 TEST(ElectricBellVisualization, TheStruckBellsSceneShowsItsRingingItsSoundAndTheChain)
 {
-    const HandBell bell = HandBell::reference();
+    const HandBell bell = coarseBell();
     HandBellRingingOptions o;
     o.modes = 2;
     o.minimumFrequency = 500.0;

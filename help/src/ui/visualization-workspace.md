@@ -20,6 +20,8 @@ The dock is closed until you open it, so the rest of the window stays as it
 was. It has expandable sections; only the controls that apply to the selected
 layer are shown.
 
+![The Visualization dock and a linear array's field as a colour map of the pressure magnitude with contour lines over it](../images/screenshots/visualization-workspace.png)
+
 ## Layers
 
 The list holds the layers, the lowest first. Tick a layer to show it, untick
@@ -54,6 +56,8 @@ largest glyph as long as their spacing) and the density (every n-th sample).
 **Time** chooses whether the layer follows the scene's time or stays at its
 own; **Quality** sets draft, normal or high.
 
+![Phase by hue and magnitude by brightness (logarithmic, 1 to 300 Pa) of a linear array's field](../images/screenshots/visualization-phase.png)
+
 ## Probe
 
 Type a position and press **Read**: every dataset a visible layer shows is
@@ -75,6 +79,8 @@ the dataset read on the plane by its interpolation. **Camera** has the
 standard views. **Compare** shows A - B as a new dataset and layer (B read on
 A's samples, in A's unit; two time series instant by instant), on a diverging
 map symmetric about zero.
+
+![A 3D full-wave pulse: the panel's slices and, around them, the stack's volume of the same snapshots through a transfer function](../images/screenshots/visualization-volume.png)
 
 ## Presets and states
 

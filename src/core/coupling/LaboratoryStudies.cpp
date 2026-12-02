@@ -1,6 +1,7 @@
 #include "coupling/LaboratoryStudies.h"
 
 #include "coupling/LaboratoryModels.h"
+#include "coupling/ProgrammableLaboratory.h"
 #include "electromagnetics/Retrieval.h"
 #include "foundation/Dimensions.h"
 #include "foundation/Time.h"
@@ -178,6 +179,8 @@ std::string currentRevision(const Project& project, const lab::ModelLink& link)
         content = findById(ext.value("accounting", json::object()).value("studies", json::array()), link.id);
     else if (link.kind == "matter-architecture")
         content = findById(ext.value("matter", json::object()).value("architectures", json::array()), link.id);
+    else if (link.kind == "programmable-structure")  // its design and saved configurations, not the state it is in now
+        return programmableRevision(project, link.id);
     else if (link.kind == "physical-computing-design")
         content = findById(ext.value("physical-computing", json::object()).value("designs", json::array()), link.id);
     return content.is_null() ? std::string() : lab::fingerprint(content);
@@ -221,6 +224,12 @@ Result<json> runComparison(const json& spec, const Project& project, const Datas
         const std::string model = predictedSpec.value("model", std::string());
         if (model.empty())
             return Status::success();
+        if (model.rfind("programmable.", 0) == 0) {  // the configuration state it was acquired in (REQ-CHAT-20261128-141)
+            auto acquired = checkAcquisition(m.record, model, predictedSpec.value("configuration", json::object()), project);
+            if (!acquired)
+                return Status::failure(acquired.message());
+            record["acquisitionState"] = acquired.value();
+        }
         auto p = predictLaboratoryModel(model, predictedSpec.value("configuration", json::object()), parameterMap(predictedSpec.value("parameters", json::object())),
                                         axis, project, ctx);
         if (!p)

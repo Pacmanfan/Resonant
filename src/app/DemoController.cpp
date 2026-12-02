@@ -7,6 +7,7 @@
 #include "AcousticController.h"
 #include "AcousticsPanel.h"
 #include "AdaptivePanel.h"
+#include "ProgrammablePanel.h"
 #include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
@@ -93,6 +94,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("mechanics"), QStringLiteral("mechanicsDock")},   {QStringLiteral("em"), QStringLiteral("emDock")},
         {QStringLiteral("experiments"), QStringLiteral("experimentsDock")}, {QStringLiteral("optimization"), QStringLiteral("optimizationDock")},
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
+        {QStringLiteral("programmable"), QStringLiteral("programmableDock")},
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
@@ -1328,6 +1330,12 @@ Status DemoController::doShow(const json& p)
         if (p.contains("play"))
             studio.playField(p["play"].get<bool>());
     }
+    // The Programmable Structures panel (REQ-CHAT-20261128-141): a view by name, computed when shown.
+    if (panel == QLatin1String("programmable") && p.contains("view")) {
+        QString why;
+        if (!window_.programmablePanel().showView(qs(str(p, "view")), p, &why))
+            return Status::failure("the programmable view '" + str(p, "view") + "' could not be shown: " + why.toStdString());
+    }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
         if (!window_.emPanel().calculatePattern() || !window_.emPanel().showPattern3D())
             return Status::failure("the 3D pattern could not be shown: " + window_.emPanel().patternText().toStdString());
@@ -2539,6 +2547,22 @@ bool DemoController::beginRun(const json& p, QString& error)
                 views.push_back(view.toStdString());
             return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
                         {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
+    } else if (what == "programmable.study") {
+        // PWS-1's reference study, run by the Programmable Structures panel within this call (REQ-CHAT-20261128-141).
+        ProgrammablePanel& programmable = window_.programmablePanel();
+        if (p.contains("structure"))
+            programmable.selectStructure(qs(str(p, "structure")));
+        QString why;
+        started = programmable.runReferenceStudy(&why);
+        if (!started)
+            error = QStringLiteral("the reference study did not run: ") + why;
+        collect = [this] {
+            const json& study = window_.programmablePanel().study();
+            return json{{"reachable", study.value("reachable", false)},
+                        {"configurations", study.value("configurations", json::array()).size()},
+                        {"transitions", study.value("transitions", json::array()).size()},
+                        {"provenance", "computed (a simulation of the structure's models; no measurement)"}};
         };
     } else {
         error = QStringLiteral("unknown run '%1'").arg(qs(what));

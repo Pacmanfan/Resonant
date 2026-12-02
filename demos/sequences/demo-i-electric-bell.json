@@ -213,26 +213,26 @@
     "says": [
      {
       "key": "strike.contact",
-      "value": 44.7,
+      "value": 45.1,
       "unit": "us",
       "digits": 3
      },
      {
       "key": "strike.force.peak",
-      "value": 446,
+      "value": 454,
       "unit": "N",
       "digits": 3
      },
      {
       "key": "strike.share.bell",
-      "value": 73,
+      "value": 68,
       "unit": "%",
       "digits": 2
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "The contact lasts 44.7 microseconds. The force peaks at 446 newtons, and 73 percent of the clapper's energy passes into the bell.",
+   "narration": "The contact lasts 45.1 microseconds. The force peaks at 454 newtons, and 68 percent of the clapper's energy passes into the bell.",
    "caption": {
     "text": "Hertz contact of the ball on the lip, integrated with the bell's 24 lowest modes; elastic, its energy balance closed",
     "provenance": "computed"
@@ -345,7 +345,7 @@
     "says": [
      {
       "key": "partial.1.frequency",
-      "value": 325,
+      "value": 278,
       "unit": "Hz",
       "digits": 3
      },
@@ -358,7 +358,7 @@
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "Now the bell rings in its own modes. The lowest, at 325 hertz, rocks it on its handle.",
+   "narration": "Now the bell rings in its own modes. The lowest, at 278 hertz, rocks it on its handle.",
    "caption": {
     "text": "The bell's mode with one nodal diameter at its struck amplitude, drawn larger by the factor on screen (its frequency depends on how the handle holds it)",
     "provenance": "computed"
@@ -388,7 +388,7 @@
     "says": [
      {
       "key": "partial.3.frequency",
-      "value": 793,
+      "value": 772,
       "unit": "Hz",
       "digits": 3
      },
@@ -401,7 +401,7 @@
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "At 793 hertz rings the prime: two nodal diameters, four nodal lines down the bell. The resonator and the cantilever are tuned to it.",
+   "narration": "At 772 hertz rings the prime: two nodal diameters, four nodal lines down the bell. The resonator and the cantilever are tuned to it.",
    "caption": {
     "text": "The (2, 0) mode: two nodal diameters, no nodal circle",
     "provenance": "computed"
@@ -431,7 +431,7 @@
     "says": [
      {
       "key": "partial.5.frequency",
-      "value": 2179,
+      "value": 2105,
       "unit": "Hz",
       "digits": 4
      },
@@ -444,7 +444,7 @@
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "Higher partials, here at 2179 hertz with three nodal diameters, give the bell its brightness.",
+   "narration": "Higher partials, here at 2105 hertz with three nodal diameters, give the bell its brightness.",
    "caption": {
     "text": "The (3, 0) mode at its struck amplitude",
     "provenance": "computed"
@@ -534,14 +534,14 @@
     "says": [
      {
       "key": "prime.decay",
-      "value": 0.669,
+      "value": 0.687,
       "unit": "s",
       "digits": 3
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "Each partial fades at its own rate. The prime's decay time is 0.669 seconds, from the assumed damping.",
+   "narration": "Each partial fades at its own rate. The prime's decay time is 0.687 seconds, from the assumed damping.",
    "caption": {
     "text": "Envelopes of the partials at the listener; the damping ratio is assumed (3 × 10⁻⁴ for every mode)",
     "provenance": "computed"
@@ -621,20 +621,20 @@
     "says": [
      {
       "key": "pressure.mouth.peak",
-      "value": 1.08,
+      "value": 1.05,
       "unit": "Pa",
       "digits": 3
      },
      {
       "key": "uncertainty.face",
-      "value": 18,
+      "value": 12,
       "unit": "%",
       "digits": 2
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "At the resonator's mouth the sound peaks at 1.08 pascals, give or take 18 percent: the change on a coarser grid.",
+   "narration": "At the resonator's mouth the sound peaks at 1.05 pascals, give or take 12 percent: the change on a coarser grid.",
    "caption": {
     "text": "The largest blocked pressure at the mouth, with the change of the radiated numbers between two grid resolutions",
     "provenance": "computed"
@@ -744,13 +744,13 @@
     "says": [
      {
       "key": "cantilever.length",
-      "value": 16.1,
+      "value": 16.3,
       "unit": "mm",
       "digits": 3
      },
      {
       "key": "tip.peak",
-      "value": 0.557,
+      "value": 0.59,
       "unit": "um",
       "digits": 3
      },
@@ -763,7 +763,7 @@
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "In the cavity's back wall, the cantilever, retuned to 16.1 millimetres for the prime, rings up: its tip moves at most 0.557 micrometres, drawn 2500 times larger.",
+   "narration": "In the cavity's back wall, the cantilever, retuned to 16.3 millimetres for the prime, rings up: its tip moves at most 0.590 micrometres, drawn 2500 times larger.",
    "caption": {
     "text": "The cantilever and the cavity solved together: the beam drawn at the crest of each cycle, larger by the factor on screen",
     "provenance": "computed"
@@ -802,20 +802,20 @@
     "says": [
      {
       "key": "coupled.peak.1",
-      "value": 762,
+      "value": 740,
       "unit": "Hz",
       "digits": 3
      },
      {
       "key": "coupled.peak.2",
-      "value": 825,
+      "value": 804,
       "unit": "Hz",
       "digits": 3
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "Coupled, the resonator and the cantilever ring together at 762 and 825 hertz, either side of the prime; the bell's other partials barely move them.",
+   "narration": "Coupled, the resonator and the cantilever ring together at 740 and 804 hertz, either side of the prime; the bell's other partials barely move them.",
    "caption": {
     "text": "Tip deflection per pascal at the mouth: the resonator and the cantilever solved together at each frequency",
     "provenance": "computed"
@@ -856,14 +856,14 @@
     "says": [
      {
       "key": "voltage.peak",
-      "value": 55.7,
+      "value": 57.5,
       "unit": "mV",
       "digits": 3
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "Bending strains the piezoelectric layer, and the strain separates charge: up to 55.7 millivolts across it.",
+   "narration": "Bending strains the piezoelectric layer, and the strain separates charge: up to 57.5 millivolts across it.",
    "caption": {
     "text": "Strain, field and charge reconstructed from the chain's state with the layer's constants",
     "provenance": "computed"
@@ -905,20 +905,20 @@
     "says": [
      {
       "key": "energy.load",
-      "value": 8.58,
+      "value": 9.49,
       "unit": "nJ",
       "digits": 3
      },
      {
       "key": "power.peak",
-      "value": 86.3,
+      "value": 91.7,
       "unit": "nW",
       "digits": 3
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "In the resistor, the strike becomes a decaying voltage: 8.58 nanojoules in all, at up to 86.3 nanowatts.",
+   "narration": "In the resistor, the strike becomes a decaying voltage: 9.49 nanojoules in all, at up to 91.7 nanowatts.",
    "caption": {
     "text": "Terminal voltage and load power of the chain driven by the bell's sound",
     "provenance": "computed"
@@ -966,20 +966,20 @@
      },
      {
       "key": "energy.radiated",
-      "value": 41,
+      "value": 37,
       "unit": "uJ",
       "digits": 2
      },
      {
       "key": "energy.load",
-      "value": 8.58,
+      "value": 9.49,
       "unit": "nJ",
       "digits": 3
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "Where does the clapper's 3.53 millijoules go? Most of it heats the bronze; 41 microjoules leave as sound, and 8.58 nanojoules reach the load.",
+   "narration": "Where does the clapper's 3.53 millijoules go? Most of it heats the bronze; 37 microjoules leave as sound, and 9.49 nanojoules reach the load.",
    "caption": {
     "text": "The ledger of one strike: the strike, the bell's damping and radiation, the resonator and the chain",
     "provenance": "computed"
@@ -1073,14 +1073,14 @@
      },
      {
       "key": "untuned.ratio",
-      "value": 90,
+      "value": 70,
       "unit": "",
       "digits": 1
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "Without the resonator the load would get 20 times less; with the original 30 millimetre cantilever, not tuned to the bell, about 90 times less.",
+   "narration": "Without the resonator the load would get 20 times less; with the original 30 millimetre cantilever, not tuned to the bell, about 70 times less.",
    "caption": {
     "text": "Each chain solved in this run, fed the same strike of the same bell",
     "provenance": "computed"
@@ -1129,14 +1129,14 @@
      },
      {
       "key": "energy.load",
-      "value": 8.58,
+      "value": 9.49,
       "unit": "nJ",
       "digits": 3
      }
     ]
    },
    "timeoutSeconds": 120,
-   "narration": "In summary: one strike of 3.53 millijoules puts 8.58 nanojoules into the load, through a ledger that closes at every stage.",
+   "narration": "In summary: one strike of 3.53 millijoules puts 9.49 nanojoules into the load, through a ledger that closes at every stage.",
    "caption": {
     "text": "One strike of the bell, calculated in this run",
     "provenance": "computed"

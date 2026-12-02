@@ -104,6 +104,8 @@ Status HandBell::validate() const
         return Status::failure("the strike point lies on the profile, between the lip and the crown");
     if (elementsAlong < 2 || elementsAround < 8 || elementsThrough < 1 || elementsAround % 4 != 0)
         return Status::failure("the bell's mesh needs 2 or more elements along, a multiple of 4 (8 or more) around and 1 or more through");
+    if (!(gradingAlong >= 0.5 && gradingAlong <= 1.0))
+        return Status::failure("the meridian's grading towards the crown is a ratio of consecutive element lengths between 0.5 and 1");
     if (!(axis.norm() > 0.0))
         return Status::failure("the bell needs an axis");
     return Status::success();
@@ -129,7 +131,7 @@ json HandBell::toJson() const
             {"strike", {{"speed", strikeSpeed}, {"height", strikeHeight}}},
             {"position", vec(position)},
             {"axis", vec(axis)},
-            {"mesh", {{"along", elementsAlong}, {"around", elementsAround}, {"through", elementsThrough}}}};
+            {"mesh", {{"along", elementsAlong}, {"around", elementsAround}, {"through", elementsThrough}, {"grading", gradingAlong}}}};
 }
 
 Result<HandBell> HandBell::fromJson(const json& j)
@@ -164,9 +166,10 @@ Result<HandBell> HandBell::fromJson(const json& j)
         b.position = vecFrom(j, "position", Vec3::Zero());
         b.axis = vecFrom(j, "axis", Vec3(0, 0, 1));
         const json mesh = j.value("mesh", json::object());
-        b.elementsAlong = mesh.value("along", 10);
-        b.elementsAround = mesh.value("around", 24);
-        b.elementsThrough = mesh.value("through", 1);
+        b.elementsAlong = mesh.value("along", 20);
+        b.elementsAround = mesh.value("around", 48);
+        b.elementsThrough = mesh.value("through", 2);
+        b.gradingAlong = mesh.value("grading", 0.85);
         if (Status v = b.validate(); !v)
             return R::failure(v.message());
         return b;
@@ -188,6 +191,7 @@ Result<mechanics::LayeredBody> handBellBody(const HandBell& b)
     body.surface.profile = b.profile;
     body.surface.sweep = 2.0 * kPi;
     body.elementsU = b.elementsAlong;
+    body.gradingU = b.gradingAlong;
     body.elementsV = b.elementsAround;
     mechanics::BodyLayer wall;
     wall.name = "wall";
@@ -538,7 +542,7 @@ Patches patchesOf(const HandBell& b, const mechanics::LayeredBody& body, const H
     Patches out;
     const auto& mesh = modes.mesh;
     const auto& model = mesh.structure;
-    const double du = 1.0 / b.elementsAlong, dv = 1.0 / b.elementsAround;
+    const double dv = 1.0 / b.elementsAround;
     const std::vector<int>& innerNodes = mesh.layerFaceNodes.front()[0];
     const std::vector<int>& outerNodes = mesh.layerFaceNodes.front()[1];
     std::vector<char> isInner(model.nodes.size(), 0), isOuter(model.nodes.size(), 0);
@@ -550,6 +554,7 @@ Patches patchesOf(const HandBell& b, const mechanics::LayeredBody& body, const H
     for (size_t e = 0; e < model.elements.size(); ++e) {
         const auto& cell = mesh.elementCell[e];
         const auto& centre = mesh.elementParameter[e];
+        const double du = body.uAt(cell[0] + 1.0) - body.uAt(cell[0]);  // graded meridian: each element's own length in u
         for (int side = 0; side < 2; ++side) {
             if ((side == 0 && cell[2] != 0) || (side == 1 && cell[2] != b.elementsThrough - 1))
                 continue;
@@ -1166,24 +1171,52 @@ json HandBellRinging::toJson(bool withSeries) const
     return j;
 }
 
+int handBellRingingModeCount(const HandBellRingingOptions& options)
+{
+    return std::max(24, options.modes + 8);
+}
+
+namespace {
+
+Status ringingInputs(const HandBell& bell, const ElectricBellSystem& system, const HandBellRingingOptions& options)
+{
+    if (Status v = bell.validate(); !v)
+        return v;
+    if (Status v = system.validate(); !v)
+        return v;
+    if (!(options.duration > 0.0) || options.duration > 30.0 || !(options.sampleRate >= 1000.0) || options.modes < 1 || options.modes > 24)
+        return Status::failure("the ringing needs a duration up to 30 s, a sample rate of 1 kHz or more and 1 to 24 kept modes");
+    return Status::success();
+}
+
+}  // namespace
+
 Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSystem& system, const HandBellRingingOptions& options)
 {
     using R = Result<HandBellRinging>;
-    if (Status v = bell.validate(); !v)
+    if (Status v = ringingInputs(bell, system, options); !v)
         return R::failure(v.message());
-    if (Status v = system.validate(); !v)
+    auto modes = handBellModes(bell, handBellRingingModeCount(options));
+    if (!modes)
+        return R::failure(modes.message());
+    return ringHandBell(bell, modes.take(), system, options);
+}
+
+Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, const ElectricBellSystem& system, const HandBellRingingOptions& options)
+{
+    using R = Result<HandBellRinging>;
+    if (Status v = ringingInputs(bell, system, options); !v)
         return R::failure(v.message());
-    if (!(options.duration > 0.0) || options.duration > 30.0 || !(options.sampleRate >= 1000.0) || options.modes < 1 || options.modes > 24)
-        return R::failure("the ringing needs a duration up to 30 s, a sample rate of 1 kHz or more and 1 to 24 kept modes");
+    const int needed = handBellRingingModeCount(options);
+    const size_t elements = size_t(bell.elementsAlong) * size_t(bell.elementsAround) * size_t(bell.elementsThrough);
+    if (int(modes.modes.size()) != needed || modes.mesh.structure.elements.size() != elements)
+        return R::failure("the given modes are not the lowest " + std::to_string(needed) + " of this bell's mesh");
     HandBellRinging out;
     out.bell = bell;
     auto body = handBellBody(bell);
     if (!body)
         return R::failure(body.message());
-    auto modes = handBellModes(bell, std::max(24, options.modes + 8));
-    if (!modes)
-        return R::failure(modes.message());
-    out.modes = modes.take();
+    out.modes = std::move(modes);
     auto strike = strikeHandBell(bell, out.modes);
     if (!strike)
         return R::failure(strike.message());

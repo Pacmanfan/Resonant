@@ -79,3 +79,43 @@ undoable step (**Edit > Undo**).
 `PerformProgrammableTransition` for undoable changes. The core's checks
 apply: an impossible configuration or an infeasible transition is refused
 with its reasons.
+
+## PWS-1, the reference structure
+
+`examples/programmable/pws-1.resonant` holds PWS-1, the programmable acoustic
+wave structure: a square aluminium waveguide on a frame on rubber mounts, a
+sliding steel gate in each branch with a linear drive, and three side
+resonators behind solenoid covers. Its configurations are A (direct
+transmission), B (resonant attenuation) and C (redirected propagation).
+
+On the **Study** tab, **Run the reference study** computes every
+configuration - transmission, reflection, absorption, the resonance, the
+closed gate plates' deflection, stress and first bending frequency, the
+holding power - and the transitions A to B to C to A with their duration,
+actuator work, energy and the frame's motion on its mounts, and says whether
+every configuration can be reached. The dimensions and actuators are
+illustrative; it is a simulation.
+
+The demonstration **Q. Matter That Reconfigures** (Demo Studio) walks through
+it in ten scenes, every number computed in the run.
+
+## Measurements of a programmable structure
+
+The **Experimental Laboratory** compares measurements with three models:
+`programmable.transmission` (transmission to a port over frequency, per
+configuration), `programmable.joint-trajectory` (a joint's coordinate over a
+transition, its whole time history) and `programmable.transition-energy`.
+
+A measurement must say which state the structure was in while it was
+acquired. In an imported file, add metadata lines:
+
+```text
+# structure: pws-1
+# configuration: redirect
+# geometry revision: <the configuration's geometry revision>
+# transition: attenuate -> redirect
+```
+
+A comparison is refused when the measurement does not say, or names another
+configuration, transition or geometry. Synthetic files stay labelled
+synthetic, and nothing is called validated without independent measurements.

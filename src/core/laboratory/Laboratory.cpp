@@ -14,7 +14,8 @@ const std::vector<std::string>& modelLinkKinds()
 {
     static const std::vector<std::string> k = {"physical-system", "functional-structure", "material", "material-state-study", "design-revision",
                                                "multiscale-representation", "scene-object", "accounting-study", "matter-architecture",
-                                               "physical-computing-design"};
+                                               "physical-computing-design",
+                                               "programmable-structure"};
     return k;
 }
 
