@@ -29,7 +29,10 @@ mode shape φ. The lowest **Number of modes** pairs are calculated
   (all pairs).
 - Above: shift-invert Lanczos with full re-orthogonalization, shifted
   slightly below zero so free structures factorize. The start vector is
-  fixed, so runs are reproducible.
+  fixed, so runs are reproducible. Deflated restarts then add the members of
+  degenerate clusters a single run can miss (the six rigid-body modes of a
+  free body, the second member of each pair of a symmetric body); the
+  method line states how many restarts ran and what they added.
 
 The two agree to 1e-7 in frequency. Every pair carries its backward error
 (the **Residual** column), below 1e-8 in all tests.

@@ -241,6 +241,7 @@ R evaluatePeriodicBands(const FunctionalStructure& s, const Project& p, const Va
     x["gap.directional.lower"] = directional ? directional->lowerEdge : 0.0;
     x["gap.directional.upper"] = directional ? directional->upperEdge : 0.0;
     x["gap.directional.relativeWidth"] = directional ? directional->relativeWidth() : 0.0;
+    x["gap.directional.centre"] = directional ? directional->centre() : 0.0;
     // Long waves along the first translation, from the lowest band at a small wavenumber.
     {
         const Vec3 direction = cell.lattice.vectors[0].normalized();
@@ -1402,6 +1403,7 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
                      {"gap.directional.lower", "Directional gap lower edge", "Hz", "widest gap along the first segment of the path; 0 when none"},
                      {"gap.directional.upper", "Directional gap upper edge", "Hz", ""},
                      {"gap.directional.relativeWidth", "Relative directional gap width", "", "width / centre along the first segment"},
+                     {"gap.directional.centre", "Directional gap centre", "Hz", "(upper + lower) / 2 along the first segment; 0 when none"},
                      {"longWave.speed", "Long-wave speed", "m/s", "w / |k| of band 1 at a small wavenumber along the first translation"},
                      {"mode.frequency", "Inspected mode", "Hz", "frequency of the mode chosen by settings.mode"},
                      {"mode.participation", "Participation ratio of the mode", "", "(mean |p|^2)^2 / mean |p|^4 over the cell"},

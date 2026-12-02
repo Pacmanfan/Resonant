@@ -52,9 +52,16 @@ that are not held, stresses where the formulation yields them.
 
 Natural frequencies, mass-normalized mode shapes, effective mass fractions
 and residuals from the generalized eigenproblem, by a dense solver or
-shift-invert Lanczos; rigid-body modes handled.
+shift-invert Lanczos; rigid-body modes handled. Every member of a degenerate
+cluster within the requested count is returned - the six rigid-body modes of
+a free body, both members of each pair of an axisymmetric body: after the
+Lanczos run converges, deflated restarts from fresh start vectors (the same
+factorization, M-orthogonal to every accepted pair) add each eigenvalue below
+the largest accepted one until a restart finds none; the method text states
+the restarts and the members they added, and says so when the restart limit
+may leave a cluster incomplete (REQ-CHAT-20261130-021).
 *Verification:* `MechanicalFrame.BendingFrequencies*`, `MechanicalEigensolver.*`,
-`MechanicalExamples.A_*`, `MechanicalExamples.B_*`.
+`EigensolverClusters.*`, `MechanicalExamples.A_*`, `MechanicalExamples.B_*`.
 
 ### RES-MECH-007 — Forced response and damping
 

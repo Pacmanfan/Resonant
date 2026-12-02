@@ -1,0 +1,417 @@
+{
+  "request_id": "REQ-CHAT-20261128-163",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:23-05:00",
+  "created_utc": "2026-11-28T17:44:23+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PROMPT 37 \u2014 PROGRAMMABLE WAVE-FIELD COMPUTING AND PHYSICAL INFORMATION PROCESSING\n\n## Project: RESONANT \u2014 Wave Field Engineering Studio\n\n## Mission\n\nImplement a major new scientific and engineering capability in RESONANT:\n\n**Programmable Wave-Field Computing and Physical Information Processing**\n\nThis milestone builds directly upon Field-Programmable Constitutive Materials (FPCM), programmable structures, metamaterials, coupled resonators, nonlinear dynamics, and the existing multiphysics simulation infrastructure.\n\nThe objective is to design physical systems that perform useful information-processing operations through their own physical behavior.\n\nThe central idea is:\n\n**A physical structure can be engineered to transform information through wave propagation, interference, resonance, coupling, and spatially programmable constitutive behavior.**\n\nUnlike a conventional fixed signal-processing network, a programmable physical computing system can change its operation by changing its local material states, coupling relationships, boundary conditions, and excitation configurations.\n\nFor example:\n\n- An electrically controlled stiffness distribution can alter a network's transfer function.\n- A spatially varying anisotropic material can change propagation paths.\n- A resonator network can combine or separate frequency components.\n- Interference can implement physically realized weighted combinations.\n- Reconfigurable material regions can change how signals are routed.\n- Nonlinear physical elements can implement supported threshold or state-dependent operations.\n- Sensor feedback can select new material configurations in response to incoming signals.\n\nRESONANT must make these systems designable, simulatable, optimizable, measurable, and comparable against conventional digital reference implementations.\n\nThis is not a request to build a generic computer simulator.\n\nIt is not a request to label every wave simulation as physical computation.\n\nThe system must establish exactly which operations are performed by physical dynamics, which are simulated, which are performed digitally, and which are implemented by hybrid systems.\n\nPrioritize acoustic and mechanical/elastic-wave processing.\n\nDo not spread implementation across every possible physical domain.\n\nThe result must be a scientifically credible foundation for programmable physical computing.\n\n---\n\n# 1. Architectural Reconnaissance\n\nBefore implementation, audit the existing codebase.\n\nInspect:\n\n- Field-Programmable Constitutive Material System.\n- Material-state models and spatial constitutive fields.\n- Electrical control and electrode architecture.\n- Piezoelectric and electromechanical coupling.\n- Programmable structures.\n- Metamaterial unit cells and dispersion models.\n- Coupled resonators.\n- Acoustic and elastic wave solvers.\n- FDTD and other available time-domain solvers.\n- Frequency-domain and transfer-function analysis.\n- Nonlinear dynamics.\n- Adaptive control.\n- Experimental Laboratory.\n- Universal Scientific Visualization Engine.\n- Optimization and inverse design.\n- Automation and MCP.\n- Demo Studio.\n\nIdentify which components can be reused without modification, which require extension, and which capabilities are genuinely missing.\n\nDo not introduce a competing material-state, solver, optimization, or visualization architecture.\n\nProduce an architecture dependency map.\n\nExplicitly identify which computational operations can be physically represented by the existing models and which require new physical models.\n\n---\n\n# 2. Foundational Architecture: Physical Computational Systems\n\nCreate a reusable architecture:\n\n**Physical Computational Systems Framework**\n\nSeparate the abstract computational task from the physical implementation.\n\nEstablish these layers:\n\n1. Computational task specification.\n2. Information representation.\n3. Input encoding.\n4. Physical computational architecture.\n5. Material and structural configuration.\n6. Physical excitation.\n7. Physical propagation and interaction.\n8. Measurement and readout.\n9. Output decoding.\n10. Digital reference computation.\n11. Performance and reliability evaluation.\n12. Experimental validation.\n\nCreate reusable models for:\n\n- Physical computing system.\n- Computational task.\n- Physical operation.\n- Computational network.\n- Computational node.\n- Physical coupling.\n- Input channel.\n- Output channel.\n- Information encoding.\n- Excitation protocol.\n- Material configuration.\n- Material-state configuration.\n- Physical transfer relationship.\n- Readout model.\n- Decoder.\n- Calibration profile.\n- Noise model.\n- Uncertainty model.\n- Digital reference.\n- Benchmark.\n- Validation record.\n\nEvery physical configuration must be versioned and reproducible.\n\nAll physical quantities must retain units, provenance, and applicable model-fidelity metadata.\n\nA physical computing system must reference actual material, geometry, solver, and control configurations rather than maintaining disconnected copies of their properties.\n\n---\n\n# 3. Information Encoding\n\nImplement a general information-encoding architecture for physically realizable wave and material states.\n\nStart with acoustic and mechanical/elastic-wave systems.\n\nSupport the following encoding methods where physically appropriate.\n\n## 3.1 Amplitude encoding\n\nRepresent information through wave amplitude.\n\nSupport normalization, dynamic range, signed representation where applicable, and physical amplitude constraints.\n\n## 3.2 Phase encoding\n\nRepresent information through relative phase.\n\nSupport phase references, phase stability, phase differences, and phase-sensitive readout.\n\n## 3.3 Frequency encoding\n\nRepresent information through frequencies or frequency bands.\n\nAccount for finite bandwidth, resonator selectivity, spectral overlap, and frequency resolution.\n\n## 3.4 Temporal encoding\n\nRepresent information through pulses, delays, pulse sequences, and arrival times.\n\nAccount for pulse duration, propagation delay, timing precision, and temporal overlap.\n\n## 3.5 Spatial encoding\n\nRepresent information through excitation position, sensor position, spatial modes, or distinct physical channels.\n\n## 3.6 Material-state encoding\n\nAllow information to be represented by controlled physical configurations, including:\n\n- Local material-state values.\n- Constitutive-property distributions.\n- Orientation fields.\n- Electromechanical states.\n- Programmable coupling states.\n- Reconfigurable network configurations.\n\nDo not assume every material mechanism supports arbitrary or continuous encoding.\n\nEach implementation must declare its supported encoding range and physical resolution.\n\nProvide explicit, testable encoding and decoding transformations.\n\nImplement round-trip tests with defined accuracy and uncertainty.\n\n---\n\n# 4. Interference as Physical Computation\n\nImplement interference-based operations as first-class physical computations.\n\nFor compatible linear wave systems:\n\n\\[\nu(\\mathbf r,t)=\\sum_{i=1}^{N}u_i(\\mathbf r,t)\n\\]\n\nFor harmonic representations:\n\n\\[\nU(\\mathbf r,\\omega)=\\sum_{i=1}^{N}U_i(\\mathbf r,\\omega)\n\\]\n\nCalculate resulting fields and energy from the combined physical solution.\n\nDo not simply add individual intensities when phase-dependent interference is present.\n\nSupport:\n\n- Constructive interference.\n- Destructive interference.\n- Phase-dependent combination.\n- Multi-source superposition.\n- Spatially distributed interference.\n- Cancellation.\n- Channel combination.\n- Weighted combinations where physically realizable.\n- Interference controlled by programmable material states.\n\nFor suitable linear systems, support transfer relationships:\n\n\\[\n\\mathbf y(\\omega)=\n\\mathbf H(\\omega;\\mathbf q,\\mathbf c)\n\\mathbf x(\\omega)\n\\]\n\nwhere:\n\n- \\(\\mathbf x\\) is the input.\n- \\(\\mathbf y\\) is the output.\n- \\(\\mathbf H\\) is the physical transfer relationship.\n- \\(\\mathbf q\\) represents material state.\n- \\(\\mathbf c\\) represents physical configuration and control state.\n\nThe transfer relationship must come from the physical model or measurement.\n\nDo not allow an arbitrary matrix to be presented as a physically implemented transfer operation.\n\nFor every operation, report:\n\n- Input representation.\n- Physical configuration.\n- Material state.\n- Control conditions.\n- Predicted response.\n- Simulated or measured response.\n- Output error.\n- Phase error.\n- Amplitude error.\n- Energy balance.\n- Sensitivity to perturbations.\n\n---\n\n# 5. Field-Programmable Computational Networks\n\nThis is the defining extension beyond fixed physical computing networks.\n\nIntegrate the Field-Programmable Constitutive Material System directly into the computational architecture.\n\nA computational network must be capable of changing its physical transfer behavior through controlled local material states.\n\nSupport configurations in which:\n\n- Local stiffness changes.\n- Effective stiffness changes through electromechanical coupling.\n- Material anisotropy changes.\n- Orientation-dependent response changes.\n- Local damping changes.\n- Electromechanical coupling changes.\n- Resonant frequencies shift.\n- Local wave impedance changes.\n- Physical coupling paths change.\n- Boundary conditions change.\n\nOnly support changes that the selected material mechanisms can physically produce.\n\nRepresent the complete mapping:\n\n\\[\n\\text{Control input}\n\\rightarrow\n\\text{Material state}\n\\rightarrow\n\\text{Constitutive response}\n\\rightarrow\n\\text{Physical network response}\n\\]\n\nA computational network must not jump directly from voltage to a desired transfer function.\n\nCalculate or explicitly approximate each intermediate stage.\n\nAllow one physical network to implement multiple computational operations through different valid configurations.\n\nAllow multiple network configurations to implement the same computational operation.\n\nSupport configuration comparison and reproducible switching between configurations.\n\n---\n\n# 6. Resonator Networks and Coupled Physical Operations\n\nImplement resonator networks as reusable physical processing architectures.\n\nSupport:\n\n- Individual resonators.\n- Coupled resonator pairs.\n- Linear resonator chains.\n- Two-dimensional resonator arrays.\n- Three-dimensional networks where existing infrastructure supports them.\n- Tunable coupling.\n- Variable damping.\n- Field-controlled resonance.\n- Multiple excitation channels.\n- Multiple measurement channels.\n\nFor a mechanical network:\n\n\\[\n\\mathbf M\\ddot{\\mathbf q}\n+\n\\mathbf C\\dot{\\mathbf q}\n+\n\\mathbf K\\mathbf q\n=\n\\mathbf B\\mathbf u\n\\]\n\nSupport appropriate frequency-domain representations:\n\n\\[\n\\left(\n-\\omega^2\\mathbf M\n+j\\omega\\mathbf C\n+\\mathbf K\n\\right)\\mathbf Q\n=\n\\mathbf B\\mathbf U\n\\]\n\nReuse existing mechanical and acoustic simulation infrastructure.\n\nSupport:\n\n- Resonance identification.\n- Coupled-mode behavior.\n- Transfer functions.\n- Transient response.\n- Frequency response.\n- Cross-channel response.\n- Modal participation.\n- Energy transfer.\n- Damping and loss.\n- Sensitivity to parameter changes.\n\nAllow field-programmable material states to modify the network where the physical model supports the relationship.\n\nDo not confuse a mathematical network topology with actual physical coupling.\n\n---\n\n# 7. Physical Signal Processing Operations\n\nEstablish a reusable operation library.\n\nImplement the following operation families where physically defensible.\n\n## 7.1 Frequency-selective filtering\n\nUse actual modeled or measured transfer functions.\n\nSupport:\n\n- Passbands.\n- Stopbands.\n- Resonance frequency.\n- Bandwidth.\n- Attenuation.\n- Phase response.\n- Frequency-dependent group delay.\n\n## 7.2 Multi-band separation\n\nUse physically modeled resonators or structures to separate input frequency components.\n\n## 7.3 Signal combination and cancellation\n\nUse actual interference and coupling.\n\nAllow programmable material states to change the resulting combination.\n\n## 7.4 Correlation\n\nDefine the correlation operation mathematically.\n\nWhere a physical correlator is claimed, define its physical architecture, excitation, interaction, and measurement procedure.\n\nOtherwise, explicitly label the operation as digital analysis of physical measurements.\n\n## 7.5 Delay and phase transformation\n\nSupport propagation delay, phase shifts, and programmable phase relationships where the physical mechanism permits them.\n\n## 7.6 Convolution\n\nSupport convolution as an abstract computational operation.\n\nA physical convolution implementation must identify:\n\n- Input encoding.\n- Physical impulse response.\n- Network configuration.\n- Propagation mechanism.\n- Output measurement.\n- Decoding procedure.\n- Validity range.\n\nDo not claim a physical convolution merely because a digital routine processes a simulated output.\n\n## 7.7 Feature extraction\n\nSupport physical measurements that produce useful features:\n\n- Resonance amplitudes.\n- Peak frequencies.\n- Phase relationships.\n- Channel response ratios.\n- Decay constants.\n- Modal participation.\n- Spectral energy distributions.\n- Cross-channel response.\n\nPreserve all original physical measurements.\n\nA feature vector must never replace its source data.\n\n---\n\n# 8. Nonlinear Physical Processing\n\nExtend the architecture using existing nonlinear dynamics.\n\nSupport nonlinear physical operations only where the underlying model is established.\n\nInvestigate:\n\n- Nonlinear resonators.\n- Amplitude-dependent frequency response.\n- Coupled nonlinear oscillators.\n- Threshold behavior.\n- Bistability.\n- Hysteresis.\n- Mode interactions.\n- Nonlinear transfer relationships.\n\nEvaluate:\n\n- Operating range.\n- Input-output behavior.\n- Stability.\n- Repeatability.\n- Sensitivity.\n- Noise tolerance.\n- Initial-condition dependence.\n\nDistinguish deterministic nonlinear operation from chaotic behavior.\n\nDo not claim that nonlinear complexity automatically provides useful computational capability.\n\nEvery implemented nonlinear operation must have a defined task, physical implementation, reference result, and validation method.\n\n---\n\n# 9. Physical Readout and Information Recovery\n\nImplement a reusable measurement and decoding architecture.\n\nRepresent the complete readout chain:\n\nPhysical state \u2192 sensor \u2192 measurement model \u2192 sampling or digitization \u2192 calibration \u2192 decoding \u2192 computational result.\n\nSupport:\n\n- Amplitude measurement.\n- Phase measurement.\n- Frequency measurement.\n- Time-domain waveforms.\n- Multiple sensor channels.\n- Cross-channel measurements.\n- Spectral measurements.\n- Resonance identification.\n- Feature extraction.\n\nAccount for:\n\n- Sensor noise.\n- Measurement noise.\n- Quantization.\n- Bandwidth.\n- Dynamic range.\n- Phase-reference uncertainty.\n- Timing uncertainty.\n- Calibration drift.\n- Channel mismatch.\n- Sensor placement.\n- Measurement latency.\n\nRepresent measured output separately from estimated internal physical state.\n\nThe decoder must be explicit, testable, and versioned.\n\nReport output uncertainty.\n\n---\n\n# 10. Programmable Physical Computing Operations\n\nIntroduce the concept of a physical operation whose behavior can be changed by material configuration.\n\nFor each operation, define:\n\n- Abstract task.\n- Physical mechanism.\n- Required material family.\n- Required structure.\n- Supported input encoding.\n- Control variables.\n- Operating range.\n- Output measurement.\n- Decoder.\n- Digital reference.\n- Fidelity.\n- Limitations.\n\nSupport configuration-dependent operations.\n\nFor example, the same physical network might support:\n\n- A low-pass filtering configuration.\n- A band-pass filtering configuration.\n- A multi-channel interference configuration.\n\nThese are calculated outcomes, not predefined labels.\n\nThe system must determine whether the requested operation is achievable by the available physical structure.\n\nProvide an operation-feasibility assessment before optimization.\n\nDo not allow the user to assign an arbitrary mathematical function to a material network and assume that the physical system can implement it.\n\n---\n\n# 11. Inverse Design of Physical Computation\n\nIntegrate the existing optimization and inverse-design infrastructure.\n\nAllow the engineer to specify a computational objective and search for a physical configuration that performs it.\n\nOptimization variables may include:\n\n- Electrode voltage.\n- Electrode activation.\n- Material-state distribution.\n- Local constitutive properties.\n- Orientation fields.\n- Resonator geometry.\n- Coupling strength.\n- Damping.\n- Boundary conditions.\n- Input and output locations.\n- Physical topology.\n\nRespect all actual material and structural constraints.\n\nSupport multiobjective optimization for:\n\n- Output accuracy.\n- Frequency bandwidth.\n- Signal-to-noise ratio.\n- Physical size.\n- Electrical control energy.\n- Switching time.\n- Robustness.\n- Manufacturing complexity.\n- Readout complexity.\n- Repeatability.\n\nThe optimizer must not directly assign desired outputs or transfer functions.\n\nIt must solve for physically realizable configurations.\n\nSupport uncertainty-aware optimization and robustness testing.\n\n---\n\n# 12. Dynamic and Adaptive Physical Computing\n\nIntegrate the existing adaptive systems architecture.\n\nAllow a physical computational system to change configuration in response to measured inputs or operating conditions.\n\nDistinguish:\n\n**Passive adaptation:** The physical material responds naturally to an external stimulus.\n\n**Active adaptation:** Sensors and control systems explicitly change material states or physical configurations.\n\n**Computational adaptation:** A digital controller analyzes measurements and selects a new physical configuration.\n\nSupport:\n\n- State estimation.\n- Material-state control.\n- Resonance tracking.\n- Configuration selection.\n- Feedback control.\n- Lock detection.\n- Settling-time assessment.\n- Switching overhead.\n- Control stability.\n\nRepresent physical configuration transitions and their transient effects.\n\nA digital controller must not be represented as part of the physical computation unless the system is explicitly labeled hybrid.\n\n---\n\n# 13. Digital Reference and Physical Benchmarking\n\nEvery computational operation must have a defined digital reference.\n\nWhere possible, compare:\n\n1. Analytical reference.\n2. Conventional digital numerical reference.\n3. Simulated physical-system output.\n4. Experimental physical-system output.\n\nNot every operation will have all four.\n\nRecord the available references and their provenance.\n\nSupport appropriate metrics:\n\n- Absolute error.\n- Relative error.\n- RMS error.\n- Normalized error.\n- Phase error.\n- Amplitude error.\n- Correlation coefficient.\n- Signal-to-noise ratio.\n- Repeatability.\n- Robustness.\n- Sensitivity.\n- Throughput.\n- Latency.\n\nFor suitable operations, compare:\n\n- Accuracy.\n- Processing latency.\n- Throughput.\n- Energy consumption.\n- Physical size.\n- Hardware complexity.\n- Calibration burden.\n- Readout overhead.\n- Reconfiguration overhead.\n\nEnergy comparisons must use equivalent system boundaries.\n\nInclude excitation, actuation, sensing, digitization, control, and supporting electronics where applicable.\n\nDo not compare a passive physical resonator's energy consumption with the energy consumption of an entire digital computing system.\n\nDo not claim superior speed, efficiency, or accuracy without defensible evidence.\n\n---\n\n# 14. Noise, Precision, and Information Capacity\n\nEstablish a quantitative reliability framework.\n\nInvestigate:\n\n- Input signal-to-noise ratio.\n- Output signal-to-noise ratio.\n- Channel crosstalk.\n- Dynamic range.\n- Phase noise.\n- Frequency drift.\n- Material tolerances.\n- Temperature variation.\n- Coupling variation.\n- Measurement repeatability.\n- Calibration sensitivity.\n- Material-state reproducibility.\n\nWhere justified, estimate information capacity and distinguishable output states.\n\nDefine the measurement resolution, noise assumptions, decision criteria, and error probability.\n\nDo not substitute theoretical channel capacity for demonstrated practical information capacity.\n\nSupport Monte Carlo analysis and uncertainty propagation where existing infrastructure permits.\n\nReport how many reliably distinguishable states the physical system can actually support under specified conditions.\n\n---\n\n# 15. Physical Computing Studio\n\nCreate a dedicated workspace:\n\n**Physical Computing Studio**\n\nIt must integrate with existing RESONANT navigation and design conventions.\n\nProvide modular panels.\n\n### A. Computational Task Designer\n\nDefine the computational task, input, expected output, operation, and precision requirements.\n\n### B. Physical Architecture Designer\n\nCreate or import a physical network.\n\nReuse existing geometry, material, resonator, metamaterial, and programmable-structure editors.\n\n### C. Material Programming\n\nConfigure local material states, electrode layouts, control fields, and state transitions.\n\n### D. Input Encoding\n\nConfigure excitation signals, amplitude, phase, frequency, spatial distribution, and timing.\n\n### E. Physical Simulation\n\nRun the appropriate existing solvers.\n\nShow the physical process, internal state, and output response.\n\n### F. Readout and Decoding\n\nConfigure virtual or experimental sensors and output decoding.\n\n### G. Digital Reference\n\nRun a conventional numerical reference.\n\n### H. Benchmarking\n\nCompare outputs, accuracy, latency, energy, robustness, and uncertainty.\n\n### I. Configuration Comparison\n\nCompare multiple physical implementations of the same task.\n\n### J. Experimental Validation\n\nSend suitable designs and measurement plans to the Experimental Laboratory.\n\n### K. Provenance\n\nPreserve every input, material configuration, model version, solver setting, calibration profile, and result.\n\n---\n\n# 16. Scientific Visualization\n\nIntegrate with the Universal Scientific Visualization Engine.\n\nProvide synchronized views of:\n\n1. Input information.\n2. Input encoding.\n3. Electrical control field.\n4. Material-state distribution.\n5. Constitutive-property distribution.\n6. Physical network.\n7. Wave propagation.\n8. Interference and resonance.\n9. Output measurements.\n10. Decoded output.\n11. Digital reference.\n12. Error and uncertainty.\n\nSupport:\n\n- Wave propagation through programmable materials.\n- Dynamic material-state visualization.\n- Amplitude and phase fields.\n- Resonant modes.\n- Coupling relationships.\n- Signal routing.\n- Transfer-function magnitude and phase.\n- Configuration transitions.\n- Energy distribution.\n- Measurement locations.\n- Error maps.\n\nAllow an engineer to follow a computational operation from input to physical transformation to output.\n\nAll visualizations must use actual simulation or measurement data.\n\n---\n\n# 17. Experimental Laboratory Integration\n\nExtend the Experimental Laboratory to support physical computing experiments.\n\nSupport:\n\n- Physical network identification.\n- Excitation definition.\n- Sensor configuration.\n- Calibration.\n- Measurement acquisition.\n- Transfer-function estimation.\n- Input/output comparison.\n- Repeatability assessment.\n- Uncertainty estimation.\n- Model calibration.\n- Independent validation.\n\nAllow imported measurement data where physical acquisition hardware is unavailable.\n\nPreserve original data.\n\nCalibration must create new material or network revisions rather than silently modifying original models.\n\nIndependent validation must use measurements not consumed during model fitting.\n\nClearly distinguish:\n\n- Synthetic data.\n- Simulated data.\n- Imported experimental data.\n- Live experimental data.\n- Calibrated model results.\n- Independently validated results.\n\n---\n\n# 18. Reference Application: Programmable Acoustic Processing Network\n\nImplement:\n\n**PAPN-1 \u2014 Programmable Acoustic Physical Processing Network**\n\nThis should be the first complete demonstration of programmable physical computation.\n\nDesign a parameterized acoustic network containing:\n\n- Multiple acoustic resonators.\n- Defined coupling paths.\n- Electrically addressable material regions where supported.\n- Configurable boundary conditions.\n- Multiple input excitation channels.\n- Multiple output measurement channels.\n- Reconfigurable physical configurations.\n\nUse actual existing acoustic models.\n\nBegin with a small network that can be independently analyzed.\n\nImplement at least three defensible computational operations:\n\n1. Frequency-selective filtering.\n2. Multi-input interference-based combination or cancellation.\n3. Multi-channel frequency-response feature extraction.\n\nAt least one operation must demonstrate a genuine effect from field-programmable material behavior.\n\nFor each operation:\n\n- Define the computational task.\n- Define the physical network.\n- Define input encoding.\n- Define material configuration.\n- Calculate the control-field response where applicable.\n- Calculate the physical response.\n- Measure the output.\n- Decode the result.\n- Calculate the digital reference.\n- Compare results.\n- Report error and uncertainty.\n\nDemonstrate at least two distinct physical configurations of the same network.\n\nWhere appropriate, demonstrate that changing the material configuration changes the computational operation.\n\nDo not hardcode expected outputs.\n\nAll results must come from actual model execution.\n\nIf the current acoustic solver cannot support a particular material coupling mechanism, use a supported reduced-order or sequential model and disclose the limitation.\n\n---\n\n# 19. Demo Studio Integration\n\nCreate:\n\n**Demo T \u2014 The Programmable Physical Computer**\n\nThe demonstration should show:\n\n1. A computational task.\n2. A physical acoustic network.\n3. Input information.\n4. Wave excitation.\n5. Material-state programming.\n6. Wave propagation and interaction.\n7. Physical computation.\n8. Output measurement.\n9. Decoding.\n10. Digital reference comparison.\n11. A change in physical configuration.\n12. A different resulting operation.\n13. Accuracy, uncertainty, and energy analysis.\n\nUse existing Demo Studio and cinematic presentation infrastructure.\n\nUse synchronized visualizations to show the connection between control input, material state, wave behavior, and computational result.\n\nClearly label numerical simulations and experimental measurements.\n\nDo not imply that PAPN-1 is manufactured hardware unless actual hardware has been constructed and measured.\n\nThe demo must run unattended and produce a complete artifact manifest.\n\n---\n\n# 20. Automation and MCP Integration\n\nExpose the physical computing architecture through existing automation infrastructure.\n\nSupport operations to:\n\n- Create a physical computing system.\n- Define computational tasks.\n- Configure input encoding.\n- Build physical networks.\n- Configure material states.\n- Configure electrical control.\n- Run physical simulations.\n- Calculate transfer functions.\n- Decode outputs.\n- Run digital references.\n- Benchmark results.\n- Compare configurations.\n- Perform robustness analysis.\n- Export results.\n- Create Laboratory experiments.\n\nUse existing service conventions, job management, cancellation, and provenance.\n\nDocument stable schemas.\n\nDo not expose operations that silently substitute digital calculations for physical computation.\n\n---\n\n# 21. Numerical Integrity and Scientific Limitations\n\nEstablish explicit verification for:\n\n- Solver convergence.\n- Time-step stability.\n- Frequency resolution.\n- Boundary-condition validity.\n- Mesh discretization.\n- Numerical dispersion.\n- Energy conservation.\n- Phase accuracy.\n- Coupling stability.\n- Transient settling.\n- Sampling and aliasing.\n- Material-state validity.\n\nA numerically computed transfer function must not be presented as a measured one.\n\nA linear model must not be presented as validating nonlinear operation.\n\nA reduced-order model must disclose omitted physical effects.\n\nA material-control configuration must not be presented as physically realizable if the underlying material mechanism cannot produce it.\n\nUse consistent fidelity labels throughout the UI, API, reports, and demonstrations.\n\n---\n\n# 22. Testing Requirements\n\nAdd comprehensive tests.\n\n### Architecture\n- Physical computing system creation.\n- Task specification.\n- Configuration serialization.\n- Provenance.\n- Reproducibility.\n- Version compatibility.\n\n### Encoding\n- Amplitude encoding and decoding.\n- Phase encoding and decoding.\n- Frequency encoding and decoding.\n- Temporal encoding and decoding.\n- Material-state encoding.\n- Invalid encoding rejection.\n- Noise tolerance.\n\n### Physical operations\n- Interference.\n- Complex superposition.\n- Resonant filtering.\n- Coupled resonator response.\n- Multi-channel response.\n- Configuration-dependent response.\n\n### Material programming\n- Control-field configuration.\n- Material-state transitions.\n- Constitutive response.\n- Electromechanical coupling.\n- Property-field updates.\n- Operating limits.\n\n### Readout\n- Measurement models.\n- Calibration.\n- Noise.\n- Quantization.\n- Decoding accuracy.\n- Uncertainty propagation.\n\n### Benchmarking\n- Digital reference correctness.\n- Error metrics.\n- Repeatability.\n- Energy-boundary calculations.\n- Robustness analysis.\n\n### Integration\n- Physical Computing Studio.\n- Existing solvers.\n- Visualization.\n- Laboratory.\n- Automation and MCP.\n- Demo Studio.\n- Export and import.\n\n### Regression\n- Existing acoustic and mechanical simulations.\n- Field-programmable materials.\n- Metamaterials.\n- Programmable structures.\n- Energy accounting.\n- Existing demos.\n- Existing automation workflows.\n\nAdd focused GUI and end-to-end tests.\n\nDo not require laboratory hardware for automated testing.\n\n---\n\n# 23. Documentation and Governance\n\nCreate or update:\n\n- Physical Computing architecture.\n- Information encoding documentation.\n- Programmable material integration.\n- Physical network modeling.\n- Operation library.\n- Measurement and decoding.\n- Benchmark methodology.\n- PAPN-1 reference study.\n- Demo T documentation.\n- API and MCP documentation.\n- Fidelity and limitations.\n- Validation procedures.\n- `IMPLEMENTATION_STATUS.md`.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n\nRecord architectural decisions using the established ADR process.\n\nCreate the appropriate WORK and VER records.\n\nDocument precisely which operations are:\n\n- Physically modeled.\n- Experimentally validated.\n- Reduced-order.\n- Digitally computed.\n- Hybrid.\n\nDo not mark unsupported operations complete.\n\n---\n\n# 24. Implementation Strategy\n\nImplement in independently verifiable stages.\n\n**Stage 1 \u2014 Architecture**\n\nEstablish the physical computational system model and integration with existing material and structure systems.\n\n**Stage 2 \u2014 Information Encoding and Readout**\n\nImplement encoding, excitation, measurement, decoding, and digital reference interfaces.\n\n**Stage 3 \u2014 Linear Physical Processing**\n\nImplement interference, transfer functions, resonator networks, and filtering using existing solvers.\n\n**Stage 4 \u2014 Programmable Material Integration**\n\nAllow local field-responsive material configurations to change physical processing behavior.\n\n**Stage 5 \u2014 Physical Network Designer**\n\nIntegrate geometry, materials, metamaterials, and programmable structures.\n\n**Stage 6 \u2014 Benchmarking and Reliability**\n\nImplement reference comparisons, error metrics, noise, uncertainty, and energy accounting.\n\n**Stage 7 \u2014 Nonlinear Extensions**\n\nIntegrate supported nonlinear operations.\n\n**Stage 8 \u2014 Workspace and Automation**\n\nComplete Physical Computing Studio and its automation interfaces.\n\n**Stage 9 \u2014 PAPN-1**\n\nImplement and validate the reference application.\n\n**Stage 10 \u2014 Experimental and Demo Integration**\n\nComplete Laboratory integration, Demo T, documentation, regression, and release verification.\n\nPrioritize a small number of real, validated physical operations over a large catalog of theoretical capabilities.\n\n---\n\n# 25. Completion Criteria\n\nThis milestone is complete only when:\n\n- A reusable physical computing architecture exists.\n- Encoding and decoding are explicit and testable.\n- Physical operations reuse existing simulation infrastructure.\n- Resonator networks can be designed and evaluated as processing systems.\n- Field-programmable material states can alter supported physical processing behavior.\n- At least three defensible operations are demonstrated in PAPN-1.\n- At least one operation demonstrates material-state-dependent behavior.\n- At least two physical configurations can be compared.\n- Digital reference calculations are available.\n- Physical and digital results can be quantitatively compared.\n- Measurement noise and uncertainty are represented.\n- Energy and performance comparisons use explicit system boundaries.\n- Physical Computing Studio is functional.\n- Experimental Laboratory integration is available.\n- Automation and MCP interfaces are documented and tested.\n- Demo T runs unattended and produces its artifact manifest.\n- All new functionality has appropriate tests.\n- Existing functionality remains intact.\n- Scientific limitations are documented honestly.\n- ADR, WORK, VER, status, and coverage records are complete.\n\nRun the full project-mandated T2 completion gate:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Integration and regression tests.\n- Reference application execution.\n- Demo execution.\n- Packaging or distribution checks required by the current project process.\n\nResolve failures or document genuine external blockers with evidence.\n\nCommit and push completed work according to established repository conventions.\n\nDo not declare completion based on compilation alone.\n\n---\n\n# Final Engineering Principle\n\nA conventional computational system changes information by executing operations through electronic circuits and software.\n\nA physical computational system can transform information through the dynamics of its own material and structure.\n\nRESONANT must make these physical operations understandable and engineerable.\n\nAn engineer should be able to specify a computational task, design a material and structural network capable of performing it, calculate the required material-state configuration, excite the network, measure its response, decode the output, and compare the result against a conventional digital implementation.\n\nThe physical system must be able to change its operation by changing its own material and structural configuration.\n\n**We are engineering materials and structures that don't just carry information. They physically transform it.**\n",
+  "file": "requests/inbox/2026-11-28-prompt-37-programmable-wave-fi-req-chat-20261128-163.md",
+  "attachments": [],
+  "context": "User: 'add this ticket and process in order' (sent while REQ-CHAT-20261128-004 was in progress). Queued after the second Prompt 36 (field-programmable constitutive materials, REQ-CHAT-20261128-153..162). Processed as its 10 implementation stages (section 24), each its own request; this one carries the full statement and stage 1. It extends the physical-computing architecture and the one Physical Computing Studio of the first Prompt 36 (REQ-CHAT-20261128-143..152) with field-programmable material states (-153..162): one architecture, no second studio; RAPN-1 grows into PAPN-1; Demo T.",
+  "text_sha256": "287658792f74e38905f5eaf288232012d5fcacc04daa916c84de477362206fd8",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, capability, milestone, objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a major new scientific and engineering capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a major new scientific and engineering capability in RESONANT:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone builds directly upon Field-Programmable Constitutive Materials (FPCM), programmable structures, metamaterials, coupled resonators, nonlinear dynamics, and the existing multiphysics simu"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to design physical systems that perform useful information-processing operations through their own physical behavior."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Interference can implement physically realized weighted combinations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Nonlinear physical elements can implement supported threshold or state-dependent operations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is not a request to build a generic computer simulator."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must establish",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The system must establish exactly which operations are performed by physical dynamics, which are simulated, which are performed digitally, and which are implemented by hybrid systems."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization and inverse design."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Identify which components can be reused without modification, which require extension, and which capabilities are genuinely missing."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Do not introduce a competing material-state, solver, optimization, or visualization architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce a competing material-state, solver, optimization, or visualization architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce an architecture dependency map."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable architecture:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a reusable architecture:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "**Physical Computational Systems Framework**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create reusable models for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create reusable models for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general information-encoding architecture for physically realizable wave and material states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the following encoding methods where physically appropriate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support normalization, dynamic range, signed representation where applicable, and physical amplitude constraints."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support phase references, phase stability, phase differences, and phase-sensitive readout."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow information to be represented by controlled physical configurations, including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide explicit, testable encoding and decoding transformations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement round-trip tests with defined accuracy and uncertainty."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based operations as first-class physical computations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based operations as first-class physical computations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not simply add individual intensities when phase-dependent interference is present."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not allow an arbitrary matrix to be presented as a physically implemented transfer operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the Field-Programmable Constitutive Material System directly into the computational architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurations in which:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow one physical network to implement multiple computational operations through different valid configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow one physical network to implement multiple computational operations through different valid configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple network configurations to implement the same computational operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple network configurations to implement the same computational operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configuration comparison and reproducible switching between configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement resonator networks as reusable physical processing architectures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement resonator networks as reusable physical processing architectures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 4,
+        "body": 125
+      },
+      "BUG": {
+        "head": 1,
+        "body": 8
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 13
+      },
+      "REFACTOR": {
+        "head": 1,
+        "body": 7
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 10
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 28
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 200,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000172"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:15:46.525593+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000172",
+        "at": "2026-12-02T17:15:42.162007+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1ec66ccc7c95508144b1b9e8cca4ef548af4a92bd226803489088fea14dbf6f0",
+        "test_runs": [
+          "20261202T115808-3918624"
+        ]
+      }
+    ]
+  }
+}

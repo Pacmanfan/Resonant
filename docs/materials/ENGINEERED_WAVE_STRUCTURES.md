@@ -735,6 +735,29 @@ shaded gaps and clickable modes; interactive placement of the target region
 in the viewport; linked side-by-side comparison views; a panel that opens a
 focusing experiment's datasets in the viewport by itself.
 
+### The design workspace
+
+The workspace is the existing application; nothing is duplicated.
+
+| Need | Provided by |
+|---|---|
+| geometry, unit cell, materials, periodicity | the structure's description in the analysis settings of a functional structure, with references to the project's material library |
+| source, boundaries, solver configuration | the settings of the transmission and focusing analyses |
+| dispersion, propagation, effective properties | the four analyses, run from the Functional Structures panel |
+| optimization | the Optimization Studio through the functional-structure adapter |
+| visualization, results | the panel's metrics, curves and modes; the existing field display through `fieldResultOf` |
+| project and revisions | the project file and its revision model, unchanged |
+| automation | the workflow actions `functional.define` and `functional.analyze`, the services, Python, MCP |
+
+The guided workflow `acoustic.metamaterial-design` runs a whole design on
+computed numbers and fails, with the reason, at the step where a structure
+does not do what it is designed for. The help page
+`help/src/optimization/engineered-wave-structures.md` maps the twelve steps
+of the guided workflow to where each is done.
+
+Not available: a graphical unit-cell editor, periodic-assembly controls and
+a dedicated dock. The description is edited as text.
+
 ### Elastic waves
 
 Not implemented for engineered structures. The mechanical domain has

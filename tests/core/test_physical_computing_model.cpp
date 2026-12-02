@@ -64,7 +64,7 @@ TEST(PhysicalComputingModel, TheFiveComputationClassesAndTheDataLabelsAreDistinc
     }
     EXPECT_EQ(labels, (std::set<std::string>{"synthetic", "simulated", "imported-experimental", "live-experimental", "calibrated-model",
                                              "independently-validated", "reference"}));
-    EXPECT_EQ(allLayers().size(), 10u);
+    EXPECT_EQ(allLayers().size(), 11u);  // with the material layer (Prompt 37, RES-PHC-054)
     EXPECT_FALSE(computationClassFromString("analog"));
 }
 
@@ -408,11 +408,12 @@ TEST(PhysicalComputingModel, TheCatalogStatesWhatRunsAndEveryUnitParses)
 TEST(PhysicalComputingModel, TheExampleFillsEveryLayer)
 {
     const json layers = layerMap(example());
-    ASSERT_EQ(layers.size(), 10u);
+    ASSERT_EQ(layers.size(), 11u);
     for (const json& l : layers)
         EXPECT_FALSE(l["objects"].empty()) << l["layer"];
-    EXPECT_EQ(layers[5]["layer"], "propagation");
-    EXPECT_EQ(layers[5]["objects"][0], "computed by the backend's solver");
+    EXPECT_EQ(layers[3]["layer"], "material");
+    EXPECT_EQ(layers[6]["layer"], "propagation");
+    EXPECT_EQ(layers[6]["objects"][0], "computed by the backend's solver");
 }
 
 TEST(PhysicalComputingService, DescribesTheCatalogAndValidatesADesign)
@@ -430,7 +431,7 @@ TEST(PhysicalComputingService, DescribesTheCatalogAndValidatesADesign)
     EXPECT_TRUE(valid.value()["valid"].get<bool>()) << valid.value()["issues"].dump();
     EXPECT_EQ(valid.value()["design"]["devices"][0]["modelFidelity"], "reduced-order model");
     EXPECT_EQ(valid.value()["keys"]["configurations"]["coupled"].get<std::string>().size(), 16u);
-    EXPECT_EQ(valid.value()["layers"].size(), 10u);
+    EXPECT_EQ(valid.value()["layers"].size(), 11u);
     EXPECT_EQ(valid.value()["realizability"]["select"].size(), 2u);
 
     json broken = exampleDesignJson();

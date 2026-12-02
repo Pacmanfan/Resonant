@@ -61,7 +61,7 @@ class PhysicalComputingApiTests(unittest.TestCase):
         self.assertEqual({c["id"] for c in catalog["computationClasses"]},
                          {"physical", "simulated", "reduced-order", "digital", "hybrid"})
         self.assertIn("imported-experimental", [l["id"] for l in catalog["dataLabels"]])
-        self.assertEqual(len(catalog["layers"]), 10)
+        self.assertEqual(len(catalog["layers"]), 11)  # with the material layer (REQ-CHAT-20261128-163)
         backends = {b["id"]: b for b in catalog["sections"]["backends"]}
         self.assertIn("mechanical.lumped-network", backends)
         for section in catalog["sections"].values():

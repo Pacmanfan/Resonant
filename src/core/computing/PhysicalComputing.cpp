@@ -5,6 +5,7 @@
 #include "foundation/Dimensions.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace resonant::computing {
 
@@ -58,6 +59,9 @@ const std::vector<Named<Layer>>& layerTable()
         {Layer::Representation, "representation", "information representation: what the information is, its range, unit and resolution"},
         {Layer::Operation, "operation", "computational operation specification: the task, independent of any device"},
         {Layer::Network, "network", "physical network architecture: physical components, their couplings, input and output channels"},
+        {Layer::Material, "material",
+         "material and structural configuration: network parameters bound to field-programmable material regions, and the material state each "
+         "configuration commands (referenced, never copied)"},
         {Layer::Model, "model", "physical model and simulation: the backend that turns a configuration into a solver's model"},
         {Layer::Encoding, "encoding", "excitation and input encoding: how information becomes a physical excitation"},
         {Layer::Propagation, "propagation", "wave propagation and interaction: computed by the backend's solver, never by this model"},
@@ -147,6 +151,12 @@ const T* byId(const std::vector<T>& items, std::string_view id)
     return nullptr;
 }
 }  // namespace
+
+const std::vector<std::string>& shuntKinds()
+{
+    static const std::vector<std::string> v = {"open", "short", "capacitance", "resistance", "resistance-capacitance"};
+    return v;
+}
 
 const PhysicalComputingDevice* PhysicalComputingDesign::device(std::string_view id) const { return byId(devices, id); }
 const Configuration* PhysicalComputingDesign::configuration(std::string_view id) const { return byId(configurations, id); }
@@ -263,6 +273,84 @@ Result<ComputationRecord> computationRecordFromJson(const json& v)
     if (Status s = validate(r); !s)
         return R::failure(s.message());
     return r;
+}
+
+// --- the transfer relationship ---------------------------------------------------------------
+
+Status validate(const TransferRelationship& t)
+{
+    if (t.device.empty() || t.configuration.empty() || t.input.empty() || t.output.empty())
+        return Status::failure("a transfer relationship names its device, configuration, input and output channels");
+    if (t.frequenciesHz.empty() || t.frequenciesHz.size() != t.values.size())
+        return Status::failure("a transfer relationship has one value per frequency (" + std::to_string(t.frequenciesHz.size()) + " frequencies, " +
+                               std::to_string(t.values.size()) + " values)");
+    for (size_t i = 0; i < t.frequenciesHz.size(); ++i) {
+        if (!(t.frequenciesHz[i] > 0.0) || !std::isfinite(t.frequenciesHz[i]))
+            return Status::failure("a transfer relationship's frequencies are positive and finite");
+        if (i > 0 && !(t.frequenciesHz[i] > t.frequenciesHz[i - 1]))
+            return Status::failure("a transfer relationship's frequencies increase");
+        if (!std::isfinite(t.values[i].real()) || !std::isfinite(t.values[i].imag()))
+            return Status::failure("a transfer relationship's values are finite");
+    }
+    if (!t.configurationKey.empty() && !t.record.configurationKey.empty() && t.configurationKey != t.record.configurationKey)
+        return Status::failure("the transfer relationship's configuration key differs from its record's");
+    if (Status s = validate(t.record); !s)
+        return s;
+    if (t.record.computation == ComputationClass::Digital)
+        return Status::failure("a transfer relationship is physical: computed by a model of the device or measured, never by a digital reference");
+    return Status::success();
+}
+
+json toJson(const TransferRelationship& t)
+{
+    json re = json::array(), im = json::array();
+    for (const auto& v : t.values) {
+        re.push_back(v.real());
+        im.push_back(v.imag());
+    }
+    return {{"format", kTransferFormat},
+            {"device", t.device},
+            {"configuration", t.configuration},
+            {"configurationKey", t.configurationKey},
+            {"input", t.input},
+            {"output", t.output},
+            {"unit", t.unit},
+            {"frequenciesHz", t.frequenciesHz},
+            {"real", re},
+            {"imaginary", im},
+            {"record", toJson(t.record)}};
+}
+
+Result<TransferRelationship> transferRelationshipFromJson(const json& v)
+{
+    using R = Result<TransferRelationship>;
+    if (!v.is_object() || v.value("format", std::string()) != kTransferFormat)
+        return R::failure(std::string("a transfer relationship is an object of the format ") + kTransferFormat);
+    TransferRelationship t;
+    try {
+        t.device = v.value("device", std::string());
+        t.configuration = v.value("configuration", std::string());
+        t.configurationKey = v.value("configurationKey", std::string());
+        t.input = v.value("input", std::string());
+        t.output = v.value("output", std::string());
+        t.unit = v.value("unit", std::string());
+        t.frequenciesHz = v.value("frequenciesHz", std::vector<double>());
+        const auto re = v.value("real", std::vector<double>());
+        const auto im = v.value("imaginary", std::vector<double>());
+        if (re.size() != im.size())
+            return R::failure("a transfer relationship has as many imaginary parts as real ones");
+        for (size_t i = 0; i < re.size(); ++i)
+            t.values.emplace_back(re[i], im[i]);
+    } catch (const std::exception& e) {
+        return R::failure(std::string("the transfer relationship is malformed: ") + e.what());
+    }
+    auto record = computationRecordFromJson(v.value("record", json()));
+    if (!record)
+        return R::failure("the transfer relationship's record: " + record.message());
+    t.record = record.take();
+    if (Status s = validate(t); !s)
+        return R::failure(s.message());
+    return t;
 }
 
 }  // namespace resonant::computing
