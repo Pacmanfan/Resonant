@@ -4,6 +4,8 @@
 #include "ui_DemoStudioPanel.h"
 
 #include "demo/Narration.h"
+#include "demo/Recording.h"
+#include "demo/RunState.h"
 
 #include <QFileDialog>
 #include <QFileInfo>
@@ -25,6 +27,7 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
 {
     ui_->setupUi(this);
     connect(ui_->profileList, &QListWidget::currentRowChanged, this, &DemoStudioPanel::showProfile);
+    connect(ui_->profileList, &QListWidget::currentRowChanged, this, &DemoStudioPanel::applyExportDefaults);
     connect(ui_->stepsList, &QListWidget::currentRowChanged, this, [this](int row) {
         if (!controller_)
             return;
@@ -218,8 +221,36 @@ void DemoStudioPanel::showProfile()
                            "<p><b>Assumptions and limits:</b> %7</p>")
                 .arg(esc(p.story.problem), esc(p.story.configure), esc(p.story.calculate), esc(p.story.meaning), esc(p.story.inspect),
                      esc(p.story.value), esc(p.story.assumptions));
+    // The definition (RES-DEMO-022), where the profile gives it.
+    if (!p.objective.empty())
+        html += QStringLiteral("<p><b>Scientific objective:</b> %1</p>").arg(esc(p.objective));
+    if (!p.learningObjectives.empty())
+        html += QStringLiteral("<p><b>You will learn:</b></p>") + list(p.learningObjectives);
+    if (!p.capabilities.empty()) {
+        QStringList caps;
+        for (const std::string& c : p.capabilities)
+            caps << esc(c);
+        html += QStringLiteral("<p><b>Physics it needs:</b> %1</p>").arg(caps.join(QStringLiteral(", ")));
+    }
+    if (!p.geometry.empty())
+        html += QStringLiteral("<p><b>Geometry:</b></p>") + list(p.geometry);
+    if (!p.materials.empty())
+        html += QStringLiteral("<p><b>Materials:</b></p>") + list(p.materials);
     if (!p.expected.empty())
         html += QStringLiteral("<p><b>Expected results:</b></p>") + list(p.expected);
+    if (!p.verification.empty()) {
+        std::vector<std::string> checks;
+        for (const VerificationCriterion& c : p.verification) {
+            const auto bound = [](const std::optional<double>& v, const char* none) {
+                return v ? QString::number(*v, 'g', 6).toStdString() : std::string(none);
+            };
+            checks.push_back((c.description.empty() ? c.id : c.description) + ": " + bound(c.min, "-inf") + " .. " + bound(c.max, "+inf") +
+                             (c.unit.empty() ? std::string() : " " + c.unit));
+        }
+        html += QStringLiteral("<p><b>Numbers checked when it runs</b> (a number outside its range fails the run):</p>") + list(checks);
+    }
+    if (p.budgetSeconds > 0.0)
+        html += QStringLiteral("<p><b>Time limit when run unattended:</b> %1 s</p>").arg(p.budgetSeconds, 0, 'f', 0);
     if (!p.remaining.empty())
         html += QStringLiteral("<p><b>Not yet part of this demonstration:</b></p>") + list(p.remaining);
     if (!p.project.empty())
@@ -452,4 +483,31 @@ void DemoStudioPanel::updateButtons()
     ui_->stopButton->setEnabled(running);
     ui_->restartButton->setEnabled(!running && controller_ && !controller_->sequence().steps.empty());
     ui_->exportButton->setEnabled(controller_ && !controller_->manifestPath().isEmpty());
+    // The run's explicit state (RES-DEMO-023), and how it is executed while it runs.
+    if (controller_) {
+        const std::string_view name = toString(controller_->state());
+        QString state = QString::fromLatin1(name.data(), static_cast<qsizetype>(name.size())).replace(QLatin1Char('-'), QLatin1Char(' '));
+        if (running && !controller_->lastRun().mode.empty())
+            state += QStringLiteral(" (%1)").arg(qs(controller_->lastRun().mode));
+        ui_->stateLabel->setText(tr("State: %1").arg(state));
+    }
+}
+
+QString DemoStudioPanel::stateText() const
+{
+    return ui_->stateLabel->text();
+}
+
+void DemoStudioPanel::applyExportDefaults()
+{
+    // A profile's export configuration preselects the recording profile and the package; the
+    // choices made here afterwards are what a run uses (RES-DEMO-022).
+    if (!controller_)
+        return;
+    const LoadedDemo* d = controller_->library().find(selectedProfile().toStdString());
+    if (!d || d->profile.exportConfig.empty())
+        return;
+    if (!d->profile.exportConfig.recordingProfile.empty())
+        selectRecordingProfile(qs(d->profile.exportConfig.recordingProfile));
+    ui_->packageCheck->setChecked(d->profile.exportConfig.package);
 }

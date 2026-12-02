@@ -32,7 +32,10 @@ pre-recorded: every number is calculated when it runs.
 
 The panel shows each one's story (the problem, what you configure, what Resonant
 calculates, what the result means, how to inspect it, why it matters, the
-assumptions), its status, duration and steps.
+assumptions), its status, duration and steps. Where a demonstration gives its
+full definition (D does), the panel also shows its scientific objective, what
+you will learn, the physics it needs, its geometry and materials, the numbers
+it checks with their ranges, and its time limit when it runs unattended.
 
 ## Running one
 
@@ -51,6 +54,23 @@ Python worker answering, the presenter pressing Next), never for a fixed time.
 Each step also has a time limit: when it is exceeded the step fails and what it
 started is cancelled. If a simulation fails, the step fails with its message; the
 previous result is never shown in its place.
+
+The **State** line says where the run is: not started, initializing, ready,
+running, paused, waiting for presenter, recording, completed, failed or
+cancelled, and how it runs (interactive, presenter, unattended, recording, or
+replay on the frame clock).
+
+**Numbers are checked.** A demonstration can check numbers it computed against
+ranges from an independent calculation: Demonstration D checks its first
+natural frequency against the textbook cantilever formula. A number outside
+its range fails the demonstration, with the value and the range in the
+message.
+
+**When a step fails**, the run stops and says which step failed and why. It
+keeps the details in `failure.json` in the run folder: the step and its
+settings, the state, and the run's log. It also switches off what the run had
+switched on (animations, presenter mode). Your project and its results stay
+as they are. **Restart** runs the demonstration again from the start.
 
 ## Narrated walk-through
 
@@ -125,7 +145,9 @@ voice spoke each step and the video's checksum.
   when it completed); `--demo-output <folder>` chooses where the manifest goes.
 - **Recording** chooses a recording profile for a recorded run: Preview,
   Standard, High quality, Presentation or High resolution (size, rate,
-  encoder, rendering quality, clock and layout). **With a presentation
+  encoder, rendering quality, clock and layout). A demonstration can suggest
+  one: selecting it preselects its recording profile and package, and you can
+  change both before you run. **With a presentation
   package** also writes the video, subtitles, a thumbnail, the manifests, the
   results, screenshots, presenter notes and how to make it again into the run
   folder's `package` folder. While it records, the panel shows the frame, the

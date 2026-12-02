@@ -16,6 +16,7 @@
 #include "demo/Demo.h"
 #include "demo/Narration.h"
 #include "demo/Recording.h"
+#include "demo/RunState.h"
 #include "foundation/Id.h"
 
 #include <QObject>
@@ -56,6 +57,9 @@ public:
 
     bool isRunning() const { return running_; }
     bool isPaused() const { return paused_; }
+    // The run's explicit state (RES-DEMO-023): derived from what the engine is doing at defined
+    // points; every change is recorded with its time in the manifest's `states`.
+    resonant::demo::DemoState state() const { return state_; }
     bool isWaitingForPresenter() const { return wait_ == Wait::Presenter; }
     int currentStep() const { return index_; }
     int stepCount() const { return static_cast<int>(sequence_.steps.size()); }
@@ -274,6 +278,30 @@ private:
     QString runDirectory_;
     bool running_ = false;
     bool paused_ = false;
+    // The explicit state (RES-DEMO-023).
+    resonant::demo::DemoState state_ = resonant::demo::DemoState::NotStarted;
+    bool started_ = false;       // a run was started (the state is no longer not-started)
+    bool initializing_ = false;  // between start() and the first step being scheduled
+    bool recordingRun_ = false;  // the run records frames or a video
+    std::chrono::steady_clock::time_point stateClock_;
+    resonant::demo::DemoState derivedState() const;
+    void publishState();
+    // The profile's initial view (RES-DEMO-022), applied once per run.
+    bool initialViewApplied_ = false;
+    resonant::Status applyInitialView();
+    // An unattended run's time budget (RES-DEMO-022) and what a failure leaves (RES-DEMO-023).
+    QTimer budget_;
+    bool budgetExpired_ = false;
+    bool presenterByRun_ = false;  // presenter mode was switched on by a `presenter` step of this run
+    QStringList continuedAfter_;   // steps that failed and were allowed to let the run go on
+    void evaluateVerification(QString& status, QString& message);
+    void preserveFailure(const QString& message);
+    void restoreSafeState();
+    bool beginWaitIdle(const nlohmann::json& p, QString& error);
+    resonant::Status doVerify(const nlohmann::json& p, nlohmann::json& result);
+    resonant::Status doMarker(const nlohmann::json& p, const resonant::demo::DemoStep& step, nlohmann::json& result);
+    resonant::Result<nlohmann::json> verificationSource(const resonant::demo::VerificationCriterion& c) const;
+    std::chrono::system_clock::time_point runStartedWall_;  // for the log entries a failure preserves
     bool attended_ = false;
     bool stopRequested_ = false;
     int index_ = -1;

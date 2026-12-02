@@ -11,9 +11,10 @@
 
 Every step: a stable `id`, a `description` (shown to the presenter), an
 `action`, `params`, optional `expect`, `timeoutSeconds` (default 60; a bound
-for failure, never a reason for success), `onFailure` (`stop` or `continue`),
-optional `notes` and `screenshot`, an optional `caption` and an optional
-`narration`.
+for failure, never a reason for success), `onFailure` (`stop` or `continue`;
+`continue` is refused on a scientific step and on a step with checks, see
+"Execution" below), optional `notes` and `screenshot`, an optional `caption`
+and an optional `narration`.
 
 **Narration** (REQ-CHAT-20261128-183, `DEMO_STANDARD.md`) is what the step
 says: `"narration": "One or two sentences."`, or with a recorded voice-over
@@ -106,6 +107,9 @@ with the step in the run manifest.
 | `pause` | `text` | narration without an action: waits for Next (or holds for the narration's duration when the run follows the narration) |
 | `presenter` | `on` | presenter mode on or off |
 | `expect` | the checks | checks the state |
+| `marker` | `name`, `description` | records a recording marker: the step, the run's time and, when frames are taken, the frame (manifest `markers`) |
+| `wait` | `until`: `idle` | waits until every calculation running has finished (event-based; bounded by the step's time limit); the result says how many it waited for |
+| `verify` | a numerical verification criterion: `step` (an earlier step) or `file` (a JSON file an `export` step wrote), `pointer`, `min` and/or `max`, `unit`, `description` (`DEMO_PROFILE_FORMAT.md`) | checks one number the run computed; outside its range the step fails, with the value and the range |
 | `export` | `method` (a read-only method of the automation contract, `Service/Method`), `request` (its JSON), `file` (a plain name in the run folder) | writes the response as JSON into the run folder; the manifest lists the file with its SHA-256. A method that changes the project is refused |
 | `animate` | `op` and its parameters, for the project's wave experiment (`docs/demos/LIVING_WAVE_ENGINE.md`): `prepare` (`backend`: project, cpu, cuda or fastest; `frequencyScale`; `wait`: false starts the calculations in the background and ends the step; `cache`: false refuses the session's cache) calculates every configuration without a current result, the one shown first ahead of the others, taking a result of exactly the same configuration from the session's cache; `await` (`configurations`: ids or roles, all by default) waits until those have current results and records where each came from; `move` (`seconds`, `camera`) eases the camera without needing a result; `present` (`mode`: cinematic, engineering, analytical; `quantity`: pressure, peak, exposure; `layout`: single, side-by-side; `configuration`; `materialOpacity`; `field`; `cutAway`; `crossSection`; `choreography`; `timeMs`, `timeFraction` or `timeEvent`; `camera` with `yaw`, `pitch`, `distance`, `target`) sets what is shown; `play` (`seconds` of playback; `fromMs`/`toMs`, `fromFraction`/`toFraction` or `fromEvent`/`toEvent`; `camera`; `backwards`: true to allow a span that runs back in time) plays a piece of simulated time while the camera eases to the pose, and waits for it; `export` (`file`) writes the experiment's report into the run folder; `expect` (`maxEnergyResidual`) checks that both runs are current, comparable and passive; `close` leaves the presentation | events are what the run recorded: `start`, `end`, `target-peak`, `arrival:<probe object id>`. While frames are captured, each frame advances the presentation by the time since the previous frame (the time the video holds it), so a recording plays at the rate the overlay states. An exported report is listed in the manifest with its SHA-256 |
 | `layers` | `op` of the visualization workspace (`docs/visualization/DEMOS.md`): `import` (the application's results as datasets), `add` (`layer`: a layer of `resonant.vis-layers`), `update` (`layer`, `set`: fields of the layer), `technique` (`layer`, `technique`), `visible` (`layer`, `visible`), `move` (`layer`, `index`), `remove` (`layer`), `clear`, `preset` (`preset`, `datasets`), `time` (`seconds`), `probe` (`at`: [x, y, z] m), `save-state` and `restore-state` (`name`), `transition` (`name`, `seconds`), `screenshot` | the step's result holds the datasets imported, the layer added, the probe's readings (values, units, sources) or the screenshot's SHA-256 digest |
@@ -116,8 +120,66 @@ with the step in the run manifest.
 `patternContains`, `undoAvailable`, `revisions`.
 
 Validation refuses unknown actions, duplicate step ids, missing required
-parameters, non-positive time limits and screenshot names that are not plain
-`.png` file names.
+parameters, non-positive time limits, screenshot names that are not plain
+`.png` file names, camera and visualization parameters the engine does not
+read, a marker without a name, a wait for anything but `idle`, and a `verify`
+step that reads a later step or is not a complete criterion.
+
+## Execution (RES-DEMO-023)
+
+**Modes.** A run is `interactive` (the presenter at the controls),
+`presenter` (the same in presenter mode), `unattended`, `recording` (frames or
+a video on the wall clock) or `replay` (a recording on the frame clock: the
+same configuration gives the same frames). The manifest's `mode` says which.
+
+**States.** A run is not started, initializing (run folder, narration clips,
+window and clock being prepared), ready (no step run yet), running, paused,
+waiting for presenter, recording (running while frames are taken, and while
+the video is assembled), completed, failed or cancelled. Only these
+transitions happen:
+
+| From | To |
+|---|---|
+| not started, completed, failed, cancelled | initializing (a new run) |
+| initializing | ready, failed, cancelled |
+| ready | running, recording, paused, completed, failed, cancelled |
+| running, recording | paused, waiting for presenter, completed, failed, cancelled |
+| paused | running, recording, waiting for presenter, completed, failed, cancelled |
+| waiting for presenter | running, recording, paused, failed, cancelled |
+
+The manifest's `states` lists every change with the previous state, the
+seconds since the run began and the time. A change outside the table is an
+engine error: it is logged and marked `"allowed": false`.
+
+**Step operations.** Each step's `operations` in the manifest says what it
+did: its primary kind first, then the others it has.
+
+| Kind | Steps |
+|---|---|
+| scientific | `run`, `workflow`, `python`, `project-action`, `promote`, `experiment-data`; `animate` and `bell` `prepare`, `await`; `bell` `sound`; any action not listed here |
+| visualization | `visualization`, `show`, `workspace`, `presenter`, `help`, `layers`; the other `animate` and `bell` operations |
+| camera | `camera` |
+| data | `open-project`, `select`, `export`; `animate` and `bell` `export` |
+| verification | `expect`, `verify`; `animate` and `bell` `expect`; any step with `expect` checks |
+| screenshot | `capture`; any step with a `screenshot` |
+| marker | `marker` |
+| wait | `pause`, `wait`; every step that waits for an event |
+| annotation, text | a step with annotations; a step with narration or a caption |
+
+**When a step fails:**
+
+- the run stops: the step's jobs are cancelled and the steps after it are
+  recorded as skipped;
+- `failure.json` in the run folder keeps the step, its index, action,
+  parameters, operations and time limit, the message, the state, the
+  verification results, the project's SHA-256 and the run's log entries;
+- the animations, presentations and presenter mode the run switched on are
+  switched off. The project and its results stay;
+- **Restart** runs the sequence again.
+
+`onFailure: continue` lets a view, camera, screenshot, data or marker step
+fail without stopping the run. The run's message then names those steps. A
+sequence that sets `continue` on a calculation or a check is refused.
 
 ## Tours (resonant.demo-tour, version 1)
 

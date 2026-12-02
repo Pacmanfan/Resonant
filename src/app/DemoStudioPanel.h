@@ -50,6 +50,8 @@ public:
     QString recordingProfile() const;
     void setPackage(bool on);
     QString recordingStatusText() const;
+    // The run's explicit state as the panel shows it (RES-DEMO-023), e.g. "State: running (unattended)".
+    QString stateText() const;
 
 private:
     void showProfile();
@@ -59,6 +61,7 @@ private:
     void updateRecordingStatus();
     void summarizeRecording();
     void setRecordingLine(const QString& text);
+    void applyExportDefaults();  // the selected profile's export configuration (RES-DEMO-022)
 
     std::unique_ptr<Ui::DemoStudioPanel> ui_;
     DemoController* controller_ = nullptr;

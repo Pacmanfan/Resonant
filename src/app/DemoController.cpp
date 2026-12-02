@@ -147,6 +147,15 @@ std::vector<SolverUse> solverUses(MainWindow& w)
 DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(parent), window_(window)
 {
     timeout_.setSingleShot(true);
+    // An unattended run's time budget (RES-DEMO-022): its expiry stops the run, which is then recorded as failed.
+    budget_.setSingleShot(true);
+    connect(&budget_, &QTimer::timeout, this, [this] {
+        if (!running_ || attended_)
+            return;
+        budgetExpired_ = true;
+        logError("demo", "the run exceeded its time budget");
+        stop();
+    });
     connect(&timeout_, &QTimer::timeout, this, [this] {
         if (!running_ || wait_ == Wait::None || wait_ == Wait::Presenter || wait_ == Wait::Narration || wait_ == Wait::Video)
             return;
@@ -198,7 +207,7 @@ void DemoController::reloadLibrary()
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
     emit libraryReloaded();
-    emit stateChanged();
+    publishState();
 }
 
 QString DemoController::resolve(const QString& path) const
@@ -228,14 +237,28 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
         logError("demo", s.message());
         return false;
     }
+    // A run never goes on after a calculation or a check failed (RES-DEMO-023).
+    if (Status s = checkFailureBehaviour(sequence); !s) {
+        logError("demo", s.message());
+        return false;
+    }
     sequence_ = sequence;
     profile_ = profile ? std::optional<DemoProfile>(*profile) : std::nullopt;
     attended_ = attended;
     stopRequested_ = false;
     paused_ = false;
+    initializing_ = true;
+    started_ = true;
     running_ = true;
     index_ = -1;
     run_ = DemoRun{};
+    runStartedWall_ = std::chrono::system_clock::now();
+    initialViewApplied_ = false;
+    continuedAfter_.clear();
+    budgetExpired_ = false;
+    presenterByRun_ = false;
+    budget_.stop();
+    publishState();  // initializing (RES-DEMO-023)
     run_.profileId = profile ? profile->id : std::string();
     run_.sequenceId = sequence.id;
     run_.sequenceVersion = sequence.version;
@@ -243,6 +266,28 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     run_.startedUtc = utcNowIso8601();
     run_.tour = tourInfo_;
     tourInfo_ = json::object();
+    if (profile) {
+        // The definition as it ran (RES-DEMO-022).
+        json& d = run_.definition;
+        if (!profile->objective.empty())
+            d["objective"] = profile->objective;
+        if (!profile->learningObjectives.empty())
+            d["learningObjectives"] = profile->learningObjectives;
+        if (!profile->capabilities.empty())
+            d["capabilities"] = profile->capabilities;
+        if (!profile->simulation.empty())
+            d["simulation"] = profile->simulation;
+        if (!profile->geometry.empty())
+            d["geometry"] = profile->geometry;
+        if (!profile->materials.empty())
+            d["materials"] = profile->materials;
+        if (!profile->expected.empty())
+            d["expectedObservations"] = profile->expected;
+        if (profile->budgetSeconds > 0.0)
+            d["budgetSeconds"] = profile->budgetSeconds;
+        if (!profile->verification.empty())
+            d["verificationCriteria"] = static_cast<int>(profile->verification.size());
+    }
     pending_.reset();
     replayWait_ = false;
     replayUntil_ = -1;
@@ -325,10 +370,241 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
         }
     }
     logInfo("demo", "started " + (profile ? profile->id : sequence.id) + (attended ? " (presenter)" : " (unattended)"));
+    recordingRun_ = video_ || frameRate_ > 0.0;
+    run_.mode = std::string(toString(runModeOf(attended_, window_.presenterMode(), recordingRun_, frameClocked())));
+    if (!attended_ && profile && profile->budgetSeconds > 0.0)
+        budget_.start(static_cast<int>(std::lround(profile->budgetSeconds * 1000.0)));
+    initializing_ = false;
     emit runStarted();
-    emit stateChanged();
+    publishState();  // ready
     scheduleStep();
     return true;
+}
+
+// --- run state, initial view, verification and failure (RES-DEMO-022, RES-DEMO-023) -------------
+
+DemoState DemoController::derivedState() const
+{
+    using S = DemoState;
+    if (!running_) {
+        if (!started_)
+            return S::NotStarted;
+        if (run_.status == "completed")
+            return S::Completed;
+        if (run_.status == "cancelled")
+            return S::Cancelled;
+        return S::Failed;
+    }
+    if (initializing_)
+        return S::Initializing;
+    if (paused_)
+        return S::Paused;
+    if (wait_ == Wait::Presenter)
+        return S::WaitingForPresenter;
+    if (index_ < 0 && run_.steps.empty())
+        return S::Ready;  // prepared, no step run yet (Back to the first step is still running)
+    return recordingRun_ ? S::Recording : S::Running;
+}
+
+void DemoController::publishState()
+{
+    const DemoState s = derivedState();
+    if (s != state_) {
+        const auto now = std::chrono::steady_clock::now();
+        if (s == DemoState::Initializing)
+            stateClock_ = now;
+        json change = {{"state", std::string(toString(s))},
+                       {"from", std::string(toString(state_))},
+                       {"seconds", std::chrono::duration<double>(now - stateClock_).count()},
+                       {"utc", utcNowIso8601()}};
+        if (!canTransition(state_, s)) {
+            // An engine error, never accepted silently: logged and visible in the manifest.
+            change["allowed"] = false;
+            logError("demo", "state transition " + std::string(toString(state_)) + " -> " + std::string(toString(s)) + " is not allowed");
+        }
+        run_.states.push_back(std::move(change));
+        state_ = s;
+    }
+    emit stateChanged();
+}
+
+Status DemoController::applyInitialView()
+{
+    initialViewApplied_ = true;
+    if (!profile_)
+        return Status::success();
+    json applied = json::object();
+    if (!profile_->camera.empty()) {
+        if (Status s = doCamera(profile_->camera); !s)
+            return s;
+        applied["camera"] = profile_->camera;
+    }
+    for (const auto& [domain, quantity] : profile_->visualization.items()) {
+        if (Status s = doVisualization(json{{"domain", domain}, {"quantity", quantity}}); !s)
+            return s;
+        applied["visualization"][domain] = quantity;
+    }
+    if (!applied.empty())
+        run_.definition["initialView"] = applied;
+    return Status::success();
+}
+
+Result<json> DemoController::verificationSource(const VerificationCriterion& c) const
+{
+    if (!c.step.empty()) {
+        for (auto it = run_.steps.rbegin(); it != run_.steps.rend(); ++it)
+            if (it->id == c.step) {
+                if (it->outcome != StepOutcome::Done)
+                    return Result<json>::failure("the step '" + c.step + "' did not complete, so it has no result to check");
+                return it->result;
+            }
+        return Result<json>::failure("the step '" + c.step + "' has not run");
+    }
+    QFile f(QDir(runDirectory_).absoluteFilePath(qs(c.file)));
+    if (!f.open(QIODevice::ReadOnly))
+        return Result<json>::failure("the run folder holds no file '" + c.file + "'");
+    try {
+        return json::parse(f.readAll().toStdString());
+    } catch (const std::exception& e) {
+        return Result<json>::failure("'" + c.file + "' is not JSON: " + e.what());
+    }
+}
+
+Status DemoController::doVerify(const json& p, json& result)
+{
+    auto parsed = criterionFromJson(p);
+    if (!parsed)
+        return Status::failure(parsed.message());
+    VerificationCriterion c = parsed.take();
+    c.id = sequence_.steps[static_cast<size_t>(index_)].id;
+    auto source = verificationSource(c);
+    if (!source) {
+        result = {{"id", c.id}, {"passed", false}, {"message", source.message()}};
+        run_.verification.push_back(result);
+        return Status::failure(source.message());
+    }
+    const VerificationResult r = evaluateCriterion(c, source.value());
+    result = toJson(r);
+    result["criterion"] = toJson(c);
+    run_.verification.push_back(result);
+    return r.passed ? Status::success() : Status::failure("verification failed: " + r.message);
+}
+
+Status DemoController::doMarker(const json& p, const DemoStep& step, json& result)
+{
+    json m = {{"name", str(p, "name")}, {"step", step.id}, {"seconds", runSeconds()}};
+    if (p.contains("description"))
+        m["description"] = str(p, "description");
+    if (recordingRun_)
+        m["frame"] = frameClock_.frames();
+    run_.markers.push_back(m);
+    result = m;
+    return Status::success();
+}
+
+bool DemoController::beginWaitIdle(const json&, QString&)
+{
+    // Every calculation running now (whoever started it) must finish; event-based, bounded by the step's time limit.
+    for (const JobInfo& job : window_.controller().jobs().jobs())
+        if (!isFinished(job.state))
+            jobs_.insert(job.id);
+    if (jobs_.empty()) {
+        finishStep(true, QString(), json{{"waitedFor", 0}});
+        return true;
+    }
+    const int count = jobs_.size();
+    collect_ = [count] { return json{{"waitedFor", count}}; };
+    failureText_ = nullptr;
+    wait_ = Wait::Jobs;
+    timeout_.start(static_cast<int>(sequence_.steps[static_cast<size_t>(index_)].timeoutSeconds * 1000.0));
+    connections_.append(connect(&window_.controller(), &DocumentController::jobChanged, this, [this](const JobInfo&) { checkJobs(); }));
+    QTimer::singleShot(0, this, &DemoController::checkJobs);
+    return true;
+}
+
+void DemoController::evaluateVerification(QString& status, QString& message)
+{
+    if (!profile_ || profile_->verification.empty())
+        return;
+    QString failed;
+    for (const VerificationCriterion& c : profile_->verification) {
+        json entry;
+        auto source = verificationSource(c);
+        if (!source)
+            entry = {{"id", c.id}, {"passed", false}, {"message", source.message()}};
+        else
+            entry = toJson(evaluateCriterion(c, source.value()));
+        entry["criterion"] = toJson(c);
+        entry["profile"] = true;
+        if (!entry.value("passed", false) && failed.isEmpty())
+            failed = QStringLiteral("verification '%1' failed: %2").arg(qs(c.id), qs(entry.value("message", std::string())));
+        run_.verification.push_back(entry);
+    }
+    if (!failed.isEmpty()) {
+        status = QStringLiteral("failed");
+        message = failed;
+    }
+}
+
+void DemoController::preserveFailure(const QString& message)
+{
+    // The failure context (RES-DEMO-023): what failed, where, in which state, with the run's log, kept in the run folder.
+    json f = {{"message", message.toStdString()}, {"utc", utcNowIso8601()}, {"state", std::string(toString(state_))}};
+    for (auto it = run_.steps.rbegin(); it != run_.steps.rend(); ++it)
+        if (it->outcome == StepOutcome::Failed) {
+            f["step"] = it->id;
+            f["action"] = it->action;
+            f["stepMessage"] = it->message;
+            f["operations"] = it->operations;
+            for (size_t k = 0; k < sequence_.steps.size(); ++k)
+                if (sequence_.steps[k].id == it->id) {
+                    f["index"] = k;
+                    f["params"] = sequence_.steps[k].params;
+                    f["timeoutSeconds"] = sequence_.steps[k].timeoutSeconds;
+                }
+            break;
+        }
+    if (!run_.verification.empty())
+        f["verification"] = run_.verification;
+    json log = json::array();
+    for (const LogEntry& e : Logger::global().history())
+        if (e.time >= runStartedWall_)
+            log.push_back(formatLogEntry(e));
+    constexpr size_t kKept = 200;
+    if (log.size() > kKept)
+        log.erase(log.begin(), log.begin() + static_cast<std::ptrdiff_t>(log.size() - kKept));
+    f["log"] = log;
+    f["project"] = {{"file", run_.projectFile}, {"sha256", run_.projectSha256}};
+    QFile out(QDir(runDirectory_).absoluteFilePath(QStringLiteral("failure.json")));
+    if (out.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        out.write(QByteArray::fromStdString(f.dump(2)));
+    run_.failure = {{"message", message.toStdString()}, {"file", "failure.json"}, {"logEntries", log.size()}};
+    if (f.contains("step"))
+        run_.failure["step"] = f["step"];
+}
+
+void DemoController::restoreSafeState()
+{
+    // A failed or stopped run leaves the application usable (RES-DEMO-023): what the run started is ended,
+    // what it switched on is switched off; the project and its results stay as they are.
+    json restored = json::array();
+    window_.waveAnimation().cancel();
+    window_.bellPresentation().cancel();
+    if (window_.acoustics().isAnimating()) {
+        window_.acoustics().setAnimating(false);
+        restored.push_back("acoustic field animation stopped");
+    }
+    if (window_.mechanics().isAnimating()) {
+        window_.mechanics().setAnimating(false);
+        restored.push_back("mechanical animation stopped");
+    }
+    if (presenterByRun_ && window_.presenterMode()) {
+        window_.setPresenterMode(false);
+        restored.push_back("presenter mode left");
+    }
+    presenterByRun_ = false;
+    if (!restored.empty() && run_.status == "failed")
+        run_.failure["restored"] = restored;
 }
 
 void DemoController::nextAfterFrame()
@@ -452,6 +728,7 @@ void DemoController::runStep()
                 sound["startSeconds"] = stepStartSeconds_ + sound.value("offset", 0.0);  // on the run's clock
         }
     }
+    record.operations = stepOperations(step);
     run_.steps.push_back(record);
     if (const std::string notes = notesText(step); !notes.empty())
         run_.notes.push_back(step.id + ": " + notes);
@@ -463,7 +740,7 @@ void DemoController::runStep()
     showAnnotations(index_);
     playComputedSounds(run_.steps.back().sounds);
     emit stepStarted(index_);
-    emit stateChanged();
+    publishState();
     if (!missingSound.isEmpty()) {
         finishStep(false, missingSound);
         return;
@@ -473,6 +750,13 @@ void DemoController::runStep()
     Status status = Status::success();
     const std::string& a = step.action;
     QString error;
+    if (!initialViewApplied_ && std::none_of(sequence_.steps.begin(), sequence_.steps.end(), [](const DemoStep& d) { return d.action == "open-project"; })) {
+        // The profile's initial view, before the first step of a sequence that opens no project (RES-DEMO-022).
+        if (Status view = applyInitialView(); !view) {
+            finishStep(false, QStringLiteral("the profile's initial view: %1").arg(qs(view.message())));
+            return;
+        }
+    }
     if (a == "open-project")
         status = doOpenProject(p, result);
     else if (a == "workspace")
@@ -498,8 +782,22 @@ void DemoController::runStep()
         status = doExperimentData(p, result);
     else if (a == "export")
         status = doExport(p, step, result);
-    else if (a == "presenter")
-        window_.setPresenterMode(p.value("on", true));
+    else if (a == "presenter") {
+        const bool on = p.value("on", true);
+        if (on && !window_.presenterMode())
+            presenterByRun_ = true;  // left again if the run fails (RES-DEMO-023)
+        if (!on)
+            presenterByRun_ = false;
+        window_.setPresenterMode(on);
+    } else if (a == "marker")
+        status = doMarker(p, step, result);
+    else if (a == "verify")
+        status = doVerify(p, result);
+    else if (a == "wait") {
+        if (!beginWaitIdle(p, error))
+            finishStep(false, error);
+        return;
+    }
     else if (a == "expect")
         status = checkExpect(p, result);
     else if (a == "pause") {
@@ -507,7 +805,7 @@ void DemoController::runStep()
         if (attended_ && pacing_ != Pacing::FollowNarration) {
             wait_ = Wait::Presenter;
             emit waitingForPresenter(index_, text);
-            emit stateChanged();
+            publishState();
             return;  // next() finishes it
         }
         result["unattended"] = true;
@@ -556,6 +854,13 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
             text = qs(s.message());
         }
     }
+    if (ok && step.action == "open-project" && !initialViewApplied_) {
+        // The profile's initial camera and visualization, once the project is open (RES-DEMO-022).
+        if (Status s = applyInitialView(); !s) {
+            ok = false;
+            text = QStringLiteral("the profile's initial view: %1").arg(qs(s.message()));
+        }
+    }
     // The caption is on show again once the action is done (a calculation writes its own status meanwhile).
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
@@ -565,7 +870,7 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
             pending_ = Pending{text, std::move(result)};
             wait_ = Wait::Presenter;
             emit waitingForPresenter(index_, narration_);
-            emit stateChanged();
+            publishState();
             return;  // next() completes it
         }
         if (pacing_ == Pacing::FollowNarration) {
@@ -575,7 +880,7 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
                 pending_ = Pending{text, std::move(result)};
                 wait_ = Wait::Narration;
                 startHold(remaining);
-                emit stateChanged();
+                publishState();
                 return;  // the end of the narration completes it
             }
         }
@@ -594,7 +899,7 @@ void DemoController::recordStep(bool ok, const QString& text, json result)
     noteKeyframes(step);
     logInfo("demo", step.id + ": " + std::string(toString(record.outcome)) + (text.isEmpty() ? "" : " - " + text.toStdString()));
     emit stepFinished(index_, ok, text);
-    emit stateChanged();
+    publishState();
 }
 
 void DemoController::completeStep(bool ok, const QString& text, json result)
@@ -605,16 +910,28 @@ void DemoController::completeStep(bool ok, const QString& text, json result)
         finishRun(QStringLiteral("cancelled"), QStringLiteral("stopped by the user"));
         return;
     }
-    if (!ok && step.onFailure == FailureBehaviour::Stop) {
+    if (!ok && (step.onFailure == FailureBehaviour::Stop || !mayContinueAfterFailure(step))) {
         finishRun(QStringLiteral("failed"), QStringLiteral("step '%1' failed: %2").arg(qs(step.id), text));
         return;
     }
+    if (!ok)
+        continuedAfter_.append(qs(step.id));  // allowed to continue, and said so when the run ends (RES-DEMO-023)
     nextAfterFrame();
 }
 
-void DemoController::finishRun(const QString& status, const QString& message)
+void DemoController::finishRun(const QString& requestedStatus, const QString& requestedMessage)
 {
     clearWait();
+    budget_.stop();
+    QString status = requestedStatus, message = requestedMessage;
+    if (status == QLatin1String("cancelled") && budgetExpired_ && profile_) {
+        status = QStringLiteral("failed");
+        message = QStringLiteral("the run exceeded its time budget of %1 s").arg(profile_->budgetSeconds);
+    }
+    if (status == QLatin1String("completed"))
+        evaluateVerification(status, message);  // a wrong number fails the demonstration (RES-DEMO-022)
+    if (status == QLatin1String("completed") && !continuedAfter_.isEmpty() && message.isEmpty())
+        message = QStringLiteral("completed, but these steps failed and the run went on as they allow: %1").arg(continuedAfter_.join(QStringLiteral(", ")));
     if (status != QLatin1String("completed")) {
         window_.waveAnimation().cancel();  // a calculation the run started in the background ends with it
         soundPlayer_->stop();
@@ -637,6 +954,10 @@ void DemoController::finishRun(const QString& status, const QString& message)
     run_.status = status.toStdString();
     run_.message = message.toStdString();
     run_.finishedUtc = utcNowIso8601();
+    if (status == QLatin1String("failed"))
+        preserveFailure(message);
+    if (status != QLatin1String("completed"))
+        restoreSafeState();
     finishFrames();
     writeReproduction();
     recordRecording();
@@ -654,6 +975,7 @@ void DemoController::concludeRun()
     running_ = false;
     paused_ = false;
     wait_ = Wait::None;
+    publishState();  // completed, failed or cancelled, recorded before the manifest is written
     if (frameRateFromVideo_) {
         frameRate_ = 0.0;
         frameRateFromVideo_ = false;
@@ -683,7 +1005,7 @@ void DemoController::concludeRun()
     emit recordingProgress();
     logInfo("demo", "finished " + run_.sequenceId + ": " + run_.status + (message.isEmpty() ? "" : " - " + message.toStdString()));
     emit runFinished(status, message);
-    emit stateChanged();
+    publishState();
     if (!tourActive_ || tourAt_ < 0 || tourAt_ >= static_cast<int>(tourStops_.size()))
         return;
     // A stop of a tour: recorded, then the next one (a stop that did not complete ends the tour).
@@ -766,7 +1088,7 @@ void DemoController::pause()
 {
     if (running_ && !paused_) {
         paused_ = true;
-        emit stateChanged();
+        publishState();
     }
 }
 
@@ -774,7 +1096,7 @@ void DemoController::resume()
 {
     if (running_ && paused_) {
         paused_ = false;
-        emit stateChanged();
+        publishState();
         if (wait_ == Wait::None)
             scheduleStep();
     }
@@ -2101,7 +2423,18 @@ bool DemoController::beginRun(const json& p, QString& error)
             MechanicsPanel& panel = window_.mechanicsPanel();
             for (int r = 0; r < std::min(6, panel.modeRowCount()); ++r)
                 modes.push_back(panel.modeCell(r, 1).toStdString());
-            return json{{"status", panel.statusText().toStdString()}, {"modes", modes}};
+            json out = {{"status", panel.statusText().toStdString()}, {"modes", modes}};
+            // The newest modal result's frequencies as numbers, for numerical verification (RES-DEMO-022).
+            const auto& results = window_.mechanics().results();
+            for (auto it = results.rbegin(); it != results.rend(); ++it)
+                if ((*it)->modal) {
+                    json hz = json::array();
+                    for (const auto& mode : (*it)->modal->modes)
+                        hz.push_back(mode.frequencyHz);
+                    out["frequenciesHz"] = hz;
+                    break;
+                }
+            return out;
         };
         failed = [this] { return window_.mechanics().results().empty() ? QStringLiteral("the mechanical analysis produced no result") : QString(); };
     } else if (what == "em.analyse" || what == "em.pattern") {
@@ -2659,7 +2992,7 @@ void DemoController::back()
                                {"note", "shown again: view actions run again, calculations are not repeated and nothing is un-computed"}});
     paused_ = false;
     index_ = target - 1;
-    emit stateChanged();
+    publishState();
     scheduleStep();
 }
 
@@ -2708,18 +3041,18 @@ void DemoController::replayStep()
             replayWait_ = true;
             wait_ = Wait::Narration;
             startHold(holdSeconds(index_));
-            emit stateChanged();
+            publishState();
             return;
         }
         if (attended_ && (pacing_ == Pacing::WaitForNext || a == "pause")) {
             replayWait_ = true;
             wait_ = Wait::Presenter;
             emit waitingForPresenter(index_, narration_);
-            emit stateChanged();
+            publishState();
             return;
         }
     }
-    emit stateChanged();
+    publishState();
     nextAfterFrame();
 }
 
@@ -2810,7 +3143,7 @@ bool DemoController::beginVideo()
     encodeStart_ = std::chrono::steady_clock::now();
     emit recordingProgress();
     logInfo("demo", "assembling the video " + name.toStdString() + " (" + std::to_string(plan.value().frames) + " frames)");
-    emit stateChanged();
+    publishState();
     encoder_->start(qs(tools.encoder), arguments);
     return true;
 }
@@ -2982,7 +3315,7 @@ void DemoController::finishTour(const QString& status, const QString& message)
                     if (error == QProcess::FailedToStart)
                         done(false, process->errorString());
                 });
-                emit stateChanged();
+                publishState();
                 tourJoin_->start(qs(tools.encoder), arguments);
                 return;
             }
@@ -3007,7 +3340,7 @@ void DemoController::concludeTour(const QString& status, const QString& message)
         f.write(QByteArray::fromStdString(tourRecord_.dump(2)));
     logInfo("demo", "tour " + tour_.id + " finished: " + status.toStdString() + (message.isEmpty() ? "" : " - " + message.toStdString()));
     emit tourFinished(status, message);
-    emit stateChanged();
+    publishState();
 }
 
 // --- the wave experiment's animation (a separate block: see WaveAnimationController) ---

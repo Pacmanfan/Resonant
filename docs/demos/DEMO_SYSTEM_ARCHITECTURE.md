@@ -1,12 +1,15 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..021. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296.
+**Requirements:** RES-DEMO-001..023. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297.
 **Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
 demos/tours/               tours: several demonstrations in sequence
-src/core/demo/Demo         formats: profile, sequence, run manifest; validation; library; SHA-256
+src/core/demo/Demo         formats: profile (with its definition and numerical verification
+                           criteria), sequence, run manifest; validation; library; SHA-256
+src/core/demo/RunState     the run's states and their transitions, run modes, step operations,
+                           which failed steps may let a run go on
 src/core/demo/Narration    the voice of a narration: source order, voice command, WAV duration, cache names
 src/core/demo/Recording    the video: frame list and encoder arguments from frames and clips;
                            the frame clock; two recordings compared; the encoder's settings
@@ -48,10 +51,32 @@ Waiting steps:
 
 Each step has a time limit (`timeoutSeconds`): it bounds failure only; on
 expiry the step fails and what it started is cancelled. A step's `expect`
-checks are evaluated after it. A failure stops the run (or continues, when the
-step says so); the steps not reached are recorded as skipped. **Stop**
-cancels the running step's jobs (or interrupts Python) and records the run as
-cancelled. **Restart** runs the same sequence again.
+checks are evaluated after it. A failure stops the run; the steps not reached
+are recorded as skipped. Only a step that is neither a calculation nor a check
+may continue after it failed. **Stop** cancels the running step's jobs (or
+interrupts Python) and records the run as cancelled. **Restart** runs the same
+sequence again. An unattended run of a profile with a time budget is stopped
+when it exceeds it and recorded as failed.
+
+**Run state (RES-DEMO-023, ADR-000297).** The engine does not store its state:
+`derivedState()` reads it from what it is doing (preparing, the step index, a
+pause, the presenter wait, whether frames are taken, the run's status).
+`publishState()` is called wherever that changes. It records each change in
+the manifest's `states`, checks it against `canTransition()` and emits
+`stateChanged`. Demo Studio shows the state and the run mode. Every step's
+`operations` (`stepOperations()`) are recorded with it.
+
+**Definition and verification (RES-DEMO-022).** The profile's initial
+`camera` and `visualization` are applied after the first `open-project` step
+(or before the first step when none opens a project). Its verification
+criteria are evaluated after the last step against the results the steps
+recorded and the files the `export` steps wrote. A failing criterion makes the
+run `failed`. The manifest's `definition` and `verification` record both.
+
+**Failure recovery.** A failed run writes `failure.json` into its run folder
+(`preserveFailure()`). It then restores a safe state (`restoreSafeState()`):
+field animations, the wave experiment and the bell presentation are stopped,
+and presenter mode is left when a step of the run switched it on.
 
 ## Recording and scenarios (REQ-CHAT-20261128-011)
 

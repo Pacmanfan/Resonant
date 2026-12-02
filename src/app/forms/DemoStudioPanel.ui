@@ -59,6 +59,7 @@
      <item row="2" column="0"><widget class="QPushButton" name="backButton"><property name="text"><string>Back</string></property><property name="toolTip"><string>Show the previous narrated step again; nothing is un-computed</string></property></widget></item>
     </layout>
    </item>
+   <item><widget class="QLabel" name="stateLabel"><property name="toolTip"><string>The run's state: not started, initializing, ready, running, paused, waiting for the presenter, recording, completed, failed or cancelled, and how it is executed</string></property><property name="text"><string>State: not started</string></property></widget></item>
    <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
    <item><widget class="QLabel" name="recordingStatusLabel"><property name="wordWrap"><bool>false</bool></property><property name="text"><string/></property></widget></item>
   </layout>

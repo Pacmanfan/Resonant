@@ -643,3 +643,50 @@ fields are added to version 1 of the format:
   demonstrations gain their definitions when they are upgraded (Prompt 29,
   step 15). (REQ-CHAT-20261128-034, ADR-000297)
 *Verification:* `DemoDefinition.AProfileDescribesItsObjectivesConfigurationAndChecksAndKeepsThemThroughJson`, `AWrongDefinitionIsRefusedWithTheReason`, `AProfileMatchesItsSequenceCapabilitiesStepsAndExports`, `ACriterionChecksTheComputedNumberAndSaysWhy`, `MarkersWaitsAndVerificationStepsAreCheckedBeforeARun`, `DemonstrationDDescribesEveryPartOfItsDefinitionAndChecksItsFirstModeAgainstTheory`; `DemoStudioTest.AProfilesInitialViewNumericalChecksAndTimeBudgetApplyToItsRun`, `EveryDemonstrationRunsFromACleanStateWithRealResults` (demonstration D's check against its computed modes).
+
+### RES-DEMO-023 — Demonstration execution: explicit states, step operations and failure recovery
+
+- **Modes.** A run is executed interactively (step by step, the presenter at
+  the controls), in presenter mode, unattended, as a recording on the wall
+  clock, or as a deterministic replay (a recording on the frame clock,
+  RES-DEMO-019). The run manifest names the mode (`mode`). Start, Stop,
+  Restart, Back, the step time limits, narration pauses, failure handling,
+  manifests and screenshots work as before.
+- **Explicit states.** A run is in one of ten states: not started,
+  initializing, ready, running, paused, waiting for presenter, recording,
+  completed, failed, cancelled (`src/core/demo/RunState`). The engine derives
+  its state at defined points from what it is doing. A table states the only
+  transitions allowed. Every change is recorded in the manifest (`states`:
+  state, previous state, seconds since the run began, UTC). A transition the
+  table refuses is an engine error: logged and flagged in the manifest, never
+  accepted silently. The same sequence run the same way goes through the same
+  states in the same order. Demo Studio shows the state and the mode.
+- **Step operations.** Every step is classified by what it does: scientific,
+  visualization, camera, data, annotation, text, wait, verification,
+  screenshot, recording marker. Its primary kind comes from its action (and
+  for the wave experiment and the bell, its operation). Annotation, text,
+  verification, screenshot and wait are added where the step has them. The
+  manifest lists each step's `operations`. Three actions are added, each
+  runnable as a sequence of its own: `marker` (a recording marker with the
+  step, the run's time and, when frames are taken, the frame), `wait` (until
+  `idle`: every calculation running has finished; event-based, bounded by the
+  step's time limit) and `verify` (one numerical criterion, RES-DEMO-022).
+  Every action, with its parameters, is checked before a run.
+- **Failure recovery.** When a step fails:
+  - the operations depending on it stop: its jobs are cancelled and the steps
+    after it are recorded as skipped;
+  - the failed step is recorded, and `failure.json` in the run folder keeps
+    the context: the message, the step, its index, action, parameters,
+    operations and time limit, the state, the verification results, the
+    project and its SHA-256, and the run's log entries (the last 200);
+  - a safe application state is restored: animations the run started are
+    stopped, the wave experiment and the bell presentation are cancelled, and
+    presenter mode switched on by the run is left. The project and its results
+    stay;
+  - Restart runs the sequence again from the start.
+- **No silent continuation.** `onFailure: continue` is refused on a
+  scientific step and on a step with checks. Such a run is not started. When
+  another step (view, camera, screenshot, data, marker) fails and continues,
+  the run completes and its message names the steps that failed.
+  (REQ-CHAT-20261128-035, ADR-000297)
+*Verification:* `DemoRunState.TheStatesHaveStableNamesAndTheTransitionsAreTheOnlyOnesAllowed`, `TheRunModeFollowsHowTheRunIsExecuted`, `EveryStepSaysWhichOperationsItPerforms`, `AScientificStepNeverLetsARunGoOnAfterItFailed`; `DemoStudioTest.ARunGoesThroughExplicitStatesTheSameWayEveryTime`, `MarkersWaitsAndVerificationsAreStepsOfTheirOwn`, `AFailureKeepsItsContextLeavesTheApplicationSafeAndAllowsARestart`, `CaptionsExportsAndFramesAreRecordedWithTheRun` (mode and states of a recording).
