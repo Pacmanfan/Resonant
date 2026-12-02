@@ -380,6 +380,9 @@ Result<ComputingModel> buildComputingModel(const computing::PhysicalComputingDes
     if (!c)
         return R::failure("the design has no configuration '" + std::string(configuration) + "'");
     const computing::PhysicalComputingDevice* d = design.device(c->device);
+    if (!d->programmableElements.empty())
+        return R::failure("the device " + d->identity.id + " has programmable elements: their parameters are computed from the material state by the "
+                          "programmed-network stage (REQ-CHAT-20261128-165, specified), which is not executed yet");
     ComputingModel m;
     m.backend = o.backend.empty() ? d->backend : o.backend;
     m.device = d->identity.id;

@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..052`
+**Owner of:** `RES-PHC-001..056`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`
+**Decisions:** ADR-000259, ADR-000294
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -642,3 +642,73 @@ and `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md`; the catalog marks on
 implementation executes as implemented, and every implemented kind has a registry row with its
 reference.
 *Verification:* `ReferenceResults.*`, the documentation audits.
+
+## Prompt 37: programmable wave-field computing
+
+Prompt 37 (REQ-CHAT-20261128-163, its stages REQ-CHAT-20261128-164..172) extends this
+architecture with the field-programmable constitutive materials (`fpcm.md`, RES-FPCM): a network
+whose transfer behaviour changes through controlled local material states. It adds to this
+document; it builds no second computing, material-state, solver, optimization or visualization
+system.
+
+### RES-PHC-053 — The audit of programmable physical computing
+
+Programmable physical computing starts from an audit of the field-programmable materials (their
+data model, mechanisms catalogue, electrostatics, switching and envelope), the programmable
+structures, metamaterial cells, the coupled-resonator, acoustic, elastic and FDTD solvers,
+transfer-function analysis, nonlinear dynamics, adaptive control, the laboratory, the
+visualization engine, optimization, automation and Demo Studio, read from the sources. It is kept
+in `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`: what is reused without
+modification, what is extended, what is missing, the dependency map, and which computational
+operations the existing models represent physically and which need a new physical model. Only the
+mechanisms the catalogue marks implemented program a network; an interface mechanism is never
+approximated.
+*Verification:* `tools/check_layering.py` (the computing and fpcm modules hold no physics),
+`ProgrammableComputingModel.ADesignIsRefusedWhatItsMaterialsCannotDo` (an interface mechanism is
+refused).
+
+### RES-PHC-054 — The material configuration
+
+A device may name programmable elements: each binds one parameter of a node or coupling of its
+network (a spring's or a resonator's stiffness) to addressable cells of a programmable region of
+the project's field-programmable materials, through a programmable-geometry kind of the catalog
+that states the constitutive property it needs (axial strips: the effective in-plane modulus) and
+the parameters it can determine. A configuration states the material state of every cell of
+every element of its device - control-channel values in their inputs' units, a shunt across the
+cells' electrodes for a mechanism that takes one, or a commanded state snapshot - and nothing
+else determines those parameters: neither the device nor a configuration states a programmed
+parameter. The material state is part of the configuration's content key, so two material states
+are two reproducible configurations; the binding is part of the device's key. The material layer
+is a layer of the architecture (`layerMap`), between the network and the model. The backends do
+not compute a programmed device until the field-programmable network stage executes its geometry
+(the catalog names the stage).
+*Verification:* `ProgrammableComputingModel.TheMaterialConfigurationIsAVersionedReferenceToTheProjectsMaterials`,
+`ProgrammableComputingModel.ADesignIsRefusedWhatItsMaterialsCannotDo`,
+`ProgrammableComputingModel.NoBackendComputesAProgrammedDeviceBeforeItsStageExecutesIt`,
+`PhysicalComputingModel.TheExampleFillsEveryLayer`.
+
+### RES-PHC-055 — References to the materials, never copies
+
+A design's material configuration refers to the project's field-programmable materials by id and
+records the revision of each material it was made for; it copies none of their properties. It is
+checked against them (`checkMaterialReferences`, and by the service's validate and set-design):
+regions, cells, channels and snapshots exist; the region's material's mechanism is implemented
+and changes the property the element's geometry needs; a channel drives a control input of that
+material and an electrode of the region, within the channel's range and below the material's hard
+limit; a shunt is set only on a material that takes one; every cell of every element has a
+setting. A value outside the validated range is reported with its envelope class. A recorded
+revision that is not the material's current one is reported stale - the configuration is
+recomputed, never silently reinterpreted.
+*Verification:* `ProgrammableComputingModel.ADesignIsRefusedWhatItsMaterialsCannotDo`,
+`ProgrammableComputingModel.AChangedMaterialMakesTheMaterialConfigurationStale`,
+`ProgrammableComputingModel.TheServiceChecksADesignAgainstTheProjectsMaterials`.
+
+### RES-PHC-056 — The physical transfer relationship
+
+A transfer relationship H(omega; q, c) - the response at an output channel per unit excitation at
+an input channel of a device in one configuration, at a list of frequencies - names its
+configuration's content key (which covers the material state) and carries a computation record.
+It is computed by a model of the device or obtained from measurements, never written: a
+digital-reference record is refused, a computed one is never labelled measured, and a measured
+one names its datasets. Its JSON form (`resonant.transfer-relationship`) round-trips.
+*Verification:* `ProgrammableComputingModel.ATransferRelationshipIsComputedOrMeasuredNeverWritten`.

@@ -25,6 +25,8 @@ constexpr const char* kStage5 = "REQ-CHAT-20261128-147";   // benchmarking and r
 constexpr const char* kStage6 = "REQ-CHAT-20261128-148";   // nonlinear physical computing
 constexpr const char* kStage8 = "REQ-CHAT-20261128-150";   // RAPN-1
 constexpr const char* kStage9 = "REQ-CHAT-20261128-151";   // laboratory
+// Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172).
+constexpr const char* kP37Stage3 = "REQ-CHAT-20261128-165";  // linear processing: programmed networks
 
 ParameterSpec q(std::string name, std::string unit, std::string meaning, bool required = false, std::optional<double> lo = std::nullopt,
                 std::optional<double> hi = std::nullopt)
@@ -171,6 +173,25 @@ std::vector<KindSpec> couplings()
              "k1 may be negative (a snap-through element: two wells when k3 > 0)",
              {q("linear", "N/m", "k1"), q("quadratic", "N/m^2", "k2"), q("cubic", "N/m^3", "k3"), q("quintic", "N/m^5", "k5")}, kStage6,
              {{"domain", "mechanical"}, {"physical", true}}),
+    };
+}
+
+// How the constitutive response of a programmable region's cells becomes one parameter of a
+// node or coupling (REQ-CHAT-20261128-163, RES-PHC-054). "property" is the constitutive property
+// the geometry needs a mechanism to change; "targets" the node and coupling parameters it can set.
+std::vector<KindSpec> programmableGeometries()
+{
+    return {
+        kind("axial-strip", "Axially loaded strips",
+             "each cell of the element is a strip of the programmable layer - the cell's length and width, the region's thickness - loaded "
+             "along its length (the 31 mode): k = sum over the cells of Y_eff w t / L, with Y_eff the cell's effective in-plane modulus from "
+             "its mechanism (complex with a resistive shunt: the loss factor), in parallel with a stated passive stiffness; quasi-static "
+             "(below the strips' own longitudinal resonance)",
+             {typed("axis", "string", "the strips' length direction in the region's frame (default x)", false, {"x", "y"}),
+              q("passiveStiffness", "N/m", "a passive stiffness in parallel (a frame, a substrate), stated", false, 0.0)},
+             kP37Stage3,
+             {{"property", "mechanical.stiffness"},
+              {"targets", json::array({{{"kind", "spring"}, {"parameter", "stiffness"}}, {{"kind", "mass-resonator"}, {"parameter", "stiffness"}}})}}),
     };
 }
 
@@ -495,6 +516,7 @@ const std::map<CatalogSection, std::vector<KindSpec>>& table()
         {CatalogSection::Metric, metrics()},
         {CatalogSection::BoundaryComponent, boundaryComponents()},
         {CatalogSection::Backend, backends()},
+        {CatalogSection::ProgrammableGeometry, programmableGeometries()},
     });
     return t;
 }
@@ -616,6 +638,7 @@ std::string_view toString(CatalogSection s)
     case CatalogSection::Metric: return "metrics";
     case CatalogSection::BoundaryComponent: return "boundaryComponents";
     case CatalogSection::Backend: return "backends";
+    case CatalogSection::ProgrammableGeometry: return "programmableGeometries";
     }
     return "";
 }
