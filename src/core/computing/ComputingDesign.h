@@ -10,9 +10,14 @@
 //    "id", "revision", "parentKey", "name", "description", "provenance": {...},
 //    "task": {"id", "name", "description", "representations": [...], "operations": [...], "sequences": [...]},
 //    "devices": [{"id", "revision", "name", "backend", "modelFidelity",
-//                 "network": {"nodes", "couplings", "inputs", "outputs"}, "encodings", "limitations", "provenance"}],
+//                 "network": {"nodes", "couplings", "inputs", "outputs"}, "encodings",
+//                 "programmableElements": [{"id", "name", "target", "parameter", "region", "cells",
+//                                           "geometry", "geometryParameters", "materialRevision"}],
+//                 "limitations", "provenance"}],
 //    "configurations": [{"id", "revision", "device", "nodeParameters", "couplingParameters",
-//                        "disabledCouplings", "activeInputs", "activeOutputs", "provenance"}],
+//                        "disabledCouplings", "activeInputs", "activeOutputs",
+//                        "materialStates": [{"region", "cells", "controls", "shunt", "snapshot",
+//                                            "materialRevision"}], "provenance"}],
 //    "encodings", "excitations", "readouts", "calibrations", "noiseModels", "uncertaintyModels",
 //    "references", "benchmarks", "validations"}
 //
@@ -26,6 +31,10 @@
 
 #include <string>
 #include <vector>
+
+namespace resonant::fpcm {
+struct Workspace;
+}
 
 namespace resonant::computing {
 
@@ -46,6 +55,25 @@ Result<PhysicalComputingDesign> designFromJson(const nlohmann::json& document);
 // quantity in its kind's unit.
 std::vector<DesignIssue> validateDesign(const PhysicalComputingDesign& design);
 Result<PhysicalComputingDesign> normalizeDesign(const PhysicalComputingDesign& design);
+
+// The material references of a design against the project's field-programmable materials
+// (Prompt 37, REQ-CHAT-20261128-163, RES-PHC-055). Refused (issues): a programmable element whose
+// region, cells or material do not exist, whose material's mechanism is an interface (not
+// implemented) or does not change the property its geometry needs; a material-state setting whose
+// region, cells, channels or snapshot do not exist, whose channel drives no control input of the
+// region's material or no electrode of the region, whose value is outside the channel's range or
+// beyond the material's hard limit (unsupported), whose shunt the material cannot take; a cell of
+// an element without a setting in a configuration of its device; an element or setting that does
+// not record the material revision. Reported: a recorded revision that is not the material's
+// current one (stale), and a value outside the validated range (warnings, with its envelope class).
+struct MaterialReferenceReport {
+    std::vector<DesignIssue> issues;
+    std::vector<DesignIssue> stale;
+    std::vector<DesignIssue> warnings;
+    bool ok() const { return issues.empty(); }
+};
+MaterialReferenceReport checkMaterialReferences(const PhysicalComputingDesign& design, const fpcm::Workspace& workspace);
+bool hasMaterialConfiguration(const PhysicalComputingDesign& design);
 
 // Content keys (RES-PHC-005).
 std::string contentKey(const PhysicalComputingDesign& design);

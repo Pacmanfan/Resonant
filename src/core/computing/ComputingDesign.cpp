@@ -3,6 +3,9 @@
 // RES-PHC-006, ADR-000259).
 #include "computing/ComputingDesign.h"
 
+#include "fpcm/FieldProgrammableMaterial.h"
+#include "fpcm/Mechanisms.h"
+
 #include "computing/ComputingCatalog.h"
 #include "foundation/Dimensions.h"
 #include "laboratory/Sha256.h"
@@ -13,6 +16,7 @@
 #include <cmath>
 #include <map>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 
 namespace resonant::computing {
@@ -246,9 +250,71 @@ Channel readChannel(const json& j, const std::string& path)
     return c;
 }
 
+std::vector<int> cellList(const json& j, const char* key, const std::string& path)
+{
+    std::vector<int> out;
+    if (!j.contains(key) || j[key].is_null())
+        return out;
+    if (!j[key].is_array())
+        throw ReadError(path + "." + key + ": a list of cell indices is expected");
+    for (const json& v : j[key]) {
+        if (v.is_number_integer())
+            out.push_back(v.get<int>());
+        else if (v.is_number_float() && std::floor(v.get<double>()) == v.get<double>() && std::abs(v.get<double>()) < 2e9)
+            out.push_back(static_cast<int>(v.get<double>()));
+        else
+            throw ReadError(path + "." + key + ": a list of cell indices is expected");
+    }
+    return out;
+}
+
+ProgrammableElement readProgrammableElement(const json& j, const std::string& path)
+{
+    allowOnly(j, path, {"id", "name", "target", "parameter", "region", "cells", "geometry", "geometryParameters", "materialRevision"});
+    ProgrammableElement e;
+    e.id = str(j, "id", path);
+    e.name = str(j, "name", path);
+    e.target = str(j, "target", path);
+    e.parameter = str(j, "parameter", path);
+    e.region = str(j, "region", path);
+    e.cells = cellList(j, "cells", path);
+    e.geometry = str(j, "geometry", path);
+    e.geometryParameters = object(j, "geometryParameters", path);
+    e.materialRevision = str(j, "materialRevision", path);
+    return e;
+}
+
+MaterialStateSetting readMaterialState(const json& j, const std::string& path)
+{
+    allowOnly(j, path, {"region", "cells", "controls", "shunt", "snapshot", "materialRevision"});
+    MaterialStateSetting s;
+    s.region = str(j, "region", path);
+    s.cells = cellList(j, "cells", path);
+    const json controls = object(j, "controls", path);
+    for (const auto& [channel, value] : controls.items()) {
+        if (!value.is_number())
+            throw ReadError(path + ".controls." + channel + ": a number (in the channel's input unit) is expected");
+        s.controls[channel] = value.get<double>();
+    }
+    if (j.contains("shunt") && !j["shunt"].is_null()) {
+        const json& sh = j["shunt"];
+        const std::string sp = path + ".shunt";
+        allowOnly(sh, sp, {"kind", "capacitance", "resistance"});
+        MaterialShunt m;
+        m.kind = str(sh, "kind", sp, "open");
+        m.capacitance = number(sh, "capacitance", sp, 0.0);
+        m.resistance = number(sh, "resistance", sp, 0.0);
+        s.shunt = m;
+    }
+    s.snapshot = str(j, "snapshot", path);
+    s.materialRevision = str(j, "materialRevision", path);
+    return s;
+}
+
 PhysicalComputingDevice readDevice(const json& j, const std::string& path)
 {
-    allowOnly(j, path, {"id", "revision", "parentKey", "name", "description", "backend", "modelFidelity", "network", "encodings", "limitations", "provenance"});
+    allowOnly(j, path, {"id", "revision", "parentKey", "name", "description", "backend", "modelFidelity", "network", "encodings", "programmableElements",
+                        "limitations", "provenance"});
     PhysicalComputingDevice d;
     d.identity = readIdentity(j, path);
     d.name = str(j, "name", path);
@@ -271,6 +337,7 @@ PhysicalComputingDevice readDevice(const json& j, const std::string& path)
         s.note = str(e, "note", p);
         return s;
     });
+    d.programmableElements = listOf<ProgrammableElement>(j, "programmableElements", path, readProgrammableElement);
     d.limitations = strings(j, "limitations", path);
     d.provenance = readProvenance(j.value("provenance", json()), path + ".provenance");
     return d;
@@ -279,7 +346,7 @@ PhysicalComputingDevice readDevice(const json& j, const std::string& path)
 Configuration readConfiguration(const json& j, const std::string& path)
 {
     allowOnly(j, path, {"id", "revision", "parentKey", "name", "description", "device", "nodeParameters", "couplingParameters", "disabledCouplings",
-                        "activeInputs", "activeOutputs", "provenance"});
+                        "activeInputs", "activeOutputs", "materialStates", "provenance"});
     Configuration c;
     c.identity = readIdentity(j, path);
     c.name = str(j, "name", path);
@@ -290,6 +357,7 @@ Configuration readConfiguration(const json& j, const std::string& path)
     c.disabledCouplings = strings(j, "disabledCouplings", path);
     c.activeInputs = strings(j, "activeInputs", path);
     c.activeOutputs = strings(j, "activeOutputs", path);
+    c.materialStates = listOf<MaterialStateSetting>(j, "materialStates", path, readMaterialState);
     c.provenance = readProvenance(j.value("provenance", json()), path + ".provenance");
     return c;
 }
@@ -472,6 +540,30 @@ json identityJson(const Identity& i, json j)
     return j;
 }
 
+json toJsonElement(const ProgrammableElement& e)
+{
+    return {{"id", e.id},
+            {"name", e.name},
+            {"target", e.target},
+            {"parameter", e.parameter},
+            {"region", e.region},
+            {"cells", e.cells},
+            {"geometry", e.geometry},
+            {"geometryParameters", e.geometryParameters},
+            {"materialRevision", e.materialRevision}};
+}
+
+json toJsonMaterialState(const MaterialStateSetting& s)
+{
+    json controls = json::object();
+    for (const auto& [channel, value] : s.controls)
+        controls[channel] = value;
+    json out = {{"region", s.region}, {"cells", s.cells}, {"controls", controls}, {"snapshot", s.snapshot}, {"materialRevision", s.materialRevision}};
+    if (s.shunt)
+        out["shunt"] = {{"kind", s.shunt->kind}, {"capacitance", s.shunt->capacitance}, {"resistance", s.shunt->resistance}};
+    return out;
+}
+
 json toJsonDevice(const PhysicalComputingDevice& d)
 {
     json nodes = json::array(), couplings = json::array(), inputs = json::array(), outputs = json::array(), encodings = json::array();
@@ -492,6 +584,12 @@ json toJsonDevice(const PhysicalComputingDevice& d)
                                      {"modelFidelity", d.modelFidelity},
                                      {"network", {{"nodes", nodes}, {"couplings", couplings}, {"inputs", inputs}, {"outputs", outputs}}},
                                      {"encodings", encodings},
+                                     {"programmableElements", [&] {
+                                          json a = json::array();
+                                          for (const auto& e : d.programmableElements)
+                                              a.push_back(toJsonElement(e));
+                                          return a;
+                                      }()},
                                      {"limitations", d.limitations},
                                      {"provenance", provenanceJson(d.provenance)}});
 }
@@ -506,6 +604,12 @@ json toJsonConfiguration(const Configuration& c)
                                      {"disabledCouplings", c.disabledCouplings},
                                      {"activeInputs", c.activeInputs},
                                      {"activeOutputs", c.activeOutputs},
+                                     {"materialStates", [&] {
+                                          json a = json::array();
+                                          for (const auto& s : c.materialStates)
+                                              a.push_back(toJsonMaterialState(s));
+                                          return a;
+                                      }()},
                                      {"provenance", provenanceJson(c.provenance)}});
 }
 
@@ -573,6 +677,35 @@ std::vector<std::string> jsonStrings(const json& j, const char* key)
 }
 
 // The limits a channel or an encoding support may state.
+// The limits of a material-state encoding support (RES-PHC-057): the control, its range and its
+// step in the control's unit ("@control": F for a shunt capacitance, V for a channel's voltage).
+const KindSpec& materialSupportKind()
+{
+    static const KindSpec k = [] {
+        KindSpec s;
+        s.id = "material-state limits";
+        auto add = [&](const char* name, const char* type, const char* meaning, bool required) {
+            ParameterSpec p;
+            p.name = name;
+            p.type = type;
+            p.unit = std::string(type) == "string" ? "" : "@control";
+            p.meaning = meaning;
+            p.required = required;
+            if (std::string(type) == "string" && std::string(name) == "control")
+                p.choices = {"shunt-capacitance", "electric-potential"};
+            s.parameters.push_back(p);
+        };
+        add("control", "string", "what carries the state: the shunt capacitance or a channel's voltage", true);
+        add("channel", "string", "the channel of an electric-potential control", false);
+        add("minimum", "quantity", "the lowest control the encoding uses", true);
+        add("maximum", "quantity", "the highest control the encoding uses", true);
+        add("resolution", "quantity", "the control's step (a capacitor bank's, a DAC's)", true);
+        add("levels", "list", "the controls of the symbols of a symbol alphabet", false);
+        return s;
+    }();
+    return k;
+}
+
 const KindSpec& limitsKind()
 {
     static const KindSpec k = [] {
@@ -640,6 +773,22 @@ struct Validator {
             return value;
         }
         return r.take();
+    }
+
+    // The kind of a node or coupling with the parameters programmable elements determine made
+    // optional: they are computed from the material state (RES-PHC-054), and the device does not
+    // state them (a stated value would be a disconnected copy).
+    KindSpec programmedKind(const PhysicalComputingDevice& dev, const std::string& target, const KindSpec& kind, const json& values, const std::string& q)
+    {
+        KindSpec relaxed = kind;
+        for (auto& p : relaxed.parameters)
+            for (const auto& e : dev.programmableElements)
+                if (e.target == target && e.parameter == p.name) {
+                    p.required = false;
+                    if (values.is_object() && values.contains(p.name))
+                        issues.add(q, "the " + p.name + " of '" + target + "' is computed from the material state: the device does not state it");
+                }
+        return relaxed;
     }
 
     // Partial parameters (a configuration's overrides): unknown names and wrong units refused, nothing required.
@@ -816,7 +965,7 @@ struct Validator {
             domainOf[n.id] = domain;
             if (backend && !backendNodes.empty() && !contains(backendNodes, n.kind))
                 issues.add(q, "the backend " + dev.backend + " does not model a " + n.kind);
-            out.network.nodes[i].parameters = params(*k, n.parameters, q + ".parameters");
+            out.network.nodes[i].parameters = params(programmedKind(dev, n.id, *k, n.parameters, q), n.parameters, q + ".parameters");
         }
         for (size_t i = 0; i < net.couplings.size(); ++i) {
             const auto& c = net.couplings[i];
@@ -842,7 +991,7 @@ struct Validator {
                 if (backend && !backendCouplings.empty() && !contains(backendCouplings, c.kind))
                     issues.add(q, "the backend " + dev.backend + " does not model a " + c.kind);
             }
-            out.network.couplings[i].parameters = params(*k, c.parameters, q + ".parameters");
+            out.network.couplings[i].parameters = params(programmedKind(dev, c.id, *k, c.parameters, q), c.parameters, q + ".parameters");
         }
         const auto backendIn = backend ? jsonStrings(backend->extra, "inputs") : std::vector<std::string>();
         const auto backendOut = backend ? jsonStrings(backend->extra, "outputs") : std::vector<std::string>();
@@ -872,6 +1021,10 @@ struct Validator {
                 issues.add(q, "unknown encoding kind '" + e.kind + "'");
             if (e.channels.empty())
                 issues.add(q, "an encoding support names the channels that carry it");
+            if (e.kind == "material-state") {
+                materialSupport(dev, e, q, out.encodings[i]);
+                continue;
+            }
             std::string quantity;
             for (const auto& ch : e.channels) {
                 const auto it = std::find_if(net.inputs.begin(), net.inputs.end(), [&](const InputChannel& c) { return c.id == ch; });
@@ -881,6 +1034,143 @@ struct Validator {
                     quantity = it->quantity;
             }
             out.encodings[i].limits = params(limitsKind(), e.limits, q + ".limits", {{"@channel", channelUnit(quantity)}});
+        }
+        programmable(dev, p, out);
+    }
+
+    // A material-state encoding support (RES-PHC-057): carried by programmable elements; its
+    // limits state the control, its range and its step.
+    void materialSupport(const PhysicalComputingDevice& dev, const EncodingSupport& e, const std::string& q, EncodingSupport& out)
+    {
+        for (const auto& ch : e.channels)
+            if (std::none_of(dev.programmableElements.begin(), dev.programmableElements.end(), [&](const ProgrammableElement& x) { return x.id == ch; }))
+                issues.add(q, "'" + ch + "' is not a programmable element of the device: a material state is carried by one");
+        const std::string control = e.limits.contains("control") && e.limits["control"].is_string() ? e.limits["control"].get<std::string>() : "";
+        const std::string unit = control == "shunt-capacitance" ? "F" : control == "electric-potential" ? "V" : "";
+        if (unit.empty()) {
+            issues.add(q + ".limits", "a material-state support names its control: shunt-capacitance or electric-potential");
+            return;
+        }
+        if (control == "electric-potential" && !(e.limits.contains("channel") && e.limits["channel"].is_string()))
+            issues.add(q + ".limits", "an electric-potential control names its channel");
+        out.limits = params(materialSupportKind(), e.limits, q + ".limits", {{"@control", unit}});
+    }
+
+    // The material configuration (RES-PHC-054): each programmable element determines one
+    // parameter of a node or coupling of the device through a geometry whose targets include it;
+    // no parameter is determined twice.
+    void programmable(const PhysicalComputingDevice& dev, const std::string& p, PhysicalComputingDevice& out)
+    {
+        uniqueIds(dev.programmableElements, [](const auto& x) -> const std::string& { return x.id; }, p + ".programmableElements",
+                  "programmable element", issues);
+        std::set<std::string> bound;
+        for (size_t i = 0; i < dev.programmableElements.size(); ++i) {
+            const ProgrammableElement& e = dev.programmableElements[i];
+            const std::string q = p + ".programmableElements[" + std::to_string(i) + "]";
+            std::string targetKind;
+            for (const auto& n : dev.network.nodes)
+                if (n.id == e.target)
+                    targetKind = n.kind;
+            for (const auto& c : dev.network.couplings)
+                if (c.id == e.target)
+                    targetKind = c.kind;
+            if (targetKind.empty())
+                issues.add(q, "the element determines a parameter of '" + e.target + "', which is not a node or coupling of the device");
+            if (e.region.empty())
+                issues.add(q, "the element names the programmable region it is made of");
+            for (int cell : e.cells)
+                if (cell < 0)
+                    issues.add(q + ".cells", "a cell index is zero or more");
+            if (std::set<int>(e.cells.begin(), e.cells.end()).size() != e.cells.size())
+                issues.add(q + ".cells", "a cell is listed twice");
+            const KindSpec* g = findKind(CatalogSection::ProgrammableGeometry, e.geometry);
+            if (!g) {
+                issues.add(q, "unknown programmable geometry '" + e.geometry + "'");
+                continue;
+            }
+            const json targets = g->extra.value("targets", json::array());
+            bool targeted = false;
+            for (const json& t : targets)
+                targeted = targeted || (t.value("kind", std::string()) == targetKind && t.value("parameter", std::string()) == e.parameter);
+            if (!targetKind.empty() && !targeted)
+                issues.add(q, "the geometry " + e.geometry + " does not determine the " + e.parameter + " of a " + targetKind);
+            if (!bound.insert(e.target + "." + e.parameter).second)
+                issues.add(q, "the " + e.parameter + " of '" + e.target + "' is determined by two programmable elements");
+            out.programmableElements[i].geometryParameters = params(*g, e.geometryParameters, q + ".geometryParameters");
+        }
+    }
+
+    // The material-state configuration (RES-PHC-054): a setting names a region the device's
+    // elements are made of; no cell has two settings; a setting is controls and a shunt, or a
+    // snapshot; every listed cell of every element has a setting (the cell counts of regions whose
+    // elements use all their cells are checked against the workspace); no configuration sets a
+    // parameter an element determines.
+    void materialStates(const PhysicalComputingDevice& dev, const Configuration& c, const std::string& p)
+    {
+        auto determined = [&](const std::string& target, const std::string& parameter) {
+            return std::any_of(dev.programmableElements.begin(), dev.programmableElements.end(),
+                               [&](const ProgrammableElement& e) { return e.target == target && e.parameter == parameter; });
+        };
+        for (const json* overrides : {&c.nodeParameters, &c.couplingParameters})
+            for (const auto& [id, values] : overrides->items())
+                if (values.is_object())
+                    for (const auto& [name, ignored] : values.items())
+                        if (determined(id, name))
+                            issues.add(p, "the " + name + " of '" + id + "' is computed from the material state: a configuration does not set it");
+        std::map<std::string, std::vector<int>> covered;  // region -> cells with a setting (-1: all)
+        for (size_t i = 0; i < c.materialStates.size(); ++i) {
+            const MaterialStateSetting& s = c.materialStates[i];
+            const std::string q = p + ".materialStates[" + std::to_string(i) + "]";
+            if (std::none_of(dev.programmableElements.begin(), dev.programmableElements.end(),
+                             [&](const ProgrammableElement& e) { return e.region == s.region; }))
+                issues.add(q, "the region '" + s.region + "' is not one the programmable elements of " + dev.identity.id + " are made of");
+            std::vector<int>& seen = covered[s.region];
+            const std::vector<int> cells = s.cells.empty() ? std::vector<int>{-1} : s.cells;
+            for (int cell : cells) {
+                if (!s.cells.empty() && cell < 0) {
+                    issues.add(q + ".cells", "a cell index is zero or more");
+                    continue;
+                }
+                const bool overlap = std::find(seen.begin(), seen.end(), cell) != seen.end() || std::find(seen.begin(), seen.end(), -1) != seen.end() ||
+                                     (cell == -1 && !seen.empty());
+                if (overlap) {
+                    issues.add(q, "a cell of '" + s.region + "' has two settings in one configuration");
+                    break;
+                }
+                seen.push_back(cell);
+            }
+            if (!s.snapshot.empty() && (!s.controls.empty() || s.shunt))
+                issues.add(q, "a setting is a state snapshot, or controls and a shunt - not both");
+            if (s.snapshot.empty() && s.controls.empty() && !s.shunt)
+                issues.add(q, "a setting states control values, a shunt or a state snapshot");
+            for (const auto& [channel, value] : s.controls)
+                if (!std::isfinite(value))
+                    issues.add(q + ".controls." + channel, "a control value is finite");
+            if (s.shunt) {
+                const MaterialShunt& sh = *s.shunt;
+                if (!contains(shuntKinds(), sh.kind))
+                    issues.add(q + ".shunt", "unknown shunt kind '" + sh.kind + "'");
+                if ((sh.kind == "capacitance" || sh.kind == "resistance-capacitance") && !(sh.capacitance > 0.0))
+                    issues.add(q + ".shunt", "a " + sh.kind + " shunt states a positive capacitance (F)");
+                if ((sh.kind == "resistance" || sh.kind == "resistance-capacitance") && !(sh.resistance > 0.0))
+                    issues.add(q + ".shunt", "a " + sh.kind + " shunt states a positive resistance (ohm)");
+                if (sh.capacitance < 0.0 || sh.resistance < 0.0)
+                    issues.add(q + ".shunt", "a passive shunt has no negative capacitance or resistance (an active one is not modelled)");
+            }
+        }
+        for (const ProgrammableElement& e : dev.programmableElements) {
+            const auto it = covered.find(e.region);
+            const bool all = it != covered.end() && std::find(it->second.begin(), it->second.end(), -1) != it->second.end();
+            if (all)
+                continue;
+            if (it == covered.end()) {
+                issues.add(p, "the configuration states no material state of the region '" + e.region + "' (element " + e.id + ")");
+                continue;
+            }
+            for (int cell : e.cells)
+                if (std::find(it->second.begin(), it->second.end(), cell) == it->second.end())
+                    issues.add(p, "the configuration states no material state of cell " + std::to_string(cell) + " of '" + e.region + "' (element " + e.id +
+                                      ")");
         }
     }
 
@@ -930,6 +1220,7 @@ struct Validator {
         for (const auto& x : c.activeOutputs)
             if (std::none_of(dev->network.outputs.begin(), dev->network.outputs.end(), [&](const OutputChannel& k) { return k.id == x; }))
                 issues.add(p + ".activeOutputs", "'" + x + "' is not an output channel of " + dev->identity.id);
+        materialStates(*dev, c, p);
     }
 
     const InputChannel* inputOf(const PhysicalComputingDevice& dev, const std::string& id)
@@ -956,6 +1247,24 @@ struct Validator {
             return;
         if (e.channels.empty())
             issues.add(p, "an encoding names the channels that carry it");
+        if (e.kind == "material-state") {
+            if (e.channels.size() > 1)
+                issues.add(p, "a material-state encoding is carried by one programmable element");
+            for (const auto& ch : e.channels) {
+                const bool declared = std::any_of(dev->encodings.begin(), dev->encodings.end(),
+                                                  [&](const EncodingSupport& s) { return s.kind == e.kind && contains(s.channels, ch); });
+                if (!declared)
+                    issues.add(p, "the device " + dev->identity.id + " does not declare material-state encoding on its element '" + ch + "'");
+            }
+            normalized.encodings[index].parameters = params(*k, e.parameters, p + ".parameters");
+            const std::string base = e.parameters.contains("base") && e.parameters["base"].is_string() ? e.parameters["base"].get<std::string>() : "";
+            const Configuration* b = d.configuration(base);
+            if (!b || b->device != dev->identity.id)
+                issues.add(p, "the base configuration '" + base + "' is not a configuration of " + dev->identity.id);
+            if (const InformationRepresentation* r = d.representation(e.representation); r && r->kind != "real-scalar" && r->kind != "symbols")
+                issues.add(p, "a material-state encoding carries a real scalar or a symbol, not a " + r->kind);
+            return;
+        }
         std::string quantity;
         for (const auto& ch : e.channels) {
             const InputChannel* c = inputOf(*dev, ch);
@@ -1576,7 +1885,17 @@ json layerMap(const PhysicalComputingDesign& d)
     };
     add(Layer::Representation, ids(d.task.representations, plain));
     add(Layer::Operation, ids(d.task.operations, plain));
+    json material = json::array();
+    for (const auto& dev : d.devices)
+        for (const auto& e : dev.programmableElements)
+            material.push_back(dev.identity.id + "/" + e.id);
+    for (const auto& c : d.configurations)
+        for (const auto& s : c.materialStates)
+            material.push_back(c.identity.id + "/" + s.region);
+    if (material.empty())
+        material.push_back("fixed: no device has programmable elements");
     add(Layer::Network, network);
+    add(Layer::Material, material);
     add(Layer::Model, model);
     add(Layer::Encoding, encoding);
     add(Layer::Propagation, json::array({"computed by the backend's solver"}));
@@ -1697,6 +2016,167 @@ json exampleDesignJson()
          {{{"id", "planned-validation"},
            {"configuration", "coupled"},
            {"datasets", {{{"id", "fit-run"}, {"role", "calibration"}, {"label", "synthetic"}}, {{"id", "check-run"}, {"role", "validation"}, {"label", "synthetic"}}}}}}}};
+}
+
+// --- the material references (Prompt 37, RES-PHC-055) ------------------------------------------
+
+bool hasMaterialConfiguration(const PhysicalComputingDesign& design)
+{
+    for (const auto& d : design.devices)
+        if (!d.programmableElements.empty())
+            return true;
+    for (const auto& c : design.configurations)
+        if (!c.materialStates.empty())
+            return true;
+    return false;
+}
+
+MaterialReferenceReport checkMaterialReferences(const PhysicalComputingDesign& design, const fpcm::Workspace& w)
+{
+    MaterialReferenceReport out;
+    auto issue = [&](std::string path, std::string message) { out.issues.push_back({std::move(path), std::move(message)}); };
+    auto fmt = [](double v) {
+        std::ostringstream s;
+        s << v;
+        return s.str();
+    };
+    // The region's material and its mechanism, or why not.
+    struct Resolved {
+        const fpcm::ProgrammableRegion* region = nullptr;
+        const fpcm::FieldResponsiveMaterial* material = nullptr;
+        const fpcm::Mechanism* mechanism = nullptr;
+    };
+    auto resolve = [&](const std::string& id, const std::string& path) {
+        Resolved r;
+        r.region = w.region(id);
+        if (!r.region) {
+            issue(path, "the programmable region '" + id + "' is not in the project's field-programmable materials");
+            return r;
+        }
+        r.material = w.material(r.region->material);
+        if (!r.material) {
+            issue(path, "the region '" + id + "' names the material '" + r.region->material + "', which is not defined");
+            return r;
+        }
+        r.mechanism = fpcm::findMechanism(r.material->mechanism);
+        if (!r.mechanism)
+            issue(path, "the material " + r.material->id + " names the unknown mechanism '" + r.material->mechanism + "'");
+        return r;
+    };
+    auto revision = [&](const std::string& recorded, const fpcm::FieldResponsiveMaterial& m, const std::string& path, const char* what) {
+        const std::string current = m.revision();
+        if (recorded.empty())
+            issue(path, std::string("the ") + what + " records the revision of the material " + m.id + " it was made for (now " + current + ")");
+        else if (recorded != current)
+            out.stale.push_back({path, std::string("the ") + what + " was made for revision " + recorded + " of " + m.id + "; the material is now at " +
+                                           current + ": recompute before using it"});
+    };
+    auto cellsFit = [&](const std::vector<int>& cells, const fpcm::ProgrammableRegion& region, const std::string& path) {
+        for (int cell : cells)
+            if (cell >= region.cellCount())
+                issue(path + ".cells", "the region '" + region.id + "' has " + std::to_string(region.cellCount()) + " cells: there is no cell " +
+                                           std::to_string(cell));
+    };
+
+    for (size_t di = 0; di < design.devices.size(); ++di) {
+        const PhysicalComputingDevice& dev = design.devices[di];
+        for (size_t i = 0; i < dev.programmableElements.size(); ++i) {
+            const ProgrammableElement& e = dev.programmableElements[i];
+            const std::string q = "devices[" + std::to_string(di) + "].programmableElements[" + std::to_string(i) + "]";
+            const Resolved r = resolve(e.region, q);
+            if (!r.region)
+                continue;
+            cellsFit(e.cells, *r.region, q);
+            if (!r.material || !r.mechanism)
+                continue;
+            if (r.mechanism->status != "implemented") {
+                std::string missing;
+                for (const auto& m : r.mechanism->missing)
+                    missing += (missing.empty() ? "" : "; ") + m;
+                issue(q, "the mechanism " + r.mechanism->id + " of " + r.material->id + " is an interface, not implemented" +
+                             (missing.empty() ? std::string() : " (missing: " + missing + ")") + ": it cannot program a network");
+            }
+            const KindSpec* g = findKind(CatalogSection::ProgrammableGeometry, e.geometry);
+            const std::string property = g ? g->extra.value("property", std::string()) : std::string();
+            if (!property.empty() && std::none_of(r.mechanism->changes.begin(), r.mechanism->changes.end(),
+                                                  [&](const fpcm::PropertyChange& c) { return c.property == property; }))
+                issue(q, "the mechanism " + r.mechanism->id + " does not change " + property + ", which the geometry " + e.geometry + " needs");
+            revision(e.materialRevision, *r.material, q, "element");
+        }
+    }
+
+    for (size_t ci = 0; ci < design.configurations.size(); ++ci) {
+        const Configuration& c = design.configurations[ci];
+        const PhysicalComputingDevice* dev = design.device(c.device);
+        if (!dev)
+            continue;
+        const std::string p = "configurations[" + std::to_string(ci) + "]";
+        for (size_t i = 0; i < c.materialStates.size(); ++i) {
+            const MaterialStateSetting& s = c.materialStates[i];
+            const std::string q = p + ".materialStates[" + std::to_string(i) + "]";
+            const Resolved r = resolve(s.region, q);
+            if (!r.region)
+                continue;
+            cellsFit(s.cells, *r.region, q);
+            if (!r.material)
+                continue;
+            const fpcm::FieldResponsiveMaterial& m = *r.material;
+            if (!s.snapshot.empty()) {
+                const auto snap = std::find_if(w.history.begin(), w.history.end(), [&](const fpcm::StateSnapshot& x) { return x.id == s.snapshot; });
+                if (snap == w.history.end())
+                    issue(q, "the state snapshot '" + s.snapshot + "' is not in the project's field-programmable materials");
+                else if (snap->region != s.region)
+                    issue(q, "the state snapshot '" + s.snapshot + "' is of the region '" + snap->region + "', not '" + s.region + "'");
+                else if (snap->kind != "commanded")
+                    issue(q, "a configuration commands a state: the snapshot '" + s.snapshot + "' is " + snap->kind);
+                else if (snap->materialRevision != m.revision())
+                    out.stale.push_back({q, "the state snapshot '" + s.snapshot + "' was made for revision " + snap->materialRevision + " of " + m.id +
+                                                "; the material is now at " + m.revision()});
+            }
+            for (const auto& [channelId, value] : s.controls) {
+                const std::string cq = q + ".controls." + channelId;
+                const fpcm::ControlChannel* channel = w.channel(channelId);
+                if (!channel) {
+                    issue(cq, "'" + channelId + "' is not a control channel of the project's field-programmable materials");
+                    continue;
+                }
+                const auto input = std::find_if(m.controls.begin(), m.controls.end(), [&](const fpcm::ControlInput& x) { return x.id == channel->input; });
+                if (input == m.controls.end()) {
+                    issue(cq, "the channel drives '" + channel->input + "', which is not a control input of the material " + m.id);
+                    continue;
+                }
+                if (!r.region->electrodes.empty() && std::none_of(r.region->electrodes.begin(), r.region->electrodes.end(),
+                                                                  [&](const fpcm::Electrode& el) { return el.channel == channelId; }))
+                    issue(cq, "no electrode of the region '" + r.region->id + "' is connected to the channel " + channelId);
+                if ((channel->minimum && value < *channel->minimum) || (channel->maximum && value > *channel->maximum))
+                    issue(cq, fmt(value) + " " + input->unit + " is outside the channel's range");
+                const fpcm::Envelope env = m.envelope.classify(input->kind, value);
+                if (env == fpcm::Envelope::Unsupported)
+                    issue(cq, fmt(value) + " " + input->unit + " of " + input->kind + " is unsupported by " + m.id +
+                                  " (beyond its hard limit, or it states no limit for it)");
+                else if (env != fpcm::Envelope::Validated)
+                    out.warnings.push_back({cq, fmt(value) + " " + input->unit + " of " + input->kind + " is " + std::string(fpcm::toString(env)) +
+                                                    " for " + m.id});
+            }
+            if (s.shunt && std::none_of(m.controls.begin(), m.controls.end(), [](const fpcm::ControlInput& x) { return x.kind == "shunt-impedance"; }))
+                issue(q + ".shunt", "the material " + m.id + " takes no shunt: none of its control inputs is a shunt-impedance");
+            revision(s.materialRevision, m, q, "setting");
+        }
+        // Every cell of every element has a setting: the region's cell count is known here.
+        for (const ProgrammableElement& e : dev->programmableElements) {
+            const fpcm::ProgrammableRegion* region = w.region(e.region);
+            if (!region || !e.cells.empty())
+                continue;
+            for (int cell = 0; cell < region->cellCount(); ++cell) {
+                const bool set = std::any_of(c.materialStates.begin(), c.materialStates.end(), [&](const MaterialStateSetting& s) {
+                    return s.region == e.region && (s.cells.empty() || std::find(s.cells.begin(), s.cells.end(), cell) != s.cells.end());
+                });
+                if (!set)
+                    issue(p, "the configuration states no material state of cell " + std::to_string(cell) + " of '" + e.region + "' (element " + e.id + ")");
+            }
+        }
+    }
+    return out;
 }
 
 }  // namespace resonant::computing

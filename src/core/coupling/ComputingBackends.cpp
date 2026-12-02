@@ -167,6 +167,7 @@ struct HelmholtzElements {
     std::vector<double> inertance;
     std::vector<std::function<double(double)>> radiation, viscous;
     std::vector<std::string> names;
+    std::vector<double> own, suspension;  // a piston's own acoustic stiffness and suspension resistance (0 for a neck)
 };
 
 Status helmholtz(const computing::PhysicalComputingDevice& d, const computing::Configuration& c, const acoustics::Medium& medium,
@@ -208,6 +209,8 @@ Status helmholtz(const computing::PhysicalComputingDevice& d, const computing::C
                 e.radiation.push_back([s](double f) { return manipulators::helmholtzRadiationResistance(s, f); });
                 e.viscous.push_back([s](double f) { return manipulators::helmholtzViscousResistance(s, f); });
                 e.names.push_back(n.id + " neck");
+                e.own.push_back(0.0);
+                e.suspension.push_back(0.0);
                 incidence.push_back({{cavityOf[n.id], 1.0}});  // the volume moved into the cavity through its own neck
                 m.coordinates.push_back(n.id + " neck (volume moved in, m^3)");
             }
@@ -221,9 +224,39 @@ Status helmholtz(const computing::PhysicalComputingDevice& d, const computing::C
     for (const auto& k : d.network.couplings) {
         if (k.kind == "abstract" || !computing::couplingActive(c, k.id))
             continue;
-        if (k.kind != "acoustic-neck")
+        if (k.kind != "acoustic-neck" && k.kind != "acoustic-piston")
             return Status::failure("the Helmholtz network does not model a " + k.kind + " coupling");
         const json p = computing::effectiveCouplingParameters(d, c, k.id);
+        if (k.kind == "acoustic-piston") {
+            // A rigid piston in the wall (REQ-CHAT-20261128-165): its mass and the fluid's on its faces
+            // (an orifice's end corrections), its suspension's stiffness and loss, per volume moved.
+            const double a = num(p, "radius", 0.0), mass = num(p, "mass", 0.0), stiff = num(p, "stiffness", 0.0), damp = num(p, "damping", 0.0);
+            const size_t from = cavityOf.at(k.from);
+            const bool toOutside = k.to.empty();
+            const double Rf = cavities[from].radius, Rt = toOutside ? 0.0 : cavities[cavityOf.at(k.to)].radius;
+            if (!(a > 0.0) || (Rf > 0.0 && !(a < Rf)) || (Rt > 0.0 && !(a < Rt)))
+                return Status::failure(k.id + ": a piston is narrower than the cavities it sits between");
+            const double S = kPi * a * a;
+            const double faces = rho * manipulators::connectorEffectiveLength(a, 0.0, Rf, Rt) / S;
+            e.inertance.push_back(mass / (S * S) + faces);
+            e.viscous.push_back([](double) { return 0.0; });
+            if (toOutside) {
+                e.radiation.push_back([rho, cs](double f) {
+                    const double kk = 2.0 * kPi * f / cs;
+                    return rho * cs * kk * kk / (2.0 * kPi);
+                });
+                incidence.push_back({{from, 1.0}});
+            } else {
+                e.radiation.push_back([](double) { return 0.0; });
+                incidence.push_back({{from, -1.0}, {cavityOf.at(k.to), 1.0}});
+            }
+            e.own.push_back(stiff / (S * S));
+            e.suspension.push_back(damp / (S * S));
+            e.names.push_back(k.id);
+            m.coordinates.push_back(k.id + " (piston: volume moved " + (toOutside ? std::string("in from outside") : "from " + k.from + " to " + k.to) +
+                                    ", m^3)");
+            continue;
+        }
         const double a = num(p, "radius", 0.0), L = num(p, "length", 0.0);
         const size_t from = cavityOf.at(k.from);
         const bool toOutside = k.to.empty();
@@ -245,6 +278,8 @@ Status helmholtz(const computing::PhysicalComputingDevice& d, const computing::C
             incidence.push_back({{from, -1.0}, {cavityOf.at(k.to), 1.0}});  // from `from` into `to`
         }
         e.names.push_back(k.id);
+        e.own.push_back(0.0);
+        e.suspension.push_back(0.0);
         m.coordinates.push_back(k.id + " (volume moved " + (toOutside ? std::string("in from outside") : "from " + k.from + " to " + k.to) + ", m^3)");
     }
     const long n = static_cast<long>(e.inertance.size());
@@ -264,7 +299,10 @@ Status helmholtz(const computing::PhysicalComputingDevice& d, const computing::C
             return Status::failure(cavities[k].id + ": a cavity has a positive volume");
         m.network.stiffnessMatrix += (rho * cs * cs / cavities[k].volume) * inflow[k] * inflow[k].transpose();
     }
-    auto resistances = [e, n](double w) {
+    for (long i = 0; i < n; ++i)
+        m.network.stiffnessMatrix(i, i) += e.own[static_cast<size_t>(i)];
+    const bool pistons = std::any_of(e.suspension.begin(), e.suspension.end(), [](double r) { return r > 0.0; });
+    auto resistances = [e, n, pistons](double w) {
         const double f = w / (2.0 * kPi);
         std::map<std::string, Eigen::MatrixXd> parts;
         Eigen::MatrixXd rad = Eigen::MatrixXd::Zero(n, n), visc = Eigen::MatrixXd::Zero(n, n);
@@ -274,6 +312,12 @@ Status helmholtz(const computing::PhysicalComputingDevice& d, const computing::C
         }
         parts["radiation"] = rad;
         parts["viscous"] = visc;
+        if (pistons) {
+            Eigen::MatrixXd suspension = Eigen::MatrixXd::Zero(n, n);
+            for (long i = 0; i < n; ++i)
+                suspension(i, i) = e.suspension[static_cast<size_t>(i)];
+            parts["suspension"] = suspension;
+        }
         return parts;
     };
     m.spec.damping = resistances;
@@ -380,6 +424,9 @@ Result<ComputingModel> buildComputingModel(const computing::PhysicalComputingDes
     if (!c)
         return R::failure("the design has no configuration '" + std::string(configuration) + "'");
     const computing::PhysicalComputingDevice* d = design.device(c->device);
+    if (!d->programmableElements.empty())
+        return R::failure("the device " + d->identity.id + " has programmable elements: their parameters are computed from each configuration's "
+                          "material state through the programmed network (coupling/ComputingProgrammable, REQ-CHAT-20261128-165)");
     ComputingModel m;
     m.backend = o.backend.empty() ? d->backend : o.backend;
     m.device = d->identity.id;

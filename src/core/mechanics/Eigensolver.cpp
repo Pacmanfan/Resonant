@@ -72,69 +72,155 @@ Result<EigenSolution> lowestEigenpairs(const Eigen::SparseMatrix<double>& k, con
             return ldlt.solve(v);
         };
 
-        int basis = std::min<int>(static_cast<int>(n), std::max(2 * count + 20, 40));
+        // One Lanczos run in the M inner product, its Krylov basis kept M-orthogonal to the locked
+        // vectors (deflation): the `want` Ritz pairs nearest the shift, converged to the tolerance
+        // or as far as the full space allows.
+        struct Pairs {
+            std::vector<double> values;
+            std::vector<Eigen::VectorXd> vectors;
+            int basisSize = 0;
+        };
+        const auto lanczos = [&](const Eigen::VectorXd& seed, const Eigen::MatrixXd& locked, const Eigen::MatrixXd& mLocked, int want,
+                                 Pairs& found) -> Status {
+            const auto deflate = [&](Eigen::VectorXd& w) {
+                if (locked.cols() > 0)
+                    w -= locked * (mLocked.transpose() * w);
+            };
+            const int room = static_cast<int>(n - locked.cols());
+            if (room <= 0 || want <= 0)
+                return Status::success();
+            want = std::min(want, room);
+            int basis = std::min<int>(room, std::max(2 * want + 20, 40));
+            Eigen::VectorXd start = seed;
+            for (int pass = 0; pass < 2; ++pass)
+                deflate(start);
+            for (;;) {
+                Eigen::MatrixXd q(n, basis + 1), mq(n, basis + 1);
+                std::vector<double> alpha, beta;
+                const double norm = std::sqrt(std::max(0.0, start.dot(m * start)));
+                if (!(norm > 0.0))
+                    return Status::success();
+                q.col(0) = start / norm;
+                mq.col(0) = m * q.col(0);
+                int built = 0;
+                bool invariant = false;  // the Krylov space closed: a larger basis from the same start adds nothing
+                for (int j = 0; j < basis; ++j) {
+                    if (context && context->cancelRequested())
+                        return Status::failure("cancelled");
+                    Eigen::VectorXd w = applyInverse(mq.col(j));
+                    const double diagonal = w.dot(mq.col(j));
+                    alpha.push_back(diagonal);
+                    // Full re-orthogonalization against the basis and the locked vectors, twice ("twice is enough").
+                    for (int pass = 0; pass < 2; ++pass) {
+                        w -= q.leftCols(j + 1) * (mq.leftCols(j + 1).transpose() * w);
+                        deflate(w);
+                    }
+                    const double b = std::sqrt(std::max(0.0, w.dot(m * w)));
+                    built = j + 1;
+                    beta.push_back(b);
+                    invariant = b < 1e-14 * std::abs(diagonal);
+                    if (invariant || j + 1 == basis)
+                        break;
+                    q.col(j + 1) = w / b;
+                    mq.col(j + 1) = m * q.col(j + 1);
+                }
+                Eigen::MatrixXd t = Eigen::MatrixXd::Zero(built, built);
+                for (int j = 0; j < built; ++j) {
+                    t(j, j) = alpha[static_cast<size_t>(j)];
+                    if (j + 1 < built)
+                        t(j, j + 1) = t(j + 1, j) = beta[static_cast<size_t>(j)];
+                }
+                Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> tri(t);
+                // Largest theta = eigenvalue nearest above the shift.
+                std::vector<int> order(static_cast<size_t>(built));
+                std::iota(order.begin(), order.end(), 0);
+                std::sort(order.begin(), order.end(), [&](int x, int y) { return tri.eigenvalues()(x) > tri.eigenvalues()(y); });
+                const int take = std::min(want, built);
+                found = Pairs{};
+                bool converged = true;
+                for (int r = 0; r < take; ++r) {
+                    const double theta = tri.eigenvalues()(order[static_cast<size_t>(r)]);
+                    Eigen::VectorXd x = q.leftCols(built) * tri.eigenvectors().col(order[static_cast<size_t>(r)]);
+                    x /= std::sqrt(x.dot(m * x));
+                    found.values.push_back(shift + 1.0 / theta);
+                    found.vectors.push_back(x);
+                    if (residual(k, m, found.values.back(), x, kNorm, mNorm) > tolerance)
+                        converged = false;
+                }
+                found.basisSize = built;
+                if ((converged && take == want) || basis >= room || invariant)
+                    return Status::success();
+                basis = std::min<int>(room, 2 * basis);
+            }
+        };
         std::mt19937 random(12345);  // a fixed start: reproducible results
         std::uniform_real_distribution<double> uniform(-1.0, 1.0);
-        Eigen::VectorXd start(n);
-        for (Eigen::Index i = 0; i < n; ++i)
-            start(i) = uniform(random);
-        for (;;) {
-            Eigen::MatrixXd q(n, basis + 1), mq(n, basis + 1);
-            std::vector<double> alpha, beta;
-            Eigen::VectorXd v = start;
-            double norm = std::sqrt(v.dot(m * v));
-            q.col(0) = v / norm;
-            mq.col(0) = m * q.col(0);
-            int built = 0;
-            for (int j = 0; j < basis; ++j) {
-                if (context && context->cancelRequested())
-                    return Failure::failure("cancelled");
-                Eigen::VectorXd w = applyInverse(mq.col(j));
-                const double diagonal = w.dot(mq.col(j));
-                alpha.push_back(diagonal);
-                // Full re-orthogonalization, twice ("twice is enough").
-                for (int pass = 0; pass < 2; ++pass)
-                    w -= q.leftCols(j + 1) * (mq.leftCols(j + 1).transpose() * w);
-                const double b = std::sqrt(std::max(0.0, w.dot(m * w)));
-                built = j + 1;
-                if (b < 1e-14 * std::abs(diagonal) || j + 1 == basis) {
-                    beta.push_back(b);
-                    break;
+        const auto randomVector = [&]() {
+            Eigen::VectorXd v(n);
+            for (Eigen::Index i = 0; i < n; ++i)
+                v(i) = uniform(random);
+            return v;
+        };
+        Pairs accepted;
+        if (Status s = lanczos(randomVector(), Eigen::MatrixXd(n, 0), Eigen::MatrixXd(n, 0), count, accepted); !s)
+            return Failure::failure(s.message());
+        // A single Krylov space holds one direction of each distinct eigenvalue: members of a degenerate
+        // cluster (rigid-body modes, the pairs of symmetric bodies) beyond the first would be missing while
+        // the next distinct eigenvalues fill the count. Restart from a fresh vector deflated against every
+        // accepted pair (the same factorization): an eigenvalue below the largest accepted one is a missing
+        // member. Each restart adds one more member of every incomplete cluster; repeat until a deflated run
+        // finds none (a cluster of multiplicity p needs at most p - 1 restarts that add members, then one more).
+        constexpr int kMaxRestarts = 12;
+        int restarts = 0, added = 0;
+        bool complete = false;
+        while (!complete && restarts < kMaxRestarts) {
+            if (accepted.vectors.empty() || static_cast<Eigen::Index>(accepted.vectors.size()) >= n) {
+                complete = true;
+                continue;
+            }
+            const double largest = *std::max_element(accepted.values.begin(), accepted.values.end());
+            const double gap = 1e-9 * std::max(std::abs(largest), std::abs(shift)) + 1e-300;
+            Eigen::MatrixXd locked(n, static_cast<Eigen::Index>(accepted.vectors.size()));
+            for (size_t c = 0; c < accepted.vectors.size(); ++c)
+                locked.col(static_cast<Eigen::Index>(c)) = accepted.vectors[c];
+            const Eigen::MatrixXd mLocked = m * locked;
+            Pairs extra;
+            ++restarts;
+            if (Status s = lanczos(randomVector(), locked, mLocked, count, extra); !s)
+                return Failure::failure(s.message());
+            bool any = false;
+            for (size_t r = 0; r < extra.values.size(); ++r)
+                if (extra.values[r] < largest - gap
+                    && residual(k, m, extra.values[r], extra.vectors[r], kNorm, mNorm) <= std::max(tolerance, 1e-6)) {
+                    accepted.values.push_back(extra.values[r]);
+                    accepted.vectors.push_back(extra.vectors[r]);
+                    any = true;
+                    ++added;
                 }
-                beta.push_back(b);
-                q.col(j + 1) = w / b;
-                mq.col(j + 1) = m * q.col(j + 1);
+            accepted.basisSize += extra.basisSize;
+            if (!any) {
+                complete = true;
+                continue;
             }
-            // Ritz values of the tridiagonal matrix.
-            Eigen::MatrixXd t = Eigen::MatrixXd::Zero(built, built);
-            for (int j = 0; j < built; ++j) {
-                t(j, j) = alpha[static_cast<size_t>(j)];
-                if (j + 1 < built)
-                    t(j, j + 1) = t(j + 1, j) = beta[static_cast<size_t>(j)];
+            // Keep the lowest `count`.
+            std::vector<size_t> order(accepted.values.size());
+            std::iota(order.begin(), order.end(), size_t(0));
+            std::sort(order.begin(), order.end(), [&](size_t x, size_t y) { return accepted.values[x] < accepted.values[y]; });
+            Pairs kept;
+            kept.basisSize = accepted.basisSize;
+            for (size_t r = 0; r < std::min<size_t>(order.size(), static_cast<size_t>(count)); ++r) {
+                kept.values.push_back(accepted.values[order[r]]);
+                kept.vectors.push_back(accepted.vectors[order[r]]);
             }
-            Eigen::SelfAdjointEigenSolver<Eigen::MatrixXd> tri(t);
-            // Largest theta = eigenvalue nearest above the shift.
-            std::vector<int> order(static_cast<size_t>(built));
-            std::iota(order.begin(), order.end(), 0);
-            std::sort(order.begin(), order.end(), [&](int x, int y) { return tri.eigenvalues()(x) > tri.eigenvalues()(y); });
-            const int found = std::min(count, built);
-            out.values.resize(found);
-            out.vectors.resize(n, found);
-            bool converged = true;
-            for (int r = 0; r < found; ++r) {
-                const double theta = tri.eigenvalues()(order[static_cast<size_t>(r)]);
-                out.values(r) = shift + 1.0 / theta;
-                Eigen::VectorXd x = q.leftCols(built) * tri.eigenvectors().col(order[static_cast<size_t>(r)]);
-                x /= std::sqrt(x.dot(m * x));
-                out.vectors.col(r) = x;
-                if (residual(k, m, out.values(r), x, kNorm, mNorm) > tolerance)
-                    converged = false;
-            }
-            out.basisSize = built;
-            if ((converged && found == count) || basis >= n)
-                break;
-            basis = std::min<int>(static_cast<int>(n), 2 * basis);
+            accepted = std::move(kept);
         }
+        out.values.resize(static_cast<Eigen::Index>(accepted.values.size()));
+        out.vectors.resize(n, static_cast<Eigen::Index>(accepted.values.size()));
+        for (size_t r = 0; r < accepted.values.size(); ++r) {
+            out.values(static_cast<Eigen::Index>(r)) = accepted.values[r];
+            out.vectors.col(static_cast<Eigen::Index>(r)) = accepted.vectors[r];
+        }
+        out.basisSize = accepted.basisSize;
         // Ascending order.
         std::vector<int> order(static_cast<size_t>(out.values.size()));
         std::iota(order.begin(), order.end(), 0);
@@ -148,7 +234,10 @@ Result<EigenSolution> lowestEigenpairs(const Eigen::SparseMatrix<double>& k, con
         out.values = values;
         out.vectors = vectors;
         out.method = "shift-invert Lanczos with full re-orthogonalization (" + std::to_string(out.basisSize)
-                     + " Lanczos vectors, one sparse factorization)";
+                     + " Lanczos vectors, one sparse factorization; " + std::to_string(restarts) + " deflated restart(s) added "
+                     + std::to_string(added) + " member(s) of degenerate clusters)";
+        if (!complete)
+            out.method += "; the restart limit was reached: a degenerate cluster may be incomplete";
     }
     for (Eigen::Index r = 0; r < out.values.size(); ++r) {
         // A sign convention for reproducible shapes: the largest component positive.

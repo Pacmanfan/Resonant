@@ -40,6 +40,10 @@ properties exact.
 | Solid bar, first axial | `c / (4L)` | 1e-3 | |
 | Solid cantilever (locking) | below the beam value, rising with refinement, above 0.7 at 20 elements | | 0.34, 0.67, 0.89, 0.98 at 5, 10, 20, 40 elements |
 | Lanczos against dense, 10 modes | | 1e-7 relative | |
+| Lanczos against dense on a degenerate problem: SS square plate, 14 modes (`tests/core/test_eigensolver_clusters.cpp`, bronze `105 GPa, 0.34, 8800`) | dense solver | 1e-8 relative; the set M-orthonormal to 1e-8 | |
+| Free hemisphere 12 x 64 x 1 (20-node solids), 12 modes | six rigid-body modes | exactly 6 below 1 Hz; the n = 2 pair within 1e-6 | before REQ-CHAT-20261130-021: 4 rigid |
+| Free open cylinder 12 x 96 x 1, 18 modes | six rigid modes; pairs from symmetry | 6 rigid; every elastic mode paired within 1e-6 | before: 5 rigid, unpaired modes |
+| Hand bell reference, 12 modes | pairs from symmetry | every n > 0 mode has a partner | |
 | Backward error of every pair | | below 1e-8 | |
 
 ## Forced response
