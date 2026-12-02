@@ -1052,3 +1052,39 @@ Not modeled, and stated: a cell's stress-strain curve beyond its initial
 slope; nonlinear force-displacement; acoustic absorption of a stack; the
 analysis of microscopy images.
 *Verification:* `MatterCharacterization.ASpecimenRecordIsValidatedKeptAndSaysWhatItDoesNotState`, `-EveryKindOfMeasurementNamesAModelThatExistsOrSaysThatNoneDoes`, `-TheCellPropertyModelIsTheHomogenizationAndComparesWithAMeasuredModulus`, `-TheSpecimenIsHeldAgainstTheModelItWasMadeTo`, `-MeasuredGeometryBecomesAnAsBuiltPlanAndNothingElseChanges`; `MatterServices.TheCharacterizationOfAnArchitecture`.
+
+### RES-FAM-053 — Calibration of an architecture and the calibrated revision
+
+The laboratory's calibration (RES-LAB-008..010) fits the parameters of an
+architecture through its models `matter.stack-metric` and
+`matter.cell-property`: layer thicknesses, interface model parameters
+(contact resistance, stiffness, damping), values stated on regions (modulus,
+conductivity, piezoelectric coefficients where stated), and a feature's
+dimensions. Identifiability is the estimator's own and is reported per
+parameter.
+
+When a kept calibration is applied explicitly, a new architecture revision is
+derived (RES-FAM-031); nothing else creates one:
+- each identified parameter becomes the value, with provenance `calibrated`,
+  its standard error as uncertainty and the calibration as its source;
+- a parameter the data do not determine is not applied. It keeps the source's
+  value and is listed with the reason. A calibration that is not identifiable
+  as a whole, or not converged, is refused. Poorly identified parameters are
+  applied only on request and are marked;
+- a parameter estimated at a bound of its range is warned about;
+- the revision's record holds the calibration, its method, the calibration
+  datasets and the validation records with their datasets, kept apart;
+- the source architecture, its values, the calibration record and the
+  validation records are unchanged. The calibration record names the revision.
+
+Calibration data are not validation data (RES-LAB-010): a validation with a
+dataset the calibration used is refused, and a revision without an
+independent validation is reported as calibrated, not validated.
+
+Repeatability of repeated measurements is the sample statistic
+(`laboratory::repeatability`): mean, standard deviation with n - 1, standard
+uncertainty of the mean. Fewer than two values give none.
+
+The `characterization` evaluation previews what applying a kept calibration
+would revise and gives the repeatability of stated values.
+*Verification:* `MatterCalibration.RepeatabilityIsTheSampleStatisticOfRepeatedMeasurements`, `-ParametersTheDataDoNotDetermineAreReportedAndNotApplied`, `-AnAcceptedCalibrationBecomesARevisionAndTheSourceStays` (import, calibrate, refuse the same data as validation, validate on a second run, preview, apply, history, undo; synthetic data labelled synthetic).

@@ -2,6 +2,8 @@
 
 #include "project/Project.h"
 
+#include <exception>
+
 namespace resonant::coupling {
 
 using nlohmann::json;
@@ -208,6 +210,124 @@ Result<json> asBuiltPlan(const matter::Architecture& a, const laboratory::Study&
                 {"notApplied", notApplied},
                 {"note", "Nothing was changed. Accept by deriving a revision (DeriveArchitectureRevision); the nominal architecture stays as it is. "
                          "Only the measured dimensions differ from it: everything not measured is still the nominal value."}};
+}
+
+Result<json> calibratedRevisionPlan(const matter::Architecture& source, const json& cal, const json& validations, const json& options)
+{
+    using R = Result<json>;
+    const std::string model = cal.value("model", std::string()), calibrationId = cal.value("id", std::string());
+    if (model != "matter.stack-metric" && model != "matter.cell-property")
+        return R::failure("the calibration '" + calibrationId + "' is of the model " + model + ", which has no parameters in an architecture");
+    const json cfg = cal.value("configuration", json::object());
+    if (cfg.value("architecture", std::string()) != source.id)
+        return R::failure("the calibration '" + calibrationId + "' is of the architecture '" + cfg.value("architecture", std::string()) + "', not '" + source.id + "'");
+    const std::string status = cal.value("status", std::string());
+    if (status == "not identifiable" || status == "not converged")
+        return R::failure("the calibration is '" + status + "': a revision would claim values the data do not determine");
+    const bool acceptPoor = options.value("acceptPoorlyIdentified", false);
+    const std::string method = cal.value("method", std::string());
+    const std::string sourceText = "laboratory calibration " + calibrationId + (method.empty() ? std::string() : " (" + method + ")") + " on " +
+                                   cal.value("datasets", json::array()).dump();
+    matter::Architecture changed = source;
+    const matter::Stack* stackConst = changed.stack(cfg.value("stack", std::string()));
+    matter::Stack* stack = stackConst ? changed.stack(stackConst->id) : nullptr;
+    json applied = json::array(), notApplied = json::array(), warnings = json::array();
+    const json parameters = cal.contains("result") ? cal["result"].value("parameters", json::array()) : json::array();
+    for (const json& p : parameters) {
+        const std::string key = p.value("id", std::string()), identifiability = p.value("identifiability", std::string("identified"));
+        const double estimate = p.value("estimate", 0.0), standard = p.value("standardError", 0.0);
+        if (identifiability == "not identifiable" || (identifiability == "poorly identified" && !acceptPoor)) {
+            notApplied.push_back({{"parameter", key}, {"identifiability", identifiability}, {"estimate", estimate}, {"standardError", standard},
+                                  {"reason", "the data do not determine this parameter: the source's value is kept, and the estimate stays in the calibration record"}});
+            continue;
+        }
+        if (p.value("atBound", false))
+            warnings.push_back("'" + key + "' was estimated at a bound of its range: the bound, not the data, may have set it");
+        auto set = [&](matter::SourcedValue& v) {
+            applied.push_back({{"parameter", key}, {"from", v.value}, {"to", estimate}, {"standardError", standard}, {"unit", v.unit}, {"identifiability", identifiability}});
+            v.value = estimate;
+            v.provenance = "calibrated";
+            v.source = sourceText + (identifiability == "poorly identified" ? "; poorly identified" : "");
+            if (standard > 0.0)
+                v.uncertainty = standard;
+            else
+                v.uncertainty.reset();
+        };
+        bool done = false;
+        if (key.rfind("layer.", 0) == 0 && stack) {
+            const size_t dot = key.find('.', 6);
+            size_t index = stack->layers.size();
+            try {
+                index = static_cast<size_t>(std::stoul(key.substr(6, dot - 6)));
+            } catch (const std::exception&) {
+            }
+            if (dot != std::string::npos && key.substr(dot + 1) == "thickness" && index < stack->layers.size()) {
+                matter::Layer& layer = stack->layers[index];
+                applied.push_back({{"parameter", key}, {"from", layer.thickness}, {"to", estimate}, {"standardError", standard}, {"unit", "m"}, {"identifiability", identifiability}});
+                layer.thickness = estimate;
+                if (standard > 0.0)
+                    layer.thicknessUncertainty = standard;
+                done = true;
+            }
+        }
+        for (auto& in : changed.interfaces)
+            for (auto& m : in.models)
+                for (auto& [pk, pv] : m.parameters)
+                    if (!done && key == "interface." + in.id + "." + m.kind + "." + pk) {
+                        set(pv);
+                        done = true;
+                    }
+        for (auto& r : changed.regions)
+            for (auto& [pk, pv] : r.properties)
+                if (!done && key == "region." + r.id + "." + pk) {
+                    set(pv);
+                    done = true;
+                }
+        for (auto& f : changed.features)
+            for (auto& [pk, pv] : f.dimensions)
+                if (!done && key == "feature." + f.id + "." + pk) {
+                    set(pv);
+                    done = true;
+                }
+        if (!done)
+            notApplied.push_back({{"parameter", key}, {"identifiability", identifiability}, {"estimate", estimate}, {"standardError", standard},
+                                  {"reason", "the architecture holds no such parameter now"}});
+    }
+    if (applied.empty())
+        return R::failure("the calibration '" + calibrationId + "' identifies no parameter of '" + source.id + "': there is nothing to revise");
+    // The validation is evidence beside the calibration, never the same data.
+    std::vector<std::string> evidence;
+    for (const json& d : cal.value("datasets", json::array()))
+        if (d.is_string())
+            evidence.push_back("calibration data: " + d.get<std::string>());
+    json validation{{"status", "none"}, {"records", json::array()}};
+    bool validated = false;
+    for (const json& v : validations) {
+        if (v.value("calibration", std::string()) != calibrationId)
+            continue;
+        const std::string vstatus = v.value("status", std::string());
+        validation["records"].push_back({{"id", v.value("id", std::string())}, {"status", vstatus}, {"datasets", v.value("datasets", json::array())}});
+        validated = validated || vstatus == "validated within uncertainty";
+        evidence.push_back("validation " + v.value("id", std::string()) + " (" + vstatus + ") on " + v.value("datasets", json::array()).dump());
+    }
+    if (validation["records"].empty()) {
+        warnings.push_back("no independent validation of this calibration is kept: the revision is calibrated, not validated; its calibration data do not validate it");
+    } else {
+        validation["status"] = validated ? "validated within uncertainty" : "not validated";
+        if (!validated)
+            warnings.push_back("the kept validations do not confirm this calibration within uncertainty");
+    }
+    if (!notApplied.empty())
+        warnings.push_back(std::to_string(notApplied.size()) + " parameter(s) were not applied: they keep the source's values");
+    json request{{"reason", "calibrated"}, {"basis", sourceText}, {"evidence", evidence}};
+    return json{{"architecture", changed.toJson()},
+                {"request", request},
+                {"applied", applied},
+                {"notApplied", notApplied},
+                {"validation", validation},
+                {"warnings", warnings},
+                {"note", "Nothing was changed. The revision is created only when the calibration is applied explicitly; the source architecture, its "
+                         "values and the calibration and validation records are kept."}};
 }
 
 }  // namespace resonant::coupling

@@ -4,6 +4,7 @@
 #include "coupling/MatterAnalyses.h"
 #include "coupling/MatterCharacterization.h"
 #include "laboratory/Laboratory.h"
+#include "laboratory/Validation.h"
 #include "coupling/MatterExploration.h"
 #include "coupling/MatterManufacturing.h"
 #include "coupling/AtomisticBridge.h"
@@ -879,6 +880,23 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
                     break;
                 }
         out = {{"architecture", architectureId}, {"revision", fam::revision(a.value())}, {"measurements", kinds}, {"specimens", specimens}};
+        // "repeatability": {"values": [...], "unit"}: the statistics of repeated measurements (RES-FAM-053).
+        if (options.contains("repeatability")) {
+            auto r = laboratory::repeatability(options["repeatability"].value("values", std::vector<double>{}), options["repeatability"].value("unit", std::string()));
+            if (!r)
+                return ServiceError::make(ErrorCode::InvalidArgument, r.message());
+            out["repeatability"] = r.value().toJson();
+        }
+        // "calibration": <id>: what applying that kept calibration would revise; nothing is changed.
+        if (options.contains("calibration")) {
+            const json* cal = lab.value().record("calibrations", options["calibration"].get<std::string>());
+            if (!cal)
+                return ServiceError::make(ErrorCode::NotFound, "there is no kept calibration '" + options["calibration"].get<std::string>() + "'");
+            auto plan = coupling::calibratedRevisionPlan(a.value(), *cal, lab.value().validations, options);
+            if (!plan)
+                return ServiceError::make(ErrorCode::FailedPrecondition, plan.message());
+            out["calibration"] = plan.value();
+        }
         if (options.contains("asBuilt")) {
             const laboratory::Study* study = lab.value().study(options["asBuilt"].get<std::string>());
             if (!study)

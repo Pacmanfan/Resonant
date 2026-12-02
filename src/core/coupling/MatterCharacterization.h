@@ -50,4 +50,17 @@ nlohmann::json specimenAssessment(const laboratory::Study& study, const Project&
 // no deviation names a dimension of the architecture.
 Result<nlohmann::json> asBuiltPlan(const matter::Architecture& architecture, const laboratory::Study& study);
 
+// A kept calibration of an architecture's parameters (the laboratory models matter.stack-metric
+// and matter.cell-property) as the plan of a calibrated revision (REQ-CHAT-20261128-109,
+// RES-FAM-053). Each identified parameter becomes the value with provenance "calibrated", its
+// standard error as uncertainty and the calibration as source. A parameter that is not
+// identified is NOT applied - it keeps the source's value - and is listed with the reason;
+// "acceptPoorlyIdentified": true applies the poorly identified ones, marked as such.
+// `validations` are the validation records of this calibration: they are evidence of the
+// revision, kept apart from the calibration data. Without one the plan says that the revision
+// is calibrated and not validated.
+// {"architecture", "request", "applied", "notApplied", "validation", "warnings"}; nothing is changed.
+Result<nlohmann::json> calibratedRevisionPlan(const matter::Architecture& source, const nlohmann::json& calibration, const nlohmann::json& validations,
+                                              const nlohmann::json& options = nlohmann::json::object());
+
 }  // namespace resonant::coupling

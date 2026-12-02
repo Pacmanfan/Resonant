@@ -126,6 +126,34 @@ Deviations named `feature.<id>.<dimension>` or
 value in another unit is not converted and not applied. Deriving the revision
 accepts it; the nominal architecture stays.
 
+## Calibration and the calibrated revision (REQ-CHAT-20261128-109)
+
+Calibration, identifiability, held-out data and validation are the
+laboratory's (RES-LAB-008..010). For an architecture (RES-FAM-053):
+
+| Step | Call | Result |
+|---|---|---|
+| fit | `Calibrate` with `matter.stack-metric` or `matter.cell-property` | estimates, standard errors, identifiability per parameter |
+| keep | `AcceptCalibration` | the calibration record |
+| validate | `Validate` with other datasets | a validation record; the calibration's own datasets are refused |
+| preview | `characterization` evaluation with `calibration` | what would be revised and what would not |
+| apply | `ApplyCalibration` | a derived architecture revision; the source stays |
+
+- **What can be calibrated:** layer thicknesses, interface parameters, values
+  stated on regions, a feature's dimensions. A library material's own
+  property is calibrated as a material (`thermal.evolution-probe`), not here.
+- **Identifiability.** Two contact resistances in series cannot be told apart
+  from the total temperature drop. The estimator reports that, and such a
+  calibration is not applied. Within a kept calibration, a parameter that is
+  not identified keeps the source's value.
+- **The revision** holds each applied value with provenance `calibrated`, its
+  standard error and the calibration as source. Its history names the
+  calibration data and the validation records separately.
+- **Calibrated is not validated.** Without an independent validation the
+  preview and the result say so.
+- **Repeatability** of repeated measurements: mean, sample standard deviation,
+  standard uncertainty of the mean (`characterization` with `repeatability`).
+
 ## Accounting
 
 Each evaluated stage of a transformation pathway has a ledger checked by the
