@@ -84,8 +84,11 @@ Demo Studio infrastructure; services/ and proto/ for the automation API and MCP.
 - **Executed since stage 3:** a local policy whose law is in the catalogue
   (`distributed::coordinationLaws()`) runs in `coupling/DistributedCoordination` with its
   sensors, clock and messages (`docs/physics/DISTRIBUTED_CONTROL.md`); a learned policy stays
-  declared (no training data). **Partial:** material-state cooperation depends on fpcm
-  mechanisms, which are not executed yet (stage 4).
+  declared (no training data).
+- **Executed since stage 4:** material ports on the `piezoelectric.shunt-stiffness` mechanism,
+  through the chain command -> actual shunt -> Y_eff -> network
+  (`docs/physics/DISTRIBUTED_MATERIALS.md`). **Partial:** the other fpcm mechanisms have no
+  port model.
 - **Cannot yet be modelled with sufficient fidelity:**
   - elastic, thermal and electrical couplings between separate nodes;
   - near-field electromagnetic coupling;

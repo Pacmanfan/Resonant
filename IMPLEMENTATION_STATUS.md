@@ -908,6 +908,10 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-173..180), wi
 | Local clocks (offset, drift, jitter) and their synchronization (reference, consensus) with the stability of the correction loop (RES-DPS-016, -020) | 1 | stability is established for the linear loops the mathematics covers; elsewhere it is stated as not established |
 | Centralized, hierarchical, decentralized and hybrid coordination executed on the network operator with executable policies (hold, report, pilot, phase conjugation, phase stepping, model phase, supervise) (RES-DPS-017, -018) | 1 | quasi-static epochs: each epoch is a steady state of the operator; no learned policy executes (none has training data) |
 | Objectives measured physically: efficiency against the coherent optimum over the epochs without a pilot, control and communication energy, message flow, decisions (RES-DPS-019) | 1 | the optimum is the coherent sum at full amplitude on the true network of each epoch |
+| Material ports in the network: a lumped mass or a piston on a shunted piezoelectric strip, through the chain command -> actual shunt -> Y_eff -> network, reported link by link (RES-DPS-021) | 1 | one mechanism (piezoelectric.shunt-stiffness, linear passive shunts); the other fpcm mechanisms are not in the network |
+| Transitions by the material's law, with the network along them (RES-DPS-022) | 1 | instantaneous (quasi-static) and first-order; threshold and hysteresis laws refused (no model) |
+| Costs and limits of a material state: switching time, switching-loss bound, shunt power, voltage in the envelope, reversibility (RES-DPS-023); uncertainty through the chain (RES-DPS-024) | 1 | thermal effects, fatigue and degradation not modelled |
+| Coordinated against independently chosen material states, measured on the network (RES-DPS-025) | 1 | the joint choice is computed from the model at one place (exhaustive up to 4096 combinations); it is not executed through the coordination engine's messages |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 

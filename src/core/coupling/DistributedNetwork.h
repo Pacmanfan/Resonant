@@ -31,7 +31,9 @@
 // mechanical interfaces. coupling/DistributedFullWave.h runs the fully coupled spatial reference.
 
 #include "acoustics/Medium.h"
+#include "coupling/FpcmMechanisms.h"
 #include "distributed/DistributedSystem.h"
+#include "fpcm/FieldProgrammableMaterial.h"
 #include "foundation/Result.h"
 #include "foundation/Types.h"
 
@@ -67,6 +69,11 @@ struct NetworkOutput {
 struct NetworkOptions {
     std::vector<Vec3> fieldPoints;   // m, system frame: extra outputs (pressure)
     bool includeAttenuation = true;  // the medium's e^(-alpha r)
+    // Stage 4: the field-programmable materials the port models name (from the project's fpcm
+    // workspace, coupling::networkMaterials), and the ACTUAL shunt of each material-controlled port
+    // (node.interface; missing: open). The shunt is the material's internal state, never a gain.
+    std::map<std::string, fpcm::FieldResponsiveMaterial> materials;
+    std::map<std::string, FpcmShunt> shunts;
 };
 
 // An aperture or a mechanical coordinate of the solved network.
@@ -87,6 +94,13 @@ struct PortState {
     double injected = 0.0;   // W, by its actuators
     double radiated = 0.0;   // W, into the medium
     double absorbed = 0.0;   // W, by its device (acoustic) or its own damper (mechanical)
+    // Material-controlled ports (stage 4): the chain's last two links at this frequency.
+    std::string material, shunt;   // the fpcm material and its actual shunt
+    Complex modulus{0.0, 0.0};     // Pa, Y_eff of the layer (the constitutive response)
+    double layerStiffness = 0.0;   // N/m, Re(Y_eff) w t / L
+    double lossFactor = 0.0;       // Im / Re of the layer's modulus
+    double shuntPower = 0.0;       // W, taken by the shunt (the layer's loss, delivered to the circuit)
+    double layerVoltage = 0.0;     // V, amplitude across the electrodes
 };
 
 // One coupling as the solve used it.

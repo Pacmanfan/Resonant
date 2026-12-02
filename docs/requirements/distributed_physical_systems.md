@@ -1,14 +1,15 @@
 # Distributed physical systems (RES-DPS)
 
-**Owner of:** `RES-DPS-001..020`
+**Owner of:** `RES-DPS-001..025`
 
 **Requests:** REQ-CHAT-20261128-173 (Prompt 38, distributed physical intelligence and
 cooperative wave systems: the audit, the architecture and the network foundation),
 REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator),
-REQ-CHAT-20261128-175 (stage 3: sensing, messages, clocks and coordination). The stages
-REQ-CHAT-20261128-176..180 extend this requirement file.
-**Decisions:** ADR-000281, ADR-000283, ADR-000286. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
-**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3).
+REQ-CHAT-20261128-175 (stage 3: sensing, messages, clocks and coordination),
+REQ-CHAT-20261128-176 (stage 4: cooperative field-programmable materials). The stages
+REQ-CHAT-20261128-177..180 extend this requirement file.
+**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3), `docs/physics/DISTRIBUTED_MATERIALS.md` (stage 4).
 
 **Builds on:** `acoustics.md` (free-field propagation and the transfer matrix between point
 sets), `adaptive_systems.md` (state models, estimators, sensors, actuators, closed loops,
@@ -395,3 +396,71 @@ stability statement. The scope of each result says what it covers.
 
 **Verification (RES-DPS-014..020):** `tests/core/test_distributed_control.cpp`
 (`DistributedControl`).
+
+
+## Stage 4: cooperative field-programmable materials (REQ-CHAT-20261128-176, ADR-000288)
+
+### RES-DPS-021 — Material ports and the explicit chain
+
+- A port model may need a **field-programmable material** (`PortModelSpec::material`, the fpcm
+  mechanism its material must have). Two do: `mechanical.piezo-shunted` (a lumped coordinate
+  beside a piezoelectric strip in the 31 mode) and `acoustic.piezo-membrane` (a piston on such
+  a strip).
+- A port names its material (`PortModel::material`). Validation refuses a material port
+  without a material and a material on a port model that takes none. The material is the
+  project's (`fpcm` workspace, `coupling::networkMaterials`); an unknown one is an unresolved
+  reference.
+- The network acts only through the chain **control input -> material state (the actual
+  shunt) -> constitutive response (Y_eff from `coupling::evaluateMechanism`) -> network
+  response (the network operator)**. A command is never mapped onto a field or a gain.
+- `coupling::materialChain` reports the four links with their values and units.
+- A material port reports its modulus, layer stiffness, loss factor, the shunt's power and the
+  layer's voltage. The power balance of the network closes with them.
+
+### RES-DPS-022 — Transitions take their time
+
+- The actual shunt follows the command by the material's transition law
+  (`coupling::actualShunt`): *instantaneous* (labelled quasi-static) or *first-order* (the
+  conductance and capacitance relax with tau; the switching time is tau ln 100).
+- Threshold and hysteresis laws are refused: no switching mechanism with such a law has a
+  model.
+- `coupling::switchingHistory` solves the network along a transition.
+
+### RES-DPS-023 — Costs and limits come with every state
+
+A chain carries:
+
+- the switching time;
+- the bound 1/2 C^S V^2 of the switching loss;
+- the shunt's power (the control energy, delivered to its circuit);
+- the layer's voltage classified in the material's operating envelope, with a warning outside
+  the validated range;
+- the reversibility of the law.
+
+Thermal effects, fatigue and degradation are not modelled, and every chain states it.
+
+### RES-DPS-024 — Uncertainty through the whole chain
+
+`coupling::objectiveSpread` samples the material parameters that state an uncertainty and
+solves the network for each sample. It reports the nominal value, mean, standard deviation and
+the 95 % interval of the objective. Without a stated uncertainty there is nothing to propagate,
+and it is refused.
+
+### RES-DPS-025 — Coordinated against independent material states
+
+`coupling::compareMaterialCoordination` answers the stage's principal question on the
+network:
+
+- **independent:** each node takes the candidate state best for its own shunt's power, without
+  knowing the others' choices, and all apply together;
+- **cooperative:** the joint state best for a network objective (an output's magnitude, the
+  shunts' total power, or the devices' absorbed power), exhaustive up to 4096 combinations,
+  otherwise coordinate ascent labelled as not guaranteed;
+- both measured with the same objective on the same network, the improvement signed in the
+  objective's sense, and the cooperative state of every port reported as a full chain.
+
+The cooperative choice is computed from the model at one place; executing it through the
+coordination engine's messages is not part of this stage.
+
+**Verification (RES-DPS-021..025):** `tests/core/test_distributed_materials.cpp`
+(`DistributedMaterials`), the registry of `tests/core/test_reference_results.cpp`.
