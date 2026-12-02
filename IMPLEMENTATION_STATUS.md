@@ -928,6 +928,11 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-173..180), wi
 | Transitions by the material's law, with the network along them (RES-DPS-022) | 1 | instantaneous (quasi-static) and first-order; threshold and hysteresis laws refused (no model) |
 | Costs and limits of a material state: switching time, switching-loss bound, shunt power, voltage in the envelope, reversibility (RES-DPS-023); uncertainty through the chain (RES-DPS-024) | 1 | thermal effects, fatigue and degradation not modelled |
 | Coordinated against independently chosen material states, measured on the network (RES-DPS-025) | 1 | the joint choice is computed from the model at one place (exhaustive up to 4096 combinations); it is not executed through the coordination engine's messages |
+| Faults as models in a coordination run (sensor, actuator, node shutdown, communication loss, delay, stale information, reduced authority, controller instability, coupling degradation, material failure) with detection, isolation, fallback, reconfiguration and recovery (RES-DPS-026, -027) | 1 | detection by a central controller from health reports only; decentralized nodes do not supervise each other; recovery stability only for the linear loops |
+| Node criticality and compensation recalculated on the network operator (RES-DPS-028) | 1 | phase-aligned focusing as the objective; simulated fault tolerance, not verified reliability |
+| Independent, centralized and decentralized optimization compared against the closed-form optimum (RES-DPS-029) | 1 | focusing only; no hierarchical optimization, decomposition, robust optimization or reconfiguration planning; the adapter is not in the Optimization Studio |
+| Emergence assessed against isolated nodes (RES-DPS-030) | 1 | an assessment of a stated claim; the isolated prediction exists for focusing (the incoherent sum) |
+| The network ledger in the accounting framework: transfers once, losses, radiation out, control overhead, net useful energy and an efficiency that includes it (RES-DPS-031) | 1 | quasi-static (no storage between epochs); regenerative actuation not modelled |
 
 ## The Living Wave Engine (Prompt 39) — `docs/requirements/living_wave_engine.md`, `docs/demos/LIVING_WAVE_ENGINE.md`
 

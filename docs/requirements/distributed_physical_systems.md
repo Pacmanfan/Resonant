@@ -1,15 +1,16 @@
 # Distributed physical systems (RES-DPS)
 
-**Owner of:** `RES-DPS-001..025`
+**Owner of:** `RES-DPS-001..031`
 
 **Requests:** REQ-CHAT-20261128-173 (Prompt 38, distributed physical intelligence and
 cooperative wave systems: the audit, the architecture and the network foundation),
 REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator),
 REQ-CHAT-20261128-175 (stage 3: sensing, messages, clocks and coordination),
-REQ-CHAT-20261128-176 (stage 4: cooperative field-programmable materials). The stages
-REQ-CHAT-20261128-177..180 extend this requirement file.
-**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
-**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3), `docs/physics/DISTRIBUTED_MATERIALS.md` (stage 4).
+REQ-CHAT-20261128-176 (stage 4: cooperative field-programmable materials),
+REQ-CHAT-20261128-177 (stage 5: resilience, distributed optimization and network energy). The
+stages REQ-CHAT-20261128-178..180 extend this requirement file.
+**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288, ADR-000289. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+**Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3), `docs/physics/DISTRIBUTED_MATERIALS.md` (stage 4), `docs/physics/DISTRIBUTED_RESILIENCE.md` (stage 5).
 
 **Builds on:** `acoustics.md` (free-field propagation and the transfer matrix between point
 sets), `adaptive_systems.md` (state models, estimators, sensors, actuators, closed loops,
@@ -464,3 +465,96 @@ coordination engine's messages is not part of this stage.
 
 **Verification (RES-DPS-021..025):** `tests/core/test_distributed_materials.cpp`
 (`DistributedMaterials`), the registry of `tests/core/test_reference_results.cpp`.
+
+
+## Stage 5: resilience, distributed optimization and network energy (REQ-CHAT-20261128-177, ADR-000289)
+
+### RES-DPS-026 — Faults are models in a run
+
+A coordination run takes faults, each over a time interval (`CoordinationOptions::faults`):
+
+- sensor failure, actuator failure, node shutdown (with its restart);
+- communication loss, delayed information, stale measurements (flagged by the receiver's age
+  check);
+- reduced actuator authority;
+- controller instability (a synchronization gain past its bound);
+- coupling degradation (the coupling is gone from the physics and the network is solved
+  again);
+- material failure (a shunt sticking open).
+
+An unknown fault is refused. The run logs when each fault begins and ends. Its effect is what
+the models give: the test checks the field against the closed-form sums.
+
+### RES-DPS-027 — Detection, isolation, fallback, reconfiguration and recovery
+
+- A central controller detects a node from its missing health reports and isolates it. A node
+  failure and a link failure are not told apart, and the diagnosis says so.
+- Phase stepping reconfigures around the isolated node; supervision commands it to its
+  fallback; a node reporting a failed sensor is switched to its fallback when the objective
+  degrades.
+- A node heard again is reintegrated.
+- Every detection records its latency after the injected fault.
+- Decentralized nodes do not supervise each other.
+- Stability during recovery is stated only where ADR-000286's loop analysis covers it.
+
+### RES-DPS-028 — Criticality is recalculated, never a node removed from a graph
+
+`coupling::analyzeResilience` answers, for every driven node:
+
+- whether the objective survives its failure;
+- the performance lost;
+- whether the others can compensate within their declared authority;
+- the additional control power;
+- whether the synchronization graph stays connected.
+
+The failed node stays in the field as a rigid body, and the network operator is solved again.
+The report states that this is simulated fault tolerance under the stated models, not verified
+physical reliability.
+
+### RES-DPS-029 — Distributed optimization is compared, not presumed better
+
+`coupling::compareOptimization` compares independent, centralized (the existing optimization
+engine through the `DistributedEvaluator` adapter) and decentralized (simultaneous
+perturbation from broadcast measurements) choices on cooperative focusing, against the
+closed-form optimum. It measures:
+
+- objective quality, convergence, evaluations, messages, time and control power;
+- the spread over random starts;
+- the loss under clock uncertainty;
+- a node failing half-way;
+- the Pareto points of a weighted trade-off.
+
+A decentralized result that is slower, less accurate or short of 90 % of the optimum is
+reported as such. Hierarchical optimization, objective decomposition, robust optimization and
+reconfiguration planning are not implemented, and the documents say so.
+
+### RES-DPS-030 — Emergence is assessed against isolated nodes, not claimed
+
+A claim (`coupling::EmergenceClaim`) states its local rules, physical coupling, communication
+assumptions, initial conditions and reproducible test; without them it is not assessed.
+
+`coupling::assessEmergence` compares the collective result with the prediction from isolated
+nodes (for focusing, `isolatedFocusPrediction`: the incoherent sum). It calls a result
+emergent only in the request's sense: it cannot be understood from the isolated nodes.
+
+### RES-DPS-031 — Network energy accounting
+
+`coupling::networkLedger` books a solved network in the accounting framework:
+
+- nodes, the medium and the far field as entities;
+- each transfer between nodes as one exchange;
+- devices, dampers, couplings and shunt circuits as sinks;
+- coordination as its own supply and sink, outside the physical balance.
+
+`coupling::energyStatement` and `runEnergyStatement` report:
+
+- entering, gross useful, control overhead, net useful, losses, radiated beyond the boundary,
+  transferred between nodes (once), stored change and residual;
+- the balance check;
+- an efficiency whose denominator includes the control overhead;
+- the boundary.
+
+More useful energy bought with more control energy is not called more efficient.
+
+**Verification (RES-DPS-026..031):** `tests/core/test_distributed_resilience.cpp`
+(`DistributedResilience`).
