@@ -1,0 +1,130 @@
+{
+  "request_id": "REQ-CHAT-20261128-035",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:35:59-05:00",
+  "created_utc": "2026-11-28T16:35:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.2 Demonstration execution\n\nSupport:\n\n- Interactive execution.\n- Presenter execution.\n- Unattended execution.\n- Recording execution.\n- Deterministic replay.\n\nPreserve the existing:\n\n- Start.\n- Stop.\n- Restart.\n- Time limits.\n- Narration pauses.\n- Failure handling.\n- Manifest generation.\n- Screenshot generation.\n\n## 2.3 Execution state\n\nImplement explicit demonstration states:\n\n- Not started.\n- Initializing.\n- Ready.\n- Running.\n- Paused.\n- Waiting for presenter.\n- Recording.\n- Completed.\n- Failed.\n- Cancelled.\n\nEnsure state transitions are deterministic.\n\n## 2.4 Step execution\n\nEach demonstration step must support:\n\n- Scientific operation.\n- Visualization operation.\n- Camera operation.\n- Data selection.\n- Annotation.\n- Presentation text.\n- Wait condition.\n- Numerical verification.\n- Screenshot capture.\n- Recording marker.\n\nSteps must be independently testable.\n\n## 2.5 Failure recovery\n\nIf a step fails:\n\n- Stop dependent operations.\n- Preserve the failure context.\n- Record the failed step.\n- Preserve relevant logs.\n- Restore a safe application state.\n- Allow controlled restart.\n\nDo not silently continue after a scientifically significant operation fails.",
+  "file": "requests/inbox/2026-11-28-2-2-demonstration-execution-su-req-chat-20261128-035.md",
+  "attachments": [],
+  "context": "Step 3 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration state and execution improvements. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "dcea435ef68f9a9bcb28fb59ae38ad93dd2987977a13126aa2906def554eddce",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement explicit demonstration states:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each demonstration step must support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow controlled restart."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 4
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 10,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000187"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T19:19:34.324026+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000187",
+        "at": "2026-12-02T19:19:29.898929+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "bfef454410b6602f6c754e05165be982792f7cdbd50324bd93d570e74baa8bea",
+        "test_runs": [
+          "20261202T140913-780755",
+          "20261202T141759-864228"
+        ]
+      }
+    ]
+  }
+}

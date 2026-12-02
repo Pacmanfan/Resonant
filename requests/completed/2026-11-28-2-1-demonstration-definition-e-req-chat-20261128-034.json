@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-034",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:35:59-05:00",
+  "created_utc": "2026-11-28T16:35:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 2.1 Demonstration definition\n\nEach demonstration must describe:\n\n- Unique identifier.\n- Name.\n- Description.\n- Scientific objective.\n- Learning objectives.\n- Required physics capabilities.\n- Required datasets.\n- Initial simulation configuration.\n- Geometry.\n- Material configuration.\n- Visualization configuration.\n- Sequence of steps.\n- Camera choreography.\n- Presentation text.\n- Presenter notes.\n- Timing.\n- Expected observations.\n- Numerical verification criteria.\n- Export configuration.",
+  "file": "requests/inbox/2026-11-28-2-1-demonstration-definition-e-req-chat-20261128-034.md",
+  "attachments": [],
+  "context": "Step 2 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Expanded demonstration profile schema. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "6c396f6f985846ccd4fd0903ba55bea803afd927b7366573fcdc93a0da34b072",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: capabilities, objective, objectives",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Learning objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Required physics capabilities."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000186"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T19:18:32.352571+00:00",
+    "by": "agent-dev-20261128230635-217366",
+    "gates": [
+      {
+        "work": "WORK-000186",
+        "at": "2026-12-02T19:18:27.860543+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0a7b3fcd69bef9ae1e2c0aedb1e874fe98b89d21f1bb87d14147d22a8969623c",
+        "test_runs": [
+          "20261202T140913-780755"
+        ]
+      }
+    ]
+  }
+}
