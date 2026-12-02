@@ -946,7 +946,8 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261129-004 is stage 
 |---|---|---|
 | The audit, fidelity levels, models and stage plan (RES-VMF-001..010, ADR-000293) | 2 | a document; it adds no capability |
 | Plate modes and forced response on rectangles | 1 | the existing ACM plate element (reused, Level 1) |
-| Plates of other outlines (circle, triangle, custom), grain transport and Chladni patterns | 5 | Missing: planned (stage 2); the plate element meshes axis-aligned rectangles only |
+| Plates of any outline: discrete Kirchhoff triangle, outline meshing, supports, in-element deflection, harmonic input and dissipated power (RES-VMF-011..014) | 1 | closed forms on four outlines and a cantilever, second-order convergence; thin plates only, star-shaped outlines, the disc's edge is the inscribed polygon; the scene's plate idealization still builds rectangles |
+| Chladni patterns: grains moved by the computed deflection, the plate-grain ledger, grains as a particle dataset (RES-VMF-015..019) | 2 | Level 2 reduced-order hop-diffusion; grains line the quiet band's edges; the time scale rests on an uncalibrated horizontal ratio; no grain collisions, sliding, slope drift or air streaming; one-way (coupling error reported, flagged above 1 %); not compared with a measurement; no studio or demo yet (stages 8, 9) |
 | The singing bowl's water: surface waves, added mass, onset of nonlinearity | 5 | Missing: Resonant has no fluid dynamics; a reduced Level 2 model is planned (stage 3) |
 | Droplet ejection, wave breaking, surface fracture | 5 | Deferred (Level 3): needs a nonlinear free-surface solver; never drawn |
 | Acoustic radiation force, particle dynamics, trapping, assembly, VMA-1 | 5 | Missing: planned (stages 4, 5); the phased-array pressure and velocity fields exist (Level 1) |

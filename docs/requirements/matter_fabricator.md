@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..010`
+**Owner of:** `RES-VMF-001..019`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -126,3 +126,58 @@ The milestone is delivered in the stages of the architecture (section 9), each
 its own request with its requirements added to this file, its references, tests,
 evidence and documentation, and its limitations stated in
 `IMPLEMENTATION_STATUS.md`.
+
+### RES-VMF-011 — Plates of any outline (REQ-CHAT-20261130-009)
+The structural model carries a three-node triangular Kirchhoff plate element (the discrete Kirchhoff
+triangle) with the rectangular element's dofs, supports, eigensolver and harmonic analysis: stiffness from
+the edge-constrained quadratic slopes, translational mass from the reduced cubic, exact quadrature; it passes
+the constant-curvature patch test and carries no energy in rigid motions.
+*Verification:* `PlateTriangle.ReproducesConstantCurvatureAndRigidMotions`, `PlateOutlines.ATriangularPlateIsDrawnWithBothFacesAndItsOutline`.
+
+### RES-VMF-012 — Outlines, meshing and supports
+A plate's outline is a disc, a rectangle, a regular polygon, an equilateral triangle or a custom polygon;
+polygons must be counter-clockwise and star-shaped about their centroid, and anything else is refused with
+the reason. Edge conditions free, simply supported (deflection held) or clamped, per outline or per polygon
+edge; point supports pin or clamp the nearest node, with its distance reported. The deflection anywhere on the
+plate comes from the element's own interpolation.
+*Verification:* `PlateOutlines.OutlinesThatCannotBeMeshedAreRefusedWithTheReason`, `PlateOutlines.SupportsHoldTheirNodesAndTheSamplerInterpolatesTheDeflection`.
+
+### RES-VMF-013 — Plate modes against closed forms
+Modes of plates of several outlines agree with closed forms computed independently of the solver: Navier's
+simply supported rectangle, Lame's simply supported equilateral triangle, the clamped and the free circular
+plate's Bessel equations, the cantilever square's classical coefficient; frequencies converge at second order.
+*Verification:* `PlateOutlines.SimplySupportedSquareMatchesNavierAndTheRectangularElement`, `-SimplySupportedEquilateralTriangleMatchesLame`, `-ClampedCircleMatchesTheBesselRoots`, `-FreeCircleMatchesTheFreeEdgeEquationAndHasThreeRigidModes`, `-ACantileverSquareMatchesTheClassicalCoefficient`, `-FrequenciesConvergeUnderRefinement`.
+
+### RES-VMF-014 — Steady-state power of a harmonic response
+The mean input power of the forces, the mean dissipation of the damping (from the same dynamic stiffness the
+analysis factorizes) and the mean kinetic and strain energies of a harmonic solution are reported; input and
+dissipation agree in the steady state; modal-ratio damping, which has no matrix, is refused.
+*Verification:* `HarmonicPower.TheInputPowerEqualsTheDampingDissipation`.
+
+### RES-VMF-015 — Grains moved by the computed deflection (REQ-CHAT-20261130-010)
+Grains on a vibrating plate move by the Level 2 hop-diffusion model driven by the computed deflection: at rest
+where the peak acceleration is at most one g, otherwise a ballistic hop with the take-off speed of the plate,
+a stated horizontal ratio and a random direction; free edges lose grains (counted), a rim keeps them. The
+model's closed forms hold: the hop formulae, the free diffusivity l^2 / (4 tau), the stationary density 1/D.
+*Verification:* `ChladniGrains.NothingMovesWhereThePlateStaysBelowOneG`, `ChladniGrains.HopsFollowTheBallisticFormulaeAndDiffuseWithLSquaredOverFourTau`, `ChladniGrains.TheStationaryDensityIsInverselyProportionalToTheDiffusivity`, `ChladniGrains.TheSameSeedGivesTheSameGrainsAndFreeEdgesLoseThem`.
+
+### RES-VMF-016 — The pattern emerges on the computed nodal lines
+From a uniform layer the grains collect progressively in the nodal band of the computed deflection (|W| at most
+a stated fraction of the largest), on the computed nodal lines; the collected fraction and the fraction at rest
+are reported per frame against the band's area share; nothing places a grain on a line.
+*Verification:* `ChladniGrains.GrainsCollectProgressivelyInTheQuietBandOfAnAnalyticalMode`, `ChladniPlate.GrainsCollectOnTheComputedNodalLine`.
+
+### RES-VMF-017 — Geometry and frequency decide the pattern
+The same frequency on different outlines gives different patterns; changing the driven mode reorganizes the
+grains from the previous pattern.
+*Verification:* `ChladniPlate.TheSameFrequencyGivesDifferentPatternsOnDifferentOutlines`, `ChladniPlate.AChangeOfModeReorganizesTheGrains`.
+
+### RES-VMF-018 — The plate-grain ledger
+The input power equals the plate's dissipation; the grains' take-off power is reported against it as the
+one-way coupling error, the ledger closes only within the stated bound, and a result above it is flagged.
+*Verification:* `ChladniPlate.TheEnergyBalanceClosesAndTheOneWayCouplingErrorIsReported`.
+
+### RES-VMF-019 — Grains as data that say what they are
+The grains are a simulated particle dataset (representation "grain") with their state and local peak
+acceleration, the fidelity label and the model's assumptions; a run that cannot be computed is refused.
+*Verification:* `ChladniPlate.TheGrainsAreAParticleDatasetThatSaysWhatTheyAre`, `ChladniPlate.WhatCannotBeComputedIsRefused`.
