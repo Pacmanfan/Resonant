@@ -216,6 +216,7 @@ so they need no reference.
 | computing | `excitations.multitone` | closed-form | `ComputingExperiment.ExcitationsAreTheirFormulas` | each line's amplitude read over whole periods (REQ-CHAT-20261128-151) |
 | computing | `excitations.sweep` | closed-form | `ComputingExperiment.ExcitationsAreTheirFormulas` | 2 (f0 T + (f1 - f0) T / 2) zero crossings, silence after T (REQ-CHAT-20261128-151) |
 | computing | `excitations.noise` | closed-form | `ComputingExperiment.ExcitationsAreTheirFormulas` | the stated rms; no power outside the band (REQ-CHAT-20261128-151) |
+| computing | `encodings.material-state` | closed-form | `ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty` | the shunted layer's Y_eff = Y^E / (1 - k31^2 C^T / (C^T + C_s)) inverted by the decoder: the decoded error within the control's step (REQ-CHAT-20261128-164) |
 
 ## Gaps
 

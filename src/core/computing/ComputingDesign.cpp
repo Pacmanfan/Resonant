@@ -677,6 +677,35 @@ std::vector<std::string> jsonStrings(const json& j, const char* key)
 }
 
 // The limits a channel or an encoding support may state.
+// The limits of a material-state encoding support (RES-PHC-057): the control, its range and its
+// step in the control's unit ("@control": F for a shunt capacitance, V for a channel's voltage).
+const KindSpec& materialSupportKind()
+{
+    static const KindSpec k = [] {
+        KindSpec s;
+        s.id = "material-state limits";
+        auto add = [&](const char* name, const char* type, const char* meaning, bool required) {
+            ParameterSpec p;
+            p.name = name;
+            p.type = type;
+            p.unit = std::string(type) == "string" ? "" : "@control";
+            p.meaning = meaning;
+            p.required = required;
+            if (std::string(type) == "string" && std::string(name) == "control")
+                p.choices = {"shunt-capacitance", "electric-potential"};
+            s.parameters.push_back(p);
+        };
+        add("control", "string", "what carries the state: the shunt capacitance or a channel's voltage", true);
+        add("channel", "string", "the channel of an electric-potential control", false);
+        add("minimum", "quantity", "the lowest control the encoding uses", true);
+        add("maximum", "quantity", "the highest control the encoding uses", true);
+        add("resolution", "quantity", "the control's step (a capacitor bank's, a DAC's)", true);
+        add("levels", "list", "the controls of the symbols of a symbol alphabet", false);
+        return s;
+    }();
+    return k;
+}
+
 const KindSpec& limitsKind()
 {
     static const KindSpec k = [] {
@@ -992,6 +1021,10 @@ struct Validator {
                 issues.add(q, "unknown encoding kind '" + e.kind + "'");
             if (e.channels.empty())
                 issues.add(q, "an encoding support names the channels that carry it");
+            if (e.kind == "material-state") {
+                materialSupport(dev, e, q, out.encodings[i]);
+                continue;
+            }
             std::string quantity;
             for (const auto& ch : e.channels) {
                 const auto it = std::find_if(net.inputs.begin(), net.inputs.end(), [&](const InputChannel& c) { return c.id == ch; });
@@ -1003,6 +1036,24 @@ struct Validator {
             out.encodings[i].limits = params(limitsKind(), e.limits, q + ".limits", {{"@channel", channelUnit(quantity)}});
         }
         programmable(dev, p, out);
+    }
+
+    // A material-state encoding support (RES-PHC-057): carried by programmable elements; its
+    // limits state the control, its range and its step.
+    void materialSupport(const PhysicalComputingDevice& dev, const EncodingSupport& e, const std::string& q, EncodingSupport& out)
+    {
+        for (const auto& ch : e.channels)
+            if (std::none_of(dev.programmableElements.begin(), dev.programmableElements.end(), [&](const ProgrammableElement& x) { return x.id == ch; }))
+                issues.add(q, "'" + ch + "' is not a programmable element of the device: a material state is carried by one");
+        const std::string control = e.limits.contains("control") && e.limits["control"].is_string() ? e.limits["control"].get<std::string>() : "";
+        const std::string unit = control == "shunt-capacitance" ? "F" : control == "electric-potential" ? "V" : "";
+        if (unit.empty()) {
+            issues.add(q + ".limits", "a material-state support names its control: shunt-capacitance or electric-potential");
+            return;
+        }
+        if (control == "electric-potential" && !(e.limits.contains("channel") && e.limits["channel"].is_string()))
+            issues.add(q + ".limits", "an electric-potential control names its channel");
+        out.limits = params(materialSupportKind(), e.limits, q + ".limits", {{"@control", unit}});
     }
 
     // The material configuration (RES-PHC-054): each programmable element determines one
@@ -1196,6 +1247,24 @@ struct Validator {
             return;
         if (e.channels.empty())
             issues.add(p, "an encoding names the channels that carry it");
+        if (e.kind == "material-state") {
+            if (e.channels.size() > 1)
+                issues.add(p, "a material-state encoding is carried by one programmable element");
+            for (const auto& ch : e.channels) {
+                const bool declared = std::any_of(dev->encodings.begin(), dev->encodings.end(),
+                                                  [&](const EncodingSupport& s) { return s.kind == e.kind && contains(s.channels, ch); });
+                if (!declared)
+                    issues.add(p, "the device " + dev->identity.id + " does not declare material-state encoding on its element '" + ch + "'");
+            }
+            normalized.encodings[index].parameters = params(*k, e.parameters, p + ".parameters");
+            const std::string base = e.parameters.contains("base") && e.parameters["base"].is_string() ? e.parameters["base"].get<std::string>() : "";
+            const Configuration* b = d.configuration(base);
+            if (!b || b->device != dev->identity.id)
+                issues.add(p, "the base configuration '" + base + "' is not a configuration of " + dev->identity.id);
+            if (const InformationRepresentation* r = d.representation(e.representation); r && r->kind != "real-scalar" && r->kind != "symbols")
+                issues.add(p, "a material-state encoding carries a real scalar or a symbol, not a " + r->kind);
+            return;
+        }
         std::string quantity;
         for (const auto& ch : e.channels) {
             const InputChannel* c = inputOf(*dev, ch);

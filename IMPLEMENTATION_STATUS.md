@@ -873,6 +873,8 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-163..172), 
 | The audit of programmable physical computing and its architecture (RES-PHC-053, ADR-000294) | - | a document; it adds no capability |
 | Programmable elements on a device and material-state settings on a configuration, referring to the project's field-programmable materials and regions at their revisions; the material layer; the axial-strip geometry in the catalog (RES-PHC-054, -055) | 2 | references are checked and staleness reported; nothing computes a programmed element yet (its stage arrives with REQ-CHAT-20261128-164, -165) |
 | The physical transfer relationship H(omega; q, c) as a record with its configuration's key (RES-PHC-056) | 2 | the record only; its computation arrives with the programmed network |
+| The material stage of a cell: its commanded control, its state and its constitutive response through the field-programmable mechanisms (RES-PHC-057) | 1 | quasi-static, at material points; the linear piezoelectric shunt law checked against its closed form |
+| Material-state encoding: a value carried by a material state over a declared support, decoded through the constitutive property with its accuracy, uncertainty and resolution (RES-PHC-058, -059) | 1 | the encoding's stated readout uncertainty; the decoder inverts the stated constitutive law |
 
 ## Field-programmable constitutive materials (Prompt 36) — `docs/requirements/fpcm.md`, `docs/architecture/FPCM_ARCHITECTURE.md`
 

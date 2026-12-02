@@ -173,6 +173,8 @@ const std::vector<Reference>& registry()
     {"computing", "encodings.time", "ComputingEncoding.PulsePositionsRoundTripThroughADelayAndTheErrorRateFollowsTheFormula", "published-benchmark", "", "pulse-position symbols against the noncoherent orthogonal M-ary error rate (Proakis eq. 4.5-43), through a known delay"},
     {"computing", "encodings.spatial", "ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector", "closed-form", "", "the excited channel recovered"},
     {"computing", "encodings.multichannel", "ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector", "closed-form", "", "each component recovered through its own encoding"},
+    {"computing", "encodings.material-state", "ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty", "closed-form", "",
+     "the shunted layer's Y_eff = Y^E / (1 - k31^2 C^T / (C^T + C_s)) inverted by the decoder: the decoded error within the control's step"},
     {"computing", "decodings.amplitude", "ComputingEncoding.TheDecodedUncertaintyIsTheDeviationSeededNoiseGives", "delegates", "computing/encodings.amplitude", "the decoder of the amplitude encoding"},
     {"computing", "decodings.phase", "ComputingEncoding.PhaseEncodingRoundTripsThroughADelayAndAReferenceOffset", "delegates", "computing/encodings.phase", "the decoder of the phase encoding"},
     {"computing", "decodings.frequency-band", "ComputingEncoding.FrequencySymbolsRoundTripAndTheErrorRateFollowsTheNoncoherentFormula", "delegates", "computing/encodings.frequency", "the decoder of the frequency encoding"},

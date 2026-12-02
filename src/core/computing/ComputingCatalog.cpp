@@ -27,6 +27,7 @@ constexpr const char* kStage8 = "REQ-CHAT-20261128-150";   // RAPN-1
 constexpr const char* kStage9 = "REQ-CHAT-20261128-151";   // laboratory
 // Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172).
 constexpr const char* kP37Stage3 = "REQ-CHAT-20261128-165";  // linear processing: programmed networks
+constexpr const char* kP37Stage2 = "REQ-CHAT-20261128-164";  // material-state encoding
 
 ParameterSpec q(std::string name, std::string unit, std::string meaning, bool required = false, std::optional<double> lo = std::nullopt,
                 std::optional<double> hi = std::nullopt)
@@ -234,6 +235,21 @@ std::vector<KindSpec> encodings()
              kStage2),
         kind("multichannel", "Multi-channel encoding", "a vector carried by several channels, each with its own encoding",
              {typed("components", "object", "channel id -> encoding id")}, kStage2),
+        kind("material-state", "Material-state encoding",
+             "a value or symbol is carried by a commanded material state of a programmable element's cells (a shunt capacitance, a channel's "
+             "voltage) within the range and at the step the device declares, and read back from the constitutive property of the actual "
+             "state or from the actual control (Prompt 37)",
+             {typed("base", "string", "the configuration whose material state the encoded one modifies", true),
+              typed("mapping", "string", "the value is linear in the control, or in the constitutive property (default control)", false,
+                    {"control", "property"}),
+              typed("readout", "string", "decode from the measured property or from the actual control (default property)", false,
+                    {"property", "control"}),
+              typed("property", "string", "the constitutive property read (default mechanical.stiffness)"),
+              typed("component", "integer", "its component (stiffness: 0 the real modulus, 1 the loss factor)"),
+              q("frequency", "Hz", "where the property is evaluated (a resistive shunt depends on it)", false, 0.0),
+              q("settlingTime", "s", "the state is read this long after the command", false, 0.0),
+              q("readoutUncertainty", "1", "the relative standard uncertainty of the measured property or control", false, 0.0, 1.0)},
+             kP37Stage2, {{"carrier", "programmable element"}}),
     };
 }
 
@@ -430,6 +446,10 @@ std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSect
     implement(t[CatalogSection::Encoding], "time", kStage2, symbolRate + " with a known delay");
     implement(t[CatalogSection::Encoding], "spatial", kStage2, "round trip of the excited channel");
     implement(t[CatalogSection::Encoding], "multichannel", kStage2, "round trip of each component through its own encoding");
+    // REQ-CHAT-20261128-164: material-state encoding through the material model.
+    implement(t[CatalogSection::Encoding], "material-state", kP37Stage2,
+              "round trip decode(property(actual(encode(v)))) = v within the control's step and the settling residual; the decoded uncertainty "
+              "against the Monte Carlo spread of the material's parameters (coupling/FpcmSwitching) and the stated readout uncertainty");
     implement(t[CatalogSection::Decoding], "amplitude", kStage2, roundTrip);
     implement(t[CatalogSection::Decoding], "phase", kStage2, roundTrip);
     implement(t[CatalogSection::Decoding], "frequency-band", kStage2, symbolRate);

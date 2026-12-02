@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..056`
+**Owner of:** `RES-PHC-001..059`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259, ADR-000294
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -712,3 +712,44 @@ It is computed by a model of the device or obtained from measurements, never wri
 digital-reference record is refused, a computed one is never labelled measured, and a measured
 one names its datasets. Its JSON form (`resonant.transfer-relationship`) round-trips.
 *Verification:* `ProgrammableComputingModel.ATransferRelationshipIsComputedOrMeasuredNeverWritten`.
+
+### RES-PHC-057 — The material stage of a cell
+
+The state of one addressable cell of a programmable region in a configuration is computed from the
+configuration's material-state setting that covers it - a channel's value reaches the material's
+control input the channel drives, a shunt is taken as set, a commanded snapshot gives its channels'
+values - with the cell's geometry (its length and width in the region's frame, the region's
+thickness), the material's revision and where the state came from. Its constitutive response is
+the mechanism's (`coupling/FpcmMechanisms`) at a stated frequency; a property the mechanism does
+not give is refused with the properties it gives.
+*Verification:* `ComputingMaterialState.ACellsStateAndResponseComeFromItsConfigurationStageByStage`.
+
+### RES-PHC-058 — Material-state encoding
+
+A value of a real scalar, or a symbol, may be carried by a commanded material state of a
+programmable element's cells: the shunt capacitance of a material that takes a shunt, or a
+channel's voltage. The device declares the support on the element - the control, its range and its
+step (a capacitor bank's, a DAC's), and the levels of a symbol alphabet - and nothing outside it is
+encoded: a voltage range must lie in the material's validated range, a negative capacitance (an
+active circuit) is refused, a threshold or hysteretic transition (no switching model) is refused,
+a symbol is a declared level. The value maps linearly onto the control or onto the constitutive
+property the network sees (found by bisection, the property checked monotonic over the range), and
+the control is rounded to the step. The actual state follows the command through the material's
+transition law (a first-order drive through the cell's free capacitance; a shunt switches at once,
+labelled quasi-static); the state is read after the stated settling time.
+*Verification:* `ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty`,
+`ComputingMaterialState.SymbolsAreDeclaredLevelsAndDecodeToThemselves`,
+`ComputingMaterialState.AVoltageStateIsReadAfterItsDriveHasSettledOrDecodesWrong`,
+`ComputingMaterialState.AnEncodingIsDeclaredByTheDeviceAndRefusedWhatTheMaterialCannotCarry`.
+
+### RES-PHC-059 — The round trip, its accuracy, uncertainty and resolution
+
+The decoder (`material-state`, versioned) reads the constitutive property of the actual state, as
+measured with a stated relative standard uncertainty, or the actual control, and inverts the
+mapping. The round trip reports for every value the mapped, quantized and actual control, the
+property, the decoded value and its error (the step's and the settling residual's), and the
+standard uncertainty of the decoded value from the material's parameter uncertainties (Monte Carlo
+through the mechanism, a fixed seed) and the readout's; the encoding's resolution is the number of
+levels the readout separates at a coverage factor, never more than the control's steps. The result
+is a reduced-order computation that states what it omits.
+*Verification:* `ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty`.
