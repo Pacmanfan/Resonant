@@ -1,5 +1,7 @@
 #include "coupling/WorkflowActions.h"
 
+#include "coupling/EngineeredStructureWorkflows.h"
+
 #include "coupling/ComputingActions.h"
 
 #include "acoustics/Components.h"
@@ -880,6 +882,7 @@ void registerWorkflowActions(automation::ActionRegistry& registry)
                          return Result<json>::failure(st.message());
                      return json{{"path", path.string()}};
                  });
+    registerEngineeredStructureActions(registry);
     registry.add({"workflow.check", "workflow", "Fail unless a value lies in a range (guards a workflow's assumptions)",
                   {{"value", "a number, usually ${steps...}"}, {"min", ""}, {"max", ""}, {"message", ""}}, {"value"}},
                  [](ActionContext&, const json& p) -> Result<json> {

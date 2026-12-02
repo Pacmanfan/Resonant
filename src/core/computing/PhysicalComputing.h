@@ -7,17 +7,21 @@
 // of the network into a model of an existing solver. Nothing here computes a physical
 // response.
 //
-// The ten layers of the architecture and where each lives:
+// The layers of the architecture and where each lives (Prompt 37 adds the material
+// configuration, REQ-CHAT-20261128-163, RES-PHC-054):
 //   1 information representation      InformationRepresentation
 //   2 computational operation         ComputationalOperation, OperationSequence, ComputingTask
 //   3 physical network architecture   PhysicalNetwork, ComputationalNode, PhysicalCoupling, channels
+//   3b material configuration         ProgrammableElement (of a device), MaterialStateSetting (of a
+//                                     configuration): references to field-programmable materials
 //   4 physical model and simulation   PhysicalComputingDevice::backend (coupling/ computes it)
 //   5 excitation and input encoding   InformationEncoding, ExcitationProtocol
 //   6 wave propagation, interaction   the backend's solver (never this module)
 //   7 readout and output decoding     Readout, Sensor
 //   8 calibration and error           CalibrationProfile, NoiseModel, UncertaintyModel
 //   9 digital reference               DigitalReference
-//  10 comparative evaluation          BenchmarkDefinition, ValidationRecord, ComputationRecord
+//  10 comparative evaluation          BenchmarkDefinition, ValidationRecord, ComputationRecord,
+//                                    TransferRelationship (a computed or measured H(omega; q, c))
 //
 // Every object has an id; quantities carry their unit (Quantity); the design, its devices and
 // its configurations have a revision and a content key (the SHA-256 of their canonical JSON
@@ -27,6 +31,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <complex>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -63,6 +69,7 @@ enum class Layer {
     Representation,
     Operation,
     Network,
+    Material,
     Model,
     Encoding,
     Propagation,
@@ -222,6 +229,47 @@ struct EncodingSupport {
     friend bool operator==(const EncodingSupport&, const EncodingSupport&) = default;
 };
 
+// --- 3b: the material configuration (Prompt 37, REQ-CHAT-20261128-163, RES-PHC-054) ---------
+
+// A programmable element: one parameter of a node or a coupling of the device's network bound to
+// addressable cells of a programmable region of the project's field-programmable materials (the
+// fpcm workspace), through the geometry that turns the cells' constitutive response into the
+// parameter (a programmable-geometry kind of the catalog). The material is referenced, never
+// copied: the element records the revision of the region's material it was bound to, and a
+// changed material makes it stale. In every configuration the parameter is computed from the
+// configuration's material state (coupling/, REQ-CHAT-20261128-165); no configuration sets it.
+struct ProgrammableElement {
+    std::string id, name;
+    std::string target;               // a node or coupling id of the device's network
+    std::string parameter;            // the parameter of the target's kind it determines
+    std::string region;               // a programmable region id of the fpcm workspace
+    std::vector<int> cells;           // the region's addressable cells it is made of (row-major; empty = all)
+    std::string geometry;             // a programmable-geometry kind of the catalog
+    nlohmann::json geometryParameters = nlohmann::json::object();
+    std::string materialRevision;     // the revision of the region's material it was bound to
+    friend bool operator==(const ProgrammableElement&, const ProgrammableElement&) = default;
+};
+
+// The material state a configuration commands in (some cells of) a programmable region: the
+// values of the region's control channels in their inputs' units and, for a mechanism that takes
+// one, the shunt across the cells' electrodes - or a commanded state snapshot of the workspace.
+struct MaterialShunt {
+    std::string kind = "open";        // open, short, capacitance, resistance, resistance-capacitance (in parallel)
+    double capacitance = 0.0;         // F
+    double resistance = 0.0;          // ohm
+    friend bool operator==(const MaterialShunt&, const MaterialShunt&) = default;
+};
+struct MaterialStateSetting {
+    std::string region;
+    std::vector<int> cells;                  // empty = every cell of the region
+    std::map<std::string, double> controls;  // control channel id -> value in its input's unit
+    std::optional<MaterialShunt> shunt;
+    std::string snapshot;                    // a commanded state snapshot id (instead of controls and shunt)
+    std::string materialRevision;            // the material revision it was set for
+    friend bool operator==(const MaterialStateSetting&, const MaterialStateSetting&) = default;
+};
+const std::vector<std::string>& shuntKinds();
+
 struct PhysicalComputingDevice {
     Identity identity;
     std::string name, description;
@@ -229,6 +277,7 @@ struct PhysicalComputingDevice {
     std::string modelFidelity;            // metastructure::Fidelity of the backend's model
     PhysicalNetwork network;
     std::vector<EncodingSupport> encodings;
+    std::vector<ProgrammableElement> programmableElements;  // the material configuration (RES-PHC-054)
     std::vector<std::string> limitations;  // stated, not hidden
     Provenance provenance;
     friend bool operator==(const PhysicalComputingDevice&, const PhysicalComputingDevice&) = default;
@@ -244,6 +293,7 @@ struct Configuration {
     nlohmann::json couplingParameters = nlohmann::json::object();  // coupling id -> {parameter: value}
     std::vector<std::string> disabledCouplings;
     std::vector<std::string> activeInputs, activeOutputs;          // empty = all
+    std::vector<MaterialStateSetting> materialStates;              // the material-state configuration (RES-PHC-054)
     Provenance provenance;
     friend bool operator==(const Configuration&, const Configuration&) = default;
 };
@@ -444,5 +494,24 @@ struct ComputationRecord {
 Status validate(const ComputationRecord& record);
 nlohmann::json toJson(const ComputationRecord& record);
 Result<ComputationRecord> computationRecordFromJson(const nlohmann::json& value);
+
+// A physical transfer relationship (Prompt 37, REQ-CHAT-20261128-163, RES-PHC-056): H(omega; q, c),
+// the response at one output channel per unit excitation at one input channel of a device in one
+// configuration (whose content key covers its material state), at a list of frequencies. It is
+// computed by a backend or obtained from measurements - never written by the user - and its
+// record says which: a computed one is never labelled measured.
+inline constexpr const char* kTransferFormat = "resonant.transfer-relationship";
+struct TransferRelationship {
+    std::string device, configuration, configurationKey;
+    std::string input, output;              // channel ids
+    std::string unit;                       // output unit per input unit, e.g. "m/N", "Pa s/m^3"
+    std::vector<double> frequenciesHz;      // positive, increasing
+    std::vector<std::complex<double>> values;
+    ComputationRecord record;
+    friend bool operator==(const TransferRelationship&, const TransferRelationship&) = default;
+};
+Status validate(const TransferRelationship& relationship);
+nlohmann::json toJson(const TransferRelationship& relationship);
+Result<TransferRelationship> transferRelationshipFromJson(const nlohmann::json& value);
 
 }  // namespace resonant::computing

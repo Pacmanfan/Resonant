@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261128-089",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:05-05:00",
+  "created_utc": "2026-11-28T16:39:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART IX \u2014 METAMATERIAL DESIGN WORKSPACE\n\nIntegrate the new capability into the existing Resonant application.\n\nProvide a coherent workspace with:\n\n1. Geometry editor.\n2. Unit-cell editor.\n3. Material assignment.\n4. Periodic assembly controls.\n5. Wave source configuration.\n6. Boundary conditions.\n7. Solver configuration.\n8. Dispersion analysis.\n9. Wave propagation analysis.\n10. Effective-property analysis.\n11. Optimization.\n12. Visualization.\n13. Results and validation.\n\nDo not duplicate existing geometry, material, optimization, or visualization interfaces.\n\nReuse the existing project and revision model.\n\n## 9.1 Guided workflow\n\nProvide a guided workflow:\n\n1. Select a wave domain.\n2. Create or import geometry.\n3. Define the unit cell.\n4. Assign materials.\n5. Configure periodicity.\n6. Define excitation.\n7. Select analysis type.\n8. Run simulation.\n9. Inspect results.\n10. Evaluate energy behavior.\n11. Optimize geometry.\n12. Compare design revisions.",
+  "file": "requests/inbox/2026-11-28-part-ix-metamaterial-design-wo-req-chat-20261128-089.md",
+  "attachments": [],
+  "context": "Step 16 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Metamaterial design workspace. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "d7f89cf1b9e7e31f8f14e11f11b8e6b86a11782fed959e37813651b96ff5e9cc",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, new capability",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the new capability into the existing Resonant application."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "new capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the new capability into the existing Resonant application."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a coherent workspace with:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Do not duplicate existing geometry, material, optimization, or visualization interfaces."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse the existing project and revision model."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a guided workflow:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or import geometry."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimize",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimize geometry."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 13,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000176"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:43:23.936760+00:00",
+    "by": "agent-dev-20261128212929-b0ddb3",
+    "gates": [
+      {
+        "work": "WORK-000176",
+        "at": "2026-12-02T17:43:22.836356+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "dc78a05e1f459e7d6cd91417a667f2955481ac0e71a1a50820a038809e19216b",
+        "test_runs": [
+          "20261202T123058-42631"
+        ]
+      }
+    ]
+  }
+}

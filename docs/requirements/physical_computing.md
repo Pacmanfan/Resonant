@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..052`
+**Owner of:** `RES-PHC-001..063`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`
+**Decisions:** ADR-000259, ADR-000294
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -642,3 +642,160 @@ and `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md`; the catalog marks on
 implementation executes as implemented, and every implemented kind has a registry row with its
 reference.
 *Verification:* `ReferenceResults.*`, the documentation audits.
+
+## Prompt 37: programmable wave-field computing
+
+Prompt 37 (REQ-CHAT-20261128-163, its stages REQ-CHAT-20261128-164..172) extends this
+architecture with the field-programmable constitutive materials (`fpcm.md`, RES-FPCM): a network
+whose transfer behaviour changes through controlled local material states. It adds to this
+document; it builds no second computing, material-state, solver, optimization or visualization
+system.
+
+### RES-PHC-053 — The audit of programmable physical computing
+
+Programmable physical computing starts from an audit of the field-programmable materials (their
+data model, mechanisms catalogue, electrostatics, switching and envelope), the programmable
+structures, metamaterial cells, the coupled-resonator, acoustic, elastic and FDTD solvers,
+transfer-function analysis, nonlinear dynamics, adaptive control, the laboratory, the
+visualization engine, optimization, automation and Demo Studio, read from the sources. It is kept
+in `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`: what is reused without
+modification, what is extended, what is missing, the dependency map, and which computational
+operations the existing models represent physically and which need a new physical model. Only the
+mechanisms the catalogue marks implemented program a network; an interface mechanism is never
+approximated.
+*Verification:* `tools/check_layering.py` (the computing and fpcm modules hold no physics),
+`ProgrammableComputingModel.ADesignIsRefusedWhatItsMaterialsCannotDo` (an interface mechanism is
+refused).
+
+### RES-PHC-054 — The material configuration
+
+A device may name programmable elements: each binds one parameter of a node or coupling of its
+network (a spring's or a resonator's stiffness) to addressable cells of a programmable region of
+the project's field-programmable materials, through a programmable-geometry kind of the catalog
+that states the constitutive property it needs (axial strips: the effective in-plane modulus) and
+the parameters it can determine. A configuration states the material state of every cell of
+every element of its device - control-channel values in their inputs' units, a shunt across the
+cells' electrodes for a mechanism that takes one, or a commanded state snapshot - and nothing
+else determines those parameters: neither the device nor a configuration states a programmed
+parameter. The material state is part of the configuration's content key, so two material states
+are two reproducible configurations; the binding is part of the device's key. The material layer
+is a layer of the architecture (`layerMap`), between the network and the model. The backends do
+not compute a programmed device until the field-programmable network stage executes its geometry
+(the catalog names the stage).
+*Verification:* `ProgrammableComputingModel.TheMaterialConfigurationIsAVersionedReferenceToTheProjectsMaterials`,
+`ProgrammableComputingModel.ADesignIsRefusedWhatItsMaterialsCannotDo`,
+`ProgrammableComputingModel.NoBackendComputesAProgrammedDeviceBeforeItsStageExecutesIt`,
+`PhysicalComputingModel.TheExampleFillsEveryLayer`.
+
+### RES-PHC-055 — References to the materials, never copies
+
+A design's material configuration refers to the project's field-programmable materials by id and
+records the revision of each material it was made for; it copies none of their properties. It is
+checked against them (`checkMaterialReferences`, and by the service's validate and set-design):
+regions, cells, channels and snapshots exist; the region's material's mechanism is implemented
+and changes the property the element's geometry needs; a channel drives a control input of that
+material and an electrode of the region, within the channel's range and below the material's hard
+limit; a shunt is set only on a material that takes one; every cell of every element has a
+setting. A value outside the validated range is reported with its envelope class. A recorded
+revision that is not the material's current one is reported stale - the configuration is
+recomputed, never silently reinterpreted.
+*Verification:* `ProgrammableComputingModel.ADesignIsRefusedWhatItsMaterialsCannotDo`,
+`ProgrammableComputingModel.AChangedMaterialMakesTheMaterialConfigurationStale`,
+`ProgrammableComputingModel.TheServiceChecksADesignAgainstTheProjectsMaterials`.
+
+### RES-PHC-056 — The physical transfer relationship
+
+A transfer relationship H(omega; q, c) - the response at an output channel per unit excitation at
+an input channel of a device in one configuration, at a list of frequencies - names its
+configuration's content key (which covers the material state) and carries a computation record.
+It is computed by a model of the device or obtained from measurements, never written: a
+digital-reference record is refused, a computed one is never labelled measured, and a measured
+one names its datasets. Its JSON form (`resonant.transfer-relationship`) round-trips.
+*Verification:* `ProgrammableComputingModel.ATransferRelationshipIsComputedOrMeasuredNeverWritten`.
+
+### RES-PHC-057 — The material stage of a cell
+
+The state of one addressable cell of a programmable region in a configuration is computed from the
+configuration's material-state setting that covers it - a channel's value reaches the material's
+control input the channel drives, a shunt is taken as set, a commanded snapshot gives its channels'
+values - with the cell's geometry (its length and width in the region's frame, the region's
+thickness), the material's revision and where the state came from. Its constitutive response is
+the mechanism's (`coupling/FpcmMechanisms`) at a stated frequency; a property the mechanism does
+not give is refused with the properties it gives.
+*Verification:* `ComputingMaterialState.ACellsStateAndResponseComeFromItsConfigurationStageByStage`.
+
+### RES-PHC-058 — Material-state encoding
+
+A value of a real scalar, or a symbol, may be carried by a commanded material state of a
+programmable element's cells: the shunt capacitance of a material that takes a shunt, or a
+channel's voltage. The device declares the support on the element - the control, its range and its
+step (a capacitor bank's, a DAC's), and the levels of a symbol alphabet - and nothing outside it is
+encoded: a voltage range must lie in the material's validated range, a negative capacitance (an
+active circuit) is refused, a threshold or hysteretic transition (no switching model) is refused,
+a symbol is a declared level. The value maps linearly onto the control or onto the constitutive
+property the network sees (found by bisection, the property checked monotonic over the range), and
+the control is rounded to the step. The actual state follows the command through the material's
+transition law (a first-order drive through the cell's free capacitance; a shunt switches at once,
+labelled quasi-static); the state is read after the stated settling time.
+*Verification:* `ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty`,
+`ComputingMaterialState.SymbolsAreDeclaredLevelsAndDecodeToThemselves`,
+`ComputingMaterialState.AVoltageStateIsReadAfterItsDriveHasSettledOrDecodesWrong`,
+`ComputingMaterialState.AnEncodingIsDeclaredByTheDeviceAndRefusedWhatTheMaterialCannotCarry`.
+
+### RES-PHC-059 — The round trip, its accuracy, uncertainty and resolution
+
+The decoder (`material-state`, versioned) reads the constitutive property of the actual state, as
+measured with a stated relative standard uncertainty, or the actual control, and inverts the
+mapping. The round trip reports for every value the mapped, quantized and actual control, the
+property, the decoded value and its error (the step's and the settling residual's), and the
+standard uncertainty of the decoded value from the material's parameter uncertainties (Monte Carlo
+through the mechanism, a fixed seed) and the readout's; the encoding's resolution is the number of
+levels the readout separates at a coverage factor, never more than the control's steps. The result
+is a reduced-order computation that states what it omits.
+*Verification:* `ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty`.
+
+### RES-PHC-060 — Programmed element parameters
+
+The parameter a programmable element determines is computed from its configuration's material
+state, stage by stage: each cell's state and constitutive response (RES-PHC-057), then the
+element's geometry. Axial strips: each cell is a strip of the layer in uniaxial stress along its
+length (the 31 mode), k_i = Y_eff,i w t / L, summed over the cells with the stated passive
+stiffness; complex with a resistive shunt. The strips' first longitudinal resonance and their mass
+are reported, and a transfer above half of that resonance is refused (the quasi-static strip does
+not hold there). Every stage is in the programmed configuration's chain.
+*Verification:* `ComputingProgrammable.TheStripsStiffnessComesFromTheMaterialStateStageByStage`.
+
+### RES-PHC-061 — The programmed network and H(omega; q, c)
+
+A programmed design is resolved into the network every backend of Prompt 36 computes: each
+configuration's computed parameters in place, the elements resolved. A frequency-independent state
+(open, short or capacitive shunts, voltages) gives one network for every analysis; a resistive
+shunt's stiffness depends on the frequency, so its configuration is resolved at each frequency (the
+loss as a damper k''/omega in parallel) and has no network without one - it is left out of a
+frequency-independent resolution and said so, never computed with a substitute value. The transfer
+relationship of a programmed configuration carries the configuration's own key (its material
+state) and states the resolved network it was computed on.
+*Verification:* `ComputingProgrammable.TheProgrammedNetworkResonatesAndRespondsAsItsStiffnessSays`,
+`ComputingProgrammable.AResistiveShuntIsResolvedAtEachFrequencyAndNeverInTime`,
+`ProgrammableComputingModel.NoBackendComputesAProgrammedDeviceExceptThroughItsMaterialState`.
+
+### RES-PHC-062 — Resonator networks: the resonant piston path and arrays
+
+The Helmholtz network gains a resonant piston path (`acoustic-piston`): a rigid piston on a
+suspension in the wall between two cavities, or to the outside, moving volume like a neck with its
+mass and the fluid's on its faces, its own suspension stiffness and loss - a coupling path whose
+band moves with the suspension, which axial strips can program. Mechanical resonator networks of
+any graph - chains and two-dimensional arrays among them - are computed by the lumped network; a
+graph edge is a physical coupling only when it is one (RES-PHC-003).
+*Verification:* `ComputingProgrammable.APistonPathCouplesTwoCavitiesAsItsThreeCoordinateNetworkSays`,
+`ComputingProgrammable.ATwoDimensionalArrayHasTheModesOfItsChainsKroneckerSum`.
+
+### RES-PHC-063 — Operations on programmed devices
+
+An operation of the library runs on a programmed device through its resolved network; its result
+reports, besides the operation's own figures (the operation library of Prompt 36), the material state of the
+configuration it used - its key, the control conditions (channels, shunts, snapshots) and the
+programmed chain. An operation on a frequency-dependent state is refused with the reason: its
+transfer relationship is computed instead.
+*Verification:* `ComputingProgrammable.AnOperationOnAProgrammedDeviceReportsItsMaterialStateAndControls`,
+`ComputingProgrammable.AResistiveShuntIsResolvedAtEachFrequencyAndNeverInTime`.
