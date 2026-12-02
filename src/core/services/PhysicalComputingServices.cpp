@@ -13,6 +13,7 @@
 #include "coupling/ComputingExperiment.h"
 #include "coupling/ComputingRequests.h"
 #include "coupling/ComputingViews.h"
+#include "fpcm/FieldProgrammableMaterial.h"
 #include "project/ProjectSerializer.h"
 #include "simulation/Job.h"
 
@@ -43,7 +44,23 @@ Outcome<json> PhysicalComputingService::validate(const CallContext& c, const jso
     json issues = json::array();
     for (const auto& i : computing::validateDesign(design))
         issues.push_back({{"path", i.path}, {"message", i.message}});
-    json out = {{"valid", issues.empty()}, {"issues", issues}};
+    // The material configuration against the project's field-programmable materials (RES-PHC-055).
+    json stale = json::array(), warnings = json::array();
+    if (computing::hasMaterialConfiguration(design)) {
+        auto materials = fpcm::workspaceOf(s_.project());
+        if (!materials) {
+            issues.push_back({{"path", "devices"}, {"message", "the project's field-programmable materials cannot be read: " + materials.message()}});
+        } else {
+            const auto report = computing::checkMaterialReferences(design, materials.value());
+            for (const auto& i : report.issues)
+                issues.push_back({{"path", i.path}, {"message", i.message}});
+            for (const auto& i : report.stale)
+                stale.push_back({{"path", i.path}, {"message", i.message}});
+            for (const auto& i : report.warnings)
+                warnings.push_back({{"path", i.path}, {"message", i.message}});
+        }
+    }
+    json out = {{"valid", issues.empty()}, {"issues", issues}, {"stale", stale}, {"warnings", warnings}};
     if (!issues.empty()) {
         out["design"] = computing::toJson(design);
         return out;
@@ -146,6 +163,14 @@ Outcome<Mutation> PhysicalComputingService::setDesign(const CallContext& c, cons
         return invalid(read.message(), "design");
     if (const auto issues = computing::validateDesign(read.value()); !issues.empty())
         return invalid("the design is not valid: " + issues.front().path + ": " + issues.front().message, "design");
+    if (computing::hasMaterialConfiguration(read.value())) {
+        auto materials = fpcm::workspaceOf(s_.project());
+        if (!materials)
+            return invalid("the project's field-programmable materials cannot be read: " + materials.message(), "design");
+        const auto report = computing::checkMaterialReferences(read.value(), materials.value());
+        if (!report.ok())
+            return invalid("the design's material configuration is not valid: " + report.issues.front().path + ": " + report.issues.front().message, "design");
+    }
     const std::string id = read.value().identity.id;
     const json stored = computing::toJson(read.value());
     return change(c, "PhysicalComputingService.SetPhysicalComputingDesign", "Set physical computing design " + id, [stored, id](Project& p) -> Outcome<bool> {

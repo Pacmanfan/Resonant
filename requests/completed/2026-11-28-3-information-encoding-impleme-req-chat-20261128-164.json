@@ -1,0 +1,193 @@
+{
+  "request_id": "REQ-CHAT-20261128-164",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:23-05:00",
+  "created_utc": "2026-11-28T17:44:23+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 3. Information Encoding\n\nImplement a general information-encoding architecture for physically realizable wave and material states.\n\nStart with acoustic and mechanical/elastic-wave systems.\n\nSupport the following encoding methods where physically appropriate.\n\n## 3.1 Amplitude encoding\n\nRepresent information through wave amplitude.\n\nSupport normalization, dynamic range, signed representation where applicable, and physical amplitude constraints.\n\n## 3.2 Phase encoding\n\nRepresent information through relative phase.\n\nSupport phase references, phase stability, phase differences, and phase-sensitive readout.\n\n## 3.3 Frequency encoding\n\nRepresent information through frequencies or frequency bands.\n\nAccount for finite bandwidth, resonator selectivity, spectral overlap, and frequency resolution.\n\n## 3.4 Temporal encoding\n\nRepresent information through pulses, delays, pulse sequences, and arrival times.\n\nAccount for pulse duration, propagation delay, timing precision, and temporal overlap.\n\n## 3.5 Spatial encoding\n\nRepresent information through excitation position, sensor position, spatial modes, or distinct physical channels.\n\n## 3.6 Material-state encoding\n\nAllow information to be represented by controlled physical configurations, including:\n\n- Local material-state values.\n- Constitutive-property distributions.\n- Orientation fields.\n- Electromechanical states.\n- Programmable coupling states.\n- Reconfigurable network configurations.\n\nDo not assume every material mechanism supports arbitrary or continuous encoding.\n\nEach implementation must declare its supported encoding range and physical resolution.\n\nProvide explicit, testable encoding and decoding transformations.\n\nImplement round-trip tests with defined accuracy and uncertainty.\n\n# 9. Physical Readout and Information Recovery\n\nImplement a reusable measurement and decoding architecture.\n\nRepresent the complete readout chain:\n\nPhysical state \u2192 sensor \u2192 measurement model \u2192 sampling or digitization \u2192 calibration \u2192 decoding \u2192 computational result.\n\nSupport:\n\n- Amplitude measurement.\n- Phase measurement.\n- Frequency measurement.\n- Time-domain waveforms.\n- Multiple sensor channels.\n- Cross-channel measurements.\n- Spectral measurements.\n- Resonance identification.\n- Feature extraction.\n\nAccount for:\n\n- Sensor noise.\n- Measurement noise.\n- Quantization.\n- Bandwidth.\n- Dynamic range.\n- Phase-reference uncertainty.\n- Timing uncertainty.\n- Calibration drift.\n- Channel mismatch.\n- Sensor placement.\n- Measurement latency.\n\nRepresent measured output separately from estimated internal physical state.\n\nThe decoder must be explicit, testable, and versioned.\n\nReport output uncertainty.",
+  "file": "requests/inbox/2026-11-28-3-information-encoding-impleme-req-chat-20261128-164.md",
+  "attachments": [],
+  "context": "Stage 2 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): Information encoding and readout, including material-state encoding. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "78fdc1f86a8d5ed39df2094305d602b9acd0ea409761726c63146c4f70e0673d",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a general information-encoding architecture for physically realizable wave and material states."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support the following encoding methods where physically appropriate."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support normalization, dynamic range, signed representation where applicable, and physical amplitude constraints."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support phase references, phase stability, phase differences, and phase-sensitive readout."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow information to be represented by controlled physical configurations, including:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide explicit, testable encoding and decoding transformations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement round-trip tests with defined accuracy and uncertainty."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable measurement and decoding architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a reusable measurement and decoding architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature extraction."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Measurement latency."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 10
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 13,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000173"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:16:28.668732+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000173",
+        "at": "2026-12-02T17:16:27.438259+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "51566a9ba4bf391d290034d1695902855620ff775ae8eee5306790d0c7072989",
+        "test_runs": [
+          "20261202T121404-4104088"
+        ]
+      }
+    ]
+  }
+}

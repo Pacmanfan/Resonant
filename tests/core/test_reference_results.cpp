@@ -109,6 +109,8 @@ const std::vector<Reference>& registry()
     {"conversion", "conversion.electric-bell-spatial", "ElectricBellSpatial.TheDrivenSolutionBalancesAndAgreesWithTheReducedOrderModel", "independent-implementation", "", "the reduced-order chain at the same place in its own resonance; the beam formulas sigma = E c M / EI and p b L^4 / 8 EI; the narrow-beam and plate bounds of the first resonance; the fields against the terminal voltage and charge"},
     {"conversion", "coupling.surface-radiation.fdtd", "SurfaceRadiation.APulsatingSphereMatchesTheClosedFormInAmplitudePhaseAndPower", "closed-form", "", "the pulsating sphere j w rho a^2 U e^{-jk(r-a)}/(r(1 + jka)) and its power 2 pi a^2 rho c U^2 (ka)^2/(1 + (ka)^2); in the same file the oscillating sphere -j rho c U cos(theta) h1(kr)/h1'(ka) with its null, and the rigid wall's doubling of a pulsating hemisphere"},
     {"conversion", "conversion.hand-bell", "HandBell.TheRevolvedMeshRingsLikeAThinRing", "closed-form", "", "a thin ring's in-plane flexural modes w_n^2 = E I n^2 (n^2 - 1)^2 / (rho A R^4 (n^2 + 1)) for the revolved mesh and its eigensolver; the rigid-wall Hertz contact time 2.87 (m^2 / (R E*^2 v0))^(1/5) and the strike's energy balance (HandBell.TheClappersStrikeFollowsHertzAndItsEnergyIsAccountedFor)"},
+    {"conversion", "mechanics.plate-triangle", "PlateOutlines.ClampedCircleMatchesTheBesselRoots", "closed-form", "", "the clamped circular plate's Bessel roots J_n I_n' - I_n J_n' = 0; in the same file the free circle's free-edge equation with nu, Navier's simply supported square, Lame's simply supported equilateral triangle, the cantilever square (Leissa) and the constant-curvature patch test"},
+    {"conversion", "coupling.chladni", "ChladniGrains.TheStationaryDensityIsInverselyProportionalToTheDiffusivity", "closed-form", "", "the Ito stationary density n proportional to 1/D with D = l^2 / (4 tau) from the ballistic hop; in the same file the hop formulae, free diffusion <r^2> = 4 D t, and on a computed plate the Navier mode shape and P_in = P_d"},
     // Field-programmable materials (REQ-CHAT-20261128-154): every implemented mechanism.
     {"fpcm", "piezoelectric.induced-strain", "FpcmMechanisms.TheConversePiezoelectricStrainAndPrestressAreTheClosedForms", "closed-form", "", "the free strain S1 = d31 V / t and the fully restrained in-plane prestress -d31 E V / ((1 - nu) t) of a thin layer"},
     {"fpcm", "piezoelectric.shunt-stiffness", "FpcmMechanisms.AShuntSetsTheLayersEffectiveStiffnessAndDamping", "closed-form", "", "the open-to-short modulus ratio 1 / (1 - k31^2), the capacitive shunt between them, and the resistive loss peak k31^2 / (2 sqrt(1 - k31^2)) at omega R C^T sqrt(1 - k31^2) = 1"},
@@ -176,6 +178,8 @@ const std::vector<Reference>& registry()
     {"computing", "encodings.time", "ComputingEncoding.PulsePositionsRoundTripThroughADelayAndTheErrorRateFollowsTheFormula", "published-benchmark", "", "pulse-position symbols against the noncoherent orthogonal M-ary error rate (Proakis eq. 4.5-43), through a known delay"},
     {"computing", "encodings.spatial", "ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector", "closed-form", "", "the excited channel recovered"},
     {"computing", "encodings.multichannel", "ComputingEncoding.SpatialAndMultichannelEncodingsCarryAChannelAndAVector", "closed-form", "", "each component recovered through its own encoding"},
+    {"computing", "encodings.material-state", "ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty", "closed-form", "",
+     "the shunted layer's Y_eff = Y^E / (1 - k31^2 C^T / (C^T + C_s)) inverted by the decoder: the decoded error within the control's step"},
     {"computing", "decodings.amplitude", "ComputingEncoding.TheDecodedUncertaintyIsTheDeviationSeededNoiseGives", "delegates", "computing/encodings.amplitude", "the decoder of the amplitude encoding"},
     {"computing", "decodings.phase", "ComputingEncoding.PhaseEncodingRoundTripsThroughADelayAndAReferenceOffset", "delegates", "computing/encodings.phase", "the decoder of the phase encoding"},
     {"computing", "decodings.frequency-band", "ComputingEncoding.FrequencySymbolsRoundTripAndTheErrorRateFollowsTheNoncoherentFormula", "delegates", "computing/encodings.frequency", "the decoder of the frequency encoding"},
@@ -206,6 +210,10 @@ const std::vector<Reference>& registry()
     {"computing", "referenceMethods.analytical", "ComputingOperations.ASingleResonatorIsTheSecondOrderBandPassItsReferenceDescribes", "delegates", "computing/operations.frequency-selective-filter", "the analytical references of the operations"},
     {"computing", "referenceMethods.digital", "ComputingOperations.ANetworkConvolvesItsInputWithItsOwnImpulseResponse", "delegates", "computing/operations.convolution", "the digital references of the operations"},
     {"computing", "referenceMethods.simulated", "ComputingBackends.TheFullWaveFieldAgreesWithTheFreeFieldSuperposition", "delegates", "computing/backends.acoustic.fdtd", "the simulated outputs of the backends"},
+    {"computing", "couplings.acoustic-piston", "ComputingProgrammable.APistonPathCouplesTwoCavitiesAsItsThreeCoordinateNetworkSays", "closed-form", "",
+     "the three-coordinate network of a neck, a piston and two cavities solved directly, and the power balance with the suspension's loss"},
+    {"computing", "programmableGeometries.axial-strip", "ComputingProgrammable.TheStripsStiffnessComesFromTheMaterialStateStageByStage", "closed-form", "",
+     "k = Y_eff w t / L of the strips against Y^E (short circuit) and Y^E / (1 - k31^2) (open circuit)"},
     {"computing", "couplings.abstract", "ComputingBackends.TheMechanicalModelIsTheNetworkOfItsNodesCouplingsAndConfiguration", "closed-form", "", "an abstract edge adds nothing to the stiffness matrix"},
     {"computing", "nodes.mass-resonator", "ComputingBackends.TheMechanicalModelIsTheNetworkOfItsNodesCouplingsAndConfiguration", "delegates", "computing/backends.mechanical.lumped-network", "built by the mechanical backend"},
     {"computing", "nodes.mass", "ComputingBackends.TheMechanicalModelIsTheNetworkOfItsNodesCouplingsAndConfiguration", "delegates", "computing/backends.mechanical.lumped-network", "built by the mechanical backend"},
@@ -335,7 +343,7 @@ TEST(ReferenceResults, EverySolverAnalysisModelAndCouplingHasAnIndependentRefere
         for (const auto& k : computing::kinds(section))
             if (k.status == "implemented")
                 offered["computing"].insert(std::string(computing::toString(section)) + "." + k.id);
-    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell", "conversion.electric-bell-spatial", "coupling.surface-radiation.fdtd", "conversion.hand-bell", "conversion.energy-harvester"};
+    offered["conversion"] = {"conversion.thermoelectric", "conversion.magnetostrictive", "conversion.photovoltaic", "conversion.piezoelectric-continuum", "conversion.load-circuit", "conversion.transduction", "conversion.electric-bell", "conversion.electric-bell-spatial", "coupling.surface-radiation.fdtd", "conversion.hand-bell", "conversion.energy-harvester", "mechanics.plate-triangle", "coupling.chladni"};
 
     const std::set<std::string> tests = testsInThisBinary();
     std::map<std::string, const Reference*> byKey;

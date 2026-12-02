@@ -47,6 +47,13 @@ Non-conforming; converges for rectangular meshes, frequencies from below,
 second order. Only out-of-plane motion: in-plane forces have nothing to act on
 and are reported as lost.
 
+**Plate triangle (Kirchhoff, DKT).** Three-node discrete Kirchhoff triangle with
+the same dofs: quadratic slopes constrained to the Kirchhoff condition along the
+edges, exact three-point stiffness, translational mass from the reduced cubic;
+passes the patch test; frequencies converge at second order. Plates of any
+outline (discs, polygons) with edge conditions and point supports are built by
+`mechanics/PlateOutline`: `PLATE_OUTLINES.md` (REQ-CHAT-20261130-009, ADR-000293).
+
 **Membrane.** Bilinear 4-node element, 1 dof (`w`), stiffness `T grad N .
 grad N`, mass `rho h N N^T`. The tension `T` (N/m) is a setting, uniform and
 constant. All edges held.

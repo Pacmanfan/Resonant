@@ -1,5 +1,7 @@
 #include "mechanics/StructuralModel.h"
 
+#include "mechanics/PlateTriangle.h"
+
 #include <Eigen/Cholesky>
 #include <Eigen/LU>
 
@@ -400,6 +402,7 @@ int nodeCount(ElementKind kind)
     case ElementKind::Membrane: return 4;
     case ElementKind::Solid: return 8;
     case ElementKind::Solid20: return 20;
+    case ElementKind::PlateTriangle: return 3;
     }
     return 2;
 }
@@ -422,6 +425,7 @@ std::string_view toString(ElementKind kind)
     case ElementKind::Membrane: return "membrane (bilinear)";
     case ElementKind::Solid: return "solid (trilinear hexahedron)";
     case ElementKind::Solid20: return "solid (quadratic 20-node hexahedron)";
+    case ElementKind::PlateTriangle: return "plate (Kirchhoff, discrete Kirchhoff triangle)";
     }
     return "";
 }
@@ -430,7 +434,8 @@ int dofsPerNode(ElementKind kind)
 {
     switch (kind) {
     case ElementKind::Frame: return 6;
-    case ElementKind::Plate: return 3;
+    case ElementKind::Plate:
+    case ElementKind::PlateTriangle: return 3;
     case ElementKind::Membrane: return 1;
     case ElementKind::Solid:
     case ElementKind::Solid20: return 3;
@@ -476,6 +481,9 @@ double StructuralModel::totalMass() const
             mass += em.mass.sum() / 3.0;
             break;
         }
+        case ElementKind::PlateTriangle:
+            mass += m.density * e.thickness * std::abs(triangleSignedArea(plateTriangleCorners(*this, e)));
+            break;
         }
     }
     return mass;
@@ -488,6 +496,7 @@ Vec3 StructuralModel::dofDirection(int local) const
     case ElementKind::Solid:
     case ElementKind::Solid20: return local < 3 ? Vec3(Vec3::Unit(local)) : Vec3(Vec3::Zero());
     case ElementKind::Plate:
+    case ElementKind::PlateTriangle:
     case ElementKind::Membrane: return local == 0 ? normal : Vec3(Vec3::Zero());
     }
     return Vec3::Zero();
@@ -536,8 +545,10 @@ Status StructuralModel::validate() const
             if ((nodes[static_cast<size_t>(e.nodes[1])] - nodes[static_cast<size_t>(e.nodes[0])]).norm() <= 0.0)
                 return Status::failure("a frame element has zero length");
         }
-        if ((kind == ElementKind::Plate || kind == ElementKind::Membrane) && !(e.thickness > 0.0))
+        if ((kind == ElementKind::Plate || kind == ElementKind::PlateTriangle || kind == ElementKind::Membrane) && !(e.thickness > 0.0))
             return Status::failure("a plate or membrane element needs a positive thickness");
+        if (kind == ElementKind::PlateTriangle && !(triangleSignedArea(plateTriangleCorners(*this, e)) > 0.0))
+            return Status::failure("a triangular plate element is degenerate or not counter-clockwise about the plate normal");
         if (kind == ElementKind::Membrane && !(e.tension > 0.0))
             return Status::failure("a membrane needs a positive tension");
         if (e.constitutive >= 0) {
@@ -680,6 +691,9 @@ ElementMatrices elementMatrices(const StructuralModel& model, const Element& e)
     }
     case ElementKind::Solid20:
         hex20Matrices(elementElasticity(model, e), elementDensity(model, e), solid20Positions(model, e), out.stiffness, out.mass);
+        break;
+    case ElementKind::PlateTriangle:
+        plateTriangleMatrices(m, e.thickness, plateTriangleCorners(model, e), out.stiffness, out.mass);
         break;
     }
     return out;
@@ -870,6 +884,17 @@ ElementStress elementStress(const StructuralModel& model, const Element& e, cons
         out.description = "stress at the element centre (von Mises)";
         break;
     }
+    case ElementKind::PlateTriangle: {
+        const Eigen::Vector3d k = plateTriangleCurvature(plateTriangleCorners(model, e), 1.0 / 3.0, 1.0 / 3.0) * ue;
+        const double wxx = k(0), wyy = k(1), wxy = 0.5 * k(2);
+        const double nu = m.poissonsRatio, factor = m.youngsModulus * 0.5 * e.thickness / (1 - nu * nu);
+        const double sx = -factor * (wxx + nu * wyy), sy = -factor * (wyy + nu * wxx), txy = -factor * (1 - nu) * wxy;
+        out.available = true;
+        out.maxNormal = std::max(std::abs(sx), std::abs(sy));
+        out.vonMises = std::sqrt(sx * sx - sx * sy + sy * sy + 3 * txy * txy);
+        out.description = "bending stress at the plate surface, element centroid (plane stress, von Mises)";
+        break;
+    }
     }
     return out;
 }
@@ -882,6 +907,21 @@ Eigen::Matrix<double, 6, 24> solidStrainMatrix(const std::array<Vec3, 8>& x, dou
 Eigen::Matrix<double, 6, 6> solidElasticity(const ElasticMaterial& material)
 {
     return elasticity(material);
+}
+
+bool isPlateKind(ElementKind kind)
+{
+    return kind == ElementKind::Plate || kind == ElementKind::PlateTriangle;
+}
+
+std::array<Eigen::Vector2d, 3> plateTriangleCorners(const StructuralModel& model, const Element& element)
+{
+    std::array<Eigen::Vector2d, 3> p;
+    for (size_t q = 0; q < 3; ++q) {
+        const Vec3& x = model.nodes[static_cast<size_t>(element.nodes[q])];
+        p[q] = Eigen::Vector2d(x.dot(model.axis1), x.dot(model.axis2));
+    }
+    return p;
 }
 
 int nodesPerElement(ElementKind kind)

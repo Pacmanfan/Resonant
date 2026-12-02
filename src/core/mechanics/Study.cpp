@@ -239,7 +239,8 @@ double StructureStudy::elementsPerWavelength(double frequencyHz) const
         wavelength = 2.0 * pi * std::pow(m.youngsModulus * ratio / (m.density * omega * omega), 0.25);
         break;
     }
-    case ElementKind::Plate: {
+    case ElementKind::Plate:
+    case ElementKind::PlateTriangle: {
         const double h = model->elements.front().thickness;
         wavelength = 2.0 * pi * std::pow(m.plateBendingStiffness(h) / (m.density * h * omega * omega), 0.25);
         break;
@@ -261,7 +262,8 @@ std::string StructureStudy::waveDescription() const
         return "";
     switch (model->kind) {
     case ElementKind::Frame: return "bending wavelength of the beam";
-    case ElementKind::Plate: return "bending wavelength of the plate";
+    case ElementKind::Plate:
+    case ElementKind::PlateTriangle: return "bending wavelength of the plate";
     case ElementKind::Membrane: return "wavelength of the membrane";
     case ElementKind::Solid:
     case ElementKind::Solid20: return "shear wavelength of the solid";

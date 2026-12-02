@@ -1,0 +1,265 @@
+{
+  "request_id": "REQ-CHAT-20261128-165",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:23-05:00",
+  "created_utc": "2026-11-28T17:44:23+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 4. Interference as Physical Computation\n\nImplement interference-based operations as first-class physical computations.\n\nFor compatible linear wave systems:\n\n\\[\nu(\\mathbf r,t)=\\sum_{i=1}^{N}u_i(\\mathbf r,t)\n\\]\n\nFor harmonic representations:\n\n\\[\nU(\\mathbf r,\\omega)=\\sum_{i=1}^{N}U_i(\\mathbf r,\\omega)\n\\]\n\nCalculate resulting fields and energy from the combined physical solution.\n\nDo not simply add individual intensities when phase-dependent interference is present.\n\nSupport:\n\n- Constructive interference.\n- Destructive interference.\n- Phase-dependent combination.\n- Multi-source superposition.\n- Spatially distributed interference.\n- Cancellation.\n- Channel combination.\n- Weighted combinations where physically realizable.\n- Interference controlled by programmable material states.\n\nFor suitable linear systems, support transfer relationships:\n\n\\[\n\\mathbf y(\\omega)=\n\\mathbf H(\\omega;\\mathbf q,\\mathbf c)\n\\mathbf x(\\omega)\n\\]\n\nwhere:\n\n- \\(\\mathbf x\\) is the input.\n- \\(\\mathbf y\\) is the output.\n- \\(\\mathbf H\\) is the physical transfer relationship.\n- \\(\\mathbf q\\) represents material state.\n- \\(\\mathbf c\\) represents physical configuration and control state.\n\nThe transfer relationship must come from the physical model or measurement.\n\nDo not allow an arbitrary matrix to be presented as a physically implemented transfer operation.\n\nFor every operation, report:\n\n- Input representation.\n- Physical configuration.\n- Material state.\n- Control conditions.\n- Predicted response.\n- Simulated or measured response.\n- Output error.\n- Phase error.\n- Amplitude error.\n- Energy balance.\n- Sensitivity to perturbations.\n\n# 6. Resonator Networks and Coupled Physical Operations\n\nImplement resonator networks as reusable physical processing architectures.\n\nSupport:\n\n- Individual resonators.\n- Coupled resonator pairs.\n- Linear resonator chains.\n- Two-dimensional resonator arrays.\n- Three-dimensional networks where existing infrastructure supports them.\n- Tunable coupling.\n- Variable damping.\n- Field-controlled resonance.\n- Multiple excitation channels.\n- Multiple measurement channels.\n\nFor a mechanical network:\n\n\\[\n\\mathbf M\\ddot{\\mathbf q}\n+\n\\mathbf C\\dot{\\mathbf q}\n+\n\\mathbf K\\mathbf q\n=\n\\mathbf B\\mathbf u\n\\]\n\nSupport appropriate frequency-domain representations:\n\n\\[\n\\left(\n-\\omega^2\\mathbf M\n+j\\omega\\mathbf C\n+\\mathbf K\n\\right)\\mathbf Q\n=\n\\mathbf B\\mathbf U\n\\]\n\nReuse existing mechanical and acoustic simulation infrastructure.\n\nSupport:\n\n- Resonance identification.\n- Coupled-mode behavior.\n- Transfer functions.\n- Transient response.\n- Frequency response.\n- Cross-channel response.\n- Modal participation.\n- Energy transfer.\n- Damping and loss.\n- Sensitivity to parameter changes.\n\nAllow field-programmable material states to modify the network where the physical model supports the relationship.\n\nDo not confuse a mathematical network topology with actual physical coupling.\n\n---\n\n# 7. Physical Signal Processing Operations\n\nEstablish a reusable operation library.\n\nImplement the following operation families where physically defensible.\n\n## 7.1 Frequency-selective filtering\n\nUse actual modeled or measured transfer functions.\n\nSupport:\n\n- Passbands.\n- Stopbands.\n- Resonance frequency.\n- Bandwidth.\n- Attenuation.\n- Phase response.\n- Frequency-dependent group delay.\n\n## 7.2 Multi-band separation\n\nUse physically modeled resonators or structures to separate input frequency components.\n\n## 7.3 Signal combination and cancellation\n\nUse actual interference and coupling.\n\nAllow programmable material states to change the resulting combination.\n\n## 7.4 Correlation\n\nDefine the correlation operation mathematically.\n\nWhere a physical correlator is claimed, define its physical architecture, excitation, interaction, and measurement procedure.\n\nOtherwise, explicitly label the operation as digital analysis of physical measurements.\n\n## 7.5 Delay and phase transformation\n\nSupport propagation delay, phase shifts, and programmable phase relationships where the physical mechanism permits them.\n\n## 7.6 Convolution\n\nSupport convolution as an abstract computational operation.\n\nA physical convolution implementation must identify:\n\n- Input encoding.\n- Physical impulse response.\n- Network configuration.\n- Propagation mechanism.\n- Output measurement.\n- Decoding procedure.\n- Validity range.\n\nDo not claim a physical convolution merely because a digital routine processes a simulated output.\n\n## 7.7 Feature extraction\n\nSupport physical measurements that produce useful features:\n\n- Resonance amplitudes.\n- Peak frequencies.\n- Phase relationships.\n- Channel response ratios.\n- Decay constants.\n- Modal participation.\n- Spectral energy distributions.\n- Cross-channel response.\n\nPreserve all original physical measurements.\n\nA feature vector must never replace its source data.",
+  "file": "requests/inbox/2026-11-28-4-interference-as-physical-com-req-chat-20261128-165.md",
+  "attachments": [],
+  "context": "Stage 3 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): Linear physical processing: interference, resonator networks, the operation library. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "8d72e4040d9c268819880e2cc8f8a3b315f73b04cd235a3a47af7769241225c3",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement, first-class",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based operations as first-class physical computations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "first-class",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement interference-based operations as first-class physical computations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not simply add individual intensities when phase-dependent interference is present."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not allow an arbitrary matrix to be presented as a physically implemented transfer operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement resonator networks as reusable physical processing architectures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement resonator networks as reusable physical processing architectures."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate frequency-domain representations:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing mechanical and acoustic simulation infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow field-programmable material states to modify the network where the physical model supports the relationship."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish a reusable operation library."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement the following operation families where physically defensible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow programmable material states to change the resulting combination."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support propagation delay, phase shifts, and programmable phase relationships where the physical mechanism permits them."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support convolution as an abstract computational operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support physical measurements that produce useful features:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "features",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support physical measurements that produce useful features:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A feature vector must never replace its source data."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 19
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 22,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000174"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T17:17:08.604517+00:00",
+    "by": "agent-dev-20261128212947-2eb3fe",
+    "gates": [
+      {
+        "work": "WORK-000174",
+        "at": "2026-12-02T17:17:07.172164+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "398560ded87e257213c2a92364f283df848840cd5eccfc125f9f009850fcabd3",
+        "test_runs": [
+          "20261202T121430-4109656"
+        ]
+      }
+    ]
+  }
+}

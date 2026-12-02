@@ -244,6 +244,9 @@ Result<NonlinearModel> buildNonlinearModel(const computing::PhysicalComputingDes
     const computing::PhysicalComputingDevice* d = design.device(c->device);
     if (d->backend != "mechanical.nonlinear-network")
         return R::failure("the device " + d->identity.id + " is modelled by " + d->backend + ", not by the nonlinear network");
+    if (!d->programmableElements.empty())
+        return R::failure("the device " + d->identity.id + " has programmable elements: their parameters are computed from each configuration's "
+                          "material state through the programmed network (coupling/ComputingProgrammable, REQ-CHAT-20261128-165)");
     std::map<std::string, int> index;
     std::vector<const computing::PhysicalCoupling*> others;
     auto net = mechanicalNetwork(*d, *c, &index, &others);

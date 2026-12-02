@@ -25,6 +25,19 @@ over the free dofs. The lowest `n` pairs (setting, default 12).
   factorize; Krylov basis of `(K - sigma M)^-1 M`, Ritz values from the
   tridiagonal matrix, basis enlarged until every requested pair converges.
   Fixed start vector: reproducible.
+* Degenerate clusters (REQ-CHAT-20261130-021). One Krylov space holds a
+  single direction of each distinct eigenvalue, so one run can miss members
+  of a cluster - rigid-body modes of a free body, the second member of each
+  pair of an axisymmetric body - while the next distinct eigenvalues fill the
+  count. After the first run converges, deflated restarts from fresh start
+  vectors, M-orthogonal to every accepted pair and on the same
+  factorization, add each eigenvalue below the largest accepted one; the
+  lowest `n` are kept and restarts continue until one finds nothing (at most
+  12). The method text states the restarts and the members they added, and
+  says so if the limit stopped them while members were still being found.
+  Cost: one more Lanczos run when nothing is missing, plus one per round of
+  added members (the factorization is reused); the free hemispheres and
+  cylinders of the tests took 1.6 to 2.1 times as long as before.
 
 Every pair carries its backward error
 `||K phi - lambda M phi|| / ((||K|| + |lambda| ||M||) ||phi||)` (below 1e-8
