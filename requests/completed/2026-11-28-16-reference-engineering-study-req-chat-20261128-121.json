@@ -1,0 +1,305 @@
+{
+  "request_id": "REQ-CHAT-20261128-121",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:59-05:00",
+  "created_utc": "2026-11-28T16:51:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 16. Reference engineering study\n\nCreate a complete, reproducible reference study named:\n\n**REH-1: Resonant Acoustic Energy Harvester \u2014 Baseline and Optimization Study**\n\nThe study must include:\n\n1. A defined acoustic environment.\n2. A documented conventional resonator.\n3. A piezoelectric transducer.\n4. A supported electrical load.\n5. A complete energy ledger.\n6. A frequency-response sweep.\n7. A material architecture comparison.\n8. A metamaterial-assisted comparison where supported.\n9. An optimization run.\n10. An uncertainty or sensitivity study.\n11. A validation-ready measurement configuration.\n12. A final engineering report.\n\nUse realistic, internally consistent parameters.\n\nIf a parameter is illustrative, say so.\n\nIf the current solver cannot support a requested physical effect, document the limitation and use a defensible lower-fidelity model rather than inventing results.\n\nThe study must be runnable from a clean application state.\n\n---\n\n# 17. Demo Studio integration\n\nCreate a flagship demonstration:\n\n**Demo O \u2014 Resonant Energy Harvester**\n\nIntegrate it into the evolved Demo Studio from Milestone 29.\n\nThe demonstration should tell a coherent scientific and engineering story.\n\nSuggested sequence:\n\n**Scene 1 \u2014 The energy source**\n\nIntroduce the incident acoustic field and define the available energy.\n\n**Scene 2 \u2014 The conventional resonator**\n\nShow how a conventional resonator responds to the incoming wave.\n\n**Scene 3 \u2014 Engineered propagation**\n\nIntroduce an acoustic metamaterial or focusing structure and show its calculated effect on the field.\n\n**Scene 4 \u2014 Architected matter**\n\nReveal the internal resonator architecture and demonstrate its effect on mechanical response.\n\n**Scene 5 \u2014 Mechanical resonance**\n\nShow the resonant mode and its response to the incident excitation.\n\n**Scene 6 \u2014 Electromechanical conversion**\n\nShow the piezoelectric transducer responding to mechanical strain and producing electrical output.\n\n**Scene 7 \u2014 The electrical load**\n\nShow voltage, current, and useful power delivered to the load.\n\n**Scene 8 \u2014 Follow the energy**\n\nDisplay the energy ledger, including losses and residual numerical imbalance.\n\n**Scene 9 \u2014 Optimization**\n\nCompare the conventional and optimized configurations.\n\n**Scene 10 \u2014 Engineering conclusion**\n\nPresent measured or simulated performance, model fidelity, operating range, and limitations.\n\nThe demonstration must use actual outputs from the application.\n\nDo not hardcode performance numbers into the presentation.\n\nUse the Demo Studio's deterministic execution, presentation timeline, visualization sequencing, and video production capabilities.\n\nInclude a complete export manifest and reproducibility information.\n\nIf actual experimental data is unavailable, clearly label the demonstration as simulation-based.\n\n---\n\n# 18. Engineering report and export\n\nProvide a reproducible engineering report containing:\n\n- Device description.\n- Geometry and material architecture.\n- Acoustic environment.\n- Mechanical model.\n- Piezoelectric model.\n- Electrical load.\n- Solver configuration.\n- Model fidelity.\n- Assumptions and exclusions.\n- Frequency-response results.\n- Electrical output.\n- Energy accounting.\n- Optimization results.\n- Sensitivity and uncertainty.\n- Design comparison.\n- Validation status.\n- Known limitations.\n\nExport relevant numerical data in appropriate formats, reusing existing export infrastructure.\n\nEvery export must identify the device revision and simulation run.\n\nThe report must distinguish between calculated results, assumptions, and experimental observations.",
+  "file": "requests/inbox/2026-11-28-16-reference-engineering-study-req-chat-20261128-121.md",
+  "attachments": [],
+  "context": "Step 8 of 9 of Prompt 33 (REQ-CHAT-20261128-114, the Resonant Energy Harvester REH-1): Reference study REH-1 and Demo O. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "a7b8b2ae5df6f42c4ca642570bdd517165bda0bd11eaea349a8c3cd2a7cfb6d3",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: study)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reference engineering study"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a complete, reproducible reference study named:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a complete, reproducible reference study named:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Baseline and Optimization Study**"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Baseline and Optimization Study**"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The study must include:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The study must include:"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A material architecture comparison."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A metamaterial-assisted comparison where supported."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "An optimization run."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "An uncertainty or sensitivity study."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "study",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The study must be runnable from a clean application state."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a flagship demonstration:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate it into the evolved Demo Studio from Milestone 29."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate it into the evolved Demo Studio from Milestone 29."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the incident acoustic field and define the available energy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce an acoustic metamaterial or focusing structure and show its calculated effect on the field."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization**"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Compare the conventional and optimized configurations."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "Compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Compare the conventional and optimized configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration must use actual outputs from the application."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use the Demo Studio's deterministic execution, presentation timeline, visualization sequencing, and video production capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a reproducible engineering report containing:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization results."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design comparison."
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "body",
+        "phrase": "comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design comparison."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 10
+      },
+      "BUG": {
+        "head": 1,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 5
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 4
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 8
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 33,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000181"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-02T19:47:02.636174+00:00",
+    "by": "agent-dev-20261128230417-d19bcd",
+    "gates": [
+      {
+        "work": "WORK-000181",
+        "at": "2026-12-02T19:46:56.257507+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1b0a742a5215e1b7d85cf398ac9e1cae823cfb80a4fc8bc494f2e6aa52f40bab",
+        "test_runs": [
+          "20261202T144038-1038552"
+        ]
+      }
+    ]
+  }
+}
