@@ -1046,7 +1046,10 @@ prepared, 4 not implemented.
 | Every view one serializable configuration (RES-VIS-081) | 1 | datasets by reference: re-running a simulation is the user's step |
 | Reproducible, or the difference said (RES-VIS-082) | 1 | |
 | Versioned and migrated; presets imported and exported (RES-VIS-083) | 1 | |
-| Demo Studio and GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-030..032) |
+| The visualization workspace and the Demo Studio's layers action (RES-VIS-084) | 1 | imports the displayed acoustic field and the latest full-wave and electromagnetic results |
+| Presentation states, transitions, deterministic screenshots (RES-VIS-085) | 1 | an unattended transition completes its camera path at once |
+| The existing demonstrations audited and preserved; foundations of the planned ones (RES-VIS-086) | 1 | the improvements are recorded (`docs/visualization/DEMOS.md`), not yet made to the recorded sequences |
+| GUI integration | 4 | the later parts of the prompt (REQ-CHAT-20261128-031..032) |
 
 ## The Resonant Energy Harvester (milestone 33) — `docs/requirements/energy_harvester.md`, `docs/architecture/ENERGY_HARVESTER_ARCHITECTURE.md`
 

@@ -7,9 +7,9 @@ and the visualization techniques, layers, presets, probes and views built on it
 
 **Requests:** REQ-CHAT-20261128-012 (the umbrella: Part I, the audit, and Part
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
-scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070), REQ-CHAT-20261128-026 (Part XIII, the layer manager; RES-VIS-071..073), REQ-CHAT-20261128-027 (Parts XIV and XV, presets and encodings; RES-VIS-074..077), REQ-CHAT-20261128-028 (Part XVI, GPU performance and rendering infrastructure; RES-VIS-078..080), REQ-CHAT-20261128-029 (Part XVII, configuration and reproducibility; RES-VIS-081..083). The prompt's further parts are
-REQ-CHAT-20261128-030..032, each extending this document.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration), ADR-000269 (the layer stack), ADR-000270 (presets and encodings), ADR-000271 (GPU performance), ADR-000272 (configurations).
+scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070), REQ-CHAT-20261128-026 (Part XIII, the layer manager; RES-VIS-071..073), REQ-CHAT-20261128-027 (Parts XIV and XV, presets and encodings; RES-VIS-074..077), REQ-CHAT-20261128-028 (Part XVI, GPU performance and rendering infrastructure; RES-VIS-078..080), REQ-CHAT-20261128-029 (Part XVII, configuration and reproducibility; RES-VIS-081..083), REQ-CHAT-20261128-030 (Part XVIII, Demo Studio integration; RES-VIS-084..086). The prompt's further parts are
+REQ-CHAT-20261128-031..032, each extending this document.
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration), ADR-000269 (the layer stack), ADR-000270 (presets and encodings), ADR-000271 (GPU performance), ADR-000272 (configurations), ADR-000273 (the workspace and the Demo Studio).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -904,3 +904,35 @@ The configuration carries its version; an older version is migrated with the
 migration recorded in the configuration, a newer one is refused; presets are
 imported and exported as `resonant.vis-preset` (RES-VIS-075).
 *Verification:* `VisualizationConfiguration.OlderDocumentsAreMigratedAndNewerOnesRefused`.
+
+
+## Demo Studio integration (Part XVIII; REQ-CHAT-20261128-030, ADR-000273)
+
+### RES-VIS-084 — Demonstrations drive the visualization workspace
+
+The application has one visualization workspace (`VisualizationWorkspace`): a dataset
+registry fed from the results it holds through the adapters, a layer stack drawn in the
+main viewport, the scene's time, probes and presentation states. The Demo Studio drives
+it through one action, `layers`: import the results, add, update, hide, move and remove
+layers, change a layer's technique (refused with the reason when it does not fit),
+apply a preset, set the time (fields animate through it), probe a position (the readings
+are the step's result) - without rebuilding the Demo Studio.
+*Verification:* `VisualizationDemo.ADemonstrationDrivesLayersProbesStatesAndDeterministicScreenshots`.
+
+### RES-VIS-085 — Presentation states, transitions and deterministic screenshots
+
+A demonstration saves and restores presentation states (layers, camera, time, probes)
+and transitions to one (the layers at once, the camera along the Living Wave Engine's
+eased camera path); a screenshot step returns the SHA-256 of the viewport's pixels, so
+the same state gives the same digest and a demonstration can check what it showed.
+*Verification:* the same test.
+
+### RES-VIS-086 — The existing demonstrations audited and preserved
+
+Demonstrations A to H run unchanged; `docs/visualization/DEMOS.md` records for each the
+techniques that would materially improve it, from results it already calculates, and
+for each planned demonstration (Electric Bell, Energy-Focusing Metamaterial, Architected
+Matter, Experimental Calibration and Validation, Energy Accounting, Resonant Pendulum)
+what the visualization already provides and which physics or results are still missing -
+none fabricated.
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`.

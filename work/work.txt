@@ -179,3 +179,4 @@ WORK-000171 | completed | Grains on a vibrating plate: Chladni patterns from the
 WORK-000176 | completed | The metamaterial design workspace: workflow actions, a guided workflow and help | completed/WORK-000176-the-metamaterial-design-workspace-workfl.md | RES-META-031 | VER-000182
 WORK-000188 | completed | The Lanczos eigensolver returns every member of a degenerate cluster | completed/WORK-000188-the-lanczos-eigensolver-returns-every-me.md | RES-MECH-006 | VER-000179
 WORK-000184 | completed | Redact machine paths from evidence run copies written before the evidence-paths fix | completed/WORK-000184-redact-machine-paths-from-evidence-run-c.md | REQ-DEVOPS-048 | VER-000180
+WORK-000191 | completed | Visualization workspace in the application and the Demo Studio's layers action (Prompt 28 Part XVIII) | completed/WORK-000191-visualization-workspace-in-the-applicati.md | RES-VIS-084, RES-VIS-085, RES-VIS-086 | VER-000184
