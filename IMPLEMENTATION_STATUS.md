@@ -863,6 +863,22 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-143..152), 
 | Demo R, Computing With Waves: twelve stages from the problem to the interpretation in the Studio and the 3D view, the full-wave field played in step with the lumped computation, a configuration change, measurement through modelled microphones, decoding, the digital reference, accuracy and uncertainty; unattended, with its artifact manifest (RES-PHC-051) | 1 | RAPN-1 is a design: nothing is measured; without a CUDA device the field is the recorded run |
 | Documentation and governance: API and MCP, fidelity and limitations, validation procedures, the catalog's implemented and specified kinds (RES-PHC-052) | - | the specified kinds (e.g. physical correlation) stay specified and are refused when run |
 
+
+## Programmable physical computing (Prompt 37) — `docs/requirements/physical_computing.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`
+
+Each row is added by the request that delivers it (REQ-CHAT-20261128-163..172), with its category (1 to 5). Prompt 37 extends Prompt 36's architecture with the field-programmable constitutive materials (Prompt 36, `fpcm.md`): element parameters computed from material states. Nothing in this section is a manufactured device: PAPN-1 is a design, and every result states how it was computed.
+
+| Capability | Category | Notes |
+|---|---|---|
+| The audit of programmable physical computing and its architecture (RES-PHC-053, ADR-000294) | - | a document; it adds no capability |
+| Programmable elements on a device and material-state settings on a configuration, referring to the project's field-programmable materials and regions at their revisions; the material layer; the axial-strip geometry in the catalog (RES-PHC-054, -055) | 2 | references are checked and staleness reported; nothing computes a programmed element yet (its stage arrives with REQ-CHAT-20261128-164, -165) |
+| The physical transfer relationship H(omega; q, c) as a record with its configuration's key (RES-PHC-056) | 2 | the record only; its computation arrives with the programmed network |
+| The material stage of a cell: its commanded control, its state and its constitutive response through the field-programmable mechanisms (RES-PHC-057) | 1 | quasi-static, at material points; the linear piezoelectric shunt law checked against its closed form |
+| Material-state encoding: a value carried by a material state over a declared support, decoded through the constitutive property with its accuracy, uncertainty and resolution (RES-PHC-058, -059) | 1 | the encoding's stated readout uncertainty; the decoder inverts the stated constitutive law |
+| Programmed element parameters: a configuration's material states computed into its elements (the strips' axial stiffness, a resistive shunt's loss at each frequency) (RES-PHC-060) | 1 | frequency-dependent configurations stay unresolved without a frequency, and say so |
+| The programmed network and its transfer H(omega; q, c); the resonant piston path between two cavities (`acoustic-piston`) with its faces' fluid mass (RES-PHC-061, -062) | 1 | lumped: a rigid piston, quasi-static strips |
+| Operations on programmed devices through the Prompt 36 pipeline, each result with its material states (RES-PHC-063) | 2 | the operations and references are Prompt 36's |
+
 ## Field-programmable constitutive materials (Prompt 36) — `docs/requirements/fpcm.md`, `docs/architecture/FPCM_ARCHITECTURE.md`
 
 Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), with its category (1 to 5). Stage 1 is the data model and the catalogue: no mechanism is implemented yet (category 3 for each).

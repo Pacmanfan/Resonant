@@ -1,0 +1,42 @@
+{
+ "work": "WORK-000172",
+ "runs": [
+  {
+   "at": "2026-12-02T17:15:42.162007+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000172",
+   "request": "2026-11-28-prompt-37-programmable-wave-fi-req-chat-20261128-163.md",
+   "request_id": "REQ-CHAT-20261128-163",
+   "request_fingerprint": "1ec66ccc7c95508144b1b9e8cca4ef548af4a92bd226803489088fea14dbf6f0",
+   "request_code_paths": [
+    "python/tests/test_physical_computing_api.py",
+    "src/core/computing/ComputingCatalog.cpp",
+    "src/core/computing/ComputingCatalog.h",
+    "src/core/computing/ComputingDesign.cpp",
+    "src/core/computing/ComputingDesign.h",
+    "src/core/computing/PhysicalComputing.cpp",
+    "src/core/computing/PhysicalComputing.h",
+    "src/core/coupling/ComputingBackends.cpp",
+    "src/core/coupling/ComputingNonlinear.cpp",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "tests/core/ProgrammableComputingFixture.h",
+    "tests/core/test_physical_computing_model.cpp",
+    "tests/core/test_programmable_computing_model.cpp"
+   ],
+   "test_runs": [
+    "20261202T115808-3918624"
+   ],
+   "evidence": [
+    "VER-000176"
+   ],
+   "head": "d42474cf9fc0fcb46ab7be8f9d15ec4ab5726cfd",
+   "agent_id": "agent-dev-20261128212947-2eb3fe",
+   "fails": [],
+   "warns": [
+    "40 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
