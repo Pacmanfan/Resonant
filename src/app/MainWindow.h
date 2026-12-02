@@ -70,6 +70,7 @@ class WorkflowsDialog;
 class DemoController;
 class WaveAnimationController;
 class VisualizationWorkspace;
+class VisualizationPanel;
 class BellPresentationController;
 class WaveAnimationPanel;
 class QDockWidget;
@@ -180,6 +181,9 @@ public:
     // The visualization workspace (REQ-CHAT-20261128-030): the layer stack over the application's results,
     // drawn in the viewport; the Demo Studio's "layers" action and the visualization dock edit it.
     VisualizationWorkspace& visualization() { return *visualization_; }
+    // The visualization dock (REQ-CHAT-20261128-031): layers, properties, probe, time, slices, camera,
+    // comparison, presets and diagnostics over the workspace (Panels > Visualization).
+    VisualizationPanel& visualizationPanel() { return *visualizationPanel_; }
     bool startElectricBell();
     PresenterOverlay& presenterOverlay();
     AnnotationOverlay& annotationOverlay() { return *annotationOverlay_; }  // a step's callouts over the window (RES-DEMO-018)
@@ -290,6 +294,8 @@ private:
     QDockWidget* waveAnimationDock_ = nullptr;
     BellPresentationController* bellPresentation_ = nullptr;
     VisualizationWorkspace* visualization_ = nullptr;
+    VisualizationPanel* visualizationPanel_ = nullptr;
+    QDockWidget* visualizationDock_ = nullptr;
     bool presenter_ = false;
     QByteArray presenterSavedState_;
     bool presenterMenuVisible_ = true;

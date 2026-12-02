@@ -52,6 +52,7 @@
 #include "PropertiesPanel.h"
 #include "SceneTreePanel.h"
 #include "ViewportWidget.h"
+#include "VisualizationPanel.h"
 #include "VisualizationWorkspace.h"
 #include "DemoController.h"
 #include "WaveAnimationController.h"
@@ -1426,6 +1427,19 @@ void MainWindow::connectVisualization()
 {
     visualization_ = new VisualizationWorkspace(this);
     visualization_->attach(ui_->viewport);
+    // The dock: hidden until asked for (Panels > Visualization), so the workspace stays as it was for
+    // existing users; a demonstration's layers show in it as soon as it is opened.
+    visualizationDock_ = new QDockWidget(QStringLiteral("Visualization"), this);
+    visualizationDock_->setObjectName(QStringLiteral("visualizationDock"));
+    visualizationPanel_ = new VisualizationPanel(visualizationDock_);
+    visualizationPanel_->setWorkspace(visualization_);
+    visualizationDock_->setWidget(visualizationPanel_);
+    addDockWidget(Qt::RightDockWidgetArea, visualizationDock_);
+    visualizationDock_->hide();
+    QAction* toggle = visualizationDock_->toggleViewAction();
+    toggle->setObjectName(QStringLiteral("actionShowVisualization"));
+    toggle->setStatusTip(QStringLiteral("Layers, colour maps, transfer functions, probes, time, slices and presets over the results shown."));
+    ui_->menuPanels->addAction(toggle);
 }
 
 // --- the animated wave experiment (the Living Wave Engine) --------------------
