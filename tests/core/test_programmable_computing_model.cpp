@@ -239,13 +239,13 @@ TEST(ProgrammableComputingModel, ATransferRelationshipIsComputedOrMeasuredNeverW
     EXPECT_TRUE(validate(measured).ok()) << validate(measured).message();
 }
 
-TEST(ProgrammableComputingModel, NoBackendComputesAProgrammedDeviceBeforeItsStageExecutesIt)
+TEST(ProgrammableComputingModel, NoBackendComputesAProgrammedDeviceExceptThroughItsMaterialState)
 {
     const fpcm::Workspace w = programmableMaterials();
     const PhysicalComputingDesign d = read(programmableDesign(w));
     const KindSpec* strip = findKind(CatalogSection::ProgrammableGeometry, "axial-strip");
     ASSERT_NE(strip, nullptr);
-    EXPECT_EQ(strip->status, "specified");
+    EXPECT_EQ(strip->status, "implemented");
     EXPECT_EQ(strip->stage, "REQ-CHAT-20261128-165");
     auto model = coupling::buildComputingModel(d, "prog-open");
     ASSERT_FALSE(model);

@@ -169,6 +169,14 @@ std::vector<KindSpec> couplings()
              {}, kStage3, {{"domain", "acoustic"}, {"physical", true}}),
         kind("abstract", "Abstract connectivity", "a relation of the graph only: no element is built from it and no wave travels along it", {}, kStage4,
              {{"domain", "any"}, {"physical", false}}),
+        kind("acoustic-piston", "Resonant piston",
+             "a rigid piston of radius a and mass m on a suspension of stiffness k (and damping c) in the wall between two cavities, or between a "
+             "cavity and the outside: it moves volume like a neck, with the acoustic inertance m / (pi a^2)^2 plus the fluid's mass on its faces "
+             "(the end corrections of an orifice of its radius), its own acoustic stiffness k / (pi a^2)^2 and the resistance c / (pi a^2)^2; a "
+             "resonant coupling path whose band moves with k (Prompt 37)",
+             {q("radius", "m", "", true, 0.0), q("mass", "kg", "the piston's", true, 0.0), q("stiffness", "N/m", "the suspension's", true, 0.0),
+              q("damping", "N s/m", "the suspension's loss", false, 0.0)},
+             kP37Stage3, {{"domain", "acoustic"}, {"physical", true}}),
         kind("polynomial-spring", "Polynomial spring",
              "a nonlinear spring f = k1 x + k2 x^2 + k3 x^3 + k5 x^5 between two coordinates or to the ground (oscillators' polynomial-stiffness element); "
              "k1 may be negative (a snap-through element: two wells when k3 > 0)",
@@ -192,7 +200,9 @@ std::vector<KindSpec> programmableGeometries()
               q("passiveStiffness", "N/m", "a passive stiffness in parallel (a frame, a substrate), stated", false, 0.0)},
              kP37Stage3,
              {{"property", "mechanical.stiffness"},
-              {"targets", json::array({{{"kind", "spring"}, {"parameter", "stiffness"}}, {{"kind", "mass-resonator"}, {"parameter", "stiffness"}}})}}),
+              {"targets", json::array({{{"kind", "spring"}, {"parameter", "stiffness"}},
+                                       {{"kind", "mass-resonator"}, {"parameter", "stiffness"}},
+                                       {{"kind", "acoustic-piston"}, {"parameter", "stiffness"}}})}}),
     };
 }
 
@@ -400,7 +410,7 @@ std::vector<KindSpec> backends()
              "by the lumped-network solver; driven by a pressure at an open mouth, read as cavity pressures",
              {}, kStage3,
              {{"domain", "acoustic"}, {"modelFidelity", metastructure::toString(metastructure::Fidelity::ReducedOrder)}, {"nodes", {"helmholtz-resonator", "acoustic-cavity"}},
-              {"couplings", {"acoustic-neck"}}, {"inputs", {"pressure"}}, {"outputs", {"pressure"}},
+              {"couplings", {"acoustic-neck", "acoustic-piston"}}, {"inputs", {"pressure"}}, {"outputs", {"pressure"}},
               {"operations", {"weighted-combination", "cancellation", "linear-transform", "frequency-selective-filter", "band-separation",
                               "feature-extraction", "phase-shift", "convolution", "correlation"}},
               {"solver", "manipulators Helmholtz elements, oscillators::transferMatrix, oscillators::integrate"}}),
@@ -446,6 +456,12 @@ std::map<CatalogSection, std::vector<KindSpec>> implemented(std::map<CatalogSect
     implement(t[CatalogSection::Encoding], "time", kStage2, symbolRate + " with a known delay");
     implement(t[CatalogSection::Encoding], "spatial", kStage2, "round trip of the excited channel");
     implement(t[CatalogSection::Encoding], "multichannel", kStage2, "round trip of each component through its own encoding");
+    // REQ-CHAT-20261128-165: programmed networks.
+    implement(t[CatalogSection::ProgrammableGeometry], "axial-strip", kP37Stage3,
+              "k = Y_eff w t / L per strip against the shunted layer's closed forms (short: Y^E, open: Y^E / (1 - k31^2)); the programmed "
+              "network's resonance against sqrt(k / m)");
+    implement(t[CatalogSection::Coupling], "acoustic-piston", kP37Stage3,
+              "a piston path between two cavities against the closed-form three-coordinate network and the power balance");
     // REQ-CHAT-20261128-164: material-state encoding through the material model.
     implement(t[CatalogSection::Encoding], "material-state", kP37Stage2,
               "round trip decode(property(actual(encode(v)))) = v within the control's step and the settling residual; the decoded uncertainty "

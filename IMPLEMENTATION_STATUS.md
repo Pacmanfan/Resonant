@@ -875,6 +875,9 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-163..172), 
 | The physical transfer relationship H(omega; q, c) as a record with its configuration's key (RES-PHC-056) | 2 | the record only; its computation arrives with the programmed network |
 | The material stage of a cell: its commanded control, its state and its constitutive response through the field-programmable mechanisms (RES-PHC-057) | 1 | quasi-static, at material points; the linear piezoelectric shunt law checked against its closed form |
 | Material-state encoding: a value carried by a material state over a declared support, decoded through the constitutive property with its accuracy, uncertainty and resolution (RES-PHC-058, -059) | 1 | the encoding's stated readout uncertainty; the decoder inverts the stated constitutive law |
+| Programmed element parameters: a configuration's material states computed into its elements (the strips' axial stiffness, a resistive shunt's loss at each frequency) (RES-PHC-060) | 1 | frequency-dependent configurations stay unresolved without a frequency, and say so |
+| The programmed network and its transfer H(omega; q, c); the resonant piston path between two cavities (`acoustic-piston`) with its faces' fluid mass (RES-PHC-061, -062) | 1 | lumped: a rigid piston, quasi-static strips |
+| Operations on programmed devices through the Prompt 36 pipeline, each result with its material states (RES-PHC-063) | 2 | the operations and references are Prompt 36's |
 
 ## Field-programmable constitutive materials (Prompt 36) — `docs/requirements/fpcm.md`, `docs/architecture/FPCM_ARCHITECTURE.md`
 

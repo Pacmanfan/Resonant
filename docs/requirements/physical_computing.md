@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..059`
+**Owner of:** `RES-PHC-001..063`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259, ADR-000294
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -753,3 +753,49 @@ through the mechanism, a fixed seed) and the readout's; the encoding's resolutio
 levels the readout separates at a coverage factor, never more than the control's steps. The result
 is a reduced-order computation that states what it omits.
 *Verification:* `ComputingMaterialState.AShuntCapacitanceCarriesAValueWithinItsStepAndItsUncertainty`.
+
+### RES-PHC-060 — Programmed element parameters
+
+The parameter a programmable element determines is computed from its configuration's material
+state, stage by stage: each cell's state and constitutive response (RES-PHC-057), then the
+element's geometry. Axial strips: each cell is a strip of the layer in uniaxial stress along its
+length (the 31 mode), k_i = Y_eff,i w t / L, summed over the cells with the stated passive
+stiffness; complex with a resistive shunt. The strips' first longitudinal resonance and their mass
+are reported, and a transfer above half of that resonance is refused (the quasi-static strip does
+not hold there). Every stage is in the programmed configuration's chain.
+*Verification:* `ComputingProgrammable.TheStripsStiffnessComesFromTheMaterialStateStageByStage`.
+
+### RES-PHC-061 — The programmed network and H(omega; q, c)
+
+A programmed design is resolved into the network every backend of Prompt 36 computes: each
+configuration's computed parameters in place, the elements resolved. A frequency-independent state
+(open, short or capacitive shunts, voltages) gives one network for every analysis; a resistive
+shunt's stiffness depends on the frequency, so its configuration is resolved at each frequency (the
+loss as a damper k''/omega in parallel) and has no network without one - it is left out of a
+frequency-independent resolution and said so, never computed with a substitute value. The transfer
+relationship of a programmed configuration carries the configuration's own key (its material
+state) and states the resolved network it was computed on.
+*Verification:* `ComputingProgrammable.TheProgrammedNetworkResonatesAndRespondsAsItsStiffnessSays`,
+`ComputingProgrammable.AResistiveShuntIsResolvedAtEachFrequencyAndNeverInTime`,
+`ProgrammableComputingModel.NoBackendComputesAProgrammedDeviceExceptThroughItsMaterialState`.
+
+### RES-PHC-062 — Resonator networks: the resonant piston path and arrays
+
+The Helmholtz network gains a resonant piston path (`acoustic-piston`): a rigid piston on a
+suspension in the wall between two cavities, or to the outside, moving volume like a neck with its
+mass and the fluid's on its faces, its own suspension stiffness and loss - a coupling path whose
+band moves with the suspension, which axial strips can program. Mechanical resonator networks of
+any graph - chains and two-dimensional arrays among them - are computed by the lumped network; a
+graph edge is a physical coupling only when it is one (RES-PHC-003).
+*Verification:* `ComputingProgrammable.APistonPathCouplesTwoCavitiesAsItsThreeCoordinateNetworkSays`,
+`ComputingProgrammable.ATwoDimensionalArrayHasTheModesOfItsChainsKroneckerSum`.
+
+### RES-PHC-063 — Operations on programmed devices
+
+An operation of the library runs on a programmed device through its resolved network; its result
+reports, besides the operation's own figures (the operation library of Prompt 36), the material state of the
+configuration it used - its key, the control conditions (channels, shunts, snapshots) and the
+programmed chain. An operation on a frequency-dependent state is refused with the reason: its
+transfer relationship is computed instead.
+*Verification:* `ComputingProgrammable.AnOperationOnAProgrammedDeviceReportsItsMaterialStateAndControls`,
+`ComputingProgrammable.AResistiveShuntIsResolvedAtEachFrequencyAndNeverInTime`.
