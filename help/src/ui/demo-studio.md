@@ -37,6 +37,17 @@ full definition (D does), the panel also shows its scientific objective, what
 you will learn, the physics it needs, its geometry and materials, the numbers
 it checks with their ranges, and its time limit when it runs unattended.
 
+Above the description is the demonstration's preview: the application as it
+looked after one step of a recorded run, with the step and the date. The
+preview, a thumbnail and a summary of that run's results are kept with the
+demonstration, each with a record of how it was made. The demonstration
+catalog lists every demonstration with its objective, duration, required
+capabilities, preview, visualization techniques, how to run it and its
+limitations; it is made from the demonstrations themselves:
+
+    resonant --run-demo demo-d-mechanical-resonance --demo-assets demos/assets
+    resonant --demo-catalog DEMO_CATALOG.md
+
 ## Running one
 
 1. Select a demonstration.

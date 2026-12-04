@@ -1,0 +1,341 @@
+{
+ "datasets": [],
+ "demonstration": "demo-v-living-wave-engine",
+ "exports": [
+  {
+   "bytes": 20254,
+   "file": "lwe-1-report.json",
+   "method": "wave-experiment.report",
+   "sha256": "05c3b3578ee904456e084e0c6402c862faf80ec77cc8f61fb0429d5068a502b5",
+   "step": "export"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "V. The Living Wave Engine",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:44:52Z",
+  "mode": "unattended",
+  "profile": "demo-v-living-wave-engine",
+  "profileVersion": "1",
+  "project": "examples/living_wave_engine/lwe-1.resonant",
+  "projectSha256": "d1a2fed2c0fdf04bdc5e4210d480898963fcf3d91b177ac476e111f6271ae171",
+  "sequence": "demo-v-living-wave-engine",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-04T12:33:52Z",
+  "status": "completed"
+ },
+ "screenshots": [
+  "lwe-1-focus.png",
+  "lwe-1-comparison.png",
+  "lwe-1-engineering.png",
+  "lwe-1-analytical.png"
+ ],
+ "steps": [
+  {
+   "action": "animate",
+   "id": "calculate",
+   "numbers": {
+    "frequencyScale": 1.0
+   },
+   "outcome": "done",
+   "text": "calculating in the background: calculating 'Engineered: graded lens': 9931196 cells, 770 time steps, on CUDA device 0, double precision"
+  },
+  {
+   "action": "animate",
+   "id": "set-up",
+   "numbers": {
+    "playbackSeconds": 16.5
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculating 'Engineered: graded lens': 90 %  (step 690 of 770)"
+  },
+  {
+   "action": "animate",
+   "id": "ready",
+   "outcome": "done",
+   "text": "calculating 'Reference: uniform sphere': 0 %  ()"
+  },
+  {
+   "action": "animate",
+   "id": "material",
+   "numbers": {
+    "simulatedTimeS": 0.0
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "establish",
+   "numbers": {
+    "playbackSeconds": 14.5,
+    "simulatedFromS": 0.0,
+    "simulatedToS": 0.0,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "open-up",
+   "numbers": {
+    "simulatedTimeS": 0.0
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "inside",
+   "numbers": {
+    "playbackSeconds": 8.5,
+    "simulatedFromS": 0.0,
+    "simulatedToS": 0.0,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "close-up",
+   "numbers": {
+    "simulatedTimeS": 0.0
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "source",
+   "numbers": {
+    "playbackSeconds": 4.0,
+    "simulatedFromS": 0.0,
+    "simulatedToS": 0.0,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "generation",
+   "numbers": {
+    "playbackSeconds": 9.0,
+    "simulatedFromS": 0.0,
+    "simulatedToS": 5.602883355988551e-05,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "approach",
+   "numbers": {
+    "playbackSeconds": 5.0,
+    "simulatedFromS": 5.602883355988551e-05,
+    "simulatedToS": 8.004119079983644e-05,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "cut-for-entry",
+   "numbers": {
+    "simulatedTimeS": 8.004119079983644e-05
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "penetration",
+   "numbers": {
+    "playbackSeconds": 17.0,
+    "simulatedFromS": 8.004119079983644e-05,
+    "simulatedToS": 0.00030051828909393135,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "close-again",
+   "numbers": {
+    "simulatedTimeS": 0.00030051828909393135
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "focusing",
+   "numbers": {
+    "playbackSeconds": 16.0,
+    "simulatedFromS": 0.00030051828909393135,
+    "simulatedToS": 0.0004147588977809706,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "wide",
+   "numbers": {
+    "playbackSeconds": 6.0,
+    "simulatedFromS": 0.0004147588977809706,
+    "simulatedToS": 0.0005602883355988551,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "peak-map",
+   "numbers": {
+    "simulatedTimeS": 0.0005602883355988551
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "peak-orbit",
+   "numbers": {
+    "playbackSeconds": 10.0,
+    "simulatedFromS": 0.0005602883355988551,
+    "simulatedToS": 0.0005602883355988551,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "compare",
+   "numbers": {
+    "simulatedTimeS": 0.0
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "comparison",
+   "numbers": {
+    "playbackSeconds": 18.0,
+    "simulatedFromS": 0.0,
+    "simulatedToS": 0.0005602883355988551,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "compare-peak",
+   "numbers": {
+    "simulatedTimeS": 0.0005602883355988551
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "comparison-peak",
+   "numbers": {
+    "playbackSeconds": 10.0,
+    "simulatedFromS": 0.0005602883355988551,
+    "simulatedToS": 0.0005602883355988551,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "engineering",
+   "numbers": {
+    "simulatedTimeS": 0.0004147588977809706
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "engineering-hold",
+   "numbers": {
+    "playbackSeconds": 7.5,
+    "simulatedFromS": 0.0004147588977809706,
+    "simulatedToS": 0.0004147588977809706,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "analytical",
+   "numbers": {
+    "simulatedTimeS": 0.0004147588977809706
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "analytical-hold",
+   "numbers": {
+    "playbackSeconds": 6.0,
+    "simulatedFromS": 0.0004147588977809706,
+    "simulatedToS": 0.0004147588977809706,
+    "tempo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated: 2 configurations"
+  },
+  {
+   "action": "animate",
+   "id": "check",
+   "numbers": {
+    "energyResidual": 0.0,
+    "engineeredPeakPa": 132.3509521484375,
+    "engineeredTargetMeanPeakPa": 86.09670736091992,
+    "referencePeakPa": 74.4448013305664,
+    "referenceTargetMeanPeakPa": 19.634492333929536
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "animate",
+   "id": "export",
+   "numbers": {
+    "bytes": 20254
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "animate",
+   "id": "final",
+   "numbers": {
+    "simulatedTimeS": 0.0004147588977809706
+   },
+   "outcome": "done"
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

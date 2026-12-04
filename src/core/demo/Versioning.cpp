@@ -2,6 +2,7 @@
 // migrations. See docs/demos/DEMO_VERSIONING.md for the procedure when a format changes.
 #include "demo/Versioning.h"
 
+#include "demo/Assets.h"
 #include "demo/Coverage.h"
 #include "demo/DemoComponents.h"
 #include "demo/Package.h"
@@ -120,7 +121,8 @@ std::string describe(std::string_view format)
     static const std::map<std::string, std::string, std::less<>> names = {
         {kProfileFormat, "demonstration profile"},   {kSequenceFormat, "demonstration sequence"}, {kTourFormat, "demonstration tour"},
         {kCameraBookmarksFormat, "camera bookmarks"}, {kPackageFormat, "demonstration package"},   {kRunFormat, "demonstration run manifest"},
-        {kComponentFormat, "demonstration component"}, {kCoverageFormat, "demonstration coverage registry"}};
+        {kComponentFormat, "demonstration component"}, {kCoverageFormat, "demonstration coverage registry"},
+        {kAssetsFormat, "demonstration asset record"}, {kResultSummaryFormat, "demonstration result summary"}};
     const auto it = names.find(format);
     return it == names.end() ? std::string(format) : it->second;
 }
@@ -164,6 +166,18 @@ const std::vector<SchemaInfo>& demonstrationSchemas()
          1,
          {{1, "2026-12-04", "REQ-CHAT-20261128-054",
            "the capabilities, each with its evidence, the demonstrations meant to show it, what prepares one, its help topic and documentation"}}},
+        {kAssetsFormat,
+         1,
+         1,
+         {{1, "2026-12-04", "REQ-CHAT-20261128-055",
+           "a demonstration's kept assets (preview, thumbnail, result summary), each with its kind, provenance, source, size and SHA-256, the "
+           "run they come from and the command that makes them again"}}},
+        {kResultSummaryFormat,
+         1,
+         1,
+         {{1, "2026-12-04", "REQ-CHAT-20261128-055",
+           "the scientific result summary of a recorded run: its identity, the verification results, the numbers its calculating steps "
+           "recorded, its exports and screenshots"}}},
     };
     return schemas;
 }

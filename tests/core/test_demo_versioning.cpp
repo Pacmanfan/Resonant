@@ -2,6 +2,7 @@
 // format has a version and a history; a version 1 profile (the real one Demonstration G had before
 // version 2, kept in tests/data/demos) is read through the migration; a migrated file keeps its
 // layout; a newer or unknown version is refused with the reason; every bundled profile is current.
+#include "demo/Assets.h"
 #include "demo/Coverage.h"
 #include "demo/Demo.h"
 #include "demo/DemoComponents.h"
@@ -41,7 +42,8 @@ json versionOneProfile(const json& data)
 
 TEST(DemoVersioning, EveryDemonstrationFormatHasAVersionAndAHistory)
 {
-    for (const char* format : {kProfileFormat, kSequenceFormat, kTourFormat, kCameraBookmarksFormat, kPackageFormat, kRunFormat, kComponentFormat, kCoverageFormat}) {
+    for (const char* format : {kProfileFormat, kSequenceFormat, kTourFormat, kCameraBookmarksFormat, kPackageFormat, kRunFormat, kComponentFormat, kCoverageFormat,
+                               kAssetsFormat, kResultSummaryFormat}) {
         SCOPED_TRACE(format);
         const SchemaInfo* info = findSchema(format);
         ASSERT_NE(info, nullptr);
