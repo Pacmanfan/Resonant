@@ -228,3 +228,4 @@ WORK-000225 | completed | Field-programmable materials: the laboratory, Demo S, 
 WORK-000229 | completed | Demonstration coverage: a registry assessed against the demonstrations, its report and new screenshots | completed/WORK-000229-demonstration-coverage-a-registry-assess.md | RES-DEMO-031 | VER-000231
 WORK-000232 | completed | Distributed systems: the laboratory, CAN-1 and Demo U (Prompt 38 stage 7) | completed/WORK-000232-distributed-systems-the-laboratory-can-1.md | RES-DPS-038, RES-DPS-039, RES-DPS-040, RES-DPS-041 | VER-000232
 WORK-000233 | completed | Demonstration assets with provenance and a generated catalog | completed/WORK-000233-demonstration-assets-with-provenance-and.md | RES-DEMO-010 | VER-000234
+WORK-000234 | completed | Intermittent segmentation fault in FpcmLaboratory: applying a calibration read the original material through freed storage | completed/WORK-000234-intermittent-segmentation-fault-in-fpcml.md | RES-FPCM-039 | VER-000235
