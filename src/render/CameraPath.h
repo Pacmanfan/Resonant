@@ -21,7 +21,10 @@ struct CameraPose {
     double pitch = 0.0;  // rad
 
     static CameraPose of(const Camera& camera);
-    void applyTo(Camera& camera) const;
+    // Every number is finite. A pose with a NaN or an infinity is never applied: applyTo() leaves the
+    // camera as it was and returns false (REQ-CHAT-20261204-001).
+    bool finite() const;
+    bool applyTo(Camera& camera) const;
 };
 
 // 0 at 0, 1 at 1, zero first and second derivative at both ends.

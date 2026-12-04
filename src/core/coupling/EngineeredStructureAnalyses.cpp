@@ -11,6 +11,7 @@
 #include "optimization/Random.h"
 #include "functional/EffectiveMaterial.h"
 #include "coupling/AccountingAdapters.h"
+#include "dynamics/Integrators.h"
 #include "fdtd/StructureExperiment.h"
 #include "acoustics/GradedIndexDesign.h"
 #include "acoustics/Localization.h"
@@ -394,7 +395,7 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
     out.modelName = mi.name;
     out.modelVersion = mi.version;
     std::vector<double> reflected, transmitted, remainder;
-    json energy = nullptr, ledger = nullptr, balance = nullptr, experiment = nullptr;
+    json energy = nullptr, ledger = nullptr, balance = nullptr, experiment = nullptr, convergence = nullptr;
     Values& x = out.metrics;
     std::string fidelity;
     if (mi.id == kLayeredTransmissionModel) {
@@ -440,8 +441,27 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
         options.pointsPerWavelength = number(st, "pointsPerWavelength", v, 16.0);
         options.cellSize = number(st, "cellSize", v, 0.0);
         options.duration = number(st, "duration", v, 0.0);
+        options.timeStepFraction = number(st, "timeStepFraction", v, 0.9);
+        options.absorbingCells = static_cast<int>(std::lround(number(st, "absorbingCells", v, 20.0)));
         options.coupleResonators = st.value("coupleResonators", true);
         options.background = background;
+        // A convergence study, when asked for: {"refine": "cellSize" | "timeStep", "levels": 2..4, "tolerance"}.
+        const auto study = st.find("convergence");
+        const bool converge = study != st.end() && !study->is_null();
+        std::string refine;
+        int levels = 3;
+        double tolerance = 0.01;
+        if (converge) {
+            if (!study->is_object())
+                return R::failure("the setting 'convergence' must be an object: {\"refine\": \"cellSize\" or \"timeStep\", \"levels\", \"tolerance\"}");
+            refine = study->value("refine", std::string("cellSize"));
+            levels = study->value("levels", 3);
+            tolerance = study->value("tolerance", 0.01);
+            if (refine != "cellSize" && refine != "timeStep")
+                return R::failure("a convergence study refines the 'cellSize' or the 'timeStep', not '" + refine + "'");
+            if (levels < 2 || levels > 4 || !(tolerance > 0.0) || tolerance >= 1.0)
+                return R::failure("a convergence study needs two to four levels and a tolerance between 0 and 1 (power fractions)");
+        }
         auto measured = fdtd::planeWaveResponse(assembly.value(), materials.value(), options, context);
         if (!measured)
             return R::failure(measured.message());
@@ -450,6 +470,76 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
         transmitted = m.transmittedPower;
         remainder = m.remainder;
         out.warnings = m.warnings;
+        if (converge) {
+            // The run above is the first level; each further level halves the cell size (the cells per wavelength
+            // double) or the time step. The reported spectra stay those of the settings; the study says how far they
+            // are from converged: the change of each R and T between the two finest levels (absolute, power
+            // fractions), the observed order log2 of the ratio of the last two changes, and whether every change is
+            // within the tolerance. Section 11.2 / 11.7: a study that does not converge is reported, never hidden.
+            std::vector<std::string> names;
+            for (double frequency : f)
+                names.push_back("T at " + std::to_string(frequency) + " Hz");
+            for (double frequency : f)
+                names.push_back("R at " + std::to_string(frequency) + " Hz");
+            const double start = refine == "cellSize" ? m.dx : m.timeStepFraction;
+            const auto level = [&](double step) -> Result<std::vector<double>> {
+                std::vector<double> q;
+                const auto take = [&q](const fdtd::PlaneWaveSpectrum& spectrum) {
+                    q = spectrum.transmittedPower;
+                    q.insert(q.end(), spectrum.reflectedPower.begin(), spectrum.reflectedPower.end());
+                };
+                if (step == start) {
+                    take(m);
+                    return q;
+                }
+                fdtd::PlaneWaveOptions finer = options;
+                (refine == "cellSize" ? finer.cellSize : finer.timeStepFraction) = step;
+                finer.energyBalance = false;
+                finer.snapshots = 0;
+                auto again = fdtd::planeWaveResponse(assembly.value(), materials.value(), finer, context);
+                if (!again)
+                    return Result<std::vector<double>>::failure(again.message());
+                take(again.value());
+                return q;
+            };
+            auto steps = dynamics::stepConvergence(level, names, start, levels, 1.0);
+            convergence = {{"refine", refine}, {"tolerance", tolerance}, {"measure", "absolute change of R and T (power fractions) between the two finest levels"},
+                           {"reportedLevel", "the first (the analysis settings)"}};
+            if (!steps) {
+                convergence["error"] = steps.message();
+                x["convergence.converged"] = 0.0;
+                out.warnings.push_back("the convergence study did not complete: " + steps.message());
+            } else {
+                const dynamics::ConvergenceStudy& c = steps.value();
+                json quantities = json::array();
+                double largest = 0.0, order = 0.0;
+                std::string where;
+                for (const dynamics::ConvergenceQuantity& qty : c.quantities) {
+                    const bool known = std::isfinite(qty.observedOrder);
+                    quantities.push_back({{"name", qty.name}, {"values", qty.values}, {"change", qty.estimatedError},
+                                          {"observedOrder", known ? json(qty.observedOrder) : json(nullptr)}});
+                    if (qty.estimatedError >= largest) {
+                        largest = qty.estimatedError;
+                        order = known ? qty.observedOrder : 0.0;
+                        where = qty.name;
+                    }
+                }
+                const bool converged = largest <= tolerance;
+                convergence["steps"] = c.steps;
+                convergence["stepUnit"] = refine == "cellSize" ? "m" : "fraction of the stability limit";
+                convergence["quantities"] = quantities;
+                convergence["largestChange"] = largest;
+                convergence["largestChangeOf"] = where;
+                convergence["converged"] = converged;
+                x["convergence.converged"] = converged ? 1.0 : 0.0;
+                x["convergence.largestChange"] = largest;
+                x["convergence.observedOrder"] = order;
+                if (!converged)
+                    out.warnings.push_back("the spectra are not converged: " + where + " changed by " + std::to_string(largest) +
+                                           " between the two finest levels of the " + (refine == "cellSize" ? "cell-size" : "time-step") +
+                                           " refinement, more than the tolerance " + std::to_string(tolerance) + "; refine the discretization");
+            }
+        }
         for (const std::string& a : m.assumptions)
             out.assumptions.push_back(a);
         experiment = m.toJson();
@@ -515,7 +605,7 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
     add("remainder", "Remainder 1 - R - T", remainder);
     out.behaviour = least < 0.1 * most ? "mixed" : "broadband";
     out.details = {{"fidelity", fidelity}, {"experiment", experiment}, {"energy", energy}, {"ledger", ledger}, {"balance", balance},
-                   {"materials", materials.value().toJson()},
+                   {"convergence", convergence}, {"materials", materials.value().toJson()},
                    {"representations",
                     {{"constituents", materials.value().toJson()["materials"]},
                      {"unitCell", assembly.value().cell.toJson()},
@@ -1515,7 +1605,11 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
                      {"energy.resonatorFraction", "Energy taken by resonators", "", "stored and dissipated, fraction of the incident energy"},
                      {"energy.storedFraction", "Energy still in the structure", "", "field energy between the planes at the end"},
                      {"energy.residualFraction", "Residual of the energy audit", "", "what the audit leaves unexplained, fraction of the incident energy"},
-                     {"energy.balanceVerified", "Energy balance verified", "", "1 when the accounting framework's balance of the ledger is verified"}};
+                     {"energy.balanceVerified", "Energy balance verified", "", "1 when the accounting framework's balance of the ledger is verified"},
+                     {"convergence.converged", "Spectra converged", "", "1 when every R and T changed by at most the tolerance between the two finest "
+                                                                         "levels of the convergence study (settings.convergence)"},
+                     {"convergence.largestChange", "Largest change under refinement", "", "largest absolute change of R or T between the two finest levels"},
+                     {"convergence.observedOrder", "Observed order of convergence", "", "log2 of the ratio of the last two changes of that R or T; 0 when undetermined"}};
         k.evaluate = evaluateStructureTransmission;
         registry.add(std::move(k));
     }

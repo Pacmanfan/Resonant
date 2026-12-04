@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000219",
+ "runs": [
+  {
+   "at": "2026-12-04T08:49:56.143457+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000219",
+   "request": "2026-12-04-the-laboratory-importer-record-req-chat-20261204-003.md",
+   "request_id": "REQ-CHAT-20261204-003",
+   "request_fingerprint": "1f45e1573ae752f22186ee8cb2a501b0a5ba261c8545d8f5e5c741e61420327b",
+   "request_code_paths": [
+    "src/core/experiments/ExperimentTypes.cpp",
+    "src/core/experiments/ExperimentTypes.h",
+    "src/core/laboratory/LabImport.cpp",
+    "src/core/laboratory/LabImport.h",
+    "tests/core/test_laboratory_examples.cpp",
+    "tests/core/test_laboratory_import.cpp"
+   ],
+   "test_runs": [
+    "20261204T032712-367992"
+   ],
+   "evidence": [
+    "VER-000219"
+   ],
+   "head": "aa87d4565b35b852c7dc06a1ba89473dbbf9358d",
+   "agent_id": "agent-dev-20261204030947-684d5f",
+   "fails": [],
+   "warns": [
+    "14 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

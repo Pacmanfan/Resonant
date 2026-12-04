@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261204-001",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-04T01:14:01-05:00",
+  "created_utc": "2026-12-04T06:14:01+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The cinematic camera's orbit shot produces NaN camera poses in the CMake build: DemoCameraTest.AShotPlaysFrameByFrameOnTheFrameClockAndEndsWhereItWasPlanned (tests/app/test_demo_camera.cpp, added with REQ-CHAT-20261128-036, commit afc9aea) fails in build/cmake-verify (CMake Debug, -g0 -O1) on every frame of the orbit: the eye's distance from the subject is NaN (expected 0.7272, line 160) and the turned angle is -31.5 degrees instead of the eased sweep (line 163). It passes in the qmake build (t2 run 20261203T231301-2812457). Reproduced 2026-12-04 on master c597449 in the lead's CMake check (CTest: 257 app cases pass, this one fails) and again alone under xvfb-run. A result that differs between optimization levels points to an uninitialized value or undefined behaviour in the camera path (src/core/demo/CameraChoreography, src/app/CameraDirector, render/Camera's new optional near clip). Expected: the orbit keeps the eye on its circle in every build, and a release build never writes a NaN camera.",
+  "file": "requests/inbox/2026-12-04-the-cinematic-camera-s-orbit-s-req-chat-20261204-001.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "918b2f78aa63c01702987fcf36a0b9690ce6b86d821d2127c260af6718ee06d1",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override BUG accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The cinematic camera's orbit shot produces NaN camera poses in the CMake build: DemoCameraTest.AShotPlaysFrameByFrameOnTheFrameClockAndEndsWhereItWasPlanned (tests/app/test_demo_camera.cpp, added with"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reproduced 2026-12-04 on master c597449 in the lead's CMake check (CTest: 257 app cases pass, this one fails) and again alone under xvfb-run."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "A result that differs between optimization levels points to an uninitialized value or undefined behaviour in the camera path (src/core/demo/CameraChoreography, src/app/CameraDirector, render/Camera's "
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000215"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T07:02:55.108415+00:00",
+    "by": "agent-dev-20261204011430-858dc6",
+    "gates": [
+      {
+        "work": "WORK-000215",
+        "at": "2026-12-04T07:02:48.618026+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "180ad297000b4f52ee2a3741ac9919de1a712be1d5f31c5d4a885721af1205a4",
+        "test_runs": [
+          "20261204T013801-3907078"
+        ]
+      }
+    ]
+  }
+}

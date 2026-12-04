@@ -758,6 +758,13 @@ it: only the viewport's camera moves.
   breaks a rule is refused with the reason, as is any break in mode
   `check`; `off` must be asked for. Limits never pull the camera away from
   where the shot starts.
+- **Always a number.** A camera with a NaN or an infinity in any of its
+  numbers is never played, applied or recorded. Such a shot is refused in
+  every safety mode, `off` included. The director, and the presentation
+  controllers' eases (`render::CameraPose`), keep the viewport's camera
+  rather than apply one. A recorded frame or keyframe has no pose for it,
+  and the recording reports the error. A bookmark cannot save one.
+  (REQ-CHAT-20261204-001)
 - **Deterministic.** A shot is a function of its time. On the frame clock
   (RES-DEMO-019) it moves by one frame's time per frame. The step's result
   records the plan, the end camera and the safety report. The reproduction
