@@ -1,6 +1,11 @@
 // Physical computation against its digital reference, and its reliability
-// (REQ-CHAT-20261128-147, RES-PHC-025..030, ADR-000259).
+// (REQ-CHAT-20261128-147, RES-PHC-025..030, ADR-000259; REQ-CHAT-20261128-168, RES-PHC-069..071,
+// ADR-000302: the references' provenance, equivalent system boundaries, the dynamic range, the
+// numerical integrity and programmed devices).
 #include "coupling/ComputingBenchmark.h"
+
+#include "coupling/ComputingIntegrity.h"
+#include "coupling/ComputingProgrammable.h"
 
 #include "computing/ComputingCatalog.h"
 #include "computing/ComputingDesign.h"
@@ -15,6 +20,7 @@
 #include <algorithm>
 #include <cmath>
 #include <numbers>
+#include <set>
 
 namespace resonant::coupling {
 
@@ -203,6 +209,34 @@ Result<json> runBenchmark(const computing::PhysicalComputingDesign& source, cons
                 {"simulated", "available: " + std::string(computing::toString(m.record.computation)) + " by " + m.record.producedBy},
                 {"experimental", measured > 0 ? json(std::to_string(measured) + " measured dataset(s) recorded for this configuration (compared in the laboratory)")
                                               : json("none: no measured data exist for this configuration")}};
+            // Their provenance (REQ-CHAT-20261128-168): what computes or holds each reference, with its label.
+            {
+                json declared = json::array();
+                for (const auto& ref : design.references)
+                    if (ref.operation == opId)
+                        declared.push_back({{"id", ref.id}, {"method", ref.method}, {"parameters", ref.parameters}});
+                json datasets = json::array();
+                for (const auto& v : design.validations)
+                    if (v.configuration == configuration)
+                        for (const auto& ds : v.datasets)
+                            if (ds.label == "imported-experimental" || ds.label == "live-experimental")
+                                datasets.push_back({{"validation", v.id}, {"dataset", ds.id}, {"label", ds.label}, {"sha256", ds.sha256}, {"source", ds.source}});
+                const std::string implementation = std::string("computing::References (version ") + computing::kReferencesVersion + ")";
+                json provenance = {
+                    {"analytical", has("analytical") ? json({{"available", true}, {"method", "the operation's closed form"}, {"implementation", implementation},
+                                                             {"label", "reference"}, {"catalog", kind ? kind->reference : std::string()}})
+                                                     : json({{"available", false}, {"reason", "the operation has no closed form in the catalog"}})},
+                    {"digital", has("digital") || has("analytical") ? json({{"available", true}, {"method", "a conventional numerical routine of the operation"},
+                                                                            {"implementation", implementation}, {"label", "reference"}, {"declared", declared}})
+                                                                    : json({{"available", false}, {"reason", "the catalog names no digital routine for this operation"}})},
+                    {"simulated", {{"available", true}, {"backend", m.backend}, {"producedBy", m.record.producedBy}, {"fidelity", fidelityLabel(m.record)},
+                                   {"configurationKey", m.configurationKey}}},
+                    {"experimental", measured > 0 ? json({{"available", true}, {"datasets", datasets}, {"label", "measured data as recorded; their statement rests on their files"}})
+                                                  : json({{"available", false},
+                                                          {"reason", "no measured data exist for this configuration: no experimental reference is stated, and none is "
+                                                                     "invented or synthesized in its place"}})}};
+                row["referenceProvenance"] = provenance;
+            }
             row["accuracy"] = r.value("comparison", json::object());
             row["headline"] = r.value("headline", 0.0);
             // --- noise: the output through the design's readout, repeated with seeds -------------
@@ -469,6 +503,7 @@ Result<json> runBenchmark(const computing::PhysicalComputingDesign& source, cons
                                    {"spacing", levels.spacing},
                                    {"errorProbability", levels.errorProbability},
                                    {"bitsPerReading", levels.bitsPerReading},
+                                   {"dynamicRangeDb", sigma > 0.0 && range > 0.0 ? json(20.0 * std::log10(range / sigma)) : json()},
                                    {"note", "a practical figure from the simulated readout's repeatability; not a Shannon channel capacity and not measured on hardware"}};
             } else {
                 row["capacity"] = {{"computed", false}, {"reason", "no measured repeatability for this operation"}};
@@ -513,18 +548,47 @@ Result<json> runBenchmark(const computing::PhysicalComputingDesign& source, cons
                 energy += joules;
                 counted.push_back({{"component", component}, {"energy", joules}, {"source", fig.value("source", std::string())}});
             }
+            // A comparison with a digital system only between equivalent boundaries (REQ-CHAT-20261128-168): the digital
+            // figures state which components they cover, and the physical boundary covers the same ones (the computing
+            // element itself - the network, or the processor - on each side). A passive network alone is never compared.
             json digital = bench->conditions.value("digitalSystem", json());
             json comparison;
-            if (digital.is_object() && digital.contains("source") && missing.empty()) {
+            std::set<std::string> physicalSide(bench->boundary.included.begin(), bench->boundary.included.end()), digitalSide;
+            physicalSide.erase("computation");
+            if (digital.is_object() && digital.contains("boundary") && digital["boundary"].is_array())
+                for (const auto& c : digital["boundary"])
+                    if (c.is_string() && c.get<std::string>() != "computation")
+                        digitalSide.insert(c.get<std::string>());
+            const auto listOf = [](const std::set<std::string>& s) {
+                std::string out;
+                for (const auto& x : s)
+                    out += (out.empty() ? "" : ", ") + x;
+                return out.empty() ? std::string("nothing") : out;
+            };
+            std::string why;
+            if (!digital.is_object() || !digital.contains("source"))
+                why = "no digital system's figures (latency, power, source) are stated: no speed or energy comparison is made";
+            else if (!missing.empty())
+                why = "the boundary includes components without a figure: no energy or speed comparison is made";
+            else if (physicalSide.empty())
+                why = "the physical boundary counts the passive network alone: its energy is never compared with a digital system, whose figure includes "
+                      "what drives, senses and digitizes it";
+            else if (!digital.contains("boundary"))
+                why = "the digital figures do not state the components they cover: equivalent boundaries cannot be established, no comparison is made";
+            else if (physicalSide != digitalSide)
+                why = "the boundaries are not equivalent - the physical side counts " + listOf(physicalSide) + ", the digital figures cover " +
+                      listOf(digitalSide) + ": no comparison is made";
+            if (why.empty()) {
                 const double dLatency = digital.value("latency", 0.0), dPower = digital.value("power", 0.0);
-                comparison = {{"digitalLatency", dLatency}, {"digitalEnergy", dPower * dLatency}, {"source", digital["source"]},
+                comparison = {{"made", true}, {"digitalLatency", dLatency}, {"digitalEnergy", dPower * dLatency}, {"source", digital["source"]},
+                              {"boundary", listOf(physicalSide)},
                               {"latencyRatio", dLatency > 0.0 ? json(latency / dLatency) : json()},
+                              {"throughputRatio", latency > 0.0 && dLatency > 0.0 ? json(dLatency / latency) : json()},
                               {"energyRatio", dPower * dLatency > 0.0 ? json(energy / (dPower * dLatency)) : json()},
-                              {"note", "both inside the stated boundaries; the digital figures are the stated ones, not measured here"}};
+                              {"note", "both inside equivalent boundaries; the digital figures are the stated ones, not measured here; a ratio is a comparison of "
+                                       "these figures, not a claim that either system is better"}};
             } else {
-                comparison = {{"made", false},
-                              {"reason", !missing.empty() ? "the boundary includes components without a figure: no energy or speed comparison is made"
-                                                          : "no digital system's figures (latency, power, source) are stated: no speed or energy comparison is made"}};
+                comparison = {{"made", false}, {"reason", why}};
             }
             json size;
             if (!m.points.empty()) {
@@ -581,8 +645,33 @@ Result<json> runBenchmark(const computing::PhysicalComputingDesign& source, cons
         else
             reconfiguration.push_back({{"from", bench->configurations[i]}, {"to", bench->configurations[i + 1]}, {"reason", tr.message()}});
     }
+    // The numerical integrity of each configuration's model (REQ-CHAT-20261128-168), when asked.
+    json integrity = json::object();
+    if (request.integrity)
+        for (const auto& configuration : bench->configurations) {
+            IntegrityOptions io;
+            io.model = request.model;
+            io.sampleRateHz = request.sampleRateHz;
+            for (const auto& opId : bench->operations)
+                if (const auto* op = design.operation(opId))
+                    for (const char* key : {"frequency", "centerFrequency"})
+                        if (op->parameters.contains(key) && op->parameters[key].is_number() && !(io.frequencyHz > 0.0))
+                            io.frequencyHz = op->parameters[key].get<double>();
+            auto ir = checkNumericalIntegrity(design, configuration, io, nullptr, job);
+            if (!ir) {
+                integrity[configuration] = {{"computed", false}, {"reason", ir.message()}};
+                continue;
+            }
+            json failed = json::array();
+            for (const auto& c : ir.value()["checks"])
+                if (c["status"] == "failed")
+                    failed.push_back(c["id"]);
+            integrity[configuration] = {{"computed", true}, {"fidelity", ir.value()["fidelity"]}, {"summary", ir.value()["summary"]},
+                                        {"failed", failed}, {"checks", ir.value()["checks"]}, {"claims", ir.value()["claims"]}};
+        }
     return json{{"format", kBenchmarkFormat},
                 {"benchmark", bench->id},
+                {"integrity", integrity},
                 {"designKey", computing::contentKey(design)},
                 {"conditions", bench->conditions},
                 {"metrics", bench->metrics},
@@ -593,4 +682,58 @@ Result<json> runBenchmark(const computing::PhysicalComputingDesign& source, cons
                 {"statement", "every figure is computed by the application's models or taken from a stated source; no physical computation here was measured on hardware"}};
 }
 
+Result<json> runBenchmark(const computing::PhysicalComputingDesign& design, const fpcm::Workspace& workspace, const BenchmarkRequest& request,
+                          JobContext* job)
+{
+    using R = Result<json>;
+    auto normalized = computing::normalizeDesign(design);
+    if (!normalized)
+        return R::failure(normalized.message());
+    const computing::BenchmarkDefinition* bench = nullptr;
+    for (const auto& b : normalized.value().benchmarks)
+        if (b.id == request.benchmark)
+            bench = &b;
+    if (!bench)
+        return R::failure("the design has no benchmark '" + request.benchmark + "'");
+    // A frequency-dependent material state is resolved at the benchmark's stated frequency only.
+    const double frequencyHz = bench->conditions.value("frequencyHz", 0.0);
+    auto resolved = resolveMaterialConfiguration(normalized.value(), workspace, frequencyHz);
+    if (!resolved)
+        return R::failure(resolved.message());
+    BenchmarkRequest plain = request;
+    plain.integrity = false;
+    auto out = runBenchmark(resolved.value().design, plain, job);
+    if (!out)
+        return out;
+    json r = out.take();
+    const json& unresolved = resolved.value().unresolved;
+    for (auto& row : r["results"]) {
+        const std::string configuration = row.value("configuration", std::string());
+        if (unresolved.contains(configuration)) {
+            row["ran"] = false;
+            row["reason"] = "its material state has no network here: " + unresolved[configuration].get<std::string>();
+        } else if (resolved.value().materials.contains(configuration)) {
+            row["materialState"] = resolved.value().materials[configuration];
+        }
+    }
+    r["materialStates"] = resolved.value().materials;
+    r["unresolved"] = unresolved;
+    if (request.integrity) {
+        json integrity = json::object();
+        for (const auto& configuration : bench->configurations) {
+            IntegrityOptions io;
+            io.model = request.model;
+            io.sampleRateHz = request.sampleRateHz;
+            io.frequencyHz = frequencyHz;
+            auto ir = checkNumericalIntegrity(normalized.value(), configuration, io, &workspace, job);
+            integrity[configuration] = ir ? json({{"computed", true}, {"fidelity", ir.value()["fidelity"]}, {"summary", ir.value()["summary"]},
+                                                  {"checks", ir.value()["checks"]}, {"claims", ir.value()["claims"]}})
+                                          : json({{"computed", false}, {"reason", ir.message()}});
+        }
+        r["integrity"] = integrity;
+    }
+    return r;
+}
+
 }  // namespace resonant::coupling
+

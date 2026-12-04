@@ -1,10 +1,10 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..068`
+**Owner of:** `RES-PHC-001..071`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259, ADR-000294
+**Decisions:** ADR-000259, ADR-000294, ADR-000302
 **Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -333,7 +333,12 @@ under its stated operating conditions and records which of the four references e
 not: the analytical and digital references from the operation's catalog entry, the simulated
 output from the configuration's backend (with its computation class and solver), and the
 experimental output only where measured datasets are recorded for the configuration (none
-otherwise, stated). The accuracy is the run's comparison with its reference.
+otherwise, stated). The accuracy is the run's comparison with its reference. Each reference carries
+its provenance (REQ-CHAT-20261128-168): the analytical and digital references the routine and its
+version that compute them, with the design's declared references of the operation; the simulated
+output its backend, what produced it and its fidelity label; the experimental output the measured
+datasets with their labels, digests and sources - or the statement that no measurement exists and
+that none is invented or synthesized in its place.
 *Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference`.
 
 ### RES-PHC-026 — Noise through the readout
@@ -371,7 +376,8 @@ repeatability sigma over the output's range: levels equally spaced, decided by t
 level, with the error probability per reading 2 (1 - 1/L) Q(spacing / 2 sigma); the largest L
 whose probability stays at or below the target is reported with its spacing, error probability
 and bits per reading. The figure states its noise model and decision rule and is never a
-Shannon capacity.
+Shannon capacity. The output's dynamic range, its range over the repeatability in dB, is reported
+with it.
 *Verification:* `ComputingBenchmark.DistinguishableLevelsFollowTheirErrorProbability` (the formula against 20 000 seeded decisions).
 
 ### RES-PHC-030 — Cost inside a stated system boundary
@@ -386,8 +392,14 @@ channels, sensors, converters), the calibration burden, the readout overhead and
 reconfiguration overhead between the benchmark's configurations are reported. A digital system's
 latency and energy enter only when the benchmark states them with their source and the boundary is
 complete; otherwise no speed or energy comparison is made. No claim of being faster, cheaper or more
-accurate is made from anything else.
-*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` (an incomplete boundary makes no comparison), `ComputingBenchmark.TolerancesAndTheEnvironmentPropagateThroughTheModel` (the settling time against tau ln(1/tol); a complete boundary with stated digital figures).
+accurate is made from anything else. The comparison needs equivalent boundaries
+(REQ-CHAT-20261128-168): the digital figures state the components they cover (excitation,
+actuation, sensing, digitization, control, electronics), and the physical boundary covers the same
+ones besides the computing element on each side (the network, the processor); otherwise the
+benchmark says which differ and compares nothing. A physical boundary that counts the passive network
+alone is never compared with a digital system. A comparison gives the latency, throughput and
+energy ratios of the stated figures, never a verdict.
+*Verification:* `ComputingBenchmark.ThePhysicalOutputIsMeasuredThroughTheReadoutAndComparedWithItsReference` (an incomplete boundary makes no comparison), `ComputingBenchmark.TolerancesAndTheEnvironmentPropagateThroughTheModel` (the settling time against tau ln(1/tol); a complete boundary with stated digital figures), `ComputingBenchmark.ADigitalSystemIsComparedOnlyInsideAnEquivalentBoundary`.
 
 ### RES-PHC-031 — Nonlinear networks as processing systems
 
@@ -905,3 +917,53 @@ Stated in the adapter's limitations and in `docs/computing/INVERSE_DESIGN.md`:
 - an inverse-designed configuration is a prediction of the model, not a validated device.
 *Verification:* `ComputingInverseDesign.OnlyPhysicalVariablesAreOfferedAndTheOperationMustBeRealizableFirst`
 (no voltage, no resistive shunt, no programmed parameter).
+
+## Digital reference, benchmarking, reliability and numerical integrity of programmable computing (REQ-CHAT-20261128-168, ADR-000302)
+
+Prompt 37 sections 13, 14 and 21. The references, metrics, noise, tolerances, distinguishable states
+and costs of Prompt 36 (RES-PHC-025..030) are extended, not duplicated (`docs/computing/BENCHMARK_METHODOLOGY.md`
+maps each item of sections 13 and 14 to where it is computed).
+
+### RES-PHC-069 — The numerical integrity of a model's results
+
+Every configuration's model can be checked, and a benchmark adds the checks of each of its
+configurations on request: solver convergence (a tone integrated at a step and at half of it),
+time-step stability (omega_max dt against the method's limit), frequency resolution (an analysis
+grid's spacing against the narrowest half-power bandwidth), boundary-condition validity (the lumped
+acoustic network's k D, the free field and the FDTD's absorbing boundaries stated as assumed), mesh
+discretization and numerical dispersion (the FDTD's cells per wavelength and the Yee scheme's
+phase-velocity error), energy conservation (the harmonic power balance and the integrated ledger),
+phase accuracy (the steady tone in time against the phasor solution of the same network), coupling
+stability (no growing mode, no negative stiffness), transient settling, sampling and aliasing
+(against half the sample rate), and material-state validity (a programmed configuration resolved
+stage by stage, its quasi-static strips below their first longitudinal resonance). Each check states
+what it computed, its value, its limit and its status - verified, failed, assumed, not applicable or
+not evaluated, the last three with the reason; nothing is reported verified that was not computed.
+The check is the request kind `integrity` of the service, the automation API, MCP and the Studio.
+*Verification:* `ComputingIntegrity.ALumpedNetworkConvergesConservesItsEnergyAndAgreesWithItsPhasor`, `ComputingIntegrity.WhatTheModelCannotResolveIsReportedAsFailed`, `ComputingIntegrity.TheLumpedAcousticNetworkIsCheckedAgainstItsSize`, `ComputingIntegrity.TheFreeFieldStatesItsAssumptionAndTheFdtdGridIsCheckedForResolutionAndDispersion`, `ComputingBenchmark.TheNumericalIntegrityOfEachConfigurationIsReportedOnRequest`, `ComputingRequests.EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused`.
+
+### RES-PHC-070 — Benchmarks of programmed devices
+
+A benchmark of a design with programmed devices resolves its material configuration through the
+materials' workspace first - a frequency-dependent state at the benchmark's stated frequency only -
+and then runs as RES-PHC-025..030 on the resolved networks. Each row carries its configuration's
+material state (the key, the control conditions and the programmed chain); a configuration whose
+state has no network there is reported as not run, with the reason; the integrity of each
+configuration includes its material-state validity. Without the materials a programmed configuration
+does not run. Material-state reproducibility and the resolution of a material-state encoding are the
+round trip of RES-PHC-059; component, material and coupling tolerances enter through the uncertainty
+model on the resolved parameters.
+*Verification:* `ComputingBenchmark.AProgrammedDeviceIsBenchmarkedThroughItsMaterialState`, `ComputingIntegrity.AProgrammedConfigurationIsResolvedThroughItsMaterials`.
+
+### RES-PHC-071 — One fidelity label and the claims a record permits
+
+A computation record has one label wherever it is shown - in reports, requests, views and the
+Studio: its computation class, its data label and, where a model computed it, the model's fidelity.
+The integrity of a configuration states the claims its record permits: a computed transfer function
+or output is labelled computed and never presented as measured; a linear model represents linear
+operation only and is never the validation of a nonlinear operation (nonlinear operations are
+refused by the linear backends, RES-PHC-031); a reduced-order model lists the effects it omits; a
+material configuration that its materials cannot produce is refused before any result exists, so
+none is shown as realizable. A record that claims more than its class allows is refused (RES-PHC-004).
+*Verification:* `ComputingIntegrity.ALumpedNetworkConvergesConservesItsEnergyAndAgreesWithItsPhasor` (the label and the claims), `PhysicalComputingModel.AComputationRecordClaimsOnlyWhatItsClassAllows`.
+
