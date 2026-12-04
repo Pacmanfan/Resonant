@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000238",
+ "runs": [
+  {
+   "at": "2026-12-04T16:45:01.909912+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000238",
+   "request": "2026-11-28-part-xv-scientific-validation--req-chat-20261128-113.md",
+   "request_id": "REQ-CHAT-20261128-113",
+   "request_fingerprint": "1e7c4a8ab3eb710d35228a8a10d944cc8f7f7b214b9efb612e4364060aeb8906",
+   "request_code_paths": [
+    "src/core/coupling/MatterAnalyses.cpp",
+    "src/core/coupling/MatterSystems.cpp",
+    "src/core/matter/MatterArchitecture.cpp",
+    "src/core/matter/MatterArchitecture.h",
+    "src/core/matter/Mixing.cpp",
+    "src/core/matter/Mixing.h",
+    "src/core/matter/SolverCapability.cpp",
+    "tests/core/test_matter_calibration.cpp",
+    "tests/core/test_matter_validation.cpp"
+   ],
+   "test_runs": [
+    "20261204T111752-2988566"
+   ],
+   "evidence": [
+    "VER-000240"
+   ],
+   "head": "1544e5ff5ba2f2453650d738e758711b1ee218ac",
+   "agent_id": "agent-dev-20261204063400-32c6a6",
+   "fails": [],
+   "warns": [
+    "24 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

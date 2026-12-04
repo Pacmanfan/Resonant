@@ -215,11 +215,31 @@ TEST(MatterCalibration, AnAcceptedCalibrationBecomesARevisionAndTheSourceStays)
     ASSERT_NE(rc, nullptr);
     EXPECT_EQ((*rc)["identifiability"], "identified");
     EXPECT_NEAR((*rc)["estimate"].get<double>(), 5e-5, 4.0 * (*rc)["standardError"].get<double>());
+    // Part XV (REQ-CHAT-20261128-113), in closed form: the drop q (S + R) is linear in R, so with equal
+    // uncertainties the least-squares estimate is the truth plus sum(q p) / sum(q^2) of the run's offsets p,
+    // and the validation's residuals on the other run are its offsets less q times that shift (calibrated)
+    // and plus q times the truth less the record's 2e-5 (original), each over the stated uncertainty 0.2 K.
+    const double offsets[2][4] = {{0.15, -0.2, 0.1, -0.05}, {-0.1, 0.2, -0.15, 0.05}};
+    double qp = 0.0, qq = 0.0;
+    for (size_t k = 0; k < kFluxes.size(); ++k) {
+        qp += kFluxes[k] * offsets[0][k];
+        qq += kFluxes[k] * kFluxes[k];
+    }
+    const double shift = qp / qq;  // -5e-8 m^2 K/W
+    EXPECT_NEAR((*rc)["estimate"].get<double>(), 5e-5 + shift, 1e-3 * std::abs(shift));
+    double calibratedSquares = 0.0, originalSquares = 0.0;
+    for (size_t k = 0; k < kFluxes.size(); ++k) {
+        calibratedSquares += std::pow((offsets[1][k] - kFluxes[k] * shift) / 0.2, 2);
+        originalSquares += std::pow((offsets[1][k] + kFluxes[k] * (5e-5 - 2e-5)) / 0.2, 2);
+    }
     // The calibration data are not validation data.
     EXPECT_FALSE(f.s.laboratory.validate(f.local(), "cal-rc", {run1}, "val-same"));
     auto val = f.s.laboratory.validate(f.local(), "cal-rc", {run2}, "val-rc");
     ASSERT_TRUE(val) << val.error().message;
     EXPECT_EQ(val.value().result["status"], "validated within uncertainty") << val.value().result.dump();
+    const json& performance = val.value().result["validationPerformance"][0];
+    EXPECT_NEAR(performance["calibratedRms"].get<double>(), std::sqrt(calibratedSquares / 4.0), 1e-3 * std::sqrt(calibratedSquares / 4.0));
+    EXPECT_NEAR(performance["originalRms"].get<double>(), std::sqrt(originalSquares / 4.0), 1e-6 * std::sqrt(originalSquares / 4.0));
     // A preview changes nothing.
     const auto revision = f.s.project.get(f.local()).value().revision;
     auto preview = f.s.matter.evaluate(f.local(), "arch-tbc", "characterization", {{"calibration", "cal-rc"}});
