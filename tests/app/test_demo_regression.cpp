@@ -212,8 +212,8 @@ TEST_P(DemoRegressionTest, EveryDemonstrationStopsRestartsAndGivesTheLayoutBack)
 
     // Restarted: from the first step again. Not Demonstration I's: opening its project starts the struck bell's
     // calculation as background jobs, which a cancellation ends only when their current part ends (about half a
-    // minute to a minute and a half on this kind of machine), so a restart stopped at once would hold the test that
-    // long; the stop above already waited for those jobs.
+    // minute to a minute and a half on this kind of machine; REQ-CHAT-20261204-009), so a restart stopped at once would
+    // hold the test that long; the stop above already waited for those jobs.
     if (window_->bellPresentation().hasSystem()) {
         window_->setPresenterMode(false);
         QTest::qWait(20);

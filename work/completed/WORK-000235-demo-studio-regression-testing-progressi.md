@@ -48,6 +48,7 @@ and performance (benchmarks with the hardware stated). No architecture change: n
 - `tests/app/test_demo_walkthrough.cpp`: the voiced video's check holds the planned frames and the sound in step; its frame index is clean; no blank frame.
 
 **Test-Run:** 20261204T104204-2793815 (t2 PASS, all scope: core 1896 cases, app/gui 291, app/gui-demos 39, audits, layering)
+**Test-Run:** 20261204T112343-3018904 (t2 on the tree merged with master after the commit - it brought changes to DemoController.cpp and the demonstration packages and components - and with REQ-CHAT-20261204-009 named beside the Demo I skip; PASS with one FLAKY case, VisualizationPanelTest/AStreamlineLayerThatLeavesLinesOutSaysSoInTheDiagnosticsAndTheScreenshot, whose shard exceeded 900 s at a load average above 30 and which passed when re-run alone)
 
 ## Regression impact and documentation
 
@@ -57,7 +58,7 @@ and performance (benchmarks with the hardware stated). No architecture change: n
 
 ## Limitations
 
-- Demonstration I is stopped but not restarted in its case: opening its project starts the struck bell's calculation as background jobs, and a cancellation ends them only when their current part ends (28 s and 86 s measured after cancel()); reported to the lead, not changed here (the bell's code).
+- Demonstration I is stopped but not restarted in its case: opening its project starts the struck bell's calculation as background jobs, and a cancellation ends them only when their current part ends (28 s and 86 s measured after cancel()); reported to the lead and filed as REQ-CHAT-20261204-009, not changed here (the bell's code).
 - The benchmarks ran once on one machine while other work loaded it; they are not a test (the application's tests have no performance lane) and not a pass/fail criterion. "Interactive" is each step's duration in an unattended run, not measured with a presenter.
 - The blank-frame check samples every eighth pixel in each direction.
 - Visualization states are checked by the validation before every run (step dependencies, visualization), not by a separate audit of each layer after the run.
