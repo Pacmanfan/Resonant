@@ -284,6 +284,20 @@ fixed delay; a failed simulation fails its step; a time limit fails a step.
 The same demonstration from a clean state calculates the same values.
 *Verification:* `DemoStudioTest.ARunIsReproducibleAndRecordedInItsManifest`.
 
+*Amended 2026-12-04 (REQ-CHAT-20261128-056): what a difference between two
+recordings means.* Every difference `compareRecordings` (and
+`--compare-demo-runs`) finds is classed: scientific (the configuration,
+versions, solvers, datasets, seeds; the steps' outcomes, results, captions,
+narration and sounds; the simulated instant a frame shows), presentation (the
+clock, the camera, the visualization settings, the frames' times, steps, views
+and callouts, their number, the video's properties) or rendering (a frame's
+pixels only). Two recordings whose only differences are rendering ones are
+scientifically reproduced with an acceptable rendering variation; a scientific
+difference never is. The comparison states its verdict and the count of each
+class. A bundled demonstration recorded twice on the frame clock from identical
+configurations is reproduced frame by frame.
+*Verification:* `DemoRecordingChecks.*` (`tests/core/test_demo_recording_checks.cpp`), `DemoRegressionTest.ABundledDemonstrationRecordedTwiceIsReproducedFrameByFrame`; `docs/demos/DEMO_REGRESSION_TESTING.md`.
+
 ### RES-DEMO-006 — Real capabilities only
 
 Every result is calculated in the run; synthetic data is labelled; partial
@@ -351,6 +365,18 @@ manifest is written and the project's SHA-256 is recorded (demonstration H is
 skipped when Python is not available). `DemoStudioTest.EveryBundledDemonstrationHasItsOwnCase`
 checks the whole catalog quickly: at least A-H, and one case for each
 demonstration the application lists, none missing and none left over.
+
+*Amended 2026-12-04 (REQ-CHAT-20261128-056): each demonstration's case checks
+its progression.* Besides completing, each step of each bundled demonstration
+begins only after the one before it finished, in order; every calculating step
+has recorded its result when it finishes; every `capture` step's image is in
+the run folder at the size the manifest records; the manifest lists every step
+of the sequence in order and every verification criterion passed. Every
+bundled demonstration is also stopped in its first steps in presenter mode
+(cancelled, nothing after the stop run, no calculation left running, the
+manifest says so), restarted from its first step, stopped again, and presenter
+mode gives the layout back.
+*Verification:* `DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/<id>`, `DemoRegressionTest/EveryDemonstrationStopsRestartsAndGivesTheLayoutBack/<id>`.
 
 ### RES-DEMO-010 — Asset library and recording preparation
 
@@ -646,6 +672,16 @@ frame.
   Every file is a copy, so the package needs neither the run folder nor the
   application. (REQ-CHAT-20261128-042, ADR-000280)
 *Verification:* `DemoRecording.TheEncoderSettingsReachFfmpegAndAreChecked`, `TheEncodersProgressIsReadFromItsOwnLines`, `TheRecordingProfilesAreValidAndSayWhatTheyAreFor`, `APresentationPackageSaysWhatTheRecordingIsWithoutTheApplication`; `DemoWalkthroughTest.ARecordingProfileMakesTheVideoItIsCheckedAndThePackageStandsAlone`, `DemoStudioRecordsWithAProfileAndSaysHowItWent`; the validation table in `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
+
+*Amended 2026-12-04 (REQ-CHAT-20261128-056): every frame once, the sound in
+step.* A recording's frame index is checked when the frames end: every frame
+named once, numbered from 0 without a gap, after the frame before it, and on
+the frame clock frame k at k / fps; the result is in the manifest
+(`frames.check`) and a finding is a recording error. The video's check also
+compares the frame count of its picture stream with the plan's (a frame
+missing or repeated) and the sound track's length with the picture's (within a
+frame and 0.1 s). No frame of a recording is of one colour.
+*Verification:* `DemoRecordingChecks.*`, `DemoWalkthroughTest.OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen`, `DemoRegressionTest.ABundledDemonstrationRecordedTwiceIsReproducedFrameByFrame`.
 
 ### RES-DEMO-021 — Demo Studio evolution: the audit, one owner of the engine
 
