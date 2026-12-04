@@ -89,12 +89,17 @@ struct StepAnnotation {
     std::string color;              // #rrggbb; empty: the overlay's own
     double at = 0.0, seconds = 0.0;      // when it shows within its step: from `at`, for `seconds` (0: until the step ends)
     double fadeIn = 0.0, fadeOut = 0.0;  // seconds
+    // set (RES-DEMO-029): an annotation set, a reusable component, and its parameters; replaced by the set's
+    // annotations when the sequence is expanded (DemoComponents), so a run never shows a `set` itself.
+    std::string set;
+    nlohmann::json with = nlohmann::json::object();
     bool timed() const { return at > 0.0 || seconds > 0.0 || fadeIn > 0.0 || fadeOut > 0.0; }
 };
 // callout (a numbered marker and its label), label (a text box), arrow, leader (a label with a line
 // to what it names), highlight (a region), box (an object's bounding box), marker (a coordinate,
 // with its coordinates), value (a number this run computed, with its unit), quantity (a physical
-// quantity's name and unit, with its computed value when it has one), equation, legend.
+// quantity's name and unit, with its computed value when it has one), equation, legend; set (an annotation
+// set of the reusable components, RES-DEMO-029).
 const std::vector<std::string>& annotationKinds();
 nlohmann::json toJson(const StepAnnotation& a);
 Result<StepAnnotation> annotationFromJson(const nlohmann::json& j);

@@ -76,6 +76,7 @@ private:
     void setRecordingLine(const QString& text);
     void applyExportDefaults();  // the selected profile's export configuration (RES-DEMO-022)
     void refreshBookmarks();
+    void refreshRecordingProfiles();
 
     std::unique_ptr<Ui::DemoStudioPanel> ui_;
     DemoController* controller_ = nullptr;

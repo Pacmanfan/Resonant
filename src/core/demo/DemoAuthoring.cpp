@@ -82,6 +82,8 @@ json templateParams(const std::string& action, const DemoSequence& s, const std:
         return {{"name", id}};
     if (action == "wait")
         return {{"until", "idle"}};
+    if (action == "use")
+        return {{"component", "orbit-reveal"}};  // a reusable component (RES-DEMO-029); its parameters go in `with`
     if (action == "verify") {
         // A number of the last step so far (the author points it at the right one).
         const std::string source = s.steps.empty() ? std::string("step-id") : s.steps.back().id;

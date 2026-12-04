@@ -11,6 +11,9 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
+#include <QSignalBlocker>
+
+#include <algorithm>
 #include <QRegularExpression>
 
 using namespace resonant::demo;
@@ -85,13 +88,23 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
     // wider; the whole text is its tooltip.
     ui_->recordingStatusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     ui_->recordingStatusLabel->setFixedHeight(ui_->recordingStatusLabel->fontMetrics().height() + 2);
-    // The recording profiles (RES-DEMO-020), or the window as it is.
+    refreshRecordingProfiles();
+    updateButtons();
+}
+
+void DemoStudioPanel::refreshRecordingProfiles()
+{
+    // The recording profiles (RES-DEMO-020; those of reusable components after the built-in ones, RES-DEMO-029), or
+    // the window as it is. The choice is kept while the profile still exists.
+    const QString chosen = ui_->recordingProfileCombo->currentData().toString();
+    const QSignalBlocker block(ui_->recordingProfileCombo);
+    ui_->recordingProfileCombo->clear();
     ui_->recordingProfileCombo->addItem(tr("As the window is: its size, the wall clock"), QString());
-    for (const resonant::demo::RecordingProfile& p : resonant::demo::recordingProfiles()) {
+    for (const resonant::demo::RecordingProfile& p : resonant::demo::allRecordingProfiles()) {
         ui_->recordingProfileCombo->addItem(tr("%1: %2 x %3, %4 fps, %5 clock").arg(qs(p.name)).arg(p.width).arg(p.height).arg(p.fps).arg(qs(p.clock)), qs(p.id));
         ui_->recordingProfileCombo->setItemData(ui_->recordingProfileCombo->count() - 1, qs(p.purpose), Qt::ToolTipRole);
     }
-    updateButtons();
+    ui_->recordingProfileCombo->setCurrentIndex(std::max(0, ui_->recordingProfileCombo->findData(chosen)));
 }
 
 DemoStudioPanel::~DemoStudioPanel() = default;
@@ -166,6 +179,7 @@ void DemoStudioPanel::refresh()
     }
     selectTour(tour);
     refreshBookmarks();
+    refreshRecordingProfiles();
     // Which voice a run would get, said before it starts.
     const VoiceTools tools = controller_->voiceTools();
     ui_->voiceCheck->setText(!tools.voiceCommand.empty() ? tr("Speak the narration (recorded voice-over, else the voice engine '%1')").arg(qs(tools.voiceEngine))
