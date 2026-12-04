@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261202-005",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-02T14:48:06-05:00",
+  "created_utc": "2026-12-02T19:48:06+00:00",
+  "id_date": "2026-12-02",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "A Living Wave Engine GUI test depends on wall-clock timing and fails under load: LivingWaveEngineUi.ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock (tests/app/test_living_wave_engine_ui.cpp, from commit 5780902) waits 250 ms and then watches for a playback segment; when that wait takes longer than about 1 s on a loaded machine, the segment has already finished before the test starts watching, and the case fails. It was reported FLAKY in t2 runs 20261130T192548 (p39-lwe) and 20261202T123058-42631 (p31) at load 45 and above, and passed when run alone each time. Expected: the test waits for the segment by an event or by the engine's own clock, not by wall-clock sleeps, so it passes under any load.",
+  "file": "requests/inbox/2026-12-02-a-living-wave-engine-gui-test--req-chat-20261202-005.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "00cc5a8d5773d5a2af71917b83fc8c89254a2be67fb896a8c1aa1732818dc056",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: fails",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A Living Wave Engine GUI test depends on wall-clock timing and fails under load: LivingWaveEngineUi.ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock (tests/app/test_living_wave_engine"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A Living Wave Engine GUI test depends on wall-clock timing and fails under load: LivingWaveEngineUi.ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock (tests/app/test_living_wave_engine"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000195"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T00:56:15.577572+00:00",
+    "by": "agent-dev-20261203192636-19dd9d",
+    "gates": [
+      {
+        "work": "WORK-000195",
+        "at": "2026-12-04T00:56:06.859325+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "902e2b8fc929a792ea99dddaea36dc523164deba89fb543494289e8fcda3973d",
+        "test_runs": [
+          "20261203T193829-1354467"
+        ]
+      }
+    ]
+  }
+}
