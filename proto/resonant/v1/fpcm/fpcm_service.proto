@@ -1,0 +1,51 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/jobs.proto";
+import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
+
+message GetFpcmCatalogRequest { RequestHeader header = 1; }
+// The families and mechanisms (implemented or interface, with what each misses), control kinds, transition laws, envelope classes, shunts, edits, evaluations, jobs, configuration forms and the stated limitations.
+message GetFpcmCatalogResponse { ResponseHeader header = 1; google.protobuf.Struct catalog = 2; }
+
+message GetFpcmWorkspaceRequest { RequestHeader header = 1; }
+// {"materials", "channels", "regions", "history"}: the project's field-programmable materials, control channels, programmable regions with their electrodes, and stored states.
+message GetFpcmWorkspaceResponse { ResponseHeader header = 1; google.protobuf.Struct workspace = 2; }
+
+// {"operation" (describe, mechanism, respond, field, properties, wave, compare, sweep, simulate, inverseDesign, sensitivity, transition, cycle, uncertainty, validation, scene, export), "workspace" (inline, optional), options}
+message EvaluateFpcmRequest { RequestHeader header = 1; google.protobuf.Struct evaluation = 2; }
+// {"operation", "result"}
+message EvaluateFpcmResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// {"operation" (setMaterial, removeMaterial, setChannel, removeChannel, setRegion, removeRegion, addElectrode, removeElectrode, segmentElectrodes, saveState, removeState), "item" | "id" | fields}
+message EditFpcmRequest { RequestHeader header = 1; google.protobuf.Struct edit = 2; }
+message EditFpcmResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// An evaluation that runs as a job (simulate, sweep, compare, wave, sensitivity, inverseDesign, scene, export), on the workspace as it is when the job starts.
+message StartFpcmJobRequest { RequestHeader header = 1; google.protobuf.Struct evaluation = 2; }
+message StartFpcmJobResponse { ResponseHeader header = 1; Job job = 2; }
+
+message GetFpcmResultRequest { RequestHeader header = 1; string result_id = 2; }
+// The finished job's evaluation, with its job and the project revision it ran on.
+message GetFpcmResultResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// Field-programmable constitutive materials: materials with a physical mechanism, their state, electrodes and control channels, the solved
+// control field, property maps, coupled simulation into the wave field, inverse design, transitions, uncertainty and validation. Every edit
+// and evaluation goes through the same envelope and fidelity checks as the studio: a value outside a hard limit or a mechanism without a
+// model is refused, never extrapolated.
+service FieldProgrammableMaterialService {
+  // The mechanisms, operations and limitations of field-programmable materials.
+  rpc GetFpcmCatalog(GetFpcmCatalogRequest) returns (GetFpcmCatalogResponse);
+  // The project's field-programmable materials workspace.
+  rpc GetFpcmWorkspace(GetFpcmWorkspaceRequest) returns (GetFpcmWorkspaceResponse);
+  // One evaluation by name (mechanism, respond, field, properties, wave, compare, simulate, inverseDesign, transition, uncertainty, validation, scene, export, ...). Nothing of the project is changed.
+  rpc EvaluateFpcm(EvaluateFpcmRequest) returns (EvaluateFpcmResponse);
+  // One edit (materials, channels, regions, electrodes, segmentation, states), validated against the workspace's rules, as an undoable change.
+  rpc EditFpcm(EditFpcmRequest) returns (EditFpcmResponse);
+  // Starts a long evaluation as a job (cancellable through JobService); its result is kept by the session.
+  rpc StartFpcmJob(StartFpcmJobRequest) returns (StartFpcmJobResponse);
+  // The result of a finished job.
+  rpc GetFpcmResult(GetFpcmResultRequest) returns (GetFpcmResultResponse);
+}

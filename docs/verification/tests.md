@@ -112,3 +112,14 @@ python3 scripts/run_tests.py --plan --tier t2 --request <file>                 #
 case running longer than `PROJECT_TEST_CASE_TIMEOUT` seconds (600 by default) is
 recorded TIMEOUT and the program exits 124. `tests/core/test_runner_contract.cpp`
 verifies the contract on the core program.
+
+Each bundled demonstration is a case of its own in `app/gui-demos`
+(REQ-CHAT-20261204-002, RES-DEMO-009), made from the demonstration catalog when
+the program starts, for example
+`DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_b_acoustic_focusing`.
+The instantiation has no prefix, so the cases keep the suite name that the
+group's case selection names. One demonstration alone:
+
+```bash
+xvfb-run -a -s "-screen 0 1600x1000x24" build/debug/tests/app/resonant_app_tests --filter 'DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_b_*'
+```

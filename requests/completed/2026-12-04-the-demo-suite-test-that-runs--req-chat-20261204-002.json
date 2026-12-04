@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261204-002",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-04T01:30:11-05:00",
+  "created_utc": "2026-12-04T06:30:11+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The demo-suite test that runs every bundled demonstration in one case times out under load: DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults (tests/app/test_demo_studio.cpp line 105) runs all 19 bundled demos one after another in a single test case. Its recent durations are 290-540 s per worktree (p40 542 s, crash 510 s, p34 487 s) against the 600 s per-case watchdog, and on 2026-12-04 t2 run 20261204T011414-3793950 (track p30-demo, REQ-CHAT-20261128-046) the watchdog stopped it at 600 s with the machine at load 25-34. Every new demo (J, L, M, N, T landed on 2026-12-04) makes it longer, so it fails for unrelated requests. Expected: each bundled demonstration is its own test case (for example a parameterized test over the demo catalog), so each case stays well inside the watchdog, the shards can spread them, and a failure names the demo.",
+  "file": "requests/inbox/2026-12-04-the-demo-suite-test-that-runs--req-chat-20261204-002.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "178b772e637beb7bcc5414d9e6c9040efdb8bba8da821b9d0a4ae181e2425424",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: fails, failure",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "crash",
+        "strength": "weak",
+        "note": "",
+        "sentence": "Its recent durations are 290-540 s per worktree (p40 542 s, crash 510 s, p34 487 s) against the 600 s per-case watchdog, and on 2026-12-04 t2 run 20261204T011414-3793950 (track p30-demo, REQ-CHAT-2026"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Every new demo (J, L, M, N, T landed on 2026-12-04) makes it longer, so it fails for unrelated requests."
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "failure",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expected: each bundled demonstration is its own test case (for example a parameterized test over the demo catalog), so each case stays well inside the watchdog, the shards can spread them, and a failu"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 1,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000217"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T07:30:32.087184+00:00",
+    "by": "agent-dev-20261204013045-9bcc96",
+    "gates": [
+      {
+        "work": "WORK-000217",
+        "at": "2026-12-04T07:30:20.516479+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "0bef3e695f48777b00fda18fe3260346c8d222b7af12f3c3c3fb48b2b0980e58",
+        "test_runs": [
+          "20261204T021305-4112462"
+        ]
+      }
+    ]
+  }
+}
