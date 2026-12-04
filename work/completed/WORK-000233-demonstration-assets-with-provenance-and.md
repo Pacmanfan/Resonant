@@ -51,6 +51,7 @@ and docs/demos/ updated.
 - `tests/app/test_demo_assets.cpp` (`DemoAssetsTest.*`): a run of Demonstration D writes the four files with their records and the first natural frequency agrees with the Euler-Bernoulli cantilever computed in the test; a stopped run or an unknown step writes nothing; Demo Studio shows the thumbnail.
 
 **Test-Run:** 20261204T083208-2130091 20261204T090018-2286445 (t2 PASS: core 1886 cases, app/gui 268, app/gui-demos 38, audits, layering; the second a light re-run with the heavy groups cached, after the Demo U asset paths were registered)
+**Test-Run:** 20261204T092232-2398882 (t2 on the tree merged with master after the commit, which brought Demo U: its assets captured and the catalog regenerated; PASS with FLAKY cases - ManipulatorsUiTest/LensEstimateUsesTheAssignedMaterialAndTheMedium, DemoStudioTest/.../demo_s_material_that_changes_its_mind and two ElectricBellDemo cases exceeded 900 s in their shared processes at a load average above 40 and passed when re-run alone)
 
 ## Regression impact and documentation
 
