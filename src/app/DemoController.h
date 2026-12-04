@@ -14,6 +14,7 @@
 #pragma once
 
 #include "demo/Demo.h"
+#include "demo/VisualizationChoreography.h"
 #include "demo/Narration.h"
 #include "demo/Recording.h"
 #include "demo/RunState.h"
@@ -32,6 +33,7 @@
 
 class AccountingPanel;
 class CameraDirector;
+class LayerAnimator;
 class MainWindow;
 class TransitionOverlay;
 class NarrationVoice;
@@ -205,6 +207,9 @@ public:
     double stepElapsedSeconds() const;
     // The scene transition of a step (a dissolve or a fade of the picture only).
     TransitionOverlay& transitionOverlay() { return *transition_; }
+    // --- Visualization choreography (RES-DEMO-026, REQ-CHAT-20261128-038) ------------------------
+    // The layer transitions of `layers` animate and spotlight steps (created with the first one).
+    LayerAnimator& layerAnimator();
 
 signals:
     void runStarted();
@@ -412,6 +417,13 @@ private:
     double leastSeconds(int index) const;
     void waitFor(std::function<bool()> holds, const QString& what);
     bool goBackTo(int target, const char* action);
+    // The `layers` operations of the visualization choreography: animate, spotlight, sync, compare,
+    // ensemble. False with `error` when the step cannot start (it then fails).
+    bool beginLayers(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    void showLayersAgain(const nlohmann::json& p);  // Back: where the operation ended, at once
+    LayerAnimator* layers_ = nullptr;
+    // What a spotlight dimmed, by layer, to restore when it is switched off.
+    std::vector<resonant::visualization::Layer> spotlightSaved_;
     int paceStage_ = 0;
     std::function<bool()> condition_;
     QString conditionText_;

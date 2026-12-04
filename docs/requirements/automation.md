@@ -817,3 +817,57 @@ calculated by the run.
 - **Not required.** Sequences without these fields behave as before.
   (REQ-CHAT-20261128-037, ADR-000306)
 *Verification:* `DemoTimeline.*`, `DemoAnnotations.*`, `DemoPace.*` (`tests/core/test_demo_timeline.cpp`); `PresentationTimelineTest.*` (`tests/app/test_presentation_timeline.cpp`); `DemoWalkthroughTest.*` (narration pacing unchanged).
+
+### RES-DEMO-026 — Visualization choreography: layer transitions, ensembles, synchronized views, spotlights and comparisons
+
+A demonstration changes what the visualization workspace (Milestone 28,
+RES-VIS-084..086) shows while it runs. Five operations of the `layers` step
+do this (`src/core/demo/VisualizationChoreography`, played by
+`LayerAnimator`; `docs/demos/VISUALIZATION_CHOREOGRAPHY.md`). They change
+only how data are shown, never the data.
+- **Layer sequencing** (`animate`). A layer's settings (`set`) change over
+  `seconds` with an easing:
+  - continuous settings are interpolated: opacity, the colour range,
+    thresholds, the scale's opacity, glyph size, vector and particle density
+    (the sampling stride, a whole number), contour and isosurface levels, the
+    phase of a harmonic field and a fixed time;
+  - a layer being hidden fades out and is then hidden; a layer being shown
+    fades in;
+  - what cannot be interpolated (a colour map, a technique, the rendering
+    quality, a range that becomes automatic) switches at the end, or is
+    carried by the step's scene dissolve (RES-DEMO-025);
+  - an animation that would change the dataset or the quantity a layer
+    shows is refused, because that is another layer.
+
+  The workspace's own operations still add, remove, hide and change layers
+  at once, and every intermediate state is checked by the layer stack.
+- **Multitechnique demonstrations** (`ensemble`). Several layers (volumes,
+  density maps, particles, vector glyphs, streamlines, LIC, isosurfaces,
+  cross-sections, tensor glyphs, wavefronts as zero-level contours,
+  deformation, energy flow) are added together, or none is added. Each layer
+  is checked against its data first; `replace` clears the stack.
+- **Synchronized views** (`sync`). One simulation time is set for every
+  view, then checked. Each visible layer shows the frame at or before that
+  time from its dataset, which must state the same data source (or the one
+  named). A time outside a series, a different source, or (with `allShared`)
+  a layer fixed at its own time fails the step with the reason. Readouts
+  (probes at points) are recorded with their values, units, sources and
+  times.
+- **Scientific focus** (`spotlight`). The layers that show one phenomenon
+  are kept and shown, and every other visible layer is dimmed (`dim` times
+  its opacity) or, at 0, faded out and hidden, over `seconds`. `off`
+  restores what the first spotlight found.
+- **Visual comparison** (`compare`). The window goes from one saved state to
+  another (before and after, uniform and optimized, simulation and
+  measurement, and so on) as a dissolve, a wipe (the new state revealed
+  behind a moving edge) or a cut, with the two names shown over their
+  pictures. Only the pictures are blended; at the end the second state is
+  exactly what is shown.
+- **Deterministic.** On the frame clock (RES-DEMO-019) every transition
+  moves by one frame's time per frame. The step's result records what was
+  interpolated, what switched, the views and the readouts. Back shows where
+  an operation ended. A step that takes time waits for it.
+- **Not required.** The workspace's existing operations and every
+  demonstration without these operations behave as before.
+  (REQ-CHAT-20261128-038, ADR-000308)
+*Verification:* `VisualizationChoreography.*` (`tests/core/test_visualization_choreography.cpp`); `VisualizationChoreographyTest.*` (`tests/app/test_visualization_choreography.cpp`).
