@@ -179,6 +179,8 @@ Compatibility checkStack(const Architecture& a, const Stack& stack, const Solver
                 warn("undefined-interface", l.id, "the layers '" + stack.layers[i - 1].id + "' and '" + l.id + "' meet without an interface record");
             continue;
         }
+        for (const std::string& missing : missingInterfaceParameters(*in))
+            refuse("missing-parameter", in->id, missing);
         for (const auto& physics : needed) {
             const InterfaceModel* m = in->modelFor(physics);
             if (!m)

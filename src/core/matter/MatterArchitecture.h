@@ -197,6 +197,12 @@ struct InterfaceModel {
     const SourcedValue* parameter(const std::string& key) const;
 };
 
+struct Interface;
+// What the models of an interface declare and lack, one line each ("the Electrical contact resistance model of
+// 'i' needs 'resistance' (ohm m^2)"): an analysis refuses such an interface rather than read a value that is not
+// there (validate() reports the same as missing-parameter). Found by the validation of Part XV (REQ-CHAT-20261128-113).
+std::vector<std::string> missingInterfaceParameters(const Interface& in);
+
 struct Interface {
     std::string id, name;
     std::array<std::string, 2> regions;  // the two regions it joins
