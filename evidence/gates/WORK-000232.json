@@ -103,6 +103,58 @@
     "49 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 15
+  },
+  {
+   "at": "2026-12-04T13:32:21.292021+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000232",
+   "request": "2026-11-28-15-experimental-laboratory-int-req-chat-20261128-179.md",
+   "request_id": "REQ-CHAT-20261128-179",
+   "request_fingerprint": "ffb2dcb468c8d082620e85bd87855c08de390cfe07e78ed038e875edf27985ba",
+   "request_code_paths": [
+    "demos/coverage.json",
+    "demos/manifest.json",
+    "demos/profiles/demo-u-cooperative-physical-network.json",
+    "demos/sequences/demo-u-cooperative-physical-network.json",
+    "examples/distributed/can-1.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DistributedPanel.cpp",
+    "src/app/DistributedPanel.h",
+    "src/app/forms/DistributedPanel.ui",
+    "src/core/coupling/DistributedCan1.cpp",
+    "src/core/coupling/DistributedCan1.h",
+    "src/core/coupling/DistributedLaboratory.cpp",
+    "src/core/coupling/DistributedLaboratory.h",
+    "src/core/coupling/DistributedOperations.cpp",
+    "src/core/coupling/LaboratoryModels.cpp",
+    "src/core/coupling/LaboratoryStudies.cpp",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/DemoValidation.cpp",
+    "src/core/laboratory/Laboratory.cpp",
+    "src/core/services/LaboratoryServices.cpp",
+    "tests/app/test_distributed_panel.cpp",
+    "tests/core/test_distributed_can1.cpp",
+    "tests/core/test_distributed_laboratory.cpp",
+    "tests/core/test_laboratory_services.cpp",
+    "tests/core/test_reference_results.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261204T065900-1636488",
+    "20261204T071955-1770254",
+    "20261204T075146-1927898"
+   ],
+   "evidence": [
+    "VER-000232"
+   ],
+   "head": "05cdaa581c3ce4846a309a7b77deffc8f02d0b47",
+   "agent_id": "agent-dev-20261204032950-359f9e",
+   "fails": [],
+   "warns": [
+    "4 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 16
   }
  ]
 }
