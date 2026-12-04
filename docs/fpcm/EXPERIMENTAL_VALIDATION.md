@@ -51,7 +51,10 @@ calibration profile (the calibration, the datasets, the revision it produced). T
 its regions and its states are unchanged; the user points a region at the copy explicitly. The copy's
 status is **validated** only when a validation of that calibration passed on datasets the calibration
 did not use and no dataset of either is synthetic; otherwise **calibrated**, with a note saying why. The
-studio cannot write a calibration profile (`setMaterial` refuses a change to it).
+studio cannot write a calibration profile (`setMaterial` refuses a change to it). The result's `from`
+gives each original's revision as it was before the copies were added: every original is read before
+the copies are appended, so applying never reads a material through storage the append has freed
+(`FpcmLaboratory.ApplyingACalibrationNeverReadsAMaterialThroughStorageItGrew`, REQ-CRASH-20261204-001).
 
 ## Labels
 
