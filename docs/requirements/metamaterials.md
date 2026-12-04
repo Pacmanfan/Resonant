@@ -694,4 +694,19 @@ criteria check the two-dimensional gains, the power balances and the
 three-dimensional runs' comparability and passivity. It runs from a clean
 state to completion in the tests (the three-dimensional runs at the
 documented reduced frequency there).
-*Verification:* `EnergyFocusingDemo.*` (`tests/app/test_energy_focusing_demo.cpp`); `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`.
+Run through Demo Studio as a recording on the frame clock
+(REQ-CHAT-20261128-092), it is verified against the run's own records,
+never the wall clock: every presentation step done and in the picture in
+order; each camera step's pose exact, in the picture and in the run's
+keyframes, and each animated segment's camera on its eased path frame by
+frame, at the same fraction of the segment as the simulated time the frame
+shows, that time advancing at the segment's stated tempo; the picture
+changing at the visualization transitions; every verification value equal
+to the step result it read and the comparison's ratios and file equal to the
+focusing runs' numbers; both slabs compared in the plane and side by side in
+three dimensions; every capture written at its stated size, listed and
+distinct; the video assembled from the frames and checked when ffmpeg is
+present; and the reproduction manifest naming the sequence, profile and
+project by their SHA-256, the clock, the camera keyframes, the visualization
+settings, the solvers, the timing and every export by its digest.
+*Verification:* `EnergyFocusingDemo.*` (`tests/app/test_energy_focusing_demo.cpp`, among them `EnergyFocusingDemo.DemoJThroughDemoStudioRecordsItsStepsCameraResultsComparisonScreenshotsVideoAndManifest`); `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`.
