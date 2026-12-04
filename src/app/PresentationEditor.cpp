@@ -280,6 +280,7 @@ void PresentationEditor::loadSequence(const DemoSequence& sequence, const DemoPr
     sequence_ = sequence;
     profile_ = profile ? std::optional<DemoProfile>(*profile) : std::nullopt;
     selected_ = -1;
+    refreshComponents();  // an imported demonstration offers its package's components too
     rebuild();
     selectStep(sequence_.steps.empty() ? -1 : 0);
     showProfile();
@@ -294,14 +295,14 @@ void PresentationEditor::rebuild()
     o.followNarration = controller_.pacing() == DemoController::Pacing::FollowNarration;
     // A use of a reusable component lasts as long as the steps it becomes (RES-DEMO-029); a run plays those steps.
     origin_.clear();
-    auto expanded = expandComponents(sequence_, controller_.components(), nullptr, &origin_);
+    auto expanded = expandComponents(sequence_, controller_.componentsOf(profile_ ? profile_->id : std::string()), nullptr, &origin_);
     runTimeline_ = buildTimeline(expanded ? expanded.value() : sequence_, o);
     if (!expanded) {
         origin_.clear();
         for (size_t k = 0; k < sequence_.steps.size(); ++k)
             origin_.push_back(static_cast<int>(k));
     }
-    timeline_ = buildComponentTimeline(sequence_, controller_.components(), o);
+    timeline_ = buildComponentTimeline(sequence_, controller_.componentsOf(profile_ ? profile_->id : std::string()), o);
     ui_->timelineView->setTimeline(timeline_);
     ui_->timelineView->setSelectedStep(selected_);
     ui_->placeSpin->setMaximum(std::max<int>(1, static_cast<int>(sequence_.steps.size())));
@@ -964,7 +965,7 @@ void PresentationEditor::refreshComponents()
 {
     const QString component = ui_->componentCombo->currentData().toString();
     ui_->componentCombo->clear();
-    for (const DemoComponent& c : controller_.components().components) {
+    for (const DemoComponent& c : controller_.componentsOf(profile_ ? profile_->id : std::string()).components) {
         if (c.kind == "annotation-set" || c.kind == "recording-profile")
             continue;  // used by an annotation, and by a recording
         ui_->componentCombo->addItem(tr("%1 (%2)").arg(qs(c.name), qs(c.kind)), qs(c.id));
@@ -982,7 +983,7 @@ void PresentationEditor::refreshComponents()
 
 bool PresentationEditor::useComponent(const QString& id)
 {
-    const DemoComponent* c = controller_.components().find(id.toStdString());
+    const DemoComponent* c = controller_.componentsOf(profile_ ? profile_->id : std::string()).find(id.toStdString());
     if (!c) {
         ui_->statusLabel->setText(tr("Not changed: there is no component '%1'.").arg(id));
         return false;

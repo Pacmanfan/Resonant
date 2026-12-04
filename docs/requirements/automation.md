@@ -1124,7 +1124,17 @@ set, among the user's components. Demo Studio and the workspace offer the
 components' recording profiles. The validation gains a ninth part,
 **components**. A component of this user's is a warning there: another
 installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
-*Verification:* `DemoComponents.*` (`tests/core/test_demo_components.cpp`); `DemoComponentsTest.*` (`tests/app/test_demo_components.cpp`); `DemoValidation.*`, `DemoAuthoringTest.*`.
+
+**Versions and packages.** A component file is read through the versioning
+migrations of RES-DEMO-030: an older version is read as the current one; a
+file without a version, older than the oldest supported or written by a newer
+Resonant is refused with the reason. An imported demonstration package's own
+components (`demos/components/` in its folder) are loaded with it, after the
+bundled and the user's, and its uses resolve to them; a package's component
+replaces a bundled or user one of the same id for that demonstration only,
+and its runs record the origin `package`. The import refuses a package whose
+component does not read. (REQ-CHAT-20261204-005)
+*Verification:* `DemoComponents.*` (`tests/core/test_demo_components.cpp`); `DemoComponentsTest.*` (`tests/app/test_demo_components.cpp`); `DemoValidation.*`, `DemoAuthoringTest.*`; `DemoPackage.AnImportedPackagesOwnComponentsLoadWithItAndItsUsesResolveToThem`, `DemoPackagesTest.AnImportedDemonstrationRunsWithTheComponentItsPackageBrought`.
 ### RES-DEMO-030 — Demonstration versioning, migration, and demonstration packages
 
 - **Versioned formats.** Every demonstration file format (profile,
@@ -1176,7 +1186,9 @@ installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
   SHA-256; the demonstration loading from it through the migrations, alone.
   Only the listed files are copied, into the user's demonstrations folder,
   where Demo Studio loads it marked as imported. An imported demonstration's
-  paths resolve in its own folder first. A package cannot take the id of one
+  paths resolve in its own folder first, and its own reusable components load
+  with it (RES-DEMO-029); a component it carries must read through the
+  migrations (REQ-CHAT-20261204-005). A package cannot take the id of one
   of the application's own demonstrations; an earlier import is replaced only
   when asked. (REQ-CHAT-20261128-046, ADR-000310)
 *Verification:* `DemoVersioning.*` (`tests/core/test_demo_versioning.cpp`, with the version 1 profile of Demonstration G in `tests/data/demos/`); `DemoPackage.*` (`tests/core/test_demo_package.cpp`); `DemoPackagesTest.*` (`tests/app/test_demo_packages.cpp`); `docs/demos/DEMO_VERSIONING.md`, `docs/demos/DEMO_PACKAGES.md`.

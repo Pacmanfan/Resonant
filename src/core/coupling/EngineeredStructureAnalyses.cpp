@@ -107,7 +107,8 @@ Result<std::vector<acoustics::AcousticLayer>> layersOf(const metastructure::Unit
 }
 
 // The bands of a layered cell from its closed-form dispersion relation cos(q a) = rhs(f): for each
-// wavenumber of the path the roots in f, by scanning and bisection.
+// wavenumber of the path the roots in f (acoustics::LayeredDispersion: the pieces between the extrema of rhs,
+// each with at most one root; where a gap closes the two bands that meet there share the frequency).
 Result<metastructure::BandStructure> layeredBands(const metastructure::UnitCell& cell, const acoustics::StructureMaterials& materials,
                                                   const metastructure::ReciprocalPath& path, int bands)
 {
@@ -120,39 +121,23 @@ Result<metastructure::BandStructure> layeredBands(const metastructure::UnitCell&
         transit += l.thickness / l.soundSpeed;
     // Band n ends near n / (2 transit time); scan somewhat beyond the last band asked for.
     const double fmax = (bands + 1.5) / (2.0 * transit);
-    const int samples = 4000 * (bands + 2);
+    const acoustics::LayeredDispersion relation(layers.value(), fmax, 4000 * (bands + 2));
     metastructure::BandStructure out;
     out.lattice = cell.lattice;
     out.path = path;
     const std::vector<Vec3> k = path.wavevectors(cell.lattice);
     out.frequencies.assign(static_cast<size_t>(bands), std::vector<double>(k.size(), 0.0));
-    std::vector<double> rhs(static_cast<size_t>(samples) + 1);
-    for (int n = 0; n <= samples; ++n)
-        rhs[static_cast<size_t>(n)] = n == 0 ? 1.0 : acoustics::layeredBlochRhs(layers.value(), fmax * n / samples).real();
     for (size_t p = 0; p < k.size(); ++p) {
-        const double target = std::cos(k[p].dot(cell.lattice.vectors[0]));
-        int found = 0;
-        if (std::abs(target - 1.0) < 1e-14)
-            out.frequencies[static_cast<size_t>(found++)][p] = 0.0;  // the acoustic branch starts at zero
-        for (int n = 1; n < samples && found < bands; ++n) {
-            const double g0 = rhs[static_cast<size_t>(n)] - target, g1 = rhs[static_cast<size_t>(n) + 1] - target;
-            if (g0 == 0.0 || (g0 < 0.0) != (g1 < 0.0)) {
-                double lo = fmax * n / samples, hi = fmax * (n + 1) / samples;
-                for (int it = 0; it < 60; ++it) {
-                    const double mid = 0.5 * (lo + hi);
-                    const double gm = acoustics::layeredBlochRhs(layers.value(), mid).real() - target;
-                    ((gm < 0.0) == (g0 < 0.0) ? lo : hi) = mid;
-                }
-                out.frequencies[static_cast<size_t>(found++)][p] = 0.5 * (lo + hi);
-            }
-        }
-        if (found < bands)
+        const std::vector<double> f = relation.frequencies(std::cos(k[p].dot(cell.lattice.vectors[0])), bands);
+        if (f.size() < static_cast<size_t>(bands))
             return BR::failure("the layered relation gave fewer than " + std::to_string(bands) + " bands below " + std::to_string(fmax) + " Hz");
+        for (size_t n = 0; n < f.size(); ++n)
+            out.frequencies[n][p] = f[n];
     }
     out.method = std::string(kLayeredBlochModel) + ": roots of cos(q a) = (M11 + M22) / 2 of the cell's transfer matrix";
     out.fidelity = std::string(metastructure::toString(metastructure::Fidelity::AnalyticalUnitCell));
     out.convergence = 0.0;
-    out.convergenceBasis = "closed form: the roots are refined by bisection to rounding";
+    out.convergenceBasis = "closed form: the roots are refined by bisection to rounding; where a gap closes, the two bands meet at the extremum of the relation";
     out.assumptions = {"the cell repeated without end (Bloch-Floquet)", "plane waves along the layers' normal",
                        "ideal fluids without loss; a solid layer is a fluid with its longitudinal speed (exact at normal incidence)"};
     return out;
