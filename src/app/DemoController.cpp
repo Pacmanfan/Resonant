@@ -500,7 +500,7 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
     DemoSequence expansion;
     const bool composed = usesComponents(written);
     if (composed) {
-        auto expanded = expandComponents(written, components_, &uses);
+        auto expanded = expandComponents(written, componentsOf(profile ? profile->id : std::string()), &uses);
         if (!expanded) {
             logError("demo", expanded.message());
             validated_ = false;
@@ -5578,7 +5578,10 @@ ValidationReport DemoController::validate(const DemoSequence& sequence, const De
     if (profile)
         if (const LoadedDemo* d = library_.find(profile->id); d && d->origin == "imported")
             demoRoot = QString::fromStdString(d->root.string());
-    return validateDemonstration(sequence, profile, validationEnvironment(demoRoot));
+    ValidationEnvironment env = validationEnvironment(demoRoot);
+    if (profile)
+        env.components = &componentsOf(profile->id);  // an imported demonstration's own components with the others
+    return validateDemonstration(sequence, profile, env);
 }
 
 CameraState DemoController::viewportCamera() const
@@ -5613,13 +5616,29 @@ void DemoController::loadComponentLibrary()
         loadComponents(components_, std::filesystem::path(userComponentFolder_.toStdString()), "user");
     for (const std::string& e : components_.errors)
         logWarning("demo", "component " + e);
-    // Their recording profiles are offered after the built-in ones.
+    // An imported demonstration's own components (<package>/demos/components) are loaded with it, after these,
+    // and its uses resolve to them: for that demonstration only (REQ-CHAT-20261204-005).
+    packageComponents_.clear();
+    for (const LoadedDemo& d : library_.demos)
+        if (d.origin == "imported") {
+            ComponentLibrary own = componentLibraryFor(d, components_);
+            for (size_t i = components_.errors.size(); i < own.errors.size(); ++i)
+                logWarning("demo", "component " + own.errors[i]);
+            packageComponents_.insert_or_assign(d.profile.id, std::move(own));
+        }
+    // Their recording profiles are offered after the built-in ones (a package's own are not: see REUSABLE_COMPONENTS.md).
     std::vector<RecordingProfile> profiles;
     for (const DemoComponent& c : components_.components)
         if (c.kind == "recording-profile")
             if (auto r = recordingProfileOf(c))
                 profiles.push_back(r.take());
     addRecordingProfiles(profiles);
+}
+
+const ComponentLibrary& DemoController::componentsOf(const std::string& demoId) const
+{
+    const auto it = packageComponents_.find(demoId);
+    return it == packageComponents_.end() ? components_ : it->second;
 }
 
 void DemoController::setUserComponentFolder(const QString& folder)
