@@ -1,10 +1,10 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..031`
+**Owner of:** `RES-META-001..035`
 **Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
-**Documents:** `docs/materials/METAMATERIAL_ARCHITECTURE.md`, `docs/materials/EFFECTIVE_PROPERTIES.md`, `docs/physics/HOMOGENIZATION_AND_VALIDITY.md`, `docs/physics/METAMATERIAL_VALIDATION.md`, `docs/materials/METAMATERIALS_AND_ENGINEERED_STRUCTURES.md` (updated)
+**Documents:** `docs/materials/METAMATERIAL_ARCHITECTURE.md`, `docs/materials/EFFECTIVE_PROPERTIES.md`, `docs/physics/HOMOGENIZATION_AND_VALIDITY.md`, `docs/physics/METAMATERIAL_VALIDATION.md`, `docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md` (validation and acceptance of Prompt 31), `docs/materials/METAMATERIALS_AND_ENGINEERED_STRUCTURES.md` (updated)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-META-001 — Metamaterials are structured assemblies, not materials with exotic values
@@ -616,6 +616,54 @@ of a structure is edited as text in the analysis settings: a graphical
 unit-cell editor and a dedicated dock do not exist and are stated as
 missing.
 *Verification:* `MetamaterialWorkflow.*` (`tests/core/test_metamaterial_workflow.cpp`); the help build (links and front matter of `help/src/optimization/engineered-wave-structures.md`).
+
+### RES-META-035 — Scientific validation of engineered wave structures, numerical convergence and failure reporting
+
+Request REQ-CHAT-20261128-093 (Prompt 31 step 20, sections 11, 12, 13 and
+the final acceptance criteria). The validation of the milestone is a
+maintained catalogue, `docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md`,
+that maps every analytical benchmark asked for (homogeneous and plane-wave
+propagation, reflection at an impedance interface, transmission through
+layered media, one-dimensional periodic systems, simple resonant inclusions,
+analytical band structures), every convergence study, the energy, dispersion
+and focusing verifications, the independent cross-checks and the failure
+reports to the automated test that performs it, with its independent
+reference (a closed form, a published or separately computed value, or a
+second formulation - never a second run of the same algorithm) and its
+tolerance; it lists the shared interfaces that let other wave domains
+supply their own physics, maps the testing sections to their tests, and
+states each of the twenty-four acceptance criteria as fully implemented,
+implemented with limitations, partially implemented, prepared for future
+work or not implemented, with its grounds.
+
+Numerical convergence of the full-wave experiments on finite structures is
+measured, not assumed: under mesh refinement the reflected and transmitted
+power of a periodic stack approach the transfer matrices at the scheme's
+second order; at a fixed cell the time step, a fraction of the stability
+limit the plane-wave experiment accepts in (0, 1], converges at second order
+to the semi-discrete solution, so that the cell size sets the remaining
+error; the absorbing ends do not set the result (their residual reflection
+is what a lossless structure's remainder holds, falling as they thicken).
+The frequency resolution of a spectrum is that of its record: the
+experiment bounds what its record misses from the decay of the last two
+windows of the record (the geometric tail of a ring-down) and reports it;
+an automatic duration is doubled, twice at most, while that bound exceeds
+0.01 of R or T, and a duration that was set is kept with a warning. The
+analysis `acoustic.structure-transmission` offers a convergence study of its
+full-wave model (`settings.convergence`: refine the cell size or the time
+step, two to four levels, a tolerance on R and T): the change of every R and
+T between the two finest levels, the observed order, and whether the
+spectra converged, as metrics and details; the reported spectra stay those
+of the settings. A study that does not converge, or cannot be completed, is
+a warning with the quantity and its change - never hidden, and never
+replaced by a nearby result. Invalid boundary conditions (an impedance face
+without a positive impedance, an absorbing layer outside its range, a time
+step beyond the limit), inadequate discretization (fewer cells per
+wavelength than asked for, features under four cells) and unsupported
+physical assumptions (three-dimensional or oblique lattices in the duct,
+rigid regions and resonators in the plane-wave Bloch model) are refused or
+reported with the reason.
+*Verification:* `StructureConvergence.*`, `ValidationFailures.*` (`tests/core/test_structure_convergence.cpp`); the catalogue's references (`docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md`); `scripts/doc_integrity.py`.
 
 ## Demonstration J, the energy-focusing metamaterial (Prompt 29 step 17)
 
