@@ -45,6 +45,9 @@ const std::vector<std::string>& stepActions()
                           //         shows their recorded time steps, plays a piece of simulated time with a camera move
         "bell",           // params: op (prepare | await | show | play | export | expect | close) of the project's Electric Bell: calculates it in the
                           //         background, shows a scene, plays a clock with a camera move; `says` checks the numbers a narration states
+        "pendulum",       // params: op (prepare | show | play | export | close) of the project's Resonant Pendulum (REQ-CHAT-20261128-053):
+                          //         calculates it in the background, shows a scene, a run and a time, plays a run's time (or the resonance
+                          //         sweep) with a camera move, writes its report into the run folder
         "layers",         // params: op (import | add | update | remove | visible | move | technique | preset | clear | time | probe |
                           //         save-state | restore-state | transition | screenshot) of the visualization workspace (REQ-CHAT-20261128-030)
         "marker",         // params: name, description; records a recording marker (step, time, frame) in the manifest (RES-DEMO-023)
@@ -68,7 +71,7 @@ const std::vector<std::string>& physicsCapabilities()
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
         "adaptive.study",
         // the calculations of other step actions
-        "workflow", "python", "experiment-data", "wave-experiment", "electric-bell"};
+        "workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum"};
     return c;
 }
 
@@ -533,6 +536,8 @@ Status checkDefinition(const DemoProfile& profile, const DemoSequence& sequence)
             st = need("wave-experiment", step);
         else if (step.action == "bell" && step.params.value("op", std::string()) == "prepare")
             st = need("electric-bell", step);
+        else if (step.action == "pendulum" && step.params.value("op", std::string()) == "prepare")
+            st = need("resonant-pendulum", step);
         if (!st)
             return st;
         if (step.action == "export")

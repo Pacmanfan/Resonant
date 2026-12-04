@@ -51,6 +51,11 @@
    "demo": "demo-o-energy-harvester",
    "optional": true,
    "narration": "Then: the resonant energy harvester, from sound to electrical power."
+  },
+  {
+   "demo": "demo-n-resonant-pendulum",
+   "optional": true,
+   "narration": "Then: the resonant pendulum, two pendulums that share their energy through a twisting rod."
   }
  ]
 }

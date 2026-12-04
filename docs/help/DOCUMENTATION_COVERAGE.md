@@ -6,7 +6,7 @@ fails when this report is out of date. A major user-facing feature is not comple
 without a help topic (RES-HELP-012).
 
 **41 features.** Help topic: 41/41. Illustrated with a screenshot: 19/41. Example project: 33/41. Demonstration: 20/41. Python API: 32/41.
-Help: 139 topics in 12 categories.
+Help: 140 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Help: 139 topics in 12 categories.
 | Plugins | `py.plugins` | available | plugins-dialog.png | - | - | resonant.plugins |
 | Help | `ui.help-window` | available | help-window.png | - | A | - |
 | Demo Studio and presenter mode | `ui.demo-studio` | available | demo-studio.png, presenter-mode.png | - | A | - |
-| Adaptive resonant systems | `concepts.adaptive-systems` | available | - | adaptive/ars-1.resonant | P | resonant_api (AdaptiveSystemsService) |
+| Adaptive resonant systems | `concepts.adaptive-systems` | available | - | adaptive/ars-1.resonant, mechanics/i-resonant-pendulum.resonant | P, N | resonant_api (AdaptiveSystemsService) |
 | Physical computing | `concepts.physical-computing` | available | - | computing/rapn-1.resonant | R | resonant_api (PhysicalComputingService) |
 | Programmable structures | `concepts.programmable-structures` | available | - | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
 

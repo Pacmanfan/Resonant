@@ -242,6 +242,23 @@
    ],
    "screenshots": [],
    "steps": 33
+  },
+  {
+   "id": "demo-n-resonant-pendulum",
+   "name": "N. The Resonant Pendulum",
+   "status": "available",
+   "project": "examples/mechanics/i-resonant-pendulum.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the two modes of the pair, equal to their closed forms",
+    "the release of one pendulum passing almost all its energy to the other in about half a beat period, and back",
+    "two resonance peaks of the driven pair near the two mode frequencies, the drive's power equal to the dissipated power in the steady swing",
+    "phase-space trajectories that breathe without losses and spiral inward with them",
+    "the damped release's ledger: the energy still stored plus the energy taken by the dampers and by the air equals the energy of the release"
+   ],
+   "screenshots": [],
+   "steps": 22
   }
  ]
 }

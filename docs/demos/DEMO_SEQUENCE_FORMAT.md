@@ -101,6 +101,7 @@ with the step in the run manifest.
 | `workflow` | `id`, `parameters` | runs a workflow template, applies its result |
 | `experiment-data` | `op` (`import-touchstone` with `file`, `compare`), `experiment` | imports labelled data, compares with the simulation |
 | `promote` | `candidate` (`best` or an id) | promotes an optimization candidate |
+| `pendulum` | `op`: `prepare` (waits for the project's Resonant Pendulum calculation; its result holds every quantity), `show` (`scene`, `run`, `time`, `trail`, `camera`), `play` (`scene`, `run`, `from`, `to` in simulated s, or `sweep` with `from`, `to` in Hz; `seconds` of playback, `trail`, `camera`; waits), `export` (`file`: the report in the run folder), `close` | Demonstration N's presentation in the viewport (`RESONANT_PENDULUM_DEMO.md`, REQ-CHAT-20261128-053) |
 | `python` | `code` (`${runDirectory}` is replaced), `label`, `sendProject` | runs code in the console's worker |
 | `help` | `topic` | opens a help topic |
 | `capture` | `name`, `target`, `size`, `open`, `annotations`, `directory`, `page` | writes a screenshot (and an annotated copy) |
@@ -156,10 +157,10 @@ did: its primary kind first, then the others it has.
 
 | Kind | Steps |
 |---|---|
-| scientific | `run`, `workflow`, `python`, `project-action`, `promote`, `experiment-data`; `animate` and `bell` `prepare`, `await`; `bell` `sound`; any action not listed here |
-| visualization | `visualization`, `show`, `workspace`, `presenter`, `help`, `layers`; the other `animate` and `bell` operations |
+| scientific | `run`, `workflow`, `python`, `project-action`, `promote`, `experiment-data`; `animate` and `bell` `prepare`, `await`; `bell` `sound`; `pendulum` `prepare`; any action not listed here |
+| visualization | `visualization`, `show`, `workspace`, `presenter`, `help`, `layers`; the other `animate`, `bell` and `pendulum` operations |
 | camera | `camera` |
-| data | `open-project`, `select`, `export`; `animate` and `bell` `export` |
+| data | `open-project`, `select`, `export`; `animate`, `bell` and `pendulum` `export` |
 | verification | `expect`, `verify`; `animate` and `bell` `expect`; any step with `expect` checks |
 | screenshot | `capture`; any step with a `screenshot` |
 | marker | `marker` |

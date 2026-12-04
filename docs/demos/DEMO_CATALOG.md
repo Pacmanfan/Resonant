@@ -27,6 +27,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
+| N. The Resonant Pendulum (`demo-n-resonant-pendulum`) | available | mechanical | `examples/mechanics/i-resonant-pendulum.resonant` | 22 | 4.0 |
 
 ## A. Resonant overview
 
@@ -169,3 +170,12 @@ From incident sound to useful electrical power in ten scenes on the Energy Harve
 - **Calculated:** The incident field and the available power, the coupled steady states and frequency responses, the scenes of every domain from one solution, the comparisons with their gain factors, the load sweep, the conservation diagnostics, an optimization and the reference study.
 - **Assumptions:** An illustrative design with handbook constants, a prescribed incident wave, reduced-order models (the lumped collector, the cantilever's first mode, linear piezoelectricity); nothing measured.
 - **Measured in a run:** nothing is measured; the reference study's report (markdown and HTML), its CSV exports and its JSON are written into the run folder, each naming the device revision and the study run.
+
+## N. The Resonant Pendulum
+
+Two steel pendulums clamped on one thin steel rod whose twist is their only coupling, in the owner's ten steps: the apparatus, the initial state, the release, the motion with markers along the spheres' paths, the two modes and the release as both, the energy passing through the rod, resonance under a torque on one pivot (the sweep, then the build-up at each peak), phase-space trajectories, damping and the dissipation ledger - animated in the viewport from the calculated motion, with plots and tables of the computed numbers. No caption or narration states a number. Simulation-based: nothing measured. Details and limitations: `docs/demos/RESONANT_PENDULUM_DEMO.md`.
+
+- **Problem:** Show what coupling does to two oscillators - how they move, exchange energy, resonate and lose energy - without claiming more than the model represents.
+- **Calculated:** The modes and their closed forms; the lossless release and each mode on its own; a damped release; a stepped-sine resonance sweep with the steady states at its peaks; the build-up at each peak; every motion's energy ledger.
+- **Assumptions:** Point-mass pendulums with their full gravity torque on massless arms, an elastic torsion rod without inertia, viscous pivot dampers, the air's quadratic drag with a constant coefficient, library constants; nothing measured.
+- **Measured in a run:** nothing is measured; the report (the apparatus, the model with its sources, every quantity shown, each motion's ledger) is written into the run folder, and the profile's checks (the modes, the transfer, the steady power balance, the ledgers) are recorded in the manifest.

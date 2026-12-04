@@ -137,7 +137,7 @@ or change a colour map, threshold or opacity from a step. Only the
 | K: architected matter | regions, stacks, interfaces, graded property fields, lamination (ply stresses, thermal curvature), conduction, the 3D material view (surfaces), manufacturing checks | shell or solid finite elements of layered bodies; volume rendering of material fields |
 | L: experiment to model | the laboratory: import report, calibration, identifiability, independent validation, residuals, a calibrated material copy | applying a calibration as a matter revision (the laboratory makes a calibrated material copy); demo steps for the laboratory |
 | M: the energy ledger | ledgers, conservation checks, the energy-flow (Sankey-like) view, the energy-flow visualization data | spatial (3D) accounting views; momentum accounting of coupled participants |
-| N: resonant pendulum | lumped and nonlinear networks with a pendulum element, the adaptive-systems pendulum model, energy transfer, phase portraits and Poincaré sections | moving scene geometry from a transient (the scenario's "motion" stage) and its timeline synchronized with plots |
+| N: resonant pendulum | lumped and nonlinear networks with a pendulum element, the adaptive-systems pendulum model, energy transfer, phase portraits and Poincaré sections; since REQ-CHAT-20261128-053 the pendulums animated in the viewport from their calculated motion with their plots (Demonstration N) | a general timeline for any lumped network's motion (the presentation is Demonstration N's own); Poincaré sections are not shown in the demonstration |
 
 ## 7. External dependencies
 

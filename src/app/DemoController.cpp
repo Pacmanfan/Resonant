@@ -39,6 +39,7 @@
 #include "WaveAnimationController.h"
 #include "render/Renderer.h"
 #include "BellPresentationController.h"
+#include "PendulumPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
 #include "coupling/WorkflowActions.h"
@@ -172,6 +173,7 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
         if (wait_ == Wait::Animation) {
             window_.waveAnimation().cancel();
             window_.bellPresentation().cancel();
+            window_.pendulumPresentation().cancel();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
@@ -363,6 +365,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             window_.mechanics().setFrameLocked(true);
             window_.waveAnimation().setFrameLocked(true);
             window_.bellPresentation().setFrameLocked(true);
+            window_.pendulumPresentation().setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -596,6 +599,7 @@ void DemoController::restoreSafeState()
     json restored = json::array();
     window_.waveAnimation().cancel();
     window_.bellPresentation().cancel();
+    window_.pendulumPresentation().cancel();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -841,6 +845,10 @@ void DemoController::runStep()
         if (!beginBell(p, step, error))
             finishStep(false, error);
         return;
+    } else if (a == "pendulum") {
+        if (!beginPendulum(p, step, error))
+            finishStep(false, error);
+        return;
     } else if (a == "layers") {
         status = window_.visualization().demoAction(p, result, window_);
     }
@@ -1003,6 +1011,7 @@ void DemoController::concludeRun()
     window_.acoustics().setFrameLocked(false);
     window_.mechanics().setFrameLocked(false);
     window_.bellPresentation().setFrameLocked(false);
+    window_.pendulumPresentation().setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1154,6 +1163,7 @@ void DemoController::stop()
     if (wait_ == Wait::Animation) {
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
         window_.bellPresentation().cancel();
+        window_.pendulumPresentation().cancel();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -1721,7 +1731,8 @@ void DemoController::frameTick()
         return;
     }
     BellPresentationController& bell = window_.bellPresentation();
-    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive());
+    PendulumPresentationController& pendulum = window_.pendulumPresentation();
+    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive());
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
         return;
@@ -1734,6 +1745,8 @@ void DemoController::frameTick()
         animation.advance(frame);
     if (playing && bell.segmentActive())
         bell.advance(frame);
+    if (playing && pendulum.segmentActive())
+        pendulum.advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
@@ -1850,7 +1863,7 @@ int DemoController::estimateFrames() const
     for (int k = 0; k < stepCount(); ++k) {
         const DemoStep& s = sequence_.steps[static_cast<size_t>(k)];
         long long step = 1;
-        if (s.action == "animate" && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
+        if ((s.action == "animate" || s.action == "pendulum") && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / scale));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
@@ -3204,6 +3217,10 @@ void DemoController::replayStep()
         json shown;
         bool waits = false;
         status = window_.bellPresentation().demoStep(step.params, runDirectory_, shown, waits);
+    } else if (a == "pendulum" && str(step.params, "op") == "show") {
+        json shown;
+        bool waits = false;
+        status = window_.pendulumPresentation().demoStep(step.params, runDirectory_, shown, waits);
     }
     if (!status)
         logWarning("demo", step.id + " (shown again): " + status.message());
@@ -3613,5 +3630,62 @@ bool DemoController::beginBell(const json& p, const DemoStep& step, QString& err
         }));
     else
         connections_.append(connect(&bell, &BellPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- the Resonant Pendulum's presentation (Demonstration N, REQ-CHAT-20261128-053: see PendulumPresentationController) ---
+
+bool DemoController::beginPendulum(const json& p, const DemoStep& step, QString& error)
+{
+    PendulumPresentationController& pendulum = window_.pendulumPresentation();
+    json result = json::object();
+    bool waits = false;
+    if (Status s = pendulum.demoStep(p, runDirectory_, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (result.value("exported", false)) {
+        RunExport e;
+        e.step = step.id;
+        e.file = result.value("file", std::string());
+        e.method = result.value("method", std::string());
+        e.sha256 = result.value("sha256", std::string());
+        e.bytes = result.value("bytes", std::uint64_t{0});
+        run_.exports.push_back(e);
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    const bool preparing = str(p, "op") == "prepare";
+    const auto finish = [this, result, preparing](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message, result, preparing] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            json r = result;
+            PendulumPresentationController& shown = window_.pendulumPresentation();
+            r["status"] = shown.statusText().toStdString();
+            if (preparing && ok) {
+                // The numbers the run computed, for the profile's verification criteria and the manifest.
+                json quantities = json::object();
+                for (const std::string& key : resonant::coupling::pendulumQuantityKeys())
+                    if (auto v = shown.quantity(key))
+                        quantities[key] = *v;
+                r["quantities"] = quantities;
+                r["provenance"] = "computed in this run (a lumped model of the apparatus; nothing measured)";
+            }
+            finishStep(ok, message, r);
+        });
+    };
+    if (preparing)
+        connections_.append(connect(&pendulum, &PendulumPresentationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.pendulumPresentation().statusText());
+        }));
+    else
+        connections_.append(connect(&pendulum, &PendulumPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
     return true;
 }

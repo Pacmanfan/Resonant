@@ -43,7 +43,8 @@ Demonstration D (`demos/profiles/demo-d-mechanical-resonance.json`) gives all of
 `mechanics.static`, `em.analyse`, `em.pattern`, `em.array`, `optimization`,
 `experiment`, `computing.request`, `adaptive.study`) and the calculating
 step actions (`workflow`, `python`, `experiment-data`, `wave-experiment` for
-`animate` `prepare`, `electric-bell` for `bell` `prepare`).
+`animate` `prepare`, `electric-bell` for `bell` `prepare`, `resonant-pendulum` for
+`pendulum` `prepare`).
 
 **Initial view**: `camera` takes the `camera` step's parameters (`preset`,
 `yaw`, `pitch`, `distance`, `zoom`, `target`, `grid`, `axes`);
