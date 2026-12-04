@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-e-rf-antennas",
  "name": "E. RF antenna engineering",
  "description": "A half-wave dipole's impedance and 3D radiation pattern, then an 8 x 8 phased array steered to another direction.",
@@ -12,6 +12,36 @@
  "workspace": "em",
  "requires": [],
  "datasets": [],
+ "objective": "Show the half-wave dipole's impedance and radiation pattern, and a phased array's beam moved by its phases alone.",
+ "learningObjectives": [
+  "what an antenna's input impedance and directivity are",
+  "why a dipole radiates broadside and not along its wire",
+  "how phases steer an array's beam"
+ ],
+ "capabilities": [
+  "em.analyse",
+  "em.pattern"
+ ],
+ "simulation": {
+  "analyses": [
+   "the dipole's induced-EMF impedance and its far-field pattern",
+   "the array's far-field pattern before and after steering"
+  ],
+  "model": "thin-wire analytical dipole (induced EMF, Balanis 8-60), the array factor",
+  "frequencyHz": 1000000000,
+  "projects": [
+   "examples/electromagnetics/a-half-wave-dipole.resonant",
+   "examples/electromagnetics/d-phased-array-steering.resonant"
+  ]
+ },
+ "geometry": [
+  "a half-wave dipole for 1 GHz, 150 mm long, 1 mm wire radius",
+  "an 8 x 8 planar array of dipoles"
+ ],
+ "materials": [
+  "free space",
+  "copper wire (its conductivity sets the dipole's loss)"
+ ],
  "sequence": "demos/sequences/demo-e-rf-antennas.json",
  "expected": [
   "dipole impedance near 73 + j42 ohm and directivity near 2.15 dBi",
@@ -25,6 +55,33 @@
  ],
  "notes": "demos/presenter_notes/demo-e-rf-antennas.md",
  "durationMinutes": 6,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "dipole-directivity",
+   "description": "the dipole's directivity, integrated from its pattern, against the half-wave dipole's 1.643 (2.16 dBi, Balanis 4-91), within 1 %",
+   "step": "analyse",
+   "pointer": "/directivity",
+   "unit": "1",
+   "min": 1.627,
+   "max": 1.659
+  },
+  {
+   "id": "dipole-resistance",
+   "description": "the dipole's input resistance against the half-wave dipole's 73.1 ohm (Balanis 8-60a), within 2 %",
+   "step": "analyse",
+   "pointer": "/inputOhm/0",
+   "unit": "ohm",
+   "min": 71.6,
+   "max": 74.6
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done"
  ],

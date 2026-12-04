@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-b-acoustic-focusing",
  "name": "B. Acoustic focusing",
  "description": "A 16-element linear array, first with all elements in phase, then focused by phase on a target: the same hardware, a different field.",
@@ -12,9 +12,38 @@
  "workspace": "acoustics",
  "requires": [],
  "datasets": [],
+ "objective": "Show that the same array makes a beam or a focus depending only on the phases of its elements.",
+ "learningObjectives": [
+  "why elements in phase make a beam",
+  "how phases chosen for a target make the waves arrive there together",
+  "how much stronger the focus is than the beam at the same drive"
+ ],
+ "capabilities": [
+  "acoustics.field"
+ ],
+ "simulation": {
+  "analyses": [
+   "the acoustic pressure of the array on a plane, in phase",
+   "the same after focusing on a target 5 cm in front"
+  ],
+  "model": "free-field analytical superposition of point sources (acoustic.freefield.analytical)",
+  "focusing": "acoustics.focus: phase control on the target",
+  "frequencyHz": 40000,
+  "projects": [
+   "examples/acoustics/b-linear-array.resonant"
+  ]
+ },
+ "geometry": [
+  "a linear array of 16 point transducers at 40 kHz",
+  "a focus target added by the demonstration 5 cm in front of the array",
+  "a field plane through the array and the target"
+ ],
+ "materials": [
+  "air at 20 degrees C (ideal gas): sound speed 343 m/s, density 1.20 kg/m3"
+ ],
  "sequence": "demos/sequences/demo-b-acoustic-focusing.json",
  "expected": [
-  "after focusing, the field maximum lies at the target",
+  "after focusing, the pressure at the target is the coherent sum of the sixteen elements' pressures; the maximum beyond the elements' near field lies on the way to the target, a little closer to the array (the focal shift)",
   "the focused peak pressure is several times the uniform one"
  ],
  "camera": {},
@@ -27,6 +56,24 @@
  ],
  "notes": "demos/presenter_notes/demo-b-acoustic-focusing.md",
  "durationMinutes": 6,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "focused-pressure",
+   "description": "after focusing, the pressure at the target against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 299.1 Pa (from the array's geometry), within 1 %",
+   "step": "focused",
+   "pointer": "/pointsPa/demo-b-focus",
+   "unit": "Pa",
+   "min": 296.12,
+   "max": 302.11
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done",
   "two field results"

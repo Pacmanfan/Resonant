@@ -1,0 +1,177 @@
+{
+  "request_id": "REQ-CHAT-20261128-110",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:57-05:00",
+  "created_utc": "2026-11-28T16:51:57+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XII \u2014 MICROSTRUCTURE AND MATERIAL VISUALIZATION\n\nIntegrate with the Milestone 28 visualization system.\n\nThe objective is to make internal architecture and its physical consequences understandable.\n\n## 12.1 Architecture visualization\n\nSupport:\n\n- Unit-cell rendering.\n- Lattice rendering.\n- Cellular structures.\n- Layer stacks.\n- Composite regions.\n- Inclusions.\n- Voids.\n- Interfaces.\n- Graded properties.\n- Material orientation.\n\nAllow hierarchical navigation from component to cell to local feature.\n\n## 12.2 Field visualization\n\nDisplay actual computed fields:\n\n- Stress.\n- Strain.\n- Displacement.\n- Temperature.\n- Heat flux.\n- Electric field.\n- Potential.\n- Acoustic pressure.\n- Energy density.\n- Relevant constitutive quantities.\n\n## 12.3 Tensor visualization\n\nUse:\n\n- Principal directions.\n- Tensor glyphs.\n- Ellipsoids.\n- Orientation fields.\n- Directional property maps.\n\nEnsure the tensor is represented in the correct coordinate system.\n\n## 12.4 Multiscale visualization\n\nAllow users to move between:\n\n- Component-scale view.\n- Representative architecture.\n- Unit-cell view.\n- Local material region.\n\nShow how the selected lower-scale architecture contributes to the higher-scale material description.\n\nClearly label homogenized fields versus explicitly resolved local fields.\n\n## 12.5 Manufacturing visualization\n\nDisplay:\n\n- Minimum feature violations.\n- Build orientation.\n- Unsupported regions.\n- Manufacturing constraints.\n- Predicted process-induced effects where modeled.\n\n## 12.6 Experimental comparison\n\nSupport synchronized visualization of:\n\n- Model prediction.\n- Measured field or geometry.\n- Residual.\n- Uncertainty.\n\nDo not display experimental values as if they were directly measured when they have been reconstructed or interpolated.",
+  "file": "requests/inbox/2026-11-28-part-xii-microstructure-and-ma-req-chat-20261128-110.md",
+  "attachments": [],
+  "context": "Step 17 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Multiscale visualization. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "ab97cde972d2c070f03f82a8f57fa6b960811f8bc76bda62f9bcf51a9543f706",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Milestone 28 visualization system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Milestone 28 visualization system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make internal architecture and its physical consequences understandable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow hierarchical navigation from component to cell to local feature."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow hierarchical navigation from component to cell to local feature."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow users to move between:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Minimum feature violations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build orientation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support synchronized visualization of:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 8
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 10,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000224"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T10:22:13.967158+00:00",
+    "by": "agent-dev-20261204031431-68f802",
+    "gates": [
+      {
+        "work": "WORK-000224",
+        "at": "2026-12-04T10:22:10.597737+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "10d5c55e67e13746e0bc13ade7f70c6bf2b0f96fcb8998c2968ca60917cea797",
+        "test_runs": [
+          "20261204T050436-938795"
+        ]
+      }
+    ]
+  }
+}
