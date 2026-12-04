@@ -1,0 +1,37 @@
+{
+ "work": "WORK-000200",
+ "runs": [
+  {
+   "at": "2026-12-04T02:24:34.039488+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000200",
+   "request": "2026-12-03-an-isosurface-layer-draws-noth-req-chat-20261203-002.md",
+   "request_id": "REQ-CHAT-20261203-002",
+   "request_fingerprint": "29fff342e99c53f920afd06fcedebdd9b5fdf29146360c24d8c68476129958dc",
+   "request_code_paths": [
+    "src/core/visualization/Isosurfaces.cpp",
+    "src/core/visualization/Isosurfaces.h",
+    "src/core/visualization/VisualizationScene.cpp",
+    "src/core/visualization/VisualizationScene.h",
+    "src/render/VolumeLayer.cpp",
+    "tests/app/test_layer_stack_render.cpp",
+    "tests/core/test_visualization_adapters.cpp",
+    "tests/core/test_visualization_isosurfaces.cpp"
+   ],
+   "test_runs": [
+    "20261203T210916-2041682"
+   ],
+   "evidence": [
+    "VER-000201"
+   ],
+   "head": "dd05a8f86e6f540580d0a30d840e8a053d0ba191",
+   "agent_id": "agent-dev-20261203210017-7d90fb",
+   "fails": [],
+   "warns": [
+    "15 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
