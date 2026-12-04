@@ -1,6 +1,6 @@
 # Nonlinear Physical Computing
 
-**Status:** current (REQ-CHAT-20261128-148, RES-PHC-031..035, ADR-000259). Prompt 36, section 8.
+**Status:** current (REQ-CHAT-20261128-148, RES-PHC-031..035, ADR-000259; extended by REQ-CHAT-20261128-169, RES-PHC-088..093, ADR-000318). Prompt 36, section 8; Prompt 37, section 8.
 Code: `src/core/coupling/ComputingNonlinear.h`; the nonlinear elements, integrators and
 stability analysis of Prompt 34 (`docs/physics/NONLINEAR_DYNAMICS.md`).
 Requirements: `docs/requirements/physical_computing.md`.
@@ -53,3 +53,59 @@ reported as such; it is not offered as a computational resource.
 - One switching coordinate read as the nearest stable state; pulses of one shape.
 - The noise is white force noise held over a fiftieth of the pulse; trial counts are finite and stated.
 - Only the largest Lyapunov exponent is estimated; no Poincare-section or dimension analysis.
+
+## Nonlinear physical processing (Prompt 37, REQ-CHAT-20261128-169)
+
+**Status:** current (RES-PHC-088..093, ADR-000318). Code: `src/core/coupling/ComputingNonlinearResponse.{h,cpp}`,
+the request kind `nonlinear-response`. Tests: `tests/core/test_computing_nonlinear_response.cpp`.
+
+The request characterizes any configuration of the nonlinear network as a processing system, on the
+existing nonlinear dynamics (stepped-sine sweeps, jumps and hysteresis of `oscillators/NonlinearResponse`,
+the Duffing harmonic balance of `oscillators/Nonlinear`, steady states, Lyapunov exponents):
+
+| Item | How | Reference |
+|---|---|---|
+| nonlinear resonators, amplitude-dependent frequency response | sweeps up and down at each drive level from the rest state; first harmonic, distortion, jumps, hysteresis band, peak and its shift | for one coordinate with a cubic spring, the first harmonic balance [(k - m w^2 + 3/4 k3 A^2)^2 + (c w)^2] A^2 = F^2: every steady amplitude, the band of three, the backbone |
+| bistability, hysteresis | the band where the up and down sweeps differ; the responses reached from rest and from a large state there | the harmonic balance's lowest and highest stable amplitudes |
+| nonlinear transfer, operating range | an amplitude sweep up and down at one frequency: gain, departure from the linearized gain, distortion, jumps; the largest drive within the tolerance | the linearized gain |K - w^2 M + j w C|^-1 and the harmonic balance |
+| coupled oscillators, mode interactions | per level, the peak nearest each linearized mode, its shift and each coordinate's share | the linearized modes about the rest state |
+| stability | every reached response holds still over the convergence window (attracting); the unstable response is never reached by integration | the harmonic balance's middle amplitude (Duffing) |
+| repeatability, noise tolerance | the upper response under seeded force noise for fifty periods, then without: kept or lost, the spread | - |
+| sensitivity | the steady amplitude under +1 % of each polynomial coefficient | the harmonic balance differentiated the same way |
+| deterministic or chaotic | the largest Lyapunov exponent under the top drive | the Duffing-Holmes oscillator (above) |
+| threshold behaviour | the operations threshold and hysteretic memory (above) | the static switching force |
+
+### The register of nonlinear operations
+
+| Operation | Status | Why |
+|---|---|---|
+| threshold | implemented | a bistable element's state after a pulse; a digital threshold; the switching force's closed form |
+| hysteretic memory | implemented | the same element pulse after pulse; a digital set-reset register |
+| amplitude-dependent frequency response | characterized | measured against the harmonic balance; not an operation: its result depends on the sweep's direction and the state before |
+| nonlinear transfer | characterized | the operating range of linear operation |
+| amplitude discrimination by a jump | not supported | in the three-amplitude band one input has two outputs |
+| frequency mixing, harmonic generation as computation | not supported | no operation uses them; the distortion is reported, not computed with |
+| logic from coupled bistable elements | not supported | no established model of fan-out, restoration and timing here |
+| reservoir or chaotic computing | not supported | complexity is not a capability: no training, reference or validation |
+| stochastic resonance | not supported | no rate model or reference |
+
+### Nonlinear programmable processing
+
+A nonlinear network may carry programmable elements (RES-PHC-093): the shunted strips of a
+field-programmable region as a linear spring in parallel with a snap-through element. The material
+state sets the element's net linear stiffness k1 + k_strips, so the wells sqrt(|k1 + k_strips| / k3)
+and the static switching force 2 |k1 + k_strips| / 3 sqrt(|k1 + k_strips| / 3 k3) follow the shunt:
+open strips (stiffer) make the barrier lower than short-circuited ones. Operations run through
+`runProgrammedOperation` and characterizations on the resolved network, each reporting its material
+state; a pulse between the two states' thresholds switches the element in one state and not in the
+other - a nonlinear operation whose result a material state decides.
+
+### Limitations (Prompt 37)
+
+- Polynomial restoring forces: a truncated expansion, valid over the displacements it was derived for.
+- Sweeps reach only attracting responses; isolated branches are not found; the harmonic balance is the
+  reference for one coordinate with a cubic spring only.
+- Internal resonances and nonlinear normal modes beyond the swept peaks are not analysed.
+- The strips are quasi-static at material points (RES-PHC-060); a resistive shunt (frequency dependent)
+  has no network for a time-domain nonlinear run.
+- Noise is white force noise; trial counts are finite and stated. Nothing is measured.
