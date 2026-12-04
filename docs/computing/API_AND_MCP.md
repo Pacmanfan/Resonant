@@ -20,7 +20,7 @@ the Physical Computing Studio does.
 | `StartPhysicalComputingJob` | execute | runs a request as a job (progress, cancellation); the result is kept in the session |
 | `GetPhysicalComputingResult` | read | the result of a finished job |
 | `GetPhysicalComputingViews` | read | the views of a result: curves from its own numbers and the operation's pipeline |
-| `AcquirePhysicalComputingMeasurement` | modify | a synthetic acquisition imported into the laboratory, labelled synthetic (no hardware) |
+| `AcquirePhysicalComputingMeasurement` | modify | a synthetic acquisition imported into the laboratory, labelled synthetic (no hardware); a programmed design is acquired through the project's materials, and its `truth` may state material parameters (`material:<material>.<name>`) |
 | `GetPhysicalComputingExperiment` | read | the experimental workflow of a laboratory study that links a design |
 | `EditPhysicalComputingDesign` | modify | edits a kept design (one undoable step): `{"op": "set", "section", "item"}`, `{"op": "remove", "section", "id"}` or `{"op": "material-state", "configuration", "setting"}`; validated and checked against the project's materials before it is kept; a changed device, configuration and design become new revisions chained to the previous keys |
 | `ExportPhysicalComputingResult` | read | a result (`result`, or `resultId` of a job) as `json` with its provenance or as `csv` of its views |
@@ -91,8 +91,9 @@ from. A recorded run of another revision of the design is refused.
 with the method's permission level. They are tested by `python/tests/test_physical_computing_api.py`.
 Every request kind, the Studio's included, is reached through `run_physical_computing` and
 `start_physical_computing_job`. `EditPhysicalComputingDesign`, `ExportPhysicalComputingResult` and
-`CreatePhysicalComputingExperiment` are methods of the API and the Python client; their MCP tools are
-added by REQ-CHAT-20261128-172.
+`CreatePhysicalComputingExperiment` are methods of the API and the Python client and not yet MCP tools:
+the MCP adapter (`python/resonant_api/mcp.py`) was held by another request when REQ-CHAT-20261128-170
+and -172 were made (RES-PHC-081).
 
 ## Workflow and Demo Studio actions
 

@@ -1,0 +1,806 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-programmable-cavities",
+  "name": "programmable-cavities",
+  "createdUtc": "2026-12-04T00:00:00Z",
+  "modifiedUtc": "2026-12-04T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "pc-cavity-a",
+    "type": "geometry",
+    "name": "Open resonator A (cavity)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.02,
+      "height": 0.03
+     }
+    }
+   },
+   {
+    "id": "pc-neck-a",
+    "type": "geometry",
+    "name": "Neck of A (the loudspeaker's mouth)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      0.0325
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.012,
+      "height": 0.005
+     }
+    }
+   },
+   {
+    "id": "pc-cavity-b",
+    "type": "geometry",
+    "name": "Closed cavity B (100 cm^3)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.05,
+      0.0,
+      0.02
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.05,
+      "depth": 0.05,
+      "height": 0.04
+     }
+    }
+   },
+   {
+    "id": "pc-piston",
+    "type": "geometry",
+    "name": "Piston between A and B (radius 10 mm, 0.1 kg)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.022,
+      0.0,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      1.5707963267948966,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.01,
+      "height": 0.003
+     }
+    }
+   },
+   {
+    "id": "pc-strip-1",
+    "type": "geometry",
+    "name": "Suspension strip 1 (PZT-5A, 20 mm x 1 mm x 0.05 mm)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.022,
+      0.012,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.02,
+      "depth": 0.001,
+      "height": 0.0005
+     }
+    }
+   },
+   {
+    "id": "pc-strip-2",
+    "type": "geometry",
+    "name": "Suspension strip 2 (PZT-5A, 20 mm x 1 mm x 0.05 mm)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.022,
+      -0.012,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.02,
+      "depth": 0.001,
+      "height": 0.0005
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "fpcm": {
+   "channels": [],
+   "format": "resonant.field-programmable-materials",
+   "history": [],
+   "materials": [
+    {
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "controls": [
+      {
+       "description": "the circuit across the electrodes",
+       "id": "shunt",
+       "kind": "shunt-impedance",
+       "unit": "-"
+      }
+     ],
+     "envelope": [],
+     "id": "pzt-shunted",
+     "material": {
+      "reference": "PZT-5A",
+      "revision": "",
+      "source": "piezoelectric-catalog"
+     },
+     "mechanism": "piezoelectric.shunt-stiffness",
+     "name": "Shunted PZT-5A layer",
+     "note": "illustrative: the PZT-5A handbook constants with an illustrative spread; not a datasheet",
+     "parameters": {
+      "d31": {
+       "provenance": "illustrative",
+       "source": "the PZT-5A handbook value with an illustrative spread",
+       "uncertainty": 5e-12,
+       "unit": "C/N",
+       "value": -1.71e-10
+      }
+     },
+     "provenance": "unstated",
+     "state": [
+      {
+       "class": "reversible",
+       "description": "",
+       "key": "electricField",
+       "label": "Electric field",
+       "unit": "V/m"
+      }
+     ],
+     "transition": {
+      "hysteresisModel": "",
+      "kind": "instantaneous",
+      "note": "",
+      "parameters": {},
+      "reversible": true
+     }
+    }
+   ],
+   "regions": [
+    {
+     "cellsX": 1,
+     "cellsY": 2,
+     "electrodes": [],
+     "id": "suspension",
+     "length": 0.02,
+     "material": "pzt-shunted",
+     "name": "The piston's suspension: two strips of the layer",
+     "object": "",
+     "thickness": 5e-05,
+     "width": 0.002
+    }
+   ],
+   "version": 1
+  },
+  "physical-computing": {
+   "format": "resonant.physical-computing-workspace",
+   "version": 1,
+   "designs": [
+    {
+     "benchmarks": [
+      {
+       "boundary": {
+        "figures": {
+         "digitization": {
+          "source": "illustrative converter figure",
+          "unit": "W",
+          "value": 0.2
+         },
+         "excitation": {
+          "source": "illustrative loudspeaker amplifier figure",
+          "unit": "W",
+          "value": 0.5
+         },
+         "sensing": {
+          "source": "illustrative microphone bias figure",
+          "unit": "W",
+          "value": 0.05
+         }
+        },
+        "included": [
+         "excitation",
+         "sensing",
+         "digitization"
+        ],
+        "note": "illustrative figures, labelled as such"
+       },
+       "conditions": {
+        "frequencyHz": 296.0,
+        "temperature": "20 degC (air density and sound speed of the medium)"
+       },
+       "configurations": [
+        "open",
+        "short",
+        "mixed"
+       ],
+       "id": "select-bench",
+       "metrics": [
+        "relative-rms",
+        "latency",
+        "energy"
+       ],
+       "name": "The band selection in each material state",
+       "operations": [
+        "select"
+       ],
+       "repeats": 20,
+       "seed": 4
+      }
+     ],
+     "calibrations": [],
+     "configurations": [
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "cavities",
+       "disabledCouplings": [],
+       "id": "open",
+       "materialStates": [
+        {
+         "cells": [],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "suspension",
+         "shunt": {
+          "capacitance": 0.0,
+          "kind": "open",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        }
+       ],
+       "name": "Both strips open-circuited",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "cavities",
+       "disabledCouplings": [],
+       "id": "short",
+       "materialStates": [
+        {
+         "cells": [],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "suspension",
+         "shunt": {
+          "capacitance": 0.0,
+          "kind": "short",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        }
+       ],
+       "name": "Both strips short-circuited",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      },
+      {
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "description": "",
+       "device": "cavities",
+       "disabledCouplings": [],
+       "id": "mixed",
+       "materialStates": [
+        {
+         "cells": [
+          0
+         ],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "suspension",
+         "shunt": {
+          "capacitance": 0.0,
+          "kind": "open",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        },
+        {
+         "cells": [
+          1
+         ],
+         "controls": {},
+         "materialRevision": "d229e60ea12d4661",
+         "region": "suspension",
+         "shunt": {
+          "capacitance": 0.0,
+          "kind": "short",
+          "resistance": 0.0
+         },
+         "snapshot": ""
+        }
+       ],
+       "name": "One strip open, one short",
+       "nodeParameters": {},
+       "parentKey": "",
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      }
+     ],
+     "description": "a Helmholtz resonator open to the outside and a closed cavity, joined by a rigid piston whose suspension is two shunted piezoelectric strips: the shunt across each strip's electrodes sets the suspension's stiffness and so the band the piston passes into the closed cavity",
+     "devices": [
+      {
+       "backend": "acoustic.helmholtz-network",
+       "description": "",
+       "encodings": [
+        {
+         "channels": [
+          "mouth"
+         ],
+         "kind": "amplitude",
+         "limits": {},
+         "note": ""
+        }
+       ],
+       "id": "cavities",
+       "limitations": [
+        "lumped acoustic model: the cavities, the neck and the piston small against the wavelength",
+        "the piston is rigid and its suspension quasi-static strips; no full-wave layout of a piston path exists"
+       ],
+       "modelFidelity": "",
+       "name": "Two cavities and a piston",
+       "network": {
+        "couplings": [
+         {
+          "from": "A",
+          "id": "p",
+          "kind": "acoustic-piston",
+          "name": "Piston",
+          "parameters": {
+           "damping": 2.0,
+           "mass": 0.1,
+           "radius": 0.01
+          },
+          "physicalRef": "pc-piston",
+          "to": "B"
+         }
+        ],
+        "inputs": [
+         {
+          "id": "mouth",
+          "limits": {
+           "highFrequency": 1000.0,
+           "lowFrequency": 50.0,
+           "maximumAmplitude": 5.0
+          },
+          "name": "Loudspeaker at the mouth",
+          "node": "A",
+          "quantity": "pressure"
+         }
+        ],
+        "nodes": [
+         {
+          "domain": "",
+          "id": "A",
+          "kind": "helmholtz-resonator",
+          "name": "Open resonator",
+          "parameters": {
+           "cavityLength": 0.03,
+           "cavityRadius": 0.02,
+           "flanged": true,
+           "neckLength": 0.005,
+           "neckRadius": 0.012
+          },
+          "physicalRef": "pc-cavity-a"
+         },
+         {
+          "domain": "",
+          "id": "B",
+          "kind": "acoustic-cavity",
+          "name": "Closed cavity",
+          "parameters": {
+           "volume": 0.0001
+          },
+          "physicalRef": "pc-cavity-b"
+         }
+        ],
+        "outputs": [
+         {
+          "id": "pA",
+          "limits": {},
+          "name": "Microphone in A",
+          "node": "A",
+          "quantity": "pressure"
+         },
+         {
+          "id": "pB",
+          "limits": {},
+          "name": "Microphone in B",
+          "node": "B",
+          "quantity": "pressure"
+         }
+        ]
+       },
+       "parentKey": "",
+       "programmableElements": [
+        {
+         "cells": [],
+         "geometry": "axial-strip",
+         "geometryParameters": {},
+         "id": "p-strips",
+         "materialRevision": "d229e60ea12d4661",
+         "name": "The suspension's strips",
+         "parameter": "stiffness",
+         "region": "suspension",
+         "target": "p"
+        }
+       ],
+       "provenance": {
+        "author": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": "",
+        "origin": "authored",
+        "tool": ""
+       },
+       "revision": 1
+      }
+     ],
+     "encodings": [
+      {
+       "channels": [
+        "mouth"
+       ],
+       "device": "cavities",
+       "id": "amp-a",
+       "kind": "amplitude",
+       "name": "The value a as the loudspeaker's amplitude",
+       "parameters": {
+        "carrierFrequency": 296.0,
+        "referenceAmplitude": 1.0,
+        "signed": true
+       },
+       "representation": "a"
+      }
+     ],
+     "excitations": [
+      {
+       "channels": [
+        "mouth"
+       ],
+       "device": "cavities",
+       "id": "tone",
+       "kind": "harmonic",
+       "name": "A tone at the band's centre",
+       "parameters": {
+        "amplitudes": [
+         1.0
+        ],
+        "frequency": 296.0,
+        "phases": [
+         0.0
+        ]
+       },
+       "phaseReference": ""
+      },
+      {
+       "channels": [
+        "mouth"
+       ],
+       "device": "cavities",
+       "id": "identification",
+       "kind": "noise",
+       "name": "Identification noise at the mouth",
+       "parameters": {
+        "highFrequency": {
+         "unit": "Hz",
+         "value": 800.0
+        },
+        "lowFrequency": {
+         "unit": "Hz",
+         "value": 100.0
+        },
+        "rms": {
+         "unit": "Pa",
+         "value": 1.0
+        },
+        "seed": 5
+       },
+       "phaseReference": ""
+      }
+     ],
+     "format": "resonant.physical-computing",
+     "id": "programmable-cavities",
+     "name": "Two cavities and a programmable piston",
+     "noiseModels": [],
+     "parentKey": "",
+     "provenance": {
+      "author": "resonant",
+      "created": "2026-12-04T00:00:00Z",
+      "derivedFrom": [],
+      "note": "illustrative: material constants from the PZT-5A handbook values with an illustrative spread, dimensions chosen for a band near 290 Hz; nothing is built or measured",
+      "origin": "authored",
+      "tool": ""
+     },
+     "readouts": [
+      {
+       "calibration": "",
+       "decoding": "amplitude",
+       "decodingParameters": {},
+       "device": "cavities",
+       "id": "mics",
+       "name": "Cavity microphones (models)",
+       "sampling": {
+        "duration": 4.0,
+        "rate": 4096.0
+       },
+       "sensors": [
+        {
+         "channel": "pA",
+         "id": "micA",
+         "kind": "linear",
+         "name": "",
+         "parameters": {
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "noiseRms": 0.002,
+          "range": 20.0
+         }
+        },
+        {
+         "channel": "pB",
+         "id": "micB",
+         "kind": "linear",
+         "name": "",
+         "parameters": {
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "noiseRms": 0.002,
+          "range": 20.0
+         }
+        }
+       ]
+      }
+     ],
+     "references": [],
+     "revision": 1,
+     "task": {
+      "description": "",
+      "id": "band-task",
+      "name": "Band selection",
+      "operations": [
+       {
+        "id": "select",
+        "inputs": [
+         "x"
+        ],
+        "kind": "frequency-selective-filter",
+        "name": "Pass the open state's band into cavity B",
+        "outputs": [
+         "y"
+        ],
+        "parameters": {
+         "bandwidth": 3.0,
+         "centerFrequency": 296.0,
+         "filterType": "band-pass"
+        },
+        "precision": {
+         "metric": "relative-rms",
+         "tolerance": 0.2
+        },
+        "references": [
+         "analytical",
+         "digital",
+         "simulated"
+        ]
+       }
+      ],
+      "representations": [
+       {
+        "alphabet": 0,
+        "id": "x",
+        "kind": "signal",
+        "length": 4096,
+        "maximum": 1.0,
+        "minimum": -1.0,
+        "name": "",
+        "resolution": 0.0,
+        "unit": "1"
+       },
+       {
+        "alphabet": 0,
+        "id": "y",
+        "kind": "signal",
+        "length": 4096,
+        "maximum": null,
+        "minimum": null,
+        "name": "",
+        "resolution": 0.0,
+        "unit": "1"
+       },
+       {
+        "alphabet": 0,
+        "id": "a",
+        "kind": "real-scalar",
+        "length": 1,
+        "maximum": 1.0,
+        "minimum": -1.0,
+        "name": "",
+        "resolution": 0.01,
+        "unit": "1"
+       }
+      ],
+      "sequences": []
+     },
+     "uncertaintyModels": [
+      {
+       "id": "tolerances",
+       "method": "monte-carlo",
+       "name": "",
+       "parameters": [
+        {
+         "distribution": "normal",
+         "path": "coupling:p.mass",
+         "relative": true,
+         "spread": 0.02
+        },
+        {
+         "distribution": "normal",
+         "path": "coupling:p.radius",
+         "relative": true,
+         "spread": 0.01
+        }
+       ],
+       "samples": 60,
+       "seed": 9
+      }
+     ],
+     "validations": [],
+     "version": 1
+    }
+   ]
+  }
+ }
+}

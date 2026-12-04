@@ -405,7 +405,11 @@ Outcome<LabChange> PhysicalComputingService::acquire(const CallContext& c, const
     } catch (const json::exception&) {
         return ServiceError::make(ErrorCode::InvalidArgument, "the truth is {\"<element>.<parameter>\": value in SI}");
     }
-    auto acquired = coupling::syntheticAcquisition(design.value(), a, nullptr);
+    // A programmed design is acquired through the project's materials (REQ-CHAT-20261128-172).
+    auto materials = materialsFor(s_.project(), design.value());
+    if (!materials)
+        return ServiceError::make(ErrorCode::InvalidArgument, materials.message());
+    auto acquired = coupling::syntheticAcquisition(design.value(), a, nullptr, materials.value() ? &*materials.value() : nullptr);
     if (!acquired)
         return ServiceError::make(ErrorCode::InvalidArgument, acquired.message());
     json import = {{"content", acquired.value().csv}, {"fileName", a.fileName}, {"provenance", "synthetic"}, {"role", spec.value("role", std::string("raw"))}};

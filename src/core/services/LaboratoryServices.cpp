@@ -871,6 +871,39 @@ Outcome<LabChange> LaboratoryService::applyCalibration(const CallContext& c, con
                 return invalid(st.message(), "revision");
             coupling::storeHarvesterWorkspace(p, hw.value());
             applied = {{"kind", "energy-harvester-device"}, {"device", copy.id}, {"revision", copy.id}, {"from", from}};
+        } else if (model == coupling::kComputingLabModel) {
+            // A physical computing network (REQ-CHAT-20261128-172, RES-PHC-079): new revisions beside the
+            // originals - a calibrated configuration, and for material parameters a calibrated copy of each
+            // material with a region, a device and a configuration that use it. Nothing original changes.
+            auto revised = coupling::calibratedComputingRevision(p, cal, suffix, date);
+            if (!revised)
+                return invalid(revised.message(), "calibration");
+            const json& r = revised.value();
+            json pc = p.extensions.value(PhysicalComputingService::kExtension, json::object());
+            const std::string designId = r["design"].value("id", std::string());
+            bool replaced = false;
+            for (json& d : pc["designs"])
+                if (d.value("id", std::string()) == designId) {
+                    d = r["design"];
+                    replaced = true;
+                }
+            if (!replaced)
+                return notFound("there is no stored physical computing design '" + designId + "'", "design", designId);
+            p.extensions[PhysicalComputingService::kExtension] = pc;
+            if (r.value("workspace", false)) {
+                auto w = fpcm::Workspace::fromJson(r["materials"]);
+                if (!w)
+                    return invalid(w.message(), "materials");
+                fpcm::storeWorkspace(p, w.value());
+            }
+            applied = {{"kind", "physical-computing-revision"},
+                       {"design", designId},
+                       {"designRevision", r["design"].value("revision", 1)},
+                       {"configuration", r["configuration"]},
+                       {"from", r["from"]},
+                       {"device", r["device"]},
+                       {"materialCopies", r["materialCopies"]},
+                       {"regions", r["regions"]}};
         } else if (model == "matter.stack-metric" || model == "matter.cell-property") {
             // An architecture's parameters: a calibrated revision beside the source, which stays (RES-FAM-053).
             auto mw = matter::workspaceOf(p);

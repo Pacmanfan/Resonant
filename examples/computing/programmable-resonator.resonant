@@ -860,6 +860,31 @@
         ]
        },
        "phaseReference": "in1"
+      },
+      {
+       "id": "tune-noise",
+       "name": "Identification noise on the tunable resonator's force input",
+       "kind": "noise",
+       "device": "tunable",
+       "channels": [
+        "f"
+       ],
+       "phaseReference": "",
+       "parameters": {
+        "rms": {
+         "value": 1.0,
+         "unit": "N"
+        },
+        "lowFrequency": {
+         "value": 400.0,
+         "unit": "Hz"
+        },
+        "highFrequency": {
+         "value": 2000.0,
+         "unit": "Hz"
+        },
+        "seed": 11
+       }
       }
      ],
      "format": "resonant.physical-computing",
@@ -926,6 +951,31 @@
          "parameters": {}
         }
        ]
+      },
+      {
+       "id": "tune-sensor",
+       "name": "Displacement sensor on the tunable resonator",
+       "device": "tunable",
+       "sensors": [
+        {
+         "id": "xs",
+         "name": "Displacement sensor",
+         "channel": "x",
+         "kind": "linear",
+         "parameters": {
+          "noiseRms": 1e-10,
+          "bandwidth": 4000.0,
+          "bits": 24,
+          "range": 0.0001
+         }
+        }
+       ],
+       "sampling": {
+        "rate": 8192.0,
+        "duration": 4.0
+       },
+       "decoding": "amplitude",
+       "calibration": ""
       }
      ],
      "references": [

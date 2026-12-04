@@ -249,6 +249,23 @@
    "steps": 34
   },
   {
+   "id": "demo-t-programmable-physical-computer",
+   "name": "T. The Programmable Physical Computer",
+   "status": "available",
+   "project": "examples/computing/programmable-cavities.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the material state, constitutive response and suspension stiffness of each strip, open and short-circuited",
+    "the narrow band the piston passes into the closed cavity, and the realized filter against the requested band-pass",
+    "test tones read from the closed cavity's pressure against the phasor prediction and the digital band-pass",
+    "the band moving down when the strips are short-circuited, and its error against the requested band",
+    "the comparison of three material states and the benchmark with tolerances, energy and integrity written to the run folder"
+   ],
+   "screenshots": [],
+   "steps": 34
+  },
+  {
    "id": "demo-q-matter-that-reconfigures",
    "name": "Q. Matter That Reconfigures",
    "status": "available",

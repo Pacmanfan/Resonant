@@ -1,0 +1,48 @@
+{
+ "work": "WORK-000210",
+ "runs": [
+  {
+   "at": "2026-12-04T05:17:35.329043+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000210",
+   "request": "2026-11-28-17-experimental-laboratory-int-req-chat-20261128-172.md",
+   "request_id": "REQ-CHAT-20261128-172",
+   "request_fingerprint": "4dd4570cb8bb62c3155fc06a7ba2e7066546334a2c397ce8f17954d84ac8833c",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-t-programmable-physical-computer.json",
+    "demos/sequences/demo-t-programmable-physical-computer.json",
+    "examples/computing/programmable-cavities.resonant",
+    "examples/computing/programmable-resonator.resonant",
+    "python/tests/test_physical_computing_api.py",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingExperiment.cpp",
+    "src/core/coupling/ComputingExperiment.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "src/core/coupling/ComputingStudio.h",
+    "src/core/coupling/ComputingViews.cpp",
+    "src/core/services/LaboratoryServices.cpp",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "tests/app/test_physical_computing_panel.cpp",
+    "tests/core/test_computing_experiment.cpp",
+    "tests/core/test_computing_requests.cpp",
+    "tests/core/test_computing_studio.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261204T000812-3428157"
+   ],
+   "evidence": [
+    "VER-000211"
+   ],
+   "head": "3504479f324700ab637c48b9f0c54d676efa76e2",
+   "agent_id": "agent-dev-20261203222642-0d44cd",
+   "fails": [],
+   "warns": [
+    "38 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

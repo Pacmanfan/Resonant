@@ -1,0 +1,506 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-t-programmable-physical-computer",
+ "sequenceVersion": "1",
+ "name": "T. The Programmable Physical Computer",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the programmable two-cavity network",
+   "params": {
+    "path": "examples/computing/programmable-cavities.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Can a material that changes its stiffness on command change what a network of air cavities computes? This demonstration follows one computation through a small acoustic network whose coupling is programmed by a piezoelectric material."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Physical Computing Studio",
+   "params": {
+    "panel": "computing",
+    "docks": [
+     "computing"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "task",
+   "action": "pause",
+   "description": "1. A computational task",
+   "params": {
+    "text": "The task: pass one band of the loudspeaker's signal into the closed cavity and reject the rest - a band-pass filter with a stated centre and bandwidth, and a stated precision against its digital reference."
+   },
+   "timeoutSeconds": 60,
+   "narration": "First the task, stated without any device: a band-pass filter, its centre, its bandwidth and how close the result must be.",
+   "caption": {
+    "text": "The task is the design's: its operation, its parameters and its stated precision.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "network",
+   "action": "camera",
+   "description": "2. A physical acoustic network",
+   "params": {
+    "preset": "frame-all",
+    "yaw": -35,
+    "pitch": 30
+   },
+   "timeoutSeconds": 30,
+   "narration": "An open Helmholtz resonator, driven by a loudspeaker at its mouth, and a closed cavity, joined by a rigid piston in the wall between them. The piston rides on a suspension of two thin piezoelectric strips. Microphones read both cavities."
+  },
+  {
+   "id": "topology",
+   "action": "run",
+   "description": "The network as the model sees it",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "topology",
+     "configuration": "open"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "In the model the neck and the piston are masses of air and metal, the cavities and the suspension are springs; the strips' stiffness comes from their material state.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "input",
+   "action": "run",
+   "description": "3. Input information: a value on the loudspeaker",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "encode",
+     "encoding": "amp-a",
+     "values": [
+      0.8
+     ],
+     "sampleRate": 8000.0
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The information: the value 0.8, carried by the loudspeaker's pressure amplitude on a carrier at the band's centre.",
+   "caption": {
+    "text": "The encoding's transformation of the value: a drive, not a measurement (labelled synthetic).",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "input-wave",
+   "action": "show",
+   "description": "The encoded drive at the mouth",
+   "params": {
+    "panel": "computing",
+    "view": "waveforms"
+   },
+   "timeoutSeconds": 60,
+   "narration": "This is the waveform the encoding makes of the value at the mouth."
+  },
+  {
+   "id": "excite",
+   "action": "run",
+   "description": "4. Wave excitation",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "encode",
+     "excitation": "tone",
+     "sampleRate": 8000.0,
+     "duration": 0.05
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The excitation that drives the network: a tone at the band's centre on the loudspeaker.",
+   "caption": {
+    "text": "The excitation's formula sampled: a drive, not a measurement (labelled synthetic).",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "excite-wave",
+   "action": "show",
+   "description": "The excitation signal",
+   "params": {
+    "panel": "computing",
+    "view": "waveforms"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The drive the network receives."
+  },
+  {
+   "id": "program",
+   "action": "run",
+   "description": "5. Material-state programming: both strips open-circuited",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "program",
+     "configuration": "open"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "Now the material. Each strip's electrodes are left open, so its charge cannot flow and the layer resists stretching more. Its state, its modulus and the suspension's stiffness follow, stage by stage.",
+   "caption": {
+    "text": "Reduced-order: the material's mechanism at material points and quasi-static strips. Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "material-state",
+   "action": "show",
+   "description": "The electrical control and material state of each strip",
+   "params": {
+    "panel": "computing",
+    "view": "material-state"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The control of each strip: an open shunt across its electrodes. A passive shunt applies no field; it sets the electrical boundary of the layer."
+  },
+  {
+   "id": "constitutive",
+   "action": "show",
+   "description": "The constitutive response of each strip",
+   "params": {
+    "panel": "computing",
+    "view": "constitutive"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each strip's effective modulus, computed from its state: the open circuit stiffens it."
+  },
+  {
+   "id": "elements",
+   "action": "show",
+   "description": "The programmed suspension",
+   "params": {
+    "panel": "computing",
+    "view": "elements"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The two strips together give the piston's suspension its stiffness."
+  },
+  {
+   "id": "propagate",
+   "action": "run",
+   "description": "6. Wave propagation and interaction",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "transfer",
+     "configuration": "open",
+     "input": "mouth",
+     "output": "pB",
+     "from": 150.0,
+     "to": 600.0,
+     "points": 451
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "How the loudspeaker's pressure reaches the closed cavity: through the resonator's neck and the piston, whose mass and programmed suspension resonate together. The transfer shows a sharp band where they do.",
+   "caption": {
+    "text": "Lumped acoustic network: the cavities and the piston are small against the wavelength. Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "propagate-view",
+   "action": "show",
+   "description": "The transfer from the mouth to the closed cavity",
+   "params": {
+    "panel": "computing",
+    "view": "transfer"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The response of the closed cavity per pascal at the mouth: one narrow band, set by the piston and its suspension."
+  },
+  {
+   "id": "compute",
+   "action": "run",
+   "description": "7. Physical computation: the band-pass filter in the open state",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "operation",
+     "operation": "select",
+     "configuration": "open",
+     "output": "pB"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The operation itself: the network filters, and the result is compared with the band-pass the task asks for.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "compute-view",
+   "action": "show",
+   "description": "The realized filter against the requested band-pass",
+   "params": {
+    "panel": "computing",
+    "view": "transfer"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The realized band against the second-order band-pass of the requested centre and bandwidth."
+  },
+  {
+   "id": "measure",
+   "action": "show",
+   "description": "8. Output measurement: tones read from the cavity's pressure",
+   "params": {
+    "panel": "computing",
+    "view": "tones"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Tones below, at and above the band were sent through the network in time; each is read from the closed cavity's pressure record after the network has settled."
+  },
+  {
+   "id": "decode",
+   "action": "show",
+   "description": "9. Decoding and 10. the digital reference: the tones against the digital band-pass",
+   "params": {
+    "panel": "computing",
+    "view": "tones"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Decoding reads each tone's amplitude from the record. The digital reference is the band-pass of the same tones computed numerically: the centre tone passes, the others are rejected, in both."
+  },
+  {
+   "id": "error",
+   "action": "show",
+   "description": "10. The difference from the digital reference across the band",
+   "params": {
+    "panel": "computing",
+    "view": "error"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The difference between the realized filter and the digital reference, frequency by frequency."
+  },
+  {
+   "id": "reprogram",
+   "action": "run",
+   "description": "11. A change in physical configuration: both strips short-circuited",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "program",
+     "configuration": "short"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "Now the strips' electrodes are short-circuited. Nothing moves and nothing is rebuilt: only the electrical connection changes, and with it the material's stiffness.",
+   "caption": {
+    "text": "Reduced-order: the material's mechanism at material points and quasi-static strips. Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "reprogram-state",
+   "action": "show",
+   "description": "The new material state of each strip",
+   "params": {
+    "panel": "computing",
+    "view": "constitutive"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The short circuit lets the charge flow, and each strip's modulus falls by the piezoelectric coupling."
+  },
+  {
+   "id": "recompute",
+   "action": "run",
+   "description": "12. A different resulting operation",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "operation",
+     "operation": "select",
+     "configuration": "short",
+     "output": "pB"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The same network, the same loudspeaker, the same request: the band the closed cavity receives has moved down. The network now selects a different band, and no longer the one the task asks for.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "recompute-view",
+   "action": "show",
+   "description": "The short-circuited network's band against the requested one",
+   "params": {
+    "panel": "computing",
+    "view": "transfer"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The realized band now sits below the requested one: the material state chose the operation."
+  },
+  {
+   "id": "recompute-error",
+   "action": "show",
+   "description": "Its error against the requested band",
+   "params": {
+    "panel": "computing",
+    "view": "error"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Against the requested band the error is now large: the short-circuited network performs a different filter."
+  },
+  {
+   "id": "compare",
+   "action": "run",
+   "description": "Three material states compared on one operation",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "compare",
+     "operation": "select",
+     "configurations": [
+      "open",
+      "mixed",
+      "short"
+     ],
+     "output": "pB"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "Both strips open, one open and one shorted, both shorted: three material states of one structure, three bands, one of which the task asks for.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "compare-view",
+   "action": "show",
+   "description": "The band each material state selects",
+   "params": {
+    "panel": "computing",
+    "view": "configurations"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each material state's band centre: the strips' shunts step the band down."
+  },
+  {
+   "id": "compare-precision",
+   "action": "show",
+   "description": "Which state realizes the requested operation",
+   "params": {
+    "panel": "computing",
+    "view": "precision"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Against the stated tolerance, only the state that the task was designed for realizes it."
+  },
+  {
+   "id": "analysis",
+   "action": "run",
+   "description": "13. Accuracy, uncertainty and energy",
+   "params": {
+    "what": "computing.request",
+    "design": "programmable-cavities",
+    "request": {
+     "kind": "benchmark",
+     "benchmark": "select-bench",
+     "integrity": true
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "Finally the analysis: the accuracy of each state against the reference, the spread under manufacturing tolerances of the piston, the energy inside a stated system boundary, and the numerical integrity of each model.",
+   "caption": {
+    "text": "Benchmark: Monte Carlo over stated tolerances, illustrative power figures inside a stated boundary. Simulated: computed by the application's models in this run; the network is a design with illustrative dimensions - nothing has been built or measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "interpret",
+   "action": "pause",
+   "description": "What computed, and what did not",
+   "params": {
+    "text": "The network filtered because its piston and cavities resonate; the piezoelectric strips chose where, through their material state, without anything moving. Every number here is computed by the application's models of a design; nothing was built or measured, and PAPN-1, the reference network of this programme, is a separate design."
+   },
+   "timeoutSeconds": 60,
+   "narration": "A material state changed what an acoustic network computes. Everything you saw is computed and labelled so; this network is a design, not hardware."
+  },
+  {
+   "id": "overview",
+   "action": "camera",
+   "description": "The network again",
+   "params": {
+    "preset": "frame-all",
+    "yaw": -35,
+    "pitch": 30
+   },
+   "timeoutSeconds": 30
+  },
+  {
+   "id": "export-program",
+   "action": "export",
+   "description": "Write the material programming of both states into the run folder",
+   "params": {
+    "method": "PhysicalComputingService/RunPhysicalComputing",
+    "request": {
+     "spec": {
+      "designId": "programmable-cavities",
+      "kind": "compare",
+      "operation": "select",
+      "configurations": [
+       "open",
+       "mixed",
+       "short"
+      ],
+      "output": "pB"
+     }
+    },
+    "file": "programmable-cavities-compare.json"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The results, with the design's content key and every configuration's material state, are written next to the run's manifest."
+  },
+  {
+   "id": "export-benchmark",
+   "action": "export",
+   "description": "Write the benchmark into the run folder",
+   "params": {
+    "method": "PhysicalComputingService/RunPhysicalComputing",
+    "request": {
+     "spec": {
+      "designId": "programmable-cavities",
+      "kind": "benchmark",
+      "benchmark": "select-bench",
+      "integrity": true
+     }
+    },
+    "file": "programmable-cavities-benchmark.json"
+   },
+   "timeoutSeconds": 600
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "A material state chose the band an acoustic network computes; every result is simulated and labelled so.",
+   "params": {
+    "text": "Open strips: one band. Shorted strips: another. The material state programmed the operation of a physical network, and every result says how it was computed. All simulated; nothing measured."
+   },
+   "timeoutSeconds": 60
+  }
+ ]
+}

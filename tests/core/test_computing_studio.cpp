@@ -22,6 +22,7 @@
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
+#include <map>
 #include <numbers>
 #include <set>
 
@@ -382,6 +383,67 @@ TEST(ComputingStudio, TheProgrammableExampleRunsFromItsFileWithItsMaterials)
     auto shorted = runComputingRequest(d, {{"kind", "operation"}, {"operation", "tuned-filter"}, {"configuration", "t-short"}, {"output", "x"}}, nullptr, &w.value());
     ASSERT_TRUE(shorted) << shorted.message();
     EXPECT_LT(shorted.value()["result"]["physical"]["outputs"][0]["peakHz"].get<double>(), 0.97 * f0);
+}
+
+TEST(ComputingStudio, TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect)
+{
+    // examples/computing/programmable-cavities.resonant (Demo T, REQ-CHAT-20261128-172): the piston's suspension is two shunted strips.
+    auto loaded = loadProjectFile(fs::path(RESONANT_SOURCE_DIR) / "examples/computing/programmable-cavities.resonant");
+    ASSERT_TRUE(loaded) << loaded.message();
+    auto w = fpcm::workspaceOf(*loaded.value().project);
+    ASSERT_TRUE(w) << w.message();
+    const auto d = read(loaded.value().project->extensions.at("physical-computing")["designs"].at(0));
+    const auto report = computing::checkMaterialReferences(d, w.value());
+    EXPECT_TRUE(report.ok());
+    EXPECT_TRUE(report.stale.empty());
+    // The suspension's stiffness from each state: open > mixed > short, and the mixed one their mean (two equal strips in parallel).
+    std::map<std::string, double> k;
+    for (const char* c : {"open", "mixed", "short"}) {
+        auto pc = programConfiguration(d, w.value(), c);
+        ASSERT_TRUE(pc) << pc.message();
+        k[c] = pc.value().elements[0].value.real();
+        EXPECT_GT(pc.value().elements[0].longitudinalResonanceHz, 100.0 * 300.0);  // the quasi-static strips hold far above the band
+    }
+    EXPECT_GT(k["open"], k["mixed"]);
+    EXPECT_GT(k["mixed"], k["short"]);
+    EXPECT_NEAR(k["mixed"], 0.5 * (k["open"] + k["short"]), 1e-9 * k["mixed"]);
+    // The filter: the open state realizes the requested band, the short state another one, lower.
+    const auto normalized = computing::normalizeDesign(d);
+    ASSERT_TRUE(normalized) << normalized.message();
+    const json& parameters = normalized.value().task.operations.front().parameters;
+    const double centre = parameters["centerFrequency"]["value"].get<double>(), bandwidth = parameters["bandwidth"]["value"].get<double>();
+    std::map<std::string, json> run;
+    for (const char* c : {"open", "short"}) {
+        auto r = runComputingRequest(d, {{"kind", "operation"}, {"operation", "select"}, {"configuration", c}, {"output", "pB"}}, nullptr, &w.value());
+        ASSERT_TRUE(r) << r.message();
+        run[c] = r.value()["result"];
+    }
+    const double open = run["open"]["physical"]["outputs"][0]["peakHz"].get<double>(), shorted = run["short"]["physical"]["outputs"][0]["peakHz"].get<double>();
+    EXPECT_NEAR(open, centre, 0.005 * centre);
+    EXPECT_LT(shorted, open - 5.0 * bandwidth);
+    // The filter's signal test: the centre tone passes, the octave tones are rejected, in time as in the reference.
+    const json& tones = run["open"]["signalTest"]["outputs"][0]["tones"];
+    ASSERT_EQ(tones.size(), 3u);
+    auto amp = [](const json& z) { return std::hypot(z["re"].get<double>(), z["im"].get<double>()); };
+    EXPECT_GT(amp(tones[1]["measured"]), 10.0 * amp(tones[0]["measured"]));
+    EXPECT_GT(amp(tones[1]["measured"]), 10.0 * amp(tones[2]["measured"]));
+    // Compared on the operation: only the open state realizes the requested band-pass within its tolerance.
+    auto cmp = runComputingRequest(d, {{"kind", "compare"}, {"operation", "select"}, {"configurations", {"open", "mixed", "short"}}, {"output", "pB"}}, nullptr,
+                                   &w.value());
+    ASSERT_TRUE(cmp) << cmp.message();
+    const json& rows = cmp.value()["result"]["configurations"];
+    ASSERT_EQ(rows.size(), 3u);
+    EXPECT_TRUE(rows[0]["realizes"].get<bool>()) << rows[0].dump().substr(0, 400);
+    EXPECT_FALSE(rows[1]["realizes"].get<bool>());
+    EXPECT_FALSE(rows[2]["realizes"].get<bool>());
+    const auto compared = computingViews(cmp.value()["result"]);
+    ASSERT_NE(viewOf(compared, "configurations"), nullptr);
+    EXPECT_EQ(viewOf(compared, "configurations")->curves[0].y.size(), 3u);
+    EXPECT_NE(viewOf(compared, "precision"), nullptr);
+    const auto views = computingViews(run["open"]);
+    EXPECT_NE(viewOf(views, "tones"), nullptr);
+    EXPECT_NE(viewOf(views, "error"), nullptr);
+    EXPECT_NE(viewOf(views, "material-state"), nullptr);
 }
 
 TEST(PhysicalComputingService, TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService)
