@@ -111,10 +111,10 @@ Outcome<JobView> FieldProgrammableMaterialService::start(const CallContext& c, c
     auto a = s_.authorize(c, Permission::Execute);
     if (!a)
         return a.error();
-    static const std::set<std::string> jobs{"simulate", "sweep", "compare", "wave", "sensitivity", "inverseDesign", "scene", "export"};
+    static const std::set<std::string> jobs{"simulate", "sweep", "compare", "wave", "sensitivity", "inverseDesign", "scene", "export", "lensStudy"};
     const std::string op = request.value("operation", std::string());
     if (!jobs.count(op))
-        return invalid("'" + op + "' does not run as a job (simulate, sweep, compare, wave, sensitivity, inverseDesign, scene, export)", "operation");
+        return invalid("'" + op + "' does not run as a job (simulate, sweep, compare, wave, sensitivity, inverseDesign, scene, export, lensStudy)", "operation");
     // The job works on a copy of the workspace as it is now: later edits do not change a running job.
     json body = request;
     if (!body.contains("workspace")) {

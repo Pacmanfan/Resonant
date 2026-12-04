@@ -5,6 +5,7 @@
 #include "PlotWidget.h"
 #include "ui_FpcmPanel.h"
 
+#include "coupling/FpcmLens.h"
 #include "visualization/DatasetJson.h"
 
 #include <QPushButton>
@@ -81,6 +82,7 @@ FpcmPanel::FpcmPanel(QWidget* parent) : QWidget(parent), ui_(std::make_unique<Ui
     connect(ui_->compareButton, &QPushButton::clicked, this, &FpcmPanel::compare);
     connect(ui_->sweepButton, &QPushButton::clicked, this, &FpcmPanel::sweep);
     connect(ui_->cancelButton, &QPushButton::clicked, this, &FpcmPanel::cancelJob);
+    connect(ui_->lensButton, &QPushButton::clicked, this, &FpcmPanel::lensStudy);
     connect(ui_->designButton, &QPushButton::clicked, this, &FpcmPanel::design);
     connect(ui_->promoteButton, &QPushButton::clicked, this, &FpcmPanel::promote);
     connect(ui_->sensitivityButton, &QPushButton::clicked, this, &FpcmPanel::sensitivity);
@@ -537,6 +539,52 @@ void FpcmPanel::sweep()
     status(tr("Sweep running as job %1").arg(job_));
 }
 
+void FpcmPanel::lensStudy()
+{
+    // EPEWL-1 on the selected region (RES-FPCM-036): the reference design, laid out around the region.
+    json request{{"operation", "lensStudy"}, {"design", {{"region", s(ui_->regionCombo->currentText())}}}};
+    auto j = controller_->start(request);
+    if (!j) {
+        status(tr("Refused: %1").arg(q(j.message())));
+        return;
+    }
+    job_ = j.value();
+    poll_->start();
+    status(tr("Lens study running as job %1").arg(job_));
+}
+
+void FpcmPanel::showLensStudy(const QString& job)
+{
+    fillJsonTree(ui_->simulationTree, json{{"conclusions", last_.value("conclusions", json::array())},
+                                           {"between", last_.value("between", json::object())},
+                                           {"prestress", last_.value("prestress", json::object())},
+                                           {"limitations", last_.value("limitations", json::array())}});
+    const json conclusions = last_.value("conclusions", json::array());
+    ui_->simulationLabel->setText(conclusions.size() > 3 ? q(conclusions[3].get<std::string>()) : QString());
+    // The transverse cut through each configuration's focus, with the baseline's along the same line.
+    const json cases = last_.value("cases", json::array());
+    bool first = true;
+    const QList<QColor> colours{Qt::darkRed, Qt::darkGreen, Qt::darkMagenta};
+    for (size_t k = 0; k < cases.size(); ++k) {
+        const json cut = cases[k]["focus"].value("transverse", json::object());
+        QVector<double> x, y, b;
+        for (const auto& v : cut.value("y", json::array()))
+            x << 1e3 * v.get<double>();
+        for (const auto& v : cut.value("configured", json::array()))
+            y << v.get<double>();
+        for (const auto& v : cut.value("baseline", json::array()))
+            b << v.get<double>();
+        const QString id = q(cases[k]["profile"].value("id", std::string()));
+        if (first) {
+            ui_->sweepPlot->setCurve(x, b, tr("Energy density across the focus (baseline: every patch short)"), tr("y on the plate (mm)"),
+                                     tr("energy density (J/m^2)"));
+            first = false;
+        }
+        ui_->sweepPlot->addCurve(x, y, id, colours[int(k % colours.size())]);
+    }
+    status(tr("Lens study finished (job %1): %2 configurations").arg(job).arg(cases.size()));
+}
+
 void FpcmPanel::pollJob()
 {
     if (job_.isEmpty()) {
@@ -561,6 +609,10 @@ void FpcmPanel::pollJob()
         return;
     }
     last_ = r.value()["result"];
+    if (last_.value("format", std::string()) == resonant::coupling::kFpcmLensStudyFormat) {
+        showLensStudy(finished);
+        return;
+    }
     const json fs = last_.value("frequencies", json::array());
     const json targetEnergy = last_.value("targetEnergy", json::object());
     bool first = true;

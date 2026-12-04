@@ -1,0 +1,260 @@
+{
+ "format": "resonant.example-catalog",
+ "version": 1,
+ "title": "Starter structures for engineered acoustic waves",
+ "source": "REQ-CHAT-20261128-090 (Prompt 31, 9.2 Example library); RES-META-012",
+ "note": "Each entry names a project (relative to examples/) and the functional structure in it, and states what a user needs before trusting it. The test WaveStructureLibrary.* runs every entry's analysis and checks the stated behaviour against closed forms where they exist. Material values are the library's illustrative ones.",
+ "entries": [
+  {
+   "id": "periodic-medium",
+   "title": "Simple periodic acoustic medium",
+   "project": "wave_structures/a-sonic-crystal.resonant",
+   "structure": "sc-crystal",
+   "analysis": "acoustic.periodic-bands",
+   "model": "acoustic.bloch.plane-wave",
+   "classification": {
+    "kind": "phononic crystal (sonic crystal)",
+    "metamaterial": false,
+    "grounds": "its gap is a Bragg gap: it opens where half a wavelength fits the 20 mm period, not at a resonance of a cell much smaller than the wavelength"
+   },
+   "physicalPrinciple": "Bragg scattering: waves scattered by the rows of rods add up in phase where half a wavelength fits the period; where the stopped intervals of every direction overlap no wave propagates (a complete band gap). Long waves see one effective fluid, slower than air because the flow must pass round the rods.",
+   "modelFidelity": {
+    "class": "modal model",
+    "statement": "plane-wave expansion of the heterogeneous acoustic equation for the cell repeated without end; frequencies are upper bounds that converge with the number of plane waves (the convergence is reported)"
+   },
+   "frequencyRangeHz": [0.0, 28000.0],
+   "frequencyRangeBasis": "the six bands computed (up to about 28 kHz); the aluminium rods stay nearly rigid against air at every frequency here",
+   "assumptions": [
+    "the crystal is infinite (Bloch-Floquet); a finite crystal has surfaces and leaks",
+    "aluminium as a fluid with its density and longitudinal speed: no shear waves (2243 times denser than air, so nearly rigid)",
+    "lossless air and rods; two-dimensional (rods infinitely long)"
+   ],
+   "expectedBehaviour": "a complete band gap from about 8.6 to 11.0 kHz (25 % wide); the first band linear at low frequency with a long-wave speed of 276 m/s, below the 343 m/s of air",
+   "validationReference": [
+    "long-wave speed: Rayleigh's multipole formula for a square array of rigid cylinders (Perrins, McKenzie and McPhedran 1979), 1 - 2f / (T + f - 0.305827 f^4 / T - 0.013362 f^8 / T), with the cylinders' finite density and compressibility",
+    "plane-wave model: AcousticBloch.CylindersInAirConvergeFromAboveAndTheirLongWavesFollowTheMixingRule (reference values from analytical Fourier coefficients)"
+   ],
+   "verifiedBy": ["WaveStructureLibrary.TheSonicCrystalHasACompleteGapAndItsLongWavesFollowRayleighsFormula"]
+  },
+  {
+   "id": "layered",
+   "title": "Layered acoustic structure",
+   "project": "wave_structures/b-layered-stack.resonant",
+   "structure": "ls-stack",
+   "analysis": "acoustic.structure-transmission",
+   "model": "acoustic.layered.transfer-matrix",
+   "classification": {
+    "kind": "Bragg mirror (one-dimensional phononic crystal)",
+    "metamaterial": false,
+    "grounds": "the stop band is a Bragg band of a 10 mm period at about half a wavelength; no cell resonates below it"
+   },
+   "physicalPrinciple": "Partial reflections at every water-acrylic interface (impedances 1.48 and 3.22 MRayl) add up in phase in the stop band of the periodic medium, so a few periods reflect almost everything; outside it the finite stack passes sound with Fabry-Perot ripples. The same cell repeated without end is the structure ls-medium (its bands).",
+   "modelFidelity": {
+    "class": "analytical unit-cell model",
+    "statement": "transfer matrices of the finite stack (closed form, exact for plane waves at normal incidence); ls-medium: the closed-form dispersion relation of the layered cell"
+   },
+   "frequencyRangeHz": [10000.0, 300000.0],
+   "frequencyRangeBasis": "the range computed; at normal incidence the fluid description of the plates is exact at every frequency",
+   "assumptions": [
+    "plane waves at normal incidence, laterally infinite layers",
+    "acrylic as a fluid with its longitudinal speed (exact at normal incidence: no shear wave is excited)",
+    "no attenuation in the layers (the library states none)"
+   ],
+   "expectedBehaviour": "the periodic medium has a stop band from 77.6 to 126.3 kHz and long waves at 1898 m/s; eight periods transmit less than 2e-5 of the power near 102 kHz (-47 dB) and pass more than 90 % of it well outside the stop band",
+   "validationReference": [
+    "band edges: Rytov's dispersion relation of a two-layer cell, cos(q a) = cos(k1 d1) cos(k2 d2) - (Z1/Z2 + Z2/Z1)/2 sin(k1 d1) sin(k2 d2)",
+    "long waves: Wood's mixing rule (density averaged, compressibility averaged)",
+    "transmission: the product of the layers' 2 x 2 transfer matrices, written independently in the test"
+   ],
+   "verifiedBy": ["WaveStructureLibrary.TheLayeredStackFollowsRytovsRelationAndItsTransferMatrices"]
+  },
+  {
+   "id": "helmholtz-array",
+   "title": "Helmholtz-resonator array",
+   "project": "metamaterials/b-resonator-duct.resonant",
+   "structure": "fs-resonator-duct",
+   "analysis": "acoustic.resonator-duct",
+   "model": "acoustic.resonator-duct.transfer-matrix",
+   "classification": {
+    "kind": "locally resonant acoustic metamaterial",
+    "metamaterial": true,
+    "grounds": "the stop band opens at the resonators' resonance (466 Hz), where a cell is a fifteenth of the wavelength and seven times below the Bragg frequency (3.43 kHz); there the retrieved bulk modulus is negative"
+   },
+   "physicalPrinciple": "Each side-branch Helmholtz resonator is a mass of air in its neck on the spring of its cavity. Below its resonance it adds compliance and sound slows down; just above it the resonators move against the duct's pressure, the effective bulk modulus is negative and no wave propagates.",
+   "modelFidelity": {
+    "class": "reduced-order model",
+    "statement": "plane waves in the duct by transfer matrices, each resonator a lumped shunt admittance with its end corrections and viscous loss; the Bloch wavenumber of the cell and the transmission of eight cells"
+   },
+   "frequencyRangeHz": [0.0, 4000.0],
+   "frequencyRangeBasis": "plane waves in the 50 mm duct up to its first cross mode (about 4 kHz); the resonator is lumped (its cavity a seventh of the wavelength at 466 Hz)",
+   "assumptions": [
+    "plane waves in the duct; lumped resonators (neck and cavity small against the wavelength)",
+    "Ingard's end corrections; viscous loss in the neck; radiation into the duct as the duct's impedance",
+    "no interaction between resonators except through the duct"
+   ],
+   "expectedBehaviour": "the resonance at 466 Hz; a stop band from 459 to 594 Hz with more than 20 dB of attenuation through eight cells; long waves at 268 m/s; a Bragg gap near 3.43 kHz",
+   "validationReference": [
+    "f0 = c / (2 pi) sqrt(S_neck / (V L_eff)) with L_eff = L + 8 r / (3 pi) + 8 r / (3 pi) (1 - 1.25 r / R)",
+    "the negative-modulus band f0 to f0 sqrt(1 + V / (S a)) (long-wave limit)",
+    "Bragg frequency c / (2 a)"
+   ],
+   "verifiedBy": ["WaveStructureLibrary.TheResonatorArraysStopSoundAtTheirResonanceFarBelowTheBraggFrequency",
+                  "MetamaterialExamples.ResonatorDuctSlowsSoundAndBlocksItAboveTheResonance"]
+  },
+  {
+   "id": "membrane-array",
+   "title": "Membrane-resonator array",
+   "project": "wave_structures/c-membrane-duct.resonant",
+   "structure": "md-array",
+   "analysis": "acoustic.effective-properties",
+   "model": "acoustic.effective.retrieval",
+   "classification": {
+    "kind": "locally resonant acoustic metamaterial",
+    "metamaterial": true,
+    "grounds": "the retrieved bulk modulus is negative from about 392 to 612 Hz, at the membranes' resonance (400 Hz), where a cell is a seventeenth of the wavelength and far below the Bragg frequency (3.43 kHz)"
+   },
+   "physicalPrinciple": "Each wall membrane is a mass on a spring loaded by the duct's pressure. Below its resonance it adds compliance and sound slows down; above it the membrane moves against the pressure: the effective bulk modulus of the duct is negative, the Bloch wave is evanescent and the array blocks sound.",
+   "modelFidelity": {
+    "class": "analytical unit-cell model",
+    "statement": "transfer matrices of the duct with each membrane a lumped shunt (acoustic mass m / A^2, compliance A^2 / k); density and bulk modulus retrieved from the reflection and transmission of four and eight cells"
+   },
+   "frequencyRangeHz": [52.0, 1202.0],
+   "frequencyRangeBasis": "the range computed; plane waves in the 40 mm duct up to its first cross mode (4.3 kHz); the membrane is its first mode only, so the range ends well below its next mode",
+   "assumptions": [
+    "plane waves in the duct; each membrane a single-degree-of-freedom mass-spring (its first mode), mounted in the duct wall",
+    "lossless (no damping is stated)",
+    "in-line membranes across the duct (negative effective density) are not modelled: the shunt model holds wall-mounted membranes only"
+   ],
+   "expectedBehaviour": "long waves at 220 m/s (the membranes' compliance); a negative retrieved bulk modulus from about 392 to 612 Hz, the stop band of the periodic duct; local effective properties up to about 310 Hz",
+   "validationReference": [
+    "the Bloch relation of the periodically shunted duct, cos(q a) = (M11 + M22) / 2 of the cell's transfer matrix, written independently in the test: stop band 390.9 to 615.0 Hz",
+    "the long-wave limit: K_eff = K0 / (1 + F / (1 - f^2 / f0^2)), F = K0 A^2 / (k S a); negative from f0 to f0 sqrt(1 + F)"
+   ],
+   "verifiedBy": ["WaveStructureLibrary.TheResonatorArraysStopSoundAtTheirResonanceFarBelowTheBraggFrequency"]
+  },
+  {
+   "id": "graded",
+   "title": "Graded acoustic structure",
+   "project": "wave_structures/d-graded-stack.resonant",
+   "structure": "gs-graded",
+   "analysis": "acoustic.structure-transmission",
+   "model": "acoustic.layered.transfer-matrix",
+   "classification": {
+    "kind": "graded (chirped) Bragg mirror",
+    "metamaterial": false,
+    "grounds": "each part reflects by Bragg scattering at about half a wavelength of its own period; the grading spreads the Bragg band, no cell resonates"
+   },
+   "physicalPrinciple": "The period falls along the stack, so each part reflects around its own Bragg frequency; together they reflect over a wider band than a uniform stack of as many cells (gs-uniform, the reference).",
+   "modelFidelity": {
+    "class": "analytical unit-cell model",
+    "statement": "transfer matrices of the twelve graded cells (exact for plane waves at normal incidence)"
+   },
+   "frequencyRangeHz": [10000.0, 300000.0],
+   "frequencyRangeBasis": "the range computed; the fluid description of the plates is exact at normal incidence",
+   "assumptions": [
+    "plane waves at normal incidence, laterally infinite layers",
+    "acrylic as a fluid with its longitudinal speed; no attenuation",
+    "the cell is scaled as a whole (both layers keep their share of the period)"
+   ],
+   "expectedBehaviour": "the graded stack transmits less than a tenth of the power from about 69 to 159 kHz, covering the Bragg bands of its first and last cells; the uniform reference only from about 77 to 127 kHz",
+   "validationReference": [
+    "the product of the graded cells' transfer matrices, written independently in the test",
+    "each cell's stop band from Rytov's relation, scaled with its length"
+   ],
+   "verifiedBy": ["WaveStructureLibrary.TheGradedStackReflectsOverAWiderBandThanItsUniformReference"]
+  },
+  {
+   "id": "defect",
+   "title": "Defect-containing periodic structure",
+   "project": "wave_structures/e-point-defect.resonant",
+   "structure": "pd-defect",
+   "analysis": "acoustic.periodic-bands",
+   "model": "acoustic.bloch.plane-wave",
+   "classification": {
+    "kind": "phononic crystal with a point defect (a cavity)",
+    "metamaterial": false,
+    "grounds": "the state is held by the crystal's Bragg gap around an emptied cell; it is a defect mode of a phononic crystal, not an effective-medium property"
+   },
+   "physicalPrinciple": "Removing one rod makes room for a standing wave whose frequency falls inside the crystal's complete gap. The crystal around cannot carry that frequency, so the sound stays in the empty cell and decays into the rods.",
+   "modelFidelity": {
+    "class": "modal model",
+    "statement": "plane-wave expansion of a 5 x 5 supercell with its middle cell emptied (two harmonics per host cell); the defect states are its bands inside the host's complete gap"
+   },
+   "frequencyRangeHz": [8600.0, 11000.0],
+   "frequencyRangeBasis": "the host crystal's complete gap, where a defect state can exist",
+   "assumptions": [
+    "the supercell repeats: defects five cells apart couple slightly (the spread over the supercell's wavevectors is reported)",
+    "lossless, two-dimensional, aluminium as a fluid",
+    "a defect in a finite crystal leaks through its outer rows: its quality factor needs the full-wave ring-down, not this model"
+   ],
+   "expectedBehaviour": "one defect state near 9.97 kHz inside the gap (8.6 to 11.0 kHz); about a fifth of |p|^2 in the emptied cell, which is a twenty-fifth of the supercell; |p|^2 in the outer ring of cells about 5 % of the defect cell's",
+   "validationReference": [
+    "the defect state against the full-wave ring-down of the same defect in a finite crystal: Localization.TheDefectRingsInAFiniteCrystalAndKeepsItsEnergyLongerBehindMoreCladding",
+    "the supercell model: Localization.ARemovedRodHoldsAStateInsideTheGapThatDecaysIntoTheCrystal"
+   ],
+   "verifiedBy": ["WaveStructureLibrary.APointDefectHoldsAStateAndALineDefectGuidesInsideTheGap"]
+  },
+  {
+   "id": "focusing",
+   "title": "Acoustic focusing structure",
+   "project": "metamaterials/f-energy-focusing-lens.resonant",
+   "structure": "efm-lens",
+   "analysis": "acoustic.structure-focusing",
+   "model": "acoustic.fdtd.focusing-experiment",
+   "classification": {
+    "kind": "gradient-index metamaterial (EFM-1, Demonstration J)",
+    "metamaterial": true,
+    "grounds": "an effective-medium lens: sub-wavelength cells (a seventh of the wavelength at 5 kHz), flat faces, the focusing set by the graded filling; it is not locally resonant or negative-index, and the weak concentration of the uniform slab is ordinary diffraction (RES-META-032)"
+   },
+   "physicalPrinciple": "The rods slow sound by their filling; thicker rods on the axis than at the edges make the effective index fall as n0 sech(alpha y), so a plane wave's fronts curve and meet behind the slab.",
+   "modelFidelity": {
+    "class": "transient spatial model",
+    "statement": "two-dimensional full-wave (FDTD) runs to the steady state at the operating frequency, with and without the lens; the rods resolved cell by cell as rigid bodies"
+   },
+   "frequencyRangeHz": [2000.0, 8500.0],
+   "frequencyRangeBasis": "the design's frequency parameter range, below its long-wave limit c0 / (4 a) = 8.6 kHz",
+   "assumptions": [
+    "two-dimensional; rigid rods; lossless air",
+    "an illustrative design: nothing is measured"
+   ],
+   "expectedBehaviour": "at 5 kHz the lens raises the energy density at its focus about threefold over the run without it; the uniform slab of the same total cross-section barely",
+   "validationReference": [
+    "the graded-index design relation (sech profile; Rayleigh's form for rigid rods) and the energy audit of the run (the power around the box balances)",
+    "EnergyFocusingMetamaterial.TheGradedLensFocusesTheUniformSlabBarelyAndThePowerAroundBothBalances"
+   ],
+   "verifiedBy": ["EnergyFocusingMetamaterial.TheGradedLensFocusesTheUniformSlabBarelyAndThePowerAroundBothBalances",
+                  "EnergyFocusingMetamaterial.TheExampleHoldsTheResolvedLensAndItsReferenceGeometry"]
+  },
+  {
+   "id": "waveguide",
+   "title": "Waveguide structure",
+   "project": "wave_structures/f-line-defect-guide.resonant",
+   "structure": "lg-guide",
+   "analysis": "acoustic.periodic-bands",
+   "model": "acoustic.bloch.plane-wave",
+   "classification": {
+    "kind": "phononic-crystal waveguide (line defect)",
+    "metamaterial": false,
+    "grounds": "the channel guides because the crystal's Bragg gap forbids sideways propagation; it is a waveguide in a phononic crystal, not an effective medium"
+   },
+   "physicalPrinciple": "One row of rods is left out. At frequencies inside the crystal's complete gap sound cannot enter the rods on either side, so it runs along the empty row: a guided band whose field decays into the crystal.",
+   "modelFidelity": {
+    "class": "modal model",
+    "statement": "plane-wave expansion of a supercell seven rows wide with its middle row emptied; guided bands are its bands inside the host's complete gap, over wavenumbers along the channel"
+   },
+   "frequencyRangeHz": [8600.0, 11000.0],
+   "frequencyRangeBasis": "the host crystal's complete gap: below and above it sound also travels through the crystal",
+   "assumptions": [
+    "the cladding is infinite and lossless: leakage through a finite crystal and propagation loss are not modelled",
+    "straight channel; the supercell repeats every seven rows (the splitting it causes is reported)",
+    "two-dimensional, aluminium as a fluid"
+   ],
+   "expectedBehaviour": "guided bands inside the gap, the first from about 9.02 to 9.09 kHz at the zone edge, even about the channel, with about 72 % of |p|^2 in the channel (a seventh of the area) and a cladding a million times weaker",
+   "validationReference": [
+    "the supercell model: Waveguides.ALineDefectGuidesInsideTheGapAndAdjacentGuidesCoupleLessThroughMoreCladding",
+    "the host gap of the sonic crystal (periodic-medium entry)"
+   ],
+   "verifiedBy": ["WaveStructureLibrary.APointDefectHoldsAStateAndALineDefectGuidesInsideTheGap"]
+  }
+ ]
+}

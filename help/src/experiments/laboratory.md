@@ -33,6 +33,8 @@ lines twice its standard uncertainty either side. Every problem is listed with
 its row and column, for example:
 
 - a missing unit;
+- a declared quantity that is not a quantity (write `s-parameter` or
+  `ScatteringParameter`, for example, in any letter case);
 - a malformed row;
 - a NaN value;
 - a time that goes backwards.

@@ -106,9 +106,12 @@ Examples (each file compared with what the engine builds):
 * Scattering from a curved obstacle is not compared with its series
   solution (cylinder, sphere); curved surfaces are validated only through
   the focusing examples and the cavity.
-* Mesh convergence is measured for propagation in a homogeneous medium.
-  For stepped surfaces it is shown only by the cavity example's two
-  references (gridded and designed size).
+* Mesh convergence is measured for propagation in a homogeneous medium
+  and, through the plane-wave experiment, for layered structures (second
+  order in the cell and in the time step against the transfer matrices,
+  `docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md`). For stepped
+  surfaces it is shown only by the cavity example's two references (gridded
+  and designed size).
 * Three dimensions: validated for a point source in open space; boundaries
   and materials are tested in 2D only (the code paths are shared apart
   from the third direction's loops).

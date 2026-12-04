@@ -11,9 +11,11 @@
 #include "optimization/Random.h"
 #include "functional/EffectiveMaterial.h"
 #include "coupling/AccountingAdapters.h"
+#include "dynamics/Integrators.h"
 #include "fdtd/StructureExperiment.h"
 #include "acoustics/GradedIndexDesign.h"
 #include "acoustics/Localization.h"
+#include "acoustics/Waveguides.h"
 #include "fdtd/FocusExperiment.h"
 #include "metastructure/Fidelity.h"
 #include "project/Project.h"
@@ -310,6 +312,96 @@ R evaluatePeriodicBands(const FunctionalStructure& s, const Project& p, const Va
         x["mode.groupVelocity"] = report.value().groupVelocity;
     }
 
+    // A point or a line defect of the crystal (RES-META-026, RES-META-024; REQ-CHAT-20261128-090): the states of its supercell
+    // inside the host's complete gap, from the same plane-wave model (acoustics/Localization.h, acoustics/Waveguides.h).
+    //   "defect": {"kind": "point", "cells": n, "harmonics": per host cell}
+    //   "defect": {"kind": "line", "rows": n, "channel": [emptied rows], "harmonics": along the channel, "points": wavevectors}
+    json defectDetails = nullptr;
+    if (st.contains("defect")) {
+        const json& def = st["defect"];
+        if (!def.is_object())
+            return R::failure("defect: an object {\"kind\": \"point\" or \"line\", ...}");
+        if (mi.id != kPlaneWaveBlochModel || d != 2)
+            return R::failure("defect: the states of a point or line defect need the plane-wave model of a two-dimensional cell");
+        const std::string kind = def.value("kind", std::string());
+        if (kind == "point") {
+            acoustics::DefectOptions o;
+            o.cells = whole(def, "cells", v, 5, 3, 9);
+            o.harmonics = whole(def, "harmonics", v, 2, 1, 6);
+            o.convergence = def.value("convergence", true);
+            auto r = acoustics::defectStates(cell, materials.value(), o);
+            if (!r)
+                return R::failure("defect: " + r.message());
+            const acoustics::DefectAnalysis& a = r.value();
+            x["defect.count"] = static_cast<double>(a.states.size());
+            x["defect.gapLower"] = a.gapLowerHz;
+            x["defect.gapUpper"] = a.gapUpperHz;
+            x["defect.convergence"] = a.convergence;
+            if (!a.states.empty()) {
+                const acoustics::DefectState& first = a.states.front();
+                x["defect.frequency"] = first.frequencyHz;
+                x["defect.cellShare"] = first.defectCellShare;
+                x["defect.edgeRatio"] = first.edgeRatio;
+                x["defect.spread"] = first.spreadHz;
+            }
+            for (size_t n = 0; n < a.states.size(); ++n)
+                out.modes.emplace_back("defect state " + std::to_string(n + 1), a.states[n].frequencyHz, std::numeric_limits<double>::infinity(),
+                                       a.states[n].toJson());
+            defectDetails = a.toJson();
+            for (const std::string& note : a.notes)
+                out.warnings.push_back(note);
+            for (const std::string& assumption : a.assumptions)
+                out.assumptions.push_back(assumption);
+        } else if (kind == "line") {
+            acoustics::GuideOptions o;
+            o.rows = whole(def, "rows", v, 5, 3, 11);
+            if (def.contains("channel")) {
+                if (!def["channel"].is_array())
+                    return R::failure("defect.channel: the emptied rows, a list of row indices");
+                for (const json& row : def["channel"])
+                    o.channel.push_back(row.get<int>());
+            }
+            o.points = whole(def, "points", v, 11, 2, 101);
+            o.harmonics = whole(def, "harmonics", v, 5, 1, 12);
+            o.convergence = def.value("convergence", true);
+            auto r = acoustics::guidedModes(cell, materials.value(), o);
+            if (!r)
+                return R::failure("defect: " + r.message());
+            const acoustics::GuideAnalysis& a = r.value();
+            x["guide.count"] = static_cast<double>(a.modes.size());
+            x["guide.gapLower"] = a.gapLowerHz;
+            x["guide.gapUpper"] = a.gapUpperHz;
+            x["guide.convergence"] = a.convergence;
+            if (!a.modes.empty()) {
+                const acoustics::GuidedMode& first = a.modes.front();
+                x["guide.lowest"] = first.lowestHz;
+                x["guide.highest"] = first.highestHz;
+                x["guide.channelShare"] = first.channelShare;
+                x["guide.channelArea"] = first.channelArea;
+                x["guide.claddingDecay"] = first.claddingDecay;
+                x["guide.parity"] = first.parity;
+            }
+            for (size_t n = 0; n < a.modes.size(); ++n) {
+                const acoustics::GuidedMode& g = a.modes[n];
+                Curve c = curve("guide" + std::to_string(n + 1), "Guided band " + std::to_string(n + 1), "Wavenumber along the channel", "1/m",
+                                "Frequency", "Hz");
+                c.x = g.wavevector;
+                c.y = g.frequency;
+                out.curves.push_back(std::move(c));
+                out.modes.emplace_back("guided band " + std::to_string(n + 1), g.frequency.empty() ? 0.0 : g.frequency.front(),
+                                       std::numeric_limits<double>::infinity(), g.toJson());
+            }
+            defectDetails = a.toJson();
+            for (const std::string& note : a.notes)
+                out.warnings.push_back(note);
+            for (const std::string& assumption : a.assumptions)
+                out.assumptions.push_back(assumption);
+        } else {
+            return R::failure("defect.kind: \"point\" (one cell emptied) or \"line\" (rows emptied)");
+        }
+        defectDetails["kind"] = kind;
+    }
+
     out.behaviour = complete.empty() && partial.empty() ? "broadband" : "mixed";
     out.modelId = mi.id;
     out.modelName = mi.name;
@@ -335,6 +427,8 @@ R evaluatePeriodicBands(const FunctionalStructure& s, const Project& p, const Va
                      {"equivalent", nullptr}}}};
     out.discretization = {{"model", b.method}, {"harmonics", options.harmonics}, {"bands", options.bands}, {"pathPoints", b.pointCount()},
                           {"convergence", b.convergence}, {"convergenceBasis", b.convergenceBasis}};
+    if (!defectDetails.is_null())
+        out.details["defect"] = defectDetails;
     return out;
 }
 
@@ -394,7 +488,7 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
     out.modelName = mi.name;
     out.modelVersion = mi.version;
     std::vector<double> reflected, transmitted, remainder;
-    json energy = nullptr, ledger = nullptr, balance = nullptr, experiment = nullptr;
+    json energy = nullptr, ledger = nullptr, balance = nullptr, experiment = nullptr, convergence = nullptr;
     Values& x = out.metrics;
     std::string fidelity;
     if (mi.id == kLayeredTransmissionModel) {
@@ -440,8 +534,27 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
         options.pointsPerWavelength = number(st, "pointsPerWavelength", v, 16.0);
         options.cellSize = number(st, "cellSize", v, 0.0);
         options.duration = number(st, "duration", v, 0.0);
+        options.timeStepFraction = number(st, "timeStepFraction", v, 0.9);
+        options.absorbingCells = static_cast<int>(std::lround(number(st, "absorbingCells", v, 20.0)));
         options.coupleResonators = st.value("coupleResonators", true);
         options.background = background;
+        // A convergence study, when asked for: {"refine": "cellSize" | "timeStep", "levels": 2..4, "tolerance"}.
+        const auto study = st.find("convergence");
+        const bool converge = study != st.end() && !study->is_null();
+        std::string refine;
+        int levels = 3;
+        double tolerance = 0.01;
+        if (converge) {
+            if (!study->is_object())
+                return R::failure("the setting 'convergence' must be an object: {\"refine\": \"cellSize\" or \"timeStep\", \"levels\", \"tolerance\"}");
+            refine = study->value("refine", std::string("cellSize"));
+            levels = study->value("levels", 3);
+            tolerance = study->value("tolerance", 0.01);
+            if (refine != "cellSize" && refine != "timeStep")
+                return R::failure("a convergence study refines the 'cellSize' or the 'timeStep', not '" + refine + "'");
+            if (levels < 2 || levels > 4 || !(tolerance > 0.0) || tolerance >= 1.0)
+                return R::failure("a convergence study needs two to four levels and a tolerance between 0 and 1 (power fractions)");
+        }
         auto measured = fdtd::planeWaveResponse(assembly.value(), materials.value(), options, context);
         if (!measured)
             return R::failure(measured.message());
@@ -450,6 +563,76 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
         transmitted = m.transmittedPower;
         remainder = m.remainder;
         out.warnings = m.warnings;
+        if (converge) {
+            // The run above is the first level; each further level halves the cell size (the cells per wavelength
+            // double) or the time step. The reported spectra stay those of the settings; the study says how far they
+            // are from converged: the change of each R and T between the two finest levels (absolute, power
+            // fractions), the observed order log2 of the ratio of the last two changes, and whether every change is
+            // within the tolerance. Section 11.2 / 11.7: a study that does not converge is reported, never hidden.
+            std::vector<std::string> names;
+            for (double frequency : f)
+                names.push_back("T at " + std::to_string(frequency) + " Hz");
+            for (double frequency : f)
+                names.push_back("R at " + std::to_string(frequency) + " Hz");
+            const double start = refine == "cellSize" ? m.dx : m.timeStepFraction;
+            const auto level = [&](double step) -> Result<std::vector<double>> {
+                std::vector<double> q;
+                const auto take = [&q](const fdtd::PlaneWaveSpectrum& spectrum) {
+                    q = spectrum.transmittedPower;
+                    q.insert(q.end(), spectrum.reflectedPower.begin(), spectrum.reflectedPower.end());
+                };
+                if (step == start) {
+                    take(m);
+                    return q;
+                }
+                fdtd::PlaneWaveOptions finer = options;
+                (refine == "cellSize" ? finer.cellSize : finer.timeStepFraction) = step;
+                finer.energyBalance = false;
+                finer.snapshots = 0;
+                auto again = fdtd::planeWaveResponse(assembly.value(), materials.value(), finer, context);
+                if (!again)
+                    return Result<std::vector<double>>::failure(again.message());
+                take(again.value());
+                return q;
+            };
+            auto steps = dynamics::stepConvergence(level, names, start, levels, 1.0);
+            convergence = {{"refine", refine}, {"tolerance", tolerance}, {"measure", "absolute change of R and T (power fractions) between the two finest levels"},
+                           {"reportedLevel", "the first (the analysis settings)"}};
+            if (!steps) {
+                convergence["error"] = steps.message();
+                x["convergence.converged"] = 0.0;
+                out.warnings.push_back("the convergence study did not complete: " + steps.message());
+            } else {
+                const dynamics::ConvergenceStudy& c = steps.value();
+                json quantities = json::array();
+                double largest = 0.0, order = 0.0;
+                std::string where;
+                for (const dynamics::ConvergenceQuantity& qty : c.quantities) {
+                    const bool known = std::isfinite(qty.observedOrder);
+                    quantities.push_back({{"name", qty.name}, {"values", qty.values}, {"change", qty.estimatedError},
+                                          {"observedOrder", known ? json(qty.observedOrder) : json(nullptr)}});
+                    if (qty.estimatedError >= largest) {
+                        largest = qty.estimatedError;
+                        order = known ? qty.observedOrder : 0.0;
+                        where = qty.name;
+                    }
+                }
+                const bool converged = largest <= tolerance;
+                convergence["steps"] = c.steps;
+                convergence["stepUnit"] = refine == "cellSize" ? "m" : "fraction of the stability limit";
+                convergence["quantities"] = quantities;
+                convergence["largestChange"] = largest;
+                convergence["largestChangeOf"] = where;
+                convergence["converged"] = converged;
+                x["convergence.converged"] = converged ? 1.0 : 0.0;
+                x["convergence.largestChange"] = largest;
+                x["convergence.observedOrder"] = order;
+                if (!converged)
+                    out.warnings.push_back("the spectra are not converged: " + where + " changed by " + std::to_string(largest) +
+                                           " between the two finest levels of the " + (refine == "cellSize" ? "cell-size" : "time-step") +
+                                           " refinement, more than the tolerance " + std::to_string(tolerance) + "; refine the discretization");
+            }
+        }
         for (const std::string& a : m.assumptions)
             out.assumptions.push_back(a);
         experiment = m.toJson();
@@ -515,7 +698,7 @@ R evaluateStructureTransmission(const FunctionalStructure& s, const Project& p, 
     add("remainder", "Remainder 1 - R - T", remainder);
     out.behaviour = least < 0.1 * most ? "mixed" : "broadband";
     out.details = {{"fidelity", fidelity}, {"experiment", experiment}, {"energy", energy}, {"ledger", ledger}, {"balance", balance},
-                   {"materials", materials.value().toJson()},
+                   {"convergence", convergence}, {"materials", materials.value().toJson()},
                    {"representations",
                     {{"constituents", materials.value().toJson()["materials"]},
                      {"unitCell", assembly.value().cell.toJson()},
@@ -1444,7 +1627,8 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
         k.id = kPeriodicBandsAnalysis;
         k.title = "Band structure of a periodic acoustic structure";
         k.description = "Bloch-Floquet dispersion of a unit cell repeated without end: bands along a path through reciprocal space, band gaps "
-                        "(complete on the path or directional) with their edges and widths, long-wave speed, and the inspection of one mode";
+                        "(complete on the path or directional) with their edges and widths, long-wave speed, the inspection of one mode, and "
+                        "the states a point or line defect of the crystal holds inside its complete gap";
         k.domains = {"acoustic"};
         k.category = Category::Propagation;
         k.mechanism = "waves scattered by the cells of a periodic structure add up in phase when half a wavelength fits the period (Bragg "
@@ -1476,7 +1660,25 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
                      {"longWave.speed", "Long-wave speed", "m/s", "w / |k| of band 1 at a small wavenumber along the first translation"},
                      {"mode.frequency", "Inspected mode", "Hz", "frequency of the mode chosen by settings.mode"},
                      {"mode.participation", "Participation ratio of the mode", "", "(mean |p|^2)^2 / mean |p|^4 over the cell"},
-                     {"mode.groupVelocity", "Group velocity of the mode", "m/s", "d w / d k along the wavevector"}};
+                     {"mode.groupVelocity", "Group velocity of the mode", "m/s", "d w / d k along the wavevector"},
+                     {"defect.count", "Defect states in the gap", "", "states of the point-defect supercell inside the host's complete gap (settings.defect)"},
+                     {"defect.frequency", "Defect state", "Hz", "the first defect state, at the supercell's centre wavevector"},
+                     {"defect.cellShare", "Share of the defect's cell", "", "share of |p|^2 in the emptied cell (its share of the area is 1 / n^2)"},
+                     {"defect.edgeRatio", "Decay into the crystal", "", "mean |p|^2 in the supercell's outer ring over its mean in the defect's cell"},
+                     {"defect.spread", "Coupling of neighbouring defects", "Hz", "spread of the state over the supercell's G, X and M"},
+                     {"defect.gapLower", "Gap used, lower edge", "Hz", "the host's complete gap, narrowed by the crystal's own supercell"},
+                     {"defect.gapUpper", "Gap used, upper edge", "Hz", ""},
+                     {"defect.convergence", "Convergence of the defect states", "", "relative change against a coarser truncation; -1 when not computed"},
+                     {"guide.count", "Guided bands in the gap", "", "bands of the line-defect supercell inside the host's complete gap (settings.defect)"},
+                     {"guide.lowest", "Guided band from", "Hz", "lowest frequency of the first guided band inside the gap"},
+                     {"guide.highest", "Guided band to", "Hz", "highest frequency of the first guided band inside the gap"},
+                     {"guide.channelShare", "Share of the channel", "", "share of |p|^2 in the emptied rows, at the wavevector nearest the gap's middle"},
+                     {"guide.channelArea", "Area of the channel", "", "the emptied rows' share of the supercell's area"},
+                     {"guide.claddingDecay", "Decay into the cladding", "", "mean |p|^2 in the farthest row over its mean in the channel"},
+                     {"guide.parity", "Parity of the guided mode", "", "+1 even, -1 odd about the channel's centre"},
+                     {"guide.gapLower", "Gap used, lower edge", "Hz", "the host's complete gap, narrowed to where the crystal's supercell has no state"},
+                     {"guide.gapUpper", "Gap used, upper edge", "Hz", ""},
+                     {"guide.convergence", "Convergence of the guided bands", "", "relative change against a coarser truncation; -1 when not computed"}};
         k.evaluate = evaluatePeriodicBands;
         registry.add(std::move(k));
     }
@@ -1515,7 +1717,11 @@ void registerEngineeredStructureAnalyses(AnalysisRegistry& registry)
                      {"energy.resonatorFraction", "Energy taken by resonators", "", "stored and dissipated, fraction of the incident energy"},
                      {"energy.storedFraction", "Energy still in the structure", "", "field energy between the planes at the end"},
                      {"energy.residualFraction", "Residual of the energy audit", "", "what the audit leaves unexplained, fraction of the incident energy"},
-                     {"energy.balanceVerified", "Energy balance verified", "", "1 when the accounting framework's balance of the ledger is verified"}};
+                     {"energy.balanceVerified", "Energy balance verified", "", "1 when the accounting framework's balance of the ledger is verified"},
+                     {"convergence.converged", "Spectra converged", "", "1 when every R and T changed by at most the tolerance between the two finest "
+                                                                         "levels of the convergence study (settings.convergence)"},
+                     {"convergence.largestChange", "Largest change under refinement", "", "largest absolute change of R or T between the two finest levels"},
+                     {"convergence.observedOrder", "Observed order of convergence", "", "log2 of the ratio of the last two changes of that R or T; 0 when undetermined"}};
         k.evaluate = evaluateStructureTransmission;
         registry.add(std::move(k));
     }

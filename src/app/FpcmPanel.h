@@ -6,7 +6,8 @@
 //   States       (B) configurations, local and spatially varying; their property maps; commanded states
 //   Electrodes   (C) electrodes, segmentation and control channels with the voltages applied
 //   Field        (D, E) the solved control field and the datasets of the visualization engine
-//   Simulation   (F, G) the coupled chain into the wave field, the comparison with a baseline, a sweep as a job
+//   Simulation   (F, G) the coupled chain into the wave field, the comparison with a baseline, a sweep as a job;
+//                the reference application EPEWL-1, the electrically programmable lens, as a job (RES-FPCM-036)
 //   Inverse design (H) the optimization framework's adapter, the best design saved as a commanded state
 //   Transitions  (I) the change between two states, a channel's step, the cost of cycling
 //   Validation   (J) calibration, parameters with provenance and uncertainty, limits, status
@@ -94,6 +95,8 @@ private:
     void simulate();
     void compare();
     void sweep();
+    void lensStudy();
+    void showLensStudy(const QString& job);
     void pollJob();
     void cancelJob();
     void design();

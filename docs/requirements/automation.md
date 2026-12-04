@@ -1028,3 +1028,58 @@ components' recording profiles. The validation gains a ninth part,
 **components**. A component of this user's is a warning there: another
 installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
 *Verification:* `DemoComponents.*` (`tests/core/test_demo_components.cpp`); `DemoComponentsTest.*` (`tests/app/test_demo_components.cpp`); `DemoValidation.*`, `DemoAuthoringTest.*`.
+### RES-DEMO-030 — Demonstration versioning, migration, and demonstration packages
+
+- **Versioned formats.** Every demonstration file format (profile,
+  sequence, tour, camera bookmarks, package, run manifest) has a version, the
+  oldest version this application reads and a history (when, by which
+  request, what changed), in one registry (`src/core/demo/Versioning`). A
+  profile also has its own revision, `profileVersion`, beside the sequence's
+  `sequenceVersion`; the run manifest's `definition` records both, the
+  format the profile was written in, and its origin (bundled or imported).
+- **Profile format version 2.** `profileVersion` is required, and the texts
+  of `data` become `datasets`: each with its file (or a description), its
+  origin (measured, synthetic, computed, supplied, unstated), source, licence
+  and whether it may be passed on.
+- **Compatibility.** An older file is read through a chain of migrations,
+  one per version step, in memory; the file itself is not changed. What the
+  migration changed, and what the author should check (a dataset whose origin
+  the old text did not state), is kept with the profile and shown in Demo
+  Studio. A file older than the oldest supported version, or newer than the
+  current one (written by a newer Resonant), is refused with the reason.
+- **Migration procedure.** `resonant --migrate-demo <file>
+  [--migrate-demo-output <file>]` prints the changes and writes the migrated
+  file, keeping its key order, indentation and escaping, so it differs only
+  where the migration changed it. When a format changes: its version is
+  raised, a migration step is added, the history entry is written, a file of
+  the old version is kept as a test fixture, and the bundled files are
+  migrated with the tool (`docs/demos/DEMO_VERSIONING.md`).
+- **Export.** A demonstration is exported as a package (a folder; Demo
+  Studio's Export Package..., or `--export-demo <id> --demo-package-output
+  <folder>`): its definition (profile and sequence, in the current format),
+  configuration (the projects it opens, with their geometry and material
+  references), datasets (the profile's, and the files its steps and projects
+  name), visualization and camera settings (in the definition, and the camera
+  bookmarks its camera steps name), narration recordings and sounds,
+  documentation (presenter notes, the help's screenshots it names, a
+  README.md), and the asset manifest `package.json`: every file with its
+  role, origin, provenance, licence, size and SHA-256, and what the package
+  holds by part.
+- **Licensing and provenance.** Files from Resonant's resources are passed on
+  under Resonant's licence. A dataset keeps the origin its profile states;
+  synthetic data is never a measurement. The user's own files (outside the
+  resources) and datasets marked not redistributable are left out unless the
+  user explicitly authorizes them; the authorization (who, on which terms) is
+  recorded. A file left out is listed by its name, role and reason, never by
+  where it lies on the user's machine, and the definition names it where the
+  package would hold it.
+- **Import.** A package is checked before anything is copied (Import
+  Package..., or `--import-demo <folder>`): its manifest's format and version;
+  every listed file inside the package, not a link, with its size and
+  SHA-256; the demonstration loading from it through the migrations, alone.
+  Only the listed files are copied, into the user's demonstrations folder,
+  where Demo Studio loads it marked as imported. An imported demonstration's
+  paths resolve in its own folder first. A package cannot take the id of one
+  of the application's own demonstrations; an earlier import is replaced only
+  when asked. (REQ-CHAT-20261128-046, ADR-000310)
+*Verification:* `DemoVersioning.*` (`tests/core/test_demo_versioning.cpp`, with the version 1 profile of Demonstration G in `tests/data/demos/`); `DemoPackage.*` (`tests/core/test_demo_package.cpp`); `DemoPackagesTest.*` (`tests/app/test_demo_packages.cpp`); `docs/demos/DEMO_VERSIONING.md`, `docs/demos/DEMO_PACKAGES.md`.

@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-a-overview",
  "name": "A. Resonant overview",
  "description": "A tour of one real project: the scene, the 3D viewport, a calculated field, and where mechanics and electromagnetics live.",
@@ -10,7 +11,7 @@
  "project": "examples/acoustics/c-focused-planar-array.resonant",
  "workspace": "acoustics",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-a-overview.json",
  "expected": [
   "a focal spot on the field plane at the target, about 6 cm in front of the array",

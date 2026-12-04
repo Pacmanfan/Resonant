@@ -336,6 +336,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
     connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
+    // Imported demonstration packages (RES-DEMO-030) live with the user's data, never in the resources.
+    userDemonstrations_ = defaultUserDemonstrationsDirectory();
     // The camera choreography (RES-DEMO-024): shots played in the viewport, and the user's own bookmarks.
     camera_ = new CameraDirector(window_.viewport(), this);
     // Presentation sequences (RES-DEMO-025): scene transitions over the window, conditions re-checked as the
@@ -380,6 +382,9 @@ void DemoController::setResourceRoot(const QString& root)
 void DemoController::reloadLibrary()
 {
     library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}, {}} : loadDemoLibrary(root_.toStdString());
+    // The demonstrations the user imported as packages, after the application's own (RES-DEMO-030).
+    if (!userDemonstrations_.isEmpty())
+        addImportedDemonstrations(library_, userDemonstrations_.toStdString());
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
     loadComponentLibrary();
@@ -387,9 +392,70 @@ void DemoController::reloadLibrary()
     publishState();
 }
 
+// --- Demonstration packages (RES-DEMO-030, REQ-CHAT-20261128-046) ------------------------------
+
+QString DemoController::defaultUserDemonstrationsDirectory()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demonstrations");
+}
+
+void DemoController::setUserDemonstrationsDirectory(const QString& folder)
+{
+    userDemonstrations_ = folder;
+    reloadLibrary();
+}
+
+Result<PackagePlan> DemoController::planPackage(const QString& id, bool includePrivate, const QString& authorization) const
+{
+    const LoadedDemo* d = library_.find(id.toStdString());
+    if (!d)
+        return Result<PackagePlan>::failure("no demonstration '" + id.toStdString() + "'");
+    PackageOptions options;
+    options.includePrivate = includePrivate;
+    options.authorization = authorization.toStdString();
+    options.applicationVersion = kApplicationVersion;
+    options.componentFolders = {userComponentFolder_.toStdString()};
+    return resonant::demo::planPackage(*d, root_.toStdString(), library_.bookmarks, options);
+}
+
+Result<json> DemoController::exportPackage(const QString& id, const QString& folder, bool includePrivate, const QString& authorization)
+{
+    auto plan = planPackage(id, includePrivate, authorization);
+    if (!plan)
+        return Result<json>::failure(plan.message());
+    auto manifest = resonant::demo::writePackage(plan.value(), folder.toStdString());
+    if (manifest)
+        logInfo("demo", "demonstration package of " + id.toStdString() + " written: " + std::to_string(manifest.value()["assets"].size()) +
+                            " files, " + std::to_string(manifest.value()["excluded"].size()) + " left out");
+    return manifest;
+}
+
+Result<QString> DemoController::importPackage(const QString& folder, bool replace)
+{
+    // The application's own demonstrations keep their ids; an imported one never replaces one of them.
+    const DemoLibrary own = root_.isEmpty() ? DemoLibrary{} : loadDemoLibrary(root_.toStdString());
+    std::vector<std::string> taken;
+    for (const LoadedDemo& d : own.demos)
+        taken.push_back(d.profile.id);
+    QDir().mkpath(userDemonstrations_);
+    auto imported = resonant::demo::importPackage(folder.toStdString(), userDemonstrations_.toStdString(), taken, replace);
+    if (!imported)
+        return Result<QString>::failure(imported.message());
+    reloadLibrary();
+    const QString id = QFileInfo(QString::fromStdString(imported.value().string())).fileName();
+    logInfo("demo", "demonstration package imported: " + id.toStdString());
+    return id;
+}
+
 QString DemoController::resolve(const QString& path) const
 {
-    return QFileInfo(path).isAbsolute() ? path : QDir(root_).absoluteFilePath(path);
+    if (QFileInfo(path).isAbsolute())
+        return path;
+    // An imported demonstration's own files first, then the application's resources (RES-DEMO-030).
+    if (!demoRoot_.isEmpty())
+        if (const QString own = QDir(demoRoot_).absoluteFilePath(path); QFileInfo::exists(own))
+            return own;
+    return QDir(root_).absoluteFilePath(path);
 }
 
 bool DemoController::startProfile(const QString& id, bool attended)
@@ -416,11 +482,14 @@ bool DemoController::startProfile(const QString& id, bool attended)
         return false;
     }
     validated_ = true;
+    nextDemoRoot_ = d->origin == "imported" ? QString::fromStdString(d->root.string()) : QString();
     return start(d->sequence, &d->profile, attended);
 }
 
 bool DemoController::start(const DemoSequence& written, const DemoProfile* profile, bool attended)
 {
+    // Where the demonstration's files are, when it is an imported one (set by startProfile and tours).
+    const QString demoRoot = std::exchange(nextDemoRoot_, QString());
     if (running_)
         return false;
     // A sequence that uses reusable components runs as the steps they become (RES-DEMO-029).
@@ -454,6 +523,7 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
         logWarning("demo", "before the run: " + i.severity + " - " + i.text());
     sequence_ = sequence;
     profile_ = profile ? std::optional<DemoProfile>(*profile) : std::nullopt;
+    demoRoot_ = demoRoot;
     attended_ = attended;
     stopRequested_ = false;
     paused_ = false;
@@ -502,6 +572,13 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
             d["budgetSeconds"] = profile->budgetSeconds;
         if (!profile->verification.empty())
             d["verificationCriteria"] = static_cast<int>(profile->verification.size());
+        // Which revision of the demonstration ran, the format its profile was written in, what reading it
+        // through the migrations changed, and where it comes from (RES-DEMO-030).
+        d["profileVersion"] = profile->profileVersion;
+        d["profileFormat"] = {{"current", currentSchemaVersion(kProfileFormat)}, {"written", profile->migration.from}};
+        if (profile->migration.migrated())
+            d["migration"] = toJson(profile->migration);
+        d["origin"] = demoRoot_.isEmpty() ? "bundled" : "imported";
     }
     pending_.reset();
     replayWait_ = false;
@@ -1547,6 +1624,7 @@ bool DemoController::restart()
         return false;
     const DemoSequence s = sequence_;
     const std::optional<DemoProfile> p = profile_;
+    nextDemoRoot_ = demoRoot_;  // an imported demonstration runs again from its own folder (RES-DEMO-030)
     return start(s, p ? &*p : nullptr, attended_);
 }
 
@@ -3052,8 +3130,8 @@ void DemoController::writeReproduction()
     r["solvers"] = solverList;
     json datasets = datasets_;
     if (profile_)
-        for (const std::string& d : profile_->data)
-            datasets.push_back({{"role", "named by the profile"}, {"name", d}});
+        for (const DatasetReference& d : profile_->datasets)
+            datasets.push_back({{"role", "named by the profile"}, {"name", d.file.empty() ? d.description : d.file}, {"origin", d.origin}});
     r["datasets"] = datasets;
     // Every random choice of a solver derives from a seed in the project: the seeds as they were.
     json seeds = json::array();
@@ -4420,7 +4498,7 @@ void DemoController::prepareNarration()
         v.text = qs(narrationText(step));
         if (v.text.isEmpty())
             continue;
-        Planned p{k, planVoice(step, root_.toStdString(), tools, voice_), {}, {}};
+        Planned p{k, planVoice(step, (demoRoot_.isEmpty() ? root_ : demoRoot_).toStdString(), tools, voice_), {}, {}};
         v.source = p.plan.source;
         v.reason = qs(p.plan.reason);
         v.engine = qs(p.plan.engine);
@@ -5056,6 +5134,8 @@ void DemoController::advanceTour()
             if (!validated_)
                 why = "not ready to run: " + validation_.summary();
         }
+        if (demo)
+            nextDemoRoot_ = demo->origin == "imported" ? QString::fromStdString(demo->root.string()) : QString();
         if (!demo || !validated_ || !start(introduced, &demo->profile, tourAttended_)) {
             validated_ = false;
             tourInfo_ = json::object();
@@ -5318,10 +5398,10 @@ bool DemoController::beginPendulum(const json& p, const DemoStep& step, QString&
 
 // --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) -------------------
 
-ValidationEnvironment DemoController::validationEnvironment() const
+ValidationEnvironment DemoController::validationEnvironment(const QString& demoRoot) const
 {
     ValidationEnvironment env;
-    env.resources = root_.toStdString();
+    env.resources = (demoRoot.isEmpty() ? root_ : demoRoot).toStdString();
     const PythonLaunch python = pythonLaunch(ResourcePaths::locate());
     for (const std::string& engine : physicsEngines())
         if (engine != "python" || python.usable())
@@ -5338,7 +5418,7 @@ ValidationEnvironment DemoController::validationEnvironment() const
         });
         return out;
     };
-    const QString root = root_;
+    const QString root = demoRoot.isEmpty() ? root_ : demoRoot;
     env.projectObjects = [root, objectsOf](const std::string& path, std::string& why) -> std::optional<std::vector<std::string>> {
         auto loaded = loadProjectFile((QDir(root).absoluteFilePath(qs(path))).toStdString());
         if (!loaded) {
@@ -5372,7 +5452,12 @@ ValidationEnvironment DemoController::validationEnvironment() const
 
 ValidationReport DemoController::validate(const DemoSequence& sequence, const DemoProfile* profile) const
 {
-    return validateDemonstration(sequence, profile, validationEnvironment());
+    // An imported demonstration is checked against its own folder, where its files are (RES-DEMO-030).
+    QString demoRoot;
+    if (profile)
+        if (const LoadedDemo* d = library_.find(profile->id); d && d->origin == "imported")
+            demoRoot = QString::fromStdString(d->root.string());
+    return validateDemonstration(sequence, profile, validationEnvironment(demoRoot));
 }
 
 CameraState DemoController::viewportCamera() const

@@ -1,6 +1,7 @@
 {
   "format": "resonant.demo-profile",
-  "version": 1,
+  "version": 2,
+  "profileVersion": "1",
   "id": "demo-j-energy-focusing-metamaterial",
   "name": "J. The Energy-Focusing Metamaterial",
   "description": "Geometry-driven wave interaction and energy redistribution: EFM-1, a flat slab of aluminium rods in air whose radius is graded from the axis to the edges, focuses a sound wave by its inner structure. The structure, its graded rods, its cell's band structure and the solver's material map; a burst crossing it in three dimensions, bending and converging into a focal line; the steady field in the plane with its wavefronts, interference, energy-flow streamlines and fluid tracers; the uniform slab of the same rods as the reference geometry; the wavefronts in three dimensions as surfaces of equal pressure; the energy in three dimensions as the exposure of both runs, and in the plane as the gain over the empty run with a closed power balance; a frequency sweep; the comparison written to the run folder - every number calculated in the run, nothing measured.",
@@ -10,7 +11,7 @@
   "project": "examples/metamaterials/f-energy-focusing-lens.resonant",
   "workspace": "viewport",
   "requires": [],
-  "data": [],
+  "datasets": [],
   "objective": "Show that a flat slab of sub-wavelength rods with a graded filling focuses a sound wave by its inner structure, where a uniform slab of the same rods does not, and follow where the wave's energy goes.",
   "learningObjectives": [
     "why cells much smaller than the wavelength make a lattice of rods act as one medium, and where that stops (the cell's first band and gap)",

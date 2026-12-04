@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-m-energy-ledger",
  "name": "M. The Energy Ledger",
  "description": "Energy transformations made understandable on a microwave-heated food layer: the system, its only input, the energy it stores in the wave's fields and as heat, the wave's energy flowing (arrows and tracers at the energy's own speed, slowed down), where the wave becomes heat, the heat conducted to both faces and lost to the air, the ledger as a flow diagram, input against output and storage over time, and every conservation residual and junction within its stated tolerance. Simulation-based: nothing measured.",
@@ -10,7 +11,7 @@
  "project": "examples/accounting/e-microwave-absorption.resonant",
  "workspace": "accounting",
  "requires": [],
- "data": [],
+ "datasets": [],
  "objective": "Make the energy transformations of one physical system understandable: its inputs, storage, transfer, conversion and dissipation, the ledger that accounts for all of them, and the residuals that show nothing is missing.",
  "learningObjectives": [
   "that energy entering a system is reflected, transmitted, converted, stored or lost, and that the ledger accounts for each",

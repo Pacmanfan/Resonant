@@ -14,11 +14,13 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace resonant::experiments {
 
 // A measured or simulated physical quantity. Each has one SI unit; values in
-// the framework are always in that unit.
+// the framework are always in that unit. A new quantity also gets its row (name, unit,
+// identifier) in kQuantities in ExperimentTypes.cpp.
 enum class Quantity {
     Voltage,              // V
     DigitalFullScale,     // FS: an instrument reading relative to its full scale (uncalibrated)
@@ -54,6 +56,13 @@ std::string_view toString(Quantity quantity);
 // magnetic, optical or general (time, frequency, angle, ratios).
 std::string_view measurementDomain(Quantity quantity);
 Result<Quantity> quantityFromString(std::string_view text);
+// The quantity a file or a person names (REQ-CHAT-20261204-003): its canonical name
+// ("s-parameter") or its identifier ("ScatteringParameter"), in any letter case, with or
+// without spaces, hyphens and underscores. quantityFromString reads the framework's own
+// records and stays exact.
+Result<Quantity> quantityFromName(std::string_view text);
+std::string_view quantityIdentifier(Quantity quantity);  // the enumerator's name: "ScatteringParameter"
+const std::vector<Quantity>& allQuantities();             // every quantity, in declaration order
 std::string_view siUnit(Quantity quantity);
 
 // A quantity, or a ratio of two (a transfer function, a sensitivity).

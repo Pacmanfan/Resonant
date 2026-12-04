@@ -1,10 +1,10 @@
 # Metamaterials and Engineered Effective Properties
 
-**Owner of:** `RES-META-001..031`
-**Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later)
+**Owner of:** `RES-META-001..035`
+**Source:** REQ-CHAT-20261126-019 (Prompt 21, "Metamaterials and Engineered Effective Properties"); REQ-CHAT-20261128-074 (Prompt 31, "Energy-focusing metamaterials and geometric wave-field engineering": RES-META-013 and later); REQ-CHAT-20261128-090 (Prompt 31, 9.2: the starter-structure library, RES-META-012; defect states and guided bands as a setting of the band-structure analysis, RES-META-024, -026)
 **Refines:** `shape_function_energy.md` RES-SFE-005 (effective properties derived and labelled); `functional_structures.md` RES-FUNC-010 (periodic cells); `resonance.md` RES-RSN-004 (lumped networks)
 **Decisions:** ADR-000223 (builds on ADR-000221, ADR-000222, ADR-000220); ADR-000241 (engineered wave structures)
-**Documents:** `docs/materials/METAMATERIAL_ARCHITECTURE.md`, `docs/materials/EFFECTIVE_PROPERTIES.md`, `docs/physics/HOMOGENIZATION_AND_VALIDITY.md`, `docs/physics/METAMATERIAL_VALIDATION.md`, `docs/materials/METAMATERIALS_AND_ENGINEERED_STRUCTURES.md` (updated)
+**Documents:** `docs/materials/METAMATERIAL_ARCHITECTURE.md`, `docs/materials/EFFECTIVE_PROPERTIES.md`, `docs/physics/HOMOGENIZATION_AND_VALIDITY.md`, `docs/physics/METAMATERIAL_VALIDATION.md`, `docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md` (validation and acceptance of Prompt 31), `docs/materials/METAMATERIALS_AND_ENGINEERED_STRUCTURES.md` (updated)
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-META-001 — Metamaterials are structured assemblies, not materials with exotic values
@@ -102,7 +102,24 @@ Example projects for the mass-in-mass lattice, the resonator duct, the
 layered anisotropic medium, the split-ring array and the layered thermal
 medium; the analyses through `FunctionalStructureService`; effective
 materials saved through the services, Python and MCP; the panel offers it.
-*Verification:* `MetamaterialExamples.*`, `MetamaterialServices.*`, `python/tests/test_metamaterial_api.py`, `FunctionalPanel.*`.
+
+The starter structures of engineered acoustic waves (Prompt 31, 9.2) are a
+library of eight: a simple periodic medium (a sonic crystal), a layered
+structure (a Bragg mirror and its periodic medium), a Helmholtz-resonator
+array, a membrane-resonator array, a graded structure (a chirped stack and
+its uniform reference), a periodic structure with a point defect, a focusing
+structure (EFM-1, RES-META-032) and a waveguide (a line defect).
+`examples/wave_structures/catalog.json` states for each its project and
+structure, physical principle, model fidelity (one of the six classes),
+applicable frequency range with its basis, assumptions, expected behaviour,
+validation reference, the tests that verify it, and its classification. A
+structure is called a metamaterial only where it shows a defensible
+engineered-wave phenomenon: a stop band at a resonance of a sub-wavelength
+cell far below the Bragg frequency, or an effective index set by
+sub-wavelength cells. The others are named phononic crystals, Bragg mirrors,
+defects and waveguides. Every structure's analysis runs, and its expected
+behaviour is checked against closed forms where they exist.
+*Verification:* `MetamaterialExamples.*`, `MetamaterialServices.*`, `python/tests/test_metamaterial_api.py`, `FunctionalPanel.*`; `WaveStructureLibrary.*` (`tests/core/test_wave_structure_library.cpp`).
 
 ## Engineered wave structures (Prompt 31)
 
@@ -403,7 +420,11 @@ decay into the cladding and their parity; the splitting of a guided band
 across the supercell gives the coupling of adjacent guides, which falls by
 a constant factor for every two rows of cladding. Not offered, and said:
 leakage through a finite cladding and propagation loss (the Bloch model is
-infinite and lossless), guides that are not straight rows.
+infinite and lossless), guides that are not straight rows. The
+band-structure analysis offers the guided bands as its `defect` setting
+(kind `line`, with the rows, the emptied rows, the harmonics and the
+wavevectors): the bands as curves and modes, their range, share, decay and
+parity as metrics.
 *Verification:* `GradedIndexDesign.*`, `StructureFocusing.*` (`tests/core/test_structure_focusing.cpp`); `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `WaveDirections.*` (`tests/core/test_wave_directions.cpp`); `WaveRedirection.*` (`tests/core/test_wave_redirection.cpp`); `Waveguides.*` (`tests/core/test_waveguides.cpp`).
 
 ### RES-META-025 — Energy verification of full-wave runs on finite structures
@@ -468,8 +489,11 @@ pencil. The quality factor of a defect in a finite crystal grows with the
 cladding, through which its energy leaks; the supercell, an infinite
 crystal, cannot show this, and the two formulations' frequencies are
 compared with their stated discretization errors. Standing-wave
-localization in a computed field is measured with the same measures.
-*Verification:* `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `StructureFocusingAnalysis.*` (`tests/core/test_structure_focusing_analysis.cpp`); `Localization.*` (`tests/core/test_localization.cpp`).
+localization in a computed field is measured with the same measures. The
+band-structure analysis offers the defect states as its `defect` setting
+(kind `point`, with the supercell's size and harmonics): the states as
+modes, their frequency, share, decay and spread as metrics.
+*Verification:* `FocusMetrics.*` (`tests/core/test_focus_metrics.cpp`); `StructureFocusingAnalysis.*` (`tests/core/test_structure_focusing_analysis.cpp`); `Localization.*` (`tests/core/test_localization.cpp`); `WaveStructureLibrary.APointDefectHoldsAStateAndALineDefectGuidesInsideTheGap`.
 
 ### RES-META-027 — Effective acoustic properties, where a homogenized description is valid
 
@@ -616,6 +640,54 @@ of a structure is edited as text in the analysis settings: a graphical
 unit-cell editor and a dedicated dock do not exist and are stated as
 missing.
 *Verification:* `MetamaterialWorkflow.*` (`tests/core/test_metamaterial_workflow.cpp`); the help build (links and front matter of `help/src/optimization/engineered-wave-structures.md`).
+
+### RES-META-035 — Scientific validation of engineered wave structures, numerical convergence and failure reporting
+
+Request REQ-CHAT-20261128-093 (Prompt 31 step 20, sections 11, 12, 13 and
+the final acceptance criteria). The validation of the milestone is a
+maintained catalogue, `docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md`,
+that maps every analytical benchmark asked for (homogeneous and plane-wave
+propagation, reflection at an impedance interface, transmission through
+layered media, one-dimensional periodic systems, simple resonant inclusions,
+analytical band structures), every convergence study, the energy, dispersion
+and focusing verifications, the independent cross-checks and the failure
+reports to the automated test that performs it, with its independent
+reference (a closed form, a published or separately computed value, or a
+second formulation - never a second run of the same algorithm) and its
+tolerance; it lists the shared interfaces that let other wave domains
+supply their own physics, maps the testing sections to their tests, and
+states each of the twenty-four acceptance criteria as fully implemented,
+implemented with limitations, partially implemented, prepared for future
+work or not implemented, with its grounds.
+
+Numerical convergence of the full-wave experiments on finite structures is
+measured, not assumed: under mesh refinement the reflected and transmitted
+power of a periodic stack approach the transfer matrices at the scheme's
+second order; at a fixed cell the time step, a fraction of the stability
+limit the plane-wave experiment accepts in (0, 1], converges at second order
+to the semi-discrete solution, so that the cell size sets the remaining
+error; the absorbing ends do not set the result (their residual reflection
+is what a lossless structure's remainder holds, falling as they thicken).
+The frequency resolution of a spectrum is that of its record: the
+experiment bounds what its record misses from the decay of the last two
+windows of the record (the geometric tail of a ring-down) and reports it;
+an automatic duration is doubled, twice at most, while that bound exceeds
+0.01 of R or T, and a duration that was set is kept with a warning. The
+analysis `acoustic.structure-transmission` offers a convergence study of its
+full-wave model (`settings.convergence`: refine the cell size or the time
+step, two to four levels, a tolerance on R and T): the change of every R and
+T between the two finest levels, the observed order, and whether the
+spectra converged, as metrics and details; the reported spectra stay those
+of the settings. A study that does not converge, or cannot be completed, is
+a warning with the quantity and its change - never hidden, and never
+replaced by a nearby result. Invalid boundary conditions (an impedance face
+without a positive impedance, an absorbing layer outside its range, a time
+step beyond the limit), inadequate discretization (fewer cells per
+wavelength than asked for, features under four cells) and unsupported
+physical assumptions (three-dimensional or oblique lattices in the duct,
+rigid regions and resonators in the plane-wave Bloch model) are refused or
+reported with the reason.
+*Verification:* `StructureConvergence.*`, `ValidationFailures.*` (`tests/core/test_structure_convergence.cpp`); the catalogue's references (`docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md`); `scripts/doc_integrity.py`.
 
 ## Demonstration J, the energy-focusing metamaterial (Prompt 29 step 17)
 

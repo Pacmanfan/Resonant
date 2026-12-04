@@ -57,9 +57,20 @@ public:
     void setViewLayers(bool regions, bool layerBoundaries, bool interfaces, bool directions, bool field);
     QPushButton* viewShowButton() const;
     QString viewLegend() const;
+    // The architecture in the visualization workspace (REQ-CHAT-20261128-110).
+    void setMicrostructureOptions(const QString& options);
+    QPushButton* visualizeButton() const;
+    QString visualizationText() const;
+    // What was registered: the service's report (rows, levels, manufacturing, warnings) and the ids, or why nothing was.
+    void setVisualizationResult(const nlohmann::json& report, const QStringList& registered);
+    void setVisualizationError(const QString& message);
     // Writes the CAD file (as the Export button does, without its file dialog); returns an error or empty.
     QString exportCadTo(const QString& path, const QString& format);
     MatterEditorDialog* showEditor();
+
+signals:
+    // The architecture and the options (JSON) whose datasets are to be registered in the visualization workspace.
+    void visualizationRequested(const QString& architecture, const QString& options);
 
 public slots:
     void refresh();
