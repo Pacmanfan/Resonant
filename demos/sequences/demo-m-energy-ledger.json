@@ -360,9 +360,9 @@
     "tab": "checks"
    },
    "timeoutSeconds": 60,
-   "narration": "The residuals. What the ledger leaves unexplained lies within the numerical errors the solvers state, so nothing is missing and nothing is invented.",
+   "narration": "The residuals. What the energy ledger leaves unexplained lies within the numerical errors the solvers state: no energy is missing, and none is invented.",
    "caption": {
-    "text": "The conservation checks: residuals against the solvers' stated numerical errors and the tolerance. Simulation-based: calculated in this run, nothing measured.",
+    "text": "The conservation checks: residuals against the solvers' stated numerical errors and the tolerance; momentum is not followed in this system. Simulation-based: calculated in this run, nothing measured.",
     "provenance": "computed"
    }
   },
