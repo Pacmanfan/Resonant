@@ -1,0 +1,172 @@
+{
+  "request_id": "REQ-CHAT-20261128-053",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:02-05:00",
+  "created_utc": "2026-11-28T16:36:02+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 10.6 New demonstration N \u2014 Resonant Pendulum\n\nScientific objective:\n\nDemonstrate coupled dynamic systems.\n\nSequence:\n\n1. Introduce the geometry.\n2. Show the initial state.\n3. Apply excitation.\n4. Display motion.\n5. Reveal coupled response.\n6. Show energy transfer.\n7. Explore resonance.\n8. Display phase-space trajectories.\n9. Introduce damping.\n10. Show energy dissipation.\n\nUse:\n\n- Animated geometry.\n- Particle or marker trajectories.\n- Phase-space plots.\n- Time-series plots.\n- Energy accounting.\n- Camera choreography.\n\nOnly claim coupled behavior actually represented by the implemented model.",
+  "file": "requests/inbox/2026-11-28-10-6-new-demonstration-n-reson-req-chat-20261128-053.md",
+  "attachments": [],
+  "context": "Step 21 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration N - Resonant Pendulum. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "ea8f2f661bbaf678858cf69416aff9c1b1c6fae648430ee83b34c221a1726a97",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the geometry."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce damping."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000202"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "70ca8f40e2aeef1fea9246e9da6705b9ffb5c3bd",
+      "at": "2026-12-04T02:40:45.388606+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "demos/manifest.json",
+        "demos/presenter_notes/demo-n-resonant-pendulum.md",
+        "demos/profiles/demo-n-resonant-pendulum.json",
+        "demos/scenarios/resonant-pendulum.json",
+        "demos/sequences/demo-n-resonant-pendulum.json",
+        "demos/tours/standard-tour.json",
+        "docs/README.md",
+        "docs/decisions/ADR-000300-demo-n-resonant-pendulum.md",
+        "docs/decisions/decisions.txt",
+        "docs/demos/DEMONSTRATION_READINESS.md",
+        "docs/demos/DEMO_CATALOG.md",
+        "docs/demos/DEMO_PROFILE_FORMAT.md",
+        "docs/demos/DEMO_SCENARIOS.md",
+        "docs/demos/DEMO_SEQUENCE_FORMAT.md",
+        "docs/demos/DEMO_STUDIO_GAP_REPORT.md",
+        "docs/demos/RESONANT_PENDULUM_DEMO.md",
+        "docs/help/DOCUMENTATION_COVERAGE.md",
+        "docs/physics/NONLINEAR_COUPLED_RESONATORS.md",
+        "docs/requirements/adaptive_systems.md",
+        "docs/requirements/requirements.txt",
+        "examples/README.md",
+        "examples/mechanics/i-resonant-pendulum.resonant",
+        "help/src/ui/resonant-pendulum-demo.md",
+        "src/app/BellPresentationController.cpp",
+        "src/app/DemoController.cpp",
+        "src/app/DemoController.h",
+        "src/app/MainWindow.cpp",
+        "src/app/MainWindow.h",
+        "src/app/PendulumPresentationController.cpp",
+        "src/app/PendulumPresentationController.h",
+        "src/app/PresentationOverlay.cpp",
+        "src/app/PresentationOverlay.h",
+        "src/core/coupling/ResonantPendulum.cpp",
+        "src/core/coupling/ResonantPendulum.h",
+        "src/core/demo/Demo.cpp",
+        "src/core/demo/RunState.cpp",
+        "tests/app/test_resonant_pendulum_demo.cpp",
+        "tests/core/test_demo_scenarios.cpp",
+        "tests/core/test_resonant_pendulum.cpp",
+        "tools/help/coverage.py",
+        "work/active/WORK-000202-demonstration-n-the-resonant-pendulum-tw.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T03:01:57.339937+00:00",
+    "by": "agent-dev-20261203205841-f0e8da",
+    "gates": [
+      {
+        "work": "WORK-000202",
+        "at": "2026-12-04T03:01:52.987261+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9a4346132652f29ca93cc34137b4d6cde6ee9b293ea883bdff0c1c2d31f8a58a",
+        "test_runs": [
+          "20261203T214639-2306787"
+        ]
+      }
+    ]
+  }
+}
