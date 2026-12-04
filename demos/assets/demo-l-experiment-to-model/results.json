@@ -1,0 +1,151 @@
+{
+ "datasets": [
+  {
+   "dataset": "examples/laboratory/data/c-thermal-run1.csv",
+   "origin": "synthetic"
+  },
+  {
+   "dataset": "examples/laboratory/data/c-thermal-run2.csv",
+   "origin": "synthetic"
+  }
+ ],
+ "demonstration": "demo-l-experiment-to-model",
+ "exports": [
+  {
+   "bytes": 1778,
+   "file": "c-thermal-study-report.md",
+   "method": "LaboratoryService.Report (markdown)",
+   "sha256": "82687f85ed7ccb4eb03152479b9ddd4b2b462d860298289faefb6785bfcb8b5f",
+   "step": "study-report"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "L. From Experiment to Model",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:50:30Z",
+  "mode": "unattended",
+  "profile": "demo-l-experiment-to-model",
+  "profileVersion": "1",
+  "project": "examples/laboratory/c-thermal-slab.resonant",
+  "projectSha256": "d5c2192aeea8bbec8b78270b8f30a53f7a343842554c366f76529d2246c976d9",
+  "sequence": "demo-l-experiment-to-model",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:50:27Z",
+  "status": "completed"
+ },
+ "screenshots": [
+  "demo-l-1-import.png",
+  "demo-l-2-import-report.png",
+  "demo-l-3-data.png",
+  "demo-l-4-comparison.png",
+  "demo-l-5-calibration.png",
+  "demo-l-6-identifiability.png",
+  "demo-l-7-validation.png",
+  "demo-l-8-residuals.png",
+  "demo-l-9-revision.png",
+  "demo-l-10-original-record.png"
+ ],
+ "steps": [
+  {
+   "action": "run",
+   "id": "compare",
+   "numbers": {
+    "correlation": 0.9996504922679761,
+    "fractionWithin": 0.22580645161290322,
+    "maxDeviation": 0.8444572201164533,
+    "normalizedRms": 0.03656158176366791,
+    "points": 31,
+    "rms": 0.4452469427179477
+   },
+   "outcome": "done",
+   "provenance": "synthetic",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "calibrate",
+   "numbers": {
+    "conditionNumber": 1.0,
+    "reducedChiSquare": 0.8328595179782509,
+    "singularValues": [
+     172.8465255359048
+    ]
+   },
+   "outcome": "done",
+   "provenance": "synthetic",
+   "text": "calibrated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "identifiability",
+   "numbers": {
+    "conditionNumber": 56286881.74959357,
+    "reducedChiSquare": 0.8916760605726196,
+    "singularValues": [
+     795.8066418871613,
+     71.76452183552311,
+     1.4138403428129283e-05
+    ]
+   },
+   "outcome": "done",
+   "provenance": "synthetic",
+   "text": "not identifiable",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validate",
+   "outcome": "done",
+   "provenance": "synthetic",
+   "text": "validated within uncertainty",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "residuals",
+   "numbers": {
+    "correlation": 0.9999010083997592,
+    "fractionWithin": 0.967741935483871,
+    "maxDeviation": 0.12811481286587423,
+    "normalizedRms": 0.004311794797849085,
+    "points": 31,
+    "rms": 0.05212528731119758
+   },
+   "outcome": "done",
+   "provenance": "synthetic",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "study-report",
+   "numbers": {
+    "bytes": 1778
+   },
+   "outcome": "done",
+   "provenance": "synthetic",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the conductivity estimated from the synthetic calibration run against the 0.50 W/(m K) its generator used, within 3 %",
+   "id": "conductivity-recovered",
+   "message": "0.499319 W/(m K) within [0.485, 0.515] W/(m K)",
+   "passed": true,
+   "unit": "W/(m K)",
+   "value": 0.49931909138212105
+  },
+  {
+   "description": "the conductivity's relative standard error below 5 % (identified)",
+   "id": "conductivity-precise",
+   "message": "0.0046347 1 within [0, 0.05] 1",
+   "passed": true,
+   "unit": "1",
+   "value": 0.0046346950681536445
+  }
+ ],
+ "version": 1
+}

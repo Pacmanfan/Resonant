@@ -1,0 +1,53 @@
+{
+ "datasets": [],
+ "demonstration": "demo-q-matter-that-reconfigures",
+ "exports": [
+  {
+   "bytes": 55889,
+   "file": "pws-1-study.json",
+   "method": "/resonant.v1.ProgrammableStructureService/EvaluateProgrammable",
+   "sha256": "51bc9988971f65debdc606974d51952f372667d5ef8d644d043199a5bac3b54f",
+   "step": "export"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "Q. Matter That Reconfigures",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:51:50Z",
+  "mode": "unattended",
+  "profile": "demo-q-matter-that-reconfigures",
+  "profileVersion": "1",
+  "project": "examples/programmable/pws-1.resonant",
+  "projectSha256": "90bd2a10201cb1a99e05960d5b200a7b497b6adc768e6c59b9b866b3a5e89293",
+  "sequence": "demo-q-matter-that-reconfigures",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:51:47Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "adaptive-run",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "adaptive-resonator: computed (a simulation of the model; no measurement).",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "study",
+   "numbers": {
+    "configurations": 3,
+    "transitions": 3
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

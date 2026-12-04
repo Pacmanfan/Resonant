@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-n-resonant-pendulum --demo-assets demos/assets --demo-preview-step motion",
+ "demonstration": "demo-n-resonant-pendulum",
+ "files": [
+  {
+   "bytes": 477032,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "b761fac1ba4f311fc69d1a6c54d58a7acec4b4d1b64484508c2269e9054e53db",
+   "source": "the application's main window after step motion of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 88923,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "9a4e60894bcca477489c8011b5d30a7d741ad5eeade655c0dedbefa09809d5d9",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 7447,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "5e7e46e98ae86b68952d6f1654813902b5f09f5e432083631ad6803d6f9a5f53",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "motion"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:47:41Z",
+  "mode": "unattended",
+  "profile": "demo-n-resonant-pendulum",
+  "profileVersion": "1",
+  "project": "examples/mechanics/i-resonant-pendulum.resonant",
+  "projectSha256": "01db54806264c4fb42d4fd5f3c7ef8153aac1603a4ca371341dfb75d041aa1ad",
+  "sequence": "demo-n-resonant-pendulum",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:45:39Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

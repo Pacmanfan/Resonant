@@ -16,10 +16,12 @@
 #include "ExperimentsPanel.h"
 #include "MechanicsPanel.h"
 #include "ViewportWidget.h"
+#include "DemoAssetCapture.h"
 #include "DemoController.h"
 #include "HelpWindow.h"
 #include "ResourcePaths.h"
 #include "RuntimeDiagnostics.h"
+#include "demo/Assets.h"
 #include "demo/Coverage.h"
 #include "demo/Demo.h"
 #include "demo/Package.h"
@@ -237,6 +239,26 @@ int main(int argc, char** argv)
                        "registry names something missing or a demonstration that does not show what it is listed for."),
         QStringLiteral("report file"));
     parser.addOption(demoCoverageOption);
+    // Demonstration assets and the catalog (RES-DEMO-010, REQ-CHAT-20261128-055).
+    const QCommandLineOption demoCatalogOption(
+        QStringLiteral("demo-catalog"),
+        QStringLiteral("Write the demonstration catalog (docs/demos/DEMO_CATALOG.md) to the file given, from the demonstrations and their "
+                       "assets (demos/assets). Exits 1 when an asset record does not match its folder."),
+        QStringLiteral("catalog file"));
+    parser.addOption(demoCatalogOption);
+    const QCommandLineOption demoAssetsOption(
+        QStringLiteral("demo-assets"),
+        QStringLiteral("With --run-demo: when the run completes, write the demonstration's kept assets into <folder>/<id> (demos/assets in "
+                       "the source tree): a preview captured from the window after the preview step, its thumbnail, the run's scientific "
+                       "result summary and the asset record (assets.json) with each file's provenance and SHA-256. A failed run writes nothing."),
+        QStringLiteral("folder"));
+    parser.addOption(demoAssetsOption);
+    const QCommandLineOption demoPreviewStepOption(
+        QStringLiteral("demo-preview-step"),
+        QStringLiteral("With --demo-assets: the step after which the preview is captured (default: the step the asset record names, else "
+                       "the last step)."),
+        QStringLiteral("step id"));
+    parser.addOption(demoPreviewStepOption);
     // Recording quality and the presentation package (RES-DEMO-020).
     const QCommandLineOption recordingProfileOption(
         QStringLiteral("recording-profile"),
@@ -472,6 +494,21 @@ int main(int argc, char** argv)
         for (const std::string& p : report.problems)
             std::printf("problem: %s\n", p.c_str());
         return report.problems.empty() ? 0 : 1;
+    }
+    // --demo-catalog <file>: the demonstration catalog, generated (RES-DEMO-010); no main window.
+    if (parser.isSet(demoCatalogOption)) {
+        const std::filesystem::path root = ResourcePaths::locate().resourceRoot.toStdString();
+        std::vector<std::string> problems;
+        const std::string text = resonant::demo::catalogMarkdown(resonant::demo::loadDemoLibrary(root), root, &problems);
+        QFile out(parser.value(demoCatalogOption));
+        if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate) || out.write(text.data(), static_cast<qint64>(text.size())) < 0) {
+            std::fprintf(stderr, "cannot write %s\n", qPrintable(parser.value(demoCatalogOption)));
+            return 1;
+        }
+        std::printf("catalog: %s\n", qPrintable(parser.value(demoCatalogOption)));
+        for (const std::string& p : problems)
+            std::printf("problem: %s\n", p.c_str());
+        return problems.empty() ? 0 : 1;
     }
     if (parser.isSet(exportDemoOption) || parser.isSet(importDemoOption)) {
         const QString resources = ResourcePaths::locate().resourceRoot;
@@ -866,8 +903,23 @@ int main(int argc, char** argv)
                     std::printf("video: not written - %s\n", videoRecord.value("reason", std::string("no reason recorded")).c_str());
                 return written;
             };
+            // --demo-assets: the demonstration's kept assets from this run (RES-DEMO-010). Connected before the
+            // handler below, so the files are written before the application exits.
+            std::shared_ptr<DemoAssetCapture> assets;
+            if (parser.isSet(demoAssetsOption)) {
+                if (!parser.isSet(runDemoOption)) {
+                    std::fprintf(stderr, "--demo-assets needs --run-demo\n");
+                    return 2;
+                }
+                assets = std::make_shared<DemoAssetCapture>(window, demos, QDir(parser.value(demoAssetsOption)).absolutePath(),
+                                                            parser.value(runDemoOption), parser.value(demoPreviewStepOption));
+                if (assets->done()) {
+                    std::fprintf(stderr, "assets: %s\n", qPrintable(assets->message()));
+                    return 2;
+                }
+            }
             const bool tour = parser.isSet(runTourOption);
-            QObject::connect(&demos, &DemoController::runFinished, &window, [&demos, report, tour](const QString& status, const QString& message) {
+            QObject::connect(&demos, &DemoController::runFinished, &window, [&demos, report, tour, assets](const QString& status, const QString& message) {
                 std::printf("demo: %s%s; manifest %s\n", qPrintable(status), message.isEmpty() ? "" : qPrintable(QStringLiteral(" (") + message + QLatin1Char(')')),
                             qPrintable(demos.manifestPath()));
                 if (demos.lastRun().narration.contains("statement"))
@@ -881,9 +933,12 @@ int main(int argc, char** argv)
                     std::printf("frames: %lld on the frame clock (%.2f s of picture), rendered in %.1f s\n", timing.value("frames", 0LL),
                                 timing.value("seconds", 0.0), timing.value("wallSeconds", 0.0));
                 const bool recorded = report(demos.lastRun().video, demos.videoPath());
+                if (assets)
+                    std::printf("assets: %s%s\n", assets->written() ? "" : "not written - ", qPrintable(assets->message()));
+                const bool assetsWritten = !assets || assets->written();
                 // No window.close(): an automated run leaves the user's saved layout alone.
                 if (!tour)
-                    QApplication::exit(status == QLatin1String("completed") && recorded ? 0 : 1);
+                    QApplication::exit(status == QLatin1String("completed") && recorded && assetsWritten ? 0 : 1);
             });
             QObject::connect(&demos, &DemoController::tourFinished, &window, [&demos, report](const QString& status, const QString& message) {
                 std::printf("tour: %s%s; manifest %s\n", qPrintable(status), message.isEmpty() ? "" : qPrintable(QStringLiteral(" (") + message + QLatin1Char(')')),

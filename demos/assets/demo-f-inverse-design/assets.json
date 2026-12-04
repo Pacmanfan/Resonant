@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-f-inverse-design --demo-assets demos/assets --demo-preview-step camera",
+ "demonstration": "demo-f-inverse-design",
+ "files": [
+  {
+   "bytes": 174200,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "818f50f1b8d82f3147cfc4dda0f5edeb5ed6c12ef87e99b8e5710289f22d540e",
+   "source": "the application's main window after step camera of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 32825,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "551fe35eb4ed851d33bdc44aa1d0d8a8a535e1349640390fa325141e72545eaa",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 2330,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "566aa7816f7b774aabf6de64d1c1f0f8363f611d14764d58d31974a27182bab6",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "camera"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:45:29Z",
+  "mode": "unattended",
+  "profile": "demo-f-inverse-design",
+  "profileVersion": "2",
+  "project": "examples/optimization/a-acoustic-focal-array.resonant",
+  "projectSha256": "cb05f442f7f450f93b269fbc08d5da5cf1fc12897159673f8ba641997a874fc2",
+  "sequence": "demo-f-inverse-design",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:45:10Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

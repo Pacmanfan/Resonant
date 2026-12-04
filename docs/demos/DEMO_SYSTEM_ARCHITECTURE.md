@@ -1,6 +1,6 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..026, RES-DEMO-028..031. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000310, ADR-000311, ADR-000313, ADR-000317.
+**Requirements:** RES-DEMO-001..026, RES-DEMO-028..031. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000310, ADR-000311, ADR-000313, ADR-000317, ADR-000320.
 **Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
@@ -24,6 +24,9 @@ src/core/demo/Package      demonstration packages: plan, write, check, import, t
                            demonstrations (DEMO_PACKAGES.md)
 src/core/demo/Coverage     the coverage registry (demos/coverage.json) assessed against the
                            demonstrations, and its report (DEMO_COVERAGE_SYSTEM.md)
+src/core/demo/Assets       the assets of every demonstration with their provenance, the asset
+                           records (demos/assets/<id>/assets.json), result summaries and the
+                           generated catalog (DEMO_ASSETS.md, DEMO_CATALOG.md)
 src/core/demo/CameraChoreography  camera shots: keyframes, easing, transitions, paths, operations,
                            bookmarks and camera safety; pure mathematics (CAMERA_CHOREOGRAPHY.md)
 src/core/demo/PresentationTimeline  a sequence laid out in time (nine lanes, open waits) and the
@@ -49,6 +52,7 @@ src/app/PresentationEditor the authoring workspace around the presentation timel
 src/app/NarrationOverlay   the narration over the window (forms/NarrationOverlay.ui)
 src/app/NarrationVoice     runs the voice command, espeak-ng and the audio player
 src/app/DemoStudioPanel    Demo Studio (forms/DemoStudioPanel.ui)
+src/app/DemoAssetCapture   a demonstration's preview, thumbnail and result summary from a run
 src/app/PresenterOverlay   the presenter bar (forms/PresenterOverlay.ui)
 src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, --demo-frames,
                            --demo-clock, --compare-demo-runs, --recording-profile, --demo-crf,
@@ -56,6 +60,7 @@ src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, -
                            --demo-render-quality, --demo-package, --migrate-demo, --export-demo,
                            --import-demo, --demo-coverage, --capture-screenshots,
                            --run-workflow, --presenter, --window-size
+                           --demo-assets, --demo-preview-step, --demo-catalog
 tools/narration/           voice commands for local speech engines (none bundled)
 ```
 

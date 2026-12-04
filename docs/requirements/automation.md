@@ -358,6 +358,34 @@ demonstration the application lists, none missing and none left over.
 manifest); fixed window sizes and unattended runs for recording.
 *Verification:* `Demo.EveryBundledDemonstration...`; `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
 
+*Amended 2026-12-04 (REQ-CHAT-20261128-055, ADR-000320): demonstration assets
+and the catalog.*
+- **Eight kinds of asset, each with its provenance.** Every demonstration's
+  thumbnail, preview image, screenshots, camera sequences, narration, captions,
+  exported videos and scientific result summary are listed with where each is
+  and where it comes from (captured, derived, computed, authored, supplied).
+  Only what cannot be made from the demonstration's own files is kept in
+  `demos/assets/<id>/`: the preview (the main window after a named step of a
+  recorded run, at most 960 pixels wide), its thumbnail (320 pixels) and the
+  run's scientific result summary (`results.json`: identity, verification
+  results, the numbers of its calculating steps, exports; no machine path).
+  Videos are never kept in the repository.
+- **Asset records.** `demos/assets/<id>/assets.json` (`resonant.demo-assets`,
+  version 1) lists each kept file with its kind, provenance, how it was made,
+  size and SHA-256, the recorded run and the command that makes it again; a
+  wrong record is refused with the reason, and a file missing, changed or not
+  listed is reported. `resonant --run-demo <id> --demo-assets <folder>
+  [--demo-preview-step <step>]` writes them only when the run completes.
+- **The catalog.** `resonant --demo-catalog <file>` generates
+  `docs/demos/DEMO_CATALOG.md`: for every demonstration its name, status,
+  scientific objective, duration, required capabilities (the calculations its
+  sequence runs, declared physics, requirements, project, workspace), preview
+  image, visualization techniques, execution instructions, limitations, story,
+  checks, recorded run and assets. The committed catalog is the one generated
+  from the repository; every runnable bundled demonstration has its kept
+  assets. Demo Studio shows the thumbnail and where it comes from.
+*Verification:* `DemoAssets.*` (`tests/core/test_demo_assets.cpp`), `DemoAssetsTest.*` (`tests/app/test_demo_assets.cpp`); `docs/demos/DEMO_ASSETS.md`.
+
 ### RES-DEMO-011 — Flagship scenarios with checked readiness
 
 The flagship demonstrations planned for the next phase are scenario files

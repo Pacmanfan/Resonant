@@ -1,0 +1,186 @@
+{
+ "datasets": [],
+ "demonstration": "demo-o-energy-harvester",
+ "exports": [
+  {
+   "bytes": 14672,
+   "file": "reh-study-252f5d8bf58a7a30-report.md",
+   "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
+   "sha256": "4af32ed67639c42041d0bdeca0fd211d68f26a29087259de63a9708ab6c4484d",
+   "step": "study"
+  },
+  {
+   "bytes": 19868,
+   "file": "reh-study-252f5d8bf58a7a30-report.html",
+   "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
+   "sha256": "b9a535d407375e534e03a3eb329e8bd24cfa0ba2f408dbed0818d61fdbc76d23",
+   "step": "study"
+  },
+  {
+   "bytes": 285441,
+   "file": "reh-study-252f5d8bf58a7a30.json",
+   "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
+   "sha256": "a073e4d8cd7aec1c38d298192c9c17e79024dd824d44e32b6af0428874c50595",
+   "step": "study"
+  },
+  {
+   "bytes": 1393,
+   "file": "reh-study-252f5d8bf58a7a30-comparisons.csv",
+   "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
+   "sha256": "46c676ca5378afb21b6509f4a5b6eec036672e45158ec09fa55532555ac8c79b",
+   "step": "study"
+  },
+  {
+   "bytes": 11816,
+   "file": "reh-study-252f5d8bf58a7a30-frequency-response.csv",
+   "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
+   "sha256": "4ab789d8a6485d395e5cecc42be6d43b2cfa5a6a6e63e28173081c853fa2a9bd",
+   "step": "study"
+  },
+  {
+   "bytes": 617,
+   "file": "reh-study-252f5d8bf58a7a30-ledger.csv",
+   "method": "EnergyHarvesterService.EvaluateEnergyHarvester (reference-study)",
+   "sha256": "41c8870eff2d3ad77a882472e0a5d19a345cb52b75d5c1734d6cd29548213ab5",
+   "step": "study"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "O. The Resonant Energy Harvester",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:51:17Z",
+  "mode": "unattended",
+  "profile": "demo-o-energy-harvester",
+  "profileVersion": "1",
+  "project": "examples/conversion/energy-harvester.resonant",
+  "projectSha256": "f0ba50052a483e0566aa7abdafe022bf99670b6d200d5b7914b102771a37987e",
+  "sequence": "demo-o-energy-harvester",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:50:34Z",
+  "status": "completed"
+ },
+ "screenshots": [
+  "demo-o-1-source.png",
+  "demo-o-2-conventional.png",
+  "demo-o-3-engineered.png",
+  "demo-o-4-architected.png",
+  "demo-o-5-resonance.png",
+  "demo-o-6-conversion.png",
+  "demo-o-7-load.png",
+  "demo-o-8-ledger.png",
+  "demo-o-9-optimization.png",
+  "demo-o-10-conclusion.png"
+ ],
+ "steps": [
+  {
+   "action": "run",
+   "id": "conventional-scene",
+   "numbers": {
+    "datasets": 31,
+    "instant": 9
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Scene at 212.1 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 212.1 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "engineered",
+   "numbers": {
+    "datasets": 34,
+    "instant": 8
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Scene at 206.9 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 206.9 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "engineered-compare",
+   "numbers": {
+    "designs": 3
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Compared 2 design(s) with the selected device (Device reh-1-channel, revision 1; reduced-order; settings {\"designs\":[{\"device\":\"reh-1\",\"id\":\"reh-1\"},{\"device\":\"reh-1-face\",\"id\":\"reh-1-face\"}],\"endHz\":320.0,\"fidelity\":\"reduced-order\",\"label\":\"REH-1's cantilever closing a quarter-wave channel (radius 20 mm, 0.38 m)\",\"points\":171,\"resistancesAtFrequency\":true,\"startHz\":150.0})",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "architected-scene",
+   "numbers": {
+    "datasets": 32,
+    "instant": 9
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Scene at 215.1 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 215.1 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "architected-compare",
+   "numbers": {
+    "designs": 2
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Compared 1 design(s) with the selected device (Device reh-1-graded, revision 1; reduced-order; settings {\"designs\":[{\"device\":\"reh-1\",\"id\":\"reh-1\"}],\"endHz\":320.0,\"fidelity\":\"reduced-order\",\"label\":\"REH-1 with a graded aluminium-to-brass substrate\",\"points\":171,\"resistancesAtFrequency\":true,\"startHz\":150.0})",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "mode-scene",
+   "numbers": {
+    "datasets": 31,
+    "instant": 9
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Scene at 212.1 Hz: reduced-order (partially coupled): every harmonic dataset from one steady solution at 212.1 Hz; the curves from the frequency response and the load sweep, the records from the run",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "ledger-check",
+   "numbers": {
+    "checks": 8
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "every conservation check passes: the result may be presented as a design result of its stated fidelity (Device reh-1, revision 1; reduced-order; settings {\"endHz\":320.0,\"fidelity\":\"reduced-order\",\"points\":171,\"resistancesAtFrequency\":true,\"startHz\":150.0})",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "optimize",
+   "numbers": {
+    "bestObjective": [
+     0.00013989133300699647
+    ],
+    "candidates": 32
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "OPT-20261204T125045-7efe: 32 candidates, simplex merit values agree within the tolerance",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "optimize-compare",
+   "numbers": {
+    "designs": 2
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Compared 1 design(s) with the selected device (Device reh-1, revision 1; reduced-order; settings {\"designs\":[{\"id\":\"reh-1-r1\",\"revision\":\"reh-1-r1\"}],\"endHz\":320.0,\"fidelity\":\"reduced-order\",\"label\":\"REH-1: RESONANT Acoustic Energy Harvester\",\"points\":171,\"resistancesAtFrequency\":true,\"startHz\":150.0})",
+   "what": ""
+  }
+ ],
+ "verification": [],
+ "version": 1
+}
