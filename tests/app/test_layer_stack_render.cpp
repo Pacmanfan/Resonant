@@ -4,6 +4,8 @@
 // not drawn and says why; a series layer follows the scene's time.
 #include "VisualizationRenderFixture.h"
 
+#include "coupling/VisualizationAdapters.h"
+#include "fdtd/FdtdSetup.h"
 #include "render/LayerStackRenderer.h"
 #include "visualization/ColorMap.h"
 
@@ -120,4 +122,80 @@ TEST_F(LayerStackRender, TheStackIsDrawnInOrderHiddenChangedAndRefusedLayerByLay
     EXPECT_NEAR(grey.red(), grey.blue(), 3);  // the grey map has no chroma
     // The legend notes of a drawn layer are kept (the glyphs' length scale).
     EXPECT_FALSE(layers->notes(glyphId).empty());
+}
+
+// REQ-CHAT-20261203-002: isosurface layers of a full-wave run's three-dimensional peak pressure and
+// exposure were accepted by the layer check (a demonstration's "layers add" step) and then drew
+// nothing, the reason only in the dock's tooltip. Every isosurface or volume layer the check accepts
+// is drawn; every one it refuses is not drawn, and the renderer gives the check's reason.
+TEST_F(LayerStackRender, AnIsosurfaceOrVolumeTheCheckAcceptsIsDrawnAndOneItRefusesGivesTheCheckReason)
+{
+    // A run over [-1, 1]^3 whose snapshot, peak and exposure are all r^2 (spheres at every level).
+    auto run = std::make_shared<fdtd::FdtdResult>();
+    run->name = "run";
+    run->metadata.solverId = "acoustic.fdtd";
+    acoustics::GridFrame& frame = run->plan.frame;
+    frame.origin = Vec3(-1, -1, -1);
+    frame.axisU = Vec3(2, 0, 0);
+    frame.axisV = Vec3(0, 2, 0);
+    frame.axisW = Vec3(0, 0, 2);
+    frame.nu = frame.nv = frame.nw = 17;
+    run->output.backend = "cpu (double precision)";
+    std::vector<float> squared(frame.pointCount());
+    for (int k = 0; k < 17; ++k)
+        for (int j = 0; j < 17; ++j)
+            for (int i = 0; i < 17; ++i)
+                squared[frame.index(i, j, k)] = static_cast<float>(frame.point(i, j, k).squaredNorm());
+    run->output.snapshotStride = 1;
+    run->output.snapshotCells = {17, 17, 17};
+    run->output.snapshotTimes = {1e-4};
+    run->output.snapshots = {squared};
+    run->output.peakMap = squared;
+    run->output.exposure = squared;
+    vis::DatasetRegistry registry;
+    for (const char* statistic : {"peak", "exposure"}) {
+        auto d = coupling::fdtdStatisticDataset(run, statistic);
+        ASSERT_TRUE(d) << d.message();
+        registry.add(statistic, std::make_shared<const vis::FieldDataset>(d.take()));
+    }
+    auto snapshots = coupling::fdtdSnapshotDataset(run);
+    ASSERT_TRUE(snapshots) << snapshots.message();
+    registry.add("snapshots", std::make_shared<const vis::FieldDataset>(snapshots.take()));
+
+    auto* layers = add<render::LayerStackRenderer>();
+    ASSERT_NE(layers, nullptr);
+    const auto shown = [&](vis::Technique technique, const std::string& dataset) {
+        vis::LayerStack stack;
+        vis::Layer layer;
+        layer.name = dataset;
+        layer.technique = technique;
+        layer.dataset = dataset;
+        layer.levels = {0.25};
+        const std::string id = stack.add(layer).value();
+        const Status check = stack.check(*stack.find(id), registry);
+        layers->setScene(stack, registry);
+        draw();
+        const bool drawn = layers->drawnLayers() == std::vector<std::string>{id};
+        EXPECT_EQ(drawn, check.ok()) << dataset << ": the check says '" << check.message() << "'"
+                                     << (layers->problems().count(id) ? ", the renderer '" + layers->problems().at(id) + "'" : std::string());
+        if (!check) {
+            EXPECT_EQ(layers->problems().count(id), 1u) << dataset;
+            if (layers->problems().count(id))
+                EXPECT_EQ(layers->problems().at(id), check.message()) << dataset;
+        }
+        return check;
+    };
+    // The snapshot's sphere of radius 1/2 is drawn: seen from above, over its disc and not outside it.
+    EXPECT_TRUE(shown(vis::Technique::Isosurface, "snapshots"));
+    EXPECT_TRUE(drawnNear(Vec3(0.2, 0.1, 0)));
+    EXPECT_TRUE(isBackground(at(Vec3(0.8, 0.8, 0))));
+    // The per-cell statistics are refused with the reason (nearest-sample: no level set between the cells) ...
+    for (const char* statistic : {"peak", "exposure"}) {
+        const Status refused = shown(vis::Technique::Isosurface, statistic);
+        ASSERT_FALSE(refused) << statistic;
+        EXPECT_NE(refused.message().find("nearest-sample"), std::string::npos) << refused.message();
+        EXPECT_TRUE(isBackground(at(Vec3(0.2, 0.1, 0)))) << statistic;
+        // ... and shown, as the reason says, as a volume.
+        EXPECT_TRUE(shown(vis::Technique::Volume, statistic)) << statistic;
+    }
 }

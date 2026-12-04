@@ -463,8 +463,9 @@ into six tetrahedra along its main diagonal, so the surface is the exact,
 crack-free level set of the piecewise-linear interpolant; shared vertices,
 triangles oriented from the values above the level to those below, shading
 normals from the data's gradient; the geometry is never smoothed. Cells with a
-masked sample are left out and counted; nearest-sample and cell-constant data
-are refused.
+masked sample are left out and counted; nearest-sample, cell-constant and
+sample-only data are refused with what the data holds between its samples, by
+the one rule the layer check asks too (`isosurfaceSource`, RES-VIS-072).
 *Verification:* `VisualizationIsosurfaces.TheLevelSetOfALinearFieldIsItsExactPlane`,
 `VisualizationIsosurfaces.ASphereIsClosedOrientedAndFoundToSecondOrder`,
 `VisualizationIsosurfaces.MaskedCellsAreLeftOutAndWhatHasNoLevelSetIsRefused`.
@@ -787,7 +788,16 @@ a plane or surface (complex phasors as they are are drawn as phase and
 magnitude, RES-VIS-042), a volume a three-dimensional grid, glyphs and
 streamlines a real vector, tensor glyphs a real symmetric tensor; every other
 technique needs a quantity of phasors chosen first.
-*Verification:* `VisualizationScene.TechniquesAreCheckedAgainstTheDataAndTheStackRoundTrips`.
+A volume or an isosurface is checked by the rule that draws it (`volumeSource`,
+the volume layer's; `isosurfaceSource`, the extraction's): a layer the check
+accepts is drawn, and one it refuses is refused for the reason the drawing
+would give - an isosurface of a per-cell statistic (a full-wave run's peak
+pressure or exposure, nearest-sample) is refused when it is added, saying why
+and that it can be shown as a volume, instead of being accepted and drawing
+nothing (REQ-CHAT-20261203-002).
+*Verification:* `VisualizationScene.TechniquesAreCheckedAgainstTheDataAndTheStackRoundTrips`,
+`VisualizationAdapters.TheLayerCheckAcceptsTheIsosurfacesTheExtractionDrawsAndRefusesTheRestForItsReason`,
+`LayerStackRender.AnIsosurfaceOrVolumeTheCheckAcceptsIsDrawnAndOneItRefusesGivesTheCheckReason`.
 
 ### RES-VIS-073 — The stack drawn, saved and restored
 

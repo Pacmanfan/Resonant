@@ -97,18 +97,38 @@ Result<FieldDataset> resampled(const FieldDataset& d, std::size_t frame, std::sh
 
 }  // namespace
 
+Status isosurfaceSource(const FieldDataset& d)
+{
+    if (!d.geometry)
+        return Status::failure("the dataset has no geometry");
+    if (d.layout.rank != 0 || d.complex)
+        return Status::failure("an isosurface is a level set of a real scalar: derive one first (a magnitude, a component, a level)");
+    if (d.geometry->kind != GeometryKind::Grid || d.geometry->grid.dimension() != 3)
+        return Status::failure("isosurfaces are extracted on a three-dimensional grid (a plane has contour lines)");
+    if (d.association == Association::Point && d.metadata.interpolation == Interpolation::Linear)
+        return Status::success();
+    // What the values are between the samples says why there is no level set to draw (a per-cell
+    // statistic over time, such as a peak pressure or an exposure, is nearest-sample: the largest
+    // value between two cells is not the interpolation of theirs).
+    const bool cells = d.association == Association::Cell || d.metadata.interpolation == Interpolation::CellConstant;
+    const std::string held = cells ? "values constant over each cell, whose level sets lie on the cell faces"
+                             : d.metadata.interpolation == Interpolation::Nearest
+                                 ? "nearest-sample values (each sample's value up to halfway to the next), whose level sets lie on the faces "
+                                   "between the samples"
+                             : d.metadata.interpolation == Interpolation::None ? "values known at the samples only, with nothing between them"
+                                                                               : "values read by element shape functions, not linearly between samples";
+    return Status::failure("an isosurface is the level set of values read linearly between point samples, and '" +
+                           (d.name.empty() ? d.metadata.quantity.name : d.name) + "' holds " + held +
+                           (d.association == Association::Point ? ": show it as a volume or with discrete colours" : ": show it with discrete colours"));
+}
+
 Result<IsosurfaceSet> isosurfaces(const FieldDataset& d, std::size_t frame, const std::vector<double>& levels)
 {
     using R = Result<IsosurfaceSet>;
     if (Status s = d.validate(); !s)
         return R::failure(s.message());
-    if (d.layout.rank != 0 || d.complex)
-        return R::failure("an isosurface is a level set of a real scalar: derive one first (a magnitude, a component, a level)");
-    if (d.geometry->kind != GeometryKind::Grid || d.geometry->grid.dimension() != 3)
-        return R::failure("isosurfaces are extracted on a three-dimensional grid (a plane has contour lines)");
-    if (d.association == Association::Cell || d.metadata.interpolation != Interpolation::Linear)
-        return R::failure("the level sets of nearest-sample or cell-constant values lie on cell faces: show them with discrete colours or as a "
-                          "material volume");
+    if (Status s = isosurfaceSource(d); !s)
+        return R::failure(s.message());
     if (frame >= d.frames.size())
         return R::failure("the dataset has no frame " + std::to_string(frame));
     if (levels.empty())
