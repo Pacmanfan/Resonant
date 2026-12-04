@@ -38,6 +38,11 @@
    "narration": "Next: automation from Python."
   },
   {
+   "demo": "demo-l-experiment-to-model",
+   "optional": true,
+   "narration": "Next: from experiment to model, where a measurement corrects a model's parameters. Its data files are synthetic, and say so."
+  },
+  {
    "demo": "demo-v-living-wave-engine",
    "optional": true,
    "narration": "Next: the living wave engine."

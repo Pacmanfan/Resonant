@@ -33,7 +33,9 @@
        <item><widget class="QListWidget" name="datasetList"><property name="maximumSize"><size><width>16777215</width><height>110</height></size></property></widget></item>
        <item><widget class="PlotWidget" name="dataPlot"><property name="minimumSize"><size><width>0</width><height>150</height></size></property></widget></item>
        <item><widget class="QPlainTextEdit" name="datasetText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>110</height></size></property></widget></item>
-       <item><widget class="QTableWidget" name="issuesTable"><property name="toolTip"><string>The latest import report: every issue with its row and column.</string></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="importReportText"><property name="readOnly"><bool>true</bool></property><property name="minimumSize"><size><width>0</width><height>120</height></size></property><property name="maximumSize"><size><width>16777215</width><height>210</height></size></property>
+        <property name="toolTip"><string>The latest import report: the file and its SHA-256, what was read, its provenance and metadata, the unit conversions and the number of issues.</string></property></widget></item>
+       <item><widget class="QTableWidget" name="issuesTable"><property name="maximumSize"><size><width>16777215</width><height>150</height></size></property><property name="toolTip"><string>The latest import report: every issue with its row and column.</string></property></widget></item>
       </layout>
      </widget>
      <widget class="QWidget" name="compareTab">
@@ -54,7 +56,7 @@
      <widget class="QWidget" name="calibrateTab">
       <attribute name="title"><string>Calibrate</string></attribute>
       <layout class="QVBoxLayout" name="calibrateLayout">
-       <item><widget class="QTableWidget" name="parameterTable"><property name="toolTip"><string>Tick the physical parameters to estimate; the bounds keep them physical.</string></property></widget></item>
+       <item><widget class="QTableWidget" name="parameterTable"><property name="maximumSize"><size><width>16777215</width><height>150</height></size></property><property name="toolTip"><string>Tick the physical parameters to estimate; the bounds keep them physical.</string></property></widget></item>
        <item>
         <layout class="QHBoxLayout" name="calibrateRow">
          <item><widget class="QComboBox" name="observableCombo"/></item>
@@ -77,6 +79,8 @@
         <layout class="QHBoxLayout" name="reportRow">
          <item><widget class="QPushButton" name="reportButton"><property name="text"><string>Generate report</string></property></widget></item>
          <item><widget class="QPushButton" name="explainButton"><property name="text"><string>Explain the latest record</string></property></widget></item>
+         <item><widget class="QPushButton" name="checkRecordButton"><property name="text"><string>Check the original record</string></property>
+          <property name="toolTip"><string>Check, without changing anything, that the study's original files still hold the bytes their import reports name and are read-only, that the stored datasets equal a fresh reading of them, that the original materials keep their values and that every applied calibration made a new revision.</string></property></widget></item>
          <item><spacer name="spacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
         </layout>
        </item>

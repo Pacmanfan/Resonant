@@ -119,6 +119,28 @@
    "steps": 7
   },
   {
+   "id": "demo-l-experiment-to-model",
+   "name": "L. From Experiment to Model",
+   "status": "available",
+   "project": "examples/laboratory/c-thermal-slab.resonant",
+   "requires": [],
+   "data": [
+    "examples/laboratory/data/c-thermal-run1.csv (SYNTHETIC)",
+    "examples/laboratory/data/c-thermal-run2.csv (SYNTHETIC)"
+   ],
+   "expected": [
+    "the import report of each file, with its SHA-256, its rows, columns, provenance and unit conversions",
+    "the temperature history with twice its stated uncertainty either side",
+    "the nominal model inconsistent with the calibration run",
+    "the conductivity estimated and identified; with density and specific heat freed too, those two not identifiable",
+    "the kept calibration validated within uncertainty on the independent run, its residuals all but a few inside the band",
+    "a new material revision with the fitted conductivity beside the unchanged original",
+    "the original record preserved, and the study's report in the run folder"
+   ],
+   "screenshots": [],
+   "steps": 29
+  },
+  {
    "id": "demo-h-python-automation",
    "name": "H. Python automation",
    "status": "available",

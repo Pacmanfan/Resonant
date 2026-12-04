@@ -235,6 +235,7 @@ private:
     resonant::Status doVisualization(const nlohmann::json& p);
     resonant::Status doShow(const nlohmann::json& p);
     resonant::Result<nlohmann::json> runHarvester(const std::string& what, const nlohmann::json& p);
+    resonant::Result<nlohmann::json> runLaboratory(const std::string& what, const nlohmann::json& p);  // Demo L (REQ-CHAT-20261128-051)
     resonant::Status doCapture(const nlohmann::json& p, const resonant::demo::DemoStep& step, nlohmann::json& result);
     resonant::Status doProjectAction(const nlohmann::json& p, nlohmann::json& result);
     resonant::Status doPromote(const nlohmann::json& p, nlohmann::json& result);

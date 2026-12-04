@@ -677,6 +677,8 @@ Each row is added by the request that delivers it (REQ-CHAT-20261128-057..073).
 | Energy balances by domain: totals, fractions of the input (conversion or transmission), correlated and untraceable terms named, synthetic terms first | Tested | the closure is the accounting module's; correlations named, not modelled |
 | Evidence summaries and reports (Markdown, HTML) | Tested | deterministic; change nothing |
 | LaboratoryService, Python, MCP, Laboratory panel, examples a–h | Tested | |
+| The original record of a study checked without changing it: kept originals against their import reports' SHA-256 and read-only, stored datasets against a fresh reading of those bytes, calibrations' starting values, applied revisions (RES-LAB-021) | Tested | reported, never repaired; the Report tab's button and Demo L |
+| Demo L, From Experiment to Model: the workflow in ten steps through the Laboratory panel in Demo Studio (import, report, data with its uncertainty band, comparison, calibration, identifiability, independent validation, residuals, new material revision, original record) (RES-LAB-021) | Tested | the data files are synthetic (no physical measurement is in the repository); the new revision is not assigned to the scene |
 | NetCDF, TDMS, external HDF5 and image imports | Missing | |
 | Bayesian sampling of posteriors | Missing | maximum a posteriori with Gaussian priors only |
 | New instrument protocol adapters (VISA, SCPI, serial); instrument control through the automation API | Missing | acquisition stays in the Experiments workspace |

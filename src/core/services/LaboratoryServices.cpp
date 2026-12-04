@@ -125,6 +125,8 @@ json decimated(const std::vector<double>& v, size_t maxPoints)
 {
     if (maxPoints == 0 || v.size() <= maxPoints)
         return v;
+    if (maxPoints == 1)
+        return json::array({v.front()});  // one point: the first (the spacing below would divide by zero)
     json out = json::array();
     for (size_t i = 0; i < maxPoints; ++i)
         out.push_back(v[i * (v.size() - 1) / (maxPoints - 1)]);
