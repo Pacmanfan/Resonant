@@ -31,14 +31,16 @@ Status DemoTour::validate() const
     return Status::success();
 }
 
-Result<DemoTour> tourFromJson(const json& j)
+Result<DemoTour> tourFromJson(const json& input)
 {
     using R = Result<DemoTour>;
     try {
-        if (j.value("format", std::string()) != kTourFormat)
+        if (input.value("format", std::string()) != kTourFormat)
             return R::failure(std::string("not a demonstration tour (format must be '") + kTourFormat + "')");
-        if (j.value("version", 0) != kFormatVersion)
-            return R::failure("unsupported demonstration tour version " + std::to_string(j.value("version", 0)));
+        // Its version through the migrations (RES-DEMO-030); tours have one version so far.
+        json j = input;
+        if (auto m = migrateDocument(j, kTourFormat); !m)
+            return R::failure(m.message());
         DemoTour t;
         t.id = j.at("id").get<std::string>();
         t.name = j.value("name", t.id);

@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-b-acoustic-focusing",
  "name": "B. Acoustic focusing",
  "description": "A 16-element linear array, first with all elements in phase, then focused by phase on a target: the same hardware, a different field.",
@@ -10,7 +11,7 @@
  "project": "examples/acoustics/b-linear-array.resonant",
  "workspace": "acoustics",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-b-acoustic-focusing.json",
  "expected": [
   "after focusing, the field maximum lies at the target",

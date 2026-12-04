@@ -1,0 +1,145 @@
+{
+  "request_id": "REQ-CHAT-20261204-003",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-04T02:14:07-05:00",
+  "created_utc": "2026-12-04T07:14:07+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The laboratory importer records S11 data as strain: examples/laboratory/data/d-s11.csv and d-s11-repeat.csv declare '# quantity: ScatteringParameter', but byName() in src/core/laboratory/LabImport.cpp (around line 93) only maps the words s11, s21 and reflection to Quantity::ScatteringParameter, not the enum's own name, so the import falls back to the unit '1' and stores the data as strain [m/m]. A laboratory response comparison of that data with the em.layered-reflection model then fails with 'cannot compare strain [m/m] with s-parameter [1]: the quantities differ'; calibration and validation still work because they compare values. Found 2026-12-04 by the p30-demo track while upgrading Demo G (REQ-CHAT-20261128-047), which uses calibrate and validate only and states the limitation. Expected: a declared quantity is recognised by its canonical name (every Quantity value), an unknown declared quantity is refused with the reason instead of silently falling back, and Demo G can show the response comparison.",
+  "file": "requests/inbox/2026-12-04-the-laboratory-importer-record-req-chat-20261204-003.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "8a3f3c547646bb24605ab804abb806003422b2972973b4acccf67a738d64562e",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override BUG accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: compare, comparison)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A laboratory response comparison of that data with the em.layered-reflection model then fails with 'cannot compare strain [m/m] with s-parameter [1]: the quantities differ'; calibration and validation"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "cannot",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A laboratory response comparison of that data with the em.layered-reflection model then fails with 'cannot compare strain [m/m] with s-parameter [1]: the quantities differ'; calibration and validation"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A laboratory response comparison of that data with the em.layered-reflection model then fails with 'cannot compare strain [m/m] with s-parameter [1]: the quantities differ'; calibration and validation"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A laboratory response comparison of that data with the em.layered-reflection model then fails with 'cannot compare strain [m/m] with s-parameter [1]: the quantities differ'; calibration and validation"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "compare",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A laboratory response comparison of that data with the em.layered-reflection model then fails with 'cannot compare strain [m/m] with s-parameter [1]: the quantities differ'; calibration and validation"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expected: a declared quantity is recognised by its canonical name (every Quantity value), an unknown declared quantity is refused with the reason instead of silently falling back, and Demo G can show "
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 4,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000219"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T08:50:00.632133+00:00",
+    "by": "agent-dev-20261204030947-684d5f",
+    "gates": [
+      {
+        "work": "WORK-000219",
+        "at": "2026-12-04T08:49:56.143457+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "1f45e1573ae752f22186ee8cb2a501b0a5ba261c8545d8f5e5c741e61420327b",
+        "test_runs": [
+          "20261204T032712-367992"
+        ]
+      }
+    ]
+  }
+}

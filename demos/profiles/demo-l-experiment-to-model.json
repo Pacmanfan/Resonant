@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-l-experiment-to-model",
  "name": "L. From Experiment to Model",
  "description": "The experimental laboratory's workflow in ten steps on a heated polymer sheet: a measurement file imported with its report, the data with their uncertainty, a comparison with the coupled thermal model, a calibration of the material's conductivity, its identifiability, validation on an independent run, the residuals, the calibration applied as a new material revision, and the original record checked. The data files are synthetic examples, and every step says so.",
@@ -10,9 +11,15 @@
  "project": "examples/laboratory/c-thermal-slab.resonant",
  "workspace": "laboratory",
  "requires": [],
- "data": [
-  "examples/laboratory/data/c-thermal-run1.csv (SYNTHETIC)",
-  "examples/laboratory/data/c-thermal-run2.csv (SYNTHETIC)"
+ "datasets": [
+  {
+   "file": "examples/laboratory/data/c-thermal-run1.csv",
+   "origin": "synthetic"
+  },
+  {
+   "file": "examples/laboratory/data/c-thermal-run2.csv",
+   "origin": "synthetic"
+  }
  ],
  "objective": "Show how the experimental laboratory turns a measurement into a calibrated and validated model without losing the original record: import, report, view, compare, calibrate, judge identifiability, validate on independent data, read the residuals, apply as a new revision and check the original.",
  "learningObjectives": [

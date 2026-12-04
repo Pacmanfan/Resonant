@@ -1,0 +1,67 @@
+{
+ "work": "WORK-000213",
+ "runs": [
+  {
+   "at": "2026-12-04T09:46:46.776897+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000213",
+   "request": "2026-11-28-9-4-demonstration-versioning-s-req-chat-20261128-046.md",
+   "request_id": "REQ-CHAT-20261128-046",
+   "request_fingerprint": "7f97a6501ccb6d6f4d77e15717bbbdc2eae7cdb7649eb260455b3065e2aad1d8",
+   "request_code_paths": [
+    "demos/profiles/demo-a-overview.json",
+    "demos/profiles/demo-b-acoustic-focusing.json",
+    "demos/profiles/demo-c-passive-focusing.json",
+    "demos/profiles/demo-d-mechanical-resonance.json",
+    "demos/profiles/demo-e-rf-antennas.json",
+    "demos/profiles/demo-f-inverse-design.json",
+    "demos/profiles/demo-g-experimental-correlation.json",
+    "demos/profiles/demo-h-python-automation.json",
+    "demos/profiles/demo-i-electric-bell.json",
+    "demos/profiles/demo-j-energy-focusing-metamaterial.json",
+    "demos/profiles/demo-l-experiment-to-model.json",
+    "demos/profiles/demo-m-energy-ledger.json",
+    "demos/profiles/demo-n-resonant-pendulum.json",
+    "demos/profiles/demo-o-energy-harvester.json",
+    "demos/profiles/demo-p-adaptive-resonator.json",
+    "demos/profiles/demo-q-matter-that-reconfigures.json",
+    "demos/profiles/demo-r-computing-with-waves.json",
+    "demos/profiles/demo-t-programmable-physical-computer.json",
+    "demos/profiles/demo-v-living-wave-engine.json",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/DemoStudioPanel.cpp",
+    "src/app/DemoStudioPanel.h",
+    "src/app/forms/DemoStudioPanel.ui",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/DemoValidation.cpp",
+    "src/core/demo/Package.cpp",
+    "src/core/demo/Package.h",
+    "src/core/demo/Tour.cpp",
+    "src/core/demo/Versioning.cpp",
+    "src/core/demo/Versioning.h",
+    "src/main/main.cpp",
+    "tests/app/test_demo_packages.cpp",
+    "tests/core/test_demo_authoring.cpp",
+    "tests/core/test_demo_package.cpp",
+    "tests/core/test_demo_versioning.cpp",
+    "tests/data/demos/profile-v1-demo-g-experimental-correlation.json"
+   ],
+   "test_runs": [
+    "20261204T042302-695928"
+   ],
+   "evidence": [
+    "VER-000222"
+   ],
+   "head": "df9c76f832bf60097996fecd21ea8286f10d2fb2",
+   "agent_id": "agent-dev-20261204004408-103135",
+   "fails": [],
+   "warns": [
+    "58 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

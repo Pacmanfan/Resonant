@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-e-rf-antennas",
  "name": "E. RF antenna engineering",
  "description": "A half-wave dipole's impedance and 3D radiation pattern, then an 8 x 8 phased array steered to another direction.",
@@ -10,7 +11,7 @@
  "project": "examples/electromagnetics/a-half-wave-dipole.resonant",
  "workspace": "em",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-e-rf-antennas.json",
  "expected": [
   "dipole impedance near 73 + j42 ohm and directivity near 2.15 dBi",

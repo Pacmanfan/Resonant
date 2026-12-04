@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-g-experimental-correlation",
  "name": "G. Experimental correlation",
  "description": "A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) is imported and compared with a dipole's simulated reflection.",
@@ -10,8 +11,11 @@
  "project": "examples/experiments/rf_experiments.resonant",
  "workspace": "experiments",
  "requires": [],
- "data": [
-  "examples/experiments/rlc_antenna_and_line.s2p (SYNTHETIC)"
+ "datasets": [
+  {
+   "file": "examples/experiments/rlc_antenna_and_line.s2p",
+   "origin": "synthetic"
+  }
  ],
  "sequence": "demos/sequences/demo-g-experimental-correlation.json",
  "expected": [

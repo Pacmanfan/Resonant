@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-161",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:34-05:00",
+  "created_utc": "2026-11-28T17:40:34+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 17. Reference Application: Electrically Programmable Elastic-Wave Lens\n\nImplement a complete reference application:\n\n**EPEWL-1 \u2014 Electrically Programmable Elastic-Wave Lens**\n\nDesign a parameterized elastic-wave structure containing a spatial array of electrically addressable material regions.\n\nUse a physically supported field-responsive material mechanism.\n\nThe first implementation should use the most defensible mechanism supported by existing solvers and material models.\n\nIf a suitable piezoelectric model is available, investigate electromechanical control through induced strain and prestress.\n\nIf a validated field-dependent constitutive model is available, use it to demonstrate actual local property modulation.\n\nDo not invent intrinsic stiffness changes merely to create an impressive demonstration.\n\nThe reference application must demonstrate:\n\n1. A baseline material configuration.\n2. An applied electrical control configuration.\n3. The resulting material-state distribution.\n4. The resulting constitutive-property distribution.\n5. The resulting elastic-wave field.\n6. A quantitative comparison against baseline.\n7. A second electrical configuration.\n8. A different calculated wave-field response.\n9. Electrical control-energy accounting where supported.\n10. Material and solver limitations.\n\nImplement at least one defensible electrically controlled wave-field transformation.\n\nThe focal location should be adjustable through the control configuration if the selected physical mechanism supports it.\n\nIf moving a focal point is not physically achievable with the initial mechanism, demonstrate another valid effect and document the limitation.\n\nAll results must be calculated by the application.\n\nDo not hardcode desired focal patterns or expected outcomes.",
+  "file": "requests/inbox/2026-11-28-17-reference-application-elect-req-chat-20261128-161.md",
+  "attachments": [],
+  "context": "Stage 9 of 10 of the second Prompt 36 (REQ-CHAT-20261128-153, field-programmable constitutive materials): EPEWL-1 electrically programmable elastic-wave lens. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "bdf9c5a430f49c0c156c000de6605ffa17afe70983661d908e9e132093446a69",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a complete reference application:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design a parameterized elastic-wave structure containing a spatial array of electrically addressable material regions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The first implementation should use the most defensible mechanism supported by existing solvers and material models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not invent intrinsic stiffness changes merely to create an impressive demonstration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement at least one defensible electrically controlled wave-field transformation."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000221"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T09:45:31.668858+00:00",
+    "by": "agent-dev-20261204032950-359f9e",
+    "gates": [
+      {
+        "work": "WORK-000221",
+        "at": "2026-12-04T09:45:24.950768+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "fecded7879ade4c8df4750c0a8ae9dca736781eded3d819ec022c7244bf485a1",
+        "test_runs": [
+          "20261204T042159-687837"
+        ]
+      }
+    ]
+  }
+}

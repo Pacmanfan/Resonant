@@ -1,6 +1,6 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..026, RES-DEMO-028..029. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000311, ADR-000313.
+**Requirements:** RES-DEMO-001..026, RES-DEMO-028..030. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000310, ADR-000311, ADR-000313.
 **Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
@@ -18,6 +18,10 @@ src/core/demo/Recording    the video: frame list and encoder arguments from fram
                            the frame clock; two recordings compared; the encoder's settings
                            and progress; recording profiles; the presentation package's texts
 src/core/demo/Tour         tours: format, optional stops, the introduction step
+src/core/demo/Versioning   the formats' versions and histories, the migration chain, a migrated
+                           file's text (DEMO_VERSIONING.md)
+src/core/demo/Package      demonstration packages: plan, write, check, import, the user's imported
+                           demonstrations (DEMO_PACKAGES.md)
 src/core/demo/CameraChoreography  camera shots: keyframes, easing, transitions, paths, operations,
                            bookmarks and camera safety; pure mathematics (CAMERA_CHOREOGRAPHY.md)
 src/core/demo/PresentationTimeline  a sequence laid out in time (nine lanes, open waits) and the
@@ -47,7 +51,8 @@ src/app/PresenterOverlay   the presenter bar (forms/PresenterOverlay.ui)
 src/main/main.cpp          --run-demo, --run-tour, --demo-video, --demo-voice, --demo-frames,
                            --demo-clock, --compare-demo-runs, --recording-profile, --demo-crf,
                            --demo-bitrate, --demo-preset, --demo-antialiasing,
-                           --demo-render-quality, --demo-package, --capture-screenshots,
+                           --demo-render-quality, --demo-package, --migrate-demo, --export-demo,
+                           --import-demo, --capture-screenshots,
                            --run-workflow, --presenter, --window-size
 tools/narration/           voice commands for local speech engines (none bundled)
 ```
@@ -152,6 +157,9 @@ manifest. The viewport's antialiasing is a property of its OpenGL format:
 ## Data safety
 
 A demonstration opens its own project (the user is asked about unsaved
-changes first). Steps that store data next to the project use
+changes first). An imported demonstration lives in the user's demonstrations
+folder, never among the resources; its paths resolve there first. A
+demonstration package leaves out the user's own files unless the user
+authorizes them, and never records where they lie (`DEMO_PACKAGES.md`). Steps that store data next to the project use
 `copyToRunDirectory`, so nothing is written among the bundled examples. No
 step can authorize a physical output.

@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-i-electric-bell",
  "name": "I. The Electric Bell",
  "description": "Multiphysics energy conversion: a hand bell struck by its clapper - its modes, the strike, its ringing heard as computed sound, the sound leaving its surface (full-wave), a Helmholtz resonator, a piezoelectric cantilever, the voltage and energy in a load, and the ledger from the clapper to the load, every number calculated in the run.",
@@ -10,7 +11,7 @@
  "project": "examples/conversion/electric-bell.resonant",
  "workspace": "viewport",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-i-electric-bell.json",
  "expected": [
   "the bell's 24 shell modes and the clapper's Hertz strike: about 45.1 µs of contact, a 454 N peak, 68 % of the clapper's 3.53 mJ into the bell",

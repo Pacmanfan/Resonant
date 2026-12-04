@@ -30,5 +30,13 @@ Narrated, as a video, or as a tour:
 The standard every demonstration follows (narration, live walk-through, voice,
 video, tours): `docs/demos/DEMO_STANDARD.md`.
 
-Formats: `docs/demos/DEMO_PROFILE_FORMAT.md`, `docs/demos/DEMO_SEQUENCE_FORMAT.md`.
+Share one as a package (its files and an asset manifest with each file's origin,
+provenance and licence) and import packages others made:
+
+    resonant --export-demo demo-b-acoustic-focusing --demo-package-output <folder>
+    resonant --import-demo <folder>
+
+Formats: `docs/demos/DEMO_PROFILE_FORMAT.md` (profile format 2; older profiles
+are read through a migration, `docs/demos/DEMO_VERSIONING.md`),
+`docs/demos/DEMO_SEQUENCE_FORMAT.md`, `docs/demos/DEMO_PACKAGES.md`.
 Catalog: `docs/demos/DEMO_CATALOG.md`.
