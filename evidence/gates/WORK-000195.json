@@ -1,0 +1,32 @@
+{
+ "work": "WORK-000195",
+ "runs": [
+  {
+   "at": "2026-12-04T00:56:06.859325+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000195",
+   "request": "2026-12-02-a-living-wave-engine-gui-test--req-chat-20261202-005.md",
+   "request_id": "REQ-CHAT-20261202-005",
+   "request_fingerprint": "902e2b8fc929a792ea99dddaea36dc523164deba89fb543494289e8fcda3973d",
+   "request_code_paths": [
+    "src/app/WaveAnimationController.cpp",
+    "src/app/WaveAnimationController.h",
+    "tests/app/test_living_wave_engine_ui.cpp"
+   ],
+   "test_runs": [
+    "20261203T193829-1354467"
+   ],
+   "evidence": [
+    "VER-000196"
+   ],
+   "head": "ac748305ee62e15c10801a72cd7b3a2f420605e1",
+   "agent_id": "agent-dev-20261203192636-19dd9d",
+   "fails": [],
+   "warns": [
+    "9 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
