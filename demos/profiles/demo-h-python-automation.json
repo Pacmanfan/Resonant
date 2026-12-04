@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-h-python-automation",
  "name": "H. Python automation",
  "description": "The Python console changes the open project, runs a simulation with the API, exports the result and applies the change as one undoable step.",
@@ -12,7 +13,7 @@
  "requires": [
   "python"
  ],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-h-python-automation.json",
  "expected": [
   "the console prints the peak pressure and exports python-field.csv",

@@ -21,6 +21,7 @@
 #include "ResourcePaths.h"
 #include "RuntimeDiagnostics.h"
 #include "demo/Demo.h"
+#include "demo/Package.h"
 #include "demo/Recording.h"
 #include "render/Renderer.h"
 #include "foundation/Log.h"
@@ -38,6 +39,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTimer>
 
@@ -191,6 +193,42 @@ int main(int argc, char** argv)
                        "differs and exits (status 0 when the second reproduces the first)."),
         QStringLiteral("first run folder"));
     parser.addOption(compareRunsOption);
+    // Demonstration versions and packages (RES-DEMO-030): no main window.
+    const QCommandLineOption migrateDemoOption(
+        QStringLiteral("migrate-demo"),
+        QStringLiteral("Read a demonstration file (profile, sequence, tour, package manifest) through the migrations to the version this "
+                       "Resonant writes and print what changed; with --migrate-demo-output also write the migrated file (it may be the same "
+                       "file). Exits 0 when the file is current or was migrated, 1 when it cannot be read."),
+        QStringLiteral("file"));
+    parser.addOption(migrateDemoOption);
+    const QCommandLineOption migrateOutputOption(QStringLiteral("migrate-demo-output"),
+                                                 QStringLiteral("With --migrate-demo: where the migrated file is written."), QStringLiteral("file"));
+    parser.addOption(migrateOutputOption);
+    const QCommandLineOption exportDemoOption(
+        QStringLiteral("export-demo"),
+        QStringLiteral("Export a demonstration as a package into the folder given by --demo-package-output: its definition, the projects it "
+                       "opens, its datasets, camera bookmarks, narration, sounds, notes, README.md and the asset manifest package.json. Your own "
+                       "files and datasets marked not redistributable are left out unless --include-private-data states the authorization."),
+        QStringLiteral("demonstration id"));
+    parser.addOption(exportDemoOption);
+    const QCommandLineOption packageOutputOption(QStringLiteral("demo-package-output"),
+                                                 QStringLiteral("With --export-demo: the new or empty folder the package is written into."),
+                                                 QStringLiteral("folder"));
+    parser.addOption(packageOutputOption);
+    const QCommandLineOption includePrivateOption(
+        QStringLiteral("include-private-data"),
+        QStringLiteral("With --export-demo: include your own files and data that may not be passed on; the text states who authorized it and "
+                       "on which terms, and is recorded in the package."),
+        QStringLiteral("authorization"));
+    parser.addOption(includePrivateOption);
+    const QCommandLineOption importDemoOption(
+        QStringLiteral("import-demo"),
+        QStringLiteral("Check a demonstration package (every listed file and its SHA-256, the demonstration loading, older formats migrated) "
+                       "and import it into your demonstrations; with --replace-demo an earlier import of it is replaced."),
+        QStringLiteral("folder"));
+    parser.addOption(importDemoOption);
+    const QCommandLineOption replaceDemoOption(QStringLiteral("replace-demo"), QStringLiteral("With --import-demo: replace an earlier import."));
+    parser.addOption(replaceDemoOption);
     // Recording quality and the presentation package (RES-DEMO-020).
     const QCommandLineOption recordingProfileOption(
         QStringLiteral("recording-profile"),
@@ -372,6 +410,91 @@ int main(int argc, char** argv)
             std::printf("  ... and %lld more\n", c.moreDifferences);
         std::printf("frames compared: %lld, with identical pictures: %lld\n", c.frames, c.identicalPictures);
         return c.reproduced ? 0 : 1;
+    }
+
+    // --migrate-demo, --export-demo, --import-demo: demonstration versions and packages (RES-DEMO-030); no main window.
+    if (parser.isSet(migrateDemoOption)) {
+        QFile in(parser.value(migrateDemoOption));
+        if (!in.open(QIODevice::ReadOnly)) {
+            std::fprintf(stderr, "cannot read %s\n", qPrintable(parser.value(migrateDemoOption)));
+            return 1;
+        }
+        const auto migrated = resonant::demo::migrateText(in.readAll().toStdString());
+        if (!migrated) {
+            std::fprintf(stderr, "%s\n", migrated.message().c_str());
+            return 1;
+        }
+        const resonant::demo::MigrationRecord& m = migrated.value().record;
+        if (!m.migrated())
+            std::printf("%s version %d: current, nothing to migrate\n", m.format.c_str(), m.from);
+        else
+            std::printf("%s: migrated from version %d to %d\n", m.format.c_str(), m.from, m.to);
+        for (const std::string& c : m.changes)
+            std::printf("  changed: %s\n", c.c_str());
+        for (const std::string& w : m.warnings)
+            std::printf("  check: %s\n", w.c_str());
+        if (parser.isSet(migrateOutputOption) && m.migrated()) {
+            QFile out(parser.value(migrateOutputOption));
+            if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate) || out.write(QByteArray::fromStdString(migrated.value().text)) < 0) {
+                std::fprintf(stderr, "cannot write %s\n", qPrintable(parser.value(migrateOutputOption)));
+                return 1;
+            }
+            std::printf("written: %s\n", qPrintable(QFileInfo(parser.value(migrateOutputOption)).fileName()));
+        }
+        return 0;
+    }
+    if (parser.isSet(exportDemoOption) || parser.isSet(importDemoOption)) {
+        const QString resources = ResourcePaths::locate().resourceRoot;
+        const QString demonstrations = DemoController::defaultUserDemonstrationsDirectory();
+        resonant::demo::DemoLibrary library = resonant::demo::loadDemoLibrary(resources.toStdString());
+        std::vector<std::string> own;
+        for (const auto& d : library.demos)
+            own.push_back(d.profile.id);
+        if (parser.isSet(importDemoOption)) {
+            QDir().mkpath(demonstrations);
+            const auto imported =
+                resonant::demo::importPackage(parser.value(importDemoOption).toStdString(), demonstrations.toStdString(), own, parser.isSet(replaceDemoOption));
+            if (!imported) {
+                std::fprintf(stderr, "not imported: %s\n", imported.message().c_str());
+                return 1;
+            }
+            const auto check = resonant::demo::checkPackage(imported.value());
+            std::printf("imported: %s\n", imported.value().filename().string().c_str());
+            if (check)
+                for (const std::string& w : check.value().warnings)
+                    std::printf("  note: %s\n", w.c_str());
+            return 0;
+        }
+        resonant::demo::addImportedDemonstrations(library, demonstrations.toStdString());
+        if (!parser.isSet(packageOutputOption)) {
+            std::fprintf(stderr, "--export-demo needs --demo-package-output <folder>\n");
+            return 2;
+        }
+        const resonant::demo::LoadedDemo* demo = library.find(parser.value(exportDemoOption).toStdString());
+        if (!demo) {
+            std::fprintf(stderr, "no demonstration '%s'\n", qPrintable(parser.value(exportDemoOption)));
+            return 2;
+        }
+        resonant::demo::PackageOptions options;
+        options.includePrivate = parser.isSet(includePrivateOption);
+        options.authorization = parser.value(includePrivateOption).toStdString();
+        options.applicationVersion = resonant::kApplicationVersion;
+        options.componentFolders = {(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/components")).toStdString()};
+        auto plan = resonant::demo::planPackage(*demo, resources.toStdString(), library.bookmarks, options);
+        if (!plan) {
+            std::fprintf(stderr, "%s\n", plan.message().c_str());
+            return 1;
+        }
+        const auto manifest = resonant::demo::writePackage(plan.value(), parser.value(packageOutputOption).toStdString());
+        if (!manifest) {
+            std::fprintf(stderr, "%s\n", manifest.message().c_str());
+            return 1;
+        }
+        std::printf("package written: %zu files\n", manifest.value()["assets"].size());
+        for (const auto& e : manifest.value()["excluded"])
+            std::printf("  left out: %s (%s): %s\n", e.value("path", std::string()).c_str(), e.value("role", std::string()).c_str(),
+                        e.value("reason", std::string()).c_str());
+        return 0;
     }
 
     int result = 0;

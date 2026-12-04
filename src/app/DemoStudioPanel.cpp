@@ -8,12 +8,14 @@
 #include "demo/Recording.h"
 #include "demo/RunState.h"
 
+#include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
 #include <QSignalBlocker>
 
 #include <algorithm>
+#include <QMessageBox>
 #include <QRegularExpression>
 
 using namespace resonant::demo;
@@ -83,6 +85,44 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
         if (!path.isEmpty())
             ui_->statusLabel->setText(controller_->exportManifest(path) ? tr("Manifest written to %1").arg(QFileInfo(path).fileName())
                                                                         : tr("The manifest could not be written."));
+    });
+    // Demonstration packages (RES-DEMO-030): export with the user's authorization asked for what needs
+    // it, import after a check.
+    connect(ui_->exportPackageButton, &QPushButton::clicked, this, [this] {
+        if (!controller_ || selectedProfile().isEmpty())
+            return;
+        const QString parent = QFileDialog::getExistingDirectory(this, tr("Export Demonstration Package Into"));
+        if (parent.isEmpty())
+            return;
+        const QString folder = QDir(parent).absoluteFilePath(selectedProfile() + QStringLiteral("-package"));
+        bool includePrivate = false;
+        QString authorization;
+        if (auto plan = controller_->planPackage(selectedProfile()); plan && !plan.value().needingAuthorization().empty()) {
+            QStringList files;
+            for (const resonant::demo::PackageAsset* a : plan.value().needingAuthorization())
+                files << QStringLiteral("%1 (%2%3)").arg(qs(a->path), qs(a->role), a->redistributable ? QString() : tr(", not redistributable"));
+            const auto answer = QMessageBox::question(
+                this, tr("Include Your Own Files?"),
+                tr("These files are your own or may not be passed on:\n\n%1\n\nInclude them in the package only if you are authorized to "
+                   "share them. Otherwise they are listed in the package's manifest and left out.")
+                    .arg(files.join(QLatin1Char('\n'))),
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+            includePrivate = answer == QMessageBox::Yes;
+            if (includePrivate)
+                authorization = tr("authorized by the user in Demo Studio");
+        }
+        exportPackage(folder, includePrivate, authorization);
+    });
+    connect(ui_->importPackageButton, &QPushButton::clicked, this, [this] {
+        if (!controller_)
+            return;
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Import Demonstration Package"));
+        if (folder.isEmpty())
+            return;
+        if (!importPackage(folder) && statusText().contains(QStringLiteral("already imported")) &&
+            QMessageBox::question(this, tr("Replace the Demonstration?"), tr("This demonstration is already imported. Replace it with the package?")) ==
+                QMessageBox::Yes)
+            importPackage(folder, true);
     });
     // The recording's line: one line that never makes the panel (and so the main window) taller or
     // wider; the whole text is its tooltip.
@@ -381,6 +421,21 @@ void DemoStudioPanel::showProfile()
         html += QStringLiteral("<p><b>Not yet part of this demonstration:</b></p>") + list(p.remaining);
     if (!p.project.empty())
         html += QStringLiteral("<p><b>Project:</b> <code>%1</code></p>").arg(esc(p.project));
+    // Its datasets with their origin, its version, and where it comes from (RES-DEMO-030).
+    if (!p.datasets.empty()) {
+        std::vector<std::string> datasets;
+        for (const DatasetReference& data : p.datasets)
+            datasets.push_back((data.file.empty() ? data.description : data.file) + " (" + data.origin + ")");
+        html += QStringLiteral("<p><b>Datasets:</b></p>") + list(datasets);
+    }
+    QString version = tr("Version %1 (sequence %2)").arg(esc(p.profileVersion), esc(d->sequence.version));
+    if (p.migration.migrated())
+        version += tr("; written in profile format %1 and read through the migration to format %2").arg(p.migration.from).arg(p.migration.to);
+    if (d->origin == "imported")
+        version += tr("; imported from a demonstration package");
+    html += QStringLiteral("<p><b>%1</b></p>").arg(version);
+    if (!p.migration.warnings.empty())
+        html += QStringLiteral("<p><b>To check after the migration:</b></p>") + list(p.migration.warnings);
     ui_->profileView->setHtml(html);
     for (const DemoStep& s : d->sequence.steps)
         ui_->stepsList->addItem(QStringLiteral("   %1  %2").arg(qs(s.id), qs(s.description.empty() ? s.action : s.description)));
@@ -403,6 +458,41 @@ int DemoStudioPanel::stepRows() const
 QString DemoStudioPanel::stepText(int row) const
 {
     return row >= 0 && row < ui_->stepsList->count() ? ui_->stepsList->item(row)->text() : QString();
+}
+
+bool DemoStudioPanel::exportPackage(const QString& folder, bool includePrivate, const QString& authorization)
+{
+    if (!controller_ || selectedProfile().isEmpty())
+        return false;
+    auto manifest = controller_->exportPackage(selectedProfile(), folder, includePrivate, authorization);
+    if (!manifest) {
+        ui_->statusLabel->setText(tr("The package was not written: %1").arg(qs(manifest.message())));
+        return false;
+    }
+    const auto& excluded = manifest.value()["excluded"];
+    QString text = tr("Package written to %1: %2 files").arg(QFileInfo(folder).fileName()).arg(manifest.value()["assets"].size());
+    if (!excluded.empty()) {
+        QStringList left;
+        for (const auto& e : excluded)
+            left << qs(e.value("path", std::string()));
+        text += tr("; left out (see its package.json): %1").arg(left.join(QStringLiteral(", ")));
+    }
+    ui_->statusLabel->setText(text + QLatin1Char('.'));
+    return true;
+}
+
+bool DemoStudioPanel::importPackage(const QString& folder, bool replace)
+{
+    if (!controller_)
+        return false;
+    auto id = controller_->importPackage(folder, replace);
+    if (!id) {
+        ui_->statusLabel->setText(tr("Not imported: %1").arg(qs(id.message())));
+        return false;
+    }
+    selectProfile(id.value());
+    ui_->statusLabel->setText(tr("Imported the demonstration %1.").arg(id.value()));
+    return true;
 }
 
 QString DemoStudioPanel::profileText() const

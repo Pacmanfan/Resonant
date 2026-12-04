@@ -215,3 +215,4 @@ WORK-000216 | completed | Demonstration authoring workspace and validation befor
 WORK-000217 | completed | One test case per bundled demonstration in the Demo Studio GUI suite | completed/WORK-000217-one-test-case-per-bundled-demonstration.md | RES-DEMO-009, RES-DEMO-006 | VER-000216
 WORK-000214 | completed | Field-programmable materials: the studio, visualization and automation (Prompt 36 stage 8) | completed/WORK-000214-field-programmable-materials-the-studio.md | RES-FPCM-027, RES-FPCM-028, RES-FPCM-029, RES-FPCM-030, RES-FPCM-031, RES-FPCM-032 | VER-000217
 WORK-000218 | completed | Reusable demonstration components | completed/WORK-000218-reusable-demonstration-components.md | RES-DEMO-029 | VER-000218
+WORK-000213 | completed | Demonstration versioning, migration and demonstration packages | completed/WORK-000213-demonstration-versioning-migration-and-d.md | RES-DEMO-030 | VER-000222

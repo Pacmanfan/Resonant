@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-c-passive-focusing",
  "name": "C. Passive acoustic focusing",
  "description": "A parabolic reflector gathers the sound of a distant source into its focus: focusing by geometry and material, no array needed.",
@@ -10,7 +11,7 @@
  "project": "examples/manipulators/a-parabolic-reflector.resonant",
  "workspace": "acoustics",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-c-passive-focusing.json",
  "expected": [
   "a pressure maximum at the reflector's geometric focus"

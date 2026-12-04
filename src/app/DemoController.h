@@ -18,6 +18,7 @@
 #include "demo/DemoValidation.h"
 #include "demo/VisualizationChoreography.h"
 #include "demo/Narration.h"
+#include "demo/Package.h"
 #include "demo/Recording.h"
 #include "demo/RunState.h"
 #include "foundation/Id.h"
@@ -51,6 +52,26 @@ public:
     void setResourceRoot(const QString& root);
     const resonant::demo::DemoLibrary& library() const { return library_; }
     void reloadLibrary();
+    // --- Demonstration packages (RES-DEMO-030, REQ-CHAT-20261128-046) --------------------------
+    // The user's demonstrations folder: each imported package in a folder of its own, loaded with the
+    // application's demonstrations (default: "demonstrations" in the user's data folder). Setting it
+    // reloads the library.
+    QString userDemonstrationsDirectory() const { return userDemonstrations_; }
+    static QString defaultUserDemonstrationsDirectory();
+    void setUserDemonstrationsDirectory(const QString& folder);
+    // What a package of the demonstration would hold, before anything is written (the files that need
+    // the user's authorization are among them).
+    resonant::Result<resonant::demo::PackagePlan> planPackage(const QString& id, bool includePrivate = false,
+                                                             const QString& authorization = QString()) const;
+    // Exports the demonstration as a package into `folder` (new or empty): its definition, the
+    // projects it opens, its datasets, camera bookmarks, narration, sounds, notes, README.md and the
+    // asset manifest. The user's own files and datasets marked not redistributable are left out
+    // unless `includePrivate`, with `authorization` saying who authorized it. Returns the manifest.
+    resonant::Result<nlohmann::json> exportPackage(const QString& id, const QString& folder, bool includePrivate = false,
+                                                   const QString& authorization = QString());
+    // Checks a package and imports it into the user's demonstrations folder (only the files its
+    // manifest lists); the library is reloaded. Returns the demonstration's id.
+    resonant::Result<QString> importPackage(const QString& folder, bool replace = false);
     // Screenshots and the run manifest go here (default: the user's data directory).
     QString outputDirectory() const { return outputDirectory_; }
     void setOutputDirectory(const QString& directory) { outputDirectory_ = directory; }
@@ -217,7 +238,8 @@ public:
     // projects, bookmarks, the recording and the output folder of the next run), and a demonstration
     // checked against it. startProfile() refuses a demonstration with errors, naming them in the log;
     // start() records the report in the run manifest (`validation`) and leaves refusing to its caller.
-    resonant::demo::ValidationEnvironment validationEnvironment() const;
+    // `demoRoot`: an imported demonstration's folder, where its files are read (RES-DEMO-030); empty: the resources.
+    resonant::demo::ValidationEnvironment validationEnvironment(const QString& demoRoot = QString()) const;
     resonant::demo::ValidationReport validate(const resonant::demo::DemoSequence& sequence, const resonant::demo::DemoProfile* profile) const;
     const resonant::demo::ValidationReport& lastValidation() const { return validation_; }
     // The viewport's camera now, and the viewport moved to a camera at once (camera keys being authored).
@@ -352,6 +374,10 @@ private:
     QString userBookmarkFile_;
     std::map<int, resonant::demo::CameraState> shotEnds_;  // where each camera shot of the run ended (Back shows it again)
     QString root_;
+    // The user's demonstrations folder, and the folder of the running demonstration when it is an
+    // imported one (its paths resolve there first, then in the resources; RES-DEMO-030).
+    QString userDemonstrations_;
+    QString demoRoot_, nextDemoRoot_;
     QString outputDirectory_;
     resonant::demo::DemoLibrary library_;
     resonant::demo::DemoSequence sequence_;
