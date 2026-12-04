@@ -8,6 +8,8 @@
 #include "coupling/ElectricBellStudies.h"
 #include "coupling/ElectricBellWorkspace.h"
 #include "coupling/ComputingExperiment.h"
+#include "coupling/FpcmLaboratory.h"
+#include "fpcm/FieldProgrammableMaterial.h"
 #include "coupling/LaboratoryModels.h"
 #include "coupling/LaboratoryStudies.h"
 #include "coupling/MatterCharacterization.h"
@@ -904,6 +906,29 @@ Outcome<LabChange> LaboratoryService::applyCalibration(const CallContext& c, con
                        {"device", r["device"]},
                        {"materialCopies", r["materialCopies"]},
                        {"regions", r["regions"]}};
+        } else if (coupling::isFpcmLabModel(model)) {
+            // A field-responsive material (REQ-CHAT-20261128-162, RES-FPCM-039): a calibrated copy of each
+            // material beside the original, validated only by a passed validation on independent measured data.
+            auto lwNow = labOf(p);
+            if (!lwNow)
+                return lwNow.error();
+            auto ewNow = experimentsOf(p);
+            if (!ewNow)
+                return ewNow.error();
+            std::set<std::string> syntheticIds;
+            for (const auto& r : ewNow.value().measurements)
+                if (r.simulatedDevice || r.acquisition.value("provenance", std::string()) == "synthetic")
+                    syntheticIds.insert(r.id);
+            std::vector<json> validations(lwNow.value().validations.begin(), lwNow.value().validations.end());
+            auto revised = coupling::calibratedFpcmRevision(p, cal, validations, [&](const std::string& id) { return syntheticIds.count(id) > 0; },
+                                                            suffix, date);
+            if (!revised)
+                return invalid(revised.message(), "calibration");
+            auto fw = fpcm::Workspace::fromJson(revised.value()["workspace"]);
+            if (!fw)
+                return invalid(fw.message(), "materials");
+            fpcm::storeWorkspace(p, fw.value());
+            applied = {{"kind", "fpcm-material-revision"}, {"materialCopies", revised.value()["materialCopies"]}, {"from", revised.value()["from"]}};
         } else if (model == "matter.stack-metric" || model == "matter.cell-property") {
             // An architecture's parameters: a calibrated revision beside the source, which stays (RES-FAM-053).
             auto mw = matter::workspaceOf(p);
