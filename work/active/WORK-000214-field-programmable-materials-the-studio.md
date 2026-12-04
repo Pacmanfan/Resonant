@@ -36,6 +36,9 @@ REQ-CHAT-20261202-007 (the lead agreed to publish with them open, as for REQ-CHA
   `PlotWidget`, `JsonTree` and `SceneDatasets`.
 - `examples/fpcm/programmable-plate.resonant` (new); `help/src/core-concepts/field-programmable-materials.md`
   (new); `tools/help/coverage.py`, `docs/help/DOCUMENTATION_COVERAGE.md`.
+- `src/app/NetworkView.{h,cpp}` (from REQ-CHAT-20261128-178): the map now computes what it draws when its
+  system or view changes and paints those lists, so `DistributedPanelTest/TheMapDraws...` no longer depends
+  on a repaint happening under load (it was FLAKY in run 20261204T020204-4043871).
 - Requirements RES-FPCM-027..032, ADR-000312, `docs/fpcm/STUDIO_AND_AUTOMATION.md`,
   `docs/architecture/FPCM_ARCHITECTURE.md`, rows in `requirements.txt` (with its verification column),
   `decisions.txt`, `DECISIONS.md`, `docs/README.md`, `IMPLEMENTATION_STATUS.md`, `examples/README.md`.
