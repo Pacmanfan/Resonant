@@ -242,7 +242,9 @@ that you are authorized to share them; the package records that you did.
 
 **Import Package...** checks a package (every file and its checksum, nothing
 outside it, the demonstration loading) and adds the demonstration to your list,
-marked as imported. It cannot replace one of Resonant's own demonstrations.
+marked as imported. It cannot replace one of Resonant's own demonstrations. The
+reusable components the package brought are loaded with it and used by it
+alone.
 
 Each demonstration shows its version. A demonstration written for an earlier
 Resonant still opens: it is read through a migration, and the panel says so and

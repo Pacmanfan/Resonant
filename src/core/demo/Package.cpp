@@ -2,6 +2,8 @@
 // See docs/demos/DEMO_PACKAGES.md.
 #include "demo/Package.h"
 
+#include "demo/DemoComponents.h"
+
 #include "foundation/Time.h"
 
 #include <algorithm>
@@ -812,6 +814,18 @@ Result<PackageCheck> checkPackage(const fs::path& folder)
     }
     if (library.demos.size() != 1 || library.demos.front().profile.id != check.demonstration)
         return R::failure("a package holds exactly the demonstration its manifest names ('" + check.demonstration + "')");
+    // Its own reusable components are loaded with it and its uses resolve to them (REQ-CHAT-20261204-005):
+    // each one reads, through the versioning migrations.
+    for (const json& a : assets)
+        if (a.value("role", std::string()) == "component") {
+            const std::string path = a.value("path", std::string());
+            try {
+                if (auto c = componentFromJson(json::parse(readText(folder / path))); !c)
+                    return R::failure("the package's component " + path + " does not load: " + c.message());
+            } catch (const std::exception& e) {
+                return R::failure("the package's component " + path + " is not JSON: " + e.what());
+            }
+        }
     return check;
 }
 

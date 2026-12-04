@@ -1,14 +1,18 @@
 # Reusable demonstration components
 
 **Requirement:** RES-DEMO-029. **Decision:** ADR-000313. **Request:**
-REQ-CHAT-20261128-045 (Prompt 29 step 13, section 9.2).
+REQ-CHAT-20261128-045 (Prompt 29 step 13, section 9.2); REQ-CHAT-20261204-005
+(components of an imported package; component files read through the
+versioning migrations).
 **Sources:** `src/core/demo/DemoComponents` (the format, parameters,
 expansion, the timeline of uses), `demos/components/` (the bundled
 components), `src/core/demo/Recording` (recording profiles added by
 components), `DemoController` (the library, expansion before a run, saving the
 user's), `PresentationEditor` (using and saving components), `DemoValidation`
-(the components part). **Tests:** `tests/core/test_demo_components.cpp`,
-`tests/app/test_demo_components.cpp`.
+(the components part), `Package` (the import's check of a package's
+components). **Tests:** `tests/core/test_demo_components.cpp`,
+`tests/app/test_demo_components.cpp`, `tests/core/test_demo_package.cpp`,
+`tests/app/test_demo_packages.cpp`.
 
 A component is a part of a demonstration written once and used by many:
 a camera sequence, a visualization preset, a presentation sequence, an
@@ -18,7 +22,12 @@ demonstration names it; it never copies it.
 ## The file (resonant.demo-component, version 1)
 
 `demos/components/<id>.json` (bundled) or `components/<id>.json` in the
-user's data folder (the user's replace bundled ones with the same id):
+user's data folder (the user's replace bundled ones with the same id), or
+`demos/components/` in an imported package (below). A component file is read
+through the versioning migrations (`DEMO_VERSIONING.md`): an older version is
+read as the current one, in memory; a file without a version, older than the
+oldest supported or written by a newer Resonant is refused with the reason, and
+a folder reports it by its file name.
 
 ```json
 {"format": "resonant.demo-component", "version": 1,
@@ -91,6 +100,19 @@ preset, presentation sequence or data display, or its annotations as an
 annotation set, among the user's components. The Recording tab and Demo
 Studio offer the components' recording profiles.
 
+## In a demonstration package
+
+A package (`DEMO_PACKAGES.md`) carries the components its demonstration uses,
+in `demos/components/`: the demonstration's own, Resonant's, or the author's
+(with the authorization). When it is imported, its own components are loaded
+with it, after the bundled and the user's, and its `use` steps and `set`
+annotations resolve to them. A package's component replaces a bundled or user
+component of the same id for that demonstration only; every other
+demonstration keeps the library as it was. Its runs record these uses with the
+origin `package`, and the authoring workspace offers them while it is open
+there. The import refuses a package whose component does not read (for
+example, one written by a newer Resonant).
+
 ## Checked before a run
 
 The validation's ninth part, **components**: the uses expand (each one
@@ -106,4 +128,9 @@ uses became.
   uses it.
 - Recording profiles of components are added when the library loads. Before
   that (for example `--recording-profile` on the command line) only the
-  built-in ones are known.
+  built-in ones are known. A package's own recording-profile components are not
+  offered among the recording profiles: those come from the bundled and the
+  user's components.
+- The component format has one version so far, so no older component file
+  exists yet; when the format changes, its migration step runs whenever a
+  component is read.
