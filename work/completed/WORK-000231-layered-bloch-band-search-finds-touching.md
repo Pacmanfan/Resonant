@@ -53,7 +53,11 @@ inside one step).
   `BlochModes.*`, `Dispersion.*`, `WaveStructureLibrary.*` (23 PASS), and the core suite in t2.
 - t2: PASS (core 1861 cases, GUI 265, demos 37, audits, layering).
 
-**Test-Run:** 20261204T070241-1666579
+- t2 on the tree merged with master (with the fix of REQ-CRASH-20261204-001): PASS (core 1886, GUI 266,
+  demos 39). The earlier merged-tree run 20261204T075745-1959621 failed only on that intermittent crash
+  in FpcmLaboratory (another request's code, since fixed) and a load timeout that passed alone.
+
+**Test-Run:** 20261204T070241-1666579, 20261204T101126-2628506
 
 ## Regression impact and documentation
 
