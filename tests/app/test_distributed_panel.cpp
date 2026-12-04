@@ -222,3 +222,17 @@ TEST_F(DistributedPanelTest, StrategiesAnalysisAndTheVisualizationEngine)
     panel().button("viewportButton")->click();
     EXPECT_EQ(window_->visualization().stack().layers().size(), layers + 2) << panel().statusText().toStdString();
 }
+
+TEST_F(DistributedPanelTest, TheCan1StudyRunsInTheAnalysisSection)
+{
+    // CAN-1 (REQ-CHAT-20261128-179, RES-DPS-041) on its reference network: every experiment from the distributed models.
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/distributed/can-1.resonant")).ok());
+    QApplication::processEvents();
+    panel().selectSystem("can-1");
+    panel().button("can1Button")->click();
+    EXPECT_TRUE(panel().statusText().startsWith("CAN-1: 6 experiments")) << panel().statusText().toStdString();
+    EXPECT_EQ(panel().lastAnalysis().value("format", std::string()), "resonant.distributed-can-1");
+    EXPECT_EQ(panel().analysisTree()->topLevelItemCount(), 4);
+    EXPECT_TRUE(panel().showSection("analysis"));
+    EXPECT_FALSE(panel().showSection("nowhere"));
+}

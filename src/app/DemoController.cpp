@@ -9,6 +9,7 @@
 #include "AdaptivePanel.h"
 #include "ProgrammablePanel.h"
 #include "FpcmPanel.h"
+#include "DistributedPanel.h"
 #include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
@@ -126,7 +127,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
-        {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},
+        {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},           {QStringLiteral("distributed"), QStringLiteral("distributedDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -1798,6 +1799,19 @@ Status DemoController::doShow(const json& p)
         FpcmPanel& studio = window_.fpcmPanel();
         if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
             return Status::failure("the field-programmable materials studio has no section '" + str(p, "section") + "'");
+        if (p.contains("dataset")) {
+            QString why;
+            if (!studio.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
+        }
+    }
+    // The Distributed Physical Systems Studio (REQ-CHAT-20261128-179, Demo U): a section, a node in the inspector.
+    if (panel == QLatin1String("distributed")) {
+        DistributedPanel& studio = window_.distributedPanel();
+        if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
+            return Status::failure("the distributed systems studio has no section '" + str(p, "section") + "'");
+        if (p.contains("node"))
+            studio.selectNode(qs(str(p, "node")));
         if (p.contains("dataset")) {
             QString why;
             if (!studio.showDataset(qs(str(p, "dataset")), &why))
@@ -3635,6 +3649,22 @@ bool DemoController::beginRun(const json& p, QString& error)
                 views.push_back(view.toStdString());
             return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
                         {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
+    } else if (what == "distributed.evaluate") {
+        // An evaluation of the Distributed Physical Systems Studio, run within this call (REQ-CHAT-20261128-179, Demo U).
+        DistributedPanel& studio = window_.distributedPanel();
+        QString why;
+        started = studio.runRequest(p.value("request", json::object()), &why);
+        if (!started)
+            error = QStringLiteral("the distributed systems request did not run: ") + why;
+        collect = [this] {
+            const json& r = window_.distributedPanel().lastAnalysis();
+            json out = {{"status", window_.distributedPanel().statusText().toStdString()},
+                        {"provenance", "computed (a simulation of the distributed models; nothing measured)"}};
+            for (const char* k : {"conclusions", "table", "format", "sections", "statement", "offsets"})
+                if (r.is_object() && r.contains(k))
+                    out[k] = r[k];
+            return out;
         };
     } else if (what == "fpcm.evaluate") {
         // An evaluation or edit of the Field-Programmable Materials Studio, run within this call (REQ-CHAT-20261128-162, Demo S).

@@ -214,6 +214,13 @@ largest relative difference lies.
 - the reduced-order statement;
 - on request, the full-wave reference (a transient FDTD run).
 
+## Stage 7: the laboratory, CAN-1 and Demo U
+
+The evaluations `can1` (`{"system", "options"}`) and `laboratory` (`{"analysis": associate | align | nodes | field |
+channels | report | synthetic, ...}`), the Analysis section's **CAN-1 study** and the Demo Studio actions (`run`
+`distributed.evaluate`; `show` `panel: distributed` with a `section`, `node` or `dataset`):
+`docs/distributed/EXPERIMENTAL_VALIDATION.md`, `CAN_1_REFERENCE_STUDY.md`, `DEMO_U.md` (RES-DPS-038..041).
+
 ## Limitations
 
 - **No MCP tools yet:** the seven tool rows follow with the next stage that can change
