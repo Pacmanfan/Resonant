@@ -1,0 +1,51 @@
+{
+ "work": "WORK-000209",
+ "runs": [
+  {
+   "at": "2026-12-04T05:05:00.033920+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000209",
+   "request": "2026-11-28-part-iv-scientific-presentatio-req-chat-20261128-037.md",
+   "request_id": "REQ-CHAT-20261128-037",
+   "request_fingerprint": "6eb522e1ac49b516a3064810ca4a06640763682a5bfc896289cadb176ee96151",
+   "request_code_paths": [
+    "src/app/AnnotationOverlay.cpp",
+    "src/app/AnnotationOverlay.h",
+    "src/app/CameraDirector.cpp",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/DemoStudioPanel.cpp",
+    "src/app/DemoStudioPanel.h",
+    "src/app/PresentationEditor.cpp",
+    "src/app/PresentationEditor.h",
+    "src/app/TimelineView.cpp",
+    "src/app/TimelineView.h",
+    "src/app/TransitionOverlay.cpp",
+    "src/app/TransitionOverlay.h",
+    "src/app/forms/DemoStudioPanel.ui",
+    "src/app/forms/PresentationEditor.ui",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/PresentationTimeline.cpp",
+    "src/core/demo/PresentationTimeline.h",
+    "src/core/demo/RunState.cpp",
+    "tests/app/test_presentation_timeline.cpp",
+    "tests/core/test_demo_timeline.cpp"
+   ],
+   "test_runs": [
+    "20261203T234951-3247375"
+   ],
+   "evidence": [
+    "VER-000210"
+   ],
+   "head": "97a08a90b316164dd99ee28b3f2c99aa8870d6ba",
+   "agent_id": "agent-dev-20261203223232-e586e6",
+   "fails": [],
+   "warns": [
+    "39 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

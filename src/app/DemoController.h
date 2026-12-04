@@ -19,6 +19,7 @@
 #include "demo/RunState.h"
 #include "foundation/Id.h"
 
+#include <QImage>
 #include <QObject>
 #include <QSet>
 #include <QString>
@@ -32,6 +33,7 @@
 class AccountingPanel;
 class CameraDirector;
 class MainWindow;
+class TransitionOverlay;
 class NarrationVoice;
 class QProcess;
 
@@ -192,6 +194,18 @@ public:
     std::shared_ptr<const resonant::demo::CameraScene> cameraScene() const;
     CameraDirector& cameraDirector() { return *camera_; }
 
+    // --- Presentation sequences (RES-DEMO-025, REQ-CHAT-20261128-037) ---------------------------
+    // Looping: a run that completes starts again from the beginning until Stop (or looping is off).
+    void setLooping(bool on) { looping_ = on; }
+    bool isLooping() const { return looping_; }
+    // Shows an earlier step again, as Back does for the previous narrated one (its view actions run
+    // again; nothing is calculated again). Possible while a step waits or the run is paused.
+    bool seekStep(int index);
+    // How long the running step has been shown, on the run's clock.
+    double stepElapsedSeconds() const;
+    // The scene transition of a step (a dissolve or a fade of the picture only).
+    TransitionOverlay& transitionOverlay() { return *transition_; }
+
 signals:
     void runStarted();
     void stepStarted(int index);
@@ -208,7 +222,7 @@ signals:
     void recordingProgress();
 
 private:
-    enum class Wait { None, Jobs, Python, Presenter, Narration, Video, Animation };
+    enum class Wait { None, Jobs, Python, Presenter, Narration, Video, Animation, Condition };
     struct StepVoice {
         QString text;
         resonant::demo::VoiceSource source = resonant::demo::VoiceSource::None;
@@ -390,7 +404,22 @@ private:
     Pacing pacing_ = Pacing::None;
     Composition composition_ = Composition::Workspace;
     bool compositionApplied_ = false;  // this run switched the clean layout on (and switches it off)
-    void showAnnotations(int index);
+    QString showAnnotations(int index);  // empty, or why an annotation cannot be shown
+    // The step's own pace after its action (RES-DEMO-025): a condition or the calculations, then the
+    // least time it is shown (its fixed pace, its transition, its timed annotations, its narration
+    // when the narration sets the pace), then the presenter.
+    void advancePace();
+    double leastSeconds(int index) const;
+    void waitFor(std::function<bool()> holds, const QString& what);
+    bool goBackTo(int target, const char* action);
+    int paceStage_ = 0;
+    std::function<bool()> condition_;
+    QString conditionText_;
+    QTimer conditionPoll_;
+    QTimer annotationClock_;  // timed annotations on the wall clock
+    bool looping_ = false;
+    TransitionOverlay* transition_ = nullptr;
+    QImage transitionBefore_;
     void playComputedSounds(const nlohmann::json& sounds);
     bool voice_ = false;
     bool video_ = false;
