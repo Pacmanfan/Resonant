@@ -1656,6 +1656,24 @@ An edit of a stored design (REQ-CHAT-20261128-170): {"op": "set", "section", "it
 | `changes` | `ChangeSummary` |  |
 | `result` | `google.protobuf.Struct` | {"design" (as kept), "changed": [...], "revisions": [{"object", "revision", "parentKey"}], "designKey"} |
 
+### EditPhysicalComputingDesignRequest
+
+An edit of a stored design (REQ-CHAT-20261128-170): {"op": "set", "section", "item"} sets an object of a section (task, representations, operations, sequences, devices, configurations, encodings, excitations, readouts, calibrations, noiseModels, uncertaintyModels, references, benchmarks, validations) by its id, {"op": "remove", "section", "id"} removes one, and {"op": "material-state", "configuration", "setting": {"region", "cells", "shunt" | "controls" | "snapshot"}} sets a configuration's material state at the material's current revision. The edited design is validated (and checked against the project's materials) before it is kept; a device or configuration whose physical content changed becomes a new revision chained to the previous one's key, and so does the design.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `design_id` | `string` |  |
+| `edit` | `google.protobuf.Struct` |  |
+
+### EditPhysicalComputingDesignResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+| `result` | `google.protobuf.Struct` | {"design" (as kept), "changed": [...], "revisions": [{"object", "revision", "parentKey"}], "designKey"} |
+
 ### EditProgrammableStructureRequest
 
 {"structure", "operation" (addComponent, addJoint, addConnection, ..., remove), "item" or "id"}

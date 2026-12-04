@@ -144,7 +144,12 @@
       </widget>
       <widget class="QWidget" name="operationTab">
        <attribute name="title"><string>Operation</string></attribute>
-       <layout class="QVBoxLayout" name="operationLayout">
+       <layout class="QVBoxLayout" name="operationTabLayout">
+        <item>
+         <widget class="QScrollArea" name="operationScroll">
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="operationContents">
+           <layout class="QVBoxLayout" name="operationLayout">
         <item>
          <layout class="QHBoxLayout" name="runParameters">
           <item><widget class="QDoubleSpinBox" name="frequencySpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1.0</double></property><property name="maximum"><double>1000000.0</double></property><property name="value"><double>1000.0</double></property><property name="suffix"><string> Hz</string></property></widget></item>
@@ -208,6 +213,10 @@
           </layout>
          </widget>
         </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
        </layout>
       </widget>
       <widget class="QWidget" name="analysisTab">
@@ -231,7 +240,12 @@
       </widget>
       <widget class="QWidget" name="visualizationTab">
        <attribute name="title"><string>Visualization</string></attribute>
-       <layout class="QVBoxLayout" name="visualizationLayout">
+       <layout class="QVBoxLayout" name="visualizationTabLayout">
+        <item>
+         <widget class="QScrollArea" name="visualizationScroll">
+          <property name="widgetResizable"><bool>true</bool></property>
+          <widget class="QWidget" name="visualizationContents">
+           <layout class="QVBoxLayout" name="visualizationLayout">
         <item>
          <layout class="QHBoxLayout" name="sceneRow">
           <item><widget class="QPushButton" name="sceneButton"><property name="text"><string>Compute datasets</string></property><property name="toolTip"><string>The datasets of the running operation (its last epoch and its record), or of the steady state of the chosen drive.</string></property></widget></item>
@@ -258,6 +272,10 @@
           <column><property name="text"><string>Role</string></property></column>
           <column><property name="text"><string>Power (W)</string></property></column>
           <column><property name="text"><string>Width</string></property></column>
+         </widget>
+        </item>
+           </layout>
+          </widget>
          </widget>
         </item>
        </layout>
