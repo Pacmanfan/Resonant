@@ -9,6 +9,7 @@
 #include "coupling/MatterManufacturing.h"
 #include "coupling/AtomisticBridge.h"
 #include "coupling/ArchitectureVisualization.h"
+#include "coupling/ArchitectureWorkspace.h"
 #include "coupling/MatterMicrostructure.h"
 #include "coupling/MultiscaleDerivations.h"
 #include "coupling/MatterMultiphysics.h"
@@ -516,6 +517,13 @@ Outcome<MatterChange> MatterService::compare(const CallContext& c, const json& s
         const auto mc = fam::checkManufacturing(a.value(), residualOf(a.value(), s_.project().materials));
         table["manufacturing.status"][a.value().id] = mc.status;
         table["manufacturing.violations"][a.value().id] = mc.violations.size();
+        // Geometry, constituent and effective properties, mass, uncertainty and the laboratory's agreement
+        // (REQ-CHAT-20261128-111, section 13.2).
+        const json aspects = coupling::comparisonAspects(a.value(), s_.project());
+        for (const auto& [k, v] : aspects["rows"].items())
+            table[k][a.value().id] = v;
+        if (!aspects["missing"].empty())
+            column["notFormed"] = aspects["missing"];
         column["refusals"] = refusals;
         columns.push_back(column);
     }
@@ -820,6 +828,13 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         if (!report)
             return invalid(report.message(), "options");
         out = report.value();
+    } else if (operation == "workspace") {
+        // Where each part of the work on this architecture is done and how far it has got; the fourteen
+        // steps of the guided workflow with the next one (REQ-CHAT-20261128-111). Nothing is changed.
+        auto w = workspace(s_.project());
+        if (!w)
+            return w.error();
+        out = coupling::architectureWorkspace(w.value(), s_.project(), architectureId);
     } else if (operation == "visualization") {
         // The architecture's datasets for the visualization engine (REQ-CHAT-20261128-110): a stack's view
         // ("stack", "field", "viewOptions": the 3D view of RES-FAM-025 as a dataset) and the internal
@@ -980,7 +995,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge", "characterization", "visualization"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge", "characterization", "visualization", "workspace"};
     return ops;
 }
 

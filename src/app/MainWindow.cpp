@@ -670,6 +670,17 @@ void MainWindow::connectMatter()
     });
     matter_->setSceneBounds([this] { return ui_->viewport->sceneBounds(); });
     connect(matter_, &MatterController::frameRequested, this, [this](const resonant::Aabb& box) { ui_->viewport->frameBox(box); });
+    // A workspace step done in another dock (REQ-CHAT-20261128-111).
+    connect(ui_->matterPanel, &MatterPanel::dockRequested, this, [this](const QString& dock) {
+        QDockWidget* target = dock == QStringLiteral("Laboratory")            ? ui_->laboratoryDock
+                              : dock == QStringLiteral("Optimization Studio") ? ui_->optimizationDock
+                              : dock == QStringLiteral("Material Scales")     ? ui_->materialScalesDock
+                                                                              : nullptr;
+        if (!target)
+            return;
+        target->show();
+        target->raise();
+    });
     // An architecture's internal structure and its fields in the visualization workspace (REQ-CHAT-20261128-110):
     // the datasets are registered under matter/, where the workspace's layers, probes and comparisons take them.
     connect(ui_->matterPanel, &MatterPanel::visualizationRequested, this, [this](const QString& architecture, const QString& options) {

@@ -180,6 +180,6 @@ seconds.
   keeps about 200 000 samples. The visualization workspace's layers are not
   read yet.
 - The three presentation controllers (the Living Wave Engine, the Electric
-  Bell, the Resonant Pendulum) keep their own one-segment camera eases. The
-  bundled demonstrations keep their cuts until they are upgraded (Prompt 29
-  step 15). Demonstration D orbits its beam.
+  Bell, the Resonant Pendulum) keep their own one-segment camera eases.
+  Demonstrations A-H move by eased shots (REQ-CHAT-20261128-047,
+  `DEMOS_A_TO_H_UPGRADE.md`): D orbits its beam, C its reflector, E its dipole.

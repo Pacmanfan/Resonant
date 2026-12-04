@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-h-python-automation",
- "sequenceVersion": "2",
+ "sequenceVersion": "3",
  "name": "H. Python automation",
  "steps": [
   {
@@ -69,7 +69,13 @@
     "panel": "acoustics",
     "tab": "simulationTab"
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
   },
   {
    "id": "field",
@@ -91,9 +97,11 @@
    "action": "camera",
    "description": "Frame the field",
    "params": {
+    "op": "move",
     "preset": "frame-all",
     "yaw": -90,
-    "pitch": 10
+    "pitch": 10,
+    "seconds": 2
    },
    "timeoutSeconds": 60
   },
@@ -106,7 +114,15 @@
    },
    "notes": "",
    "timeoutSeconds": 60,
-   "narration": "The script's change arrived as a single step, so a single undo would remove it."
+   "narration": "The script's change arrived as a single step, so a single undo would remove it.",
+   "annotations": [
+    {
+     "kind": "marker",
+     "anchor": "world",
+     "object": "demo-h-focus",
+     "text": "Python focus"
+    }
+   ]
   }
  ]
 }

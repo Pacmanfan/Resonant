@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261128-111",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:51:57-05:00",
+  "created_utc": "2026-11-28T16:51:57+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XIII \u2014 ARCHITECTED MATTER WORKSPACE\n\nIntegrate the capability into the existing application.\n\nProvide a coherent workspace with:\n\n1. Material architecture.\n2. Geometry hierarchy.\n3. Constituent materials.\n4. Interfaces.\n5. Grading and orientation fields.\n6. Physical properties.\n7. Manufacturing process.\n8. Solver selection.\n9. Multiscale analysis.\n10. Optimization.\n11. Experimental data.\n12. Calibration.\n13. Validation.\n14. Visualization.\n15. Revision history.\n\nReuse existing application conventions.\n\n## 13.1 Guided workflow\n\nSupport a guided workflow:\n\n1. Select a material architecture family.\n2. Define or import geometry.\n3. Assign constituent materials.\n4. Define interfaces.\n5. Configure spatial property fields.\n6. Select manufacturing process.\n7. Evaluate manufacturability.\n8. Select physical analyses.\n9. Run multiscale calculations where appropriate.\n10. Optimize the architecture.\n11. Import experimental measurements.\n12. Calibrate supported parameters.\n13. Validate against independent measurements.\n14. Save a new material revision.\n\n## 13.2 Material comparison\n\nAllow direct comparison of material architectures.\n\nCompare:\n\n- Geometry.\n- Constituent properties.\n- Effective properties.\n- Physical response.\n- Mass.\n- Manufacturing feasibility.\n- Uncertainty.\n- Experimental agreement.",
+  "file": "requests/inbox/2026-11-28-part-xiii-architected-matter-w-req-chat-20261128-111.md",
+  "attachments": [],
+  "context": "Step 18 of 20 of Prompt 32 (REQ-CHAT-20261128-094, architected matter, multiscale material engineering and experimental validation): Architected Matter workspace. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "8a88fa184f414158ac60e64d0aced6e51cf2c46488052f70f846b3bc680f3462",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, capability",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the capability into the existing application."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the capability into the existing application."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a coherent workspace with:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing application conventions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support a guided workflow:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimize",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimize the architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow direct comparison of material architectures."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 13,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000228"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T11:30:38.645834+00:00",
+    "by": "agent-dev-20261204031431-68f802",
+    "gates": [
+      {
+        "work": "WORK-000228",
+        "at": "2026-12-04T11:30:35.337695+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5b8939301619488fe3f8756bf6b36fda1dc0b17b4a3afddd66f894b2bcaeb838",
+        "test_runs": [
+          "20261204T060020-1300704"
+        ]
+      }
+    ]
+  }
+}

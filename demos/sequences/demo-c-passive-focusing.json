@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-c-passive-focusing",
- "sequenceVersion": "2",
+ "sequenceVersion": "3",
  "name": "C. Passive acoustic focusing",
  "steps": [
   {
@@ -48,9 +48,23 @@
    "action": "camera",
    "description": "Frame the reflector and the field plane",
    "params": {
+    "op": "move",
     "preset": "frame-all",
     "yaw": -90,
-    "pitch": 15
+    "pitch": 15,
+    "seconds": 2
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "orbit-reflector",
+   "action": "camera",
+   "description": "Round the reflector, to see its curve",
+   "params": {
+    "op": "orbit",
+    "around": "ex-ma-reflector",
+    "degrees": 60,
+    "seconds": 3
    },
    "timeoutSeconds": 60
   },
@@ -63,7 +77,15 @@
    },
    "notes": "",
    "timeoutSeconds": 60,
-   "narration": "A source one metre away lights the reflector, and the field plane cuts through its focus."
+   "narration": "A source one metre away lights the reflector, and the field plane cuts through its focus.",
+   "annotations": [
+    {
+     "kind": "label",
+     "anchor": "world",
+     "object": "ex-ma-probe",
+     "text": "geometric focus"
+    }
+   ]
   },
   {
    "id": "field",
@@ -93,6 +115,12 @@
    "caption": {
     "text": "The calculated field in decibels: Kirchhoff physical optics, rigid reflector",
     "provenance": "idealized"
+   },
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
    }
   },
   {
@@ -108,7 +136,28 @@
    "caption": {
     "text": "The focus in the calculated field: Kirchhoff physical optics, rigid reflector",
     "provenance": "idealized"
-   }
+   },
+   "annotations": [
+    {
+     "kind": "marker",
+     "anchor": "world",
+     "object": "ex-ma-probe",
+     "text": "geometric focus"
+    },
+    {
+     "kind": "value",
+     "anchor": "viewport",
+     "x": 0.78,
+     "y": 0.12,
+     "text": "peak pressure",
+     "value": {
+      "step": "field",
+      "pointer": "/farPeakPa"
+     },
+     "unit": "Pa",
+     "digits": 3
+    }
+   ]
   }
  ]
 }

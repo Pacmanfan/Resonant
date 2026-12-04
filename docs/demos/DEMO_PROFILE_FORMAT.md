@@ -48,7 +48,8 @@ files exist (`DemoVersioning.EveryBundledProfileIsCurrentAndItsDatasetsSayWhereT
 ## The definition (RES-DEMO-022)
 
 These fields are optional; a profile without them is read as before.
-Demonstration D (`demos/profiles/demo-d-mechanical-resonance.json`) gives all of them.
+Demonstration D (`demos/profiles/demo-d-mechanical-resonance.json`) gives all of them, as do A-H since
+REQ-CHAT-20261128-047.
 
 | Field | Meaning |
 |---|---|
@@ -64,7 +65,10 @@ Demonstration D (`demos/profiles/demo-d-mechanical-resonance.json`) gives all of
 **Capabilities**: the `run` kinds (`acoustics.field`, `acoustics.focus`,
 `full-wave`, `mechanics.modal`, `mechanics.harmonic`, `mechanics.transient`,
 `mechanics.static`, `em.analyse`, `em.pattern`, `em.array`, `optimization`,
-`experiment`, `computing.request`, `adaptive.study`) and the calculating
+`experiment`, `computing.request`, `adaptive.study`, the laboratory's
+`laboratory.import`, `laboratory.compare`, `laboratory.calibrate`,
+`laboratory.validate`, `laboratory.apply`, `laboratory.preserve` and
+`laboratory.report`) and the calculating
 step actions (`workflow`, `python`, `experiment-data`, `wave-experiment` for
 `animate` `prepare`, `electric-bell` for `bell` `prepare`, `resonant-pendulum` for
 `pendulum` `prepare`).

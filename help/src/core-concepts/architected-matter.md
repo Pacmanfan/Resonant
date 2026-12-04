@@ -110,6 +110,29 @@ puts the alternatives side by side without forming a single score. **Create
 physical system** sends a stack to the Coupled Energy–Matter Engine. Every change
 is one undo step.
 
+## The workspace and the guided workflow
+
+The **Workspace** tab lists the fourteen steps of the guided workflow. They run
+from choosing an architecture family to saving a new material revision. The tab
+also lists the fifteen parts of the work, from the architecture to its revision
+history. Each line is read from the project:
+
+- **done:** the project holds what the step makes;
+- **attention:** it holds it, with a finding to look at;
+- **open:** not yet done;
+- **not applicable:** the step does not apply, with the reason.
+
+Each line also gives its evidence. **Go to the selected step** opens the tab or
+the panel (Laboratory, Optimization Studio, Material Scales) where the step is
+done. The built-in workflow **Architected matter: the guided review of an
+architecture** (Tools > Workflows...) checks an architecture's
+manufacturability, homogenizes a feature's cell and writes a report.
+
+The **History** tab lists the revisions of the architecture: where each came
+from, why, and what changed. It also lists the revisions derived from it.
+**Compare** adds geometry, constituent and effective properties, mass,
+uncertainty and agreement with experiment to the analyses' results.
+
 ## Limits
 
 - Curved layered bodies (a bell's profile) are analyzed in three dimensions, linearly; interface damage evolution is not modelled.
