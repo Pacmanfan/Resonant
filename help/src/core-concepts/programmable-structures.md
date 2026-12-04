@@ -15,6 +15,8 @@ latch engages. **Programmable Structures** (**Panels > Programmable
 Structures**) holds such structures in the project and analyses each
 configuration and each transition with the application's own models.
 
+![The Programmable Structures panel with the waveguide structure PWS-1 in its direct configuration](../images/screenshots/programmable-structure.png)
+
 Everything here is a **simulation**: rigid bodies for the transitions, a
 finite-element frame for the structure, a plane-wave network for the waves.
 Nothing is measured.

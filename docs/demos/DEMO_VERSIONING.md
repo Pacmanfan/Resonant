@@ -17,6 +17,7 @@ to the one it writes, and refuses the rest with the reason
 | `resonant.demo-package` | 1 | 1 | 1 (2026-12-04): `DEMO_PACKAGES.md` |
 | `resonant.demo-run` | 1 | 1 | 1 (2026-11-27): written by a run, read by `--compare-demo-runs` |
 | `resonant.demo-component` | 1 | 1 | 1 (2026-12-04): a reusable component (`REUSABLE_COMPONENTS.md`) |
+| `resonant.demo-coverage` | 1 | 1 | 1 (2026-12-04): the coverage registry (`DEMO_COVERAGE_SYSTEM.md`) |
 
 `DemoVersioning.EveryDemonstrationFormatHasAVersionAndAHistory` checks that the
 registry has one history entry per version.

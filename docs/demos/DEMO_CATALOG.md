@@ -7,6 +7,10 @@ Every demonstration was run unattended from a clean application state by
 `tests/app/test_demo_studio.cpp` (and `resonant --run-demo <id>`): all complete,
 with the results listed below calculated by Resonant in the run.
 
+Which capabilities of the application each demonstration shows, with the steps
+that show them and how they are checked, is in the coverage report
+`DEMONSTRATION_COVERAGE.md` (generated from `demos/coverage.json`).
+
 Every demonstration is narrated and follows `DEMO_STANDARD.md`: it is walked
 live step by step, recorded with `--run-demo <id> --demo-video`, and is a stop
 of the tour `standard-tour` (`--run-tour standard-tour`).
