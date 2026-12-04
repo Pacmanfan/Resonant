@@ -56,6 +56,7 @@
 #include "demo/Recording.h"
 #include "demo/DemoValidation.h"
 #include "coupling/EngineeredStructureAnalyses.h"
+#include "coupling/EngineeredStructureVisualization.h"
 #include "coupling/EnergyLedgerScene.h"
 #include "coupling/WorkflowActions.h"
 #include "fdtd/FocusExperiment.h"
@@ -255,6 +256,8 @@ json focusSummary(const coupling::StructureFocusingRun& run, const fdtd::PowerBo
                 {"gain", r.gain},
                 {"peakGain", r.peakGain},
                 {"concentrationRatio", m.concentrationRatio},
+                {"peakEnergyDensity", m.peak},          // J/m^3, the largest in the target (REQ-CHAT-20261128-091)
+                {"targetMeanEnergyDensity", m.targetMean},
                 {"withoutConcentrationRatio", r.hasReference ? r.referenceMetrics.concentrationRatio : 0.0},
                 {"peakPositionM", {m.peakPosition.x(), m.peakPosition.y()}},
                 {"spotWidthM", {m.spotWidthX, m.spotWidthY}},
@@ -4247,6 +4250,7 @@ bool DemoController::beginStructureStep(const std::string& what, const json& p, 
                 out["datasets"] = window_.visualization().registerFocusing("metamaterial/" + name, run.result, lower.x());
                 out["provenance"] = "computed (a two-dimensional steady full-wave field of this run, with and without the structure; no measurement)";
                 focusRuns_[name] = out;
+                focusResults_[name] = run.result;
                 return out;
             },
             [job, problem] {
@@ -4254,6 +4258,38 @@ bool DemoController::beginStructureStep(const std::string& what, const json& p, 
                     return *problem;
                 return job->result ? QString() : QStringLiteral("the focusing experiment produced no result");
             });
+        return true;
+    }
+    if (what == "metamaterial.difference") {
+        // Two focusing experiments of this run on one grid: the engineered structure's energy density minus its reference
+        // geometry's, as a map in the visualization workspace, and the numbers that compare them (REQ-CHAT-20261128-091).
+        const std::string engineered = str(p, "engineered"), reference = str(p, "reference");
+        const std::string name = str(p, "as", engineered + "-minus-" + reference);
+        const auto a = focusResults_.find(engineered), b = focusResults_.find(reference);
+        if (a == focusResults_.end() || b == focusResults_.end()) {
+            error = QStringLiteral("the difference needs two focusing experiments of this run ('%1' and '%2')").arg(qs(engineered), qs(reference));
+            return false;
+        }
+        auto difference = coupling::focusEnergyDifferenceDataset(a->second, b->second);
+        if (!difference) {
+            error = qs(difference.message());
+            return false;
+        }
+        const std::string dataset = "metamaterial/" + name + "/energy-difference";
+        window_.visualization().registerField(dataset, std::make_shared<const visualization::FieldDataset>(difference.take()));
+        const json& e = focusRuns_[engineered];
+        const json& r = focusRuns_[reference];
+        const double ew = e.value("targetMeanEnergyDensity", 0.0), rw = r.value("targetMeanEnergyDensity", 0.0);
+        const json out = {{"engineered", engineered},
+                          {"reference", reference},
+                          {"dataset", dataset},
+                          {"targetMeanDifference", ew - rw},
+                          {"targetMeanRatio", rw > 0.0 ? ew / rw : 0.0},
+                          {"gainDifference", e.value("gain", 0.0) - r.value("gain", 0.0)},
+                          {"concentrationRatioDifference", e.value("concentrationRatio", 0.0) - r.value("concentrationRatio", 0.0)},
+                          {"provenance", "computed (the difference of two steady full-wave fields of this run; no measurement)"}};
+        needSignal_ = false;
+        startJobWait(before, [out] { return out; }, {});
         return true;
     }
     if (what == "metamaterial.compare") {

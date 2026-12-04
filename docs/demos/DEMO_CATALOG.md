@@ -30,7 +30,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | T. The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | available | acoustic | `examples/computing/programmable-cavities.resonant` | 34 | 8 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
-| J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 79 | 8.0 |
+| J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 87 | 8.0 |
 | N. The Resonant Pendulum (`demo-n-resonant-pendulum`) | available | mechanical | `examples/mechanics/i-resonant-pendulum.resonant` | 22 | 4.0 |
 
 ## A. Resonant overview

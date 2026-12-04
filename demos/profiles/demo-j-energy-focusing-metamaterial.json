@@ -25,7 +25,8 @@
     "structure.analyze",
     "structure.sweep",
     "metamaterial.focus",
-    "metamaterial.compare"
+    "metamaterial.compare",
+    "metamaterial.difference"
   ],
   "simulation": {
     "analyses": [

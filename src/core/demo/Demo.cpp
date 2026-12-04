@@ -79,7 +79,7 @@ const std::vector<std::string>& physicsCapabilities()
         // the `run` kinds
         "acoustics.field", "acoustics.focus", "full-wave", "mechanics.modal", "mechanics.harmonic", "mechanics.transient",
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
-        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare",
+        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare", "metamaterial.difference",
         // the calculations of other step actions
         "workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum"};
     return c;
