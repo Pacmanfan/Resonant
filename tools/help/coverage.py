@@ -52,7 +52,7 @@ FEATURES = [
      "resonant_api (AccountingService)"),
     ("Functionally architected matter", "concepts.architected-matter", ["matter/b-energy-converter.resonant", "matter/c-thermal-barrier.resonant"], [],
      "resonant_api (MatterService)"),
-    ("Experimental laboratory", "exp.laboratory", ["laboratory/a-resonator-frf.resonant", "laboratory/c-thermal-slab.resonant"], [],
+    ("Experimental laboratory", "exp.laboratory", ["laboratory/a-resonator-frf.resonant", "laboratory/c-thermal-slab.resonant"], ["demo-l-experiment-to-model"],
      "resonant_api (LaboratoryService)"),
     ("Dynamic material state", "concepts.material-state", ["materialstate/c-plastic-bar.resonant", "materialstate/d-damage-resonance.resonant"], [],
      "resonant_api (MaterialStateService)"),

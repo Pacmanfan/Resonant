@@ -22,6 +22,8 @@
 #include "FunctionalController.h"
 #include "FunctionalPanel.h"
 #include "HelpWindow.h"
+#include "LaboratoryController.h"
+#include "LaboratoryPanel.h"
 #include "PluginsDialog.h"
 #include "ScriptEditor.h"
 #include "WorkflowsDialog.h"
@@ -105,6 +107,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("experiments"), QStringLiteral("experimentsDock")}, {QStringLiteral("optimization"), QStringLiteral("optimizationDock")},
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
         {QStringLiteral("programmable"), QStringLiteral("programmableDock")},
+        {QStringLiteral("laboratory"), QStringLiteral("laboratoryDock")}, {QStringLiteral("accounting"), QStringLiteral("accountingDock")},
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
@@ -118,6 +121,24 @@ QDockWidget* dockFor(MainWindow& w, const QString& name)
     const QString objectName = dockNames().value(name, name);
     return w.findChild<QDockWidget*>(objectName);
 }
+
+// A laboratory step's dataset (REQ-CHAT-20261128-051): an id, or {"role": "<role>"} for the current study's newest
+// dataset of that role.
+QString laboratoryDataset(LaboratoryPanel& panel, const json& p, const char* key)
+{
+    if (!p.contains(key))
+        return {};
+    const json& d = p[key];
+    if (d.is_string())
+        return QString::fromStdString(d.get<std::string>());
+    if (d.is_object() && d.contains("role") && d["role"].is_string())
+        return panel.datasetWithRole(QString::fromStdString(d["role"].get<std::string>()));
+    return {};
+}
+
+// What every laboratory step of Demo L computes from: the example's data files, which are synthetic.
+constexpr const char* kLaboratoryProvenance =
+    "the laboratory's operations on the example's data files, which are synthetic (generated with stated parameters and noise, not measured)";
 
 std::optional<Id> objectId(const Project& project, const std::string& reference)
 {
@@ -1368,7 +1389,10 @@ Status DemoController::doShow(const json& p)
             window_.emPanel().showTab(tab);
         else if (panel == QLatin1String("optimization"))
             window_.optimizationPanel().showTab(tab);
-        else
+        else if (panel == QLatin1String("laboratory")) {
+            if (!window_.laboratoryPanel().showTab(tab))
+                return Status::failure("the Laboratory panel has no tab '" + tab.toStdString() + "' (study, data, compare, calibrate, report)");
+        } else
             return Status::failure("the panel '" + panel.toStdString() + "' has no tabs to show");
     }
     if (p.contains("result")) {
@@ -1447,6 +1471,17 @@ Status DemoController::doShow(const json& p)
             h.templateButton()->click();
             if (window_.optimization().workspace().problems.size() != before + 1)
                 return Status::failure("the optimization problem was not added: " + window_.optimizationPanel().statusText().toStdString());
+        }
+    }
+    // The Laboratory panel (REQ-CHAT-20261128-051): a study and a dataset (an id or {"role"}), shown as they are.
+    if (panel == QLatin1String("laboratory")) {
+        LaboratoryPanel& lab = window_.laboratoryPanel();
+        if (p.contains("study"))
+            lab.selectStudy(qs(str(p, "study")));
+        if (p.contains("dataset")) {
+            const QString id = laboratoryDataset(lab, p, "dataset");
+            if (id.isEmpty() || !lab.selectDatasetId(id))
+                return Status::failure("the study has no dataset " + p["dataset"].dump());
         }
     }
     // The Functional Structures panel (REQ-CHAT-20261128-049): a structure, and one of its last result's curves by id.
@@ -1874,6 +1909,11 @@ void DemoController::noteKeyframes(const DemoStep& step)
     if (step.action == "experiment-data" && step.params.contains("file")) {
         const std::string file = str(step.params, "file");
         datasets_.push_back({{"role", "experiment data"}, {"file", file}, {"sha256", sha256OfFile(resolve(qs(file)).toStdString())}});
+    }
+    if (step.action == "run" && str(step.params, "what") == "laboratory.import" && step.params.contains("file")) {
+        const std::string file = str(step.params, "file");  // a laboratory import (REQ-CHAT-20261128-051)
+        datasets_.push_back({{"role", "laboratory data (" + str(step.params, "role", "raw") + ")"}, {"file", file},
+                             {"sha256", sha256OfFile(resolve(qs(file)).toStdString())}});
     }
     if (!step.narration.audio.empty())
         datasets_.push_back({{"role", "recorded narration (supplied)"}, {"file", step.narration.audio},
@@ -2693,6 +2733,91 @@ bool DemoController::beginRun(const json& p, QString& error)
                         {"transitions", study.value("transitions", json::array()).size()},
                         {"provenance", "computed (a simulation of the structure's models; no measurement)"}};
         };
+    } else if (what == "laboratory.calibrate") {
+        // A calibration job of the Laboratory panel (REQ-CHAT-20261128-051, Demo L), awaited with the controller's own
+        // signal. The step names the parameters; a status or an identifiability other than the step names fails it,
+        // and the result is kept as a calibration record only when the step says so.
+        LaboratoryPanel& lab = window_.laboratoryPanel();
+        if (auto* dock = dockFor(window_, QStringLiteral("laboratory"))) {
+            dock->show();
+            dock->raise();
+        }
+        if (p.contains("study"))
+            lab.selectStudy(qs(str(p, "study")));
+        lab.showTab(QStringLiteral("calibrate"));
+        QStringList ids;
+        for (const json& id : p.value("parameters", json::array()))
+            if (id.is_string())
+                ids << qs(id.get<std::string>());
+        auto problem = std::make_shared<QString>();
+        awaitSignal(connect(&window_.laboratory(), &LaboratoryController::calibrationReady, this, seen));
+        connections_.append(connect(&window_.laboratory(), &LaboratoryController::calibrationFailed, this, [problem, seen](const QString& message) {
+            *problem = QStringLiteral("the calibration failed: ") + message;
+            seen();
+        }));
+        QString why;
+        started = lab.calibrateParameters(ids, &why);
+        if (!started)
+            error = QStringLiteral("the calibration did not start: ") + why;
+        collect = [this, p, problem] {
+            LaboratoryPanel& panel = window_.laboratoryPanel();
+            const json r = panel.lastCalibration();
+            const json result = r.value("result", json::object());
+            json params = json::array();
+            for (const json& q : result.value("parameters", json::array())) {
+                json entry = json::object();
+                for (const char* key : {"id", "estimate", "standardError", "lower", "upper", "relativeError", "identifiability", "unit"})
+                    if (q.contains(key))
+                        entry[key] = q[key];
+                params.push_back(entry);
+            }
+            json out{{"calibration", r.value("id", std::string())}, {"status", r.value("status", std::string())}, {"identified", result.value("identified", false)},
+                     {"parameters", params}, {"singularValues", result.value("singularValues", json::array())},
+                     {"conditionNumber", result.value("conditionNumber", 0.0)}, {"reducedChiSquare", result.value("reducedChiSquare", 0.0)},
+                     {"notes", r.value("notes", json::array())}, {"provenance", kLaboratoryProvenance}};
+            if (!problem->isEmpty())
+                return out;
+            const std::string status = out["status"];
+            if (p.contains("status") && status != str(p, "status")) {
+                *problem = qs("the calibration's status is '" + status + "', the step expects '" + str(p, "status") + "'");
+                return out;
+            }
+            const json expected = p.value("identifiability", json::object());  // named first: items() of a temporary dangles
+            for (const auto& [name, cls] : expected.items()) {
+                bool found = false;
+                for (const json& q : params) {
+                    const std::string id = q.value("id", std::string());
+                    if (id == name || (id.size() > name.size() && id.compare(id.size() - name.size() - 1, std::string::npos, "." + name) == 0)) {
+                        found = true;
+                        if (cls.is_string() && q.value("identifiability", std::string()) != cls.get<std::string>())
+                            *problem = qs("'" + name + "' is " + q.value("identifiability", std::string()) + ", the step expects " + cls.get<std::string>());
+                    }
+                }
+                if (!found)
+                    *problem = qs("the calibration has no parameter '" + name + "'");
+                if (!problem->isEmpty())
+                    return out;
+            }
+            if (p.value("keep", false)) {
+                auto kept = panel.keepCalibration();
+                if (!kept)
+                    *problem = qs("the calibration was not kept: " + kept.message());
+                else
+                    out["kept"] = kept.value().value("id", std::string());
+            }
+            return out;
+        };
+        failed = [problem] { return *problem; };
+    } else if (what.rfind("laboratory.", 0) == 0) {
+        // The other operations of the Laboratory panel (REQ-CHAT-20261128-051, Demo L), each within this call.
+        auto outcome = runLaboratory(what, p);
+        if (!outcome) {
+            error = qs(outcome.message());
+            return false;
+        }
+        const json r = outcome.take();
+        collect = [r] { return r; };
+        started = true;
     } else if (what.rfind("structure.", 0) == 0 || what.rfind("metamaterial.", 0) == 0) {
         // Engineered structures (REQ-CHAT-20261128-049): their own waits (a panel's study, a focusing experiment's job).
         return beginStructureStep(what, p, error);
@@ -2827,6 +2952,130 @@ resonant::Result<json> DemoController::runHarvester(const std::string& what, con
                       {"provenance", provenance}});
     }
     return R::failure("unknown energy-harvester step '" + what + "'");
+}
+
+// The laboratory steps of a demonstration (REQ-CHAT-20261128-051, Demo L) other than the calibration job: each one an
+// operation of the Laboratory panel, so what the viewer sees is what the panel did; a refused or failed operation, or a
+// verdict or status other than the step names, fails the step.
+resonant::Result<json> DemoController::runLaboratory(const std::string& what, const json& p)
+{
+    using R = resonant::Result<json>;
+    LaboratoryPanel& lab = window_.laboratoryPanel();
+    if (auto* dock = dockFor(window_, QStringLiteral("laboratory"))) {
+        dock->show();
+        dock->raise();
+    }
+    if (p.contains("study"))
+        lab.selectStudy(qs(str(p, "study")));
+    if (what == "laboratory.import") {
+        const std::string file = str(p, "file");
+        if (file.empty())
+            return R::failure("an import names its file");
+        auto r = lab.importFile(resolve(qs(file)), qs(str(p, "role", "raw")));
+        if (!r)
+            return R::failure("the file was not imported: " + r.message());
+        const json& report = r.value();
+        if (!report.value("accepted", false))
+            return R::failure("the import report does not accept " + file + ": " + std::to_string(report.value("errors", 0)) + " errors");
+        lab.showTab(QStringLiteral("data"));
+        json summary = json::object();
+        for (const char* key : {"id", "file", "format", "sha256", "bytes", "rows", "columns", "kind", "provenance", "errors", "warnings", "datasets"})
+            if (report.contains(key))
+                summary[key] = report[key];
+        return R(json{{"file", file}, {"role", str(p, "role", "raw")}, {"report", summary}, {"provenance", kLaboratoryProvenance}});
+    }
+    if (what == "laboratory.compare") {
+        const QString measured = laboratoryDataset(lab, p, "measured");
+        if (measured.isEmpty())
+            return R::failure("the study has no dataset to compare: import it first");
+        const bool calibrated = str(p, "model", "nominal") == "calibrated";
+        auto r = lab.compareStudy(qs(str(p, "kind", "transient")), measured, calibrated);
+        if (!r)
+            return R::failure("the comparison did not run: " + r.message());
+        lab.showTab(QStringLiteral("compare"));
+        const json& rec = r.value();
+        const std::string verdict = rec.value("verdict", std::string());
+        if (p.contains("verdict") && verdict.rfind(str(p, "verdict"), 0) != 0)
+            return R::failure("the comparison's verdict is '" + verdict + "', the step expects '" + str(p, "verdict") + "'");
+        const double within = rec.value("result", json::object()).value("fractionWithin", -1.0);
+        if (p.contains("minFractionWithin") && !(within >= p.value("minFractionWithin", 0.0)))
+            return R::failure("the fraction of points within the combined uncertainty is " + std::to_string(within) + ", the step expects at least " +
+                              std::to_string(p.value("minFractionWithin", 0.0)));
+        json out{{"record", rec.value("id", std::string())}, {"name", rec.value("name", std::string())}, {"measured", measured.toStdString()},
+                 {"model", calibrated ? "calibrated (" + lab.keptCalibration().toStdString() + ")" : std::string("nominal")}, {"verdict", verdict},
+                 {"provenance", kLaboratoryProvenance}};
+        const json result = rec.value("result", json::object());
+        for (const char* key : {"rms", "maxDeviation", "normalizedRms", "fractionWithin", "correlation", "unit", "points"})
+            if (result.contains(key))
+                out[key] = result[key];
+        return R(out);
+    }
+    if (what == "laboratory.validate") {
+        if (lab.keptCalibration().isEmpty())
+            return R::failure("there is no kept calibration to validate");
+        auto r = lab.validateKept();
+        if (!r)
+            return R::failure("the validation did not run: " + r.message());
+        lab.showTab(QStringLiteral("calibrate"));
+        const std::string status = r.value().value("status", std::string());
+        if (p.contains("status") && status != str(p, "status"))
+            return R::failure("the validation's status is '" + status + "', the step expects '" + str(p, "status") + "'");
+        return R(json{{"validation", r.value().value("id", std::string())}, {"calibration", lab.keptCalibration().toStdString()}, {"status", status},
+                      {"datasets", r.value().value("datasets", json::array())}, {"performance", r.value().value("validationPerformance", json::array())},
+                      {"provenance", kLaboratoryProvenance}});
+    }
+    if (what == "laboratory.apply") {
+        if (lab.keptCalibration().isEmpty())
+            return R::failure("there is no kept calibration to apply");
+        auto r = lab.applyKept();
+        if (!r)
+            return R::failure("the calibration was not applied: " + r.message());
+        lab.showTab(QStringLiteral("calibrate"));
+        return R(json{{"calibration", lab.keptCalibration().toStdString()}, {"applied", r.value()}, {"provenance", kLaboratoryProvenance}});
+    }
+    if (what == "laboratory.preserve") {
+        auto r = lab.checkOriginalRecord();
+        if (!r)
+            return R::failure("the original record could not be checked: " + r.message());
+        lab.showTab(QStringLiteral("report"));
+        const json& v = r.value();
+        if (!v.value("preserved", false)) {
+            for (const json& c : v.value("checks", json::array()))
+                if (c.value("status", std::string()) != "preserved")
+                    return R::failure("the original record is not preserved: " + c.value("check", std::string()) + " " + c.value("subject", std::string()) + " - " +
+                                      c.value("detail", std::string()));
+            return R::failure("the original record is not preserved");
+        }
+        json statuses = json::array();
+        for (const json& c : v.value("checks", json::array()))
+            statuses.push_back({{"check", c.value("check", std::string())}, {"subject", c.value("subject", std::string())}, {"status", c.value("status", std::string())}});
+        return R(json{{"preserved", true}, {"checks", statuses}, {"records", v.value("records", json::object())}, {"provenance", "computed: checked, nothing changed"}});
+    }
+    if (what == "laboratory.report") {
+        auto r = lab.generateReport();
+        if (!r)
+            return R::failure("the study's report could not be made: " + r.message());
+        lab.showTab(QStringLiteral("report"));
+        const std::string name = str(p, "file", "laboratory-report.md");
+        if (name.empty() || name.find('/') != std::string::npos || name.find("..") != std::string::npos)
+            return R::failure("the report's file is a plain name in the run folder");
+        const QString path = QDir(runDirectory_).absoluteFilePath(qs(name));
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            return R::failure("the report " + name + " could not be written");
+        const QByteArray bytes = r.value().toUtf8();
+        f.write(bytes);
+        f.close();
+        RunExport e;
+        e.step = sequence_.steps[static_cast<size_t>(index_)].id;
+        e.file = name;
+        e.method = "LaboratoryService.Report (markdown)";
+        e.sha256 = sha256OfFile(path.toStdString());
+        e.bytes = static_cast<std::uint64_t>(bytes.size());
+        run_.exports.push_back(e);
+        return R(json{{"file", name}, {"sha256", e.sha256}, {"bytes", e.bytes}, {"provenance", kLaboratoryProvenance}});
+    }
+    return R::failure("unknown laboratory step '" + what + "'");
 }
 
 // The engineered structures' steps of a demonstration (REQ-CHAT-20261128-049, Demo J). structure.analyze and structure.sweep

@@ -1,0 +1,154 @@
+{
+  "request_id": "REQ-CHAT-20261128-051",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:01-05:00",
+  "created_utc": "2026-11-28T16:36:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 10.4 New demonstration L \u2014 From Experiment to Model\n\nScientific objective:\n\nShow the experimental laboratory workflow.\n\nSequence:\n\n1. Import a measurement file.\n2. Display its import report.\n3. Visualize measured data.\n4. Compare against a physical model.\n5. Calibrate supported parameters.\n6. Display parameter identifiability.\n7. Validate using independent measurements.\n8. Show residuals.\n9. Apply calibration as a new material revision.\n10. Preserve the original record.\n\nUse actual laboratory capabilities and data.\n\nClearly identify synthetic examples.",
+  "file": "requests/inbox/2026-11-28-10-4-new-demonstration-l-from--req-chat-20261128-051.md",
+  "attachments": [],
+  "context": "Step 19 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration L - From Experiment to Model. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "24df05bb168f531ef5fb37ece5b7f24f6bc379103e162f3386c4bf5afc334278",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use actual laboratory capabilities and data."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000198"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "f0c2bac4e4d79a0713b2b73781895697d5712869",
+      "at": "2026-12-04T02:12:55.913173+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "demos/manifest.json",
+        "demos/presenter_notes/demo-l-experiment-to-model.md",
+        "demos/profiles/demo-l-experiment-to-model.json",
+        "demos/sequences/demo-l-experiment-to-model.json",
+        "demos/tours/standard-tour.json",
+        "docs/README.md",
+        "docs/decisions/ADR-000299-demo-l-experiment-to-model.md",
+        "docs/decisions/decisions.txt",
+        "docs/demos/DEMO_CATALOG.md",
+        "docs/demos/DEMO_STUDIO_GAP_REPORT.md",
+        "docs/demos/EXPERIMENT_TO_MODEL_DEMO.md",
+        "docs/help/DOCUMENTATION_COVERAGE.md",
+        "docs/requirements/laboratory.md",
+        "docs/requirements/requirements.txt",
+        "help/src/experiments/laboratory.md",
+        "help/src/ui/experiment-to-model-demo.md",
+        "src/app/DemoController.cpp",
+        "src/app/DemoController.h",
+        "src/app/LaboratoryController.cpp",
+        "src/app/LaboratoryController.h",
+        "src/app/LaboratoryPanel.cpp",
+        "src/app/LaboratoryPanel.h",
+        "src/app/forms/LaboratoryPanel.ui",
+        "src/core/coupling/LaboratoryStudies.cpp",
+        "src/core/coupling/LaboratoryStudies.h",
+        "src/core/services/LaboratoryServices.cpp",
+        "tests/app/test_experiment_to_model_demo.cpp",
+        "tests/app/test_laboratory_panel.cpp",
+        "tests/core/test_laboratory_integration.cpp",
+        "tools/help/coverage.py",
+        "work/active/WORK-000198-demo-l-from-experiment-to-model-the-labo.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T02:31:11.912095+00:00",
+    "by": "agent-dev-20261203201215-e173db",
+    "gates": [
+      {
+        "work": "WORK-000198",
+        "at": "2026-12-04T02:31:07.258067+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "126ea5d20eb5d8701b81686fe6a24037c50b4c39db358885b40fa6a637b616cf",
+        "test_runs": [
+          "20261203T211605-2098847"
+        ]
+      }
+    ]
+  }
+}

@@ -236,6 +236,7 @@ private:
     resonant::Status doVisualization(const nlohmann::json& p);
     resonant::Status doShow(const nlohmann::json& p);
     resonant::Result<nlohmann::json> runHarvester(const std::string& what, const nlohmann::json& p);
+    resonant::Result<nlohmann::json> runLaboratory(const std::string& what, const nlohmann::json& p);  // Demo L (REQ-CHAT-20261128-051)
     // The engineered structures' steps (REQ-CHAT-20261128-049, Demo J): the Functional Structures panel's analysis and
     // sweep, a focusing experiment whose datasets go into the visualization workspace, and the comparison of those runs.
     bool beginStructureStep(const std::string& what, const nlohmann::json& p, QString& error);

@@ -2,6 +2,10 @@
 
 #include "DocumentController.h"
 
+#include "coupling/LaboratoryStudies.h"
+#include "experiments/MeasurementStore.h"
+#include "laboratory/Laboratory.h"
+#include "project/ProjectSerializer.h"
 #include "services/Services.h"
 #include "simulation/Job.h"
 
@@ -133,4 +137,21 @@ Result<QString> LaboratoryController::report(const QString& studyId, const QStri
     if (!r)
         return Result<QString>::failure(r.error().message);
     return QString::fromStdString(r.value());
+}
+
+Result<json> LaboratoryController::checkOriginalRecord(const QString& studyId) const
+{
+    if (document_->filePath().isEmpty())
+        return Result<json>::failure("the project is not saved: it has no measurement store");
+    auto w = resonant::laboratory::workspaceOf(document_->project());
+    if (!w)
+        return Result<json>::failure(w.message());
+    const std::string root = resonant::experiments::measurementRootFor(document_->filePath().toStdString()).string();
+    return resonant::coupling::checkOriginalRecord(studyId.toStdString(), w.value(), document_->project(), root);
+}
+
+json LaboratoryController::material(const QString& id) const
+{
+    const resonant::Material* m = document_->project().materials.find(resonant::Id(id.toStdString()));
+    return m ? resonant::toJson(*m) : json();
 }

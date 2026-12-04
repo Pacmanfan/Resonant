@@ -20,6 +20,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | E. RF antenna engineering (`demo-e-rf-antennas`) | available | electromagnetic | `examples/electromagnetics/a-half-wave-dipole.resonant` | 12 | 6 |
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
+| L. From Experiment to Model (`demo-l-experiment-to-model`) | available | experimental | `examples/laboratory/c-thermal-slab.resonant` | 29 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
@@ -100,6 +101,16 @@ A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) i
 - **Not yet part of it:** applying a calibration record to the data before the comparison; a live acquisition: every bundled experiment drives outputs, which a demonstration never authorizes
 - **Data:** examples/experiments/rlc_antenna_and_line.s2p (SYNTHETIC)
 - **Steps:** open → layout → antenna → import → explain-import → compare → explain-compare
+
+## L. From Experiment to Model
+
+The experimental laboratory's workflow in ten steps on a heated polymer sheet: a measurement file imported with its report, the data with their uncertainty band, a comparison with the coupled thermal model, a calibration of the material's conductivity, its identifiability (with density and specific heat freed too, the data cannot separate them), validation on an independent run, the residuals, the calibration applied as a new material revision, and the original record checked without changing it. Every operation is the Laboratory panel's own; no caption or narration states a number. The two data files are SYNTHETIC examples, and every caption that uses them says so. Details and limitations: `docs/demos/EXPERIMENT_TO_MODEL_DEMO.md`.
+
+- **Problem:** A model is only as good as its parameters: how does a measurement correct them without losing what was measured?
+- **Calculated:** The import reports, the coupled engine's temperature history, the comparisons with their residuals, the calibration and its identifiability, the validation, the new material revision and the check of the original record.
+- **Assumptions:** The data files are SYNTHETIC examples generated with the coupled thermal model and noise, not measurements; one-dimensional conduction with convective faces; the material's properties are the only calibrated parameters.
+- **Measured in a run:** nothing is measured; the conductivity recovered from the synthetic calibration run and checked against its generator's value, the validation on the second run, the new material revision, the preserved original record, and the study's report in the run folder with its SHA-256.
+- **Data:** examples/laboratory/data/c-thermal-run1.csv, examples/laboratory/data/c-thermal-run2.csv (SYNTHETIC)
 
 ## H. Python automation
 
