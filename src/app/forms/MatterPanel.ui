@@ -106,6 +106,14 @@
          <item><widget class="QPushButton" name="viewClearButton"><property name="text"><string>Clear</string></property></widget></item>
         </layout>
        </item>
+       <item>
+        <layout class="QHBoxLayout" name="microstructureRow">
+         <item><widget class="QLabel" name="microstructureLabel"><property name="text"><string>Inside:</string></property></widget></item>
+         <item><widget class="QLineEdit" name="microstructureEdit"><property name="placeholderText"><string>{"feature": "...", "solve": "thermal", "voidConductivity": 0.026}</string></property><property name="toolTip"><string>JSON: a feature or region whose internal architecture to show ("feature" or "region"), voxels per cell edge ("voxels"), the cell repeated ("repeat"), local fields and the effective tensor ("solve": "thermal" or "electrostatic", "voidConductivity" for pores), the local region ("localBox"), and the stack's view ("stack", "field"). Every dataset says whether it is resolved or homogenized and at which scale.</string></property></widget></item>
+         <item><widget class="QPushButton" name="visualizeButton"><property name="text"><string>Open in the visualization workspace</string></property><property name="toolTip"><string>Registers the architecture's datasets (phases, interfaces, local fields, effective tensor, manufacturing maps) in the visualization workspace under matter/, where its layers, probes and comparisons show them.</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="visualizeLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
        <item><widget class="QLabel" name="viewScaleLabel"><property name="minimumSize"><size><width>0</width><height>18</height></size></property><property name="scaledContents"><bool>true</bool></property></widget></item>
        <item><widget class="QLabel" name="viewLegendLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
        <item>

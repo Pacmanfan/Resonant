@@ -338,6 +338,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
     connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
+    // Imported demonstration packages (RES-DEMO-030) live with the user's data, never in the resources.
+    userDemonstrations_ = defaultUserDemonstrationsDirectory();
     // The camera choreography (RES-DEMO-024): shots played in the viewport, and the user's own bookmarks.
     camera_ = new CameraDirector(window_.viewport(), this);
     // Presentation sequences (RES-DEMO-025): scene transitions over the window, conditions re-checked as the
@@ -382,6 +384,9 @@ void DemoController::setResourceRoot(const QString& root)
 void DemoController::reloadLibrary()
 {
     library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}, {}} : loadDemoLibrary(root_.toStdString());
+    // The demonstrations the user imported as packages, after the application's own (RES-DEMO-030).
+    if (!userDemonstrations_.isEmpty())
+        addImportedDemonstrations(library_, userDemonstrations_.toStdString());
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
     loadComponentLibrary();
@@ -389,9 +394,70 @@ void DemoController::reloadLibrary()
     publishState();
 }
 
+// --- Demonstration packages (RES-DEMO-030, REQ-CHAT-20261128-046) ------------------------------
+
+QString DemoController::defaultUserDemonstrationsDirectory()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demonstrations");
+}
+
+void DemoController::setUserDemonstrationsDirectory(const QString& folder)
+{
+    userDemonstrations_ = folder;
+    reloadLibrary();
+}
+
+Result<PackagePlan> DemoController::planPackage(const QString& id, bool includePrivate, const QString& authorization) const
+{
+    const LoadedDemo* d = library_.find(id.toStdString());
+    if (!d)
+        return Result<PackagePlan>::failure("no demonstration '" + id.toStdString() + "'");
+    PackageOptions options;
+    options.includePrivate = includePrivate;
+    options.authorization = authorization.toStdString();
+    options.applicationVersion = kApplicationVersion;
+    options.componentFolders = {userComponentFolder_.toStdString()};
+    return resonant::demo::planPackage(*d, root_.toStdString(), library_.bookmarks, options);
+}
+
+Result<json> DemoController::exportPackage(const QString& id, const QString& folder, bool includePrivate, const QString& authorization)
+{
+    auto plan = planPackage(id, includePrivate, authorization);
+    if (!plan)
+        return Result<json>::failure(plan.message());
+    auto manifest = resonant::demo::writePackage(plan.value(), folder.toStdString());
+    if (manifest)
+        logInfo("demo", "demonstration package of " + id.toStdString() + " written: " + std::to_string(manifest.value()["assets"].size()) +
+                            " files, " + std::to_string(manifest.value()["excluded"].size()) + " left out");
+    return manifest;
+}
+
+Result<QString> DemoController::importPackage(const QString& folder, bool replace)
+{
+    // The application's own demonstrations keep their ids; an imported one never replaces one of them.
+    const DemoLibrary own = root_.isEmpty() ? DemoLibrary{} : loadDemoLibrary(root_.toStdString());
+    std::vector<std::string> taken;
+    for (const LoadedDemo& d : own.demos)
+        taken.push_back(d.profile.id);
+    QDir().mkpath(userDemonstrations_);
+    auto imported = resonant::demo::importPackage(folder.toStdString(), userDemonstrations_.toStdString(), taken, replace);
+    if (!imported)
+        return Result<QString>::failure(imported.message());
+    reloadLibrary();
+    const QString id = QFileInfo(QString::fromStdString(imported.value().string())).fileName();
+    logInfo("demo", "demonstration package imported: " + id.toStdString());
+    return id;
+}
+
 QString DemoController::resolve(const QString& path) const
 {
-    return QFileInfo(path).isAbsolute() ? path : QDir(root_).absoluteFilePath(path);
+    if (QFileInfo(path).isAbsolute())
+        return path;
+    // An imported demonstration's own files first, then the application's resources (RES-DEMO-030).
+    if (!demoRoot_.isEmpty())
+        if (const QString own = QDir(demoRoot_).absoluteFilePath(path); QFileInfo::exists(own))
+            return own;
+    return QDir(root_).absoluteFilePath(path);
 }
 
 bool DemoController::startProfile(const QString& id, bool attended)
@@ -418,11 +484,14 @@ bool DemoController::startProfile(const QString& id, bool attended)
         return false;
     }
     validated_ = true;
+    nextDemoRoot_ = d->origin == "imported" ? QString::fromStdString(d->root.string()) : QString();
     return start(d->sequence, &d->profile, attended);
 }
 
 bool DemoController::start(const DemoSequence& written, const DemoProfile* profile, bool attended)
 {
+    // Where the demonstration's files are, when it is an imported one (set by startProfile and tours).
+    const QString demoRoot = std::exchange(nextDemoRoot_, QString());
     if (running_)
         return false;
     // A sequence that uses reusable components runs as the steps they become (RES-DEMO-029).
@@ -456,6 +525,7 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
         logWarning("demo", "before the run: " + i.severity + " - " + i.text());
     sequence_ = sequence;
     profile_ = profile ? std::optional<DemoProfile>(*profile) : std::nullopt;
+    demoRoot_ = demoRoot;
     attended_ = attended;
     stopRequested_ = false;
     paused_ = false;
@@ -504,6 +574,13 @@ bool DemoController::start(const DemoSequence& written, const DemoProfile* profi
             d["budgetSeconds"] = profile->budgetSeconds;
         if (!profile->verification.empty())
             d["verificationCriteria"] = static_cast<int>(profile->verification.size());
+        // Which revision of the demonstration ran, the format its profile was written in, what reading it
+        // through the migrations changed, and where it comes from (RES-DEMO-030).
+        d["profileVersion"] = profile->profileVersion;
+        d["profileFormat"] = {{"current", currentSchemaVersion(kProfileFormat)}, {"written", profile->migration.from}};
+        if (profile->migration.migrated())
+            d["migration"] = toJson(profile->migration);
+        d["origin"] = demoRoot_.isEmpty() ? "bundled" : "imported";
     }
     pending_.reset();
     replayWait_ = false;
@@ -1549,6 +1626,7 @@ bool DemoController::restart()
         return false;
     const DemoSequence s = sequence_;
     const std::optional<DemoProfile> p = profile_;
+    nextDemoRoot_ = demoRoot_;  // an imported demonstration runs again from its own folder (RES-DEMO-030)
     return start(s, p ? &*p : nullptr, attended_);
 }
 
@@ -3065,8 +3143,8 @@ void DemoController::writeReproduction()
     r["solvers"] = solverList;
     json datasets = datasets_;
     if (profile_)
-        for (const std::string& d : profile_->data)
-            datasets.push_back({{"role", "named by the profile"}, {"name", d}});
+        for (const DatasetReference& d : profile_->datasets)
+            datasets.push_back({{"role", "named by the profile"}, {"name", d.file.empty() ? d.description : d.file}, {"origin", d.origin}});
     r["datasets"] = datasets;
     // Every random choice of a solver derives from a seed in the project: the seeds as they were.
     json seeds = json::array();
@@ -3345,12 +3423,55 @@ bool DemoController::beginRun(const json& p, QString& error)
         started = window_.acousticsPanel().runSimulation();
         if (!started)
             error = QStringLiteral("the field could not be calculated: ") + window_.acousticsPanel().estimateText();
-        collect = [this] { return json{{"summary", [this] {
-                                           json s = json::array();
-                                           for (const QString& item : window_.fieldAnalysis().summaryItems())
-                                               s.push_back(item.toStdString());
-                                           return s;
-                                       }()}}; };
+        collect = [this] {
+            json out{{"summary", [this] {
+                          json s = json::array();
+                          for (const QString& item : window_.fieldAnalysis().summaryItems())
+                              s.push_back(item.toStdString());
+                          return s;
+                      }()}};
+            // The field's maximum and where it lies, as numbers a profile's checks and a step's callouts read
+            // (REQ-CHAT-20261128-047): over the samples that are not inside a source, as the field's statistics state it.
+            if (const auto field = window_.acoustics().displayedResult()) {
+                const auto& s = field->statistics;
+                out["maxPressurePa"] = s.maxMagnitude;
+                out["maxPointM"] = {s.maxPoint.x(), s.maxPoint.y(), s.maxPoint.z()};
+                out["gridSpacingM"] = field->frame.maxSpacing();
+                out["frequencyHz"] = field->frequencyHz;
+                // The maximum outside the sources' near field, beyond one wavelength from every source: an array's
+                // focus rather than the pressure right next to one of its elements.
+                const double wavelength = field->frequencyHz > 0.0 ? field->medium.soundSpeed / field->frequencyHz : 0.0;
+                const auto& f = field->frame;
+                double peak = -1.0;
+                Vec3 at = Vec3::Zero();
+                for (int iw = 0; iw < f.nw; ++iw)
+                    for (int iv = 0; iv < f.nv; ++iv)
+                        for (int iu = 0; iu < f.nu; ++iu) {
+                            const size_t k = f.index(iu, iv, iw);
+                            if (k >= field->pressure.size() || !(std::abs(field->pressure[k]) > peak))
+                                continue;
+                            const Vec3 point = f.point(iu, iv, iw);
+                            const bool near = std::any_of(field->sources.begin(), field->sources.end(),
+                                                          [&](const auto& source) { return (point - source.position).norm() < wavelength; });
+                            if (!near) {
+                                peak = std::abs(field->pressure[k]);
+                                at = point;
+                            }
+                        }
+                if (peak >= 0.0) {
+                    out["farPeakPa"] = peak;
+                    out["farPeakPointM"] = {at.x(), at.y(), at.z()};
+                    out["nearFieldM"] = wavelength;
+                }
+                // The pressure amplitude at every probe and target of the scene, by object id.
+                json points = json::object();
+                for (const auto& report : window_.acoustics().pointReports(true))
+                    points[report.objectId.str()] = std::abs(report.pressure);
+                if (!points.empty())
+                    out["pointsPa"] = points;
+            }
+            return out;
+        };
         failed = [this, results] {
             return window_.acoustics().results().size() > results || !window_.acoustics().results().empty()
                        ? QString()
@@ -3406,7 +3527,20 @@ bool DemoController::beginRun(const json& p, QString& error)
         if (what == "em.analyse") {
             e.showTab(QStringLiteral("impedanceTab"));
             started = e.analyse();
-            collect = [this] { return json{{"report", window_.emPanel().reportText().toStdString()}}; };
+            const std::optional<Id> antenna = idOf("object");
+            collect = [this, antenna] {
+                json out{{"report", window_.emPanel().reportText().toStdString()}};
+                // The numbers of the report (REQ-CHAT-20261128-047): the input impedance and the directivity of the analytical model.
+                if (antenna) {
+                    const auto r = window_.electromagnetics().antennaReport(*antenna);
+                    if (r.impedance)
+                        out["inputOhm"] = {r.impedance->input.real(), r.impedance->input.imag()};
+                    if (r.directivity > 0.0)
+                        out["directivity"] = r.directivity;
+                    out["frequencyHz"] = r.frequencyHz;
+                }
+                return out;
+            };
         } else {
             e.showTab(QStringLiteral("patternTab"));
             started = e.calculatePattern();
@@ -4455,7 +4589,7 @@ void DemoController::prepareNarration()
         v.text = qs(narrationText(step));
         if (v.text.isEmpty())
             continue;
-        Planned p{k, planVoice(step, root_.toStdString(), tools, voice_), {}, {}};
+        Planned p{k, planVoice(step, (demoRoot_.isEmpty() ? root_ : demoRoot_).toStdString(), tools, voice_), {}, {}};
         v.source = p.plan.source;
         v.reason = qs(p.plan.reason);
         v.engine = qs(p.plan.engine);
@@ -5091,6 +5225,8 @@ void DemoController::advanceTour()
             if (!validated_)
                 why = "not ready to run: " + validation_.summary();
         }
+        if (demo)
+            nextDemoRoot_ = demo->origin == "imported" ? QString::fromStdString(demo->root.string()) : QString();
         if (!demo || !validated_ || !start(introduced, &demo->profile, tourAttended_)) {
             validated_ = false;
             tourInfo_ = json::object();
@@ -5353,10 +5489,10 @@ bool DemoController::beginPendulum(const json& p, const DemoStep& step, QString&
 
 // --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) -------------------
 
-ValidationEnvironment DemoController::validationEnvironment() const
+ValidationEnvironment DemoController::validationEnvironment(const QString& demoRoot) const
 {
     ValidationEnvironment env;
-    env.resources = root_.toStdString();
+    env.resources = (demoRoot.isEmpty() ? root_ : demoRoot).toStdString();
     const PythonLaunch python = pythonLaunch(ResourcePaths::locate());
     for (const std::string& engine : physicsEngines())
         if (engine != "python" || python.usable())
@@ -5373,7 +5509,7 @@ ValidationEnvironment DemoController::validationEnvironment() const
         });
         return out;
     };
-    const QString root = root_;
+    const QString root = demoRoot.isEmpty() ? root_ : demoRoot;
     env.projectObjects = [root, objectsOf](const std::string& path, std::string& why) -> std::optional<std::vector<std::string>> {
         auto loaded = loadProjectFile((QDir(root).absoluteFilePath(qs(path))).toStdString());
         if (!loaded) {
@@ -5407,7 +5543,12 @@ ValidationEnvironment DemoController::validationEnvironment() const
 
 ValidationReport DemoController::validate(const DemoSequence& sequence, const DemoProfile* profile) const
 {
-    return validateDemonstration(sequence, profile, validationEnvironment());
+    // An imported demonstration is checked against its own folder, where its files are (RES-DEMO-030).
+    QString demoRoot;
+    if (profile)
+        if (const LoadedDemo* d = library_.find(profile->id); d && d->origin == "imported")
+            demoRoot = QString::fromStdString(d->root.string());
+    return validateDemonstration(sequence, profile, validationEnvironment(demoRoot));
 }
 
 CameraState DemoController::viewportCamera() const

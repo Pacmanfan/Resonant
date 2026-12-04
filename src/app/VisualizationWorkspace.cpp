@@ -458,10 +458,27 @@ Status VisualizationWorkspace::demoAction(const json& p, json& result, MainWindo
 {
     const std::string op = str(p, "op");
     if (op == "import") {
+        const std::string as = str(p, "as");
+        if (as.find('/') != std::string::npos)
+            return Status::failure("'as' is a plain name, without '/'");
         const auto ids = importResults(window);
         result["datasets"] = ids;
         if (ids.empty())
             return Status::failure("the application holds no result the visualization can show yet");
+        // Also under a name of the demonstration's own (REQ-CHAT-20261128-047): a later import replaces
+        // "acoustics/pressure", "acoustics/<as>/pressure" keeps this result, so two runs can be shown and compared.
+        if (!as.empty()) {
+            json named = json::array();
+            for (const std::string& id : ids)
+                if (const auto slash = id.find('/'); slash != std::string::npos)
+                    if (auto field = registry_.field(id)) {
+                        const std::string alias = id.substr(0, slash) + "/" + as + id.substr(slash);
+                        registry_.add(alias, field);
+                        named.push_back(alias);
+                    }
+            push();
+            result["named"] = named;
+        }
         return Status::success();
     }
     if (op == "add") {

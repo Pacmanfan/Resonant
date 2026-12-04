@@ -335,7 +335,9 @@ TEST(DemoValidation, EveryPartFindsWhatIsMissingAndNamesIt)
     // datasets: a profile's dataset file and a step's data file that are not there; words cannot be checked.
     profile = DemoProfile{};
     profile.id = "data";
-    profile.data = {"examples/experiments/rlc_antenna_and_line.s2p (SYNTHETIC)", "examples/experiments/gone.s2p (MEASURED)", "a notebook of readings"};
+    profile.datasets = {{"examples/experiments/rlc_antenna_and_line.s2p", "", "synthetic"},
+                        {"examples/experiments/gone.s2p", "", "measured"},
+                        {"", "a notebook of readings", "unstated"}};
     const DemoSequence data = sequenceOf(json::array({{{"id", "import"}, {"action", "experiment-data"},
                                                        {"params", {{"op", "import-touchstone"}, {"experiment", "e"}, {"file", "examples/no-such.s2p"}}}}}));
     r = validateDemonstration(data, &profile, env);

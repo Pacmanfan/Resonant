@@ -129,16 +129,7 @@ void cameraReferences(const json& p, std::vector<std::string>& objects, std::vec
             cameraReferences(k, objects, bookmarks);
 }
 
-// A dataset entry of a profile: "<path> (SYNTHETIC)" or words. The path when it names a file.
-std::string datasetPath(const std::string& entry)
-{
-    std::string s = entry.substr(0, entry.find(" ("));
-    while (!s.empty() && s.back() == ' ')
-        s.pop_back();
-    if (s.find('/') == std::string::npos || s.find(' ') != std::string::npos || s.front() == '/')
-        return {};
-    return s;
-}
+
 
 class Checker {
 public:
@@ -244,14 +235,14 @@ private:
 
     void datasets()
     {
+        // The profile's datasets (RES-DEMO-030: a file or a description, with its origin).
         if (profile_)
-            for (const std::string& entry : profile_->data) {
-                const std::string path = datasetPath(entry);
-                if (path.empty()) {
+            for (const DatasetReference& d : profile_->datasets) {
+                if (d.file.empty()) {
                     count("datasets");
-                    warning("datasets", {}, "the dataset '" + entry + "' names no file, so it cannot be checked");
+                    warning("datasets", {}, "the dataset '" + d.description + "' names no file, so it cannot be checked");
                 } else {
-                    dataset({}, path, "the dataset");
+                    dataset({}, d.file, "the dataset");
                 }
             }
         for (const DemoStep& s : sequence_.steps) {

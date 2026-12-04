@@ -14,6 +14,7 @@
 #include "foundation/Result.h"
 #include "matter/MatterArchitecture.h"
 #include "multiscale/Microstructure.h"
+#include "multiscale/PotentialHomogenization.h"
 
 #include <nlohmann/json.hpp>
 
@@ -38,6 +39,23 @@ struct MicrostructureModel {
 // options: {"feature": id} (its family, voxelized with "voxels" per cell edge, default 32)
 //       or {"region": id} (the voxel RVE of its microstructure's representation).
 Result<MicrostructureModel> microstructureModel(const matter::Architecture& architecture, const Project& project, const nlohmann::json& options);
+
+// The local fields of steady conduction or of electrostatics through a voxel model
+// (REQ-CHAT-20261128-100, -110): the phases' coefficients from the library (an empty phase:
+// "voidConductivity" for conduction, vacuum for electrostatics), and per voxel the mean
+// gradient of the potential and the flux K grad u under the macroscopic gradient
+// ("gradient", default along x). One implementation for the report below and for the
+// visualization datasets (coupling/ArchitectureVisualization).
+struct MicrostructureFields {
+    bool electrostatic = false;
+    Eigen::Vector3d gradient = Eigen::Vector3d::UnitX();
+    std::vector<double> coefficient;  // per phase: W/(m K), or the relative permittivity
+    nlohmann::json coefficients = nlohmann::json::array();  // the same with their origins
+    multiscale::LocalFields fields;
+    std::vector<std::string> warnings;
+};
+// options: "solve": "thermal" | "electrostatic", "gradient", "voidConductivity", "frequency", "tolerance".
+Result<MicrostructureFields> microstructureLocalFields(const MicrostructureModel& model, const Project& project, const nlohmann::json& options);
 
 // The report: {"fidelity", "source", "resolution", "nominalFeature", "phases", "localFields"?, "warnings", "limitations"}.
 // Further options: "requiredVoxels" (default 4); "solve": "thermal" (the local fields under a

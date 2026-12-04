@@ -58,6 +58,12 @@ public:
     QStringList bookmarkIds() const;
     bool goToBookmark(const QString& id);
     bool saveBookmark(const QString& name);
+    // Demonstration packages (RES-DEMO-030): the selected demonstration exported into `folder` (the
+    // user's own files and data that may not be passed on only with `includePrivate` and the
+    // authorization), and a package imported into the user's demonstrations. The status line says
+    // what was written or imported, what was left out, or why it failed.
+    bool exportPackage(const QString& folder, bool includePrivate = false, const QString& authorization = QString());
+    bool importPackage(const QString& folder, bool replace = false);
     // The authoring workspace (RES-DEMO-028; the presentation editor of RES-DEMO-025) of the selected
     // demonstration, opened (created once).
     PresentationEditor* openTimeline();

@@ -9,6 +9,7 @@
 #include "geometry/TriangleMesh.h"
 #include "render/Layers.h"
 #include "render/ScalarMeshLayer.h"
+#include "visualization/FieldDataset.h"
 
 #include <QObject>
 #include <QString>
@@ -63,6 +64,11 @@ public:
     resonant::Result<nlohmann::json> showView(const QString& architecture, const QString& stack, const QString& field, const nlohmann::json& options,
                                               const MatterViewLayers& layers);
     void clearView();
+    // The datasets of an architecture for the visualization workspace (REQ-CHAT-20261128-110): the service's
+    // evaluation "visualization" with the datasets, each by its id; `report` receives its rows, levels,
+    // manufacturing and warnings.
+    resonant::Result<std::vector<std::pair<std::string, std::shared_ptr<const resonant::visualization::FieldDataset>>>>
+    visualizationDatasets(const QString& architecture, const nlohmann::json& options, nlohmann::json& report) const;
     std::shared_ptr<const resonant::render::ScalarMesh> viewMesh() const { return viewMesh_; }
     std::vector<resonant::render::LineItem> viewLines() const { return viewLines_; }
     std::vector<resonant::render::DrawItem> viewItems() const { return viewItems_; }

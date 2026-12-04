@@ -9,6 +9,7 @@
 #include "MatterPanel.h"
 #include "StackView.h"
 #include "ViewportWidget.h"
+#include "VisualizationWorkspace.h"
 #include "render/ScalarMeshLayer.h"
 
 #include <QAction>
@@ -233,3 +234,53 @@ TEST_F(MatterPanelTest, TheStackExportsAsStepAndStlSolids)
     EXPECT_TRUE(stlFile.readAll().startsWith("solid "));
 }
 
+
+TEST_F(MatterPanelTest, TheLatticeCoreGoesToTheVisualizationWorkspaceWithEachLevelLabelled)
+{
+    // REQ-CHAT-20261128-110: a feature's voxel model, its local conduction fields and its effective tensor
+    // registered in the visualization workspace, each resolved or homogenized, with the levels listed.
+    open("f-multimaterial-structure.resonant");
+    nlohmann::json doc = window_->matter().architecture("arch-multi");
+    doc.erase("revision");
+    doc.erase("issues");
+    doc["features"] = nlohmann::json::array({{{"id", "core-lattice"},
+                                              {"kind", "lattice"},
+                                              {"region", "core"},
+                                              {"materialId", "mat-fam-al6061"},
+                                              {"shape", "strut-network"},
+                                              {"family", "cubic"},
+                                              {"dimensions",
+                                               {{"cellSize", {{"value", 4e-3}, {"unit", "m"}, {"provenance", "assumed"}}},
+                                                {"strutDiameter", {{"value", 8e-4}, {"unit", "m"}, {"provenance", "assumed"}}}}},
+                                              {"distribution", "periodic"}}});
+    ASSERT_TRUE(window_->matter().setArchitecture(doc, QStringLiteral("a lattice core")));
+    panel().selectArchitecture("arch-multi");
+    panel().setMicrostructureOptions(R"({"feature": "core-lattice", "voxels": 12, "solve": "thermal", "voidConductivity": 0.026, "localBox": 4})");
+    panel().visualizeButton()->click();
+    QCoreApplication::processEvents();
+    const auto& registry = window_->visualization().registry();
+    for (const char* id : {"matter/arch-multi/core-lattice/cell/phase", "matter/arch-multi/core-lattice/representative/phase",
+                           "matter/arch-multi/core-lattice/cell/heat-flux", "matter/arch-multi/core-lattice/local/heat-flux",
+                           "matter/arch-multi/core-lattice/component/thermal_conductivity"})
+        EXPECT_NE(registry.field(id), nullptr) << id;
+    const auto component = registry.field("matter/arch-multi/core-lattice/component/thermal_conductivity");
+    ASSERT_NE(component, nullptr);
+    EXPECT_EQ(component->metadata.representation, "homogenized");
+    EXPECT_EQ(component->layout.rank, 2);
+    const auto phase = registry.field("matter/arch-multi/core-lattice/cell/phase");
+    ASSERT_NE(phase, nullptr);
+    EXPECT_EQ(phase->metadata.representation, "resolved");
+    EXPECT_EQ(phase->tupleCount(), 12u * 12u * 12u);
+    const QString text = panel().visualizationText();
+    EXPECT_TRUE(text.contains("component (homogenized)")) << text.toStdString();
+    EXPECT_TRUE(text.contains("cell (resolved)")) << text.toStdString();
+    EXPECT_TRUE(text.contains("Manufacturing, thin: not-assessed")) << text.toStdString();
+    // Options that are not JSON, or name nothing, register nothing and say why.
+    panel().setMicrostructureOptions("{not json");
+    panel().visualizeButton()->click();
+    EXPECT_TRUE(panel().visualizationText().startsWith("Not registered")) << panel().visualizationText().toStdString();
+    panel().setMicrostructureOptions("{\"voxels\": 12}");
+    panel().visualizeButton()->click();
+    QCoreApplication::processEvents();
+    EXPECT_TRUE(panel().visualizationText().startsWith("Not registered")) << panel().visualizationText().toStdString();
+}

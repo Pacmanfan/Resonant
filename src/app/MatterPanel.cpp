@@ -269,6 +269,18 @@ void MatterPanel::setController(MatterController* controller)
         ui_->viewLegendLabel->clear();
         ui_->viewScaleLabel->clear();
     });
+    connect(ui_->visualizeButton, &QPushButton::clicked, this, [this] {
+        const QString options = ui_->microstructureEdit->text().trimmed();
+        try {
+            const json parsed = json::parse(options.isEmpty() ? std::string("{}") : options.toStdString());
+            if (!parsed.is_object())
+                throw std::runtime_error("an object is expected");
+        } catch (const std::exception& e) {
+            setVisualizationError(tr("The options are not a JSON object: %1").arg(QString::fromUtf8(e.what())));
+            return;
+        }
+        emit visualizationRequested(currentId(), options.isEmpty() ? QStringLiteral("{}") : options);
+    });
     connect(ui_->cadButton, &QPushButton::clicked, this, [this] {
         QString filter;
         const QString path = QFileDialog::getSaveFileName(this, tr("Export CAD"), currentId() + QStringLiteral(".stp"),
@@ -360,6 +372,51 @@ void MatterPanel::setViewLayers(bool regions, bool layerBoundaries, bool interfa
 QPushButton* MatterPanel::viewShowButton() const
 {
     return ui_->viewShowButton;
+}
+
+void MatterPanel::setMicrostructureOptions(const QString& options)
+{
+    ui_->microstructureEdit->setText(options);
+}
+
+QPushButton* MatterPanel::visualizeButton() const
+{
+    return ui_->visualizeButton;
+}
+
+QString MatterPanel::visualizationText() const
+{
+    return ui_->visualizeLabel->text();
+}
+
+void MatterPanel::setVisualizationError(const QString& message)
+{
+    ui_->visualizeLabel->setText(tr("Not registered: %1").arg(message));
+}
+
+void MatterPanel::setVisualizationResult(const json& report, const QStringList& registered)
+{
+    QStringList lines;
+    lines << tr("%n dataset(s) in the visualization workspace:", nullptr, static_cast<int>(registered.size()));
+    // Level by level, each with whether it is resolved or homogenized.
+    const json levels = report.value("navigation", json::object()).value("levels", json::array());
+    for (const json& l : levels) {
+        QStringList names;
+        for (const json& id : l.value("datasets", json::array()))
+            names << QString::fromStdString(id.get<std::string>().substr(id.get<std::string>().rfind('/') + 1));
+        lines << tr("- %1 (%2): %3").arg(text(l, "scale"), text(l, "representation"), names.isEmpty() ? text(l, "shows") : names.join(QStringLiteral(", ")));
+    }
+    if (levels.empty())
+        for (const QString& id : registered)
+            lines << QStringLiteral("- %1").arg(id);
+    const json manufacturing = report.value("manufacturing", json::object());
+    for (const char* check : {"thin", "support"})
+        if (manufacturing.contains(check))
+            lines << tr("Manufacturing, %1: %2").arg(QString::fromLatin1(check), text(manufacturing[check], "status")) +
+                         (manufacturing[check].contains("reason") ? QStringLiteral(" (%1)").arg(text(manufacturing[check], "reason")) : QString());
+    for (const json& w : report.value("warnings", json::array()))
+        lines << QStringLiteral("- %1").arg(QString::fromStdString(w.get<std::string>()));
+    ui_->visualizeLabel->setText(lines.join(QLatin1Char('\n')));
 }
 
 QString MatterPanel::viewLegend() const

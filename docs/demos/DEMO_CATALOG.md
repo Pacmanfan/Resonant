@@ -14,12 +14,12 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | Demonstration | Status | Domain | Project | Steps | Minutes |
 |---|---|---|---|---|---|
 | A. Resonant overview (`demo-a-overview`) | available | cross-domain | `examples/acoustics/c-focused-planar-array.resonant` | 13 | 5 |
-| B. Acoustic focusing (`demo-b-acoustic-focusing`) | available | acoustic | `examples/acoustics/b-linear-array.resonant` | 11 | 6 |
-| C. Passive acoustic focusing (`demo-c-passive-focusing`) | available | acoustic | `examples/manipulators/a-parabolic-reflector.resonant` | 8 | 5 |
-| D. Mechanical resonance (`demo-d-mechanical-resonance`) | available | mechanical | `examples/mechanics/a-vibrating-beam.resonant` | 13 | 6 |
-| E. RF antenna engineering (`demo-e-rf-antennas`) | available | electromagnetic | `examples/electromagnetics/a-half-wave-dipole.resonant` | 12 | 6 |
+| B. Acoustic focusing (`demo-b-acoustic-focusing`) | available | acoustic | `examples/acoustics/b-linear-array.resonant` | 19 | 6 |
+| C. Passive acoustic focusing (`demo-c-passive-focusing`) | available | acoustic | `examples/manipulators/a-parabolic-reflector.resonant` | 9 | 5 |
+| D. Mechanical resonance (`demo-d-mechanical-resonance`) | available | mechanical | `examples/mechanics/a-vibrating-beam.resonant` | 14 | 6 |
+| E. RF antenna engineering (`demo-e-rf-antennas`) | available | electromagnetic | `examples/electromagnetics/a-half-wave-dipole.resonant` | 13 | 6 |
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
-| G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
+| G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 15 | 5 |
 | L. From Experiment to Model (`demo-l-experiment-to-model`) | available | experimental | `examples/laboratory/c-thermal-slab.resonant` | 29 | 5 |
 | M. The Energy Ledger (`demo-m-energy-ledger`) | available | cross-domain | `examples/accounting/e-microwave-absorption.resonant` | 26 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
@@ -42,6 +42,7 @@ A tour of one real project: the scene, the 3D viewport, a calculated field, and 
 - **Calculated:** The free-field pressure of the 64 elements on the field plane (analytical superposition of point sources).
 - **Assumptions:** Free field (no walls), linear acoustics, ideal point-source elements at 40 kHz in air.
 - **Measured in a run:** 64-element field on the focal plane; a saved copy of the project in the run folder.
+- **Checked in every run:** the pressure at the target against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 607.2 Pa (from the array's geometry), within 1 %
 - **Steps:** open → layout → camera → select → explain-scene → field → decibels → view-field → explain-field → mechanics → em → save → help
 
 ## B. Acoustic focusing
@@ -52,7 +53,8 @@ A 16-element linear array, first with all elements in phase, then focused by pha
 - **Calculated:** The element phases that make the waves arrive in phase at the target, and the pressure field before and after.
 - **Assumptions:** Free field, omnidirectional point-source elements, phase control at one frequency (40 kHz).
 - **Measured in a run:** the field of the 16-element array uniform, then focused on a target 5 cm away (the maximum moves to the target).
-- **Steps:** open → layout → camera → uniform → decibels → explain-uniform → target → focus → focused → inspect → explain-focus
+- **Checked in every run:** after focusing, the pressure at the target against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 299.1 Pa (from the array's geometry), within 1 %
+- **Steps:** open → layout → camera → uniform → decibels → in-phase-import → in-phase-layer → in-phase-state → explain-uniform → target → focus → focused → focused-import → focused-layer → wavefronts → focused-state → compare → inspect → explain-focus
 
 ## C. Passive acoustic focusing
 
@@ -62,7 +64,8 @@ A parabolic reflector gathers the sound of a distant source into its focus: focu
 - **Calculated:** The field scattered by the reflector with the Kirchhoff (physical-optics) reflector model plus the incident field.
 - **Assumptions:** Kirchhoff approximation: the surface is large compared to the wavelength, no multiple reflections, rigid reflector.
 - **Measured in a run:** the Kirchhoff reflector model's field: a maximum at the paraboloid's focus.
-- **Steps:** open → layout → select → camera → explain-setup → field → decibels → explain-field
+- **Checked in every run:** the field maximum across the axis against the paraboloid's axis, where its symmetry puts the focus: within half a wavelength (4.3 mm at 40 kHz) of 0 mm (the maximum beyond one wavelength from every source)
+- **Steps:** open → layout → select → camera → orbit-reflector → explain-setup → field → decibels → explain-field
 
 ## D. Mechanical resonance
 
@@ -72,7 +75,8 @@ An aluminium cantilever: its natural frequencies and mode shapes, then its force
 - **Calculated:** The natural frequencies and mode shapes (finite-element modal analysis), then the steady forced response to a tip force.
 - **Assumptions:** Linear elasticity, small displacements, the beam idealization and mesh of the project, light damping.
 - **Measured in a run:** natural frequencies 16.33, 98.0, 102.4, 286.6, 482.1, 561.6 Hz; the forced response of the shaker-driven beam.
-- **Steps:** open → layout → camera → modal → mode1 → explain-mode1 → mode2 → mode3 → explain-modes → open-forced → harmonic-tab → harmonic → explain-resonance
+- **Checked in every run:** first natural frequency against the Euler-Bernoulli cantilever, (1.8751^2 / 2 pi L^2) sqrt(EI / rho A) = 16.33 Hz, within 3 %
+- **Steps:** open → layout → camera → modal → mode1 → orbit-mode1 → explain-mode1 → mode2 → mode3 → explain-modes → open-forced → harmonic-tab → harmonic → explain-resonance
 
 ## E. RF antenna engineering
 
@@ -82,7 +86,8 @@ A half-wave dipole's impedance and 3D radiation pattern, then an 8 x 8 phased ar
 - **Calculated:** The dipole's induced-EMF impedance and directivity and its pattern; the array factor pattern before and after steering.
 - **Assumptions:** Thin-wire sinusoidal-current dipole; array factor of identical elements without mutual coupling; far field.
 - **Measured in a run:** dipole directivity 1.641 (2.15 dBi); the 8 x 8 array 22.67 dBi steered to (30°, 45°), 23.21 dBi at broadside.
-- **Steps:** open → layout → analyse → pattern → camera → explain-dipole → open-array → array-pattern → steer → broadside → camera-array → explain-steering
+- **Checked in every run:** the dipole's directivity, integrated from its pattern, against the half-wave dipole's 1.643 (2.16 dBi, Balanis 4-91), within 1 %; the dipole's input resistance against the half-wave dipole's 73.1 ohm (Balanis 8-60a), within 2 %
+- **Steps:** open → layout → analyse → pattern → camera → orbit-pattern → explain-dipole → open-array → array-pattern → steer → broadside → camera-array → explain-steering
 
 ## F. Inverse design
 
@@ -92,6 +97,7 @@ The Optimization Studio searches the phases of an array for the strongest focus,
 - **Calculated:** Candidate designs, each evaluated with the acoustic model, searched by the problem's algorithm.
 - **Assumptions:** The objective is evaluated with the analytical free-field model; the algorithm and its seed are those of the saved problem.
 - **Measured in a run:** 433 candidates evaluated; the best promoted as a design revision; the promoted design's field.
+- **Checked in every run:** the best focal pressure against the analytical optimum, every element at full amplitude and in phase at the focus: the coherent sum of A_i / r_i = 96.45 Pa, within 1 %; the promoted design's pressure at the focus against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 96.5 Pa (from the array's geometry), within 1 %
 - **Steps:** open → layout → explain-problem → run → candidates → explain-candidates → promote → layout-field → field → camera
 
 ## G. Experimental correlation
@@ -104,7 +110,8 @@ A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) i
 - **Measured in a run:** an S11 comparison record (normalized mean-square error 0.184, magnitude correlation 0.871, largest error 12.1 dB) between the synthetic file and the dipole model.
 - **Not yet part of it:** applying a calibration record to the data before the comparison; a live acquisition: every bundled experiment drives outputs, which a demonstration never authorizes
 - **Data:** examples/experiments/rlc_antenna_and_line.s2p (SYNTHETIC)
-- **Steps:** open → layout → antenna → import → explain-import → compare → explain-compare
+- **Checked in every run:** the sheet's permittivity, calibrated on the first run, against the 4.2 the synthetic data were generated with (stated in the file), within 0.05; the sheet's loss tangent, calibrated on the first run, against the 0.02 the synthetic data were generated with, within 10 %; the fraction of the repeat run's 201 points within twice the combined uncertainty, against the least a valid model reaches: the normal coverage 0.954 less three binomial standard deviations, 0.91
+- **Steps:** open → layout → antenna → import → explain-import → compare → explain-compare → lab-open → lab-layout → lab-study → lab-import → lab-calibrate → lab-import-validation → lab-validate → lab-conclusion
 
 ## L. From Experiment to Model
 
@@ -133,6 +140,7 @@ The Python console changes the open project, runs a simulation with the API, exp
 - **Calculated:** In Python: the focusing phases and the field on the plane (the same C++ models as the application).
 - **Assumptions:** Python 3 with NumPy and the resonant package; scripts are not sandboxed (they run with your permissions).
 - **Measured in a run:** the console adds a target, focuses, calculates and exports `python-field.csv`, and applies the change (undoable).
+- **Checked in every run:** the pressure at the target the script focused on against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 299.1 Pa (from the array's geometry), within 1 %
 - **Steps:** open → layout → explain-console → script → field-panel → field → camera → explain-undo
 
 ## V. The Living Wave Engine

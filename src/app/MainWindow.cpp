@@ -670,6 +670,23 @@ void MainWindow::connectMatter()
     });
     matter_->setSceneBounds([this] { return ui_->viewport->sceneBounds(); });
     connect(matter_, &MatterController::frameRequested, this, [this](const resonant::Aabb& box) { ui_->viewport->frameBox(box); });
+    // An architecture's internal structure and its fields in the visualization workspace (REQ-CHAT-20261128-110):
+    // the datasets are registered under matter/, where the workspace's layers, probes and comparisons take them.
+    connect(ui_->matterPanel, &MatterPanel::visualizationRequested, this, [this](const QString& architecture, const QString& options) {
+        nlohmann::json report;
+        auto sets = matter_->visualizationDatasets(architecture, nlohmann::json::parse(options.toStdString()), report);
+        if (!sets) {
+            ui_->matterPanel->setVisualizationError(QString::fromStdString(sets.message()));
+            return;
+        }
+        QStringList registered;
+        for (const auto& [id, dataset] : sets.value()) {
+            visualization().registerField("matter/" + id, dataset);
+            registered << QStringLiteral("matter/") + QString::fromStdString(id);
+        }
+        ui_->matterPanel->setVisualizationResult(report, registered);
+        statusBar()->showMessage(tr("Matter: %n dataset(s) in the visualization workspace", nullptr, static_cast<int>(registered.size())), 5000);
+    });
 }
 
 void MainWindow::updateExtraItems()

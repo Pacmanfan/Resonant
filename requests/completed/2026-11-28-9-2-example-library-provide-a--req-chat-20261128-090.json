@@ -1,0 +1,105 @@
+{
+  "request_id": "REQ-CHAT-20261128-090",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:39:05-05:00",
+  "created_utc": "2026-11-28T16:39:05+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 9.2 Example library\n\nProvide a set of scientifically meaningful starter structures:\n\n- Simple periodic acoustic medium.\n- Layered acoustic structure.\n- Helmholtz-resonator array.\n- Membrane-resonator array.\n- Graded acoustic structure.\n- Defect-containing periodic structure.\n- Acoustic focusing structure.\n- Waveguide structure.\n\nEach example must identify:\n\n- Physical principle.\n- Model fidelity.\n- Applicable frequency range.\n- Assumptions.\n- Expected behavior.\n- Validation reference.\n\nDo not label an example a metamaterial if it does not demonstrate a defensible engineered-wave phenomenon.",
+  "file": "requests/inbox/2026-11-28-9-2-example-library-provide-a--req-chat-20261128-090.md",
+  "attachments": [],
+  "context": "Step 17 of 20 of Prompt 31 (REQ-CHAT-20261128-074, energy-focusing metamaterials): Starter structure library. Uses the one periodic-geometry, dispersion and data architecture of this milestone; reuses the existing geometry, material, optimization and visualization systems.",
+  "text_sha256": "4cc57fd2c78f2ea26eb51d6eb1a08b1c6f3663ea5935b6d698b8e10d248b02b0",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Provide",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a set of scientifically meaningful starter structures:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000223"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T10:04:55.759069+00:00",
+    "by": "agent-dev-20261204030947-684d5f",
+    "gates": [
+      {
+        "work": "WORK-000223",
+        "at": "2026-12-04T10:04:46.474671+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b4efb62c7a4baa02991e3e1d064a9dfed5f0d612ca45dd8adf9851e3e6f4296b",
+        "test_runs": [
+          "20261204T044543-824884"
+        ]
+      }
+    ]
+  }
+}
