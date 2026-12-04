@@ -29,6 +29,13 @@ computing is checked; each check is a test named in `docs/verification/REFERENCE
    frequency resolution, boundary, mesh, dispersion, energy, phase, stability, settling, sampling
    and material state, each with its status (`NUMERICAL_INTEGRITY.md`, REQ-CHAT-20261128-168).
 
+## Programmed networks in the laboratory
+
+A programmed device is identified through its material state (`EXPERIMENTAL_VALIDATION.md`): the
+laboratory estimates the material's parameters (never the stiffness a state determines), on one run;
+validates on another; and keeps the calibration as new revisions beside the originals. A calibrated
+revision is a prediction of the calibrated model until a validation on unconsumed data passes.
+
 ## For a new device or operation
 
 - add the kind to the catalog as `specified`, with its stage;

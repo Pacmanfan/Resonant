@@ -28,6 +28,16 @@
 // The laboratory keeps every imported file's bytes and checksum, never changes a dataset
 // (processing makes new ones), keeps a calibration in its own record (applied only on request,
 // as a new revision) and refuses a validation on data the calibration consumed.
+//
+// Programmed networks (Prompt 37, REQ-CHAT-20261128-172, RES-PHC-078, RES-PHC-079): a design with a
+// material configuration is measured, predicted and calibrated through the project's
+// field-programmable materials. Its laboratory parameters are the network parameters that no
+// material state determines and the material parameters of the mechanism that programs it
+// ("material:<material>.<name>": youngsModulus, d31, eps33T); a programmed element's parameter is
+// never one (the material state determines it). A calibration applied makes new revisions beside
+// the originals - a calibrated copy of each material with its fitted parameters, a region, a
+// device and a configuration that use it, or a calibrated configuration of the network parameters -
+// and never changes the original design or material.
 
 #include "computing/Encoding.h"
 #include "computing/PhysicalComputing.h"
@@ -35,11 +45,13 @@
 #include "coupling/LaboratoryModels.h"
 #include "coupling/LaboratoryStudies.h"
 #include "foundation/Result.h"
+#include "fpcm/FieldProgrammableMaterial.h"
 
 #include <nlohmann/json.hpp>
 
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -47,6 +59,7 @@ namespace resonant {
 class JobContext;
 class Project;
 }  // namespace resonant
+
 
 namespace resonant::coupling {
 
@@ -94,7 +107,24 @@ struct Acquisition {
 // A synthetic acquisition (label synthetic: generated with stated parameters to exercise the
 // workflow; never a measurement). The file has one time column, the drive of each excited
 // channel (as applied: a noise-free reference) and each sensor's reading.
-Result<Acquisition> syntheticAcquisition(const computing::PhysicalComputingDesign& design, const AcquisitionSpec& spec, JobContext* context = nullptr);
+// A programmed design is acquired through `materials` (the "built" device's material parameters may
+// differ: "material:<material>.<name>" in the truth); a state whose stiffness depends on the
+// frequency (a resistive shunt) is not acquired.
+Result<Acquisition> syntheticAcquisition(const computing::PhysicalComputingDesign& design, const AcquisitionSpec& spec, JobContext* context = nullptr,
+                                         const fpcm::Workspace* materials = nullptr);
+
+// The material parameters a laboratory may estimate for a programmed design ("material:<id>.<name>").
+const std::vector<std::string>& materialParameterNames();
+// The design with parameter values applied and, for a programmed design, the materials with theirs:
+// network parameters "<element>.<parameter>" (refused for a parameter a material state determines),
+// material parameters "material:<material>.<name>" (a programmed design only).
+struct ParameterizedNetwork {
+    computing::PhysicalComputingDesign design;
+    std::optional<fpcm::Workspace> materials;  // the project's materials with the material parameters applied
+    bool programmed = false;
+};
+Result<ParameterizedNetwork> parameterizedNetwork(const computing::PhysicalComputingDesign& design, std::string_view configuration,
+                                                  const std::map<std::string, double>& values, const fpcm::Workspace* materials);
 
 // The laboratory model's parameters and prediction (configuration: {"design", "configuration",
 // "input", "output"}; the design is one stored in the project's "physical-computing" extension):
@@ -107,6 +137,19 @@ Result<Prediction> predictComputingNetwork(const nlohmann::json& configuration, 
 
 // The design stored in the project under `id`.
 Result<computing::PhysicalComputingDesign> storedDesign(const Project& project, const std::string& id);
+
+// A calibration of computing.network-transfer applied (RES-PHC-079): new revisions beside the
+// originals. Network parameters: a configuration "<configuration>-<suffix>" of the same device with
+// the estimates as its values. Material parameters: a copy "<material>-<suffix>" of each material
+// with its fitted parameters (provenance fitted, the standard error as the uncertainty, the
+// calibration as the source), a region "<region>-<suffix>" of it, a device "<device>-<suffix>" whose
+// programmable elements are made of those regions and a configuration of that device with the
+// measured configuration's material states on them. The original design, configuration and
+// materials are left as they are; the design gains the new objects as a new revision.
+// Returns {"design" (the revised design), "materials" (the fpcm workspace JSON, or null when
+// unchanged), "configuration", "device", "materialCopies": {...}, "regions": {...}}.
+Result<nlohmann::json> calibratedComputingRevision(const Project& project, const nlohmann::json& calibration, const std::string& suffix,
+                                                   const std::string& date);
 
 // The label of a laboratory dataset: synthetic (provenance synthetic), simulated (from a simulated
 // device), imported-experimental (read from a file), live-experimental (acquired by an instrument

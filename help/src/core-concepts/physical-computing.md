@@ -5,7 +5,7 @@ category: Core Concepts
 order: 41
 status: available
 summary: Physical structures that process information - resonator networks that filter and separate bands, sources whose waves combine and cancel, a bistable element that thresholds and remembers - designed, run on the application's solvers, read through modelled sensors and compared with a digital reference.
-keywords: [physical computing, wave computing, material programming, studio modules, transfer function, export, provenance, inverse design, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, numerical integrity, convergence, fidelity, threshold, memory, chaos, Lyapunov]
+keywords: [physical computing, wave computing, material programming, Demo T, calibration, studio modules, transfer function, export, provenance, inverse design, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, numerical integrity, convergence, fidelity, threshold, memory, chaos, Lyapunov]
 related: [concepts.adaptive-systems, concepts.sensors, concepts.sources]
 ---
 
@@ -106,6 +106,21 @@ A design can be measured in the Experimental Laboratory: its excitations as sign
 acquisition when no hardware is attached (labelled synthetic), the network as the laboratory model
 `computing.network-transfer`, calibration and validation on held-out data, and a workflow report
 that labels every dataset and result.
+
+A programmed design is measured through its material state. The laboratory estimates the material's
+own parameters - its modulus, its piezoelectric coefficient, its permittivity - and never the
+stiffness a material state gives. Applying a calibration changes nothing you made: it adds a
+calibrated copy of the material, and a device and configuration that use it, beside the originals.
+A calibrated model counts as independently validated only after a validation on a run the
+calibration did not use has passed.
+
+## Demo T
+
+**Demo T - The Programmable Physical Computer** in Demo Studio follows a band-pass filter through
+two air cavities joined by a piston whose suspension is two piezoelectric strips. Opening or
+short-circuiting the strips' electrodes changes their stiffness, and the band the piston passes moves:
+the same network computes a different filter. Everything is computed; the network is a design and
+has not been built.
 
 ## Inverse design
 

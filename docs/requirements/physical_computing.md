@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..077`
+**Owner of:** `RES-PHC-001..081`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`
+**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304, ADR-000307
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`, `docs/computing/DEMO_T.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -1078,8 +1078,8 @@ provenance, or its views as CSV); a laboratory experiment is created (CreatePhys
 a study linking the stored design at its revision, the configuration and its key, the excitation, the
 readout and its sensor, and the measurement plan; nothing is measured by planning it). The schemas are
 documented in the protobuf contract. Every request kind is reached through MCP by the existing
-`run_physical_computing` and `start_physical_computing_job` tools; the MCP tools of the three new methods
-are added by REQ-CHAT-20261128-172. No method substitutes a digital computation for a physical one.
+`run_physical_computing` and `start_physical_computing_job` tools; the three new methods are not yet MCP
+tools (RES-PHC-081). No method substitutes a digital computation for a physical one.
 *Verification:* `ComputingStudio.EditsChainRevisionsAndAreValidatedBeforeTheyAreKept`,
 `ComputingStudio.AnExperimentIsPlannedForAConfigurationAndAResultIsExportedWithItsProvenance`,
 `PhysicalComputingService.TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService`,
@@ -1104,3 +1104,80 @@ editor. The field-programmable materials, regions, electrodes and channels are r
 referred to, not edited here (their workspace is REQ-CHAT-20261128-160). Experimental sensors are the
 readout's sensor models; acquisition hardware is reached only through the laboratory, and where none is
 attached a synthetic acquisition stands in, labelled synthetic.
+
+## Experimental laboratory integration of programmable computing (REQ-CHAT-20261128-172, ADR-000307)
+
+Prompt 37 sections 17, 19, 22, 23 and 25. The laboratory integration of Prompt 36 (RES-PHC-043..047)
+is extended to programmed networks, not duplicated: the same laboratory model, the same imports,
+processing, comparisons, calibrations and validations, the same workflow.
+
+### RES-PHC-078 — Programmed networks in the laboratory
+
+A design with a material configuration is measured, predicted and identified through the project's
+field-programmable materials. The laboratory model `computing.network-transfer` of a programmed
+configuration predicts H(output, input) by `programmedTransfer` (a resistive shunt resolved at each
+frequency); its parameters are the network parameters that no material state determines and the
+material parameters of the mechanism that programs it, `material:<material>.<name>` (the layer's
+Young's modulus at constant field, d31, the relative permittivity eps33^T), within half and one and a
+half times their values; a programmed element's parameter is never a laboratory parameter, and a value
+given for one is refused. A synthetic acquisition of a programmed configuration is generated from the
+network its material state programs, with the "built" device's network and material parameters
+(`truth`), labelled synthetic, its record naming the materials' revisions; a state whose stiffness
+depends on the frequency is not acquired. The workflow identifies the measured resonances against the
+modes of the network the configuration's material state programs and reports that material state.
+*Verification:* `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.
+
+### RES-PHC-079 — Calibration makes new revisions; validation on held-out data
+
+A calibration of a computing network, applied, never changes the design or the materials it was made
+of: network parameters become a configuration `<configuration>-cal-<id>` of the same device with the
+estimates as its values; material parameters become a calibrated copy of each material
+(`<material>-cal-<id>`, the estimates as its parameters with provenance fitted, their standard errors
+as uncertainties and the calibration as the source), a region of it for each region the device's
+elements are made of, a device whose elements are made of those regions and a configuration of that
+device with the measured configuration's material states on them. The design becomes a new revision
+chained to the previous key; the original configuration, device and materials keep their content and
+revisions. Independent validation is made only on measurements the calibration did not consume (the
+laboratory refuses the others), and only a validation that passed labels a result independently
+validated. Without acquisition hardware the measurements are synthetic acquisitions (labelled
+synthetic) or imported files (labelled imported experimental, the original bytes kept with their
+checksum); the repository holds no measurement of a programmed network, so none is imported here.
+*Verification:* `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`,
+`ComputingExperiment.ANetworkIsMeasuredCalibratedAndValidatedInTheLaboratory`.
+
+### RES-PHC-080 — Demo T: The Programmable Physical Computer
+
+Demo T (`demos/sequences/demo-t-programmable-physical-computer.json`, `docs/computing/DEMO_T.md`) follows
+one computation through a small programmable acoustic network kept in
+`examples/computing/programmable-cavities.resonant` with its field-programmable materials: an open
+Helmholtz resonator and a closed cavity joined by a rigid piston whose suspension is two shunted PZT-5A
+strips. It shows, in the Physical Computing Studio, the thirteen points of section 19: the task (a
+band-pass filter), the network, the input information (an amplitude-encoded value), the excitation, the
+material-state programming of each strip (state, constitutive response, suspension stiffness), the
+propagation and interaction (the network's transfer), the physical computation (the filter against the
+requested band-pass), the output measurement and decoding (test tones read from the closed cavity's
+integrated pressure record against the phasor prediction), the digital reference (the band-pass of the
+same tones) and the error, a change of configuration (both strips short-circuited), the different
+resulting operation (the band moves below the requested one; three material states compared) and the
+accuracy, uncertainty, energy and integrity (the benchmark with Monte Carlo tolerances, a stated
+boundary and each model's integrity). It runs unattended and writes the comparison and the benchmark
+beside its artifact manifest. Its captions label every result simulated or reduced-order and say that
+nothing was built or measured. It does not use or imply PAPN-1 (REQ-CHAT-20261128-171, a separate design
+that does not exist yet). Not shown: a wave field (no full-wave layout of a piston path exists) and a
+control field (the strips are shunt-controlled).
+*Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
+`ComputingStudio.TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect`.
+
+### RES-PHC-081 — The milestone's status, stated
+
+The automation methods of the Studio (EditPhysicalComputingDesign, ExportPhysicalComputingResult,
+CreatePhysicalComputingExperiment) are MCP tools like the others when the MCP adapter can be changed;
+until then they are API and Python methods and every request kind reaches MCP through
+`run_physical_computing` (stated in `docs/computing/API_AND_MCP.md`). Of Prompt 37's completion criteria
+(section 25), `IMPLEMENTATION_STATUS.md` and `docs/computing/FIDELITY_AND_LIMITATIONS.md` state which are
+met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171), field-programmable
+computation and adaptation (REQ-CHAT-20261128-166) and nonlinear programmable processing
+(REQ-CHAT-20261128-169) are not delivered, so the milestone is not complete; every operation is listed
+as physically modelled (reduced-order or full-wave), digitally computed or hybrid, and none as
+experimentally validated, because no measurement of a built network exists.
+*Verification:* the documentation audits; `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.

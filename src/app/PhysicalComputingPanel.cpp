@@ -371,11 +371,18 @@ bool PhysicalComputingPanel::runRequest()
     }
     result_ = r.take();
     const json& inner = result_["result"];
-    views_ = resonant::coupling::computingViews(inner);
+    try {
+        views_ = resonant::coupling::computingViews(inner);
+        // The stages of the computation that have views, in their order (RES-PHC-075).
+        pipeline_ = resonant::coupling::computingPipeline(inner, views_);
+    } catch (const std::exception& e) {
+        // A result whose views cannot be built is still a result: it is shown without them, and said so.
+        views_.clear();
+        pipeline_ = json::array();
+        ui_->noteLabel->setText(tr("The result's views could not be built: %1").arg(QString::fromStdString(e.what())));
+    }
     for (const auto& v : views_)
         ui_->viewCombo->addItem(QString::fromStdString(v.title), QString::fromStdString(v.id));
-    // The stages of the computation that have views, in their order (RES-PHC-075).
-    pipeline_ = resonant::coupling::computingPipeline(inner, views_);
     {
         const QSignalBlocker block(ui_->stageCombo);
         for (const json& s : pipeline_)

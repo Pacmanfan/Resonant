@@ -1,12 +1,15 @@
 // Physical computing experiments in the laboratory (REQ-CHAT-20261128-151, RES-PHC-043..047):
 // the excitations against their formulas; RAPN-1 "measured" by a synthetic acquisition (no
 // hardware), its transfer estimated, compared, calibrated on one run and validated on another,
-// with the source files kept, the datasets unchanged and every result labelled.
+// with the source files kept, the datasets unchanged and every result labelled. A programmed network
+// (REQ-CHAT-20261128-172): its material's modulus estimated through its material state, the calibration
+// applied as new revisions beside the originals, validated on held-out data.
 #include "LaboratoryFixture.h"
 
 #include "computing/ComputingDesign.h"
 #include "coupling/ComputingBackends.h"
 #include "coupling/ComputingExperiment.h"
+#include "coupling/ComputingProgrammable.h"
 #include "dsp/Spectrum.h"
 #include "project/Project.h"
 
@@ -334,4 +337,127 @@ TEST(ComputingExperiment, TheLaboratoryModelIsTheBackendsTransfer)
     EXPECT_EQ(before, laboratory::fingerprint(project.extensions["physical-computing"]["designs"][0]));
     project.extensions["physical-computing"]["designs"][0]["name"] = "RAPN-1, revised";
     EXPECT_NE(coupling::currentRevision(project, link), before);
+}
+
+TEST(ComputingExperiment, AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData)
+{
+    // examples/computing/programmable-resonator.resonant: one mass on two shunted piezoelectric strips, in
+    // configuration t-c1 (a 4 nF shunt); the "built" device's layer is 8 % softer than the material says.
+    Fixture f("programmable-resonator.resonant", "computing");
+    auto materialsBefore = fpcm::workspaceOf(f.session.project());
+    ASSERT_TRUE(materialsBefore) << materialsBefore.message();
+    const std::string revisionBefore = materialsBefore.value().material("pzt-shunted")->revision();
+    const json storedBefore = f.s.computing.designs(f.local()).value()[0];
+    const json model = {{"design", "programmable-resonator"}, {"configuration", "t-c1"}, {"input", "f"}, {"output", "x"}};
+    // The laboratory's parameters: the material's, never the stiffness the material state determines.
+    auto params = f.s.laboratory.modelParameters(f.local(), coupling::kComputingLabModel, model);
+    ASSERT_TRUE(params) << params.error().message;
+    double Y = 0.0;
+    bool stiffness = false;
+    for (const json& p : params.value()) {
+        if (p["id"] == "material:pzt-shunted.youngsModulus")
+            Y = p["value"].get<double>();
+        stiffness = stiffness || p["id"] == "r.stiffness";
+    }
+    ASSERT_GT(Y, 0.0) << params.value().dump().substr(0, 800);
+    EXPECT_FALSE(stiffness);
+    ASSERT_TRUE(f.s.laboratory.setStudy(f.local(), {{"id", "st-tuned"},
+                                                     {"name", "Tuned resonator identification"},
+                                                     {"objective", "identify the shunted layer's modulus from the transfer of configuration t-c1"},
+                                                     {"domain", "mechanical"},
+                                                     {"models", {{{"kind", "physical-computing-design"}, {"id", "programmable-resonator"}}}},
+                                                     {"conditions", {{"configuration", "t-c1"}}}}));
+    const json truth = {{"material:pzt-shunted.youngsModulus", 0.92 * Y}};
+    std::vector<json> imports;
+    for (int run : {1, 2}) {
+        auto a = f.s.computing.acquire(f.local(), {{"designId", "programmable-resonator"}, {"configuration", "t-c1"}, {"excitation", "tune-noise"},
+                                                   {"readout", "tune-sensor"}, {"truth", truth}, {"seed", 20 + run},
+                                                   {"fileName", "tuned-run" + std::to_string(run) + ".csv"}, {"study", "st-tuned"},
+                                                   {"role", run == 1 ? "calibration" : "validation"}});
+        ASSERT_TRUE(a) << a.error().message;
+        EXPECT_EQ(a.value().result["acquisition"]["label"], "synthetic");
+        EXPECT_TRUE(a.value().result["acquisition"]["materials"]["programmed"].get<bool>());
+        imports.push_back(a.value().result["import"]);
+    }
+    const std::string drive1 = Fixture::datasetOf(imports[0], "f"), x1 = Fixture::datasetOf(imports[0], "xs");
+    const std::string drive2 = Fixture::datasetOf(imports[1], "f"), x2 = Fixture::datasetOf(imports[1], "xs");
+    auto raw = f.s.laboratory.dataset(f.local(), x1, 100000);
+    ASSERT_TRUE(raw) << raw.error().message;
+    const json welch = {{"segmentLength", 8192}, {"overlap", 0.5}, {"window", "hann"}};  // 1 Hz lines
+    auto tfOf = [&](const std::string& response, const std::string& reference) {
+        json p = welch;
+        p["reference"] = reference;
+        return f.s.laboratory.process(f.local(), response, {{"operation", "transfer-function"}, {"parameters", p}});
+    };
+    auto tf1 = tfOf(x1, drive1), tf2 = tfOf(x2, drive2);
+    ASSERT_TRUE(tf1) << tf1.error().message;
+    ASSERT_TRUE(tf2) << tf2.error().message;
+    auto band = [&](const std::string& tf) {
+        auto r = f.s.laboratory.process(f.local(), tf, {{"operation", "frequency-range"}, {"parameters", {{"lowHz", 500.0}, {"highHz", 1800.0}}}});
+        EXPECT_TRUE(r) << (r ? "" : r.error().message);
+        return r ? r.value().result["id"].get<std::string>() : std::string();
+    };
+    const std::string h1 = band(tf1.value().result["id"]), h2 = band(tf2.value().result["id"]);
+    // Calibration on run 1 recovers the built modulus.
+    const json cal = f.calibrate({{"id", "cal-tuned"}, {"study", "st-tuned"}, {"model", coupling::kComputingLabModel}, {"configuration", model},
+                                  {"parameters", {{{"id", "material:pzt-shunted.youngsModulus"}}}}, {"datasets", {h1}}, {"observable", "real-imag"}});
+    ASSERT_EQ(cal["status"], "calibrated") << cal.dump().substr(0, 1500);
+    const json* p = parameter(cal, "material:pzt-shunted.youngsModulus");
+    ASSERT_NE(p, nullptr);
+    EXPECT_NEAR((*p)["estimate"].get<double>(), 0.92 * Y, 0.01 * 0.92 * Y) << p->dump();
+    // Validation on the data the calibration consumed is refused; on the held-out run it is made.
+    EXPECT_FALSE(f.s.laboratory.validate(f.local(), "cal-tuned", {h1}, "val-same"));
+    auto val = f.s.laboratory.validate(f.local(), "cal-tuned", {h2}, "val-tuned");
+    ASSERT_TRUE(val) << val.error().message;
+    EXPECT_LT(val.value().result["validationPerformance"][0]["calibratedRms"].get<double>(),
+              val.value().result["validationPerformance"][0]["originalRms"].get<double>());
+    // Applied, the calibration makes new revisions beside the originals: a calibrated copy of the
+    // material, a region and a device made of it, and a configuration of that device.
+    auto applied = f.s.laboratory.applyCalibration(f.local(), "cal-tuned", json::object());
+    ASSERT_TRUE(applied) << applied.error().message;
+    const json& a = applied.value().result;
+    ASSERT_EQ(a["kind"], "physical-computing-revision") << applied.value().result.dump().substr(0, 800);
+    const std::string copy = a["materialCopies"]["pzt-shunted"]["id"], cfg = a["configuration"];
+    auto materialsAfter = fpcm::workspaceOf(f.session.project());
+    ASSERT_TRUE(materialsAfter);
+    EXPECT_EQ(materialsAfter.value().material("pzt-shunted")->revision(), revisionBefore);  // the original material is unchanged
+    const fpcm::FieldResponsiveMaterial* calibrated = materialsAfter.value().material(copy);
+    ASSERT_NE(calibrated, nullptr);
+    EXPECT_EQ(calibrated->parameters.at("youngsModulus").provenance, "fitted");
+    auto designAfter = computing::designFromJson(f.s.computing.designs(f.local()).value()[0]);
+    ASSERT_TRUE(designAfter) << designAfter.message();
+    // The original configuration is as it was; the design is a new revision of the stored one.
+    auto before = computing::designFromJson(storedBefore);
+    ASSERT_TRUE(before);
+    EXPECT_EQ(computing::contentKey(*designAfter.value().configuration("t-c1")), computing::contentKey(*before.value().configuration("t-c1")));
+    EXPECT_EQ(designAfter.value().identity.revision, before.value().identity.revision + 1);
+    EXPECT_EQ(designAfter.value().identity.parentKey, computing::contentKey(before.value()));
+    // The calibrated configuration's stiffness is the built device's: its modulus is the truth's to 1 %.
+    auto k = coupling::programConfiguration(designAfter.value(), materialsAfter.value(), cfg);
+    ASSERT_TRUE(k) << k.message();
+    auto kNominal = coupling::programConfiguration(before.value(), materialsBefore.value(), "t-c1");
+    ASSERT_TRUE(kNominal);
+    // k scales with Y_eff = Y^E / (1 - k31^2 ...), and k31^2 = d31^2 Y^E / eps33^T changes with Y^E too:
+    // compare against the stiffness computed directly with the true modulus.
+    fpcm::Workspace builtMaterials = materialsBefore.value();
+    for (auto& m : builtMaterials.materials)
+        if (m.id == "pzt-shunted")
+            m.parameters["youngsModulus"] = {0.92 * Y, "Pa", "assumed", "the built device of this test", std::nullopt, {}};
+    auto kBuilt = coupling::programConfiguration(before.value(), builtMaterials, "t-c1");
+    ASSERT_TRUE(kBuilt) << kBuilt.message();
+    EXPECT_NEAR(k.value().elements[0].value.real(), kBuilt.value().elements[0].value.real(), 0.01 * kBuilt.value().elements[0].value.real());
+    EXPECT_LT(k.value().elements[0].value.real(), kNominal.value().elements[0].value.real());
+    // Nothing changed the measured data.
+    auto after = f.s.laboratory.dataset(f.local(), x1, 100000);
+    ASSERT_TRUE(after);
+    EXPECT_EQ(after.value(), raw.value());
+    // The workflow: the network identified against the modes of the network the material state programs; every label.
+    auto w = f.s.laboratory.computingExperiment(f.local(), "st-tuned");
+    ASSERT_TRUE(w) << w.error().message;
+    const json* net = step(w.value(), "network-identification");
+    ASSERT_NE(net, nullptr);
+    EXPECT_EQ((*net)["status"], "done") << net->dump().substr(0, 800);
+    EXPECT_FALSE((*net)["records"][0]["materialState"].is_null());
+    for (const char* id : {"acquisition", "transfer-function-estimation", "model-calibration", "independent-validation"})
+        EXPECT_EQ((*step(w.value(), id))["status"], "done") << id;
 }

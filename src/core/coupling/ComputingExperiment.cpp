@@ -1,6 +1,9 @@
 // Physical computing experiments in the laboratory (REQ-CHAT-20261128-151, RES-PHC-043..047, ADR-000259).
 #include "coupling/ComputingExperiment.h"
 
+#include "coupling/ComputingProgrammable.h"
+#include "coupling/FpcmMechanisms.h"
+
 #include "computing/ComputingCatalog.h"
 #include "computing/ComputingDesign.h"
 #include "coupling/ComputingBackends.h"
@@ -223,6 +226,15 @@ Result<computing::SampledSignals> excitationSignals(const computing::PhysicalCom
 
 // --- parameters -------------------------------------------------------------------------------------
 
+// The programmable elements' targets: "<element>.<parameter>" that a material state determines.
+std::set<std::string> programmedTargets(const computing::PhysicalComputingDevice& dev)
+{
+    std::set<std::string> out;
+    for (const auto& e : dev.programmableElements)
+        out.insert(e.target + "." + e.parameter);
+    return out;
+}
+
 Result<computing::PhysicalComputingDesign> withParameters(const computing::PhysicalComputingDesign& source, std::string_view configuration,
                                                           const std::map<std::string, double>& values)
 {
@@ -245,6 +257,8 @@ Result<computing::PhysicalComputingDesign> withParameters(const computing::Physi
         if (dot == std::string::npos)
             return R::failure("a network parameter is '<element>.<parameter>': '" + key + "'");
         const std::string element = key.substr(0, dot), name = key.substr(dot + 1);
+        if (programmedTargets(*dev).count(key))
+            return R::failure("'" + key + "' is determined by the material state of a programmable element: its material parameters are estimated instead");
         // The value in the form of the one it replaces (a normalized parameter is {value, unit} in SI).
         const auto as = [&](const json& current) { return current.is_object() ? json{{"value", value}, {"unit", current.value("unit", std::string("1"))}} : json(value); };
         if (const auto* n = nodeOf(*dev, element)) {
@@ -264,15 +278,89 @@ Result<computing::PhysicalComputingDesign> withParameters(const computing::Physi
     return d;
 }
 
+const std::vector<std::string>& materialParameterNames()
+{
+    static const std::vector<std::string> names = {"youngsModulus", "d31", "eps33T"};
+    return names;
+}
+
+Result<ParameterizedNetwork> parameterizedNetwork(const computing::PhysicalComputingDesign& source, std::string_view configuration,
+                                                  const std::map<std::string, double>& values, const fpcm::Workspace* materials)
+{
+    using R = Result<ParameterizedNetwork>;
+    std::map<std::string, double> network, material;
+    for (const auto& [k, v] : values)
+        (k.rfind("material:", 0) == 0 ? material : network)[k] = v;
+    auto d = withParameters(source, configuration, network);
+    if (!d)
+        return R::failure(d.message());
+    ParameterizedNetwork out;
+    out.design = d.take();
+    out.programmed = computing::hasMaterialConfiguration(out.design);
+    if (!out.programmed) {
+        if (!material.empty())
+            return R::failure("the design has no material configuration: '" + material.begin()->first + "' is not one of its parameters");
+        return out;
+    }
+    if (!materials)
+        return R::failure("the design is programmed: it is computed with the project's field-programmable materials");
+    fpcm::Workspace w = *materials;
+    for (const auto& [k, v] : material) {
+        const std::string rest = k.substr(9);
+        const auto dot = rest.rfind('.');
+        const std::string id = dot == std::string::npos ? rest : rest.substr(0, dot), name = dot == std::string::npos ? std::string() : rest.substr(dot + 1);
+        fpcm::FieldResponsiveMaterial* m = nullptr;
+        for (auto& x : w.materials)
+            if (x.id == id)
+                m = &x;
+        if (!m)
+            return R::failure("the project has no field-programmable material '" + id + "'");
+        if (std::find(materialParameterNames().begin(), materialParameterNames().end(), name) == materialParameterNames().end())
+            return R::failure("'" + name + "' is not a material parameter the laboratory estimates (youngsModulus, d31, eps33T)");
+        matter::SourcedValue sv = m->parameters.count(name) ? m->parameters.at(name) : matter::SourcedValue{};
+        sv.value = v;
+        sv.unit = name == "youngsModulus" ? "Pa" : name == "d31" ? "C/N" : "1";
+        sv.provenance = "assumed";
+        sv.source = "a trial value of the laboratory's prediction";
+        m->parameters[name] = sv;
+    }
+    out.materials = w;
+    return out;
+}
+
+namespace {
+
+// The network a model is built on: the design itself, or the network its materials resolve for a
+// frequency-independent state.
+Result<computing::PhysicalComputingDesign> networkOf(const ParameterizedNetwork& p, std::string_view configuration)
+{
+    using R = Result<computing::PhysicalComputingDesign>;
+    if (!p.programmed)
+        return p.design;
+    auto resolved = resolveMaterialConfiguration(p.design, *p.materials, 0.0);
+    if (!resolved)
+        return R::failure(resolved.message());
+    const std::string id(configuration);
+    if (resolved.value().unresolved.contains(id))
+        return R::failure("the configuration " + id + " has no frequency-independent network (" + resolved.value().unresolved[id].get<std::string>() + ")");
+    return resolved.value().design;
+}
+
+}  // namespace
+
 // --- synthetic acquisition ------------------------------------------------------------------------
 
-Result<Acquisition> syntheticAcquisition(const computing::PhysicalComputingDesign& source, const AcquisitionSpec& spec, JobContext* job)
+Result<Acquisition> syntheticAcquisition(const computing::PhysicalComputingDesign& source, const AcquisitionSpec& spec, JobContext* job,
+                                         const fpcm::Workspace* materials)
 {
     using R = Result<Acquisition>;
-    auto truth = withParameters(source, spec.configuration, spec.truth);
+    auto truth = parameterizedNetwork(source, spec.configuration, spec.truth, materials);
     if (!truth)
         return R::failure(truth.message());
-    const auto& d = truth.value();
+    auto network = networkOf(truth.value(), spec.configuration);
+    if (!network)
+        return R::failure(network.message());
+    const auto& d = network.value();
     const auto* cfg = d.configuration(spec.configuration);
     const auto* readout = readoutFor(d, spec.readout, cfg->device);
     if (!readout)
@@ -436,6 +524,8 @@ Result<Acquisition> syntheticAcquisition(const computing::PhysicalComputingDesig
     csv << "# instrument: modelled sensors (" << kinds << "); the drive columns are the excitation as applied\n";
     csv << "# excitation: " << spec.excitation << "\n";
     csv << "# design: " << d.identity.id << " (" << computing::contentKey(source) << "), configuration " << spec.configuration << "\n";
+    if (truth.value().programmed)
+        csv << "# materials: the network the configuration's material state programs, through the project's field-programmable materials\n";
     csv << "time [s]";
     for (const auto& c : a.drive.channels)
         csv << ", " << c.channel << " [" << c.unit << "]";
@@ -467,6 +557,12 @@ Result<Acquisition> syntheticAcquisition(const computing::PhysicalComputingDesig
                 {"balance", balance},
                 {"fileName", spec.fileName},
                 {"statement", "synthetic: generated with the stated parameters to exercise the workflow; not a measurement"}};
+    if (truth.value().programmed) {
+        json revisions = json::object();
+        for (const auto& mat : truth.value().materials->materials)
+            revisions[mat.id] = mat.revision();
+        a.record["materials"] = {{"programmed", true}, {"revisions", revisions}};
+    }
     return a;
 }
 
@@ -540,6 +636,41 @@ Result<std::vector<LabModelParameter>> computingNetworkParameters(const json& cf
     for (const auto& k : dev->network.couplings)
         if (computing::couplingActive(*c, k.id))
             add(k.id, k.kind, computing::CatalogSection::Coupling, computing::effectiveCouplingParameters(*dev, *c, k.id), "coupling");
+    // A programmed device (REQ-CHAT-20261128-172): its programmed parameters are the material state's,
+    // never estimated; the material parameters of the mechanism that programs it are.
+    if (!dev->programmableElements.empty()) {
+        const auto targets = programmedTargets(*dev);
+        std::erase_if(out, [&](const LabModelParameter& p) { return targets.count(p.id) > 0; });
+        auto w = fpcm::workspaceOf(project);
+        if (!w)
+            return R::failure("the project's field-programmable materials cannot be read: " + w.message());
+        std::set<std::string> seen;
+        for (const auto& e : dev->programmableElements) {
+            const fpcm::ProgrammableRegion* region = w.value().region(e.region);
+            const fpcm::FieldResponsiveMaterial* m = region ? w.value().material(region->material) : nullptr;
+            if (!m || !seen.insert(m->id).second)
+                continue;
+            auto k = fpcmPiezoConstants(*m);
+            if (!k)
+                return R::failure(k.message());
+            const std::map<std::string, std::tuple<double, std::string, std::string>> values = {
+                {"youngsModulus", {k.value().youngsModulus, "Pa", "the layer's Young's modulus at constant field, Y^E = 1 / s11^E"}},
+                {"d31", {k.value().d31, "C/N", "the transverse piezoelectric coefficient d31"}},
+                {"eps33T", {k.value().eps33T / 8.8541878128e-12, "1", "the relative permittivity at constant stress, eps33^T / eps0"}}};
+            for (const auto& name : materialParameterNames()) {
+                const auto& [x, unit, meaning] = values.at(name);
+                LabModelParameter p;
+                p.id = "material:" + m->id + "." + name;
+                p.label = "material " + m->id + ": " + name;
+                p.unit = unit;
+                p.meaning = meaning + " of the field-programmable material " + m->id + " (it programs " + e.id + " through its material state)";
+                p.value = x;
+                p.lower = x > 0.0 ? 0.5 * x : 1.5 * x;
+                p.upper = x > 0.0 ? 1.5 * x : 0.5 * x;
+                out.push_back(p);
+            }
+        }
+    }
     return out;
 }
 
@@ -551,10 +682,29 @@ Result<Prediction> predictComputingNetwork(const json& cfg, const std::map<std::
     if (!stored)
         return R::failure(stored.message());
     const std::string config = cfg.value("configuration", std::string());
-    auto d = withParameters(stored.value(), config, parameters);
-    if (!d)
-        return R::failure(d.message());
-    auto model = buildComputingModel(d.value(), config);
+    std::optional<fpcm::Workspace> materials;
+    if (computing::hasMaterialConfiguration(stored.value())) {
+        auto w = fpcm::workspaceOf(project);
+        if (!w)
+            return R::failure("the project's field-programmable materials cannot be read: " + w.message());
+        materials = w.take();
+    }
+    auto pn = parameterizedNetwork(stored.value(), config, parameters, materials ? &*materials : nullptr);
+    if (!pn)
+        return R::failure(pn.message());
+    const ParameterizedNetwork& net = pn.value();
+    const computing::PhysicalComputingDesign* d = &net.design;
+    // A programmed network: its channels from the network its materials resolve (at the first
+    // frequency for a state that depends on it); its transfer through programmedTransfer.
+    computing::PhysicalComputingDesign resolvedDesign;
+    if (net.programmed) {
+        auto resolved = resolveMaterialConfiguration(net.design, *net.materials, f.empty() ? 0.0 : f.front());
+        if (!resolved)
+            return R::failure(resolved.message());
+        resolvedDesign = resolved.value().design;
+        d = &resolvedDesign;
+    }
+    auto model = buildComputingModel(*d, config);
     if (!model)
         return R::failure(model.message());
     const auto& m = model.value();
@@ -567,9 +717,24 @@ Result<Prediction> predictComputingNetwork(const json& cfg, const std::map<std::
     const long i = in - m.inputs.begin(), o = out - m.outputs.begin();
     if (m.inputQuantities[i] == "volume-velocity" || m.outputQuantities[o] == "volume-velocity")
         return R::failure("a volume velocity has no quantity of the experiment framework: compare pressures, forces or motions");
-    auto t = computingTransfer(m, f, job);
-    if (!t)
-        return R::failure(t.message());
+    std::vector<std::complex<double>> H;
+    computing::ComputationRecord record;
+    std::vector<std::string> warnings;
+    if (net.programmed) {
+        auto t = programmedTransfer(net.design, *net.materials, config, m.inputs[i], m.outputs[o], f, {}, job);
+        if (!t)
+            return R::failure(t.message());
+        H = t.value().values;
+        record = t.value().record;
+    } else {
+        auto t = computingTransfer(m, f, job);
+        if (!t)
+            return R::failure(t.message());
+        for (const auto& h : t.value().H)
+            H.push_back(h(o, i));
+        record = t.value().record;
+        warnings = t.value().warnings;
+    }
     Prediction p;
     p.axis = f;
     p.complex = true;
@@ -581,18 +746,24 @@ Result<Prediction> predictComputingNetwork(const json& cfg, const std::map<std::
     p.quantity.quantity = experimentQuantity(m.outputQuantities[o]);
     p.quantity.per = experimentQuantity(m.inputQuantities[i]);
     p.unit = p.quantity.unit();
-    for (const auto& h : t.value().H)
-        p.values.push_back(h(o, i));
-    p.details = {{"design", d.value().identity.id},
+    p.values = H;
+    p.details = {{"design", net.design.identity.id},
                  {"designKey", computing::contentKey(stored.value())},
                  {"configuration", config},
                  {"configurationKey", m.configurationKey},
                  {"input", m.inputs[i]},
                  {"output", m.outputs[o]},
-                 {"record", computing::toJson(t.value().record)},
-                 {"warnings", t.value().warnings},
+                 {"record", computing::toJson(record)},
+                 {"warnings", warnings},
                  {"assumptions", m.record.assumptions},
                  {"omits", m.record.omittedEffects}};
+    if (net.programmed) {
+        json revisions = json::object();
+        for (const auto& mat : net.materials->materials)
+            revisions[mat.id] = mat.revision();
+        p.details["materials"] = {{"programmed", true}, {"revisions", revisions},
+                                  {"note", "computed through the configuration's material state and the project's field-programmable materials"}};
+    }
     return p;
 }
 
@@ -674,7 +845,18 @@ Result<json> computingExperiment(const Project& project, const lab::Workspace& w
     };
     // 1. The network: the design at its linked revision, the model's modes in the configuration.
     const std::string now = currentRevision(project, *link);
-    auto model = buildComputingModel(d, config);
+    // A programmed configuration's modes are those of the network its materials resolve (REQ-CHAT-20261128-172).
+    computing::PhysicalComputingDesign network = d;
+    json materialState = json();
+    if (!dev->programmableElements.empty()) {
+        auto w = fpcm::workspaceOf(project);
+        if (w)
+            if (auto resolved = resolveMaterialConfiguration(d, w.value(), 0.0); resolved && !resolved.value().unresolved.contains(config)) {
+                network = resolved.value().design;
+                materialState = resolved.value().materials.value(config, json());
+            }
+    }
+    auto model = buildComputingModel(network, config);
     json modes = json::array();
     std::vector<double> modeHz;
     if (model)
@@ -737,8 +919,11 @@ Result<json> computingExperiment(const Project& project, const lab::Workspace& w
            {"nodes", dev->network.nodes.size()},
            {"couplings", dev->network.couplings.size()},
            {"modelModes", modes},
-           {"identified", identified}}},
-         "the resonances found in each estimated transfer, matched to the model's modes");
+           {"identified", identified},
+           {"materialState", materialState}}},
+         dev->programmableElements.empty() ? "the resonances found in each estimated transfer, matched to the model's modes"
+                                           : "the resonances found in each estimated transfer, matched to the modes of the network the configuration's material "
+                                             "state programs");
     // 2. Excitation, 3. sensors, 4. sensor calibration: the design's.
     json excitations = json::array();
     for (const auto& e : d.excitations)
@@ -881,6 +1066,169 @@ Result<json> computingExperiment(const Project& project, const lab::Workspace& w
                          m[std::string(computing::toString(l))] = computing::meaningOf(l);
                      return m;
                  }()}};
+}
+
+// --- a calibration applied: new revisions beside the originals (REQ-CHAT-20261128-172) ---------------
+
+Result<json> calibratedComputingRevision(const Project& project, const json& cal, const std::string& suffix, const std::string& date)
+{
+    using R = Result<json>;
+    const json cfgSpec = cal.value("configuration", json::object());
+    auto stored = storedDesign(project, cfgSpec.value("design", std::string()));
+    if (!stored)
+        return R::failure(stored.message());
+    auto normalized = computing::normalizeDesign(stored.value());
+    if (!normalized)
+        return R::failure(normalized.message());
+    computing::PhysicalComputingDesign d = normalized.take();
+    const std::string configId = cfgSpec.value("configuration", std::string());
+    const computing::Configuration* cfg = d.configuration(configId);
+    if (!cfg)
+        return R::failure("the design has no configuration '" + configId + "'");
+    const computing::PhysicalComputingDevice* dev = d.device(cfg->device);
+    const std::string how = "the laboratory calibration " + cal.value("id", std::string()) + " to " + cal.value("datasets", json::array()).dump() + " (" +
+                            cal.value("method", std::string()) + ")";
+    std::map<std::string, std::pair<double, double>> network;                            // "<element>.<parameter>" -> estimate, standard error
+    std::map<std::string, std::map<std::string, std::pair<double, double>>> materials;  // material -> name -> estimate, standard error
+    for (const json& p : cal.value("result", json::object()).value("parameters", json::array())) {
+        const std::string id = p.value("id", std::string());
+        const std::pair<double, double> v = {p.value("estimate", 0.0), p.value("standardError", 0.0)};
+        if (id.rfind("material:", 0) == 0) {
+            const std::string rest = id.substr(9);
+            const auto dot = rest.rfind('.');
+            if (dot == std::string::npos)
+                return R::failure("'" + id + "' is not material:<material>.<name>");
+            materials[rest.substr(0, dot)][rest.substr(dot + 1)] = v;
+        } else {
+            network[id] = v;
+        }
+    }
+    if (network.empty() && materials.empty())
+        return R::failure("the calibration estimated no parameter");
+    std::map<std::string, double> values;
+    for (const auto& [k, v] : network)
+        values[k] = v.first;
+    // The calibrated configuration: the measured one's values with the estimates (withParameters
+    // refuses a parameter a material state determines).
+    auto withEstimates = withParameters(d, configId, values);
+    if (!withEstimates)
+        return R::failure(withEstimates.message());
+    computing::Configuration calibrated = *withEstimates.value().configuration(configId);
+    calibrated.identity = computing::Identity{};
+    calibrated.identity.id = configId + "-" + suffix;
+    calibrated.identity.revision = 1;
+    calibrated.name = (cfg->name.empty() ? configId : cfg->name) + " (calibrated " + date + ")";
+    calibrated.description = "calibrated by " + how + "; the configuration " + configId + " is unchanged";
+    calibrated.provenance.origin = "derived";
+    calibrated.provenance.author = "laboratory";
+    calibrated.provenance.created = date;
+    calibrated.provenance.derivedFrom = {computing::configurationKey(d, *cfg)};
+    calibrated.provenance.note = how;
+    json out = {{"configuration", calibrated.identity.id}, {"from", configId}, {"materials", nullptr}, {"materialCopies", json::object()},
+                {"regions", json::object()}, {"device", cfg->device}};
+    if (!materials.empty()) {
+        if (dev->programmableElements.empty())
+            return R::failure("material parameters were estimated for a device without programmable elements");
+        auto ws = fpcm::workspaceOf(project);
+        if (!ws)
+            return R::failure("the project's field-programmable materials cannot be read: " + ws.message());
+        fpcm::Workspace w = ws.take();
+        std::map<std::string, std::string> materialCopy, regionCopy;
+        for (const auto& [id, fitted] : materials) {
+            const fpcm::FieldResponsiveMaterial* original = w.material(id);
+            if (!original)
+                return R::failure("the project has no field-programmable material '" + id + "'");
+            fpcm::FieldResponsiveMaterial copy = *original;
+            copy.id = id + "-" + suffix;
+            copy.name = (original->name.empty() ? id : original->name) + " (calibrated " + date + ")";
+            copy.note = "calibrated copy of " + id + " by " + how + "; the original material is unchanged";
+            for (const auto& [name, v] : fitted) {
+                matter::SourcedValue sv;
+                sv.value = v.first;
+                sv.unit = name == "youngsModulus" ? "Pa" : name == "d31" ? "C/N" : "1";
+                sv.provenance = "fitted";
+                sv.source = "fitted by " + how;
+                sv.uncertainty = v.second;
+                copy.parameters[name] = sv;
+            }
+            if (w.material(copy.id))
+                return R::failure("the material '" + copy.id + "' exists already");
+            w.materials.push_back(copy);
+            materialCopy[id] = copy.id;
+            out["materialCopies"][id] = {{"id", copy.id}, {"revision", copy.revision()}};
+        }
+        // A region of each calibrated material for every region the device's elements are made of.
+        computing::PhysicalComputingDevice device = *dev;
+        device.identity = computing::Identity{};
+        device.identity.id = dev->identity.id + "-" + suffix;
+        device.identity.revision = 1;
+        device.name = (dev->name.empty() ? dev->identity.id : dev->name) + " (calibrated " + date + ")";
+        device.provenance.origin = "derived";
+        device.provenance.created = date;
+        device.provenance.derivedFrom = {computing::contentKey(*dev)};
+        device.provenance.note = how;
+        for (auto& e : device.programmableElements) {
+            const fpcm::ProgrammableRegion* region = w.region(e.region);
+            if (!region)
+                return R::failure("the region '" + e.region + "' is not defined");
+            if (!regionCopy.count(e.region)) {
+                fpcm::ProgrammableRegion r = *region;
+                r.id = e.region + "-" + suffix;
+                r.name = (region->name.empty() ? e.region : region->name) + " (calibrated " + date + ")";
+                if (materialCopy.count(region->material))
+                    r.material = materialCopy.at(region->material);
+                for (auto& el : r.electrodes)
+                    el.region = r.id;
+                if (w.region(r.id))
+                    return R::failure("the region '" + r.id + "' exists already");
+                w.regions.push_back(r);
+                regionCopy[e.region] = r.id;
+                out["regions"][e.region] = r.id;
+            }
+            const std::string newRegion = regionCopy.at(e.region);
+            e.region = newRegion;
+            e.materialRevision = w.material(w.region(newRegion)->material)->revision();
+        }
+        for (auto& s : calibrated.materialStates) {
+            if (!regionCopy.count(s.region))
+                continue;
+            s.region = regionCopy.at(s.region);
+            s.materialRevision = w.material(w.region(s.region)->material)->revision();
+            if (!s.snapshot.empty())
+                return R::failure("the configuration's material state is a snapshot of region " + s.region + ": a calibrated copy takes controls or shunts");
+        }
+        calibrated.device = device.identity.id;
+        if (d.device(device.identity.id))
+            return R::failure("the design has a device '" + device.identity.id + "' already");
+        d.devices.push_back(device);
+        out["device"] = device.identity.id;
+        if (Status v = w.validate(); !v)
+            return R::failure("the calibrated materials are not valid: " + v.message());
+        out["materials"] = w.toJson();
+        out["workspace"] = true;
+        // The checks of the revised design against the materials it will be stored with.
+        d.configurations.push_back(calibrated);
+        const std::string previous = computing::contentKey(stored.value());
+        d.identity.revision = stored.value().identity.revision + 1;
+        d.identity.parentKey = previous;
+        if (const auto issues = computing::validateDesign(d); !issues.empty())
+            return R::failure("the calibrated revision is not valid: " + issues.front().path + ": " + issues.front().message);
+        const auto report = computing::checkMaterialReferences(d, w);
+        if (!report.ok())
+            return R::failure("the calibrated revision's materials are not valid: " + report.issues.front().path + ": " + report.issues.front().message);
+        out["design"] = computing::toJson(d);
+        return out;
+    }
+    if (d.configuration(calibrated.identity.id))
+        return R::failure("the design has a configuration '" + calibrated.identity.id + "' already");
+    d.configurations.push_back(calibrated);
+    const std::string previous = computing::contentKey(stored.value());
+    d.identity.revision = stored.value().identity.revision + 1;
+    d.identity.parentKey = previous;
+    if (const auto issues = computing::validateDesign(d); !issues.empty())
+        return R::failure("the calibrated revision is not valid: " + issues.front().path + ": " + issues.front().message);
+    out["design"] = computing::toJson(d);
+    return out;
 }
 
 }  // namespace resonant::coupling

@@ -27,6 +27,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
 | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | `examples/adaptive/ars-1.resonant` | 22 | 8 |
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
+| T. The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | available | acoustic | `examples/computing/programmable-cavities.resonant` | 34 | 8 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
 | J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 79 | 8.0 |
@@ -174,6 +175,20 @@ interpretation. Details and limitations: `docs/computing/DEMO_R.md`.
 - **Calculated:** The encoding, the lumped network's response, the FDTD field of the network's geometry, the readout's measurement and the decoding, the digital references, the RAPN-1 study.
 - **Assumptions:** Lumped acoustics for the computation; linear inviscid full-wave acoustics, staircased walls, for the field; modelled microphones; illustrative dimensions.
 - **Measured in a run:** nothing is measured; RAPN-1 has not been built. Without a CUDA device the full-wave runs are the recorded runs of the same configurations, labelled so.
+
+## T. The Programmable Physical Computer
+
+A material state programs what an acoustic network computes: an open Helmholtz resonator and a
+closed cavity joined by a rigid piston whose suspension is two shunted piezoelectric strips. The
+task, the network, the encoded input, the excitation, each strip's material state and constitutive
+response, the network's transfer, the band-pass filter against its digital reference, test tones
+read from the closed cavity's pressure, a change of the strips' shunts that moves the band, three
+material states compared, and the benchmark. Details and limitations: `docs/computing/DEMO_T.md`.
+
+- **Problem:** Can an electrically controlled material state change the operation an acoustic network performs?
+- **Calculated:** The encoding, the material state and constitutive response of each strip, the suspension's stiffness, the network's transfer, the filter and its signal test, the digital reference, the benchmark and the integrity checks.
+- **Assumptions:** Lumped acoustics, a rigid piston, quasi-static strips, the PZT-5A handbook constants with an illustrative spread, modelled microphones; illustrative dimensions.
+- **Measured in a run:** nothing is measured; the network has not been built. It is not PAPN-1 (REQ-CHAT-20261128-171), a separate design that does not exist yet.
 
 ## Q. Matter That Reconfigures
 

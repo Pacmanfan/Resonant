@@ -1,0 +1,51 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-t-programmable-physical-computer",
+ "name": "T. The Programmable Physical Computer",
+ "description": "A material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips' shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state.",
+ "audience": "acousticians, materials engineers, wave-computing researchers",
+ "domain": "acoustic",
+ "status": "available",
+ "project": "examples/computing/programmable-cavities.resonant",
+ "workspace": "computing",
+ "requires": [],
+ "data": [],
+ "sequence": "demos/sequences/demo-t-programmable-physical-computer.json",
+ "expected": [
+  "the material state, constitutive response and suspension stiffness of each strip, open and short-circuited",
+  "the narrow band the piston passes into the closed cavity, and the realized filter against the requested band-pass",
+  "test tones read from the closed cavity's pressure against the phasor prediction and the digital band-pass",
+  "the band moving down when the strips are short-circuited, and its error against the requested band",
+  "the comparison of three material states and the benchmark with tolerances, energy and integrity written to the run folder"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-t-programmable-physical-computer.md",
+ "durationMinutes": 8,
+ "completion": [
+  "every step done",
+  "the comparison and the benchmark written to the run folder"
+ ],
+ "limitations": [
+  "the two-cavity network is a design with illustrative dimensions: it has not been built, and nothing is measured; the microphones are models",
+  "PAPN-1, the reference application of programmable computing (REQ-CHAT-20261128-171), is not part of this demonstration: it is a separate design that does not exist yet",
+  "the lumped acoustic network omits the cavities' own modes; the piston is rigid and its suspension quasi-static strips",
+  "no full-wave layout of a piston path exists, so the wave field is not shown; propagation is the lumped network's transfer",
+  "the strips are shunt-controlled: a passive shunt applies no field, so no control field is solved"
+ ],
+ "remaining": [
+  "PAPN-1 and its operations",
+  "a measurement of a built network"
+ ],
+ "story": {
+  "problem": "Can an electrically controlled material state change the operation an acoustic network performs?",
+  "configure": "Two cavities joined by a piston on two shunted piezoelectric strips, kept with the project's field-programmable materials; open, mixed and short-circuited shunts.",
+  "calculate": "The encoding, the material state and constitutive response of each strip, the suspension's stiffness, the network's transfer, the filter and its signal test, the digital reference, the benchmark and the integrity checks.",
+  "meaning": "The open circuit stiffens the piezoelectric layer; the piston's resonance, and with it the band, moves with the material state.",
+  "inspect": "Material state, constitutive response and stiffness per strip, the transfer and its band, test tones against the digital band-pass, the error, three states compared.",
+  "value": "A material state programming a physical operation, with its accuracy, its uncertainty and its energy inside a stated boundary.",
+  "assumptions": "Lumped acoustics, a rigid piston, quasi-static strips, the PZT-5A handbook constants with an illustrative spread, modelled microphones; simulated, not measured."
+ }
+}

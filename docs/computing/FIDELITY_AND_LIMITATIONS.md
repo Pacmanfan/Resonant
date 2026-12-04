@@ -54,6 +54,46 @@ The lumped network and the full-wave model of the same geometry are compared at 
 against the lumped network of the grid's own neck sections and cavity volumes (which separates
 the staircase from the lumped physics); two cell sizes give the grid uncertainty.
 
+## Operations by kind of computation (Prompt 37, section 23; REQ-CHAT-20261128-172)
+
+| Operation | Physically modelled | Experimentally validated | Reduced-order | Digitally computed | Hybrid |
+|---|---|---|---|---|---|
+| weighted combination, cancellation, interference | yes: lumped networks, free field, FDTD check | no | lumped networks (free field: frequency-domain spatial) | the reference sum w_i v_i | - |
+| frequency-selective filter, band separation | yes: lumped mechanical and Helmholtz networks, programmed networks | no | yes | the second-order band-pass reference | - |
+| linear transform, phase shift, delay | yes | no | yes | the matrix applied numerically; the stated phase or delay | - |
+| convolution | yes: the network's impulse response | no | yes | the digital convolution with the network's kernel | - |
+| correlation | no physical correlator | no | - | - | yes: digital correlation of physical outputs |
+| feature extraction | yes: the response's peaks and decays | no | yes | the model's eigenvalues as reference | - |
+| threshold, hysteretic memory | yes: polynomial-spring networks | no | yes | the digital threshold and memory | - |
+| material-state encoding | yes: the material stage | no | yes (material points) | the decoder inverts the stated law | - |
+| programmed operations (any of the above on a programmed device) | yes: through the material state | no | yes (material points, quasi-static strips) | as the operation | - |
+
+No operation is experimentally validated: no measurement of a built network exists. Synthetic
+acquisitions exercise the laboratory's methods and say so.
+
+## The status of Prompt 37's completion criteria
+
+| Criterion (section 25) | Status |
+|---|---|
+| a reusable physical computing architecture | met (Prompt 36 and the material layer) |
+| encoding and decoding explicit and testable | met (including material-state encoding) |
+| physical operations reuse existing simulation | met |
+| resonator networks designed and evaluated as processing systems | met (lumped networks, the piston path) |
+| field-programmable states alter supported behaviour | met (shunted strips: `examples/computing/programmable-*.resonant`, Demo T) |
+| at least three operations demonstrated in PAPN-1 | not met: PAPN-1 is REQ-CHAT-20261128-171 and does not exist |
+| at least one material-state-dependent operation | met (Demo T's filter) |
+| two physical configurations compared | met |
+| digital references available, quantitatively compared | met |
+| measurement noise and uncertainty represented | met (readouts, benchmarks, round trips) |
+| energy and performance inside explicit boundaries | met (benchmarks) |
+| Physical Computing Studio functional | met (REQ-CHAT-20261128-170) |
+| Experimental Laboratory integration | met for programmed networks (synthetic and imported data; no hardware) |
+| automation and MCP documented and tested | the API and Python: met; MCP: every request kind through `run_physical_computing`, the Studio's three methods not yet MCP tools |
+| Demo T runs unattended with its manifest | met, on a two-cavity network, not on PAPN-1 |
+| field-programmable computation and adaptation, nonlinear programmable processing | not met: REQ-CHAT-20261128-166 and -169 |
+
+The milestone is therefore not complete; nothing above marks an unsupported operation complete.
+
 ## What is not claimed
 
 - A computed transfer function or output is labelled computed and never presented as a measured

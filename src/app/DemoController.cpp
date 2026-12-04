@@ -32,10 +32,12 @@
 #include "WorkflowsDialog.h"
 #include "MainWindow.h"
 #include "VisualizationWorkspace.h"
+#include "visualization/Exploration.h"
 #include "MechanicsController.h"
 #include "MechanicsPanel.h"
 #include "AnnotationOverlay.h"
 #include "CameraDirector.h"
+#include "LayerAnimator.h"
 #include "TransitionOverlay.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
@@ -306,6 +308,8 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             window_.bellPresentation().cancel();
             window_.pendulumPresentation().cancel();
             camera_->stop();
+            if (layers_)
+                layers_->stop();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         if (wait_ == Wait::Condition) {
@@ -513,6 +517,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     visualization_ = json::array();
     datasets_ = json::array();
     shotEnds_.clear();
+    spotlightSaved_.clear();
     resultsBefore_.clear();
     for (const SolverUse& use : solverUses(window_))
         resultsBefore_.insert(use.result);
@@ -530,6 +535,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             window_.pendulumPresentation().setFrameLocked(true);
             camera_->setFrameLocked(true);
             transition_->setFrameLocked(true);
+            layerAnimator().setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -777,6 +783,8 @@ void DemoController::restoreSafeState()
     window_.pendulumPresentation().cancel();
     camera_->stop();
     transition_->stop();
+    if (layers_)
+        layers_->stop();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -1045,6 +1053,12 @@ void DemoController::runStep()
             finishStep(false, error);
         return;
     } else if (a == "layers") {
+        if (isChoreography(str(p, "op"))) {
+            // The visualization choreography (RES-DEMO-026): it ends the step when it has played.
+            if (!beginLayers(p, step, error))
+                finishStep(false, error);
+            return;
+        }
         status = window_.visualization().demoAction(p, result, window_);
     }
     finishStep(status.ok(), status.ok() ? QString() : qs(status.message()), result);
@@ -1305,6 +1319,8 @@ void DemoController::concludeRun()
     window_.pendulumPresentation().setFrameLocked(false);
     camera_->setFrameLocked(false);
     transition_->setFrameLocked(false);
+    if (layers_)
+        layers_->setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1463,6 +1479,9 @@ void DemoController::stop()
         window_.bellPresentation().cancel();
         window_.pendulumPresentation().cancel();
         camera_->stop();
+        transition_->stop();
+        if (layers_)
+            layers_->stop();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -1987,6 +2006,253 @@ bool DemoController::beginCamera(const json& p, const DemoStep& step, QString& e
     return true;
 }
 
+// --- the visualization choreography (RES-DEMO-026, ADR-000307) ----------------------------------------
+
+LayerAnimator& DemoController::layerAnimator()
+{
+    if (!layers_) {
+        layers_ = new LayerAnimator(window_.visualization(), this);
+        layers_->setFrameLocked(running_ && frameClocked());
+    }
+    return *layers_;
+}
+
+bool DemoController::beginLayers(const json& p, const DemoStep& step, QString& error)
+{
+    namespace vis = resonant::visualization;
+    VisualizationWorkspace& workspace = window_.visualization();
+    const std::string op = str(p, "op");
+    const double seconds = p.value("seconds", 0.0);
+    const Easing easing = easingFromName(p.value("easing", std::string("smooth"))).value_or(Easing::Smooth);
+    json result = {{"op", op}};
+    // Plays transitions and ends the step when they have played (at once when they take no time).
+    const auto play = [&](std::vector<LayerTween> tweens) {
+        json described = json::array();
+        for (const LayerTween& t : tweens)
+            described.push_back(t.describe());
+        result["transitions"] = described;
+        LayerAnimator& animator = layerAnimator();
+        if (!(seconds > 0.0)) {
+            animator.play(std::move(tweens));
+            if (!animator.problem().isEmpty()) {
+                error = animator.problem();
+                return false;
+            }
+            finishStep(true, QString(), result);
+            return true;
+        }
+        wait_ = Wait::Animation;
+        timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+        connections_.append(connect(&animator, &LayerAnimator::finished, this, [this, result] {
+            QTimer::singleShot(0, this, [this, result] {
+                if (!running_ || wait_ != Wait::Animation)
+                    return;
+                wait_ = Wait::None;
+                const QString problem = layers_ ? layers_->problem() : QString();
+                finishStep(problem.isEmpty(), problem, result);
+            });
+        }));
+        animator.play(std::move(tweens));
+        publishState();
+        return true;
+    };
+    if (op == "animate") {
+        const vis::Layer* layer = workspace.stack().find(str(p, "layer"));
+        if (!layer) {
+            error = QStringLiteral("the visualization has no layer '%1'").arg(qs(str(p, "layer")));
+            return false;
+        }
+        json merged = vis::toJson(*layer);
+        const json set = p.value("set", json::object());  // named: items() of a temporary would dangle
+        for (const auto& [key, value] : set.items()) {
+            if (value.is_object() && merged.contains(key) && merged[key].is_object())
+                merged[key].update(value);  // a nested setting (the scale) keeps what it does not name
+            else
+                merged[key] = value;
+        }
+        auto target = vis::layerFromJson(merged);
+        if (!target) {
+            error = qs(target.message());
+            return false;
+        }
+        if (Status s = workspace.stack().check(target.value(), workspace.registry()); !s) {
+            error = qs(s.message());
+            return false;
+        }
+        auto tween = planLayerTween(*layer, target.value(), seconds, easing);
+        if (!tween) {
+            error = qs(tween.message());
+            return false;
+        }
+        return play({tween.take()});
+    }
+    if (op == "spotlight") {
+        std::vector<LayerTween> tweens;
+        if (p.value("off", false)) {
+            // Back to what the spotlight dimmed: each layer that is still there, as it was.
+            if (spotlightSaved_.empty()) {
+                error = QStringLiteral("no spotlight is on");
+                return false;
+            }
+            for (const vis::Layer& saved : spotlightSaved_)
+                if (const vis::Layer* now = workspace.stack().find(saved.id))
+                    if (auto t = planLayerTween(*now, saved, seconds, easing))
+                        tweens.push_back(t.take());
+            result["restored"] = static_cast<int>(tweens.size());
+            spotlightSaved_.clear();
+            return play(std::move(tweens));
+        }
+        const std::vector<std::string> keep = p.value("layers", std::vector<std::string>{});
+        auto targets = spotlightTargets(workspace.stack().layers(), keep, p.value("dim", 0.15));
+        if (!targets) {
+            error = qs(targets.message());
+            return false;
+        }
+        if (spotlightSaved_.empty())
+            spotlightSaved_ = workspace.stack().layers();  // what the first spotlight found, restored when it is switched off
+        const auto& layers = workspace.stack().layers();
+        for (size_t k = 0; k < layers.size(); ++k)
+            if (vis::toJson(layers[k]) != vis::toJson(targets.value()[k]))
+                if (auto t = planLayerTween(layers[k], targets.value()[k], seconds, easing))
+                    tweens.push_back(t.take());
+        result["kept"] = keep;
+        result["dimmed"] = static_cast<int>(tweens.size());
+        return play(std::move(tweens));
+    }
+    if (op == "sync") {
+        // One simulation time for every view, checked: each visible layer's frame and data source.
+        const double time = p.value("time", 0.0);
+        workspace.setTime(time);
+        const SyncReport report = synchronize(workspace.stack(), workspace.registry(), time, str(p, "source"), p.value("allShared", false));
+        result["sync"] = report.toJson();
+        json readouts = json::array();
+        const json points = p.value("readouts", json::array());
+        for (const json& at : points) {
+            const vis::Probe probed = workspace.probe(Vec3(at[0].get<double>(), at[1].get<double>(), at[2].get<double>()));
+            json readings = json::array();
+            for (const vis::ProbeReading& r : probed.readings)
+            {
+                json values = json::array();
+                for (std::size_t i = 0; i < r.values.size(); ++i)
+                    values.push_back({{"label", i < r.labels.size() ? r.labels[i] : std::string()}, {"re", r.values[i].real()}, {"im", r.values[i].imag()}});
+                readings.push_back({{"dataset", r.dataset}, {"quantity", r.quantity}, {"unit", r.unit}, {"source", r.source}, {"valid", r.valid},
+                                    {"time", r.time}, {"values", values}});
+            }
+            readouts.push_back({{"at", at}, {"readings", readings}});
+        }
+        if (!points.empty())
+            result["readouts"] = readouts;
+        std::string problems;
+        for (const std::string& problem : report.problems)
+            problems += (problems.empty() ? "" : "; ") + problem;
+        finishStep(report.ok(), report.ok() ? QString() : QStringLiteral("the views do not agree: %1").arg(qs(problems)), result);
+        return true;
+    }
+    if (op == "compare") {
+        // From one saved state to another: the first state's picture taken, the second shown, and the
+        // picture (never the data) carried from one to the other with their names.
+        const std::string from = str(p, "from"), to = str(p, "to");
+        if (!workspace.state(from) || !workspace.state(to)) {
+            error = QStringLiteral("the visualization has no saved state '%1'").arg(qs(workspace.state(from) ? to : from));
+            return false;
+        }
+        if (Status s = workspace.restoreState(from); !s) {
+            error = qs(s.message());
+            return false;
+        }
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+        const QImage before = window_.grab().toImage();
+        if (Status s = workspace.restoreState(to); !s) {
+            error = qs(s.message());
+            return false;
+        }
+        const std::string mode = p.value("mode", std::string("dissolve"));
+        QStringList labels;
+        const json names = p.value("labels", json::array());
+        for (const json& n : names)
+            labels.append(qs(n.get<std::string>()));
+        result.update({{"from", from}, {"to", to}, {"mode", mode}, {"seconds", seconds}});
+        if (mode == "cut" || !(seconds > 0.0)) {
+            finishStep(true, QString(), result);
+            return true;
+        }
+        wait_ = Wait::Animation;
+        timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+        connections_.append(connect(transition_, &TransitionOverlay::finished, this, [this, result] {
+            QTimer::singleShot(0, this, [this, result] {
+                if (!running_ || wait_ != Wait::Animation)
+                    return;
+                wait_ = Wait::None;
+                finishStep(true, QString(), result);
+            });
+        }));
+        transition_->start(before, qs(mode), seconds, easing, QColor(Qt::black), labels);
+        publishState();
+        return true;
+    }
+    // ensemble: a coordinated combination of layers, added together or not at all
+    std::vector<vis::Layer> layers;
+    const json specs = p.value("layers", json::array());
+    for (const json& spec : specs) {
+        auto layer = vis::layerFromJson(spec);
+        if (!layer) {
+            error = qs(layer.message());
+            return false;
+        }
+        if (Status s = workspace.stack().check(layer.value(), workspace.registry()); !s) {
+            error = QStringLiteral("the ensemble's layer '%1': %2").arg(qs(layer.value().id), qs(s.message()));
+            return false;
+        }
+        layers.push_back(layer.take());
+    }
+    if (p.value("replace", false))
+        workspace.clearLayers();
+    json added = json::array(), techniques = json::array();
+    for (vis::Layer& layer : layers) {
+        const std::string technique(vis::toString(layer.technique));
+        auto id = workspace.addLayer(std::move(layer));
+        if (!id) {
+            // Not all of it: none of it.
+            for (const json& done : added)
+                (void)workspace.removeLayer(done.get<std::string>());
+            error = qs(id.message());
+            return false;
+        }
+        added.push_back(id.value());
+        techniques.push_back(technique);
+    }
+    result["layers"] = added;
+    result["techniques"] = techniques;
+    finishStep(true, QString(), result);
+    return true;
+}
+
+void DemoController::showLayersAgain(const json& p)
+{
+    namespace vis = resonant::visualization;
+    VisualizationWorkspace& workspace = window_.visualization();
+    const std::string op = str(p, "op");
+    if (op == "sync")
+        workspace.setTime(p.value("time", 0.0));
+    else if (op == "compare")
+        (void)workspace.restoreState(str(p, "to"));
+    else if (op == "animate") {
+        if (const vis::Layer* layer = workspace.stack().find(str(p, "layer"))) {
+            json merged = vis::toJson(*layer);
+            const json set = p.value("set", json::object());
+            for (const auto& [key, value] : set.items()) {
+                if (value.is_object() && merged.contains(key) && merged[key].is_object())
+                    merged[key].update(value);
+                else
+                    merged[key] = value;
+            }
+            if (auto target = vis::layerFromJson(merged))
+                (void)workspace.updateLayer(target.value());
+        }
+    }
+    // A spotlight and an ensemble changed the stack when they ran; shown again, the stack is as it is.
+}
+
 Status DemoController::doVisualization(const json& p)
 {
     const std::string domain = str(p, "domain", "acoustics");
@@ -2290,7 +2556,8 @@ void DemoController::frameTick()
     }
     BellPresentationController& bell = window_.bellPresentation();
     PendulumPresentationController& pendulum = window_.pendulumPresentation();
-    const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active())) ||
+    const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active() ||
+                                                        (layers_ && layers_->active()))) ||
                          transition_->active();
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
@@ -2310,6 +2577,8 @@ void DemoController::frameTick()
         camera_->advance(frame);
     if (transition_->active())
         transition_->advance(frame);
+    if (playing && layers_ && layers_->active())
+        layers_->advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
@@ -2438,6 +2707,8 @@ int DemoController::estimateFrames() const
         if (s.action == "camera")
             step = std::max(step, clock.framesFor(plannedSeconds(s.params) / camera_->timeScale()));
         step = std::max(step, clock.framesFor(leastSeconds(k)));
+        if (s.action == "layers" && isChoreography(str(s.params, "op")) && s.params.contains("seconds") && s.params["seconds"].is_number())
+            step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / (layers_ ? layers_->timeScale() : 1.0)));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
         frames += step;
@@ -4495,8 +4766,12 @@ void DemoController::replayStep()
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
     else if (a == "layers") {
-        json shown;
-        status = window_.visualization().demoAction(step.params, shown, window_);
+        if (isChoreography(str(step.params, "op")))
+            showLayersAgain(step.params);
+        else {
+            json shown;
+            status = window_.visualization().demoAction(step.params, shown, window_);
+        }
     } else if (a == "bell" && str(step.params, "op") == "show") {
         json shown;
         bool waits = false;

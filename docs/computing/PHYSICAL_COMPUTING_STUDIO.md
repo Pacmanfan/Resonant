@@ -139,5 +139,6 @@ JSON** writes the result with this provenance; **Export CSV** writes its views' 
   plotted by index, not mapped in the 3D view; a material-state transition is shown as the response
   envelope through the stiffness change, not animated.
 - Experimental sensors are the readout's sensor models; acquisition hardware is reached through the
-  laboratory, and without hardware a synthetic acquisition stands in, labelled synthetic. The
-  laboratory model of a programmed network is REQ-CHAT-20261128-172's.
+  laboratory, and without hardware a synthetic acquisition stands in, labelled synthetic. A
+  programmed network is measured, calibrated (into new revisions) and validated there
+  (`EXPERIMENTAL_VALIDATION.md`, REQ-CHAT-20261128-172).

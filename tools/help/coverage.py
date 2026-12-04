@@ -70,7 +70,7 @@ FEATURES = [
     ("Adaptive resonant systems", "concepts.adaptive-systems", ["adaptive/ars-1.resonant", "mechanics/i-resonant-pendulum.resonant"],
      ["demo-p-adaptive-resonator", "demo-n-resonant-pendulum"],
      "resonant_api (AdaptiveSystemsService)"),
-    ("Physical computing", "concepts.physical-computing", ["computing/rapn-1.resonant"], ["demo-r-computing-with-waves"], "resonant_api (PhysicalComputingService)"),
+    ("Physical computing", "concepts.physical-computing", ["computing/rapn-1.resonant", "computing/programmable-resonator.resonant", "computing/programmable-cavities.resonant"], ["demo-r-computing-with-waves", "demo-t-programmable-physical-computer"], "resonant_api (PhysicalComputingService)"),
     ("Programmable structures", "concepts.programmable-structures", ["programmable/waveguide-router.resonant", "programmable/pws-1.resonant"],
      ["demo-q-matter-that-reconfigures"], "resonant_api (ProgrammableStructureService)"),
     ("Distributed physical systems", "concepts.distributed-systems", ["distributed/cooperative-focusing.resonant"], [],

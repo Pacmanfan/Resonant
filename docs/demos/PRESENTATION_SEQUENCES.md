@@ -128,8 +128,8 @@ step with the reason.
 - An annotation is drawn over the window. In the world it follows the
   camera's projection, but it is not hidden behind geometry (no depth test).
 - Parametric transitions (a layer's opacity, threshold or density changing
-  over time) are visualization choreography (step 6,
-  REQ-CHAT-20261128-038).
+  over time) are the visualization choreography's `animate` and `spotlight`
+  (RES-DEMO-026, `VISUALIZATION_CHOREOGRAPHY.md`).
 - The editor changes timing, pacing, order, transitions and annotation
   times. Steps and annotation content are written in the sequence file (or,
   later, in the authoring editor of step 12).

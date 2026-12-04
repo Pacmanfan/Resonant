@@ -303,7 +303,46 @@ std::vector<AdaptiveView> computingViews(const json& r)
         }
         return views;
     }
-    const std::string kind = r.contains("operation") ? r["operation"].value("kind", std::string()) : std::string();
+    // A comparison of configurations (its "operation" is the operation's id): each configuration's headline and its
+    // precision metric against the tolerance (REQ-CHAT-20261128-172).
+    if (r.contains("configurations") && r["configurations"].is_array() && r.contains("operation") && r["operation"].is_string()) {
+        AdaptiveView h{"configurations", "One operation on each configuration", "configuration", "#", "headline", "", {}, {}, {}, false,
+                       "each configuration's headline result of " + r.value("operation", std::string()) + " (for a filter, its peak frequency in Hz), "
+                       "each from a complete run; a configuration that did not run is left out and its reason is in the result"};
+        AdaptiveView m{"precision", "The precision metric against the tolerance", "configuration", "#", "metric", "", {}, {}, {}, false,
+                       "each configuration's precision metric (points) against the operation's tolerance (dashed): below it, the configuration "
+                       "realizes the operation"};
+        ViewCurve headline{"headline", {}, {}, "points"}, metric{"metric", {}, {}, "points"}, tolerance{"tolerance", {}, {}, "dashed"};
+        double k = 0.0;
+        for (const json& row : r["configurations"]) {
+            k += 1.0;
+            if (!row.value("ran", false))
+                continue;
+            headline.x.push_back(k);
+            headline.y.push_back(row.value("headline", 0.0));
+            h.markers.push_back(k);
+            h.markerLabels.push_back(row.value("configuration", std::string()));
+            const json mt = row.value("metric", json::object());
+            if (mt.contains("value") && mt.contains("tolerance")) {
+                metric.x.push_back(k);
+                metric.y.push_back(mt["value"].get<double>());
+                tolerance.x.push_back(k);
+                tolerance.y.push_back(mt["tolerance"].get<double>());
+            }
+        }
+        h.curves = {headline};
+        views.push_back(h);
+        if (!metric.x.empty()) {
+            m.curves = {metric, tolerance};
+            m.markers = h.markers;
+            m.markerLabels = h.markerLabels;
+            views.push_back(m);
+        }
+        if (r.contains("materialStates") && r["materialStates"].is_object())
+            materialViews(r["materialStates"], views);
+        return views;
+    }
+    const std::string kind = r.contains("operation") && r["operation"].is_object() ? r["operation"].value("kind", std::string()) : std::string();
     if (kind == "weighted-combination" || kind == "interference-combination" || kind == "cancellation") {
         const double f = r["operation"]["parameters"].contains("frequency") ? r["operation"]["parameters"]["frequency"].value("value", 0.0) : 0.0;
         const double freq = f > 0.0 ? f : 1.0;
@@ -393,6 +432,31 @@ std::vector<AdaptiveView> computingViews(const json& r)
             views.push_back(mag);
             views.push_back(ph);
             views.push_back(err);
+            // The signal test (REQ-CHAT-20261128-172): test tones sent through the network in time, each read from the
+            // output record past the settling, against the phasor prediction and the digital band-pass reference.
+            if (r.contains("signalTest") && !r["signalTest"].value("outputs", json::array()).empty()) {
+                const json& st = r["signalTest"];
+                const json& first = st["outputs"][0];
+                AdaptiveView tones{"tones", "Test tones measured at the output", "frequency", "Hz", "tone amplitude (per unit input)", "",
+                                   {}, {}, {}, false,
+                                   "tones of amplitude 1 at the input integrated through the network in time and read from the output record (" +
+                                       first.value("channel", std::string()) + ") past the settling, the phasor prediction of the same model, "
+                                       "and the second-order band-pass of the requested centre and bandwidth scaled to the peak (the digital reference)"};
+                ViewCurve measured{"measured in time (network)", {}, {}, "points"}, predicted{"phasor prediction", {}, {}, "points"},
+                    digital{"digital band-pass reference", {}, {}, "points"};
+                for (const json& t : first.value("tones", json::array())) {
+                    const double fx = t.value("toneHz", 0.0);
+                    measured.x.push_back(fx);
+                    measured.y.push_back(std::abs(cx(t["measured"])));
+                    predicted.x.push_back(fx);
+                    predicted.y.push_back(std::abs(cx(t["harmonicPrediction"])));
+                    const std::complex<double> jfb(0.0, fx * b);
+                    digital.x.push_back(fx);
+                    digital.y.push_back(peak * std::abs(jfb / (std::complex<double>(f0 * f0 - fx * fx, 0.0) + jfb)));
+                }
+                tones.curves = {measured, predicted, digital};
+                views.push_back(tones);
+            }
         } else {
             views.push_back(mag);
             views.push_back(ph);
@@ -493,12 +557,12 @@ json computingPipeline(const json& r, const std::vector<AdaptiveView>& views)
     }
     stages.push_back({{"stage", "field"}, {"meaning", "the physical wave field the backend computed (interferenceField for a free field)"}, {"views", ids({"output"})}});
     stages.push_back({{"stage", "network"}, {"meaning", "the network's state: its transfer, its states, its change of configuration"},
-                      {"views", ids({"transfer", "phase", "states", "transition", "loop"})}});
-    stages.push_back({{"stage", "measured"}, {"meaning", "the output channel as read"}, {"views", ids({"output", "convolution"})}});
+                      {"views", ids({"transfer", "phase", "states", "transition", "loop", "configurations"})}});
+    stages.push_back({{"stage", "measured"}, {"meaning", "the output channel as read"}, {"views", ids({"output", "convolution", "tones"})}});
     stages.push_back({{"stage", "decoded"}, {"meaning", "the result decoded from the output"}, {"views", ids({"decoded", "states", "decoded-values", "round-trip"})}});
     stages.push_back({{"stage", "reference"}, {"meaning", "the digital reference of the operation"},
                       {"views", ids({"decoded", "transfer", "convolution", "states", "reference", "reference-phase"})}});
-    stages.push_back({{"stage", "error"}, {"meaning", "the difference between them"}, {"views", ids({"error", "weights"})}, {"comparison", r.value("comparison", json::object())}});
+    stages.push_back({{"stage", "error"}, {"meaning", "the difference between them"}, {"views", ids({"error", "weights", "precision"})}, {"comparison", r.value("comparison", json::object())}});
     return stages;
 }
 

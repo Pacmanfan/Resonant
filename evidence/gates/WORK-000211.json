@@ -1,0 +1,41 @@
+{
+ "work": "WORK-000211",
+ "runs": [
+  {
+   "at": "2026-12-04T05:25:59.065834+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000211",
+   "request": "2026-11-28-part-v-visualization-choreogra-req-chat-20261128-038.md",
+   "request_id": "REQ-CHAT-20261128-038",
+   "request_fingerprint": "b9716af9dec251d92644c9623e074d3e1ff90943a754fb9c7c4c8c0d228351a0",
+   "request_code_paths": [
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/LayerAnimator.cpp",
+    "src/app/LayerAnimator.h",
+    "src/app/TransitionOverlay.cpp",
+    "src/app/TransitionOverlay.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/RunState.cpp",
+    "src/core/demo/VisualizationChoreography.cpp",
+    "src/core/demo/VisualizationChoreography.h",
+    "tests/app/test_visualization_choreography.cpp",
+    "tests/core/test_visualization_choreography.cpp"
+   ],
+   "test_runs": [
+    "20261204T000900-3432392"
+   ],
+   "evidence": [
+    "VER-000212"
+   ],
+   "head": "b758214067bb8881764822066bd4552df7fb92b7",
+   "agent_id": "agent-dev-20261203223232-e586e6",
+   "fails": [],
+   "warns": [
+    "31 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
