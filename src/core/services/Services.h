@@ -27,6 +27,9 @@
 namespace resonant {
 class SceneObject;
 }
+namespace resonant::coupling {
+class NetworkOperation;  // distributed physical systems: a network operation session (DistributedSession.h)
+}
 
 namespace resonant::services {
 
@@ -859,6 +862,36 @@ private:
     Session& s_;
 };
 
+// Distributed physical systems (REQ-CHAT-20261128-178, RES-DPS-037, ADR-000303): the systems a project
+// keeps, every edit and evaluation by name with the core's checks (coupling/DistributedOperations.h), and
+// one network operation per system (initialize, start, pause, step, resume, stop, reset; faults, the
+// medium, moves and modes while it runs; coupling/DistributedSession.h). The operations live in the
+// session, not in the project: they are runs, not data.
+class DistributedSystemService {
+public:
+    explicit DistributedSystemService(Session& s);
+    ~DistributedSystemService();
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"systems": [documents]}
+    Outcome<nlohmann::json> systems(const CallContext& c);
+    // {"operation", "system" | "inline", ...}
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    Outcome<Mutation> setSystem(const CallContext& c, const nlohmann::json& document);
+    Outcome<Mutation> deleteSystem(const CallContext& c, const std::string& id);
+    // {"system", "operation", ...}: one edit, validated, as an undoable change
+    Outcome<Mutation> edit(const CallContext& c, const nlohmann::json& request);
+    // {"system", "action", ...}: {"action", "status", "result"}
+    Outcome<nlohmann::json> operate(const CallContext& c, const nlohmann::json& request);
+    // The operation of a system (null when none was initialized).
+    const coupling::NetworkOperation* operation(const std::string& system) const;
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+    std::map<std::string, std::unique_ptr<coupling::NetworkOperation>> operations_;
+};
+
 // Every service of one session.
 class Services {
 public:
@@ -890,6 +923,7 @@ public:
     EnergyHarvesterService energyHarvester;
     PhysicalComputingService computing;
     ProgrammableStructureService programmable;
+    DistributedSystemService distributed;
 
 private:
     Session& session_;
