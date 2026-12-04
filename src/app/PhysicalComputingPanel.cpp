@@ -126,6 +126,42 @@ json requestTemplate(const QString& kind, const json& design)
     }
     if (k == "decode")
         return {{"kind", "decode"}, {"encoding", encoding}, {"label", "synthetic"}, {"measured", {{"sampleRate", 8000.0}, {"channels", json::object()}}}};
+    // Field-programmable networks and adaptation (REQ-CHAT-20261128-166): the first programmed device and its configurations.
+    std::string programmedDevice, firstDevice;
+    if (design.is_object())
+        for (const json& d : design.value("devices", json::array())) {
+            if (firstDevice.empty())
+                firstDevice = str(d, "id");
+            if (programmedDevice.empty() && !d.value("programmableElements", json::array()).empty())
+                programmedDevice = str(d, "id");
+        }
+    const std::string device = programmedDevice.empty() ? firstDevice : programmedDevice;
+    std::vector<std::string> ofDevice;
+    if (design.is_object())
+        for (const json& c : design.value("configurations", json::array()))
+            if (str(c, "device") == device)
+                ofDevice.push_back(str(c, "id"));
+    if (k == "programmability")
+        return {{"kind", "programmability"}, {"device", device}};
+    if (k == "operation-profile")
+        return {{"kind", "operation-profile"}, {"operation", operation("select")}, {"device", device}};
+    if (k == "switching") {
+        std::vector<std::string> sequence = ofDevice;
+        if (sequence.size() > 2)
+            sequence.resize(2);
+        if (!sequence.empty())
+            sequence.push_back(sequence.front());
+        return {{"kind", "switching"}, {"sequence", sequence}, {"switchEnergyPerCell", 1e-6}};
+    }
+    if (k == "adaptive")
+        return {{"kind", "adaptive"},
+                {"configurations", ofDevice},
+                {"schedule", {{0.0, 1000.0}, {0.3, 1000.0}, {0.3001, 1080.0}}},
+                {"duration", 0.6},
+                {"controller", "nearest"},
+                {"sensing", "input"},
+                {"noiseRms", 0.01},
+                {"switchEnergyPerCell", 1e-6}};
     return {{"kind", k}};
 }
 

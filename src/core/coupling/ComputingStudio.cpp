@@ -86,8 +86,9 @@ const std::vector<StudioModule>& computingStudioModules()
     static const std::vector<StudioModule> modules = {
         {"task", "A", "Computational Task Designer",
          "the task without any device: the representations (inputs and expected outputs with their ranges), the operations with their parameters, "
-         "their precision requirement (metric and tolerance) and the references asked for; which devices can realize each operation",
-         {"task"}, {"reference"}, {}, {}},
+         "their precision requirement (metric and tolerance) and the references asked for; which devices can realize each operation, an "
+         "operation's profile on a device with what each configuration performs and its feasibility before optimization",
+         {"task"}, {"reference", "operation-profile"}, {}, {}},
         {"architecture", "B", "Physical Architecture Designer",
          "the devices: their backend (the existing solver that models them), nodes, couplings, input and output channels and declared encodings; a "
          "network imported from another design or project; the existing editors of the geometry, the materials, the resonators, the metamaterial "
@@ -96,8 +97,10 @@ const std::vector<StudioModule>& computingStudioModules()
         {"material", "C", "Material Programming",
          "the programmable elements of each device and each configuration's material states - shunts across the cells' electrodes, channel "
          "voltages, commanded snapshots - computed stage by stage: control input, material state, constitutive response, element parameter; the "
-         "electrical control field where channels drive electrodes; transitions between configurations",
-         {"configurations"}, {"program", "transition"}, {"material-state", "programmable-structures"}, {"import-configuration"}},
+         "electrical control field where channels drive electrodes; transitions between configurations; what the materials can change, "
+         "reproducible switching sequences and adaptive runs in which a controller selects among material states",
+         {"configurations"}, {"program", "transition", "programmability", "switching", "adaptive"}, {"material-state", "programmable-structures"},
+         {"import-configuration"}},
         {"encoding", "D", "Input Encoding",
          "the encodings (amplitude, phase, frequency, time, spatial, multi-channel, material state) with their channels and limits, and the "
          "excitation signals (harmonic, multitone, sweep, noise): amplitude, phase, frequency, spatial distribution and timing as waveforms",

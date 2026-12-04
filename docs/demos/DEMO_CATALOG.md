@@ -28,6 +28,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | P. The Adaptive Resonator (`demo-p-adaptive-resonator`) | available | mechanical | `examples/adaptive/ars-1.resonant` | 22 | 8 |
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
 | T. The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | available | acoustic | `examples/computing/programmable-cavities.resonant` | 34 | 8 |
+| S. A Material That Changes Its Mind (`demo-s-material-that-changes-its-mind`) | available | mechanical | `examples/fpcm/epewl-1.resonant` | 28 | 7 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
 | J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 87 | 8.0 |
@@ -197,6 +198,20 @@ material states compared, and the benchmark. Details and limitations: `docs/comp
 - **Calculated:** The encoding, the material state and constitutive response of each strip, the suspension's stiffness, the network's transfer, the filter and its signal test, the digital reference, the benchmark and the integrity checks.
 - **Assumptions:** Lumped acoustics, a rigid piston, quasi-static strips, the PZT-5A handbook constants with an illustrative spread, modelled microphones; illustrative dimensions.
 - **Measured in a run:** nothing is measured; the network has not been built. It is not PAPN-1 (REQ-CHAT-20261128-171), a separate design that does not exist yet.
+
+## S. A Material That Changes Its Mind
+
+A plate whose piezoelectric patches change how it guides a flexural wave when their circuits change:
+a fixed-property material and its wave field, the field-responsive regions and their mechanism, one
+cell's electrodes with its solved potential and field, a commanded state cell by cell and the stiffness
+map it gives, the programmed wave field, its energy and the field it scatters, EPEWL-1's second
+configuration and comparison with the baseline, and the energy and operating limits. Details and
+limitations: `docs/fpcm/DEMO_S.md`.
+
+- **Problem:** Can an electrical control change how a solid guides a wave, without changing what the solid is made of?
+- **Calculated:** The solved control field, the commanded states, the property maps, the plate's harmonic wave field and energy, EPEWL-1's comparison of two configurations with the baseline, the control energy and the envelope.
+- **Assumptions:** Linear piezoelectricity, ideal passive shunts, Kirchhoff plate elements with laminated patch cells, illustrative PZT-5A and aluminium.
+- **Measured in a run:** nothing is measured; it is a numerical simulation and says so.
 
 ## Q. Matter That Reconfigures
 

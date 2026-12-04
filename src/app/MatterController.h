@@ -47,6 +47,8 @@ public:
     nlohmann::json architecture(const QString& id) const;
     resonant::Result<nlohmann::json> analyze(const QString& architecture, const QString& stack, const QString& analysis, const nlohmann::json& options) const;
     resonant::Result<nlohmann::json> manufacturability(const QString& architecture) const;
+    // An evaluation of the architecture service (MatterService::evaluations(): workspace, history, ...).
+    resonant::Result<nlohmann::json> evaluate(const QString& architecture, const QString& operation, const nlohmann::json& options) const;
     resonant::Result<nlohmann::json> explore(const QString& architecture) const;
     resonant::Result<nlohmann::json> mechanisms(const QString& from, const QString& to, const QString& architecture) const;
     resonant::Result<nlohmann::json> compare(const nlohmann::json& architectures) const;

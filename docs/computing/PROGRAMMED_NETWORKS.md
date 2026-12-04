@@ -11,6 +11,9 @@ control input -> material state -> constitutive response -> element parameter ->
  (setting)        (transition)      (mechanism)              (geometry)          (the device's backend)
 ```
 
+The `program` request reports all five stages, the network's response included (its modes and
+largest responses, REQ-CHAT-20261128-166, `FIELD_PROGRAMMABLE_NETWORKS.md`).
+
 ## Axial strips
 
 Each cell of a programmable element is a strip of the programmable layer: its length L along the

@@ -4,11 +4,13 @@
 #include "computing/ComputingDesign.h"
 #include "computing/Encoding.h"
 #include "computing/References.h"
+#include "coupling/ComputingAdaptive.h"
 #include "coupling/ComputingBenchmark.h"
 #include "coupling/ComputingExperiment.h"
 #include "coupling/ComputingMaterialState.h"
 #include "coupling/ComputingNonlinear.h"
 #include "coupling/ComputingProgrammable.h"
+#include "coupling/ComputingReconfiguration.h"
 #include "coupling/ComputingFullWave.h"
 #include "coupling/ComputingIntegrity.h"
 #include "coupling/ComputingReferenceStudy.h"
@@ -46,6 +48,11 @@ const std::map<std::string, std::set<std::string>>& fields()
         {"material-encoding", {"encoding", "values", "samples", "seed", "coverage"}},
         {"reference", {"operation", "inputs", "frequencies"}},
         {"decode", {"encoding", "measured", "label", "analysisStart", "delay", "noiseRms", "quantizationStep"}},
+        {"programmability", {"device", "frequency"}},
+        {"operation-profile", {"operation", "device"}},
+        {"switching", {"sequence", "frequencies", "switchEnergyPerCell", "transient", "amplitude", "frequency", "input", "output", "tolerance"}},
+        {"adaptive", {"configurations", "schedule", "controller", "sensing", "input", "output", "amplitude", "duration", "sampleRate", "noiseRms", "seed",
+                      "window", "controlPeriod", "hysteresis", "dwell", "requireLock", "switchEnergyPerCell", "settlingTolerance"}},
     };
     return f;
 }
@@ -185,6 +192,24 @@ Result<json> programRequest(const computing::PhysicalComputingDesign& design, co
     }
     if (programmed.value().elements.empty())
         out["fixed"] = "the device has no programmable element: its parameters are its network's";
+    // The last stage: the network the material state resolves, and how every stage is obtained (RES-PHC-083).
+    auto network = networkResponseStage(design, materials, id, r.value("frequency", 0.0));
+    out["network"] = network ? network.value() : json{{"stage", "network response"}, {"calculated", false}, {"reason", network.message()}};
+    out["mapping"] = json::array(
+        {{{"stage", "control input"}, {"calculated", true}, {"how", "the configuration's settings: the shunt across the cells' electrodes, channel values, a snapshot"}},
+         {{"stage", "material state"}, {"calculated", true}, {"how", "each cell's state from the setting that covers it (coupling/ComputingMaterialState)"}},
+         {{"stage", "constitutive response"},
+          {"calculated", true},
+          {"how", "the mechanism's law at a material point (coupling/FpcmMechanisms)"},
+          {"approximation", "a material point per cell; uniform field between full face electrodes"}},
+         {{"stage", "element parameter"},
+          {"calculated", true},
+          {"how", "the axial strips k = sum Y_eff w t / L (coupling/ComputingProgrammable)"},
+          {"approximation", "quasi-static strips, refused above half their first longitudinal resonance"}},
+         {{"stage", "network response"},
+          {"calculated", network ? network.value().value("calculated", false) : false},
+          {"how", "the backend's model of the resolved network: its modes and largest responses (coupling/ComputingReconfiguration)"},
+          {"approximation", "the device's lumped model (reduced-order)"}}});
     computing::ComputationRecord rec;
     rec.computation = computing::ComputationClass::ReducedOrder;
     rec.label = computing::DataLabel::Simulated;
@@ -510,7 +535,15 @@ json computingRequestCatalog()
                               "value, its error and uncertainty, and the encoding's resolution"},
         {"reference", "the conventional digital reference of an operation from its own parameters (digital, labelled reference); refused where the "
                       "reference is the network's own response"},
-        {"decode", "recorded samples decoded by an encoding's decoder, with their uncertainty; the samples' data label is stated and carried"}};
+        {"decode", "recorded samples decoded by an encoding's decoder, with their uncertainty; the samples' data label is stated and carried"},
+        {"programmability", "what a device's field-programmable materials can change - stiffness, effective coupling, damping, resonances, wave "
+                            "impedance, coupling paths, boundary conditions - computed with their ranges, and what they cannot (anisotropy, orientation)"},
+        {"operation-profile", "an operation on a device: task, mechanism, material family, structure, encodings, controls, operating range, measurement, "
+                              "decoder, reference, fidelity, limitations; what each configuration performs (calculated) and the feasibility before optimization"},
+        {"switching", "a sequence of configurations programmed step by step: keys and responses checked for reproducibility, each switch's cells, "
+                      "control energy and transient"},
+        {"adaptive", "an adaptive run in time: a sensor, the resonance tracker and a controller selecting among material states as the drive "
+                     "changes - lock, settling, switching overhead, stability; labelled hybrid with a controller"}};
     for (const auto& [k, f] : fields())
         kinds.push_back({{"kind", k}, {"fields", std::vector<std::string>(f.begin(), f.end())}, {"meaning", meaning.at(k)}});
     return {{"requests", kinds}, {"resultFormat", kComputingResultFormat}};
@@ -648,6 +681,51 @@ Result<json> runComputingRequest(const computing::PhysicalComputingDesign& desig
             out = referenceRequest(design, r);
         } else if (kind == "decode") {
             out = decodeRequest(design, r);
+        } else if (kind == "programmability") {
+            const std::string device = r.value("device", std::string());
+            const computing::PhysicalComputingDevice* dev = design.device(device);
+            if (dev && !dev->programmableElements.empty() && !materials)
+                return R::failure("the device is programmed: what its materials can change is computed with the project's field-programmable materials");
+            out = programmableChanges(design, materials ? *materials : noMaterials(), device, r.value("frequency", 0.0));
+        } else if (kind == "operation-profile") {
+            out = operationProfile(design, materials, r.value("operation", std::string()), r.value("device", std::string()), job);
+        } else if (kind == "switching") {
+            SwitchingOptions o;
+            o.frequenciesHz = r.value("frequencies", std::vector<double>());
+            o.switchEnergyPerCell = r.value("switchEnergyPerCell", 0.0);
+            o.transient = r.value("transient", true);
+            o.amplitude = r.value("amplitude", 1.0);
+            o.frequencyHz = r.value("frequency", 0.0);
+            o.input = r.value("input", std::string());
+            o.output = r.value("output", std::string());
+            o.tolerance = r.value("tolerance", o.tolerance);
+            out = switchConfigurations(design, materials, r.value("sequence", std::vector<std::string>()), o, job);
+        } else if (kind == "adaptive") {
+            AdaptiveComputingOptions o;
+            o.configurations = r.value("configurations", std::vector<std::string>());
+            if (r.contains("schedule") && r["schedule"].is_array())
+                for (const json& p : r["schedule"]) {
+                    if (!p.is_array() || p.size() != 2)
+                        return R::failure("the schedule is a list of [time, frequency] pairs");
+                    o.schedule.push_back({p[0].get<double>(), p[1].get<double>()});
+                }
+            o.controller = r.value("controller", o.controller);
+            o.sensing = r.value("sensing", o.sensing);
+            o.input = r.value("input", std::string());
+            o.output = r.value("output", std::string());
+            o.amplitude = r.value("amplitude", o.amplitude);
+            o.duration = r.value("duration", 0.0);
+            o.sampleRateHz = r.value("sampleRate", 0.0);
+            o.noiseRms = r.value("noiseRms", 0.0);
+            o.seed = r.value("seed", static_cast<std::uint64_t>(1));
+            o.windowSeconds = r.value("window", 0.0);
+            o.controlPeriod = r.value("controlPeriod", 0.0);
+            o.hysteresisHz = r.value("hysteresis", 0.0);
+            o.dwell = r.value("dwell", 0.0);
+            o.requireLock = r.value("requireLock", true);
+            o.switchEnergyPerCell = r.value("switchEnergyPerCell", 0.0);
+            o.settlingTolerance = r.value("settlingTolerance", o.settlingTolerance);
+            out = runAdaptiveComputing(design, materials, o, job);
         } else {
             std::map<std::string, std::complex<double>> in;
             if (r.contains("inputs") && r["inputs"].is_object())

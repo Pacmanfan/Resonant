@@ -1,0 +1,572 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-s-material-that-changes-its-mind",
+ "sequenceVersion": "1",
+ "name": "S. A Material That Changes Its Mind",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open EPEWL-1: a plate with 14 x 12 piezoelectric patches",
+   "params": {
+    "path": "examples/fpcm/epewl-1.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Can a solid change how it guides a wave when an electrical control changes - without changing what it is made of? This demonstration follows one plate from a fixed material to a programmed one, and every number in it is calculated."
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Field-Programmable Materials Studio",
+   "params": {
+    "panel": "fpcm",
+    "docks": [
+     "fpcm"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "fixed",
+   "action": "run",
+   "description": "1. A conventional fixed-property material: every patch short-circuited",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "scene",
+     "region": "epewl-lens",
+     "configuration": {
+      "region": "epewl-lens",
+      "frequency": 20000.0,
+      "uniform": {
+       "shunt": "short"
+      }
+     },
+     "plate": {
+      "length": 0.455,
+      "width": 0.21,
+      "regionX": 0.07,
+      "regionY": 0.045,
+      "youngsModulus": 70000000000.0,
+      "poissonRatio": 0.33,
+      "density": 2700.0,
+      "thickness": 0.001,
+      "lossFactor": 0.002,
+      "substrate": "aluminium (illustrative)",
+      "elementsPerCell": 4,
+      "border": 0.045,
+      "borderLoss": 2.0
+     },
+     "source": {
+      "kind": "line",
+      "position": 0.0575,
+      "amplitude": 1.0
+     },
+     "frequency": 20000.0
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "First, a conventional material: the aluminium plate with its piezoelectric patches short-circuited. Their stiffness is the material's own constants; nothing is programmed.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "fixed-wave",
+   "action": "show",
+   "description": "The flexural wave through the fixed material",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "wave/energy-density"
+   },
+   "timeoutSeconds": 60,
+   "narration": "A plane flexural wave at 20 kilohertz crosses the plate from the left. The energy density behind the patches is nearly uniform: a fixed material passes the wave as it came.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "mechanism",
+   "action": "run",
+   "description": "2. The field-responsive regions: a piezoelectric layer whose electrodes are closed by a circuit",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "mechanism",
+     "material": "pzt5a-patch"
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each patch is a field-responsive region. Its mechanism is stated: a circuit across its electrodes sets how much of the layer's electromechanical coupling stiffens it. That is an effective change; the material's own constants never change.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "mechanism-view",
+   "action": "show",
+   "description": "The mechanism, its relation and its kind of change",
+   "params": {
+    "panel": "fpcm",
+    "section": "mechanism"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "electrodes",
+   "action": "run",
+   "description": "3. Electrode layout: one addressable cell with its electrodes on both faces",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "scene",
+     "region": "epewl-driven-cell",
+     "voltages": {
+      "bias": 150.0
+     }
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "Every cell is electrically addressable through an electrode on each face. Here one cell is driven by a voltage channel, its top electrode at 150 volts and its bottom grounded.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "electrode-view",
+   "action": "show",
+   "description": "The electrodes by channel",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "control/electrodes"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "control",
+   "action": "show",
+   "description": "4. The applied electrical control: the solved potential and field",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "control/electric-field"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The potential and the field are solved, not assumed: a coupled electrical and mechanical problem of the piezoelectric solid gives the field in every element, including its fringe at the electrode edges."
+  },
+  {
+   "id": "program",
+   "action": "run",
+   "description": "The lens configuration saved as a commanded state",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "saveState",
+     "region": "epewl-lens",
+     "id": "lens-on-axis",
+     "kind": "commanded",
+     "configuration": {
+      "region": "epewl-lens",
+      "frequency": 20000.0,
+      "lens": {
+       "plate": {
+        "length": 0.455,
+        "width": 0.21,
+        "regionX": 0.07,
+        "regionY": 0.045,
+        "youngsModulus": 70000000000.0,
+        "poissonRatio": 0.33,
+        "density": 2700.0,
+        "thickness": 0.001,
+        "lossFactor": 0.002,
+        "substrate": "aluminium (illustrative)",
+        "elementsPerCell": 4,
+        "border": 0.045,
+        "borderLoss": 2.0
+       },
+       "axisOffset": 0.0,
+       "halfAperture": 0.06,
+       "contrast": 1.0
+      }
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "Now the electrical control of the whole region: each cell's circuit is a capacitance chosen by a lens law, from a short circuit on the centre line to nearly open at the edges. The application saves it as a commanded state of the material.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "state",
+   "action": "run",
+   "description": "5. The internal material state and 6. the constitutive properties it gives",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "scene",
+     "region": "epewl-lens",
+     "configuration": {
+      "snapshot": "lens-on-axis",
+      "frequency": 20000.0
+     },
+     "plate": {
+      "length": 0.455,
+      "width": 0.21,
+      "regionX": 0.07,
+      "regionY": 0.045,
+      "youngsModulus": 70000000000.0,
+      "poissonRatio": 0.33,
+      "density": 2700.0,
+      "thickness": 0.001,
+      "lossFactor": 0.002,
+      "substrate": "aluminium (illustrative)",
+      "elementsPerCell": 4,
+      "border": 0.045,
+      "borderLoss": 2.0
+     },
+     "source": {
+      "kind": "line",
+      "position": 0.0575,
+      "amplitude": 1.0
+     },
+     "frequency": 20000.0,
+     "baseline": {
+      "region": "epewl-lens",
+      "frequency": 20000.0,
+      "uniform": {
+       "shunt": "short"
+      }
+     },
+     "state": "lens-on-axis"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "From the commanded state the mechanism computes each cell's properties, and the plate's wave field is solved again with them.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "state-view",
+   "action": "show",
+   "description": "The material state: each cell's shunt capacitance",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "state/shuntValue"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Each cell holds its circuit: farads of capacitance, small at the edges, large on the axis. This is the material's internal state - commanded, bound to the material's revision."
+  },
+  {
+   "id": "property-view",
+   "action": "show",
+   "description": "The constitutive-property distribution: the shunted modulus",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "properties/mechanical.stiffness"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The state becomes a stiffness map: the edge cells are stiffer, so the wave travels faster there. A gradient of a few per cent - the most this mechanism offers."
+  },
+  {
+   "id": "wave-view",
+   "action": "show",
+   "description": "7. Elastic-wave propagation through the programmed material",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "wave/displacement"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The flexural wave through the programmed plate: the wavefronts bend towards the slower centre."
+  },
+  {
+   "id": "energy-view",
+   "action": "show",
+   "description": "8. The changed energy distribution",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "wave/energy-density"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Behind the patches the energy now gathers on the axis: the plate focuses the wave it used to pass."
+  },
+  {
+   "id": "scattered-view",
+   "action": "show",
+   "description": "What the programmed material changed: the field minus the baseline's",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "wave/scattered"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "study",
+   "action": "run",
+   "description": "9. A second control configuration, 10. the quantitative comparison and 11. the energy: EPEWL-1",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "lensStudy",
+     "design": {
+      "region": "epewl-lens"
+     }
+    }
+   },
+   "timeoutSeconds": 600,
+   "narration": "The reference application EPEWL-1 calculates it all: the baseline, the centred lens, a second configuration with its axis moved 30 millimetres, where each focus lies, the energy it gathers and what the control costs.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "study-view",
+   "action": "show",
+   "description": "The foci against the baseline, across the plate",
+   "params": {
+    "panel": "fpcm",
+    "section": "simulation"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The energy across each focus against the baseline's on the same plate. The centred lens gathers almost twice the baseline's energy density; moving the axis moved the focus - computed, not drawn."
+  },
+  {
+   "id": "second",
+   "action": "run",
+   "description": "9. The second configuration as a commanded state",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "saveState",
+     "region": "epewl-lens",
+     "id": "lens-shifted",
+     "kind": "commanded",
+     "configuration": {
+      "region": "epewl-lens",
+      "frequency": 20000.0,
+      "lens": {
+       "plate": {
+        "length": 0.455,
+        "width": 0.21,
+        "regionX": 0.07,
+        "regionY": 0.045,
+        "youngsModulus": 70000000000.0,
+        "poissonRatio": 0.33,
+        "density": 2700.0,
+        "thickness": 0.001,
+        "lossFactor": 0.002,
+        "substrate": "aluminium (illustrative)",
+        "elementsPerCell": 4,
+        "border": 0.045,
+        "borderLoss": 2.0
+       },
+       "axisOffset": 0.03,
+       "halfAperture": 0.06,
+       "contrast": 1.0
+      }
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The second electrical configuration is saved the same way, with the lens axis moved 30 millimetres across the region.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "second-wave",
+   "action": "run",
+   "description": "The second configuration's field",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "scene",
+     "region": "epewl-lens",
+     "configuration": {
+      "snapshot": "lens-shifted",
+      "frequency": 20000.0
+     },
+     "plate": {
+      "length": 0.455,
+      "width": 0.21,
+      "regionX": 0.07,
+      "regionY": 0.045,
+      "youngsModulus": 70000000000.0,
+      "poissonRatio": 0.33,
+      "density": 2700.0,
+      "thickness": 0.001,
+      "lossFactor": 0.002,
+      "substrate": "aluminium (illustrative)",
+      "elementsPerCell": 4,
+      "border": 0.045,
+      "borderLoss": 2.0
+     },
+     "source": {
+      "kind": "line",
+      "position": 0.0575,
+      "amplitude": 1.0
+     },
+     "frequency": 20000.0,
+     "baseline": {
+      "region": "epewl-lens",
+      "frequency": 20000.0,
+      "uniform": {
+       "shunt": "short"
+      }
+     },
+     "state": "lens-shifted"
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The same plate, the same wave, another electrical configuration: the state map shifts, and so does the focus.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "second-view",
+   "action": "show",
+   "description": "A different energy distribution from a different control",
+   "params": {
+    "panel": "fpcm",
+    "section": "field",
+    "dataset": "wave/energy-density"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "limits",
+   "action": "run",
+   "description": "11. Energy and operating limits of the voltage-driven cell",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "field",
+     "region": "epewl-driven-cell",
+     "voltages": {
+      "bias": 150.0
+     }
+    }
+   },
+   "timeoutSeconds": 240,
+   "narration": "The control's energy and its limits: the driven cell's supplied energy equals what its body stores, and its voltage lies at the top of the material's validated range. A capacitive shunt, by contrast, takes no power to hold.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "limits-view",
+   "action": "show",
+   "description": "The supplied energy and the envelope's classes",
+   "params": {
+    "panel": "fpcm",
+    "section": "field"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "validation",
+   "action": "run",
+   "description": "Calibration, uncertainty and status: nothing here is measured",
+   "params": {
+    "what": "fpcm.evaluate",
+    "request": {
+     "operation": "validation",
+     "material": "pzt5a-patch"
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "And the honest part: the material is uncalibrated and the values are illustrative. This is a numerical simulation; no sample was measured.",
+   "caption": {
+    "text": "Simulated: computed by the application's models in this run from illustrative values; nothing is measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "validation-view",
+   "action": "show",
+   "description": "The validation status",
+   "params": {
+    "panel": "fpcm",
+    "section": "validation"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "export-study",
+   "action": "export",
+   "description": "Write the reference application's study into the run folder",
+   "params": {
+    "method": "FieldProgrammableMaterialService/EvaluateFpcm",
+    "request": {
+     "evaluation": {
+      "operation": "lensStudy",
+      "design": {
+       "region": "epewl-lens"
+      }
+     }
+    },
+    "file": "epewl-1-study.json"
+   },
+   "timeoutSeconds": 600,
+   "narration": "The study, with every number it calculated and its limitations, is written next to the run's manifest."
+  },
+  {
+   "id": "export-state",
+   "action": "export",
+   "description": "Write the workspace, its states and their validation into the run folder",
+   "params": {
+    "method": "FieldProgrammableMaterialService/EvaluateFpcm",
+    "request": {
+     "evaluation": {
+      "operation": "export",
+      "evaluations": [
+       {
+        "operation": "describe"
+       },
+       {
+        "operation": "validation",
+        "material": "pzt5a-patch"
+       },
+       {
+        "operation": "validation",
+        "material": "pzt5a-actuator"
+       }
+      ]
+     }
+    },
+    "file": "epewl-1-workspace.json"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "A material that changed its mind - by a calculated amount, with stated limits.",
+   "params": {
+    "text": "Short circuits: a fixed material, a plane wave. A lens law in capacitors: a focus, gathered from the same wave. Another law: the focus moves. The contrast is a few per cent, the focus gentle; every number is a simulation of stated models, nothing measured."
+   },
+   "timeoutSeconds": 30,
+   "narration": "The material's constants never changed; its electrical state did, and the wave followed. That is what the physics supports here, and what it does not is stated beside every result."
+  }
+ ]
+}

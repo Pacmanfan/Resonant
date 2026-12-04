@@ -1,10 +1,10 @@
 # Functionally Architected Matter
 
-**Owner of:** `RES-FAM-001..027`
+**Owner of:** `RES-FAM-001..055`
 **Source:** REQ-CHAT-20261127-001 (the foundational architecture prompt "Functionally Architected Matter and Emergent Physical Systems")
 **Refines:** `multiscale.md` RES-MSC-001..014 (lineage, homogenization), `metamaterials.md` RES-META-001..012 (effective properties), `coupled_engine.md` RES-CEME-001..016 (physical systems), `material_state.md` RES-DMS-001..014, `optimization.md` RES-OPT-001..025, `laboratory.md` RES-LAB-001..018, `accounting.md` RES-ACC-001..016
 **Decisions:** ADR-000228 (builds on ADR-000220, ADR-000224, ADR-000225, ADR-000226, ADR-000227); ADR-000243 (architected-material engineering); ADR-000315 (the internal architecture through the visualization engine)
-**Documents:** `docs/materials/ARCHITECTED_MATTER.md`, `docs/materials/ARCHITECTED_MATTER_AUDIT.md`, `docs/materials/INTERFACE_ENGINEERING.md`, `docs/materials/ARCHITECTED_MATTER_INTEGRATION.md`, `docs/materials/MANUFACTURING_AWARENESS.md`, `docs/materials/SOLVER_CAPABILITY_MATRIX.md`, `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`, `docs/materials/ARCHITECTED_MATTER_ROADMAP.md`
+**Documents:** `docs/materials/ARCHITECTED_MATTER.md`, `docs/materials/ARCHITECTED_MATTER_AUDIT.md`, `docs/materials/INTERFACE_ENGINEERING.md`, `docs/materials/ARCHITECTED_MATTER_INTEGRATION.md`, `docs/materials/MANUFACTURING_AWARENESS.md`, `docs/materials/SOLVER_CAPABILITY_MATRIX.md`, `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`, `docs/materials/ARCHITECTED_MATTER_ROADMAP.md`, `docs/materials/ARCHITECTED_MATTER_WORKSPACE.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 The organization of matter is a design variable. An architecture says how the
@@ -1143,3 +1143,51 @@ datasets, the levels and the manufacturing checks and hands the datasets out
 on request; the Matter panel's 3D View tab registers them in the
 visualization workspace under `matter/`.
 *Verification:* `ArchitectureVisualization.*` (`tests/core/test_architecture_visualization.cpp`: the laminate's local fields against the series and parallel closed forms, the effective tensor's principal and directional values, thin walls and overhangs counted by hand); `MatterPanelTest.TheLatticeCoreGoesToTheVisualizationWorkspaceWithEachLevelLabelled`.
+
+### RES-FAM-055 — The Architected Matter workspace and its guided workflow
+
+Request REQ-CHAT-20261128-111 (Prompt 32 step 18, section XIII). The work on
+an architecture is one workspace in the existing application - the Matter
+panel and its editor, the Laboratory, the Optimization Studio, the Material
+Scales panel and the visualization workspace - with no second data model:
+`coupling::architectureWorkspace` reads, for one architecture, the fifteen
+parts of the work (architecture, geometry hierarchy, constituents,
+interfaces, grading and orientation fields, physical properties, process,
+solver selection, multiscale analysis, optimization, experimental data,
+calibration, validation, visualization, revision history) and the fourteen
+steps of the guided workflow (family, geometry, constituents, interfaces,
+spatial fields, process, manufacturability, analyses, multiscale
+calculations, optimization, measurements, calibration, validation against
+independent measurements, a new revision) from the project itself: the
+architecture, its manufacturability report, its transfers and their
+staleness, the optimization problems bound to it, and the laboratory's
+studies, kept calibrations and validations that name it. Each is `done`,
+`attention` (done, with a finding: a missing material, a violated
+manufacturability question, a stale transfer, a failed validation), `open`
+or `not-applicable` (with the reason), with its evidence and where it is
+done (a tab of the Matter panel or a dock, and the service call); the next
+step not done is named. Reading it changes nothing and runs no analysis that
+writes to the project.
+The comparison of architectures (`MatterService.CompareArchitectures`, the
+Compare tab) adds to the analyses' metrics the geometry (regions, features
+by kind, families, layers, thickness, stated fractions), each region's
+constituent and effective density, Young's modulus and thermal conductivity,
+the mass per area of the first stack (density times thickness, summed), the
+uncertainty of the stated values (with and without one, the largest
+relative) and the laboratory's agreement (studies, calibrations,
+validations and how they ended); a value that cannot be formed is named,
+not guessed, and no single score is formed.
+The Matter panel shows the guide in its Workspace tab, opening the tab or
+dock of a selected step, and the revision records with the revisions
+derived from the architecture in its History tab; the evaluation
+`workspace` of the architecture service gives the same to the API. The
+workflow engine gains the actions `matter.workspace`,
+`matter.manufacturability`, `matter.homogenize` and `matter.revise` (a
+derived revision under the service's rules, one undoable change) and the
+built-in guided review `matter.architecture-review`, which reads where the
+steps stand, checks the manufacturability, homogenizes a feature's cell and
+writes a report, failing with the reason where the architecture has a
+structural error or the cell is not resolved. The laboratory steps (11-13)
+are done in the Laboratory: their measurement files live in the store next
+to a saved project, which a workflow does not hold.
+*Verification:* `ArchitectureWorkspace.*` (`tests/core/test_architecture_workspace.cpp`: the steps read from the example and after a lattice and a derived revision; the mass per area against the hand sum; the comparison through the service; the guided review through the workflow engine, its homogenized value equal to the homogenization's); `MatterPanelTest.TheWorkspaceGuidesTheFourteenStepsAndKeepsTheHistory`.

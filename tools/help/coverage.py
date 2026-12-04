@@ -75,7 +75,7 @@ FEATURES = [
      ["demo-q-matter-that-reconfigures"], "resonant_api (ProgrammableStructureService)"),
     ("Distributed physical systems", "concepts.distributed-systems", ["distributed/cooperative-focusing.resonant"], [],
      "resonant_api (DistributedSystemService)"),
-    ("Field-programmable materials", "concepts.field-programmable-materials", ["fpcm/programmable-plate.resonant"], [],
+    ("Field-programmable materials", "concepts.field-programmable-materials", ["fpcm/programmable-plate.resonant", "fpcm/epewl-1.resonant"], ["demo-s-material-that-changes-its-mind"],
      "resonant_api (FieldProgrammableMaterialService)"),
 ]
 

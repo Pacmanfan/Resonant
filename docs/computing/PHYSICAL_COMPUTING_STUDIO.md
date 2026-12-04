@@ -1,7 +1,7 @@
 # The Physical Computing Studio, Its Views and Its Automation
 
 **Status:** current (REQ-CHAT-20261128-149, RES-PHC-036..039, ADR-000259; extended by REQ-CHAT-20261128-170, RES-PHC-072..077,
-ADR-000304). Prompt 36, sections 12, 13 and 14; Prompt 37, sections 15, 16 and 20.
+ADR-000304; REQ-CHAT-20261128-166, RES-PHC-082..087, ADR-000314: four request kinds). Prompt 36, sections 12, 13 and 14; Prompt 37, sections 15, 16 and 20.
 Code: `src/core/coupling/ComputingRequests.h`, `ComputingViews.h`, `ComputingStudio.h`, `PhysicalComputingService`
 (`src/core/services/Services.h`), `src/app/PhysicalComputingPanel`. Help: `concepts.physical-computing`.
 
@@ -19,12 +19,16 @@ Every computation is a request: `{"kind", "design" | "designId", ...fields}` wit
 | characterize | configuration, noiseRms, noiseTrials, basinGrid, driveAmplitude, driveFrequency, lyapunovPeriods, seed | `characterizeNonlinear` |
 | field | configuration, frequency, inputs (channel: [re, im]), samples, margin | `interferenceField` |
 | integrity, study, full-wave | see `API_AND_MCP.md` | `checkNumericalIntegrity`, `runRapnStudy`, `runHelmholtzFullWave` |
-| program | configuration, frequency | `programConfiguration` (the material stage, then the element parameters) |
+| program | configuration, frequency | `programConfiguration` (the material stage, then the element parameters) and `networkResponseStage` (the network's response) |
 | transfer | configuration, input, output, frequencies or from/to/points, backend, cellSize | `programmedTransfer`, or the backend's `computingTransfer` |
 | encode | encoding and values, or excitation; sampleRate, duration | `computing::encode`, `excitationSignals` |
 | material-encoding | encoding, values, samples, seed, coverage | `materialStateRoundTrip` |
 | reference | operation, inputs, frequencies | `computing::References` (second-order band-pass, weighted sum, stated phase or delay) |
 | decode | encoding, measured, label, analysisStart, delay, noiseRms, quantizationStep | `computing::decode` |
+| programmability | device, frequency | `programmableChanges` (module C; `FIELD_PROGRAMMABLE_NETWORKS.md`) |
+| operation-profile | operation, device | `operationProfile` (module A) |
+| switching | sequence, frequencies, switchEnergyPerCell, transient, amplitude, frequency, input, output, tolerance | `switchConfigurations` (module C) |
+| adaptive | configurations, schedule, controller, sensing, and the sensor, tracker and controller settings | `runAdaptiveComputing` (module C; `ADAPTIVE_COMPUTING.md`) |
 
 A design with programmable elements runs with the project's field-programmable materials, which the
 service passes (RES-PHC-073): operations through `runProgrammedOperation`, benchmarks and integrity

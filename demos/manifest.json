@@ -339,6 +339,24 @@
    ],
    "screenshots": [],
    "steps": 22
+  },
+  {
+   "id": "demo-s-material-that-changes-its-mind",
+   "name": "S. A Material That Changes Its Mind",
+   "status": "available",
+   "project": "examples/fpcm/epewl-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the plate's flexural wave through short-circuited patches (a fixed-property material)",
+    "the shunt mechanism, its relation and its kind of change; one addressable cell's electrodes, solved potential and field",
+    "the lens configuration as a commanded state, its cell-by-cell capacitance and shunted modulus maps",
+    "the programmed plate's wave field, energy density and scattered field against the baseline",
+    "EPEWL-1's baseline, two electrical configurations, their foci, the focal shift and the control energy, written to the run folder",
+    "the second configuration's state and energy distribution; the driven cell's energy and envelope classes; the validation status"
+   ],
+   "screenshots": [],
+   "steps": 28
   }
  ]
 }
