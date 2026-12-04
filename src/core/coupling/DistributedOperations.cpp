@@ -1,6 +1,8 @@
 #include "coupling/DistributedOperations.h"
 
 #include "coupling/DistributedAnalysis.h"
+#include "coupling/DistributedCan1.h"
+#include "coupling/DistributedLaboratory.h"
 #include "coupling/DistributedCoordination.h"
 #include "coupling/DistributedFullWave.h"
 #include "coupling/DistributedMaterials.h"
@@ -117,7 +119,13 @@ json distributedCatalog()
                              "addChannel", "replaceChannel", "removeChannel", "addRegion", "removeRegion", "addObjective", "replaceObjective",
                              "removeObjective", "setEnvironment", "setCoordination"})},
             {"evaluations", names({"describe", "view", "solve", "sweep", "region", "influence", "inspect", "analyze", "resilience", "energy", "coordinate",
-                                   "compareStrategies", "compareOptimization", "stability", "validation", "scene", "export", "replay"})},
+                                   "compareStrategies", "compareOptimization", "stability", "validation", "scene", "export", "replay", "can1",
+                                   "laboratory"})},
+            {"referenceApplications", json::array({json{{"id", "CAN-1"}, {"title", "Cooperative Acoustic Network"}, {"evaluation", "can1"},
+                                                        {"experiments", names({"A independent", "B centralized", "C decentralized", "D material-state",
+                                                                               "E fault and recovery", "F synchronization"})},
+                                                        {"options", Can1Options{}.toJson()}}})},
+            {"laboratory", names({"associate", "align", "nodes", "field", "channels", "report", "synthetic"})},
             {"operations", names({"initialize", "start", "pause", "step", "resume", "stop", "reset", "run", "fault", "environment", "move", "mode", "extend",
                                   "status", "record", "inspect", "analyze", "scene"})},
             {"drives", names({"maximum", "focused", "none", "{\"focused\": \"node/sensor\"}", "{\"node/actuator\": phasor}"})},
@@ -519,6 +527,28 @@ Result<json> evaluateDistributed(const json& request, const Project* project)
     if (!request.is_object())
         return R::failure("an evaluation is an object with an \"operation\"");
     const std::string op = request.value("operation", std::string());
+    if (op == "can1") {
+        // CAN-1, the reference study (RES-DPS-040, -041): the options' changes to the reference, on a stored system.
+        if (!project)
+            return R::failure("CAN-1 runs on a system stored in the project");
+        json options = request.value("options", json::object());
+        if (request.contains("system") && request["system"].is_string())
+            options["system"] = request["system"];
+        auto o = can1OptionsFromJson(options);
+        if (!o)
+            return R::failure(o.message());
+        auto study = runCan1(*project, o.value());
+        if (!study)
+            return R::failure(study.message());
+        return json{{"operation", op}, {"result", study.value().toJson()}};
+    }
+    if (op == "laboratory") {
+        // Measurements of the nodes against the network models (RES-DPS-038, -039).
+        auto r = distributedLaboratory(request, project);
+        if (!r)
+            return R::failure(r.message());
+        return json{{"operation", op}, {"result", r.value()}};
+    }
     if (op == "replay") {
         const json study = request.value("study", json());
         if (study.value("format", std::string()) != kDistributedStudyFormat)

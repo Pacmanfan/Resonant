@@ -1,0 +1,57 @@
+{
+ "command": "resonant --run-demo demo-l-experiment-to-model --demo-assets demos/assets --demo-preview-step validate-shot",
+ "demonstration": "demo-l-experiment-to-model",
+ "files": [
+  {
+   "bytes": 186077,
+   "file": "preview.png",
+   "height": 1019,
+   "kind": "preview",
+   "provenance": "captured",
+   "sha256": "3d260faf13a0c2ca07eb5ca02586e6049b0f659f195ca6d7d34e378d70acfaa2",
+   "source": "the application's main window after step validate-shot of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
+   "width": 960
+  },
+  {
+   "bytes": 36763,
+   "derivedFrom": "preview.png",
+   "file": "thumbnail.png",
+   "height": 340,
+   "kind": "thumbnail",
+   "provenance": "derived",
+   "sha256": "fbe89659e15583a7dabe687b7b6dd4642dc248abad4395a9e6c95d011a1ab3be",
+   "source": "preview.png scaled to 320 pixels wide",
+   "width": 320
+  },
+  {
+   "bytes": 3774,
+   "file": "results.json",
+   "kind": "result-summary",
+   "provenance": "computed",
+   "sha256": "7a6082d1d513aa9f73e4291296c7494381d68be34be75bc2d1566c74e300baee",
+   "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
+  }
+ ],
+ "format": "resonant.demo-assets",
+ "preview": {
+  "step": "validate-shot"
+ },
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:50:30Z",
+  "mode": "unattended",
+  "profile": "demo-l-experiment-to-model",
+  "profileVersion": "1",
+  "project": "examples/laboratory/c-thermal-slab.resonant",
+  "projectSha256": "d5c2192aeea8bbec8b78270b8f30a53f7a343842554c366f76529d2246c976d9",
+  "sequence": "demo-l-experiment-to-model",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:50:27Z",
+  "status": "completed",
+  "window": [
+   1600,
+   1698
+  ]
+ },
+ "version": 1
+}

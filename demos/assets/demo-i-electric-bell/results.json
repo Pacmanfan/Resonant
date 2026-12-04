@@ -1,0 +1,383 @@
+{
+ "datasets": [],
+ "demonstration": "demo-i-electric-bell",
+ "exports": [
+  {
+   "bytes": 352846,
+   "file": "hand-bell-listener.wav",
+   "method": "hand-bell.computed-sound",
+   "sha256": "fbf82e75daab15dc78bd31ff9d4f1bb546b899fe1d21ff9379b860fae8dbc52d",
+   "step": "sound"
+  },
+  {
+   "bytes": 1361861,
+   "file": "electric-bell-report.json",
+   "method": "electric-bell.demonstration-report",
+   "sha256": "b2e65b8267b520d34fd7417a3669528ddde1cc896e2edce7ac5f30c231d1c681",
+   "step": "export"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "I. The Electric Bell",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:53:46Z",
+  "mode": "unattended",
+  "profile": "demo-i-electric-bell",
+  "profileVersion": "1",
+  "project": "examples/conversion/electric-bell.resonant",
+  "projectSha256": "e1d0704b44a8a80484169e864a1545b9c3117f5e51182c89695e021116c198ca",
+  "sequence": "demo-i-electric-bell",
+  "sequenceVersion": "2",
+  "startedUtc": "2026-12-04T12:47:33Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "bell",
+   "id": "prepare",
+   "outcome": "done",
+   "text": "calculating: the bell's modes and the strike, then its partials' sound (full-wave) and the chain ..."
+  },
+  {
+   "action": "bell",
+   "id": "await-bell",
+   "outcome": "done",
+   "text": "the bell and its strike calculated (35.2 s); its sound and the chain are being calculated ..."
+  },
+  {
+   "action": "bell",
+   "id": "establish",
+   "numbers": {
+    "playbackSeconds": 12.8,
+    "simulatedFrom": -0.006,
+    "simulatedTo": -0.006
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "text": "the bell and its strike calculated (35.2 s); its sound and the chain are being calculated ..."
+  },
+  {
+   "action": "bell",
+   "id": "fidelity",
+   "numbers": {
+    "playbackSeconds": 9.3,
+    "simulatedFrom": -0.006,
+    "simulatedTo": -0.006
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "the bell and its strike calculated (35.2 s); its sound and the chain are being calculated ..."
+  },
+  {
+   "action": "bell",
+   "id": "approach",
+   "numbers": {
+    "playbackSeconds": 5.0,
+    "simulatedFrom": -0.006,
+    "simulatedTo": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "the bell and its strike calculated (35.2 s); its sound and the chain are being calculated ..."
+  },
+  {
+   "action": "bell",
+   "id": "contact",
+   "numbers": {
+    "playbackSeconds": 13.6,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 6e-05
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "the bell and its strike calculated (35.2 s); its sound and the chain are being calculated ..."
+  },
+  {
+   "action": "bell",
+   "id": "rebound",
+   "numbers": {
+    "playbackSeconds": 5.8,
+    "simulatedFrom": 6e-05,
+    "simulatedTo": 0.0025
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "the bell and its strike calculated (35.2 s); its sound and the chain are being calculated ..."
+  },
+  {
+   "action": "bell",
+   "id": "await-sound",
+   "outcome": "done",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "sound",
+   "numbers": {
+    "bytes": 352846,
+    "seconds": 4.0
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "bell",
+   "id": "rocking",
+   "numbers": {
+    "playbackSeconds": 8.8,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 2.5
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "prime",
+   "numbers": {
+    "playbackSeconds": 11.3,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 3.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "bright",
+   "numbers": {
+    "playbackSeconds": 6.8,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 3.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "listen-intro",
+   "numbers": {
+    "playbackSeconds": 5.9,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 0.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "listen",
+   "numbers": {
+    "playbackSeconds": 4.6,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 4.0
+   },
+   "outcome": "done",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "decay",
+   "numbers": {
+    "playbackSeconds": 10.0,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 4.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "leaving",
+   "numbers": {
+    "playbackSeconds": 9.4,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 0.0015
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "arrival",
+   "numbers": {
+    "playbackSeconds": 8.0,
+    "simulatedFrom": 0.0015,
+    "simulatedTo": 0.005
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "resonator",
+   "numbers": {
+    "playbackSeconds": 12.1,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 0.05
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "cantilever",
+   "numbers": {
+    "playbackSeconds": 12.7,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 0.4
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "response",
+   "numbers": {
+    "playbackSeconds": 9.9,
+    "simulatedFrom": 0.4,
+    "simulatedTo": 0.6
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "transducer",
+   "numbers": {
+    "playbackSeconds": 7.8,
+    "simulatedFrom": 0.6,
+    "simulatedTo": 1.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "electrical",
+   "numbers": {
+    "playbackSeconds": 9.5,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 4.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "energy",
+   "numbers": {
+    "playbackSeconds": 14.5,
+    "simulatedFrom": 2.0,
+    "simulatedTo": 2.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "ledger",
+   "numbers": {
+    "playbackSeconds": 6.0,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 4.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "explore",
+   "numbers": {
+    "playbackSeconds": 9.1,
+    "simulatedFrom": 0.5,
+    "simulatedTo": 0.5
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "conclusion",
+   "numbers": {
+    "playbackSeconds": 10.5,
+    "simulatedFrom": 2.0,
+    "simulatedTo": 2.0
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "limits",
+   "numbers": {
+    "playbackSeconds": 8.8,
+    "simulatedFrom": 2.0,
+    "simulatedTo": 2.0
+   },
+   "outcome": "done",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "export",
+   "numbers": {
+    "bytes": 1361861
+   },
+   "outcome": "done",
+   "provenance": "computed"
+  },
+  {
+   "action": "bell",
+   "id": "check",
+   "numbers": {
+    "relativeResidual": 1.207035176039306e-08,
+    "strikeResidual": -1.7055250202533515e-10
+   },
+   "outcome": "done"
+  },
+  {
+   "action": "bell",
+   "id": "final",
+   "numbers": {
+    "playbackSeconds": 6.2,
+    "simulatedFrom": -0.006,
+    "simulatedTo": -0.006
+   },
+   "outcome": "done",
+   "text": "calculated in this run (125.6 s)"
+  },
+  {
+   "action": "bell",
+   "id": "ring-out",
+   "numbers": {
+    "playbackSeconds": 4.6,
+    "simulatedFrom": 0.0,
+    "simulatedTo": 4.0
+   },
+   "outcome": "done",
+   "text": "calculated in this run (125.6 s)"
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

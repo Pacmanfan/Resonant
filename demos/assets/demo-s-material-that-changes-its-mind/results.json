@@ -1,0 +1,121 @@
+{
+ "datasets": [],
+ "demonstration": "demo-s-material-that-changes-its-mind",
+ "exports": [
+  {
+   "bytes": 624459,
+   "file": "epewl-1-study.json",
+   "method": "/resonant.v1.FieldProgrammableMaterialService/EvaluateFpcm",
+   "sha256": "2789c9b163e38a56c3aa9ff781f456c4eab66127d7e8f817ba256aa6bb1cf29d",
+   "step": "export-study"
+  },
+  {
+   "bytes": 164510,
+   "file": "epewl-1-workspace.json",
+   "method": "/resonant.v1.FieldProgrammableMaterialService/EvaluateFpcm",
+   "sha256": "9ea532f059815c5c9a3a5cb019709f787a093f86b9c4c49b69af8c6e2b6166c1",
+   "step": "export-state"
+  }
+ ],
+ "format": "resonant.demo-results",
+ "name": "S. A Material That Changes Its Mind",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:53:50Z",
+  "mode": "unattended",
+  "profile": "demo-s-material-that-changes-its-mind",
+  "profileVersion": "1",
+  "project": "examples/fpcm/epewl-1.resonant",
+  "projectSha256": "d07ee051f16e488fc2706a1c20c81c2d6749fd58848538cb23404e22e513c3a6",
+  "sequence": "demo-s-material-that-changes-its-mind",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:52:26Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "fixed",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "scene evaluated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "mechanism",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "mechanism evaluated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "electrodes",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "scene evaluated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "program",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "saveState: done as one undoable step",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "state",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "scene evaluated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "study",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Lens study finished (job of this step): 2 configurations",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "second",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "saveState: done as one undoable step",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "second-wave",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "scene evaluated",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "limits",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "Field solved (solved: the coupled static piezoelectric finite elements (20-node, 4 elements), clamped-edges)",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "validation",
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "validation evaluated",
+   "what": ""
+  }
+ ],
+ "verification": [],
+ "version": 1
+}

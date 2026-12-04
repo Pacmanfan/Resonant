@@ -172,13 +172,14 @@ Status DemoComponent::validate() const
     return Status::success();
 }
 
-Result<DemoComponent> componentFromJson(const json& j)
+Result<DemoComponent> componentFromJson(const json& input)
 {
     using R = Result<DemoComponent>;
-    if (!j.is_object() || j.value("format", std::string()) != kComponentFormat)
-        return R::failure(std::string("not a demonstration component (format must be '") + kComponentFormat + "')");
-    if (j.value("version", 0) != kComponentFormatVersion)
-        return R::failure("unsupported demonstration component version " + std::to_string(j.value("version", 0)));
+    // Its version, through the migrations (RES-DEMO-030): an older file is read as the current version.
+    json j = input;
+    auto migration = migrateDocument(j, kComponentFormat);
+    if (!migration)
+        return R::failure(migration.message());
     try {
         DemoComponent c;
         c.id = j.at("id").get<std::string>();
@@ -202,7 +203,8 @@ Result<DemoComponent> componentFromJson(const json& j)
                 c.body[part] = j[part];
         if (Status st = c.validate(); !st)
             return R::failure(st.message());
-        c.sha256 = sha256OfText(j.dump());
+        c.sha256 = sha256OfText(input.dump());
+        c.migration = migration.take();
         return c;
     } catch (const std::exception& e) {
         return R::failure(std::string("the component cannot be read: ") + e.what());
@@ -273,6 +275,25 @@ void loadComponents(ComponentLibrary& library, const std::filesystem::path& fold
             library.errors.push_back(file.filename().string() + ": " + e.what());
         }
     }
+}
+
+std::filesystem::path packageComponentFolder(const LoadedDemo& demo)
+{
+    return demo.root / "demos" / "components";
+}
+
+ComponentLibrary componentLibraryFor(const LoadedDemo& demo, const ComponentLibrary& base)
+{
+    ComponentLibrary library = base;
+    if (demo.origin != "imported" || demo.root.empty())
+        return library;
+    ComponentLibrary own;
+    loadComponents(own, packageComponentFolder(demo), "package");
+    for (const std::string& e : own.errors)
+        library.errors.push_back(demo.profile.id + " (its package): " + e);
+    for (DemoComponent& c : own.components)
+        library.add(std::move(c));
+    return library;
 }
 
 Result<json> instantiate(const DemoComponent& c, const json& with)

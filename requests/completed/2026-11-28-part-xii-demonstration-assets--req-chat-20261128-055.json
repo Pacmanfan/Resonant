@@ -1,0 +1,138 @@
+{
+  "request_id": "REQ-CHAT-20261128-055",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:02-05:00",
+  "created_utc": "2026-11-28T16:36:02+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XII \u2014 DEMONSTRATION ASSETS AND DOCUMENTATION\n\nImplement an organized demonstration asset structure.\n\nSupport:\n\n- Thumbnails.\n- Preview images.\n- Screenshots.\n- Camera sequences.\n- Narration.\n- Captions.\n- Exported videos.\n- Scientific result summaries.\n\nEvery asset must have identifiable provenance.\n\nProvide a demonstration catalog with:\n\n- Name.\n- Scientific objective.\n- Duration.\n- Required capabilities.\n- Preview image.\n- Available visualization techniques.\n- Execution instructions.\n- Limitations.\n\nUpdate DEMO_CATALOG.md and docs/demos/.",
+  "file": "requests/inbox/2026-11-28-part-xii-demonstration-assets--req-chat-20261128-055.md",
+  "attachments": [],
+  "context": "Step 23 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Documentation and assets. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "957c1a322a4e6fe4e7c60b081a979b6e714dc03ab01140601fc5253843d1f6c8",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement an organized demonstration asset structure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a demonstration catalog with:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Required capabilities."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 2
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 8,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000233"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T14:00:43.607096+00:00",
+    "by": "agent-dev-20261204070859-e0e9ee",
+    "gates": [
+      {
+        "work": "WORK-000233",
+        "at": "2026-12-04T14:00:36.863340+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "19c519b7f4a90fd45ad91089f0b505bd1a28be08f4891d727cf8c464ff5a13d4",
+        "test_runs": [
+          "20261204T083208-2130091",
+          "20261204T090018-2286445"
+        ]
+      }
+    ]
+  }
+}

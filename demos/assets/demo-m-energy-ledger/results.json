@@ -1,0 +1,104 @@
+{
+ "datasets": [],
+ "demonstration": "demo-m-energy-ledger",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "M. The Energy Ledger",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:50:33Z",
+  "mode": "unattended",
+  "profile": "demo-m-energy-ledger",
+  "profileVersion": "1",
+  "project": "examples/accounting/e-microwave-absorption.resonant",
+  "projectSha256": "2686fc16ee2f9086cbd5472bc45b16b08d670bcc8d5b6a970e7a90146715c986",
+  "sequence": "demo-m-energy-ledger",
+  "sequenceVersion": "1",
+  "startedUtc": "2026-12-04T12:50:31Z",
+  "status": "completed"
+ },
+ "screenshots": [
+  "demo-m-1-inputs.png",
+  "demo-m-2-stored.png",
+  "demo-m-3-transfer.png",
+  "demo-m-4-conversion.png",
+  "demo-m-5-dissipation.png",
+  "demo-m-6-ledger.png",
+  "demo-m-7-balance.png",
+  "demo-m-8-junctions.png"
+ ],
+ "steps": [
+  {
+   "action": "run",
+   "id": "stored-field",
+   "numbers": {
+    "loopSeconds": 1.76614540860896e-09
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "transfer",
+   "numbers": {
+    "loopSeconds": 1.76614540860896e-09
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "flow",
+   "numbers": {
+    "energyLoopSeconds": 1.76614540860896e-09,
+    "loopSeconds": 6.0,
+    "slowdown": 3397228773.3237557
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "conversion",
+   "numbers": {
+    "loopSeconds": 1.76614540860896e-09
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "dissipation",
+   "numbers": {
+    "loopSeconds": 1.76614540860896e-09
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the heating's energy residual within its tolerance (J)",
+   "id": "ledger-closes",
+   "message": "1.70076e-09 J within [-0.001, 0.001] J",
+   "passed": true,
+   "unit": "J",
+   "value": 1.7007550923153758e-09
+  },
+  {
+   "description": "the energy behind the food moves at the speed of light (ratio 1 within 1e-6)",
+   "id": "light-behind-the-food",
+   "message": "1 1 within [0.999999, 1] 1",
+   "passed": true,
+   "unit": "1",
+   "value": 1.0000000000000042
+  }
+ ],
+ "version": 1
+}

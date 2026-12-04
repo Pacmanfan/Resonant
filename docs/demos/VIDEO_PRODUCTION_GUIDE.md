@@ -334,6 +334,11 @@ Titles, music, graphics and a voice-over added in editing are post-production.
 They are not in the folder, and must not be presented as computed. Re-capture the help's screenshots
 (`--capture-screenshots`) when the interface changed, so help and video match.
 
+The repository keeps no video. It keeps each demonstration's preview, thumbnail and
+the result summary of a recorded run in `demos/assets/<id>/`, made by
+`--run-demo <id> --demo-assets demos/assets` with a record of where each comes from;
+the catalog shows them (`DEMO_ASSETS.md`, REQ-CHAT-20261128-055).
+
 ## Animated presentations (REQ-CHAT-20261128-182, REQ-CHAT-20261129-001)
 
 A demonstration with `animate` steps (the Living Wave Engine) runs on the

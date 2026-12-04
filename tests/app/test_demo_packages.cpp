@@ -2,11 +2,15 @@
 // ADR-000310): Demo Studio exports the selected demonstration as a package; a package with an id of
 // the application's own is refused; a demonstration someone shared is imported, shown as imported
 // with its own version, and runs to completion from its package's folder; a profile written in an
-// older format is shown as migrated, with what its author should check.
+// older format is shown as migrated, with what its author should check; a demonstration that uses a
+// component of its author's own runs, once imported, with the component its package brought, and that
+// component is the demonstration's alone (REQ-CHAT-20261204-005).
+#include "CameraDirector.h"
 #include "DemoController.h"
 #include "DemoStudioPanel.h"
 #include "MainWindow.h"
 #include "PythonSession.h"
+#include "demo/DemoComponents.h"
 #include "demo/Package.h"
 
 #include <QDir>
@@ -167,4 +171,74 @@ TEST_F(DemoPackagesTest, AProfileWrittenInAnOlderFormatIsShownAsMigratedWithWhat
     EXPECT_TRUE(text.contains(QStringLiteral("examples/rig.s2p (synthetic)")));
     // The file itself is not changed by reading it.
     EXPECT_EQ(readJson(root + QStringLiteral("/demos/profiles/demo-old.json"))["version"], 1);
+}
+
+TEST_F(DemoPackagesTest, AnImportedDemonstrationRunsWithTheComponentItsPackageBrought)
+{
+    // Demonstration D with a camera turn of its author's own, shared as a package (with the author's authorization).
+    demos().setUserComponentFolder(out_.path() + QStringLiteral("/no-components-here"));
+    struct Tempo {  // played fast: the camera's tempo, never its path
+        CameraDirector& camera;
+        ~Tempo() { camera.setTimeScale(1.0); }
+    } tempo{demos().cameraDirector()};
+    tempo.camera.setTimeScale(8.0);
+    LoadedDemo shared = *demos().library().find("demo-d-mechanical-resonance");
+    shared.profile.id = "demo-d-own-component";
+    shared.profile.name = "D. Mechanical resonance, with a turn of its own";
+    const QString authors = out_.path() + QStringLiteral("/authors-components");
+    writeText(authors + QStringLiteral("/my-turn.json"),
+              json{{"format", "resonant.demo-component"},
+                   {"version", 1},
+                   {"id", "my-turn"},
+                   {"kind", "camera-sequence"},
+                   {"name", "My turn"},
+                   {"parameters", {{"subject", {{"description", "what to frame"}}}}},
+                   {"steps", {{{"id", "frame"}, {"action", "camera"}, {"params", {{"op", "focus"}, {"object", "${subject}"}, {"seconds", 1}}}},
+                              {{"id", "turn"}, {"action", "camera"}, {"params", {{"op", "orbit"}, {"degrees", 45}, {"seconds", 1}}}}}}}
+                  .dump(1));
+    // The turn frames everything shown: D ends on its forced-response project.
+    auto extra = sequenceFromJson({{"format", kSequenceFormat}, {"version", 1}, {"id", "x"}, {"steps", {
+        {{"id", "spin"}, {"action", "use"}, {"params", {{"component", "my-turn"}, {"with", {{"subject", "scene"}}}}}}}}});
+    ASSERT_TRUE(extra.ok()) << extra.message();
+    shared.sequence.steps.push_back(extra.value().steps.front());
+    PackageOptions options;
+    options.applicationVersion = "test";
+    options.componentFolders = {authors.toStdString()};
+    options.includePrivate = true;
+    options.authorization = "the component's author, to be passed on with the demonstration";
+    const QString folder = out_.path() + QStringLiteral("/own-component");
+    ASSERT_TRUE(writePackage(planPackage(shared, demos().resourceRoot().toStdString(), demos().library().bookmarks, options).take(), folder.toStdString()).ok());
+    EXPECT_EQ(demos().components().find("my-turn"), nullptr);
+
+    // Imported, its component is loaded with it, after the bundled ones, for it alone.
+    ASSERT_TRUE(panel().importPackage(folder)) << panel().statusText().toStdString();
+    const DemoComponent* own = demos().componentsOf("demo-d-own-component").find("my-turn");
+    ASSERT_NE(own, nullptr);
+    EXPECT_EQ(own->origin, "package");
+    EXPECT_NE(demos().componentsOf("demo-d-own-component").find("orbit-reveal"), nullptr);  // the bundled ones too
+    EXPECT_EQ(demos().components().find("my-turn"), nullptr);
+    EXPECT_EQ(demos().componentsOf("demo-d-mechanical-resonance").find("my-turn"), nullptr);
+    const LoadedDemo* imported = demos().library().find("demo-d-own-component");
+    ASSERT_NE(imported, nullptr);
+    const ValidationReport report = demos().validate(imported->sequence, &imported->profile);
+    EXPECT_TRUE(report.in("components").empty()) << report.summary();
+
+    // It runs to completion with the use resolved to the package's component, and its run says so.
+    QSignalSpy finished(&demos(), &DemoController::runFinished);
+    ASSERT_TRUE(demos().startProfile(QStringLiteral("demo-d-own-component")));
+    ASSERT_TRUE(waitUntil([&] { return finished.count() == 1; })) << "the run did not finish";
+    EXPECT_EQ(finished.front().at(0).toString(), QStringLiteral("completed")) << demos().lastRun().message;
+    const std::vector<StepRun>& steps = demos().lastRun().steps;
+    ASSERT_GE(steps.size(), 2u);
+    EXPECT_EQ(steps[steps.size() - 2].id, "spin.frame");
+    EXPECT_EQ(steps.back().id, "spin.turn");
+    EXPECT_EQ(steps.back().outcome, StepOutcome::Done) << steps.back().message;
+    const json manifest = readJson(demos().manifestPath());
+    const json& components = manifest["reproduction"]["components"];
+    ASSERT_EQ(components.size(), 1u) << manifest["reproduction"].dump().substr(0, 400);
+    EXPECT_EQ(components[0]["component"], "my-turn");
+    EXPECT_EQ(components[0]["origin"], "package");
+    // The same use in a sequence that came with no package does not start: the component is not the application's.
+    DemoSequence elsewhere = extra.take();
+    EXPECT_FALSE(demos().start(elsewhere));
 }

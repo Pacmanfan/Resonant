@@ -358,6 +358,34 @@ demonstration the application lists, none missing and none left over.
 manifest); fixed window sizes and unattended runs for recording.
 *Verification:* `Demo.EveryBundledDemonstration...`; `docs/demos/VIDEO_PRODUCTION_GUIDE.md`.
 
+*Amended 2026-12-04 (REQ-CHAT-20261128-055, ADR-000320): demonstration assets
+and the catalog.*
+- **Eight kinds of asset, each with its provenance.** Every demonstration's
+  thumbnail, preview image, screenshots, camera sequences, narration, captions,
+  exported videos and scientific result summary are listed with where each is
+  and where it comes from (captured, derived, computed, authored, supplied).
+  Only what cannot be made from the demonstration's own files is kept in
+  `demos/assets/<id>/`: the preview (the main window after a named step of a
+  recorded run, at most 960 pixels wide), its thumbnail (320 pixels) and the
+  run's scientific result summary (`results.json`: identity, verification
+  results, the numbers of its calculating steps, exports; no machine path).
+  Videos are never kept in the repository.
+- **Asset records.** `demos/assets/<id>/assets.json` (`resonant.demo-assets`,
+  version 1) lists each kept file with its kind, provenance, how it was made,
+  size and SHA-256, the recorded run and the command that makes it again; a
+  wrong record is refused with the reason, and a file missing, changed or not
+  listed is reported. `resonant --run-demo <id> --demo-assets <folder>
+  [--demo-preview-step <step>]` writes them only when the run completes.
+- **The catalog.** `resonant --demo-catalog <file>` generates
+  `docs/demos/DEMO_CATALOG.md`: for every demonstration its name, status,
+  scientific objective, duration, required capabilities (the calculations its
+  sequence runs, declared physics, requirements, project, workspace), preview
+  image, visualization techniques, execution instructions, limitations, story,
+  checks, recorded run and assets. The committed catalog is the one generated
+  from the repository; every runnable bundled demonstration has its kept
+  assets. Demo Studio shows the thumbnail and where it comes from.
+*Verification:* `DemoAssets.*` (`tests/core/test_demo_assets.cpp`), `DemoAssetsTest.*` (`tests/app/test_demo_assets.cpp`); `docs/demos/DEMO_ASSETS.md`.
+
 ### RES-DEMO-011 — Flagship scenarios with checked readiness
 
 The flagship demonstrations planned for the next phase are scenario files
@@ -1060,7 +1088,17 @@ set, among the user's components. Demo Studio and the workspace offer the
 components' recording profiles. The validation gains a ninth part,
 **components**. A component of this user's is a warning there: another
 installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
-*Verification:* `DemoComponents.*` (`tests/core/test_demo_components.cpp`); `DemoComponentsTest.*` (`tests/app/test_demo_components.cpp`); `DemoValidation.*`, `DemoAuthoringTest.*`.
+
+**Versions and packages.** A component file is read through the versioning
+migrations of RES-DEMO-030: an older version is read as the current one; a
+file without a version, older than the oldest supported or written by a newer
+Resonant is refused with the reason. An imported demonstration package's own
+components (`demos/components/` in its folder) are loaded with it, after the
+bundled and the user's, and its uses resolve to them; a package's component
+replaces a bundled or user one of the same id for that demonstration only,
+and its runs record the origin `package`. The import refuses a package whose
+component does not read. (REQ-CHAT-20261204-005)
+*Verification:* `DemoComponents.*` (`tests/core/test_demo_components.cpp`); `DemoComponentsTest.*` (`tests/app/test_demo_components.cpp`); `DemoValidation.*`, `DemoAuthoringTest.*`; `DemoPackage.AnImportedPackagesOwnComponentsLoadWithItAndItsUsesResolveToThem`, `DemoPackagesTest.AnImportedDemonstrationRunsWithTheComponentItsPackageBrought`.
 ### RES-DEMO-030 — Demonstration versioning, migration, and demonstration packages
 
 - **Versioned formats.** Every demonstration file format (profile,
@@ -1112,7 +1150,9 @@ installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
   SHA-256; the demonstration loading from it through the migrations, alone.
   Only the listed files are copied, into the user's demonstrations folder,
   where Demo Studio loads it marked as imported. An imported demonstration's
-  paths resolve in its own folder first. A package cannot take the id of one
+  paths resolve in its own folder first, and its own reusable components load
+  with it (RES-DEMO-029); a component it carries must read through the
+  migrations (REQ-CHAT-20261204-005). A package cannot take the id of one
   of the application's own demonstrations; an earlier import is replaced only
   when asked. (REQ-CHAT-20261128-046, ADR-000310)
 *Verification:* `DemoVersioning.*` (`tests/core/test_demo_versioning.cpp`, with the version 1 profile of Demonstration G in `tests/data/demos/`); `DemoPackage.*` (`tests/core/test_demo_package.cpp`); `DemoPackagesTest.*` (`tests/app/test_demo_packages.cpp`); `docs/demos/DEMO_VERSIONING.md`, `docs/demos/DEMO_PACKAGES.md`.

@@ -81,3 +81,7 @@ for.
 - A capability that disappears or is replaced: change its entry; never leave a
   demonstration listed that no longer shows it (the test fails).
 - Then regenerate the report.
+
+The demonstration catalog (`DEMO_CATALOG.md`) is generated the same way, from the
+demonstrations and their kept assets (`DEMO_ASSETS.md`): regenerate it too when a
+demonstration changes.

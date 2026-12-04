@@ -1,0 +1,49 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-u-cooperative-physical-network",
+ "name": "U. A Cooperative Physical Network",
+ "description": "From isolated acoustic nodes to coordinated distributed behaviour on CAN-1: the network, a node in its context, independent operation and its field, the coordinated network, centralized and decentralized cooperation, latency and synchronization, the membranes' material states, a node failing and recovering, the energy, and the network-level analysis - every number from CAN-1's runs.",
+ "audience": "acousticians, control engineers, distributed-systems researchers",
+ "domain": "acoustic",
+ "status": "available",
+ "project": "examples/distributed/can-1.resonant",
+ "workspace": "distributed",
+ "requires": [],
+ "datasets": [],
+ "sequence": "demos/sequences/demo-u-cooperative-physical-network.json",
+ "expected": [
+  "the four-node network on its map and one node inspected in its context",
+  "the field of independent operation and of coordinated operation",
+  "CAN-1's experiments A-F with their table, conclusions and limitations",
+  "the membranes' layer stiffness as a material state and the network's energy statement",
+  "CAN-1's study written to the run folder"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-u-cooperative-physical-network.md",
+ "durationMinutes": 6,
+ "completion": [
+  "every step done",
+  "CAN-1's study written to the run folder"
+ ],
+ "limitations": [
+  "a numerical simulation of illustrative values: CAN-1 has not been built and nothing is measured",
+  "free-field point apertures with multiple scattering: no room, walls or directivity; coordination epochs are steady states",
+  "the latency, synchronization, material and fault results are shown from CAN-1's table, not replayed epoch by epoch"
+ ],
+ "remaining": [
+  "a measured campaign of a built network (the laboratory's synthetic campaign verifies only the method)"
+ ],
+ "story": {
+  "problem": "Is a network of separate acoustic nodes more capable together than alone?",
+  "configure": "Four nodes with a loudspeaker, microphone, shunted piezoelectric membrane, policy and radio; a target, a quiet zone and a coordinator.",
+  "calculate": "CAN-1's experiments: independent, centralized, decentralized, material states, a fault and its recovery, synchronization; the fields and the energy.",
+  "meaning": "Waves add in step only when the nodes know their phases at the target; coordination supplies that knowledge, by messages or by a pilot.",
+  "inspect": "The map, a node's inspection, the fields, CAN-1's table and conclusions, the energy statement.",
+  "value": "Collective behaviour quantified against the same nodes working alone, with every claim taken from a run.",
+  "assumptions": "Free-field acoustics, lumped membranes on shunted strips, modelled clocks, channels, sensors and faults; simulated, not measured."
+ }
+}

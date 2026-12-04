@@ -4,6 +4,7 @@
 #include "PresentationEditor.h"
 #include "ui_DemoStudioPanel.h"
 
+#include "demo/Assets.h"
 #include "demo/Narration.h"
 #include "demo/Recording.h"
 #include "demo/RunState.h"
@@ -13,6 +14,7 @@
 #include <QFileInfo>
 #include <QInputDialog>
 #include <QSignalBlocker>
+#include <QUrl>
 
 #include <algorithm>
 #include <QMessageBox>
@@ -382,6 +384,16 @@ void DemoStudioPanel::showProfile()
                                   "<b>About</b> %6 min</p>")
                        .arg(esc(p.name), esc(p.description), esc(p.status), esc(p.domain), esc(p.audience))
                        .arg(p.durationMinutes, 0, 'f', 0);
+    // Its preview (RES-DEMO-010): the thumbnail kept in demos/assets/<id>/ and where it comes from.
+    if (const auto record = loadAssetRecord(d->root / "demos" / "assets" / p.id / "assets.json"); record) {
+        if (const AssetFile* thumb = record.value().find("thumbnail")) {
+            const QString file = qs((d->root / "demos" / "assets" / p.id / thumb->file).string());
+            html += QStringLiteral("<p><img src=\"%1\" width=\"%2\"/><br/><small>Preview: the application after step %3 of a run on %4 "
+                                   "(captured from the application; demos/assets/%5)</small></p>")
+                        .arg(QUrl::fromLocalFile(file).toString(), QString::number(thumb->width), esc(record.value().previewStep),
+                             esc(record.value().run.value("startedUtc", std::string()).substr(0, 10)), esc(p.id));
+        }
+    }
     html += QStringLiteral("<p><b>Problem:</b> %1</p><p><b>You configure:</b> %2</p><p><b>Resonant calculates:</b> %3</p>"
                            "<p><b>What it means:</b> %4</p><p><b>Inspect it:</b> %5</p><p><b>Why it matters:</b> %6</p>"
                            "<p><b>Assumptions and limits:</b> %7</p>")

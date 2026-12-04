@@ -918,8 +918,14 @@
    "introduced": "new",
    "helpTopic": "",
    "documentation": "docs/requirements/distributed_physical_systems.md",
-   "demonstrations": [],
-   "notes": "no demonstration yet"
+   "evidence": {
+    "runs": [
+     "distributed.evaluate"
+    ]
+   },
+   "demonstrations": [
+    "demo-u-cooperative-physical-network"
+   ]
   },
   {
    "id": "matter-fabricator",
