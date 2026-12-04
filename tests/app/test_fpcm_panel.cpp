@@ -3,7 +3,8 @@
 // not implemented; a cell's response with its envelope class; a configuration of areas, its property
 // maps and its saving as a commanded state (undone); electrodes added, refused and segmented; the
 // control field solved with its energy check; the datasets in the viewport; the coupled chain and the
-// comparison; a sweep as a job; the inverse design and its promotion; transitions; validation.
+// comparison; a sweep as a job; the inverse design and its promotion; transitions; validation; the
+// reference application EPEWL-1 as a job (REQ-CHAT-20261128-161).
 #include "DocumentController.h"
 #include "FpcmController.h"
 #include "FpcmPanel.h"
@@ -128,6 +129,27 @@ TEST_F(FpcmPanelTest, TheChainTheComparisonAndASweepAsAJob)
         QTest::qWait(100);
     EXPECT_TRUE(panel().statusText().startsWith("Sweep finished")) << panel().statusText().toStdString();
     EXPECT_EQ(panel().plot("sweepPlot").pointCount(), 2);
+}
+
+TEST_F(FpcmPanelTest, TheLensStudyRunsAsAJob)
+{
+    // EPEWL-1's reference design laid out around the example's 8 x 8 lens (REQ-CHAT-20261128-161): the
+    // example has no voltage-driven cell of the design, so the prestress investigation says so.
+    panel().selectRegion("lens");
+    panel().button("lensButton")->click();
+    EXPECT_TRUE(panel().jobRunning()) << panel().statusText().toStdString();
+    QElapsedTimer t;
+    t.start();
+    while (panel().jobRunning() && t.elapsed() < 300000)
+        QTest::qWait(100);
+    EXPECT_TRUE(panel().statusText().startsWith("Lens study finished")) << panel().statusText().toStdString();
+    EXPECT_EQ(panel().lastResult().value("format", std::string()), "resonant.fpcm-lens-study");
+    EXPECT_EQ(panel().lastResult()["cases"].size(), 2u);
+    EXPECT_TRUE(panel().text("simulationLabel").contains("Moving the axis")) << panel().text("simulationLabel").toStdString();
+    EXPECT_NE(panel().lastResult()["prestress"].value("note", std::string()).find("not investigated"), std::string::npos);
+    EXPECT_EQ(panel().plot("sweepPlot").curveCount(), 3);  // the baseline and the two configurations
+    EXPECT_GT(panel().plot("sweepPlot").pointCount(), 10);
+    EXPECT_GE(panel().tree("simulationTree")->topLevelItemCount(), 4);
 }
 
 TEST_F(FpcmPanelTest, InverseDesignTransitionsAndValidation)

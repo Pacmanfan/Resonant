@@ -47,8 +47,15 @@ stiffness and refuses mechanisms acting through prestress (RES-FPCM-020).
 
 `{"snapshot": id}`, `{"uniform": command}`, `{"cells": [command, ...]}`,
 `{"base": command, "areas": [{"x0", "y0", "x1", "y1", "command"}]}`,
-`{"graded": {"control", "field", "base"}}`, `{"fromField": {"voltages"}}`, each with `"region"`
-and `"frequency"`. A command is `{"controls": {...}, "shunt": ...}`.
+`{"graded": {"control", "field", "base"}}`, `{"fromField": {"voltages"}}`,
+`{"lens": {"plate", "axisOffset", "halfAperture", "contrast"}}` (the lens law of EPEWL-1, stage 9), each
+with `"region"` and `"frequency"`. A command is `{"controls": {...}, "shunt": ...}`.
+
+## The reference application EPEWL-1 (stage 9)
+
+The Simulation section's **Lens study EPEWL-1 (job)** and the evaluations `lens` and `lensStudy` (a job
+too) run the electrically programmable elastic-wave lens on the selected region of shunted patches:
+`docs/fpcm/EPEWL_1_REFERENCE_APPLICATION.md` (RES-FPCM-033..036).
 
 ## Datasets (RES-FPCM-031)
 
@@ -76,7 +83,7 @@ and `"frequency"`. A command is `{"controls": {...}, "shunt": ...}`.
 | StartFpcmJob | `start_fpcm_job` | execute |
 | GetFpcmResult | `get_fpcm_result` | read |
 
-Long evaluations (simulate, sweep, compare, wave, sensitivity, inverseDesign, scene, export) run as
+Long evaluations (simulate, sweep, compare, wave, sensitivity, inverseDesign, scene, export, lensStudy) run as
 jobs on a copy of the workspace as it was when they started; JobService reports their progress and
 cancels them.
 
@@ -86,7 +93,8 @@ cancels them.
   published; the six rows above follow with the next stage that can change it.
 
 - Two mechanisms are implemented; the other families are interfaces that name what they miss.
-- The voltage-driven and the shunted chains are separate (the plate refuses prestress mechanisms).
+- The voltage-driven and the shunted chains are separate (the plate refuses prestress mechanisms);
+  EPEWL-1 estimates the prestress mechanism's effect on the wavenumber in closed form (RES-FPCM-035).
 - No structural intensity: the plate solver gives displacement and energy density.
 - No anisotropy glyph for a shunted 31-mode layer (uniaxial).
 - Laboratory experiments for field-responsive materials are the laboratory-integration stage

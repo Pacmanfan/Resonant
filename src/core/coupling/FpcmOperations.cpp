@@ -2,6 +2,7 @@
 
 #include "coupling/DistributedMaterials.h"
 #include "coupling/FpcmElectrostatics.h"
+#include "coupling/FpcmLens.h"
 #include "coupling/FpcmMechanisms.h"
 #include "coupling/FpcmOptimization.h"
 #include "coupling/FpcmSwitching.h"
@@ -62,9 +63,16 @@ json fpcmCatalog()
             {"edits", json::array({"setMaterial", "removeMaterial", "setChannel", "removeChannel", "setRegion", "removeRegion", "addElectrode",
                                    "removeElectrode", "segmentElectrodes", "saveState", "removeState"})},
             {"evaluations", json::array({"describe", "mechanism", "respond", "field", "properties", "wave", "compare", "sweep", "simulate",
-                                         "inverseDesign", "sensitivity", "transition", "cycle", "uncertainty", "validation", "scene", "export"})},
-            {"jobs", json::array({"simulate", "sweep", "inverseDesign", "sensitivity", "compare", "wave"})},
-            {"configurations", json::array({"snapshot", "uniform", "cells", "base + areas", "graded", "fromField"})},
+                                         "inverseDesign", "sensitivity", "transition", "cycle", "uncertainty", "validation", "scene", "export", "lens",
+                                         "lensStudy"})},
+            {"jobs", json::array({"simulate", "sweep", "inverseDesign", "sensitivity", "compare", "wave", "lensStudy"})},
+            {"configurations", json::array({"snapshot", "uniform", "cells", "base + areas", "graded", "fromField", "lens"})},
+            {"referenceApplications",
+             json::array({json{{"id", "EPEWL-1"},
+                               {"title", "Electrically Programmable Elastic-Wave Lens"},
+                               {"evaluation", "lensStudy"},
+                               {"mechanism", "piezoelectric.shunt-stiffness"},
+                               {"design", epewl1Design().toJson()}}})},
             {"limitations",
              json::array({"two mechanisms are implemented (piezoelectric induced strain and prestress; shunt-dependent stiffness and loss); the other "
                           "families are interfaces that name what they miss",
@@ -149,6 +157,21 @@ Result<FpcmConfiguration> configurationFromJson(const fpcm::Workspace& w, const 
             c.value().frequency = frequency;
         return c;
     }
+    if (j.contains("lens")) {
+        // The lens law (coupling/FpcmLens, RES-FPCM-033): each cell's shunt from a profile across the region.
+        const json& l = j["lens"];
+        if (!l.is_object())
+            return RC::failure("a lens configuration is {\"lens\": {\"plate\", \"axisOffset\", \"halfAperture\", \"contrast\"}}");
+        auto plate = plateFromJson(l.value("plate", json::object()));
+        if (!plate)
+            return RC::failure("the lens's plate: " + plate.message());
+        FpcmLensProfile profile{l.value("id", j.value("id", std::string("lens"))), l.value("axisOffset", 0.0), l.value("halfAperture", 0.0),
+                                l.value("contrast", 1.0)};
+        auto program = programLens(w, regionId, plate.value(), frequency, profile);
+        if (!program)
+            return RC::failure(program.message());
+        return program.value().configuration;
+    }
     if (j.contains("fromField")) {
         std::map<std::string, double> voltages;
         const json v = j["fromField"].value("voltages", json::object());
@@ -199,7 +222,7 @@ Result<FpcmConfiguration> configurationFromJson(const fpcm::Workspace& w, const 
             }
     }
     if (!j.contains("uniform") && !j.contains("base") && !j.contains("areas"))
-        return RC::failure("a configuration gives a snapshot, uniform, cells, base and areas, graded or fromField");
+        return RC::failure("a configuration gives a snapshot, uniform, cells, base and areas, graded, fromField or lens");
     return c;
 }
 
@@ -862,6 +885,30 @@ Result<json> evaluateFpcm(const json& request, const Project* project, JobContex
         result["chain"] = steps;
         result["note"] = "the voltage-driven field and the shunted wave are separate chains: the plate model refuses mechanisms acting through prestress";
         out["result"] = result;
+        return out;
+    }
+    if (op == "lens") {
+        // One profile's cells (RES-FPCM-033): their shunts, targets and the laminates' wavenumbers.
+        auto plate = plateFromJson(request.value("plate", json::object()));
+        if (!plate)
+            return R::failure(plate.message());
+        const json p = request.value("profile", json::object());
+        FpcmLensProfile profile{p.value("id", std::string("lens")), p.value("axisOffset", 0.0), p.value("halfAperture", 0.0), p.value("contrast", 1.0)};
+        auto program = programLens(w, request.value("region", std::string()), plate.value(), request.value("frequency", 0.0), profile);
+        if (!program)
+            return R::failure(program.message());
+        out["result"] = program.value().toJson();
+        return out;
+    }
+    if (op == "lensStudy") {
+        // EPEWL-1, the reference application (RES-FPCM-033..036): the reference design, or the request's changes to it.
+        auto design = lensDesignFromJson(request.value("design", json()), epewl1Design());
+        if (!design)
+            return R::failure(design.message());
+        auto study = runLensStudy(w, design.value(), context);
+        if (!study)
+            return R::failure(study.message());
+        out["result"] = study.value().toJson();
         return out;
     }
     if (op == "inverseDesign") {

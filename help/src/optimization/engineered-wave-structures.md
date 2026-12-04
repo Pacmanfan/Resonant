@@ -72,6 +72,12 @@ reason, when the structure does not do what it is designed for.
 - A band gap is a property of the cell repeated without end. A finite
   structure shows it as low transmission that deepens with the number of
   cells, and what is not transmitted there is reflected, not absorbed.
+- A full-wave result is as good as its grid and its record. The
+  transmission analysis can check itself: a `convergence` entry in its
+  settings refines the cell size or the time step and says whether the
+  spectra changed by more than a tolerance; a record too short for the
+  structure's narrowest resonances is reported, and lengthened when the
+  duration is automatic.
 - Ray and effective-index relations are starting points for a lens. The
   focus of a lens a few wavelengths wide lies short of the ray focus and is
   about a wavelength across; the computed field decides.

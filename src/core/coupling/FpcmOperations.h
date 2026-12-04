@@ -22,6 +22,7 @@
 //   | {"base": command, "areas": [{"x0", "y0", "x1", "y1", "command"}]} (cells whose centre lies in an
 //   area take its command) | {"graded": {"control", "field": property field, "base"}}
 //   | {"fromField": {"voltages": {channel: V}}} (the cells' equivalent voltages from the solved field)
+//   | {"lens": {"plate", "axisOffset", "halfAperture", "contrast"}} (each cell's shunt from the lens law, RES-FPCM-033)
 //   with "region" and "frequency".
 //
 // Evaluations ({"operation", "workspace" (inline) | the project's, ...}) change nothing:
@@ -47,6 +48,10 @@
 //                 the validation status, stale snapshots, the reference tests
 //   scene         the datasets of the visualization engine (coupling/FpcmVisualization.h)
 //   export        {"evaluations": [...]}: a report document with the workspace and the results
+//   lens          {"region", "plate", "frequency", "profile": {"axisOffset", "halfAperture", "contrast"}}: the lens law's
+//                 cells (coupling/FpcmLens, RES-FPCM-033)
+//   lensStudy     {"design": changes to the reference design}: EPEWL-1, the electrically programmable elastic-wave
+//                 lens (RES-FPCM-033..036), as a job too
 
 #include "coupling/FpcmPropertyFields.h"
 #include "coupling/FpcmWaves.h"

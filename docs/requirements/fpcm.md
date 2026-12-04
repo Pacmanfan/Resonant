@@ -1,13 +1,14 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..032`
+**Owner of:** `RES-FPCM-001..036`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
 stages REQ-CHAT-20261128-154..162 extend this requirement file; REQ-CHAT-20261128-160 (stage 8)
-adds the studio, its visualization and its automation (RES-FPCM-027..032).
-**Decisions:** ADR-000279, ADR-000312 (stage 8). **Architecture:** `docs/architecture/FPCM_ARCHITECTURE.md`.
-**Studio and automation:** `docs/fpcm/STUDIO_AND_AUTOMATION.md` (stage 8).
+adds the studio, its visualization and its automation (RES-FPCM-027..032); REQ-CHAT-20261128-161
+(stage 9) adds the reference application EPEWL-1 (RES-FPCM-033..036).
+**Decisions:** ADR-000279, ADR-000312 (stage 8; stage 9 adds no architecture). **Architecture:** `docs/architecture/FPCM_ARCHITECTURE.md`.
+**Studio and automation:** `docs/fpcm/STUDIO_AND_AUTOMATION.md` (stage 8). **EPEWL-1:** `docs/fpcm/EPEWL_1_REFERENCE_APPLICATION.md` (stage 9).
 
 **Builds on:** `architected_matter.md` (regions, sourced values, property fields,
 RES-FAM), `material_state.md` (state variables and point states, RES-DMS),
@@ -422,3 +423,100 @@ density, not the power flow); anisotropy of a shunted 31-mode layer (uniaxial).
 
 **Verification (RES-FPCM-027..032):** `tests/core/test_fpcm_studio.cpp` (`FpcmStudio`),
 `tests/app/test_fpcm_panel.cpp` (`FpcmPanelTest`), `python/tests/test_fpcm_api.py`.
+
+## Stage 9: EPEWL-1, the electrically programmable elastic-wave lens (REQ-CHAT-20261128-161)
+
+The reference application of the field-programmable materials: a plate carrying a spatial array of
+electrically addressable piezoelectric patches whose shunts make a gradient-index lens for flexural
+waves. Code: `src/core/coupling/FpcmLens.{h,cpp}`; example: `examples/fpcm/epewl-1.resonant`; the
+study and its numbers: `docs/fpcm/EPEWL_1_REFERENCE_APPLICATION.md`.
+
+### RES-FPCM-033 — The mechanism chosen and the lens law
+
+The lens uses the most defensible mechanism the solvers carry: each cell's electrodes closed by a
+programmable passive shunt (short, capacitance, open) set the patch's effective dilatational stiffness
+(RES-FPCM-009, -020: an effective change; c^E, the mass and the shear stiffness unchanged), so the
+cells' laminates carry a map of flexural wavenumbers. No intrinsic stiffness changes. A profile across
+the region - its axis (an offset from the region's centre line), its half-aperture `a` and the share
+`c` of the achievable range - gives every cell the target
+`k(y) = k_short - c (k_short - k_open) min(1, ((y - axis) / a)^2)` (slowest on the axis, short; fastest at
+the half-aperture, open), and each cell's capacitance is found by bisection on the plate solver's own
+laminate (`cellLaminate`) so that `(m'' omega^2 / Re D11)^(1/4)` meets the target to 1e-6. A target at
+either end is a short or an open circuit. The cells' capacitances, targets, wavenumbers, laminate
+stiffness and loss and the share of the open-circuit stiffening are reported; a region that is not
+of shunted patches, a contrast outside (0, 1] or no frequency is refused. The law is a design rule:
+no focus is assigned - the field is solved and the focus found in it. A lens configuration is a
+configuration kind (`{"lens": {...}}`, RES-FPCM-017) and is saved as a commanded state like any other
+(capacitance code 3, its value in farads).
+*Verification:* `FpcmLens.TheLensLawMeetsEachCellsTargetOnTheSolversOwnLaminate` (each capacitance
+against an independently written classical-lamination laminate).
+
+### RES-FPCM-034 — The study: baseline, configurations, fields and their comparison
+
+`runLensStudy` lays the plate out around the region (absorbing border, the line source in a gap in
+front of the region, a focal zone behind it, all on the element grid) and calculates, in order:
+
+1. the baseline material configuration: every patch short (the material's c^E), its property maps and
+   field;
+2. for each electrical configuration (the reference design has two: the axis on the centre line, and
+   moved 30 mm across): its cells' shunts (the applied electrical control), the commanded state
+   snapshot at the material's revision (the material-state distribution), the property maps (the
+   constitutive-property distribution) and the laminates, the solved wave field;
+3. the comparison against the baseline on the same plate and frequency (RES-FPCM-022) and the focus:
+   the largest energy density in the focal zone, its gain over the baseline at the same node, the
+   energy in a window of a quarter substrate wavelength around it against the baseline's, the
+   transverse centroid and full width at half maximum, the transverse and axial cuts;
+4. between the first two configurations: how far the focus moved across and along the plate against
+   the axis's move, and the relative RMS difference of the two fields over the focal zone.
+
+Every field's input power equals its dissipated power to 1e-6. A symmetric configuration focuses on
+its axis and mirrored configurations mirror their foci (the test's independent check that nothing is
+assigned). The conclusions are sentences formed from these numbers; "the focus follows the
+electrical configuration" is written only when the focus moved the axis's way by at least one element.
+*Verification:* `FpcmLens.TheStudyFocusesTheWaveAndTheSecondConfigurationMovesTheFocus`,
+`-MirroredConfigurationsMirrorTheirFocusAndTheStudioRunsTheStudy`.
+
+### RES-FPCM-035 — Control energy and the voltage-driven alternative
+
+- **The shunts:** the loss factor each shunt gives its patch layer (Im / Re of its dilatational
+  stiffness) is reported per cell; for shorts, capacitances and opens it is zero, so the configuration
+  takes no time-averaged power from the wave and none from a supply to hold. The energy to switch a
+  shunt belongs to the switch and is not modelled (stated).
+- **Induced strain and prestress, investigated:** for a voltage-driven region of the same material
+  (the design's `drivenRegion` and channel voltages) the control field is solved (RES-FPCM-010), each
+  cell's restrained prestress follows from it (RES-FPCM-008, one way), and its effect on the flexural
+  wave is estimated in closed form: free in plane, the layers' forces balance and the resultant is
+  zero; restrained in plane at the edges, the resultant `N = T t` changes the wavenumber through
+  `D k^4 + N k^2 = m'' omega^2` (the patch short-circuited for the wave by the ideal source). The
+  estimate is compared with the shunts' range at the same frequency. Its control energy is the solved
+  field's `1/2 sum V Q` (checked against the stored energy), per area, and a full cycle through a
+  resistive drive costs twice that (RES-FPCM-015). The estimate is labelled an estimate: the plate
+  solver has no geometric stiffness (RES-FPCM-020).
+*Verification:* `FpcmLens.TheStudyFocusesTheWaveAndTheSecondConfigurationMovesTheFocus` (the resultant
+against `T t`, `T` against `-d31 E / (s11 + s12)`, the wavenumber change against the small-N limit
+`-N / (4 D k^2)`, the energy closing).
+
+### RES-FPCM-036 — The reference application in the studio and automation; its limitations
+
+- `evaluateFpcm` offers `lens` (one profile's cells) and `lensStudy` (the reference design, or a
+  request's changes to it: `{"design": {...}}`); `lensStudy` also runs as a cancellable job through
+  `FieldProgrammableMaterialService` (StartFpcmJob, GetFpcmResult). The catalog lists the configuration
+  kind `lens` and the reference application EPEWL-1 with its design.
+- The Simulation section of the studio runs **Lens study EPEWL-1 (job)** on the selected region and
+  shows the conclusions, the limitations and the transverse energy cut through each focus against the
+  baseline's.
+- **Limitations, stated in every study:** the contrast is bounded by the mechanism (about 4 % in the
+  flexural wavenumber between short and open one-sided PZT-5A patches), so the lens is weak - a modest
+  focal gain, a long focal zone; the profile is sampled by cells (2.4 per laminate wavelength in the
+  reference design); ideal shunts (exact, lossless; a capacitor bank's steps, losses and switching
+  energy not modelled; negative capacitances refused); no geometric stiffness in the plate model (the
+  prestress mechanism estimated in closed form only); Kirchhoff plate elements, perfect bonding; the
+  absorbing border reflects a little (comparisons on the same plate only); illustrative values,
+  nothing measured (the material's calibration status is shown).
+- The MCP tool rows of RES-FPCM-032 remain open (`python/resonant_api/mcp.py` is held by another
+  request); the Python client reaches `lensStudy` through EvaluateFpcm and StartFpcmJob.
+*Verification:* `-MirroredConfigurationsMirrorTheirFocusAndTheStudioRunsTheStudy`,
+`FpcmPanelTest.TheLensStudyRunsAsAJob`.
+
+**Verification (RES-FPCM-033..036):** `tests/core/test_fpcm_lens.cpp` (`FpcmLens`),
+`tests/app/test_fpcm_panel.cpp` (`FpcmPanelTest.TheLensStudyRunsAsAJob`).

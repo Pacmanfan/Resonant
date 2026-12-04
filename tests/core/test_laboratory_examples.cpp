@@ -71,6 +71,40 @@ TEST(LaboratoryExamples, RingDownDielectricAndCoupon)
     EXPECT_EQ(v.value().result["status"], "validated within uncertainty") << v.value().result.dump();
 }
 
+// REQ-CHAT-20261204-003 (regression): example d's S11 files declare '# quantity: ScatteringParameter'. The
+// importer did not recognise the identifier, read the [1] columns as strain [m/m], and the response
+// comparison with the layered model was refused ("cannot compare strain [m/m] with s-parameter [1]").
+// They are S-parameters, and the comparison weighs them: the parameters the synthetic data was
+// generated with (a 5 mm sheet, permittivity 4.2, loss tangent 0.02, on metal) agree within the
+// stated uncertainty, the data sheet's (4.0, 0.01) do not.
+TEST(LaboratoryExamples, TheDielectricReflectionIsComparedWithTheLayeredModel)
+{
+    Fixture f("d-dielectric-reflection.resonant");
+    auto files = importStudy(f, "st-dielectric");
+    const json model = f.s.laboratory.study(f.local(), "st-dielectric").value()["conditions"]["model"];
+    json truth = model["configuration"];
+    truth["layers"][0]["permittivity"] = 4.2;
+    truth["layers"][0]["lossTangent"] = 0.02;
+    for (const auto& role : {"calibration", "validation"}) {
+        const std::string id = Fixture::datasetOf(files[role][0]);
+        auto record = f.s.laboratory.dataset(f.local(), id, 0);
+        ASSERT_TRUE(record) << record.error().message;
+        EXPECT_EQ(record.value()["record"]["quantity"]["quantity"], "s-parameter") << role;
+        EXPECT_EQ(record.value()["record"]["quantity"]["unit"], "1") << role;
+        auto agrees = f.s.laboratory.compare(f.local(), {{"id", std::string("cmp-truth-") + role}, {"study", "st-dielectric"}, {"kind", "response"},
+                                                         {"measured", id}, {"predicted", {{"model", model["id"]}, {"configuration", truth}}}});
+        ASSERT_TRUE(agrees) << role << ": " << agrees.error().message;
+        const json& r = agrees.value().result;
+        EXPECT_EQ(r["verdict"], "consistent within the combined uncertainty") << role << ": " << r["result"].dump().substr(0, 400);
+        EXPECT_EQ(r["result"]["base"]["points"], 201) << role;  // 2 to 12 GHz, every point compared
+        EXPECT_GT(r["result"]["spectralSimilarity"].get<double>(), 0.999) << role;
+        auto sheet = f.s.laboratory.compare(f.local(), {{"id", std::string("cmp-sheet-") + role}, {"study", "st-dielectric"}, {"kind", "response"},
+                                                        {"measured", id}, {"predicted", {{"model", model["id"]}, {"configuration", model["configuration"]}}}});
+        ASSERT_TRUE(sheet) << role << ": " << sheet.error().message;
+        EXPECT_EQ(sheet.value().result["verdict"].get<std::string>().rfind("inconsistent", 0), 0u) << sheet.value().result["verdict"];
+    }
+}
+
 // Example h (REQ-CHAT-20261128-009, RES-LAB-019, -020): a thermoelectric module across
 // domains - Seebeck coefficient and resistivity calibrated from a load sweep and validated on
 // a repeat, the temperature profile through its spreader against layered conduction, and its
