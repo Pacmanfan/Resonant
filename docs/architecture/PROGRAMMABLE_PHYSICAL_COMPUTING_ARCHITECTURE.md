@@ -122,7 +122,7 @@ configuration stale, and it is said.
 | 3 information encoding (material-state encoding), 9 readout | REQ-CHAT-20261128-164 |
 | 4 interference, 6 resonator networks (with the programmed elements), 7 operation library | REQ-CHAT-20261128-165 |
 | 5 field-programmable networks, 10 programmable operations, 12 adaptation | REQ-CHAT-20261128-166 |
-| 11 inverse design | REQ-CHAT-20261128-167 |
+| 11 inverse design (the adapter `computing.inverse-design`, `docs/computing/INVERSE_DESIGN.md`) | REQ-CHAT-20261128-167 |
 | 13 benchmarking, 14 noise and capacity, 21 numerical integrity | REQ-CHAT-20261128-168 |
 | 8 nonlinear processing | REQ-CHAT-20261128-169 |
 | 15 Studio, 16 visualization, 20 automation | REQ-CHAT-20261128-170 |

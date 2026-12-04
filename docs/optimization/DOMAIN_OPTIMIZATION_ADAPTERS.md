@@ -120,3 +120,40 @@ optimization.
 - an optimized architecture is a prediction, not a validated design;
 - the manufacturing constraints are those the architecture states.
 
+
+## Physical computing (`computing.inverse-design`, `src/core/coupling/ComputingInverseDesign`)
+
+Requirements: RES-PHC-064..068, RES-OPT-026; ADR-000294. Details:
+`docs/computing/INVERSE_DESIGN.md`.
+
+**Variables:** `cell/<element>/<cell>/shunt` (categorical: open, short,
+capacitance), `cell/<element>/<cell>/capacitance` (F, on the device's
+declared capacitor bank), `element/<id>/axis` (x or y),
+`node/<id>/<parameter>`, `node/<id>/flanged`, `coupling/<id>/<parameter>`,
+`coupling/<id>/active`, `io/input`, `io/output`. Never an output, a weight,
+a transfer function or a programmed parameter.
+
+**Quantities:** `accuracy.error` (the operation against its reference),
+`filter.centerErrorHz`, `filter.bandwidthErrorHz`, `response.gain`,
+`bandwidth.hz`, `snr.db`, `size.mass` or `size.volume`, `control.energy`,
+`control.switchedCells`, `switching.time`, `robustness.sensitivity`,
+`repeatability.spread`, `manufacturing.*`, `readout.channels`,
+`material.outsideValidated`.
+
+| Model | Fidelity | Notes |
+|---|---|---|
+| the device's backend: `mechanical.lumped-network` or `acoustic.helmholtz-network` | reduced | programmed elements computed from their material states (quasi-static strips); the operation library and its references |
+
+**Required constraint:** `material.outsideValidated <= 0`.
+
+**Template:** `computing.inverse-design.material-state`, the cells'
+capacitances of the project's first programmable device for the least error
+against an operation's reference.
+
+**Limits:**
+- the operation's feasibility on the device is checked before any search;
+- no electrode voltage and no resistive shunt is offered (no implemented
+  mechanism programs a network element by a voltage; a resistive shunt has no
+  network for an operation);
+- the switch energy and the setting repeatability are stated figures;
+- an optimized configuration is a prediction, not a validated device.
