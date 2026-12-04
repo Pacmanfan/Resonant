@@ -1,6 +1,7 @@
 #include "DistributedPanel.h"
 
 #include "DistributedController.h"
+#include "JsonTree.h"
 #include "NetworkView.h"
 #include "PlotWidget.h"
 #include "ui_DistributedPanel.h"
@@ -507,55 +508,7 @@ void DistributedPanel::inspect()
                                      .arg(q(ctx.value("coordinationRole", std::string())))
                                      .arg(running ? tr("at t = %1 s of the run").arg(number(status_.value("simulatedTime", 0.0)))
                                                   : tr("in the steady state of the %1 drive").arg(ui_->driveCombo->currentText())));
-    fillTree(ui_->inspectorTree, inspection_);
-}
-
-void DistributedPanel::addJson(QTreeWidgetItem* item, const QString& key, const json& value, int depth)
-{
-    // `item` takes `value`: its text, or its children.
-    item->setText(0, key);
-    if (value.is_object()) {
-        for (const auto& [k, v] : value.items())
-            addJson(new QTreeWidgetItem(item), q(k), v, depth + 1);
-    } else if (value.is_array()) {
-        const bool numbers = !value.empty() && std::all_of(value.begin(), value.end(), [](const json& x) { return x.is_number() || x.is_null(); });
-        if (numbers && value.size() > 3) {
-            item->setText(1, QObject::tr("[%1 values]").arg(value.size()));
-        } else if (value.size() > 60) {
-            item->setText(1, QObject::tr("[%1 entries]").arg(value.size()));
-        } else {
-            int i = 0;
-            for (const auto& v : value) {
-                QString label = QString::number(i++);
-                if (v.is_object())
-                    for (const char* k : {"id", "node", "coupling", "channel", "port", "interface", "from", "name"})
-                        if (v.contains(k) && v[k].is_string()) {
-                            label = q(v[k].get<std::string>());
-                            break;
-                        }
-                addJson(new QTreeWidgetItem(item), label, v, depth + 1);
-            }
-        }
-    } else if (value.is_string()) {
-        item->setText(1, q(value.get<std::string>()));
-    } else if (value.is_number()) {
-        item->setText(1, number(value.get<double>(), 6));
-    } else if (value.is_boolean()) {
-        item->setText(1, value.get<bool>() ? QStringLiteral("yes") : QStringLiteral("no"));
-    } else {
-        item->setText(1, QStringLiteral("-"));
-    }
-    item->setExpanded(depth < 1);
-}
-
-void DistributedPanel::fillTree(QTreeWidget* tree, const json& value)
-{
-    tree->clear();
-    if (!value.is_object())
-        return;
-    for (const auto& [k, v] : value.items())
-        addJson(new QTreeWidgetItem(tree), q(k), v, 0);
-    tree->resizeColumnToContents(0);
+    fillJsonTree(ui_->inspectorTree, inspection_);
 }
 
 // --- operation -------------------------------------------------------------------------------------------
@@ -735,7 +688,7 @@ void DistributedPanel::analyze()
         return;
     }
     analysis_ = r.value()["result"];
-    fillTree(ui_->analysisTree, analysis_);
+    fillJsonTree(ui_->analysisTree, analysis_);
     status(tr("Analyzed at %1 Hz (%2)").arg(number(ui_->frequencySpin->value()), q(r.value().value("drive", std::string()))));
 }
 

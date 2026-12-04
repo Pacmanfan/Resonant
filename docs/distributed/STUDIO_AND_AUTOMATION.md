@@ -11,7 +11,7 @@
 - `DistributedVisualization.h`
 - `src/core/services/DistributedServices.cpp`
 - `proto/resonant/v1/distributed/distributed_service.proto`
-- `src/app/DistributedPanel.h`, `DistributedController.h`, `NetworkView.h`, `src/app/forms/DistributedPanel.ui`
+- `src/app/DistributedPanel.h`, `DistributedController.h`, `NetworkView.h`, `SceneDatasets.h` (a scene's datasets into the visualization workspace), `src/app/forms/DistributedPanel.ui`
 
 **Tests:** `tests/core/test_distributed_studio.cpp`, `tests/app/test_distributed_panel.cpp`,
 `python/tests/test_distributed_api.py`
@@ -22,7 +22,7 @@ The network of stages 1 to 5 reaches the user through the existing architecture:
 
 - the core's named operations;
 - one application service;
-- the protobuf automation interface with its Python client and MCP tools;
+- the protobuf automation interface with its Python client (the MCP tool rows follow, see below);
 - the visualization data model;
 - a dockable panel.
 
@@ -153,7 +153,7 @@ Tab **Visualization**:
 
 `DistributedSystemService`:
 
-| RPC | MCP tool | Level |
+| RPC | MCP tool (not yet offered) | Level |
 |---|---|---|
 | GetDistributedCatalog | `get_distributed_catalog` | read |
 | ListDistributedSystems | `list_distributed_systems` | read |
@@ -162,6 +162,10 @@ Tab **Visualization**:
 | DeleteDistributedSystem | `delete_distributed_system` | modify |
 | EditDistributedSystem | `edit_distributed_system` | modify |
 | OperateDistributedNetwork | `operate_distributed_network` | modify (its status, record and views need only read) |
+
+The MCP tool rows are a stated gap: `python/resonant_api/mcp.py` was held by another request
+when this stage was published, so an MCP client does not offer these RPCs yet; the names above are
+the ones the rows will have. The Python client and every protobuf client reach all seven RPCs.
 
 **Evaluations** (nothing changes): `describe`, `view`, `solve`, `sweep`, `region`, `influence`,
 `inspect`, `analyze`, `resilience`, `energy`, `coordinate`, `compareStrategies`,
@@ -211,6 +215,9 @@ largest relative difference lies.
 - on request, the full-wave reference (a transient FDTD run).
 
 ## Limitations
+
+- **No MCP tools yet:** the seven tool rows follow with the next stage that can change
+  `python/resonant_api/mcp.py`.
 
 - **Edits act at the next initialization:** an edit of the system's structure (nodes, couplings,
   channels, the coordination target) acts from the next initialization of a running operation.

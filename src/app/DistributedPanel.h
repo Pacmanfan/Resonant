@@ -21,7 +21,6 @@ class PlotWidget;
 class QPushButton;
 class QTimer;
 class QTreeWidget;
-class QTreeWidgetItem;
 namespace Ui {
 class DistributedPanel;
 }
@@ -105,8 +104,6 @@ private:
     void plotSeries();
     bool edit(const nlohmann::json& request, const QString& done);
     void status(const QString& text);
-    static void fillTree(QTreeWidget* tree, const nlohmann::json& value);
-    static void addJson(QTreeWidgetItem* parent, const QString& key, const nlohmann::json& value, int depth);
 
     std::unique_ptr<Ui::DistributedPanel> ui_;
     DistributedController* controller_ = nullptr;

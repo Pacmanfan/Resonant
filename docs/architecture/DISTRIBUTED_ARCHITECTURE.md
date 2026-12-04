@@ -26,7 +26,7 @@ data model, and the order of the stages.
 | Energy accounting | `accounting/` (`Ledger`, `AccountingSystem`, `evaluate`) | network ledgers: nodes as entities, physical couplings as exchanges; information channels never enter a ledger (stage 5) | works |
 | Sensors, clocks, laboratory | `experiments/` (`ClockDomain` with offset, drift and uncertainty; synchronization; calibration), `laboratory/` (import, compare, calibrate, validate) | node clocks (stage 3); measurement association and validation (stage 7) | works; the laboratory's model links need a distributed-system kind (stage 7) |
 | Optimization | `optimization/` (problems, engine, robust, multi-fidelity) | centralized and decentralized optimization (stage 5) | works for one problem; no decomposition across agents |
-| Visualization, Demo Studio, automation | `visualization/`, `demo/`, `services/`, `proto/resonant/v1/` | the studio, the network views, Demo U and the service (stages 6 and 7) | stage 6: the Distributed Systems panel, the datasets of the visualization data model, `DistributedSystemService` and its MCP tools (`docs/distributed/STUDIO_AND_AUTOMATION.md`); Demo U is stage 7 |
+| Visualization, Demo Studio, automation | `visualization/`, `demo/`, `services/`, `proto/resonant/v1/` | the studio, the network views, Demo U and the service (stages 6 and 7) | stage 6: the Distributed Systems panel, the datasets of the visualization data model, `DistributedSystemService` (its MCP tool rows still open; `docs/distributed/STUDIO_AND_AUTOMATION.md`); Demo U is stage 7 |
 
 **Not found, and not claimed:**
 
@@ -60,7 +60,7 @@ coupling/Distributed*  (stage 2 on: the physics, in coupling; DistributedNetwork
 
 coupling/Distributed{Session,Operations,Analysis,Visualization}  (stage 6: the operation session,
    the named edits and evaluations, inspection and analysis, the datasets; visualization/ for the data model)
-services/DistributedServices, proto/resonant/v1/distributed  (stage 6: the service, the API and MCP)
+services/DistributedServices, proto/resonant/v1/distributed  (stage 6: the service and the API)
 app/DistributedPanel, NetworkView  (stage 6: the Distributed Physical Systems Studio, its map, and the
    visualization workspace for its datasets)
 ```

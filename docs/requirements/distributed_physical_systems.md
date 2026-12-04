@@ -730,8 +730,12 @@ seven RPCs:
   automation cannot bypass a rule.
 - **Permissions:** reading the operation's status, record and views needs Read; changing the run
   needs Modify.
-- **Clients:** the Python client reaches the RPCs through the contract, and seven MCP tools
-  expose them.
+- **Clients:** the Python client reaches the RPCs through the contract. **Stated gap:** the seven
+  MCP tool rows (`get_distributed_catalog`, `list_distributed_systems`, `evaluate_distributed`,
+  `set_distributed_system`, `delete_distributed_system`, `edit_distributed_system`,
+  `operate_distributed_network`) are not yet in `python/resonant_api/mcp.py`: the file was held by
+  another request while this stage was published, and the rows follow with the next stage that can
+  change it. Until then an MCP client does not offer these RPCs.
 - **Reproducible studies:** a study is exported (format `resonant.distributed-study`) with:
   - the system document and the inputs (frequency, drive phasors, run options with their seeds,
     shunts);

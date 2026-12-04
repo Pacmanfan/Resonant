@@ -14,6 +14,8 @@
 
 #include "distributed/DistributedSystem.h"
 
+#include <QApplication>
+#include <QDockWidget>
 #include <QElapsedTimer>
 #include <QMessageBox>
 #include <QPushButton>
@@ -37,6 +39,12 @@ protected:
         window_->show();
         ASSERT_TRUE(QTest::qWaitForWindowExposed(window_.get()));
         ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/distributed/cooperative-focusing.resonant")).ok());
+        // The map counts what it paints: its dock (tabified with others) must be the raised one.
+        auto* dock = window_->findChild<QDockWidget*>(QStringLiteral("distributedDock"));
+        ASSERT_NE(dock, nullptr);
+        dock->show();
+        dock->raise();
+        QApplication::processEvents();
     }
     void TearDown() override
     {

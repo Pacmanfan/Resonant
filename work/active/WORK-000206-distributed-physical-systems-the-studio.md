@@ -12,7 +12,8 @@
 
 Stage 6 of 8 of Prompt 38 (REQ-CHAT-20261128-178): the Distributed Physical Systems Studio (13.1
 network editor, 13.2 node inspection, 13.3 network operation, 13.4 network analysis), its
-visualization (14) and the automation interfaces and MCP tools (18), on the stage 1 to 5 core
+visualization (14) and the automation interfaces (18; the MCP tool rows are an open item: `python/resonant_api/mcp.py`
+was held by the completed REQ-CHAT-20261202-007 throughout), on the stage 1 to 5 core
 (description, network operator, coordination engine, material ports, resilience and ledger).
 
 ## Implementation
@@ -35,7 +36,7 @@ visualization (14) and the automation interfaces and MCP tools (18), on the stag
 - `src/core/services/DistributedServices.cpp` (new), `Services.h`, `ProjectServices.cpp`:
   `DistributedSystemService`; `proto/resonant/v1/distributed/distributed_service.proto` (7 RPCs),
   `src/automation_api/Handlers.cpp`; `docs/reference/PROTOBUF_API.md` regenerated (additions only).
-- `src/app/DistributedController.*`, `DistributedPanel.*`, `NetworkView.*`,
+- `src/app/DistributedController.*`, `DistributedPanel.*`, `NetworkView.*`, `SceneDatasets.*` and `JsonTree.*` (a scene's datasets into the visualization workspace; a result as a tree - shared by the studios),
   `src/app/forms/DistributedPanel.ui` (new), `MainWindow.{h,cpp}`, `forms/MainWindow.ui`: the
   Distributed Systems panel and its dock.
 - `examples/distributed/cooperative-focusing.resonant` (new); `help/src/core-concepts/distributed-systems.md`
@@ -57,14 +58,16 @@ visualization (14) and the automation interfaces and MCP tools (18), on the stag
   the operation, permissions).
 - `tests/app/test_distributed_panel.cpp` (5 cases): the map and its filters, editing with drag and
   undo, inspection, the operation with its clocks, strategies, analysis and the viewport.
-- `python/tests/test_distributed_api.py` (5 cases) against the headless host.
+- `python/tests/test_distributed_api.py` (4 cases) against the headless host.
 - The 40 existing distributed cases (stages 1 to 5) pass unchanged on the refactored engine.
 
 ## Regression impact and documentation
 
 The refactor of `runCoordination` changes no result (the stage 3 to 5 tests and the bit-for-bit
-test). Shared hubs got appended rows or lines only. Limitations stated in the requirement, the
-studio document and `IMPLEMENTATION_STATUS.md`: edits of the system act at the next
+test). Shared hubs got appended rows or lines only. Open item: the seven MCP tool rows of
+`DistributedSystemService` (held path, see Scope); the RPCs, the protobuf contract and the Python
+client are complete and tested. Limitations stated in the requirement, the studio document and
+`IMPLEMENTATION_STATUS.md`: edits of the system act at the next
 initialization; a change of the medium does not reach wave-mediated channels' transfer; operations
 live in the session; no anisotropy or orientation for lumped material ports; no reflection from
 walls; no field between epochs.

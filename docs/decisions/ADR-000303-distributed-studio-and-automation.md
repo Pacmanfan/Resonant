@@ -69,7 +69,8 @@ took.
      monopole.
    - The studio registers the datasets in the visualization workspace and adds a layer.
 5. **One service** (`DistributedSystemService`, `proto/resonant/v1/distributed`) with seven RPCs
-   and seven MCP tools:
+   (the seven MCP tool rows follow: `python/resonant_api/mcp.py` was held by another request when
+   this stage was published):
    - Edits are undoable changes of the project. Operations are held by the service for the
      session, since they are runs, not project data.
    - Reading an operation needs Read; changing it needs Modify.
@@ -92,4 +93,4 @@ took.
   - anisotropy and orientation of the lumped material ports;
   - reflection from walls;
   - the field between epochs.
-- **One more service** joins the protobuf reference and the MCP tool list.
+- **One more service** joins the protobuf reference; its MCP tool rows are an open item.

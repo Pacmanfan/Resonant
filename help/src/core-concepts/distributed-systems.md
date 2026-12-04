@@ -5,7 +5,7 @@ category: Core Concepts
 order: 42
 status: available
 summary: Networks of separated physical nodes that act on each other through physical couplings and talk through information channels - edited on a map, inspected node by node, operated epoch by epoch with faults and changes while they run, analysed, and shown in the visualization engine.
-keywords: [distributed, network, node, coupling, channel, message, coordination, phase conjugation, fault, resilience, synchronization, focusing, energy ledger, MCP]
+keywords: [distributed, network, node, coupling, channel, message, coordination, phase conjugation, fault, resilience, synchronization, focusing, energy ledger, automation]
 related: [concepts.programmable-structures, concepts.adaptive-systems, concepts.accounting, ui.visualization-workspace]
 ---
 
@@ -109,10 +109,10 @@ Changes to the network itself act at the next **Initialize**.
 
 ## Automation
 
-The same operations are available from Python and to AI assistants through the
-automation interface (**DistributedSystemService** and its MCP tools): editing
-systems, evaluating them, operating their networks, and exporting a study that
-can be replayed to reproduce every number.
+The same operations are available from Python through the automation
+interface (**DistributedSystemService**): editing systems, evaluating them,
+operating their networks, and exporting a study that can be replayed to
+reproduce every number. MCP tools for AI assistants are not offered yet.
 
 Open `examples/distributed/cooperative-focusing.resonant` to start: four
 emitters focus a tone on a target station by answering its pilot, under a
