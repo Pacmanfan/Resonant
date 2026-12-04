@@ -1,0 +1,173 @@
+{
+  "request_id": "REQ-CHAT-20261128-052",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:02-05:00",
+  "created_utc": "2026-11-28T16:36:02+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 10.5 New demonstration M \u2014 The Energy Ledger\n\nScientific objective:\n\nMake energy transformations understandable.\n\nSequence:\n\n1. Introduce a physical system.\n2. Identify energy inputs.\n3. Display stored energy.\n4. Reveal energy transfer.\n5. Show conversion mechanisms.\n6. Display dissipative processes.\n7. Reveal the system energy ledger.\n8. Compare input and output.\n9. Examine conservation residuals.\n\nUse:\n\n- Spatial energy-density maps.\n- Energy flux vectors.\n- Animated flow.\n- Sankey diagrams.\n- Numerical energy panels.",
+  "file": "requests/inbox/2026-11-28-10-5-new-demonstration-m-the-e-req-chat-20261128-052.md",
+  "attachments": [],
+  "context": "Step 20 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration M - The Energy Ledger. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "17a5366d49d895c4235d6105124ca3ac815dfd2553e5d7bb6ffb3b69f2d89f44",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Make ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Make energy transformations understandable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce a physical system."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 2
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000204"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "00561bdda3c2f92ab3af3856bdce75e006af4431",
+      "at": "2026-12-04T02:50:15.946985+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "demos/manifest.json",
+        "demos/presenter_notes/demo-m-energy-ledger.md",
+        "demos/profiles/demo-m-energy-ledger.json",
+        "demos/sequences/demo-m-energy-ledger.json",
+        "demos/tours/standard-tour.json",
+        "docs/README.md",
+        "docs/decisions/ADR-000301-demo-m-energy-ledger.md",
+        "docs/decisions/decisions.txt",
+        "docs/demos/DEMO_CATALOG.md",
+        "docs/demos/DEMO_STUDIO_GAP_REPORT.md",
+        "docs/demos/ENERGY_LEDGER_DEMO.md",
+        "docs/help/DOCUMENTATION_COVERAGE.md",
+        "docs/requirements/accounting.md",
+        "docs/requirements/requirements.txt",
+        "help/src/core-concepts/energy-accounting.md",
+        "help/src/ui/energy-ledger-demo.md",
+        "src/app/AccountingController.cpp",
+        "src/app/AccountingController.h",
+        "src/app/AccountingPanel.cpp",
+        "src/app/AccountingPanel.h",
+        "src/app/DemoController.cpp",
+        "src/app/DemoController.h",
+        "src/app/EnergyFlowPresenter.cpp",
+        "src/app/EnergyFlowPresenter.h",
+        "src/app/EnergyFlowView.cpp",
+        "src/app/MainWindow.cpp",
+        "src/app/MainWindow.h",
+        "src/app/forms/AccountingPanel.ui",
+        "src/core/coupling/EnergyLedgerScene.cpp",
+        "src/core/coupling/EnergyLedgerScene.h",
+        "tests/app/test_accounting_panel.cpp",
+        "tests/app/test_energy_ledger_demo.cpp",
+        "tests/core/test_energy_ledger_scene.cpp",
+        "tools/help/coverage.py",
+        "work/active/WORK-000204-demo-m-the-energy-ledger-a-microwave-hea.md",
+        "work/work.txt"
+      ]
+    },
+    {
+      "sha": "fedbdbbb6c0558b29b0ef61bf5a99126c705d15b",
+      "at": "2026-12-04T03:12:26.403305+00:00",
+      "paths": [
+        "demos/sequences/demo-m-energy-ledger.json"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T03:30:40.925476+00:00",
+    "by": "agent-dev-20261203201215-e173db",
+    "gates": [
+      {
+        "work": "WORK-000204",
+        "at": "2026-12-04T03:30:35.986166+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4bf07a4af2f7b234a44693011e87f72d46990ce8af31ffc92117b625a614956f",
+        "test_runs": [
+          "20261203T221552-2484384"
+        ]
+      }
+    ]
+  }
+}
