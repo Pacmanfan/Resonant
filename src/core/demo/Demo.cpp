@@ -60,6 +60,9 @@ const std::vector<std::string>& stepActions()
         "marker",         // params: name, description; records a recording marker (step, time, frame) in the manifest (RES-DEMO-023)
         "wait",           // params: until (idle: every running calculation has finished); event-based, bounded by the time limit
         "verify",         // params: a numerical verification criterion (step or file, pointer, min and/or max, unit, description)
+        "use",            // params: component (a reusable component's id: camera sequence, visualization preset, presentation
+                          //         sequence or data display), with (its parameters); replaced by the component's steps before
+                          //         the sequence is checked, laid out or run (RES-DEMO-029, DemoComponents)
     };
     return actions;
 }
@@ -95,7 +98,7 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& visualizati
 
 const std::vector<std::string>& annotationKinds()
 {
-    static const std::vector<std::string> kinds = {"callout", "label", "arrow", "leader", "highlight", "box", "marker", "value", "quantity", "equation", "legend"};
+    static const std::vector<std::string> kinds = {"callout", "label", "arrow", "leader", "highlight", "box", "marker", "value", "quantity", "equation", "legend", "set"};
     return kinds;
 }
 
@@ -129,6 +132,17 @@ std::string annotationProblem(const StepAnnotation& a)
     const auto& kinds = annotationKinds();
     if (std::find(kinds.begin(), kinds.end(), a.kind) == kinds.end())
         return "unknown annotation kind '" + a.kind + "'";
+    // An annotation set (RES-DEMO-029) names its component and its parameters; the set's own annotations are checked
+    // when the sequence is expanded.
+    if (a.kind == "set") {
+        if (a.set.empty())
+            return "an annotation set names its component (set)";
+        if (!a.with.is_object())
+            return "an annotation set's parameters are an object (with)";
+        return {};
+    }
+    if (!a.set.empty() || !a.with.empty())
+        return "only an annotation of kind set names a set (set, with)";
     if (a.anchor != "window" && a.anchor != "viewport" && a.anchor != "world")
         return "an annotation is anchored to the window or to the viewport, or placed in the world";
     if (a.anchor == "world") {
@@ -230,6 +244,10 @@ json toJson(const StepAnnotation& a)
     for (const auto& [key, v] : {std::pair<const char*, double>{"at", a.at}, {"seconds", a.seconds}, {"fadeIn", a.fadeIn}, {"fadeOut", a.fadeOut}})
         if (v > 0.0)
             j[key] = v;
+    if (!a.set.empty())
+        j["set"] = a.set;
+    if (!a.with.empty())
+        j["with"] = a.with;
     return j;
 }
 
@@ -239,7 +257,7 @@ Result<StepAnnotation> annotationFromJson(const json& j)
     if (!j.is_object())
         return R::failure("an annotation is an object");
     static const std::set<std::string> keys = {"x", "y", "text", "anchor", "kind", "point", "object", "to", "width", "height", "value",
-                                               "unit", "digits", "legend", "color", "at", "seconds", "fadeIn", "fadeOut"};
+                                               "unit", "digits", "legend", "color", "at", "seconds", "fadeIn", "fadeOut", "set", "with"};
     for (const auto& [key, value] : j.items())
         if (!keys.count(key))
             return R::failure("unknown annotation field '" + key + "'");
@@ -275,6 +293,9 @@ Result<StepAnnotation> annotationFromJson(const json& j)
         a.seconds = j.value("seconds", 0.0);
         a.fadeIn = j.value("fadeIn", 0.0);
         a.fadeOut = j.value("fadeOut", 0.0);
+        a.set = j.value("set", std::string());
+        if (j.contains("with"))
+            a.with = j["with"];
         if (const std::string problem = annotationProblem(a); !problem.empty())
             return R::failure(problem);
         return a;
@@ -703,6 +724,16 @@ Status DemoSequence::validate() const
         if (s.action == "wait") {
             if (s.params.value("until", std::string()) != "idle")
                 return Status::failure(id + "/" + s.id + ": a wait waits until 'idle' (every running calculation has finished)");
+        }
+        if (s.action == "use") {
+            const auto component = s.params.find("component");
+            if (component == s.params.end() || !component->is_string() || component->get<std::string>().empty())
+                return Status::failure(id + "/" + s.id + ": a use names its component");
+            for (const auto& [key, value] : s.params.items())
+                if (key != "component" && key != "with")
+                    return Status::failure(id + "/" + s.id + ": a use has a component and its parameters (with), not '" + key + "'");
+            if (s.params.contains("with") && !s.params["with"].is_object())
+                return Status::failure(id + "/" + s.id + ": a use's parameters (with) are an object");
         }
         if (s.action == "verify") {
             auto c = criterionFromJson(s.params);

@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-045",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:01-05:00",
+  "created_utc": "2026-11-28T16:36:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 9.2 Reusable components\n\nSupport reusable:\n\n- Camera sequences.\n- Visualization presets.\n- Presentation sequences.\n- Annotation sets.\n- Recording profiles.\n- Scientific data displays.",
+  "file": "requests/inbox/2026-11-28-9-2-reusable-components-suppor-req-chat-20261128-045.md",
+  "attachments": [],
+  "context": "Step 13 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Reusable presentation components. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "a58987d31a35d2cd3e7c654916f49b94fb558e3f2a8e6de41e6af53f06703b46",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Reusable, Support, reusable",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "9.2 Reusable components"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support reusable:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support reusable:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 3,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000218"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T08:14:06.401832+00:00",
+    "by": "agent-dev-20261204005840-ea6028",
+    "gates": [
+      {
+        "work": "WORK-000218",
+        "at": "2026-12-04T08:14:02.623096+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "c6e961687366ac52348e80315118548e50eebfe723ebdb0cbe7c7878711d17db",
+        "test_runs": [
+          "20261204T025302-162073"
+        ]
+      }
+    ]
+  }
+}

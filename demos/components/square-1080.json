@@ -1,0 +1,23 @@
+{
+ "format": "resonant.demo-component",
+ "version": 1,
+ "id": "square-1080",
+ "kind": "recording-profile",
+ "name": "Square 1080",
+ "description": "a square picture (1080 x 1080) for posts and slides, every frame rendered, in the presentation layout",
+ "profile": {
+  "width": 1080,
+  "height": 1080,
+  "fps": 30,
+  "encoder": {
+   "crf": 20,
+   "bitrateKbps": 0,
+   "preset": "medium",
+   "audioKbps": 160
+  },
+  "antialiasing": 4,
+  "renderQuality": "standard",
+  "clock": "frames",
+  "composition": "presentation"
+ }
+}

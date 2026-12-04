@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
+#include <mutex>
 #include <set>
 
 namespace resonant::demo {
@@ -302,11 +304,52 @@ const std::vector<RecordingProfile>& recordingProfiles()
     return profiles;
 }
 
+namespace {
+// The added profiles: a deque, so a pointer to one stays valid when others are added; replaced ones stay
+// in it, hidden by the newer one of the same id.
+std::mutex& addedMutex()
+{
+    static std::mutex m;
+    return m;
+}
+std::deque<RecordingProfile>& added()
+{
+    static std::deque<RecordingProfile> profiles;
+    return profiles;
+}
+}  // namespace
+
+void addRecordingProfiles(const std::vector<RecordingProfile>& profiles)
+{
+    std::lock_guard<std::mutex> lock(addedMutex());
+    for (const RecordingProfile& p : profiles) {
+        const bool builtIn = std::any_of(recordingProfiles().begin(), recordingProfiles().end(), [&](const RecordingProfile& b) { return b.id == p.id; });
+        if (!builtIn)
+            added().push_back(p);
+    }
+}
+
+std::vector<RecordingProfile> allRecordingProfiles()
+{
+    std::vector<RecordingProfile> all = recordingProfiles();
+    std::lock_guard<std::mutex> lock(addedMutex());
+    for (auto it = added().begin(); it != added().end(); ++it) {
+        const bool newer = std::any_of(std::next(it), added().end(), [&](const RecordingProfile& later) { return later.id == it->id; });
+        if (!newer)
+            all.push_back(*it);
+    }
+    return all;
+}
+
 const RecordingProfile* findRecordingProfile(std::string_view id)
 {
     for (const RecordingProfile& p : recordingProfiles())
         if (p.id == id)
             return &p;
+    std::lock_guard<std::mutex> lock(addedMutex());
+    for (auto it = added().rbegin(); it != added().rend(); ++it)
+        if (it->id == id)
+            return &*it;
     return nullptr;
 }
 

@@ -95,6 +95,11 @@ public:
     bool saveProfileAs(const QString& file);
     // The demonstration checked as it is edited (shown under Validation); Play refuses one with errors.
     resonant::demo::ValidationReport validate();
+    // Reusable components (RES-DEMO-029): a `use` step of a component after the selected step (its parameters
+    // without defaults left to write under Content), and the selected step (or its annotations, as an annotation
+    // set) saved as a component of the user's.
+    bool useComponent(const QString& id);
+    bool saveAsComponent(const QString& id, const QString& kind, const QString& name);
 
 private:
     void rebuild();
@@ -106,6 +111,7 @@ private:
     void applyNotes();
     void applyProfile();
     const resonant::demo::DemoStep* selectedStepData() const;
+    void refreshComponents();
     void followRun();
     bool replace(resonant::Result<resonant::demo::DemoSequence> edited, const QString& done);
 
@@ -113,7 +119,9 @@ private:
     DemoController& controller_;
     resonant::demo::DemoSequence sequence_;
     std::optional<resonant::demo::DemoProfile> profile_;
-    resonant::demo::PresentationTimeline timeline_;
+    resonant::demo::PresentationTimeline timeline_;     // the sequence as written (a use as the steps it becomes)
+    resonant::demo::PresentationTimeline runTimeline_;  // the sequence a run plays (its uses expanded)
+    std::vector<int> origin_;                           // for each step of a run, the written step it comes from
     int selected_ = -1;
     bool running_ = false;  // a run of this editor's sequence
     QTimer* follow_ = nullptr;

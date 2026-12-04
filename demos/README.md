@@ -11,6 +11,7 @@ demonstration shows is calculated when it runs.
 | `sequences/` | the steps (`resonant.demo-sequence`): application-level actions with parameters, expected state, time limit, failure behaviour, notes |
 | `tours/` | tours (`resonant.demo-tour`): several demonstrations walked one after the other |
 | `cameras/` | camera bookmarks every demonstration can use (`resonant.camera-bookmarks`): overview, front, side, top, isometric, close-up, field (`docs/demos/CAMERA_CHOREOGRAPHY.md`) |
+| `components/` | reusable components (`resonant.demo-component`): camera sequences, visualization presets, presentation sequences, annotation sets, recording profiles, data displays, used by name with parameters (`docs/demos/REUSABLE_COMPONENTS.md`) |
 | `audio/` | recorded voice-overs a step names (`demos/audio/<demo>/<step>.wav`); none yet |
 | `presenter_notes/` | the presenter's own notes (what the audience hears is each step's `narration`) |
 | `assets/` | data a demonstration uses (none yet beyond the example projects; see its README) |
