@@ -1,0 +1,45 @@
+{
+ "work": "WORK-000216",
+ "runs": [
+  {
+   "at": "2026-12-04T07:13:27.415070+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000216",
+   "request": "2026-11-28-part-ix-demonstration-authorin-req-chat-20261128-044.md",
+   "request_id": "REQ-CHAT-20261128-044",
+   "request_fingerprint": "0caefb20b5627c2ab472e8df01dd77b3d441cbeaafd9bea310f86bd3bf826d53",
+   "request_code_paths": [
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/DemoStudioPanel.cpp",
+    "src/app/DemoStudioPanel.h",
+    "src/app/PresentationEditor.cpp",
+    "src/app/PresentationEditor.h",
+    "src/app/forms/DemoStudioPanel.ui",
+    "src/app/forms/PresentationEditor.ui",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/DemoAuthoring.cpp",
+    "src/core/demo/DemoAuthoring.h",
+    "src/core/demo/DemoValidation.cpp",
+    "src/core/demo/DemoValidation.h",
+    "tests/app/test_demo_authoring.cpp",
+    "tests/core/test_demo_authoring.cpp"
+   ],
+   "test_runs": [
+    "20261204T015443-3997193"
+   ],
+   "evidence": [
+    "VER-000215"
+   ],
+   "head": "4b8f71046453f90f5fc7f34e54330031c17343cd",
+   "agent_id": "agent-dev-20261204005840-ea6028",
+   "fails": [],
+   "warns": [
+    "34 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

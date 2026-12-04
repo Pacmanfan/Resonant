@@ -58,6 +58,7 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
     connect(ui_->runTourButton, &QPushButton::clicked, this, [this] { runTour(ui_->attendedCheck->isChecked(), ui_->presenterCheck->isChecked()); });
     connect(ui_->goToBookmarkButton, &QPushButton::clicked, this, [this] { goToBookmark(ui_->bookmarkCombo->currentData().toString()); });
     connect(ui_->timelineButton, &QPushButton::clicked, this, [this] { openTimeline(); });
+    connect(ui_->checkButton, &QPushButton::clicked, this, [this] { check(); });
     connect(ui_->saveBookmarkButton, &QPushButton::clicked, this, [this] {
         bool ok = false;
         const QString name = QInputDialog::getText(this, tr("Save Camera View"), tr("Name of the view:"), QLineEdit::Normal, QString(), &ok);
@@ -206,6 +207,19 @@ void DemoStudioPanel::refreshBookmarks()
     const int index = ui_->bookmarkCombo->findData(current);
     if (index >= 0)
         ui_->bookmarkCombo->setCurrentIndex(index);
+}
+
+QString DemoStudioPanel::check()
+{
+    if (!controller_)
+        return {};
+    const resonant::demo::LoadedDemo* d = controller_->library().find(selectedProfile().toStdString());
+    if (!d)
+        return {};
+    applyOptions();
+    const QString summary = QString::fromStdString(controller_->validate(d->sequence, &d->profile).summary());
+    ui_->statusLabel->setText(summary);
+    return summary;
 }
 
 PresentationEditor* DemoStudioPanel::openTimeline()
@@ -399,7 +413,11 @@ bool DemoStudioPanel::run(bool attended, bool presenter)
         presenter_(true);
     const bool started = controller_->startProfile(selectedProfile(), attended);
     if (!started) {
-        ui_->statusLabel->setText(tr("The demonstration could not start (see the Console)."));
+        // Refused before the run (RES-DEMO-028): what is missing, named; otherwise the Console says why.
+        const resonant::demo::ValidationReport& report = controller_->lastValidation();
+        ui_->statusLabel->setText(!report.ok() && report.demonstration == selectedProfile().toStdString()
+                                      ? tr("Not started. %1").arg(QString::fromStdString(report.summary()))
+                                      : tr("The demonstration could not start (see the Console)."));
         if (presenter && presenter_)
             presenter_(false);
     }
@@ -572,6 +590,7 @@ void DemoStudioPanel::updateButtons()
     const bool tour = controller_ && controller_->tourActive();
     ui_->runButton->setEnabled(!running && !tour && !selectedProfile().isEmpty());
     ui_->runTourButton->setEnabled(!running && !tour && ui_->tourCombo->count() > 0);
+    ui_->checkButton->setEnabled(!running && !tour && !selectedProfile().isEmpty());
     ui_->backButton->setEnabled(controller_ && controller_->canGoBack());
     if (controller_ && controller_->isAssembling())
         ui_->statusLabel->setText(tr("Assembling the video..."));

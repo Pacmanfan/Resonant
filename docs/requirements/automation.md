@@ -878,3 +878,83 @@ only how data are shown, never the data.
   demonstration without these operations behave as before.
   (REQ-CHAT-20261128-038, ADR-000308)
 *Verification:* `VisualizationChoreography.*` (`tests/core/test_visualization_choreography.cpp`); `VisualizationChoreographyTest.*` (`tests/app/test_visualization_choreography.cpp`).
+
+### RES-DEMO-028 — Demonstration authoring: the authoring workspace and validation before a run
+
+Demo Studio's **Author...** opens the authoring workspace of the selected
+demonstration (`docs/demos/DEMONSTRATION_AUTHORING.md`). It is the
+presentation editor of RES-DEMO-025, extended to the whole demonstration
+(`src/core/demo/DemoAuthoring`, `src/app/PresentationEditor` with
+`forms/PresentationEditor.ui`). There is still one representation of a
+demonstration: its profile and its sequence. Every edit is checked like a file
+and refused with the reason.
+- **Metadata.** The profile's name, status, description, audience, domain,
+  objective, learning objectives, limitations and duration.
+- **Initial configuration.** The project, the first workspace, the initial
+  camera and visualization, the simulation configuration and the time budget
+  (RES-DEMO-022).
+- **Sequence steps.** A step is added after the selected one from a template
+  of its action: the parameters it needs, with placeholders where only the
+  author knows (an object's name). A step is duplicated (new id, its own
+  screenshot or export file) or removed. Removing a step that another step
+  reads is refused. Its whole content is written: id, description,
+  parameters, expected state, time limit, failure behaviour, caption with its
+  provenance, narration and annotations. A renamed step takes what reads it
+  along (verification steps, numbers shown, the profile's checks).
+- **Camera keyframes.** A camera step takes keys from the viewport's camera
+  as it is (target, yaw, pitch, distance, field of view, at a time). A key is
+  set again from the view, removed, or shown in the viewport. The step
+  becomes a keyframe track of RES-DEMO-024.
+- **Visualization states.** A visualization step's domain, quantity and
+  animation. The visualization workspace's layers, as they are, become a
+  `layers` state (an ensemble that replaces the stack, RES-DEMO-026).
+- **Timeline events.** The timeline edits of RES-DEMO-025 (duration, pace,
+  place, transition, annotation times), plus when the narration begins.
+  Recording markers are `marker` steps.
+- **Presenter notes.** Free text, talking points, explanation, key results,
+  warnings and the suggested narration duration (RES-DEMO-017).
+- **Recording configuration.** The profile's default recording profile and
+  presentation package (RES-DEMO-020, RES-DEMO-022).
+- **Files.** The sequence and the profile are saved as files. A new
+  demonstration starts as a profile and a sequence of one step.
+
+**Validation before a run** (`src/core/demo/DemoValidation`). A
+demonstration is checked against what the installation and the machine
+provide. The check has eight parts, and each problem names the part, the step
+and what is missing:
+- **Physics engines.** Every calculation of the sequence (a `run`'s kind, a
+  workflow, Python, measured data, the wave experiment, the bell, the
+  pendulum) and every capability and requirement of the profile is provided.
+  Python runs, the workflows exist, the run kinds are known.
+- **Datasets.** The profile's data files and the data files its steps import
+  exist.
+- **Geometry references.** Every project it opens exists and can be read.
+  The objects its steps select, expect, calculate on, annotate or frame are in
+  that project's scene. An object that an earlier step may create (a project
+  action, a workflow, Python) is a warning.
+- **Visualization references.** Domains and quantities, the `layers`
+  operations, the layers they name (known after a `clear`) and the saved
+  states compared or restored.
+- **Step dependencies.** A number shown, a verification, a computed sound
+  and a presentation's later operations (after `prepare`) come after the step
+  that makes what they read. The profile's checks read existing steps and
+  written files.
+- **Camera paths.** Shots, keyframes and paths are valid, the bookmarks
+  exist (bundled, the user's or the sequence's own) and the objects they
+  frame are in the scene.
+- **Recording configuration.** Recording profiles exist, the frame rate,
+  an encoder (ffmpeg) for a video, and supplied sounds and voice-overs. A
+  voice without a synthesizer is a warning.
+- **Output locations.** The output folder is (or can be) a writable folder.
+  Low free space for a recording is a warning, and so is a file written
+  twice.
+
+An error means the run would fail or could not record. A warning means it
+may not show what was meant. Demo Studio's **Check** shows the report for the
+recording options chosen. Run and a tour do not start a demonstration with
+errors, and say why. The workspace's **Play** refuses one too and lists the
+problems under **Validation**. Every run records its report in the manifest
+(`validation`). The engine's `start()` of a sequence of its own (automation,
+tests) records the report and leaves refusing to its caller. Every bundled
+demonstration passes with no error. (REQ-CHAT-20261128-044, ADR-000311)
+*Verification:* `DemoAuthoring.*`, `DemoValidation.*` (`tests/core/test_demo_authoring.cpp`); `DemoAuthoringTest.*` (`tests/app/test_demo_authoring.cpp`); `PresentationTimelineTest.*` (the timeline editor unchanged).

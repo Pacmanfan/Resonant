@@ -1,6 +1,6 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..026. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308.
+**Requirements:** RES-DEMO-001..026, RES-DEMO-028. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000311.
 **Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
@@ -22,6 +22,11 @@ src/core/demo/PresentationTimeline  a sequence laid out in time (nine lanes, ope
                            presentation editor's checked changes (PRESENTATION_SEQUENCES.md)
 src/core/demo/VisualizationChoreography  layer transitions, spotlights, the views' synchronization
                            check, the choreography's checks (VISUALIZATION_CHOREOGRAPHY.md)
+src/core/demo/DemoAuthoring  the authoring workspace's checked edits: steps from templates, content,
+                           notes, camera keys, visualization states, the profile (DEMONSTRATION_AUTHORING.md)
+src/core/demo/DemoValidation  a demonstration checked before a run against what the installation
+                           provides: engines, datasets, geometry, visualization, dependencies,
+                           camera, recording, output
 src/app/DemoController     the engine: runs steps with the application's commands, waits for events;
                            narration pacing, Back, clips, video assembly, tours
 src/app/CameraDirector     plays a camera shot in the viewport, on the wall clock or frame by frame
@@ -29,8 +34,8 @@ src/app/TransitionOverlay  a step's scene transition: the picture dissolves or f
                            a comparison's dissolve or wipe with the states' names
 src/app/LayerAnimator      plays layer transitions through the visualization workspace, frame by frame
 src/app/AnnotationOverlay  a step's annotations over the window, screen or world anchored, timed
-src/app/PresentationEditor the presentation timeline and its editor (forms/PresentationEditor.ui,
-                           TimelineView)
+src/app/PresentationEditor the authoring workspace around the presentation timeline
+                           (forms/PresentationEditor.ui, TimelineView)
 src/app/NarrationOverlay   the narration over the window (forms/NarrationOverlay.ui)
 src/app/NarrationVoice     runs the voice command, espeak-ng and the audio player
 src/app/DemoStudioPanel    Demo Studio (forms/DemoStudioPanel.ui)

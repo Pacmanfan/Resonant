@@ -45,6 +45,7 @@
 #include "OptimizationPanel.h"
 #include "PythonConsole.h"
 #include "PythonSession.h"
+#include "PythonEnvironment.h"
 #include "ResourcePaths.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
@@ -53,6 +54,7 @@
 #include "PendulumPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
+#include "demo/DemoValidation.h"
 #include "coupling/EngineeredStructureAnalyses.h"
 #include "coupling/EnergyLedgerScene.h"
 #include "coupling/WorkflowActions.h"
@@ -87,6 +89,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStorageInfo>
 
 using namespace resonant;
 using namespace resonant::demo;
@@ -398,6 +401,19 @@ bool DemoController::startProfile(const QString& id, bool attended)
         logError("demo", "the demonstration '" + id.toStdString() + "' is planned, not implemented");
         return false;
     }
+    if (running_)
+        return false;
+    // Checked before it runs (RES-DEMO-028): a demonstration that would fail, or could not record or write,
+    // is not started, and each problem is named.
+    validation_ = validate(d->sequence, &d->profile);
+    if (!validation_.ok()) {
+        logError("demo", "the demonstration '" + id.toStdString() + "' is not ready to run: " + validation_.summary());
+        for (const ValidationIssue& i : validation_.issues)
+            if (i.severity == "error")
+                logError("demo", "before the run: " + i.text());
+        return false;
+    }
+    validated_ = true;
     return start(d->sequence, &d->profile, attended);
 }
 
@@ -414,6 +430,12 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
         logError("demo", s.message());
         return false;
     }
+    // The demonstration checked before it runs (RES-DEMO-028): recorded with the run; refusing is the caller's choice.
+    if (!validated_)
+        validation_ = validate(sequence, profile);
+    validated_ = false;
+    for (const ValidationIssue& i : validation_.issues)
+        logWarning("demo", "before the run: " + i.severity + " - " + i.text());
     sequence_ = sequence;
     profile_ = profile ? std::optional<DemoProfile>(*profile) : std::nullopt;
     attended_ = attended;
@@ -424,6 +446,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     running_ = true;
     index_ = -1;
     run_ = DemoRun{};
+    run_.validation = validation_.toJson();
     runStartedWall_ = std::chrono::system_clock::now();
     initialViewApplied_ = false;
     continuedAfter_.clear();
@@ -5002,9 +5025,20 @@ void DemoController::advanceTour()
         }
         const LoadedDemo* demo = library_.find(stop.entry.demo);
         tourInfo_ = {{"id", tour_.id}, {"stop", tourAt_ + 1}, {"stops", count}};
-        if (!demo || !start(withTourIntroduction(*demo, stop.entry), &demo->profile, tourAttended_)) {
+        // A stop is checked before it runs, like a demonstration started on its own (RES-DEMO-028).
+        const DemoSequence introduced = demo ? withTourIntroduction(*demo, stop.entry) : DemoSequence{};
+        std::string why = "the demonstration could not start";
+        if (demo) {
+            validation_ = validate(introduced, &demo->profile);
+            validated_ = validation_.ok();
+            if (!validated_)
+                why = "not ready to run: " + validation_.summary();
+        }
+        if (!demo || !validated_ || !start(introduced, &demo->profile, tourAttended_)) {
+            validated_ = false;
             tourInfo_ = json::object();
-            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "failed"}, {"message", "the demonstration could not start"}});
+            logError("demo", "tour " + tour_.id + ": '" + stop.entry.demo + "' " + why);
+            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "failed"}, {"message", why}});
             finishTour(QStringLiteral("failed"), QStringLiteral("'%1' could not start").arg(qs(stop.entry.demo)));
         }
         return;
@@ -5258,4 +5292,83 @@ bool DemoController::beginPendulum(const json& p, const DemoStep& step, QString&
     else
         connections_.append(connect(&pendulum, &PendulumPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
     return true;
+}
+
+// --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) -------------------
+
+ValidationEnvironment DemoController::validationEnvironment() const
+{
+    ValidationEnvironment env;
+    env.resources = root_.toStdString();
+    const PythonLaunch python = pythonLaunch(ResourcePaths::locate());
+    for (const std::string& engine : physicsEngines())
+        if (engine != "python" || python.usable())
+            env.engines.push_back(engine);
+    if (!python.usable())
+        env.pythonProblem = python.error.isEmpty() ? std::string("no Python interpreter was found") : python.error.toStdString();
+    for (const automation::Workflow& w : automation::WorkflowLibrary::instance().workflows())
+        env.workflows.push_back(w.id);
+    const auto objectsOf = [](const Project& project) {
+        std::vector<std::string> out;
+        project.scene.forEach([&out](const SceneObject& o) {
+            out.push_back(o.state.name);
+            out.push_back(o.id().str());
+        });
+        return out;
+    };
+    const QString root = root_;
+    env.projectObjects = [root, objectsOf](const std::string& path, std::string& why) -> std::optional<std::vector<std::string>> {
+        auto loaded = loadProjectFile((QDir(root).absoluteFilePath(qs(path))).toStdString());
+        if (!loaded) {
+            why = loaded.message();
+            return std::nullopt;
+        }
+        return objectsOf(*loaded.value().project);
+    };
+    env.openObjects = objectsOf(window_.controller().project());
+    env.openProjectKnown = true;
+    env.bookmarks = cameraBookmarks();
+    env.frames = frameRate_ > 0.0;
+    env.video = video_;
+    env.voice = voice_;
+    env.package = package_;
+    env.frameRate = frameRate_;
+    env.recordingProfile = recordingProfile_ ? recordingProfile_->id : std::string();
+    const VoiceTools tools = voiceTools();
+    env.encoderAvailable = !tools.encoder.empty();
+    env.synthesizerAvailable = !tools.synthesizer.empty() || !tools.voiceCommand.empty();
+    env.output = outputDirectory_.toStdString();
+    // The free space of the nearest folder that exists (the run's folder is created inside it).
+    QString existing = outputDirectory_;
+    while (!existing.isEmpty() && !QFileInfo::exists(existing) && QFileInfo(existing).absolutePath() != existing)
+        existing = QFileInfo(existing).absolutePath();
+    if (!existing.isEmpty() && QFileInfo::exists(existing))
+        env.freeBytes = static_cast<double>(QStorageInfo(existing).bytesAvailable());
+    return env;
+}
+
+ValidationReport DemoController::validate(const DemoSequence& sequence, const DemoProfile* profile) const
+{
+    return validateDemonstration(sequence, profile, validationEnvironment());
+}
+
+CameraState DemoController::viewportCamera() const
+{
+    return CameraDirector::stateOf(window_.viewport().camera());
+}
+
+void DemoController::showCamera(const CameraState& camera)
+{
+    if (camera_->active())
+        camera_->stop();
+    CameraDirector::apply(camera, window_.viewport().camera());
+    window_.viewport().update();
+}
+
+json DemoController::workspaceLayers() const
+{
+    json layers = json::array();
+    for (const resonant::visualization::Layer& l : window_.visualization().stack().layers())
+        layers.push_back(resonant::visualization::toJson(l));
+    return layers;
 }
