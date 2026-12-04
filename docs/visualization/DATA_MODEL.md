@@ -36,6 +36,7 @@ dataset.
 | provenance | `provenance`: computed, measured, synthetic, derived, imported | required |
 | uncertainty by source | `uncertainty`: measurement, model, parameter, numerical; absolute, relative or per sample | declared unknown |
 | assumptions, derivation | `assumptions`, `derivation` | - |
+| multiscale role and scale | `representation`: resolved or homogenized; `scale`: component, representative, cell or local (written only when stated) | empty: not part of a multiscale description |
 
 ## Conventions
 

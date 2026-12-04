@@ -1,0 +1,50 @@
+{
+ "work": "WORK-000226",
+ "runs": [
+  {
+   "at": "2026-12-04T11:03:39.349804+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000226",
+   "request": "2026-11-28-part-x-expand-the-demonstratio-req-chat-20261128-047.md",
+   "request_id": "REQ-CHAT-20261128-047",
+   "request_fingerprint": "cabb4bb3fa109131620469b337f314eed783fbba00c5a908543882389a596897",
+   "request_code_paths": [
+    "demos/profiles/demo-a-overview.json",
+    "demos/profiles/demo-b-acoustic-focusing.json",
+    "demos/profiles/demo-c-passive-focusing.json",
+    "demos/profiles/demo-d-mechanical-resonance.json",
+    "demos/profiles/demo-e-rf-antennas.json",
+    "demos/profiles/demo-f-inverse-design.json",
+    "demos/profiles/demo-g-experimental-correlation.json",
+    "demos/profiles/demo-h-python-automation.json",
+    "demos/sequences/demo-a-overview.json",
+    "demos/sequences/demo-b-acoustic-focusing.json",
+    "demos/sequences/demo-c-passive-focusing.json",
+    "demos/sequences/demo-d-mechanical-resonance.json",
+    "demos/sequences/demo-e-rf-antennas.json",
+    "demos/sequences/demo-f-inverse-design.json",
+    "demos/sequences/demo-g-experimental-correlation.json",
+    "demos/sequences/demo-h-python-automation.json",
+    "src/app/DemoController.cpp",
+    "src/app/VisualizationWorkspace.cpp",
+    "src/core/demo/Demo.cpp",
+    "tests/app/test_demo_catalog_upgrade.cpp",
+    "tests/core/test_demo_catalog_upgrade.cpp"
+   ],
+   "test_runs": [
+    "20261204T054423-1208254"
+   ],
+   "evidence": [
+    "VER-000227"
+   ],
+   "head": "c327d83337e8c0ec54452b89615f9c07ddfe8ed8",
+   "agent_id": "agent-dev-20261204004408-103135",
+   "fails": [],
+   "warns": [
+    "36 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

@@ -74,9 +74,54 @@ returns the view as JSON:
 
 `GetMatterCapabilities` lists `viewFields`, with what each needs.
 
+## The internal architecture in the visualization engine
+
+REQ-CHAT-20261128-110, RES-FAM-054, ADR-000315. Code: `src/core/coupling/ArchitectureVisualization.{h,cpp}`.
+Test: `tests/core/test_architecture_visualization.cpp`.
+
+The inside of a feature or region is shown through the visualization engine
+(`docs/visualization/DATA_MODEL.md`): every view is a dataset its layers,
+probes, glyphs and comparisons take like any other field.
+
+| Level | Datasets | Representation |
+|---|---|---|
+| component | the cell's effective conductivity over the host region (tensor), its directional values (surface) | homogenized |
+| representative | the periodic cell repeated (phases) | resolved |
+| cell | phases with their roles, interfaces, grain axes; temperature gradient and heat flux, or electric field, displacement and energy density; thin-feature and overhang maps | resolved |
+| local | the same fields over a box of voxels around the largest flux | resolved |
+
+Ids are `<architecture>/<feature or region>/<scale>/<name>`; the Matter panel
+registers them under `matter/`. The levels come with how the cell contributes
+to the component: the homogenization of the same voxel model, whether the
+model resolves every phase, and the scale-separation assessment.
+
+The manufacturing maps answer only what the host region's process states:
+the local thickness against the minimum feature size (known to a voxel, so a
+third class marks the voxels within one voxel of the minimum; the corners of
+a thick body are thin by this measure), and the support of each solid voxel by
+the layer below within the self-supporting angle along an axis-aligned build
+direction. Anything else is reported not assessed, with the reason.
+
+A comparison with measurements keeps the measured values at the measured
+points; the prediction is read there, and the residual and the combined
+standard uncertainty sit on the same points. A reconstructed or interpolated
+measurement is derived data, said so in its assumptions and its legend.
+
+In the application: Matter panel, 3D View tab, "Inside" (JSON options) and
+"Open in the visualization workspace". Through the API:
+`MatterService.EvaluateArchitecture` with the operation `visualization`
+(`"datasets": true` returns the datasets themselves).
+
 ## Limits
 
-- Surfaces only: no volume rendering or isosurfaces of 3D fields.
+- The stack view: surfaces only in the panel's own drawing; as a dataset
+  (`visualization` evaluation with a stack and one of its fields) the
+  engine's techniques apply.
+- The internal architecture: voxel models only (no conformal meshes); the
+  local fields are conduction and electrostatics (no local stress or strain of
+  a cell: the elastic homogenization gives its effective tensor only); the
+  component level shows the conduction tensor; manufacturing maps for
+  axis-aligned build directions; no process-induced field.
 - The view's field is one at a time.
 - Positions are in the stack's frame: a stack bound to a scene object is not
   moved to it.

@@ -3413,12 +3413,55 @@ bool DemoController::beginRun(const json& p, QString& error)
         started = window_.acousticsPanel().runSimulation();
         if (!started)
             error = QStringLiteral("the field could not be calculated: ") + window_.acousticsPanel().estimateText();
-        collect = [this] { return json{{"summary", [this] {
-                                           json s = json::array();
-                                           for (const QString& item : window_.fieldAnalysis().summaryItems())
-                                               s.push_back(item.toStdString());
-                                           return s;
-                                       }()}}; };
+        collect = [this] {
+            json out{{"summary", [this] {
+                          json s = json::array();
+                          for (const QString& item : window_.fieldAnalysis().summaryItems())
+                              s.push_back(item.toStdString());
+                          return s;
+                      }()}};
+            // The field's maximum and where it lies, as numbers a profile's checks and a step's callouts read
+            // (REQ-CHAT-20261128-047): over the samples that are not inside a source, as the field's statistics state it.
+            if (const auto field = window_.acoustics().displayedResult()) {
+                const auto& s = field->statistics;
+                out["maxPressurePa"] = s.maxMagnitude;
+                out["maxPointM"] = {s.maxPoint.x(), s.maxPoint.y(), s.maxPoint.z()};
+                out["gridSpacingM"] = field->frame.maxSpacing();
+                out["frequencyHz"] = field->frequencyHz;
+                // The maximum outside the sources' near field, beyond one wavelength from every source: an array's
+                // focus rather than the pressure right next to one of its elements.
+                const double wavelength = field->frequencyHz > 0.0 ? field->medium.soundSpeed / field->frequencyHz : 0.0;
+                const auto& f = field->frame;
+                double peak = -1.0;
+                Vec3 at = Vec3::Zero();
+                for (int iw = 0; iw < f.nw; ++iw)
+                    for (int iv = 0; iv < f.nv; ++iv)
+                        for (int iu = 0; iu < f.nu; ++iu) {
+                            const size_t k = f.index(iu, iv, iw);
+                            if (k >= field->pressure.size() || !(std::abs(field->pressure[k]) > peak))
+                                continue;
+                            const Vec3 point = f.point(iu, iv, iw);
+                            const bool near = std::any_of(field->sources.begin(), field->sources.end(),
+                                                          [&](const auto& source) { return (point - source.position).norm() < wavelength; });
+                            if (!near) {
+                                peak = std::abs(field->pressure[k]);
+                                at = point;
+                            }
+                        }
+                if (peak >= 0.0) {
+                    out["farPeakPa"] = peak;
+                    out["farPeakPointM"] = {at.x(), at.y(), at.z()};
+                    out["nearFieldM"] = wavelength;
+                }
+                // The pressure amplitude at every probe and target of the scene, by object id.
+                json points = json::object();
+                for (const auto& report : window_.acoustics().pointReports(true))
+                    points[report.objectId.str()] = std::abs(report.pressure);
+                if (!points.empty())
+                    out["pointsPa"] = points;
+            }
+            return out;
+        };
         failed = [this, results] {
             return window_.acoustics().results().size() > results || !window_.acoustics().results().empty()
                        ? QString()
@@ -3474,7 +3517,20 @@ bool DemoController::beginRun(const json& p, QString& error)
         if (what == "em.analyse") {
             e.showTab(QStringLiteral("impedanceTab"));
             started = e.analyse();
-            collect = [this] { return json{{"report", window_.emPanel().reportText().toStdString()}}; };
+            const std::optional<Id> antenna = idOf("object");
+            collect = [this, antenna] {
+                json out{{"report", window_.emPanel().reportText().toStdString()}};
+                // The numbers of the report (REQ-CHAT-20261128-047): the input impedance and the directivity of the analytical model.
+                if (antenna) {
+                    const auto r = window_.electromagnetics().antennaReport(*antenna);
+                    if (r.impedance)
+                        out["inputOhm"] = {r.impedance->input.real(), r.impedance->input.imag()};
+                    if (r.directivity > 0.0)
+                        out["directivity"] = r.directivity;
+                    out["frequencyHz"] = r.frequencyHz;
+                }
+                return out;
+            };
         } else {
             e.showTab(QStringLiteral("patternTab"));
             started = e.calculatePattern();

@@ -79,6 +79,72 @@ Result<MicrostructureModel> microstructureModel(const matter::Architecture& a, c
     return R::failure("name the feature or the region whose microstructure is to be resolved");
 }
 
+Result<MicrostructureFields> microstructureLocalFields(const MicrostructureModel& model, const Project& project, const json& options)
+{
+    using R = Result<MicrostructureFields>;
+    const std::string solve = options.value("solve", std::string());
+    MicrostructureFields out;
+    out.electrostatic = solve == "electrostatic";
+    if (solve != "thermal" && !out.electrostatic)
+        return R::failure("the local fields of '" + solve + "' are not computed here (thermal: steady conduction; electrostatic: insulating phases)");
+    const bool electrostatic = out.electrostatic;
+    std::vector<double>& k = out.coefficient;
+    k.assign(model.rve.phases.size(), 0.0);
+    json& conductivities = out.coefficients;
+    for (size_t p = 0; p < k.size(); ++p) {
+        const std::string material = p < model.phaseMaterials.size() ? model.phaseMaterials[p] : std::string();
+        if (electrostatic) {
+            // Electrostatics of insulating phases (REQ-CHAT-20261128-106): the relative permittivity; an empty phase is vacuum.
+            if (material == "void") {
+                k[p] = 1.0;
+                conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", 1.0}, {"origin", "an empty phase: the permittivity of vacuum"}});
+                continue;
+            }
+            const Material* m = material.empty() ? nullptr : project.materials.find(Id(material));
+            if (!m)
+                return R::failure("the phase '" + model.rve.phases[p] + "' names no library material: its permittivity is missing, and none is assumed");
+            auto e = em::emMaterialOf(*m, options.value("frequency", 0.0));
+            if (!e)
+                return R::failure("'" + m->name() + "': " + e.message());
+            if (e.value().conductivity > 0.0)
+                out.warnings.push_back("the phase '" + model.rve.phases[p] + "' conducts: the static field in a conducting composite is not set by its permittivities");
+            k[p] = e.value().relativePermittivity;
+            conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", k[p]}, {"origin", "library material " + material}});
+            continue;
+        }
+        if (material == "void") {
+            if (!options.contains("voidConductivity") || !options["voidConductivity"].is_number() || !(options["voidConductivity"].get<double>() > 0.0))
+                return R::failure("the empty phase '" + model.rve.phases[p] + "' has no conductivity of its own: state \"voidConductivity\" (still air: 0.026 W/(m K)); "
+                                  "with none the conduction problem is singular");
+            k[p] = options["voidConductivity"].get<double>();
+            conductivities.push_back({{"phase", model.rve.phases[p]}, {"conductivity", k[p]}, {"origin", "stated for the empty phase"}});
+            continue;
+        }
+        const Material* m = material.empty() ? nullptr : project.materials.find(Id(material));
+        if (!m)
+            return R::failure("the phase '" + model.rve.phases[p] + "' names no library material: its conductivity is missing, and none is assumed");
+        auto t = thermal::thermalMaterial(*m);
+        if (!t)
+            return R::failure("'" + m->name() + "': " + t.message());
+        k[p] = t.value().conductivity;
+        conductivities.push_back({{"phase", model.rve.phases[p]}, {"conductivity", k[p]}, {"origin", "library material " + material}});
+    }
+    multiscale::PotentialProblem problem;
+    problem.n = model.rve.n;
+    problem.size = model.rve.size;
+    problem.periodic = model.rve.periodic;
+    problem.K.reserve(model.rve.count());
+    for (auto phase : model.rve.phase)
+        problem.K.push_back(Eigen::Matrix3d::Identity() * k[phase]);
+    if (options.contains("gradient") && options["gradient"].is_array() && options["gradient"].size() == 3)
+        out.gradient = Eigen::Vector3d(options["gradient"][0].get<double>(), options["gradient"][1].get<double>(), options["gradient"][2].get<double>());
+    auto fields = multiscale::periodicLocalFields(problem, out.gradient, options.value("tolerance", 1e-9));
+    if (!fields)
+        return R::failure(fields.message());
+    out.fields = std::move(fields.value());
+    return out;
+}
+
 Result<json> explicitMicrostructure(const matter::Architecture& a, const Project& project, const json& options)
 {
     using R = Result<json>;
@@ -113,60 +179,15 @@ Result<json> explicitMicrostructure(const matter::Architecture& a, const Project
     const std::string solve = options.value("solve", std::string());
     const bool electrostatic = solve == "electrostatic";
     if (solve == "thermal" || electrostatic) {
-        std::vector<double> k(model.rve.phases.size(), 0.0);
-        json conductivities = json::array();
-        for (size_t p = 0; p < k.size(); ++p) {
-            const std::string material = p < model.phaseMaterials.size() ? model.phaseMaterials[p] : std::string();
-            if (electrostatic) {
-                // Electrostatics of insulating phases (REQ-CHAT-20261128-106): the relative permittivity; an empty phase is vacuum.
-                if (material == "void") {
-                    k[p] = 1.0;
-                    conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", 1.0}, {"origin", "an empty phase: the permittivity of vacuum"}});
-                    continue;
-                }
-                const Material* m = material.empty() ? nullptr : project.materials.find(Id(material));
-                if (!m)
-                    return R::failure("the phase '" + model.rve.phases[p] + "' names no library material: its permittivity is missing, and none is assumed");
-                auto e = em::emMaterialOf(*m, options.value("frequency", 0.0));
-                if (!e)
-                    return R::failure("'" + m->name() + "': " + e.message());
-                if (e.value().conductivity > 0.0)
-                    warnings.push_back("the phase '" + model.rve.phases[p] + "' conducts: the static field in a conducting composite is not set by its permittivities");
-                k[p] = e.value().relativePermittivity;
-                conductivities.push_back({{"phase", model.rve.phases[p]}, {"relativePermittivity", k[p]}, {"origin", "library material " + material}});
-                continue;
-            }
-            if (material == "void") {
-                if (!options.contains("voidConductivity") || !options["voidConductivity"].is_number() || !(options["voidConductivity"].get<double>() > 0.0))
-                    return R::failure("the empty phase '" + model.rve.phases[p] + "' has no conductivity of its own: state \"voidConductivity\" (still air: 0.026 W/(m K)); "
-                                      "with none the conduction problem is singular");
-                k[p] = options["voidConductivity"].get<double>();
-                conductivities.push_back({{"phase", model.rve.phases[p]}, {"conductivity", k[p]}, {"origin", "stated for the empty phase"}});
-                continue;
-            }
-            const Material* m = material.empty() ? nullptr : project.materials.find(Id(material));
-            if (!m)
-                return R::failure("the phase '" + model.rve.phases[p] + "' names no library material: its conductivity is missing, and none is assumed");
-            auto t = thermal::thermalMaterial(*m);
-            if (!t)
-                return R::failure("'" + m->name() + "': " + t.message());
-            k[p] = t.value().conductivity;
-            conductivities.push_back({{"phase", model.rve.phases[p]}, {"conductivity", k[p]}, {"origin", "library material " + material}});
-        }
-        multiscale::PotentialProblem problem;
-        problem.n = model.rve.n;
-        problem.size = model.rve.size;
-        problem.periodic = model.rve.periodic;
-        problem.K.reserve(model.rve.count());
-        for (auto phase : model.rve.phase)
-            problem.K.push_back(Eigen::Matrix3d::Identity() * k[phase]);
-        Eigen::Vector3d gradient(1.0, 0.0, 0.0);
-        if (options.contains("gradient") && options["gradient"].is_array() && options["gradient"].size() == 3)
-            gradient = Eigen::Vector3d(options["gradient"][0].get<double>(), options["gradient"][1].get<double>(), options["gradient"][2].get<double>());
-        auto fields = multiscale::periodicLocalFields(problem, gradient, options.value("tolerance", 1e-9));
-        if (!fields)
-            return R::failure(fields.message());
-        const multiscale::LocalFields& lf = fields.value();
+        auto solved = microstructureLocalFields(model, project, options);
+        if (!solved)
+            return R::failure(solved.message());
+        for (const std::string& w : solved.value().warnings)
+            warnings.push_back(w);
+        const std::vector<double>& k = solved.value().coefficient;
+        const json& conductivities = solved.value().coefficients;
+        const Eigen::Vector3d gradient = solved.value().gradient;
+        const multiscale::LocalFields& lf = solved.value().fields;
         // Per phase: the mean gradient and flux, and the largest flux magnitude.
         std::vector<Eigen::Vector3d> meanGradient(k.size(), Eigen::Vector3d::Zero()), meanFlux(k.size(), Eigen::Vector3d::Zero());
         std::vector<double> largest(k.size(), 0.0);

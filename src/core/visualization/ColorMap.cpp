@@ -460,6 +460,12 @@ Legend makeLegend(const ColorScale& s, const ColorMap& map, const FieldDataset& 
         l.notes.push_back("drawn at " + number(s.opacity * 100.0) + " % opacity");
     if (d.metadata.provenance != Provenance::Computed)
         l.notes.push_back(std::string(toString(d.metadata.provenance)) + " data");
+    if (d.metadata.representation == "homogenized")
+        l.notes.push_back("homogenized" + (d.metadata.scale.empty() ? std::string() : " at the " + d.metadata.scale + " scale") +
+                          ": an effective description, not the field inside the architecture");
+    else if (d.metadata.representation == "resolved")
+        l.notes.push_back("resolved" + (d.metadata.scale.empty() ? std::string() : " at the " + d.metadata.scale + " scale") +
+                          ": the internal architecture to the stated resolution");
     if (!d.metadata.derivation.empty())
         l.notes.push_back("derived: " + d.metadata.derivation.back());
     return l;

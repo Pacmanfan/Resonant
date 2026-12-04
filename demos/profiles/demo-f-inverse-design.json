@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-f-inverse-design",
  "name": "F. Inverse design",
  "description": "The Optimization Studio searches the phases of an array for the strongest focus, compares the candidates and promotes the best one into the design.",
@@ -12,6 +12,35 @@
  "workspace": "optimization",
  "requires": [],
  "datasets": [],
+ "objective": "Show the Optimization Studio finding the element phases and amplitudes that give an array its strongest focus, and the design it promotes.",
+ "learningObjectives": [
+  "a design problem: variables, an objective, bounds",
+  "how an optimizer searches and records its candidates",
+  "that the best candidate can be checked against what physics allows"
+ ],
+ "capabilities": [
+  "optimization",
+  "acoustics.field"
+ ],
+ "simulation": {
+  "analyses": [
+   "the optimization of the focal pressure over the elements' phases and amplitudes (L-BFGS)",
+   "the promoted design's field on a plane"
+  ],
+  "model": "free-field analytical superposition of point sources (acoustic.freefield.analytical)",
+  "frequencyHz": 40000,
+  "projects": [
+   "examples/optimization/a-acoustic-focal-array.resonant"
+  ]
+ },
+ "geometry": [
+  "a linear array of 8 point transducers at 40 kHz",
+  "a focus 80 mm in front of it and 20 mm to the side",
+  "a field plane through the array and the focus"
+ ],
+ "materials": [
+  "air at 20 degrees C (ideal gas): sound speed 343 m/s, density 1.20 kg/m3"
+ ],
  "sequence": "demos/sequences/demo-f-inverse-design.json",
  "expected": [
   "the best candidate's objective exceeds the initial design's",
@@ -24,6 +53,33 @@
  ],
  "notes": "demos/presenter_notes/demo-f-inverse-design.md",
  "durationMinutes": 7,
+ "timing": {
+  "budgetSeconds": 900
+ },
+ "verification": [
+  {
+   "id": "best-focus",
+   "description": "the best focal pressure against the analytical optimum, every element at full amplitude and in phase at the focus: the coherent sum of A_i / r_i = 96.45 Pa, within 1 %",
+   "step": "run",
+   "pointer": "/bestObjective/0",
+   "unit": "Pa",
+   "min": 95.49,
+   "max": 97.42
+  },
+  {
+   "id": "promoted-focus",
+   "description": "the promoted design's pressure at the focus against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 96.5 Pa (from the array's geometry), within 1 %",
+   "step": "field",
+   "pointer": "/pointsPa/ex-opt-a-focus",
+   "unit": "Pa",
+   "min": 95.49,
+   "max": 97.42
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done",
   "at least two candidates",
