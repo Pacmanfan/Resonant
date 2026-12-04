@@ -927,6 +927,12 @@ Each row is added by the stage that delivers it (REQ-CHAT-20261128-153..162), wi
 | Suppression, routing and comparison of configurations (RES-FPCM-022, -023) | 2 | equivalent isotropic cells; the absorbing border reflects a little |
 | Inverse design of a region's cells with the optimization framework: only the mechanism's shunts offered, each candidate solved, designs kept as commanded states (RES-FPCM-024, -025) | 1 | an exhaustive sweep agrees with solving every combination directly |
 | Each cell's sensitivity (RES-FPCM-026) | 2 | one cell changed at a time; no interaction terms |
+| The Field-Programmable Materials panel: eight focused sections over one workspace (mechanism, states, electrodes, field and properties, simulation, inverse design, transitions, validation), every change one undoable step (RES-FPCM-027) | 1 | sections over the existing widgets and the visualization workspace |
+| Edits under the workspace's rules: materials, channels, regions, electrodes, segmentation, commanded states (RES-FPCM-028) | 1 | the calibration status is the laboratory's, never edited here |
+| Configurations by areas, graded or from the solved field; the coupled chain stated step by step; wave evaluation by targets, comparison, sweep (RES-FPCM-029) | 1 | the voltage-driven and the shunted chains are separate (the plate refuses prestress mechanisms) |
+| Inverse design, transitions between states and validation in the studio (RES-FPCM-030) | 1 | an optimized design is a prediction of the model; threshold and hysteresis laws refused |
+| Visualization datasets from the control input through the material to the wave: electrodes, potential, field vectors, states, property maps with the anisotropy glyph and the spread, strain and stress, displacement, energy density, scattering, transitions (RES-FPCM-031) | 1 | no structural intensity; no anisotropy glyph for a uniaxial shunted layer |
+| FieldProgrammableMaterialService with six RPCs, long evaluations as cancellable jobs, reports (RES-FPCM-032) | 1 | the MCP tool rows are not offered yet (`python/resonant_api/mcp.py` was held by another request); laboratory experiments are REQ-CHAT-20261128-162 |
 
 ## Distributed physical systems (Prompt 38) — `docs/requirements/distributed_physical_systems.md`, `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`
 

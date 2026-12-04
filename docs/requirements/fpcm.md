@@ -1,11 +1,13 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..026`
+**Owner of:** `RES-FPCM-001..032`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
-stages REQ-CHAT-20261128-154..162 extend this requirement file.
-**Decision:** ADR-000279. **Architecture:** `docs/architecture/FPCM_ARCHITECTURE.md`.
+stages REQ-CHAT-20261128-154..162 extend this requirement file; REQ-CHAT-20261128-160 (stage 8)
+adds the studio, its visualization and its automation (RES-FPCM-027..032).
+**Decisions:** ADR-000279, ADR-000312 (stage 8). **Architecture:** `docs/architecture/FPCM_ARCHITECTURE.md`.
+**Studio and automation:** `docs/fpcm/STUDIO_AND_AUTOMATION.md` (stage 8).
 
 **Builds on:** `architected_matter.md` (regions, sourced values, property fields,
 RES-FAM), `material_state.md` (state variables and point states, RES-DMS),
@@ -304,3 +306,119 @@ cell alone takes each other choice (its robustness to one cell failing or being
 mis-set). Every optimized configuration is labelled a prediction of the model, not a
 validated device.
 *Verification:* `FpcmOptimization.TheEngineFindsTheBestConfigurationAndPromotesItAsACommandedState`.
+
+## Stage 8: the studio, visualization and automation (REQ-CHAT-20261128-160, ADR-000312)
+
+### RES-FPCM-027 — The studio: one workspace in focused sections
+
+**Panels > Field-Programmable Materials** works on the project's workspace in eight sections, each
+a focused view that reuses the application's widgets (plots, trees) and the visualization workspace:
+
+| Section | What it does |
+|---|---|
+| Mechanism (A) | the families and their mechanisms, implemented or naming what they miss; the material's constitutive model (its property changes with their kinds and relations), state variables, controls, parameters with provenance and uncertainty, transition law, operating envelope and fidelity; one cell's response with each control's envelope class |
+| States (B) | configurations that command every cell, uniform, cell by cell, by areas (local and spatially varying), graded along a field, or from the solved field; their property maps; commanded states saved and removed |
+| Electrodes (C) | the region's electrodes and the channels they drive with the voltages applied; electrodes added and removed; segmentation into one electrode and channel per cell with a ground |
+| Field and properties (D, E) | the solved control field with its energy check and envelope classes; the datasets of RES-FPCM-031 in the viewport or plotted |
+| Simulation (F, G) | the coupled chain into the wave field; the comparison with a baseline; a frequency sweep as a job |
+| Inverse design (H) | the optimization framework's adapter on the region; the best design saved as a commanded state; each cell's sensitivity |
+| Transitions (I) | the change between two commanded states, a channel's step through its drive, the cost of cycling |
+| Validation (J) | calibration, parameters with and without uncertainty, the envelope, the validation status, stale states; a Monte Carlo spread |
+
+Every action goes through the service (RES-FPCM-032): every change is one undoable step, and the
+studio computes nothing of its own.
+
+### RES-FPCM-028 — Edits through the workspace's rules
+
+`coupling::editFpcm` sets or removes materials, channels and regions, adds or removes electrodes,
+segments a region, and saves or removes commanded states. The result must validate
+(`fpcm::Workspace::validate`) or the edit is refused:
+
+- a material used by a region, or a channel driven by an electrode, is not removed;
+- a channel beyond its material's hard limits is refused;
+- electrodes of different channels that touch (two terminals shorted) are refused; segmentation
+  leaves a gap of 5 % of the smaller cell size between segments unless another is given;
+- a commanded state is bound to the material's current revision; shunt states keep the state
+  variables `shunt` and `shuntValue`, voltage states the channels' values.
+
+The calibration status is not edited here: the laboratory sets it (RES-LAB), and the
+laboratory-integration stage (REQ-CHAT-20261128-162) adds the experiments of field-responsive
+materials.
+
+### RES-FPCM-029 — Configurations, the coupled chain and the wave evaluation
+
+- **Configurations** (`configurationFromJson`): a stored state, every cell alike, every cell given,
+  a base with rectangular areas (the cells whose centres lie in an area take its command), a graded
+  field (RES-FPCM-018) or the solved field's equivalent voltages.
+- **The coupled chain** (`simulate`): the channel voltages give the control field (electrical and
+  mechanical solved together, monolithic), the cells' responses follow it (one way), and a shunt
+  configuration gives the property maps and the plate's wave field (one way). Each step states its
+  coupling. The voltage-driven and the shunted chains are separate: the plate model refuses a
+  mechanism acting through prestress (RES-FPCM-020), and the chain says so.
+- **Wave evaluation:** propagation (the field), focusing and routing (the targets' energies and the
+  peak in a search region), scattering (configured minus baseline), resonance (a sweep of the
+  targets' energies over frequency) and energy (the energy density, input and dissipated power).
+  Comparisons are only on the same plate and frequency (RES-FPCM-022).
+
+### RES-FPCM-030 — Inverse design, transitions and validation in the studio
+
+- **Inverse design** (`inverseDesign`): a problem on the adapter `fpcm.programmable-wave`
+  (RES-FPCM-024) with the objective quantity, its sense, the algorithm, the budget and the seed;
+  the result is the best evaluated candidate with its quantities and history, labelled a prediction
+  of the model. The best design is saved as a commanded state (RES-FPCM-025).
+- **Transitions:** between two commanded voltage states, each changed channel steps through its
+  drive with its capacitance from the solved field (Q at 1 V), and the settling time and energies
+  are reported; between two shunt states, the cells that switch and the material's law (threshold
+  and hysteresis laws refused). A channel's step and the cost of cycling are RES-FPCM-014..016.
+- **Validation and provenance:** the calibration profile and status, each parameter with its
+  provenance and uncertainty (and which have none), the envelope, the stale states, and where the
+  mechanisms' references are registered.
+
+### RES-FPCM-031 — Visualization by the visualization engine
+
+`coupling::fpcmScene` builds datasets of the visualization data model (RES-VIS) from the core's
+results:
+
+- **Control:** the electrodes as quads by channel; the potential at the mesh nodes; the field at
+  the layer's element centres (vectors); each cell's mean solved field and the reduced-order V / t.
+- **State:** a stored state's values per cell (commanded, actual or measured as it says).
+- **Properties:** every property map of a configuration, cell-constant; the induced strain as a
+  tensor per cell where the mechanism has three normal components (the anisotropy glyph in the
+  poling frame); the change from a baseline configuration; a Monte Carlo spread attached as the
+  maps' parameter uncertainty.
+- **Mechanics:** the layer's strain and stress tensors from the same coupled solve.
+- **Wave:** the plate's harmonic displacement, its kinetic energy density and the scattered field.
+- **Transition:** a step's commanded and actual voltage and its cumulative energies on one time axis.
+
+Region datasets are in the region's frame, plate datasets in the plate's. A user sees the chain from
+the control input (potential, field) through the material (state, properties) to the wave.
+
+**Not shown, stated:** the structural intensity (the plate solver gives displacement and energy
+density, not the power flow); anisotropy of a shunted 31-mode layer (uniaxial).
+
+### RES-FPCM-032 — Automation (and MCP, open)
+
+`FieldProgrammableMaterialService` (`proto/resonant/v1/fpcm/fpcm_service.proto`):
+
+| RPC | What it does |
+|---|---|
+| GetFpcmCatalog | the families and mechanisms with their status, controls, laws, envelope classes, edits, evaluations, jobs and limitations |
+| GetFpcmWorkspace | the project's workspace |
+| EvaluateFpcm | every evaluation; nothing changes |
+| EditFpcm | one edit, as an undoable change |
+| StartFpcmJob | a long evaluation (simulate, sweep, compare, wave, sensitivity, inverseDesign, scene, export) as a job, cancellable through JobService |
+| GetFpcmResult | a finished job's result |
+
+- The service and the studio call the same core functions, so automation cannot bypass an
+  operating limit or a model's restriction.
+- A job works on the workspace as it was when it started, reports progress and stops when
+  cancelled; its result is kept by the session with the project revision it ran on.
+- Reports (`export`): the workspace, its content key and the results of the evaluations asked for
+  (a refused one says why).
+- **Stated gap:** the six MCP tool rows (`get_fpcm_catalog`, `get_fpcm_workspace`, `evaluate_fpcm`,
+  `edit_fpcm`, `start_fpcm_job`, `get_fpcm_result`) are not yet in `python/resonant_api/mcp.py`: the
+  file was held by another request while this stage was published (as for RES-DPS-037). The Python
+  client and every protobuf client reach all six RPCs.
+
+**Verification (RES-FPCM-027..032):** `tests/core/test_fpcm_studio.cpp` (`FpcmStudio`),
+`tests/app/test_fpcm_panel.cpp` (`FpcmPanelTest`), `python/tests/test_fpcm_api.py`.

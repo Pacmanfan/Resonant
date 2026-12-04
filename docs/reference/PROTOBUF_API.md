@@ -22,6 +22,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [EmitterService](#emitterservice) (4 methods)
 - [EnergyHarvesterService](#energyharvesterservice) (6 methods)
 - [EventService](#eventservice) (2 methods)
+- [FieldProgrammableMaterialService](#fieldprogrammablematerialservice) (6 methods)
 - [FunctionalStructureService](#functionalstructureservice) (15 methods)
 - [GeometryService](#geometryservice) (4 methods)
 - [JobService](#jobservice) (4 methods)
@@ -168,6 +169,19 @@ Subscriptions (streaming) and polling of the application's events.
 |---|---|---|---|
 | `ListEvents` | `ListEventsRequest` | `ListEventsResponse` | The retained events after a sequence, one page at a time (polling clients). |
 | `SubscribeEvents` | `SubscribeEventsRequest` | stream `SubscribeEventsResponse` | A live stream of events in sequence order, optionally after a scene snapshot. It resumes after a given sequence and sends a gap notice for events no longer retained. |
+
+## FieldProgrammableMaterialService
+
+Field-programmable constitutive materials: materials with a physical mechanism, their state, electrodes and control channels, the solved control field, property maps, coupled simulation into the wave field, inverse design, transitions, uncertainty and validation. Every edit and evaluation goes through the same envelope and fidelity checks as the studio: a value outside a hard limit or a mechanism without a model is refused, never extrapolated.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `EditFpcm` | `EditFpcmRequest` | `EditFpcmResponse` | One edit (materials, channels, regions, electrodes, segmentation, states), validated against the workspace's rules, as an undoable change. |
+| `EvaluateFpcm` | `EvaluateFpcmRequest` | `EvaluateFpcmResponse` | One evaluation by name (mechanism, respond, field, properties, wave, compare, simulate, inverseDesign, transition, uncertainty, validation, scene, export, ...). Nothing of the project is changed. |
+| `GetFpcmCatalog` | `GetFpcmCatalogRequest` | `GetFpcmCatalogResponse` | The mechanisms, operations and limitations of field-programmable materials. |
+| `GetFpcmResult` | `GetFpcmResultRequest` | `GetFpcmResultResponse` | The result of a finished job. |
+| `GetFpcmWorkspace` | `GetFpcmWorkspaceRequest` | `GetFpcmWorkspaceResponse` | The project's field-programmable materials workspace. |
+| `StartFpcmJob` | `StartFpcmJobRequest` | `StartFpcmJobResponse` | Starts a long evaluation as a job (cancellable through JobService); its result is kept by the session. |
 
 ## FunctionalStructureService
 
@@ -1683,6 +1697,22 @@ Copies objects with their children (new ids), placed after the originals.
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### EditFpcmRequest
+
+{"operation" (setMaterial, removeMaterial, setChannel, removeChannel, setRegion, removeRegion, addElectrode, removeElectrode, segmentElectrodes, saveState, removeState), "item" | "id" | fields}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `edit` | `google.protobuf.Struct` |  |
+
+### EditFpcmResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### EditPhysicalComputingDesignRequest
 
 An edit of a stored design (REQ-CHAT-20261128-170): {"op": "set", "section", "item"} sets an object of a section (task, representations, operations, sequences, devices, configurations, encodings, excitations, readouts, calibrations, noiseModels, uncertaintyModels, references, benchmarks, validations) by its id, {"op": "remove", "section", "id"} removes one, and {"op": "material-state", "configuration", "setting": {"region", "cells", "shunt" | "controls" | "snapshot"}} sets a configuration's material state at the material's current revision. The edited design is validated (and checked against the project's materials) before it is kept; a device or configuration whose physical content changed becomes a new revision chained to the previous one's key, and so does the design.
@@ -1903,6 +1933,24 @@ operation: one of the matter capabilities' evaluations (elements, origins, histo
 | `budget` | `google.protobuf.Struct` |  |
 
 ### EvaluateErrorBudgetResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
+### EvaluateFpcmRequest
+
+{"operation" (describe, mechanism, respond, field, properties, wave, compare, sweep, simulate, inverseDesign, sensitivity, transition, cycle, uncertainty, validation, scene, export), "workspace" (inline, optional), options}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### EvaluateFpcmResponse
+
+{"operation", "result"}
 
 | Field | Type | Description |
 |---|---|---|
@@ -2635,6 +2683,52 @@ Operations with their options, the stages, collectors, structures and layer arch
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `catalog` | `google.protobuf.Struct` |  |
+
+### GetFpcmCatalogRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetFpcmCatalogResponse
+
+The families and mechanisms (implemented or interface, with what each misses), control kinds, transition laws, envelope classes, shunts, edits, evaluations, jobs, configuration forms and the stated limitations.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` |  |
+
+### GetFpcmResultRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `result_id` | `string` |  |
+
+### GetFpcmResultResponse
+
+The finished job's evaluation, with its job and the project revision it ran on.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
+### GetFpcmWorkspaceRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetFpcmWorkspaceResponse
+
+{"materials", "channels", "regions", "history"}: the project's field-programmable materials, control channels, programmable regions with their electrodes, and stored states.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `workspace` | `google.protobuf.Struct` |  |
 
 ### GetFunctionalResultRequest
 
@@ -4738,6 +4832,22 @@ Starts the field calculation as a job (returns at once with the job; the result 
 | `definition` | `google.protobuf.Struct` | a definition |
 
 ### StartCoupledSimulationResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `job` | `Job` |  |
+
+### StartFpcmJobRequest
+
+An evaluation that runs as a job (simulate, sweep, compare, wave, sensitivity, inverseDesign, scene, export), on the workspace as it is when the job starts.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### StartFpcmJobResponse
 
 | Field | Type | Description |
 |---|---|---|
