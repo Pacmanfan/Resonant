@@ -260,6 +260,15 @@ TOOLS: Dict[str, ToolSpec] = {
 }
 
 _MUTATING_LEVELS = {"modify", "files"}
+
+
+def _is_repeated(f) -> bool:
+    # FieldDescriptor.is_repeated in the newer protobuf releases, which deprecate label; the
+    # distribution's protobuf 4.21 has only label (REQ-CHAT-20261202-007).
+    repeated = getattr(f, "is_repeated", None)
+    return f.label == f.LABEL_REPEATED if repeated is None else bool(repeated)
+
+
 _SCALARS = {
     _descriptor.FieldDescriptor.TYPE_DOUBLE: {"type": "number"},
     _descriptor.FieldDescriptor.TYPE_FLOAT: {"type": "number"},
@@ -315,7 +324,7 @@ class McpAdapter:
             schema = {"type": "object", "additionalProperties": self._single(value, depth + 1)}
         else:
             schema = self._single(f, depth)
-            if f.label == f.LABEL_REPEATED:
+            if _is_repeated(f):
                 schema = {"type": "array", "items": schema}
         comment = self._field_comment(owner, f.name)
         if comment:

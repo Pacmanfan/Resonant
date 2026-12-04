@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000196",
+ "runs": [
+  {
+   "at": "2026-12-04T01:19:18.190726+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000196",
+   "request": "2026-12-02-the-python-api-breaks-with-the-req-chat-20261202-007.md",
+   "request_id": "REQ-CHAT-20261202-007",
+   "request_fingerprint": "6e907b48805384988cd2bd11cc32ad1ed3589992b2bc6a139ace3ee173f02dd7",
+   "request_code_paths": [
+    "python/resonant_api/client.py",
+    "python/resonant_api/contract.py",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_protobuf_compatibility.py",
+    "tools/verify_cmake_build.sh"
+   ],
+   "test_runs": [
+    "20261203T193956-1364424",
+    "20261203T200912-1603332"
+   ],
+   "evidence": [
+    "VER-000198"
+   ],
+   "head": "ac748305ee62e15c10801a72cd7b3a2f420605e1",
+   "agent_id": "agent-dev-20261203192641-81e6ac",
+   "fails": [],
+   "warns": [
+    "14 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

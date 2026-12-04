@@ -9,7 +9,10 @@ to a running application or in process.
 Needs: `protobuf` (and `grpcio` only for the optional gRPC gateway, `numpy` for field slices). Message
 classes come from the descriptor set (`RESONANT_API_DESCRIPTORS`, the
 installation, or `protoc` with a source checkout); nothing generated is
-committed.
+committed. The distribution's protobuf (4.21, Ubuntu's `python3-protobuf`)
+and the newer releases (6.x from pip) both work; for any release,
+`resonant_api.contract.protobuf_problem()` says what it lacks (`None` when it
+serves the client).
 
 ## Connecting
 
