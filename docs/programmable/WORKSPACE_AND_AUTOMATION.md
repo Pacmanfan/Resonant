@@ -50,7 +50,7 @@ request names a structure stored in the project or carries one inline.
 
 | RPC | Does | Changes the project |
 |---|---|---|
-| `GetProgrammableCatalog` | kinds, shapes, joints, engagements, mechanisms, actuator models, constraints, evaluations, edits, state changes, fidelities | no |
+| `GetProgrammableCatalog` | kinds, shapes, joints, engagements, mechanisms, actuator models, constraints, evaluations, edits, state changes, fidelities; each capability's fidelity classes (`fidelityClasses`, in the vocabulary `fidelityVocabulary`) and the classes no capability claims (`notClaimed`, RES-PGM-045, `PROGRAMMABLE_STRUCTURE_VALIDATION.md`) | no |
 | `ListProgrammableStructures` | the stored structure documents | no |
 | `EvaluateProgrammable` | one evaluation (describe, check, compare, kinematics, connectivity, path, plan, transition, sequence, structural, loadPaths, ports, wave, waveCompare, cell, ledger, holding, economics, manufacturing, export, scene) | no |
 | `SetProgrammableStructure` / `DeleteProgrammableStructure` | store or remove a whole document | yes, undoable |

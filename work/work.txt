@@ -230,3 +230,4 @@ WORK-000232 | completed | Distributed systems: the laboratory, CAN-1 and Demo U 
 WORK-000233 | completed | Demonstration assets with provenance and a generated catalog | completed/WORK-000233-demonstration-assets-with-provenance-and.md | RES-DEMO-010 | VER-000234
 WORK-000234 | completed | Intermittent segmentation fault in FpcmLaboratory: applying a calibration read the original material through freed storage | completed/WORK-000234-intermittent-segmentation-fault-in-fpcml.md | RES-FPCM-039 | VER-000235
 WORK-000231 | completed | Layered Bloch band search finds touching and degenerate bands | completed/WORK-000231-layered-bloch-band-search-finds-touching.md | RES-META-018, RES-META-021 | VER-000233
+WORK-000237 | completed | Programmable structures stage 10: verification against closed forms, fidelity classes and the milestone's acceptance | completed/WORK-000237-programmable-structures-stage-10-verific.md | RES-PGM-045 | VER-000238

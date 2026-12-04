@@ -2,16 +2,19 @@
 // the example's structure with its components, connections and configurations; a configuration
 // restored and compared by its physical differences; a transition simulated, played back on its
 // own samples and performed; the wave responses of the configurations drawn from their numbers;
-// the energy and manufacturing tabs; and the changes undone.
+// the energy and manufacturing tabs; and the changes undone. The state, the configurations and the
+// transition history kept with the project file (REQ-CHAT-20261128-142, RES-PGM-045).
 #include "DocumentController.h"
 #include "MainWindow.h"
 #include "PlotWidget.h"
 #include "ProgrammableController.h"
 #include "ProgrammablePanel.h"
 
+#include <QDir>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSlider>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <gtest/gtest.h>
@@ -141,4 +144,33 @@ TEST_F(ProgrammablePanelTest, TheDesignAndItsConfigurationsAreEditedThroughTheCo
     // An id in use is refused.
     panel().saveButton()->click();
     EXPECT_TRUE(panel().statusText().startsWith("Not saved")) << panel().statusText().toStdString();
+}
+
+TEST_F(ProgrammablePanelTest, TheStateConfigurationsAndTransitionHistoryAreKeptWithTheProjectFile)
+{
+    const std::size_t history = window_->programmable().structures()[0]["transitions"].size();
+    panel().selectTransition("direct", "redirect");
+    panel().performButton()->click();
+    ASSERT_TRUE(panel().statusText().contains("Moved to redirect")) << panel().statusText().toStdString();
+    panel().setSaveId("redirect-kept", "the redirected state, saved after the transition");
+    panel().saveButton()->click();
+    ASSERT_TRUE(panel().statusText().startsWith("Saved")) << panel().statusText().toStdString();
+    const json before = window_->programmable().structures()[0];
+    ASSERT_EQ(before["transitions"].size(), history + 1);  // the performed transition; saving moves nothing
+
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("programmable.resonant"));
+    ASSERT_TRUE(window_->saveProjectToFile(path).ok());
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/programmable/waveguide-router.resonant")).ok());
+    EXPECT_EQ(window_->programmable().structures()[0]["currentConfiguration"], "direct");
+    ASSERT_TRUE(window_->openProjectFile(path).ok());
+    const json after = window_->programmable().structures()[0];
+    EXPECT_EQ(after, before);
+    EXPECT_EQ(after["currentConfiguration"], "redirect-kept");
+    EXPECT_TRUE(panel().configurationChoices().contains("redirect-kept"));
+    bool dynamic = false;
+    for (const json& t : after["transitions"])
+        dynamic = dynamic || (t["to"] == "redirect" && t["fidelity"] == "dynamic");
+    EXPECT_TRUE(dynamic);
 }
