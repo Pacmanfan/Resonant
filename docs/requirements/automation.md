@@ -307,6 +307,20 @@ Overview, acoustic focusing, passive focusing, mechanical resonance, RF
 antennas, inverse design, experimental correlation (partial), Python
 automation. *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`.
 
+*Amended 2026-12-04 (REQ-CHAT-20261204-002):* every bundled demonstration of
+the catalog (`demos/profiles`, A-H and those added since) is verified by a test
+case of its own, made from the catalog when the test program starts, so a new
+demonstration is covered with no change to the test, each case stays well
+inside the runner's per-case watchdog, and a failure names its demonstration:
+`DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/<id>`
+(the id with `-` written `_`, e.g. `.../demo_b_acoustic_focusing`). Each case
+starts from a clean application and checks what the single case checked for
+every demonstration in turn: the run completes, every step is done, the run
+manifest is written and the project's SHA-256 is recorded (demonstration H is
+skipped when Python is not available). `DemoStudioTest.EveryBundledDemonstrationHasItsOwnCase`
+checks the whole catalog quickly: at least A-H, and one case for each
+demonstration the application lists, none missing and none left over.
+
 ### RES-DEMO-010 — Asset library and recording preparation
 
 `demos/` (profiles, sequences, presenter notes, assets, screenshots, reports,
