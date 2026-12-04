@@ -598,9 +598,12 @@ Each capability is reported as fully implemented, implemented with limitations, 
 | Material-state energies and entropy (J2, damage, viscoelasticity, the damaged cantilever, phase change, Preisach against the hysterons) | Tested | |
 | Refinement studies; scale contracts of effective materials; double-counting detection | Tested | |
 | AccountingService, Python, MCP, Accounting panel, examples a–h | Tested | |
+| The energy of a layered system in a plane wave in space: energy density, converted power density, Poynting vector, energy velocity, temperature and heat flux on the plane through the slab, tracers at the energy's own speed, the local checks of its junctions (RES-ACC-017) | Tested | layered slabs in a plane wave at normal incidence only; the non-dispersive energy density |
+| The junctions of a ledger (every internal transfer given against received, each participant's own balance); input against output plus storage over time; Show in space (RES-ACC-017) | Tested | read from the result, nothing recomputed |
+| Demo M, The Energy Ledger: nine steps on the microwave-heated food layer in Demo Studio, every qualitative claim of the narration checked by its step (RES-ACC-017) | Tested | simulation-based: nothing measured; illustrative material values |
 | Momentum of the coupled participants, acoustic radiation force, full-wave Maxwell stress, MD momentum | Missing | reported as missing or not applicable |
 | Moving control volumes, mass and charge balances, open systems with mass flow | Missing | registered models without data |
-| 3D spatial accounting views | Missing | the layered profiles only |
+| 3D spatial accounting views | Partial | the layered profiles; the plane through a layered slab in a plane wave (RES-ACC-017) |
 
 ## Energy conversion — `docs/requirements/energy_conversion.md`, `docs/physics/ENERGY_CONVERSION.md`
 

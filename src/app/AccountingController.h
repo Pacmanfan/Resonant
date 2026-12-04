@@ -11,6 +11,12 @@
 
 #include <nlohmann/json.hpp>
 
+#include <memory>
+
+namespace resonant::coupling {
+struct EnergyScene;
+}
+
 class DocumentController;
 
 class AccountingController : public QObject {
@@ -26,6 +32,9 @@ public:
     resonant::Result<QString> exportResult(const QString& resultId, const QString& format) const;
     resonant::Result<QString> saveRecord(const QString& resultId, const QString& name);
     nlohmann::json records() const;
+    // The energy of the study's physical system in space (RES-ACC-017): coupling::energyScene of the system
+    // its source names (a layered slab in a plane wave).
+    resonant::Result<std::shared_ptr<const resonant::coupling::EnergyScene>> energyScene(const QString& studyId) const;
     bool busy() const { return !pending_.isEmpty(); }
 
 signals:

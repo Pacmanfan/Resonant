@@ -2,6 +2,7 @@
 
 #include "DocumentController.h"
 
+#include "coupling/EnergyLedgerScene.h"
 #include "services/Services.h"
 #include "simulation/Job.h"
 
@@ -81,4 +82,20 @@ json AccountingController::records() const
         for (const json& r : list.value())
             out.push_back(r);
     return out;
+}
+
+Result<std::shared_ptr<const resonant::coupling::EnergyScene>> AccountingController::energyScene(const QString& studyId) const
+{
+    using R = Result<std::shared_ptr<const resonant::coupling::EnergyScene>>;
+    for (const json& st : studies())
+        if (QString::fromStdString(st.value("id", std::string())) == studyId) {
+            const std::string system = st.value("source", json::object()).value("system", std::string());
+            if (system.empty())
+                return R::failure("the study's source names no physical system: there is nothing to show in space");
+            auto scene = resonant::coupling::energyScene(document_->project(), system);
+            if (!scene)
+                return R::failure(scene.message());
+            return std::shared_ptr<const resonant::coupling::EnergyScene>(std::make_shared<const resonant::coupling::EnergyScene>(scene.take()));
+        }
+    return R::failure("there is no accounting study '" + studyId.toStdString() + "'");
 }

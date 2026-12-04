@@ -43,6 +43,11 @@
    "narration": "Next: from experiment to model, where a measurement corrects a model's parameters. Its data files are synthetic, and say so."
   },
   {
+   "demo": "demo-m-energy-ledger",
+   "optional": true,
+   "narration": "Next: the energy ledger, where every joule of a microwave beam heating food is followed and accounted for."
+  },
+  {
    "demo": "demo-v-living-wave-engine",
    "optional": true,
    "narration": "Next: the living wave engine."
