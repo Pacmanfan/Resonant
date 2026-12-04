@@ -1,6 +1,6 @@
 # Programmable Matter and Reconfigurable Wave Structures
 
-**Owner of:** `RES-PGM-001..044`
+**Owner of:** `RES-PGM-001..045`
 **Source:** REQ-CHAT-20261128-133 (Prompt 35, "Programmable Matter and Reconfigurable Wave Structures"); its stages REQ-CHAT-20261128-134..142 extend this document
 **Refines:** `architected_matter.md` (material assignments, the adaptive architecture record), `metamaterials.md` (unit cells), `adaptive_systems.md` (actuators and control)
 **Decisions:** ADR-000258
@@ -697,3 +697,38 @@ comparison stale; moving the structure does not). Synthetic, simulated and
 measured data stay labelled as the laboratory labels them, and nothing is
 called validated without independent measurements.
 *Verification:* `ProgrammableLaboratory.ThePredictionsAreTheStructuresModelsAgainstClosedForms` (the transfer-matrix transmission of configuration A, the drive's trapezoid, 3 x 0.1 J and 2 (f d / eta + P_h T) + 0.3 J), `ProgrammableLaboratory.AMeasurementIsComparedOnlyInTheStateItWasAcquiredIn`.
+
+### RES-PGM-045 — Verification, fidelity classes and the milestone's acceptance
+
+Every test item of the milestone's verification section (22.1 geometry and
+configuration, 22.2 connectivity and topology, 22.3 reconfiguration
+mechanics, 22.4 structural physics, 22.5 wave physics, 22.6 control and
+actuation, 22.7 energy accounting, 22.8 GUI and automation) is mapped to the
+automated test that performs it and the independent reference it is compared
+with - a closed form computed from the inputs, a tabulated value, or a second
+formulation - in `docs/programmable/PROGRAMMABLE_STRUCTURE_VALIDATION.md`;
+an item without such a check is listed there as open, not as passed. Where the
+earlier stages compared configurations only with each other, closed forms
+check them per configuration: a connection created and removed (the graph,
+its connected components, the path graph's algebraic connectivity, the
+configurations that named it made stale); one cantilever in five
+configurations (tip stop free, sprung or clamped, a compliant root mount, a
+hooked tip weight) against Euler-Bernoulli statics, root stress, strain energy,
+reactions, the frequency equations of each boundary condition and the exact
+tip receptance; a gate that shuts a branch of a T junction against the
+junction's split and the quarter-wave stub; a transition the drive cannot make
+refused with the structure unchanged, a feasible one completed and kept with
+the project file; a structure created and deleted through the service as
+undoable steps. Every capability states its fidelity class in one vocabulary
+(geometric configuration only, kinematic transition, dynamic mechanical
+transition, quasi-static reconfiguration, fully simulated transition, static,
+configuration-dependent or time-dependent wave analysis, homogenized
+material model, explicit unit-cell model, finite-structure model,
+experimentally calibrated, independently validated, graph-level connection
+change, idealized switch): the catalog of the service lists each capability's
+classes and model and the classes no capability claims (quasi-static
+reconfiguration, fully simulated transition, time-dependent wave analysis,
+homogenized material model, experimentally calibrated, independently
+validated). The milestone's completion criteria are classified there one by
+one, and the capabilities it defers are listed in the roadmap.
+*Verification:* `ProgrammableVerification.AConnectionAddedAndRemovedChangesTheGraphAndTheConfigurationsThatNamedIt` (2 (1 - cos(pi / 4))), `ProgrammableVerification.ACantileverFollowsTheEulerBernoulliClosedFormsInEveryConfiguration` (P L^3 / (3 E I), P / (k + 3 E I / L^3), P / k_t + P L^2 / k_r + P L^3 / (3 E I), P L^3 / (192 E I), P L c / I, P^2 L^3 / (6 E I), rho A L + M), `ProgrammableVerification.ItsModesAndForcedResponseFollowTheFrequencyEquationsOfEachConfiguration` (1 + cos cosh = 0, cos cosh = 1, the tip-mass and tip-spring equations, the exact tip receptance), `ProgrammableVerification.AGateThatShutsABranchTurnsItIntoAQuarterWaveStub` (1/9, 4/9, 4 cot^2 / (1 + 4 cot^2)), `ProgrammableVerification.AFailedTransitionChangesNothingAndACompletedOneIsKeptWithTheProject`, `ProgrammableVerification.TheServiceCreatesAndDeletesAStructureThroughTheCoresChecksAsUndoableSteps`, `ProgrammableVerification.EveryCapabilityStatesItsFidelityClassAndWhatItDoesNotClaim`, `ProgrammablePanelTest.TheStateConfigurationsAndTransitionHistoryAreKeptWithTheProjectFile`; the catalogue `docs/programmable/PROGRAMMABLE_STRUCTURE_VALIDATION.md`.
