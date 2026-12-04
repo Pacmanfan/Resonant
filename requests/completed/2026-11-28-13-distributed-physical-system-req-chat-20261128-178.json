@@ -1,0 +1,447 @@
+{
+  "request_id": "REQ-CHAT-20261128-178",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:53-05:00",
+  "created_utc": "2026-11-28T17:47:53+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 13. Distributed Physical Systems Studio\n\nCreate a dedicated workspace for constructing and investigating distributed physical systems.\n\nThe workspace should integrate naturally with existing RESONANT project and simulation workflows.\n\n## 13.1 Network editor\n\nProvide a visual editor that allows users to:\n\n- Add physical nodes.\n- Define node types.\n- Position nodes in space.\n- Connect physical interfaces.\n- Define communication channels.\n- Configure coupling models.\n- Assign local sensors and actuators.\n- Define local controllers.\n- Create network-level objectives.\n- Configure environmental conditions.\n- Configure timing and synchronization.\n- Set node operating states.\n\nClearly distinguish physical connections from information connections.\n\nProvide filtering and visibility controls so complex networks remain understandable.\n\n## 13.2 Node inspection\n\nSelecting a node should expose:\n- Geometry.\n- Materials.\n- Internal state.\n- Constitutive configuration.\n- Sensor data.\n- Actuator state.\n- Local controller.\n- Local objective.\n- Communication status.\n- Physical coupling.\n- Energy balance.\n- Model fidelity.\n\nUsers should be able to inspect the node without losing the network-level context.\n\n## 13.3 Network operation\n\nProvide controls to:\n- Initialize.\n- Start.\n- Pause.\n- Step.\n- Resume.\n- Stop.\n- Reset.\n- Introduce faults.\n- Change environmental conditions.\n- Modify objectives.\n- Reconfigure nodes.\n- Compare operating strategies.\n\nFor time-dependent simulations, distinguish physical simulation time from wall-clock execution time.\n\n## 13.4 Network analysis\n\nProvide network-level views of:\n- Physical connectivity.\n- Information connectivity.\n- Coupling strength.\n- Signal paths.\n- Propagation delay.\n- Node health.\n- Synchronization.\n- Energy transfer.\n- Objective performance.\n- Fault impact.\n\nThe workspace must remain usable for both small research models and larger distributed systems.\n\n# 14. Scientific visualization\n\nIntegrate the distributed framework with the Universal Scientific Visualization Engine.\n\nProvide coordinated visualizations for:\n\n**Physical network**\n- Three-dimensional node arrangement.\n- Physical coupling paths.\n- Information channels.\n- Directionality and propagation delay.\n- Node operating state.\n\n**Wave-field behavior**\n- Pressure fields.\n- Particle velocity.\n- Phase relationships.\n- Interference.\n- Energy propagation.\n- Focal regions.\n- Reflection and scattering.\n\n**Material state**\n- Spatially varying constitutive state.\n- Programmable stiffness and anisotropy.\n- Material orientation where physically meaningful.\n- Switching and transition history.\n- Control-field distributions.\n\n**Distributed control**\n- Local control outputs.\n- Objective convergence.\n- State estimates.\n- Communication latency.\n- Synchronization error.\n- Fault propagation and recovery.\n\n**Energy accounting**\n- Node-level energy balances.\n- Inter-node transfer.\n- Network-level Sankey diagrams.\n- Control overhead.\n- Useful output.\n- Losses and residuals.\n\nProvide synchronized timelines and linked inspection.\n\nUsers should be able to select a node and see its local state in the context of the full network.\n\nDo not represent information flow as physical energy flow or vice versa.\n\nAll visualizations must be driven by actual simulation results.\n\n# 18. Automation and programmatic interfaces\n\nExpose the distributed physical systems framework through the existing automation architecture.\n\nProvide reusable APIs and MCP tools for:\n\n- Creating a distributed physical system.\n- Adding and configuring nodes.\n- Defining physical couplings.\n- Defining information channels.\n- Configuring sensors and actuators.\n- Assigning local control policies.\n- Defining cooperative objectives.\n- Configuring synchronization.\n- Running distributed simulations.\n- Introducing faults.\n- Comparing coordination strategies.\n- Inspecting node states.\n- Inspecting network state.\n- Retrieving energy accounting.\n- Retrieving validation results.\n- Exporting reproducible studies.\n\nKeep API behavior consistent with existing RESONANT services.\n\nDo not expose UI-only operations as the only way to use the new capability.",
+  "file": "requests/inbox/2026-11-28-13-distributed-physical-system-req-chat-20261128-178.md",
+  "attachments": [],
+  "context": "Stage 6 of 8 of Prompt 38 (REQ-CHAT-20261128-173, distributed physical intelligence and cooperative wave systems): Distributed Physical Systems Studio, visualization and automation. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "ca7d83460f5f3334c148484c10fb9f9290ba9a06e6fb4e58c3b03fcba6ebce28",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dedicated workspace for constructing and investigating distributed physical systems."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The workspace should integrate naturally with existing RESONANT project and simulation workflows."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a visual editor that allows users to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allows",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a visual editor that allows users to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add physical nodes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create network-level objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create network-level objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide filtering and visibility controls so complex networks remain understandable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Selecting a node should expose:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Local objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Users should be able to inspect the node without losing the network-level context."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide controls to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce faults."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Modify objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide network-level views of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective performance."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the distributed framework with the Universal Scientific Visualization Engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the distributed framework with the Universal Scientific Visualization Engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide coordinated visualizations for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective convergence."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Communication latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide synchronized timelines and linked inspection."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should be able to",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Users should be able to select a node and see its local state in the context of the full network."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose the distributed physical systems framework through the existing automation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose the distributed physical systems framework through the existing automation architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable APIs and MCP tools for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide reusable APIs and MCP tools for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Creating",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Creating a distributed physical system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Adding",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Adding and configuring nodes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Defining cooperative objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introducing",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introducing faults."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not expose UI-only operations as the only way to use the new capability."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "new capability",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not expose UI-only operations as the only way to use the new capability."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 31
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 1,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 38,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000206"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "28df833cd390f53439c9e243cb7dd6ddaa4762ba",
+      "at": "2026-12-04T03:47:15.194126+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/DISTRIBUTED_ARCHITECTURE.md",
+        "docs/decisions/ADR-000303-distributed-studio-and-automation.md",
+        "docs/decisions/decisions.txt",
+        "docs/distributed/STUDIO_AND_AUTOMATION.md",
+        "docs/help/DOCUMENTATION_COVERAGE.md",
+        "docs/reference/PROTOBUF_API.md",
+        "docs/requirements/distributed_physical_systems.md",
+        "docs/requirements/requirements.txt",
+        "examples/README.md",
+        "examples/distributed/cooperative-focusing.resonant",
+        "help/src/core-concepts/distributed-systems.md",
+        "proto/resonant/v1/distributed/distributed_service.proto",
+        "python/tests/test_distributed_api.py",
+        "src/app/DistributedController.cpp",
+        "src/app/DistributedController.h",
+        "src/app/DistributedPanel.cpp",
+        "src/app/DistributedPanel.h",
+        "src/app/MainWindow.cpp",
+        "src/app/MainWindow.h",
+        "src/app/NetworkView.cpp",
+        "src/app/NetworkView.h",
+        "src/app/forms/DistributedPanel.ui",
+        "src/app/forms/MainWindow.ui",
+        "src/automation_api/Handlers.cpp",
+        "src/core/coupling/DistributedAnalysis.cpp",
+        "src/core/coupling/DistributedAnalysis.h",
+        "src/core/coupling/DistributedCoordination.cpp",
+        "src/core/coupling/DistributedCoordination.h",
+        "src/core/coupling/DistributedOperations.cpp",
+        "src/core/coupling/DistributedOperations.h",
+        "src/core/coupling/DistributedSession.cpp",
+        "src/core/coupling/DistributedSession.h",
+        "src/core/coupling/DistributedVisualization.cpp",
+        "src/core/coupling/DistributedVisualization.h",
+        "src/core/services/DistributedServices.cpp",
+        "src/core/services/ProjectServices.cpp",
+        "src/core/services/Services.h",
+        "tests/app/test_distributed_panel.cpp",
+        "tests/core/test_distributed_studio.cpp",
+        "tools/help/coverage.py",
+        "work/active/WORK-000206-distributed-physical-systems-the-studio.md",
+        "work/work.txt"
+      ]
+    },
+    {
+      "sha": "6eaa4dff57469f73d23915245c8db653108372b9",
+      "at": "2026-12-04T05:19:43.525107+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "docs/architecture/DISTRIBUTED_ARCHITECTURE.md",
+        "docs/decisions/ADR-000303-distributed-studio-and-automation.md",
+        "docs/decisions/decisions.txt",
+        "docs/distributed/STUDIO_AND_AUTOMATION.md",
+        "docs/help/DOCUMENTATION_COVERAGE.md",
+        "docs/requirements/distributed_physical_systems.md",
+        "docs/requirements/requirements.txt",
+        "help/src/core-concepts/distributed-systems.md",
+        "python/tests/test_distributed_api.py",
+        "src/app/DistributedController.cpp",
+        "src/app/DistributedPanel.cpp",
+        "src/app/DistributedPanel.h",
+        "src/app/JsonTree.cpp",
+        "src/app/JsonTree.h",
+        "src/app/SceneDatasets.cpp",
+        "src/app/SceneDatasets.h",
+        "tests/app/test_distributed_panel.cpp",
+        "work/active/WORK-000206-distributed-physical-systems-the-studio.md"
+      ]
+    },
+    {
+      "sha": "df96e7a1db105ad36618ca84c887fbe642d8ba06",
+      "at": "2026-12-04T05:50:36.912264+00:00",
+      "paths": [
+        "docs/reference/PROTOBUF_API.md",
+        "src/app/forms/DistributedPanel.ui"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T06:14:34.809729+00:00",
+    "by": "agent-dev-20261203215921-9d1c49",
+    "gates": [
+      {
+        "work": "WORK-000206",
+        "at": "2026-12-04T06:14:20.923705+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "081130f8a2d86877fe0f68336c4164c32733411b1501c6d624af18a4f1525d7f",
+        "test_runs": [
+          "20261204T005406-3690827"
+        ]
+      }
+    ]
+  }
+}

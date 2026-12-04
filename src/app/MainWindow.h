@@ -41,6 +41,8 @@ class EnergyHarvesterPanel;
 class AdaptivePanel;
 class ProgrammableController;
 class ProgrammablePanel;
+class DistributedController;
+class DistributedPanel;
 class PhysicalComputingPanel;
 class PhysicalComputingController;
 class LaboratoryPanel;
@@ -138,6 +140,8 @@ public:
     AdaptivePanel& adaptivePanel();
     ProgrammablePanel& programmablePanel();
     ProgrammableController& programmable() { return *programmable_; }
+    DistributedPanel& distributedPanel();
+    DistributedController& distributed() { return *distributed_; }
     AdaptiveController& adaptive() { return *adaptive_; }
     PhysicalComputingPanel& physicalComputingPanel();
     PhysicalComputingController& physicalComputing() { return *physicalComputing_; }
@@ -242,6 +246,7 @@ private:
     void connectEnergyHarvester();
     void connectAdaptive();
     void connectProgrammable();
+    void connectDistributed();
     void connectPhysicalComputing();
     void connectLaboratory();
     void connectMatter();
@@ -273,6 +278,7 @@ private:
     EnergyHarvesterController* energyHarvester_ = nullptr;
     AdaptiveController* adaptive_ = nullptr;
     ProgrammableController* programmable_ = nullptr;
+    DistributedController* distributed_ = nullptr;
     PhysicalComputingController* physicalComputing_ = nullptr;
     LaboratoryController* laboratory_ = nullptr;
     MatterController* matter_ = nullptr;

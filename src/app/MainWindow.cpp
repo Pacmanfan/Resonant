@@ -32,6 +32,8 @@
 #include "AdaptivePanel.h"
 #include "ProgrammableController.h"
 #include "ProgrammablePanel.h"
+#include "DistributedController.h"
+#include "DistributedPanel.h"
 #include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
 #include "LaboratoryController.h"
@@ -206,6 +208,7 @@ MainWindow::MainWindow(QWidget* parent)
     // The Resonant Pendulum (Demonstration N, REQ-CHAT-20261128-053): calculated when a project holds its apparatus.
     pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
+    connectDistributed();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -750,6 +753,22 @@ void MainWindow::connectProgrammable()
 {
     programmable_ = new ProgrammableController(controller_, this);
     ui_->programmablePanel->setController(programmable_);
+}
+
+DistributedPanel& MainWindow::distributedPanel()
+{
+    return *ui_->distributedPanel;
+}
+
+// The Distributed Systems panel (REQ-CHAT-20261128-178): its own dock beside the programmable structures,
+// its datasets shown in the visualization workspace.
+void MainWindow::connectDistributed()
+{
+    distributed_ = new DistributedController(controller_, this);
+    distributed_->setVisualization(visualization_);
+    ui_->distributedPanel->setController(distributed_);
+    ui_->menuPanels->addAction(ui_->distributedDock->toggleViewAction());
+    tabifyDockWidget(ui_->programmableDock, ui_->distributedDock);
 }
 
 void MainWindow::connectAccounting()

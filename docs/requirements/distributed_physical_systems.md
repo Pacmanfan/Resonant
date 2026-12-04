@@ -1,16 +1,18 @@
 # Distributed physical systems (RES-DPS)
 
-**Owner of:** `RES-DPS-001..031`
+**Owner of:** `RES-DPS-001..037`
 
 **Requests:** REQ-CHAT-20261128-173 (Prompt 38, distributed physical intelligence and
 cooperative wave systems: the audit, the architecture and the network foundation),
 REQ-CHAT-20261128-174 (stage 2: physical coupling between nodes, the network operator),
 REQ-CHAT-20261128-175 (stage 3: sensing, messages, clocks and coordination),
 REQ-CHAT-20261128-176 (stage 4: cooperative field-programmable materials),
-REQ-CHAT-20261128-177 (stage 5: resilience, distributed optimization and network energy). The
-stages REQ-CHAT-20261128-178..180 extend this requirement file.
-**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288, ADR-000289. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
+REQ-CHAT-20261128-177 (stage 5: resilience, distributed optimization and network energy),
+REQ-CHAT-20261128-178 (stage 6: the Distributed Physical Systems Studio, visualization and
+automation). The stages REQ-CHAT-20261128-179..180 extend this requirement file.
+**Decisions:** ADR-000281, ADR-000283, ADR-000286, ADR-000288, ADR-000289, ADR-000303. **Architecture:** `docs/architecture/DISTRIBUTED_ARCHITECTURE.md`.
 **Physics:** `docs/physics/DISTRIBUTED_NETWORK.md` (stage 2 on), `docs/physics/DISTRIBUTED_CONTROL.md` (stage 3), `docs/physics/DISTRIBUTED_MATERIALS.md` (stage 4), `docs/physics/DISTRIBUTED_RESILIENCE.md` (stage 5).
+**Studio and automation:** `docs/distributed/STUDIO_AND_AUTOMATION.md` (stage 6).
 
 **Builds on:** `acoustics.md` (free-field propagation and the transfer matrix between point
 sets), `adaptive_systems.md` (state models, estimators, sensors, actuators, closed loops,
@@ -558,3 +560,195 @@ More useful energy bought with more control energy is not called more efficient.
 
 **Verification (RES-DPS-026..031):** `tests/core/test_distributed_resilience.cpp`
 (`DistributedResilience`).
+
+
+## Stage 6: the studio, visualization and automation (REQ-CHAT-20261128-178, ADR-000303)
+
+### RES-DPS-032 — The network editor
+
+The studio (**Panels > Distributed Systems**) edits a system only through the edits of
+`coupling::editDistributed`, each one an undoable change of the project. The service and the
+automation API offer the same edits:
+
+- **Nodes:** add, replace or remove a node (refused while a coupling, a channel or the
+  coordination names it), position it, set its kind, its operating state and its clock.
+- **Interfaces and models:** add an interface, set its port model.
+- **Local control:** add or remove a sensor or an actuator, set the local policy.
+- **Relations:** add, replace or remove physical couplings and information channels.
+- **The network:** regions, network-level objectives, the environment (the medium), the
+  coordination (architecture, central node, groups, target).
+
+Every edit is checked by `distributed::System::validate`. A coupling with a parameter its model
+does not have (a free gain) is refused. A digital channel that names a coupling is refused.
+
+**The map** (`NetworkView`) draws the nodes seen from above:
+
+- physical couplings as solid lines;
+- information channels as dashed arrows from the source to each destination;
+- controllers as squares, and the colour of a node is its operating state.
+
+The two relations are drawn apart and never merged. A node is selected by clicking it and moved by
+dragging it. The move is one undoable edit.
+
+**Filters** (`coupling::filterNetwork`): by relation (physical, information), node kind,
+operating state, mechanism, transport, message kind, a neighbourhood of a node to a depth, and a
+text search. A coupling or channel is shown only when its ends are.
+
+### RES-DPS-033 — Node inspection in the context of the network
+
+`coupling::inspectNode` reports one node, from the description, a solved steady state and a run.
+Whatever is not available is reported as such. The sections are:
+
+- **Context:** its physical neighbours, its information sources and destinations, its relation
+  to every other node, its role in the coordination. The map keeps showing the whole network
+  while a node is inspected.
+- **Geometry:** the interfaces at their world positions, and the references with their
+  resolution in the project.
+- **Materials:** material references, and the material ports with their solved state.
+- **Internal state:** by origin. Simulated, measured and estimated values are kept apart.
+- **Constitutive configuration:** each port model with its parameters, implementation, status
+  and limits, and the boundaries.
+- **Sensors:** characteristics, the solved value, and the run's true, measured and estimated
+  values.
+- **Actuators:** limits, the solved input and power, the run's command and output.
+- **Local controller:** policy, law, rate, sends, failure behaviour, clock, the run's mode and
+  decisions.
+- **Objectives:** its own and the network's.
+- **Communication:** channels in and out with the run's statistics, and the message flow.
+  Messages only, never power.
+- **Physical coupling:** the incident couplings with their length, delay, phase, attenuation,
+  transfer and power. Power only, never messages.
+- **Energy balance:** its ports' injected, radiated and absorbed power and shunt power, with the
+  remainder named (the numerical residual, or what passes into ducts); over a run, the absorbed
+  energy.
+- **Fidelity:** the node's, its ports' and its couplings' models and statuses, and what the
+  network did not compute.
+
+### RES-DPS-034 — Operating the network
+
+- **One epoch at a time:** `coupling::CoordinationEngine` executes the coordination run of
+  RES-DPS-017 epoch by epoch. `runCoordination` is that engine stepped to its end: a run stepped
+  through, paused and resumed gives the record of the batch run, bit for bit.
+- **Changes during a run:** faults (every kind of RES-DPS-026), moves, changes of the medium
+  (density, sound speed, attenuation, temperature in their SI units) and operating states can be
+  scheduled. Each takes effect at the first epoch at or after its time, which must not lie before
+  the next epoch: what was simulated is never rewritten.
+- **What a change of the medium acts on:** the true physics only. The nodes are not told,
+  model-phase keeps the system as described, and wave-mediated channels keep the transfer of the
+  medium the run started in. A temperature alone does not change a medium whose density and sound
+  speed are stated, and is refused.
+- **The session:** `coupling::NetworkOperation` has the states idle, initialized, running,
+  paused and stopped. Its actions are initialize, start, pause, step, resume, stop, reset (back
+  to 0 s with the initialized system and options; the changes are dropped and kept in the log),
+  run until a time, and extend. Transitions that do not apply are refused.
+- **Two clocks, never mixed:** simulated time (epochs times the epoch) and wall-clock time (what
+  computing the epochs took), with their ratio.
+- **Edits during a run:** edits of the system (nodes, couplings, channels, objectives, the
+  coordination target) act from the next initialization. The session states this.
+- **Comparing strategies** (`compareStrategies`): variants of the system (edits) and of the run
+  (options) on the same measures - efficiency against the coherent optimum, control and
+  communication energy, messages, detections, the run's energy statement - with each variant's
+  edits listed, because an edit of the physics changes more than the strategy. The stage-5
+  optimization comparison (RES-DPS-029) is offered as `compareOptimization`.
+
+### RES-DPS-035 — Network analysis
+
+`coupling::analyzeNetwork` answers from one solved steady state, and from a run when one is given.
+It reports how large the problem is and what it costs, so that the views stay usable for small
+research models and for larger systems.
+
+| View | What it reports |
+|---|---|
+| Physical connectivity | couplings as edges, the components, the degrees |
+| Information connectivity | directed reachability over the channels |
+| Coupling strength | transfer, attenuation, power both ways, dissipation, band |
+| Signal paths | physical: H(output, input) of the coupled network and the scattering orders at each output; information: the lowest-latency route of a 64-bit message |
+| Propagation delay | the couplings' travel time; the channels' stated and nominal latency |
+| Node health | declared modes, and from a run the time in each mode and the detections with their latency |
+| Synchronization | the clocks, the stability of the reference loop and of consensus (RES-DPS-020) for the run's gain and step, and the spread a run reached |
+| Energy transfer | the network ledger's exchanges between nodes and its statement |
+| Objective performance | the target's pressure against the coherent optimum, and a run's efficiencies |
+| Fault impact | criticality recalculated on the network (RES-DPS-028) |
+
+A drive names what the actuators do in the analysed steady state:
+
+- **maximum:** every actuator at its declared maximum, in phase;
+- **focused:** phased to add coherently at an output (the coherent optimum of RES-DPS-019);
+- **none:** no input;
+- explicit phasors.
+
+### RES-DPS-036 — Visualization by the visualization engine
+
+`coupling::distributedScene` builds datasets of the visualization data model (RES-VIS) from a
+solved network and a run, grouped by domain:
+
+- **Network:** nodes by operating state and kind; couplings as lines with their travel time and
+  direction; channels as lines from the source to each destination with their stated latency and
+  transport.
+- **Wave:** on a plane, the pressure phasor (harmonic, peak, e^{+j omega t}); the particle
+  velocity from the momentum equation of each monopole; the time-averaged intensity; the
+  interference of the inputs (coherent over incoherent); the field the passive apertures
+  re-radiate. The objective regions are outlined. Points within 2 % of a wavelength of an
+  aperture are masked.
+- **Material:** at the material ports, the modulus, loss factor, stiffness and voltage of the
+  layer, and a switching history on its own time axis.
+- **Control:** series on the run's simulated-time axis, one axis shared by every series so they
+  play back together - the target's true, reported and optimal pressure, the efficiency, every
+  node's actuator output and phase, its true, measured and estimated pressure, its
+  synchronization error and its operating state - and the channels' measured latency.
+- **Energy:** every node's injected, radiated and absorbed power, the power each coupling
+  carries, and the energy pathway (Sankey bands) of the network ledger, with the control
+  overhead outside the physical balance.
+
+Information datasets carry seconds, counts or categories and physical datasets carry power or
+travel time: neither is drawn in the other's terms. Every dataset names the nodes, couplings or
+channels of its points and cells, so a selection links the views. The studio registers the
+datasets in the visualization workspace and shows one as a layer, or plots a series.
+
+**Not shown, stated:**
+
+- anisotropy and material orientation (a lumped strip has none);
+- reflection from walls (not modelled);
+- the field between epochs (each epoch is a steady state).
+
+### RES-DPS-037 — Automation and MCP
+
+`DistributedSystemService` (`proto/resonant/v1/distributed/distributed_service.proto`) offers
+seven RPCs:
+
+| RPC | What it does |
+|---|---|
+| GetDistributedCatalog | the kinds, models, edits, evaluations, operations and limitations |
+| ListDistributedSystems | the systems the project keeps |
+| EvaluateDistributed | every evaluation; nothing changes |
+| SetDistributedSystem | stores a system, as an undoable change |
+| DeleteDistributedSystem | removes a system, as an undoable change |
+| EditDistributedSystem | one edit, as an undoable change |
+| OperateDistributedNetwork | the actions of RES-DPS-034, and the run's status, record, inspection, analysis and datasets |
+
+- **Same rules as the studio:** the service and the studio use the same core functions, so
+  automation cannot bypass a rule.
+- **Permissions:** reading the operation's status, record and views needs Read; changing the run
+  needs Modify.
+- **Clients:** the Python client reaches the RPCs through the contract. **Stated gap:** the seven
+  MCP tool rows (`get_distributed_catalog`, `list_distributed_systems`, `evaluate_distributed`,
+  `set_distributed_system`, `delete_distributed_system`, `edit_distributed_system`,
+  `operate_distributed_network`) are not yet in `python/resonant_api/mcp.py`: the file was held by
+  another request while this stage was published, and the rows follow with the next stage that can
+  change it. Until then an MCP client does not offer these RPCs.
+- **Reproducible studies:** a study is exported (format `resonant.distributed-study`) with:
+  - the system document and the inputs (frequency, drive phasors, run options with their seeds,
+    shunts);
+  - the model versions, a content key and the results.
+
+  `replay` runs it again and reports the largest relative difference.
+- **Validation results:** `validation` reports the description's rules, the unresolved
+  references, the energy balance with the far-field integral, the reduced-order statement, and
+  on request the full-wave reference.
+
+An operation is held by the service for the session (it is a run, not project data). Deleting
+its system ends it.
+
+**Verification (RES-DPS-032..037):** `tests/core/test_distributed_studio.cpp`
+(`DistributedStudio`), `tests/app/test_distributed_panel.cpp` (`DistributedPanelTest`),
+`python/tests/test_distributed_api.py`.
