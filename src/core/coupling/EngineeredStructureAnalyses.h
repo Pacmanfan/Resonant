@@ -15,6 +15,9 @@
 //   "materialFrequencyHz"  the frequency at which frequency-dependent material values are read (0: nominal)
 //   "materialOverrides"    { "<material reference>": { "density" | "soundSpeed" | "attenuation": <number> } }: values used
 //                          instead of the library's, for what-if and tolerance studies; said in the result
+// acoustic.periodic-bands also takes "defect": {"kind": "point", "cells", "harmonics"} (the states of the crystal with its
+// middle cell emptied) or {"kind": "line", "rows", "channel", "harmonics", "points"} (the guided bands of emptied rows),
+// from acoustics/Localization.h and acoustics/Waveguides.h (REQ-CHAT-20261128-090).
 // Registered with the other functional analyses (coupling/FunctionalAnalyses.cpp).
 #include "acoustics/StructureMaterials.h"
 #include "foundation/Types.h"

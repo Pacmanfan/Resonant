@@ -79,6 +79,18 @@ project in `examples/matter` to see one.
   its nodes. Nothing is smoothed beyond what the solver computed. The magnetic
   field is listed but not available, because no solver here computes it for
   a stack.
+- **Inside** and **Open in the visualization workspace:** show what is inside a
+  feature or region, such as a lattice, a foam or a grain structure. Name the
+  feature in the options. Its voxel model then goes to the visualization
+  workspace, in four levels:
+  - the component, with the cell's effective conductivity;
+  - the cell repeated;
+  - one cell, with its phases, interfaces, local heat flux or electric field,
+    and the thin walls and overhangs the process cannot make;
+  - a small region around the largest flux.
+
+  Every dataset says whether it is *resolved* (the inside is in the model) or
+  *homogenized* (an effective value stands for it).
 - **Export CAD...:** writes the stack's regions as closed solids:
   - STEP: faceted solids, one per region, in metres;
   - STL: one solid per region.

@@ -8,11 +8,13 @@
 #include "coupling/MatterExploration.h"
 #include "coupling/MatterManufacturing.h"
 #include "coupling/AtomisticBridge.h"
+#include "coupling/ArchitectureVisualization.h"
 #include "coupling/MatterMicrostructure.h"
 #include "coupling/MultiscaleDerivations.h"
 #include "coupling/MatterMultiphysics.h"
 #include "coupling/MatterSystems.h"
 #include "coupling/MatterVisualization.h"
+#include "coupling/VisualizationAdapters.h"
 #include "geometry/StepWriter.h"
 #include "foundation/Time.h"
 #include "matter/Manufacturing.h"
@@ -25,6 +27,7 @@
 #include "matter/Mixing.h"
 #include "matter/PropertyField.h"
 #include "project/ProjectSerializer.h"
+#include "visualization/DatasetJson.h"
 
 #include <cmath>
 #include <sstream>
@@ -817,6 +820,43 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
         if (!report)
             return invalid(report.message(), "options");
         out = report.value();
+    } else if (operation == "visualization") {
+        // The architecture's datasets for the visualization engine (REQ-CHAT-20261128-110): a stack's view
+        // ("stack", "field", "viewOptions": the 3D view of RES-FAM-025 as a dataset) and the internal
+        // architecture of a feature or region (coupling::architectureView); their rows, the levels from the
+        // component to the local region, and the datasets themselves with "datasets": true.
+        coupling::ArchitectureView view;
+        const bool inside = options.contains("feature") || options.contains("region");
+        if (!inside && !options.contains("stack"))
+            return invalid("name a stack (its view), or a feature or region (its internal architecture)", "options");
+        if (options.contains("stack")) {
+            const std::string stack = options.value("stack", std::string());
+            auto built = coupling::buildMatterView(a.value(), stack, s_.project().materials, options.value("field", std::string()),
+                                                   options.value("viewOptions", json::object()));
+            if (!built)
+                return invalid(built.message(), "stack");
+            auto dataset = coupling::matterViewDataset(std::make_shared<const coupling::MatterView>(std::move(built.value())));
+            if (!dataset)
+                return invalid(dataset.message(), "stack");
+            view.datasets.push_back({architectureId + "/" + stack + "/view", std::make_shared<const visualization::FieldDataset>(std::move(dataset.value()))});
+        }
+        if (inside) {
+            auto inner = coupling::architectureView(a.value(), s_.project(), options);
+            if (!inner)
+                return invalid(inner.message(), "options");
+            for (auto& d : inner.value().datasets)
+                view.datasets.push_back(std::move(d));
+            view.navigation = std::move(inner.value().navigation);
+            view.manufacturing = std::move(inner.value().manufacturing);
+            view.warnings = std::move(inner.value().warnings);
+        }
+        out = {{"datasets", view.summary()}, {"navigation", view.navigation}, {"manufacturing", view.manufacturing}, {"warnings", view.warnings}};
+        if (options.value("datasets", false)) {
+            json full = json::array();
+            for (const auto& d : view.datasets)
+                full.push_back({{"id", d.id}, {"dataset", visualization::toJson(*d.dataset)}});
+            out["data"] = full;
+        }
     } else if (operation == "homogenize") {
         auto report = coupling::homogenizeMicrostructure(a.value(), s_.project(), options);
         if (!report)
@@ -940,7 +980,7 @@ Outcome<json> MatterService::evaluate(const CallContext& c, const std::string& a
 
 const std::vector<std::string>& MatterService::evaluations()
 {
-    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge", "characterization"};
+    static const std::vector<std::string> ops{"elements", "origins", "history", "hierarchy", "families", "functions", "lamina", "anisotropy", "microstructure", "homogenize", "scale-separation", "finite-cells", "transfer", "transfers", "process-state", "manufacturability", "multiphysics", "atomistic-bridge", "characterization", "visualization"};
     return ops;
 }
 
