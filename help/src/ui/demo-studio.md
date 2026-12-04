@@ -129,7 +129,7 @@ your choice; your saved views are offered in every demonstration.
 
 ## The presentation timeline
 
-**Timeline...** shows the selected demonstration in time, lane by lane: its
+**Author...** shows the selected demonstration in time, lane by lane: its
 steps, camera moves, calculations, changes of what is drawn, annotations,
 graphs, numerical callouts, narration and recording markers. A wait that
 only the run can end (a calculation, the presenter, a condition) has a ragged
@@ -146,6 +146,42 @@ appears. **Save Sequence As...** keeps your version. Annotations can be
 labels, arrows, leader lines, highlighted regions, an object's box,
 coordinate markers, numbers the run computed with their units, quantities,
 equations and legends, on the screen or attached to objects in the 3D view.
+
+## Authoring a demonstration
+
+The same window is the authoring workspace. **Add Step** inserts a step of
+the chosen action after the selected one, with the parameters it needs;
+**Duplicate** and **Remove** copy and delete steps (a step another one reads
+cannot be removed). The tabs edit everything else:
+
+- **Content**: the step's id, description, time limit, caption, narration,
+  parameters, expected state and annotations. Renaming a step renames what
+  reads it.
+- **Camera**: keyframes. Move the viewport where you want it and press
+  **Add Key from View**; **View Key** shows a key again.
+- **Visualization**: what a visualization step shows, or the visualization
+  workspace's layers as they are now (**Use Workspace Layers**).
+- **Notes**: talking points, explanation, key results and warnings for the
+  presenter.
+- **Demonstration**: name, description, objective, learning objectives,
+  project, initial camera and visualization, time limit.
+- **Recording**: the recording profile and package Demo Studio preselects.
+- **Validation**: **Check** lists every problem before a run.
+
+Every change is checked and refused with the reason. **New
+Demonstration...** starts one from scratch; **Save Sequence As...** and
+**Save Profile As...** keep your files.
+
+## Checked before it runs
+
+**Check** in Demo Studio looks at the selected demonstration before you run
+it: the physics it calculates with (including Python and workflows), its data
+files, the projects it opens and the objects it names, what it shows, the
+order of its steps, its camera moves and bookmarks, the recording you chose
+(a video needs ffmpeg) and the folder it writes to. A demonstration with an
+error is not started: the status line says what is missing. Warnings (an
+object a step may create, a narration that will be shown but not spoken)
+let it run. Every run's manifest keeps the check.
 
 ## Presenter mode
 

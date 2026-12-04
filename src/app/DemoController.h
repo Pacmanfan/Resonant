@@ -14,6 +14,7 @@
 #pragma once
 
 #include "demo/Demo.h"
+#include "demo/DemoValidation.h"
 #include "demo/VisualizationChoreography.h"
 #include "demo/Narration.h"
 #include "demo/Recording.h"
@@ -210,6 +211,19 @@ public:
     // --- Visualization choreography (RES-DEMO-026, REQ-CHAT-20261128-038) ------------------------
     // The layer transitions of `layers` animate and spotlight steps (created with the first one).
     LayerAnimator& layerAnimator();
+    // --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) ---------------
+    // What this installation and this machine provide to a demonstration (engines, Python, workflows,
+    // projects, bookmarks, the recording and the output folder of the next run), and a demonstration
+    // checked against it. startProfile() refuses a demonstration with errors, naming them in the log;
+    // start() records the report in the run manifest (`validation`) and leaves refusing to its caller.
+    resonant::demo::ValidationEnvironment validationEnvironment() const;
+    resonant::demo::ValidationReport validate(const resonant::demo::DemoSequence& sequence, const resonant::demo::DemoProfile* profile) const;
+    const resonant::demo::ValidationReport& lastValidation() const { return validation_; }
+    // The viewport's camera now, and the viewport moved to a camera at once (camera keys being authored).
+    resonant::demo::CameraState viewportCamera() const;
+    void showCamera(const resonant::demo::CameraState& camera);
+    // The visualization workspace's layers now (as resonant.vis-layers writes them): a visualization state.
+    nlohmann::json workspaceLayers() const;
 
 signals:
     void runStarted();
@@ -467,4 +481,7 @@ private:
     nlohmann::json tourRecord_ = nlohmann::json::object();
     nlohmann::json tourInfo_ = nlohmann::json::object();  // the next run's `tour` entry
     QProcess* tourJoin_ = nullptr;
+    // The demonstration checked before its run (RES-DEMO-028); startProfile hands its report to start().
+    resonant::demo::ValidationReport validation_;
+    bool validated_ = false;
 };

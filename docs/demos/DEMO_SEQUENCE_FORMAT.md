@@ -200,6 +200,21 @@ did: its primary kind first, then the others it has.
 fail without stopping the run. The run's message then names those steps. A
 sequence that sets `continue` on a calculation or a check is refused.
 
+**Checked before a run** (RES-DEMO-028, `DEMONSTRATION_AUTHORING.md`): beyond
+the file's own checks, a demonstration is checked against the installation:
+the engines of its calculations (the `run` kinds are `acoustics.field`,
+`acoustics.focus`, `full-wave`, `mechanics.modal|harmonic|transient|static`,
+`em.analyse|pattern|array`, `optimization`, `experiment`, `computing.request`,
+`adaptive.study`, `programmable.study`,
+`harvester.scene|analysis|study|compare|check`,
+`laboratory.import|calibrate|validate|apply|compare|report|preserve`,
+`accounting.run|scene|flow`, `structure.analyze|sweep`,
+`metamaterial.focus|compare`), its data files, projects and scene objects,
+visualization references, the order of what its steps read, its camera
+bookmarks and objects, the recording and the output folder. A demonstration
+of the library with an error is not started; every run's manifest records the
+report (`validation`).
+
 ## Tours (resonant.demo-tour, version 1)
 
 `demos/tours/<id>.json` names demonstrations to be walked one after the other:

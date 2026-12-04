@@ -58,8 +58,12 @@ public:
     QStringList bookmarkIds() const;
     bool goToBookmark(const QString& id);
     bool saveBookmark(const QString& name);
-    // The presentation editor (RES-DEMO-025) of the selected demonstration, opened (created once).
+    // The authoring workspace (RES-DEMO-028; the presentation editor of RES-DEMO-025) of the selected
+    // demonstration, opened (created once).
     PresentationEditor* openTimeline();
+    // The selected demonstration checked before a run (RES-DEMO-028), with the recording options chosen
+    // here: the summary is shown in the status line and returned. A run with errors is not started.
+    QString check();
     PresentationEditor* presentationEditor() const { return editor_; }
 
 private:
