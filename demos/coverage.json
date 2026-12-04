@@ -1,0 +1,971 @@
+{
+ "format": "resonant.demo-coverage",
+ "version": 1,
+ "note": "The application's major capabilities and the demonstrations that show them (RES-DEMO-031, docs/demos/DEMO_COVERAGE_SYSTEM.md). A demonstration shows a capability only when one of its steps matches the evidence. The report docs/demos/DEMONSTRATION_COVERAGE.md is generated from this file: resonant --demo-coverage docs/demos/DEMONSTRATION_COVERAGE.md.",
+ "capabilities": [
+  {
+   "id": "scene",
+   "name": "Projects, scene and selection",
+   "domain": "foundation",
+   "introduced": "existing",
+   "helpTopic": "concepts.scene",
+   "documentation": "docs/requirements/application_foundation.md",
+   "evidence": {
+    "actions": [
+     "select",
+     "open-project"
+    ]
+   },
+   "demonstrations": [
+    "demo-a-overview",
+    "demo-c-passive-focusing",
+    "demo-l-experiment-to-model"
+   ]
+  },
+  {
+   "id": "geometry",
+   "name": "Geometry",
+   "domain": "foundation",
+   "introduced": "existing",
+   "helpTopic": "concepts.geometry",
+   "documentation": "docs/requirements/application_foundation.md",
+   "demonstrations": [],
+   "notes": "no demonstration builds or edits geometry; demonstrations open example projects whose geometry is made"
+  },
+  {
+   "id": "materials",
+   "name": "Materials",
+   "domain": "foundation",
+   "introduced": "existing",
+   "helpTopic": "concepts.materials",
+   "documentation": "docs/requirements/application_foundation.md",
+   "evidence": {
+    "runs": [
+     "laboratory.calibrate",
+     "laboratory.apply"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-l-experiment-to-model",
+     "partial": true,
+     "scope": "a material's conductivity calibrated from data and applied as a new material revision; the material editor itself is not shown"
+    }
+   ]
+  },
+  {
+   "id": "acoustics.arrays",
+   "name": "Acoustic arrays",
+   "domain": "acoustic",
+   "introduced": "existing",
+   "helpTopic": "acoustics.arrays",
+   "documentation": "docs/requirements/acoustics.md",
+   "evidence": {
+    "runs": [
+     "acoustics.field"
+    ]
+   },
+   "demonstrations": [
+    "demo-a-overview",
+    "demo-b-acoustic-focusing",
+    "demo-h-python-automation"
+   ]
+  },
+  {
+   "id": "acoustics.focusing",
+   "name": "Acoustic focusing",
+   "domain": "acoustic",
+   "introduced": "existing",
+   "helpTopic": "acoustics.focusing",
+   "documentation": "docs/requirements/acoustics.md",
+   "evidence": {
+    "projectActions": [
+     "acoustics.focus"
+    ],
+    "actions": [
+     "python"
+    ]
+   },
+   "demonstrations": [
+    "demo-b-acoustic-focusing",
+    "demo-h-python-automation"
+   ]
+  },
+  {
+   "id": "acoustics.field",
+   "name": "Acoustic field simulation and analysis",
+   "domain": "acoustic",
+   "introduced": "existing",
+   "helpTopic": "acoustics.field-analysis",
+   "documentation": "docs/requirements/acoustics.md",
+   "evidence": {
+    "runs": [
+     "acoustics.field"
+    ]
+   },
+   "demonstrations": [
+    "demo-a-overview",
+    "demo-b-acoustic-focusing",
+    "demo-c-passive-focusing",
+    "demo-f-inverse-design"
+   ]
+  },
+  {
+   "id": "acoustics.reflectors",
+   "name": "Reflectors",
+   "domain": "acoustic",
+   "introduced": "existing",
+   "helpTopic": "acoustics.reflectors",
+   "documentation": "docs/requirements/wave_manipulators.md",
+   "evidence": {
+    "runs": [
+     "acoustics.field"
+    ]
+   },
+   "demonstrations": [
+    "demo-c-passive-focusing"
+   ]
+  },
+  {
+   "id": "acoustics.lenses",
+   "name": "Acoustic lenses",
+   "domain": "acoustic",
+   "introduced": "existing",
+   "helpTopic": "acoustics.lenses",
+   "documentation": "docs/requirements/wave_manipulators.md",
+   "evidence": {
+    "runs": [
+     "metamaterial.focus"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-j-energy-focusing-metamaterial",
+     "partial": true,
+     "scope": "a graded-index lens of rods resolved in the full-wave solver; the manipulators' lens model is not shown"
+    }
+   ]
+  },
+  {
+   "id": "acoustics.waveguides",
+   "name": "Acoustic waveguides and cavities",
+   "domain": "acoustic",
+   "introduced": "existing",
+   "helpTopic": "acoustics.waveguides",
+   "documentation": "docs/requirements/resonance.md",
+   "evidence": {
+    "runs": [
+     "computing.request"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-r-computing-with-waves",
+     "partial": true,
+     "scope": "a network of Helmholtz cavities coupled by necks; duct waveguides are not shown"
+    }
+   ]
+  },
+  {
+   "id": "acoustics.fdtd",
+   "name": "Acoustic full-wave (FDTD)",
+   "domain": "acoustic",
+   "introduced": "existing",
+   "helpTopic": "acoustics.fdtd",
+   "documentation": "docs/requirements/full_wave_acoustics.md",
+   "evidence": {
+    "runs": [
+     "full-wave",
+     "metamaterial.focus",
+     "metamaterial.compare"
+    ],
+    "operations": [
+     "animate:prepare"
+    ]
+   },
+   "demonstrations": [
+    "demo-v-living-wave-engine",
+    "demo-j-energy-focusing-metamaterial"
+   ]
+  },
+  {
+   "id": "mechanics.modal",
+   "name": "Mechanical modal analysis",
+   "domain": "mechanical",
+   "introduced": "existing",
+   "helpTopic": "mechanics.modal",
+   "documentation": "docs/requirements/mechanics.md",
+   "evidence": {
+    "runs": [
+     "mechanics.modal"
+    ]
+   },
+   "demonstrations": [
+    "demo-d-mechanical-resonance"
+   ]
+  },
+  {
+   "id": "mechanics.harmonic",
+   "name": "Mechanical forced response",
+   "domain": "mechanical",
+   "introduced": "existing",
+   "helpTopic": "mechanics.forced-response",
+   "documentation": "docs/requirements/mechanics.md",
+   "evidence": {
+    "runs": [
+     "mechanics.harmonic"
+    ]
+   },
+   "demonstrations": [
+    "demo-d-mechanical-resonance"
+   ]
+  },
+  {
+   "id": "mechanics.waves",
+   "name": "Mechanical waves and transients",
+   "domain": "mechanical",
+   "introduced": "existing",
+   "helpTopic": "mechanics.waves",
+   "documentation": "docs/requirements/mechanics.md",
+   "evidence": {
+    "operations": [
+     "pendulum:prepare"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-n-resonant-pendulum",
+     "partial": true,
+     "scope": "the time response of two pendulums on a torsion rod (a lumped transient); waves in solids are not shown"
+    }
+   ]
+  },
+  {
+   "id": "em.antennas",
+   "name": "Antennas",
+   "domain": "electromagnetic",
+   "introduced": "existing",
+   "helpTopic": "em.antennas",
+   "documentation": "docs/requirements/electromagnetics.md",
+   "evidence": {
+    "runs": [
+     "em.analyse"
+    ]
+   },
+   "demonstrations": [
+    "demo-e-rf-antennas"
+   ]
+  },
+  {
+   "id": "em.patterns",
+   "name": "Radiation patterns",
+   "domain": "electromagnetic",
+   "introduced": "existing",
+   "helpTopic": "em.patterns",
+   "documentation": "docs/requirements/electromagnetics.md",
+   "evidence": {
+    "runs": [
+     "em.pattern"
+    ]
+   },
+   "demonstrations": [
+    "demo-e-rf-antennas"
+   ]
+  },
+  {
+   "id": "em.beamforming",
+   "name": "Antenna arrays and beamforming",
+   "domain": "electromagnetic",
+   "introduced": "existing",
+   "helpTopic": "em.beamforming",
+   "documentation": "docs/requirements/electromagnetics.md",
+   "evidence": {
+    "projectActions": [
+     "em.steer"
+    ]
+   },
+   "demonstrations": [
+    "demo-e-rf-antennas"
+   ]
+  },
+  {
+   "id": "em.lines",
+   "name": "Transmission lines and waveguides",
+   "domain": "electromagnetic",
+   "introduced": "existing",
+   "helpTopic": "em.transmission-lines",
+   "documentation": "docs/requirements/electromagnetics.md",
+   "demonstrations": [],
+   "notes": "examples and help exist (rectangular waveguide); no demonstration"
+  },
+  {
+   "id": "em.full-wave",
+   "name": "Electromagnetic full-wave (Yee)",
+   "domain": "electromagnetic",
+   "introduced": "existing",
+   "helpTopic": "em.solvers",
+   "documentation": "docs/requirements/electromagnetics.md",
+   "demonstrations": [],
+   "notes": "the Yee solver is used inside the microwave heating example of the accounting; no demonstration runs it as such"
+  },
+  {
+   "id": "optimization.studio",
+   "name": "Optimization Studio",
+   "domain": "optimization",
+   "introduced": "existing",
+   "helpTopic": "opt.studio",
+   "documentation": "docs/requirements/optimization.md",
+   "evidence": {
+    "runs": [
+     "optimization"
+    ],
+    "actions": [
+     "promote"
+    ]
+   },
+   "demonstrations": [
+    "demo-f-inverse-design",
+    "demo-o-energy-harvester"
+   ]
+  },
+  {
+   "id": "functional.structures",
+   "name": "Functional structures",
+   "domain": "optimization",
+   "introduced": "existing",
+   "helpTopic": "opt.functional-structures",
+   "documentation": "docs/requirements/functional_structures.md",
+   "evidence": {
+    "runs": [
+     "structure.analyze",
+     "structure.sweep"
+    ]
+   },
+   "demonstrations": [
+    "demo-j-energy-focusing-metamaterial"
+   ]
+  },
+  {
+   "id": "resonance",
+   "name": "Resonance engineering",
+   "domain": "cross-domain",
+   "introduced": "existing",
+   "helpTopic": "opt.functional-structures",
+   "documentation": "docs/requirements/resonance.md",
+   "evidence": {
+    "operations": [
+     "bell:prepare"
+    ],
+    "runs": [
+     "adaptive.study"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-i-electric-bell",
+     "partial": true,
+     "scope": "the bell's modes, a Helmholtz resonator and a tuned cantilever in one chain"
+    },
+    {
+     "id": "demo-p-adaptive-resonator",
+     "partial": true,
+     "scope": "a resonator whose frequency is tracked and tuned"
+    }
+   ]
+  },
+  {
+   "id": "metamaterials",
+   "name": "Metamaterials and effective properties",
+   "domain": "cross-domain",
+   "introduced": "existing",
+   "helpTopic": "opt.metamaterials",
+   "documentation": "docs/requirements/metamaterials.md",
+   "evidence": {
+    "runs": [
+     "metamaterial.focus",
+     "metamaterial.compare",
+     "structure.analyze"
+    ]
+   },
+   "demonstrations": [
+    "demo-j-energy-focusing-metamaterial"
+   ]
+  },
+  {
+   "id": "multiscale",
+   "name": "Multiscale materials and lineage",
+   "domain": "materials",
+   "introduced": "existing",
+   "helpTopic": "concepts.multiscale",
+   "documentation": "docs/requirements/multiscale.md",
+   "demonstrations": [],
+   "notes": "examples and help exist; no demonstration"
+  },
+  {
+   "id": "accounting",
+   "name": "Energy, momentum and force accounting",
+   "domain": "cross-domain",
+   "introduced": "existing",
+   "helpTopic": "concepts.accounting",
+   "documentation": "docs/requirements/accounting.md",
+   "evidence": {
+    "runs": [
+     "accounting.run",
+     "accounting.scene",
+     "accounting.flow"
+    ]
+   },
+   "demonstrations": [
+    "demo-m-energy-ledger"
+   ]
+  },
+  {
+   "id": "architected-matter",
+   "name": "Functionally architected matter",
+   "domain": "materials",
+   "introduced": "existing",
+   "helpTopic": "concepts.architected-matter",
+   "documentation": "docs/requirements/architected_matter.md",
+   "demonstrations": [],
+   "notes": "Demonstration K (Architected Matter, REQ-CHAT-20261128-050) is held for the owner's decision"
+  },
+  {
+   "id": "laboratory",
+   "name": "Experimental laboratory",
+   "domain": "experimental",
+   "introduced": "existing",
+   "helpTopic": "exp.laboratory",
+   "documentation": "docs/requirements/laboratory.md",
+   "evidence": {
+    "runs": [
+     "laboratory.import",
+     "laboratory.compare",
+     "laboratory.calibrate",
+     "laboratory.validate"
+    ]
+   },
+   "demonstrations": [
+    "demo-l-experiment-to-model",
+    "demo-g-experimental-correlation"
+   ]
+  },
+  {
+   "id": "material-state",
+   "name": "Dynamic material state",
+   "domain": "materials",
+   "introduced": "existing",
+   "helpTopic": "concepts.material-state",
+   "documentation": "docs/requirements/material_state.md",
+   "demonstrations": [],
+   "notes": "examples and help exist; no demonstration"
+  },
+  {
+   "id": "topology",
+   "name": "Topology optimization",
+   "domain": "optimization",
+   "introduced": "existing",
+   "helpTopic": "opt.topology",
+   "documentation": "docs/requirements/optimization.md",
+   "demonstrations": [],
+   "notes": "experimental: a density-based method on small problems; no demonstration"
+  },
+  {
+   "id": "experiments.acquisition",
+   "name": "Experiments and acquisition",
+   "domain": "experimental",
+   "introduced": "existing",
+   "helpTopic": "exp.acquisition",
+   "documentation": "docs/requirements/experiments.md",
+   "evidence": {
+    "operations": [
+     "experiment-data:import-touchstone"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-g-experimental-correlation",
+     "partial": true,
+     "scope": "a measurement file imported as a record of an experiment; a live acquisition is never run, because every bundled experiment drives outputs"
+    }
+   ]
+  },
+  {
+   "id": "experiments.correlation",
+   "name": "Measurement correlation",
+   "domain": "experimental",
+   "introduced": "existing",
+   "helpTopic": "exp.correlation",
+   "documentation": "docs/requirements/experiments.md",
+   "evidence": {
+    "operations": [
+     "experiment-data:compare"
+    ]
+   },
+   "demonstrations": [
+    "demo-g-experimental-correlation"
+   ]
+  },
+  {
+   "id": "experiments.safety",
+   "name": "Output safety",
+   "domain": "experimental",
+   "introduced": "existing",
+   "helpTopic": "exp.safety",
+   "documentation": "docs/requirements/experiments.md",
+   "demonstrations": [],
+   "notes": "a demonstration never authorizes a physical output, so the safety interlock is not shown by one"
+  },
+  {
+   "id": "python.api",
+   "name": "Python API",
+   "domain": "automation",
+   "introduced": "existing",
+   "helpTopic": "py.api",
+   "documentation": "docs/requirements/automation.md",
+   "evidence": {
+    "actions": [
+     "python"
+    ]
+   },
+   "demonstrations": [
+    "demo-h-python-automation"
+   ]
+  },
+  {
+   "id": "python.console",
+   "name": "Python console",
+   "domain": "automation",
+   "introduced": "existing",
+   "helpTopic": "py.console",
+   "documentation": "docs/requirements/automation.md",
+   "evidence": {
+    "actions": [
+     "python"
+    ]
+   },
+   "demonstrations": [
+    "demo-h-python-automation"
+   ]
+  },
+  {
+   "id": "python.editor",
+   "name": "Script editor",
+   "domain": "automation",
+   "introduced": "existing",
+   "helpTopic": "py.editor",
+   "documentation": "docs/requirements/automation.md",
+   "demonstrations": [],
+   "notes": "no demonstration opens the script editor"
+  },
+  {
+   "id": "workflows",
+   "name": "Workflow automation",
+   "domain": "automation",
+   "introduced": "existing",
+   "helpTopic": "py.workflows",
+   "documentation": "docs/requirements/automation.md",
+   "evidence": {
+    "actions": [
+     "workflow"
+    ]
+   },
+   "demonstrations": [],
+   "notes": "no bundled demonstration runs a workflow step"
+  },
+  {
+   "id": "plugins",
+   "name": "Plugins",
+   "domain": "automation",
+   "introduced": "existing",
+   "helpTopic": "py.plugins",
+   "documentation": "docs/requirements/automation.md",
+   "demonstrations": [],
+   "notes": "no demonstration"
+  },
+  {
+   "id": "help",
+   "name": "Help",
+   "domain": "user interface",
+   "introduced": "existing",
+   "helpTopic": "ui.help-window",
+   "documentation": "docs/requirements/automation.md",
+   "evidence": {
+    "actions": [
+     "help"
+    ]
+   },
+   "demonstrations": [
+    "demo-a-overview"
+   ]
+  },
+  {
+   "id": "demo-studio",
+   "name": "Demo Studio and presenter mode",
+   "domain": "user interface",
+   "introduced": "existing",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/requirements/automation.md",
+   "evidence": {
+    "actions": [
+     "presenter"
+    ]
+   },
+   "demonstrations": [],
+   "notes": "every demonstration runs in Demo Studio, but none switches presenter mode on as a step; presenter mode is shown in the help's screenshots, which is not a demonstration"
+  },
+  {
+   "id": "adaptive",
+   "name": "Adaptive resonant systems",
+   "domain": "mechanical",
+   "introduced": "existing",
+   "helpTopic": "concepts.adaptive-systems",
+   "documentation": "docs/requirements/adaptive_systems.md",
+   "evidence": {
+    "runs": [
+     "adaptive.study"
+    ],
+    "operations": [
+     "pendulum:prepare"
+    ]
+   },
+   "demonstrations": [
+    "demo-p-adaptive-resonator",
+    "demo-n-resonant-pendulum"
+   ]
+  },
+  {
+   "id": "physical-computing",
+   "name": "Physical computing",
+   "domain": "cross-domain",
+   "introduced": "existing",
+   "helpTopic": "concepts.physical-computing",
+   "documentation": "docs/requirements/physical_computing.md",
+   "evidence": {
+    "runs": [
+     "computing.request"
+    ]
+   },
+   "demonstrations": [
+    "demo-r-computing-with-waves",
+    "demo-t-programmable-physical-computer"
+   ]
+  },
+  {
+   "id": "programmable",
+   "name": "Programmable structures",
+   "domain": "cross-domain",
+   "introduced": "existing",
+   "helpTopic": "concepts.programmable-structures",
+   "documentation": "docs/requirements/programmable_structures.md",
+   "evidence": {
+    "runs": [
+     "programmable.study"
+    ]
+   },
+   "demonstrations": [
+    "demo-q-matter-that-reconfigures"
+   ]
+  },
+  {
+   "id": "visualization.workspace",
+   "name": "Visualization workspace and layers",
+   "domain": "visualization",
+   "introduced": "new",
+   "helpTopic": "ui.visualization-workspace",
+   "documentation": "docs/requirements/visualization.md",
+   "evidence": {
+    "operations": [
+     "layers:add",
+     "layers:ensemble"
+    ]
+   },
+   "demonstrations": [
+    "demo-j-energy-focusing-metamaterial",
+    "demo-b-acoustic-focusing"
+   ]
+  },
+  {
+   "id": "visualization.choreography",
+   "name": "Visualization choreography (layer transitions, spotlights, synchronized views, comparisons)",
+   "domain": "visualization",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/VISUALIZATION_CHOREOGRAPHY.md",
+   "evidence": {
+    "operations": [
+     "layers:animate",
+     "layers:spotlight",
+     "layers:sync",
+     "layers:compare"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-b-acoustic-focusing",
+     "partial": true,
+     "scope": "a comparison of two fields as a wipe; layer transitions, spotlights and synchronized views are not shown by a bundled demonstration"
+    }
+   ],
+   "topicScreenshots": false
+  },
+  {
+   "id": "camera",
+   "name": "Cinematic camera: shots, paths and bookmarks",
+   "domain": "presentation",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/CAMERA_CHOREOGRAPHY.md",
+   "evidence": {
+    "operations": [
+     "camera:move",
+     "camera:orbit",
+     "camera:path",
+     "camera:focus",
+     "camera:bookmark",
+     "camera:keyframes",
+     "camera:fly",
+     "camera:track",
+     "camera:shot"
+    ]
+   },
+   "demonstrations": [
+    "demo-d-mechanical-resonance",
+    "demo-c-passive-focusing",
+    "demo-e-rf-antennas"
+   ],
+   "topicScreenshots": false
+  },
+  {
+   "id": "presentation",
+   "name": "Presentation sequences: paces, scene transitions and annotations",
+   "domain": "presentation",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/PRESENTATION_SEQUENCES.md",
+   "evidence": {
+    "fields": [
+     "annotations",
+     "transition",
+     "pace"
+    ]
+   },
+   "demonstrations": [
+    "demo-a-overview",
+    "demo-b-acoustic-focusing",
+    "demo-d-mechanical-resonance"
+   ],
+   "topicScreenshots": false
+  },
+  {
+   "id": "narration",
+   "name": "Narrated walk-through, voice and subtitles",
+   "domain": "presentation",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/DEMO_STANDARD.md",
+   "evidence": {
+    "fields": [
+     "narration"
+    ]
+   },
+   "demonstrations": [
+    "demo-a-overview",
+    "demo-b-acoustic-focusing",
+    "demo-i-electric-bell"
+   ],
+   "topicScreenshots": false
+  },
+  {
+   "id": "recording",
+   "name": "Recording, the frame clock and video export",
+   "domain": "presentation",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/VIDEO_PRODUCTION_GUIDE.md",
+   "evidence": {
+    "actions": [
+     "marker"
+    ]
+   },
+   "demonstrations": [],
+   "topicScreenshots": false,
+   "notes": "recording is how any demonstration is made into a video (--demo-video, Demo Studio); no demonstration shows it as a step"
+  },
+  {
+   "id": "packages",
+   "name": "Demonstration versions and packages",
+   "domain": "presentation",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/DEMO_PACKAGES.md",
+   "demonstrations": [],
+   "topicScreenshots": false,
+   "notes": "export and import of demonstrations (Demo Studio, --export-demo, --import-demo); no demonstration shows them"
+  },
+  {
+   "id": "living-wave-engine",
+   "name": "The Living Wave Engine",
+   "domain": "acoustic",
+   "introduced": "new",
+   "helpTopic": "acoustics.living-wave-engine",
+   "documentation": "docs/requirements/living_wave_engine.md",
+   "evidence": {
+    "operations": [
+     "animate:prepare",
+     "animate:play"
+    ]
+   },
+   "demonstrations": [
+    "demo-v-living-wave-engine"
+   ]
+  },
+  {
+   "id": "electric-bell",
+   "name": "The electric bell: a struck hand bell to an electrical load",
+   "domain": "cross-domain",
+   "introduced": "new",
+   "helpTopic": "ui.electric-bell",
+   "documentation": "docs/requirements/electric_bell_demonstration.md",
+   "evidence": {
+    "operations": [
+     "bell:prepare",
+     "bell:play"
+    ]
+   },
+   "demonstrations": [
+    "demo-i-electric-bell"
+   ]
+  },
+  {
+   "id": "energy-harvester",
+   "name": "The resonant energy harvester",
+   "domain": "cross-domain",
+   "introduced": "new",
+   "helpTopic": "ui.energy-harvester-panel",
+   "documentation": "docs/requirements/energy_harvester.md",
+   "evidence": {
+    "runs": [
+     "harvester.analysis",
+     "harvester.study"
+    ]
+   },
+   "demonstrations": [
+    "demo-o-energy-harvester"
+   ]
+  },
+  {
+   "id": "energy-conversion",
+   "name": "Energy conversion chains",
+   "domain": "cross-domain",
+   "introduced": "new",
+   "helpTopic": "ui.electric-bell-panel",
+   "documentation": "docs/requirements/energy_conversion.md",
+   "evidence": {
+    "operations": [
+     "bell:prepare"
+    ],
+    "runs": [
+     "harvester.analysis"
+    ]
+   },
+   "demonstrations": [
+    "demo-i-electric-bell",
+    "demo-o-energy-harvester"
+   ]
+  },
+  {
+   "id": "coupled-engine",
+   "name": "The coupled physical-systems engine",
+   "domain": "cross-domain",
+   "introduced": "new",
+   "helpTopic": "",
+   "documentation": "docs/requirements/coupled_engine.md",
+   "evidence": {
+    "runs": [
+     "laboratory.compare"
+    ]
+   },
+   "demonstrations": [
+    {
+     "id": "demo-l-experiment-to-model",
+     "partial": true,
+     "scope": "the coupled thermal evolution of a heated sheet, compared with data"
+    }
+   ]
+  },
+  {
+   "id": "fpcm",
+   "name": "Field-programmable constitutive materials",
+   "domain": "materials",
+   "introduced": "new",
+   "helpTopic": "",
+   "documentation": "docs/requirements/fpcm.md",
+   "evidence": {
+    "runs": [
+     "fpcm.evaluate"
+    ]
+   },
+   "demonstrations": [
+    "demo-s-material-that-changes-its-mind"
+   ]
+  },
+  {
+   "id": "distributed",
+   "name": "Distributed physical systems",
+   "domain": "cross-domain",
+   "introduced": "new",
+   "helpTopic": "",
+   "documentation": "docs/requirements/distributed_physical_systems.md",
+   "demonstrations": [],
+   "notes": "no demonstration yet"
+  },
+  {
+   "id": "matter-fabricator",
+   "name": "The matter fabricator",
+   "domain": "materials",
+   "introduced": "new",
+   "helpTopic": "",
+   "documentation": "docs/requirements/matter_fabricator.md",
+   "demonstrations": [],
+   "notes": "no demonstration yet"
+  },
+  {
+   "id": "scientific-animation",
+   "name": "Scientific animation on one simulation clock",
+   "domain": "presentation",
+   "introduced": "new",
+   "supported": false,
+   "unsupported": "playing transient, harmonic and modal data on one clock (REQ-CHAT-20261128-039) is being built and is not part of the application yet",
+   "helpTopic": "",
+   "documentation": "",
+   "demonstrations": []
+  },
+  {
+   "id": "authoring",
+   "name": "Demonstration authoring and validation before a run",
+   "domain": "presentation",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/DEMONSTRATION_AUTHORING.md",
+   "demonstrations": [],
+   "topicScreenshots": false,
+   "notes": "the authoring workspace (Demo Studio's Author...) and the check before every run; no demonstration shows authoring as a step"
+  },
+  {
+   "id": "components",
+   "name": "Reusable demonstration components",
+   "domain": "presentation",
+   "introduced": "new",
+   "helpTopic": "ui.demo-studio",
+   "documentation": "docs/demos/REUSABLE_COMPONENTS.md",
+   "evidence": {
+    "actions": [
+     "use"
+    ]
+   },
+   "demonstrations": [],
+   "topicScreenshots": false,
+   "notes": "bundled components exist in demos/components; no bundled demonstration uses one yet"
+  }
+ ]
+}

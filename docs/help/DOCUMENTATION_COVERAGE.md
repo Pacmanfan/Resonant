@@ -5,7 +5,7 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**43 features.** Help topic: 43/43. Illustrated with a screenshot: 19/43. Example project: 35/43. Demonstration: 23/43. Python API: 34/43.
+**43 features.** Help topic: 43/43. Illustrated with a screenshot: 25/43. Example project: 35/43. Demonstration: 24/43. Python API: 34/43.
 Help: 145 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
@@ -21,7 +21,7 @@ Help: 145 topics in 12 categories.
 | Acoustic waveguides and cavities | `acoustics.waveguides` | experimental | - | advanced_acoustics/e-resonant-cavity.resonant | - | - |
 | Acoustic full-wave (FDTD) | `acoustics.fdtd` | available | - | advanced_acoustics/b-reflection.resonant, advanced_acoustics/f-passive-focusing.resonant | - | resonant.simulation.fdtd |
 | Mechanical modal analysis | `mechanics.modal` | available | mechanical-modal-analysis.png | mechanics/a-vibrating-beam.resonant, mechanics/b-vibrating-plate.resonant | D | resonant.mechanics.modal |
-| Mechanical forced response | `mechanics.forced-response` | available | - | mechanics/c-forced-resonance.resonant | D | resonant.mechanics.harmonic |
+| Mechanical forced response | `mechanics.forced-response` | available | mechanical-forced-response.png | mechanics/c-forced-resonance.resonant | D | resonant.mechanics.harmonic |
 | Mechanical waves and transients | `mechanics.waves` | available | - | mechanics/d-transient-vibration.resonant, mechanics/e-wave-propagation.resonant | - | - |
 | Antennas | `em.antennas` | available | antenna-radiation-pattern.png | electromagnetics/a-half-wave-dipole.resonant, electromagnetics/b-quarter-wave-monopole.resonant | E | resonant.electromagnetics.antenna |
 | Radiation patterns | `em.patterns` | available | antenna-radiation-pattern.png | electromagnetics/a-half-wave-dipole.resonant | E | resonant.electromagnetics.pattern |
@@ -33,9 +33,9 @@ Help: 145 topics in 12 categories.
 | Resonance engineering | `opt.functional-structures` | available | - | resonance/a-helmholtz-resonator.resonant, resonance/b-coupled-cantilevers.resonant | - | resonant_api (FunctionalStructureService, ResonanceService) |
 | Metamaterials and effective properties | `opt.metamaterials` | available | - | metamaterials/a-mass-in-mass-lattice.resonant, metamaterials/e-layered-thermal.resonant, metamaterials/f-energy-focusing-lens.resonant | J | resonant_api (FunctionalStructureService.CreateEffectiveMaterial) |
 | Multiscale materials and lineage | `concepts.multiscale` | available | - | multiscale/a-crystalline-argon.resonant, multiscale/c-porous-composite.resonant | - | resonant_api (MultiscaleService) |
-| Energy, momentum and force accounting | `concepts.accounting` | available | - | accounting/d-coupled-resonators.resonant, accounting/e-microwave-absorption.resonant | M | resonant_api (AccountingService) |
+| Energy, momentum and force accounting | `concepts.accounting` | available | energy-ledger.png | accounting/d-coupled-resonators.resonant, accounting/e-microwave-absorption.resonant | M | resonant_api (AccountingService) |
 | Functionally architected matter | `concepts.architected-matter` | available | - | matter/b-energy-converter.resonant, matter/c-thermal-barrier.resonant | - | resonant_api (MatterService) |
-| Experimental laboratory | `exp.laboratory` | available | - | laboratory/a-resonator-frf.resonant, laboratory/c-thermal-slab.resonant | L | resonant_api (LaboratoryService) |
+| Experimental laboratory | `exp.laboratory` | available | laboratory-calibration.png | laboratory/a-resonator-frf.resonant, laboratory/c-thermal-slab.resonant | L | resonant_api (LaboratoryService) |
 | Dynamic material state | `concepts.material-state` | available | - | materialstate/c-plastic-bar.resonant, materialstate/d-damage-resonance.resonant | - | resonant_api (MaterialStateService) |
 | Topology optimization | `opt.topology` | experimental | - | - | - | - |
 | Experiments and acquisition | `exp.acquisition` | available | experiment-workspace.png | experiments/acoustic_experiments.resonant, experiments/mechanical_experiments.resonant | - | resonant.experiments |
@@ -48,11 +48,11 @@ Help: 145 topics in 12 categories.
 | Plugins | `py.plugins` | available | plugins-dialog.png | - | - | resonant.plugins |
 | Help | `ui.help-window` | available | help-window.png | - | A | - |
 | Demo Studio and presenter mode | `ui.demo-studio` | available | demo-studio.png, presenter-mode.png | - | A | - |
-| Adaptive resonant systems | `concepts.adaptive-systems` | available | - | adaptive/ars-1.resonant, mechanics/i-resonant-pendulum.resonant | P, N | resonant_api (AdaptiveSystemsService) |
-| Physical computing | `concepts.physical-computing` | available | - | computing/rapn-1.resonant, computing/programmable-resonator.resonant, computing/programmable-cavities.resonant | R, T | resonant_api (PhysicalComputingService) |
-| Programmable structures | `concepts.programmable-structures` | available | - | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
+| Adaptive resonant systems | `concepts.adaptive-systems` | available | adaptive-response.png | adaptive/ars-1.resonant, mechanics/i-resonant-pendulum.resonant | P, N | resonant_api (AdaptiveSystemsService) |
+| Physical computing | `concepts.physical-computing` | available | physical-computing.png | computing/rapn-1.resonant, computing/programmable-resonator.resonant, computing/programmable-cavities.resonant | R, T | resonant_api (PhysicalComputingService) |
+| Programmable structures | `concepts.programmable-structures` | available | programmable-structure.png | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
 | Distributed physical systems | `concepts.distributed-systems` | available | - | distributed/cooperative-focusing.resonant | - | resonant_api (DistributedSystemService) |
-| Field-programmable materials | `concepts.field-programmable-materials` | available | - | fpcm/programmable-plate.resonant | - | resonant_api (FieldProgrammableMaterialService) |
+| Field-programmable materials | `concepts.field-programmable-materials` | available | - | fpcm/programmable-plate.resonant, fpcm/epewl-1.resonant | S | resonant_api (FieldProgrammableMaterialService) |
 
 ## Topics that are not fully available
 

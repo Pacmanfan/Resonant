@@ -1,0 +1,241 @@
+{
+  "request_id": "REQ-CHAT-20261128-166",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:23-05:00",
+  "created_utc": "2026-11-28T17:44:23+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 5. Field-Programmable Computational Networks\n\nThis is the defining extension beyond fixed physical computing networks.\n\nIntegrate the Field-Programmable Constitutive Material System directly into the computational architecture.\n\nA computational network must be capable of changing its physical transfer behavior through controlled local material states.\n\nSupport configurations in which:\n\n- Local stiffness changes.\n- Effective stiffness changes through electromechanical coupling.\n- Material anisotropy changes.\n- Orientation-dependent response changes.\n- Local damping changes.\n- Electromechanical coupling changes.\n- Resonant frequencies shift.\n- Local wave impedance changes.\n- Physical coupling paths change.\n- Boundary conditions change.\n\nOnly support changes that the selected material mechanisms can physically produce.\n\nRepresent the complete mapping:\n\n\\[\n\\text{Control input}\n\\rightarrow\n\\text{Material state}\n\\rightarrow\n\\text{Constitutive response}\n\\rightarrow\n\\text{Physical network response}\n\\]\n\nA computational network must not jump directly from voltage to a desired transfer function.\n\nCalculate or explicitly approximate each intermediate stage.\n\nAllow one physical network to implement multiple computational operations through different valid configurations.\n\nAllow multiple network configurations to implement the same computational operation.\n\nSupport configuration comparison and reproducible switching between configurations.\n\n# 10. Programmable Physical Computing Operations\n\nIntroduce the concept of a physical operation whose behavior can be changed by material configuration.\n\nFor each operation, define:\n\n- Abstract task.\n- Physical mechanism.\n- Required material family.\n- Required structure.\n- Supported input encoding.\n- Control variables.\n- Operating range.\n- Output measurement.\n- Decoder.\n- Digital reference.\n- Fidelity.\n- Limitations.\n\nSupport configuration-dependent operations.\n\nFor example, the same physical network might support:\n\n- A low-pass filtering configuration.\n- A band-pass filtering configuration.\n- A multi-channel interference configuration.\n\nThese are calculated outcomes, not predefined labels.\n\nThe system must determine whether the requested operation is achievable by the available physical structure.\n\nProvide an operation-feasibility assessment before optimization.\n\nDo not allow the user to assign an arbitrary mathematical function to a material network and assume that the physical system can implement it.\n\n# 12. Dynamic and Adaptive Physical Computing\n\nIntegrate the existing adaptive systems architecture.\n\nAllow a physical computational system to change configuration in response to measured inputs or operating conditions.\n\nDistinguish:\n\n**Passive adaptation:** The physical material responds naturally to an external stimulus.\n\n**Active adaptation:** Sensors and control systems explicitly change material states or physical configurations.\n\n**Computational adaptation:** A digital controller analyzes measurements and selects a new physical configuration.\n\nSupport:\n\n- State estimation.\n- Material-state control.\n- Resonance tracking.\n- Configuration selection.\n- Feedback control.\n- Lock detection.\n- Settling-time assessment.\n- Switching overhead.\n- Control stability.\n\nRepresent physical configuration transitions and their transient effects.\n\nA digital controller must not be represented as part of the physical computation unless the system is explicitly labeled hybrid.",
+  "file": "requests/inbox/2026-11-28-5-field-programmable-computati-req-chat-20261128-166.md",
+  "attachments": [],
+  "context": "Stage 4 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): Programmable material integration: field-programmable networks and operations, adaptive reconfiguration. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "d165104da842190050190a0c7173eb857772627796c6bc0a112cc4907a5ac9ce",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "BUG",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests BUG: request statement is framed as bug: fixed)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fixed",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This is the defining extension beyond fixed physical computing networks."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the Field-Programmable Constitutive Material System directly into the computational architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configurations in which:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow one physical network to implement multiple computational operations through different valid configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow one physical network to implement multiple computational operations through different valid configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple network configurations to implement the same computational operation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow multiple network configurations to implement the same computational operation."
+      },
+      {
+        "category": "BUG",
+        "where": "body",
+        "phrase": "reproducible",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configuration comparison and reproducible switching between configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configuration comparison and reproducible switching between configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the concept of a physical operation whose behavior can be changed by material configuration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support configuration-dependent operations."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an operation-feasibility assessment before optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide an operation-feasibility assessment before optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not allow the user to assign an arbitrary mathematical function to a material network and assume that the physical system can implement it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not allow the user to assign an arbitrary mathematical function to a material network and assume that the physical system can implement it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the existing adaptive systems architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow a physical computational system to change configuration in response to measured inputs or operating conditions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 15
+      },
+      "BUG": {
+        "head": 1,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 6
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 25,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000222"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T10:44:49.314556+00:00",
+    "by": "agent-dev-20261204040314-2ad69d",
+    "gates": [
+      {
+        "work": "WORK-000222",
+        "at": "2026-12-04T10:44:44.946074+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "250ecadfe034e064515b383d297a87d557bf694f6e3d7f713723b6266f6033d1",
+        "test_runs": [
+          "20261204T052133-1030154"
+        ]
+      }
+    ]
+  }
+}

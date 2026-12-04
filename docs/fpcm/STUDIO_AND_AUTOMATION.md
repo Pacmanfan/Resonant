@@ -97,5 +97,6 @@ cancels them.
   EPEWL-1 estimates the prestress mechanism's effect on the wavenumber in closed form (RES-FPCM-035).
 - No structural intensity: the plate solver gives displacement and energy density.
 - No anisotropy glyph for a shunted 31-mode layer (uniaxial).
-- Laboratory experiments for field-responsive materials are the laboratory-integration stage
-  (REQ-CHAT-20261128-162); the calibration status is set by the laboratory, never edited here.
+- Laboratory experiments for field-responsive materials: `docs/fpcm/EXPERIMENTAL_VALIDATION.md` (stage 10);
+  the calibration status is set by the laboratory (a calibrated copy), never edited here. The evaluations
+  `synthetic` and `characterize`, the Demo Studio actions and the method list: `docs/fpcm/API_AND_MCP.md`.
