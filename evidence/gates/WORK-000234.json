@@ -1,0 +1,31 @@
+{
+ "work": "WORK-000234",
+ "runs": [
+  {
+   "at": "2026-12-04T14:32:14.259390+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000234",
+   "request": "2026-12-04-intermittent-segmentation-faul-req-crash-20261204-001.md",
+   "request_id": "REQ-CRASH-20261204-001",
+   "request_fingerprint": "b047cbb5ba884462f5b45ce2faa958bda00437d1141ae2c018feff4dad4386e9",
+   "request_code_paths": [
+    "src/core/coupling/FpcmLaboratory.cpp",
+    "tests/core/test_fpcm_laboratory.cpp"
+   ],
+   "test_runs": [
+    "20261204T083408-2146538"
+   ],
+   "evidence": [
+    "VER-000235"
+   ],
+   "head": "d05175b39c73cdd4d102686cacec0abff9c95f1a",
+   "agent_id": "agent-dev-20261204075326-bc01b6",
+   "fails": [],
+   "warns": [
+    "11 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

@@ -1,0 +1,3481 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-distributed-can-1",
+  "name": "can-1",
+  "createdUtc": "2026-12-04T00:00:00Z",
+  "modifiedUtc": "2026-12-04T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "can-n1",
+    "type": "geometry",
+    "name": "CAN-1 N1",
+    "visible": true,
+    "transform": {
+     "position": [
+      -0.8,
+      0.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.06,
+      "depth": 0.12,
+      "height": 0.06
+     }
+    }
+   },
+   {
+    "id": "can-n2",
+    "type": "geometry",
+    "name": "CAN-1 N2",
+    "visible": true,
+    "transform": {
+     "position": [
+      -0.25,
+      0.0,
+      0.05
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.06,
+      "depth": 0.12,
+      "height": 0.06
+     }
+    }
+   },
+   {
+    "id": "can-n3",
+    "type": "geometry",
+    "name": "CAN-1 N3",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.3,
+      0.0,
+      0.1
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.06,
+      "depth": 0.12,
+      "height": 0.06
+     }
+    }
+   },
+   {
+    "id": "can-n4",
+    "type": "geometry",
+    "name": "CAN-1 N4",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.85,
+      0.0,
+      0.15
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.06,
+      "depth": 0.12,
+      "height": 0.06
+     }
+    }
+   },
+   {
+    "id": "can-target",
+    "type": "geometry",
+    "name": "CAN-1 target",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.1,
+      2.0,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.04,
+      "depth": 0.04,
+      "height": 0.04
+     }
+    }
+   },
+   {
+    "id": "can-quiet",
+    "type": "geometry",
+    "name": "CAN-1 quiet zone",
+    "visible": true,
+    "transform": {
+     "position": [
+      1.3,
+      1.4,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.04,
+      "depth": 0.04,
+      "height": 0.04
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "distributed": {
+   "format": "resonant.distributed-physical-systems",
+   "version": 1,
+   "systems": [
+    {
+     "identity": {
+      "id": "can-1",
+      "revision": 1,
+      "parentKey": ""
+     },
+     "name": "CAN-1 Cooperative Acoustic Network",
+     "description": "Four acoustic nodes, each with a driver and microphone at its mouth, a piston on a shunted piezoelectric strip (its resonant structure and field-programmable region), a local policy and a radio; a target microphone T and a quiet-zone monitor Q; a central coordinator C. Illustrative values, nothing measured.",
+     "environment": {
+      "properties": {
+       "density": {
+        "value": 1.204,
+        "unit": "kg/m^3"
+       },
+       "sound-speed": {
+        "value": 343.0,
+        "unit": "m/s"
+       }
+      },
+      "note": "air at 20 degC"
+     },
+     "nodes": [
+      {
+       "identity": {
+        "id": "T",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Target station",
+       "kind": "sensor-station",
+       "position": [
+        0.1,
+        2.0,
+        0.0
+       ],
+       "models": [
+        {
+         "kind": "scene-object",
+         "id": "cf-target",
+         "revision": 0,
+         "role": "geometry"
+        }
+       ],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.001,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "pilot",
+         "kind": "fixed-rule",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 50.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "pilot",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "measurement"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "Q",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Quiet-zone monitor",
+       "kind": "sensor-station",
+       "position": [
+        1.3,
+        1.4,
+        0.0
+       ],
+       "models": [],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [],
+        "objectives": [],
+        "policy": null,
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "N1",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Node 1",
+       "kind": "acoustic-structure",
+       "position": [
+        -0.8,
+        0.0,
+        0.0
+       ],
+       "models": [],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "membrane",
+         "name": "programmable membrane",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0.0,
+          0.05,
+          0.0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 0.002,
+          "unit": "m^2"
+         },
+         "port": {
+          "model": "acoustic.piezo-membrane",
+          "parameters": {
+           "area": {
+            "value": 0.002,
+            "unit": "m^2"
+           },
+           "mass": {
+            "value": 0.035,
+            "unit": "kg"
+           },
+           "stiffness": {
+            "value": 1000.0,
+            "unit": "N/m"
+           },
+           "damping": {
+            "value": 0.05,
+            "unit": "N s/m"
+           },
+           "layer-length": {
+            "value": 0.05,
+            "unit": "m"
+           },
+           "layer-width": {
+            "value": 0.005,
+            "unit": "m"
+           },
+           "layer-thickness": {
+            "value": 0.0002,
+            "unit": "m"
+           }
+          },
+          "material": "pzt-membrane",
+          "note": "a piston on a shunted PZT-5A strip: the node's resonant structure and its field-programmable region"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "N2",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Node 2",
+       "kind": "acoustic-structure",
+       "position": [
+        -0.25,
+        0.0,
+        0.05
+       ],
+       "models": [],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "membrane",
+         "name": "programmable membrane",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0.0,
+          0.05,
+          0.0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 0.002,
+          "unit": "m^2"
+         },
+         "port": {
+          "model": "acoustic.piezo-membrane",
+          "parameters": {
+           "area": {
+            "value": 0.002,
+            "unit": "m^2"
+           },
+           "mass": {
+            "value": 0.035,
+            "unit": "kg"
+           },
+           "stiffness": {
+            "value": 1000.0,
+            "unit": "N/m"
+           },
+           "damping": {
+            "value": 0.05,
+            "unit": "N s/m"
+           },
+           "layer-length": {
+            "value": 0.05,
+            "unit": "m"
+           },
+           "layer-width": {
+            "value": 0.005,
+            "unit": "m"
+           },
+           "layer-thickness": {
+            "value": 0.0002,
+            "unit": "m"
+           }
+          },
+          "material": "pzt-membrane",
+          "note": "a piston on a shunted PZT-5A strip: the node's resonant structure and its field-programmable region"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "N3",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Node 3",
+       "kind": "acoustic-structure",
+       "position": [
+        0.3,
+        0.0,
+        0.1
+       ],
+       "models": [],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "membrane",
+         "name": "programmable membrane",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0.0,
+          0.05,
+          0.0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 0.002,
+          "unit": "m^2"
+         },
+         "port": {
+          "model": "acoustic.piezo-membrane",
+          "parameters": {
+           "area": {
+            "value": 0.002,
+            "unit": "m^2"
+           },
+           "mass": {
+            "value": 0.035,
+            "unit": "kg"
+           },
+           "stiffness": {
+            "value": 1000.0,
+            "unit": "N/m"
+           },
+           "damping": {
+            "value": 0.05,
+            "unit": "N s/m"
+           },
+           "layer-length": {
+            "value": 0.05,
+            "unit": "m"
+           },
+           "layer-width": {
+            "value": 0.005,
+            "unit": "m"
+           },
+           "layer-thickness": {
+            "value": 0.0002,
+            "unit": "m"
+           }
+          },
+          "material": "pzt-membrane",
+          "note": "a piston on a shunted PZT-5A strip: the node's resonant structure and its field-programmable region"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "N4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Node 4",
+       "kind": "acoustic-structure",
+       "position": [
+        0.85,
+        0.0,
+        0.15
+       ],
+       "models": [],
+       "interfaces": [
+        {
+         "id": "mouth",
+         "name": "aperture",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 7.85e-05,
+          "unit": "m^2"
+         }
+        },
+        {
+         "id": "membrane",
+         "name": "programmable membrane",
+         "domain": "acoustic",
+         "kind": "aperture",
+         "position": [
+          0.0,
+          0.05,
+          0.0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": {
+          "value": 0.002,
+          "unit": "m^2"
+         },
+         "port": {
+          "model": "acoustic.piezo-membrane",
+          "parameters": {
+           "area": {
+            "value": 0.002,
+            "unit": "m^2"
+           },
+           "mass": {
+            "value": 0.035,
+            "unit": "kg"
+           },
+           "stiffness": {
+            "value": 1000.0,
+            "unit": "N/m"
+           },
+           "damping": {
+            "value": 0.05,
+            "unit": "N s/m"
+           },
+           "layer-length": {
+            "value": 0.05,
+            "unit": "m"
+           },
+           "layer-width": {
+            "value": 0.005,
+            "unit": "m"
+           },
+           "layer-thickness": {
+            "value": 0.0002,
+            "unit": "m"
+           }
+          },
+          "material": "pzt-membrane",
+          "note": "a piston on a shunted PZT-5A strip: the node's resonant structure and its field-programmable region"
+         }
+        },
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "analytical",
+       "solvers": [
+        "coupling.solveNetwork"
+       ],
+       "state": [],
+       "control": {
+        "sensors": [
+         {
+          "id": "mic",
+          "quantity": "pressure",
+          "unit": "Pa",
+          "interface": "mouth",
+          "note": "a lock-in microphone channel",
+          "characteristics": {
+           "sampleRateHz": 48000.0,
+           "bandwidthHz": 0.0,
+           "noiseRms": 0.0001,
+           "resolution": 0.0,
+           "bias": 0.0,
+           "gainError": 0.0,
+           "driftPerSecond": 0.0,
+           "latency": 0.0,
+           "rangeMin": null,
+           "rangeMax": null,
+           "calibrationGain": 1.0,
+           "calibrationOffset": 0.0,
+           "dropouts": [],
+           "failsAt": null,
+           "failureMode": "dead"
+          }
+         }
+        ],
+        "actuators": [
+         {
+          "id": "driver",
+          "quantity": "volume-velocity",
+          "unit": "m^3/s",
+          "interface": "mouth",
+          "minimum": null,
+          "maximum": 0.002,
+          "idealized": false,
+          "responseTime": 0.0
+         }
+        ],
+        "objectives": [
+         "focus-at-target"
+        ],
+        "policy": {
+         "id": "phase-conjugation",
+         "kind": "state-dependent",
+         "measurements": [
+          "mic"
+         ],
+         "actuators": [
+          "driver"
+         ],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "phase-conjugation",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [
+          "health-status"
+         ],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "autonomous",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       }
+      },
+      {
+       "identity": {
+        "id": "C",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "Supervisor",
+       "kind": "signal-processor",
+       "position": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "models": [],
+       "interfaces": [
+        {
+         "id": "radio",
+         "name": "message port",
+         "domain": "information",
+         "kind": "port",
+         "position": [
+          0,
+          0,
+          0
+         ],
+         "normal": [
+          0,
+          0,
+          1
+         ],
+         "area": null
+        }
+       ],
+       "boundaries": [],
+       "fidelity": "descriptive",
+       "solvers": [],
+       "state": [],
+       "control": {
+        "sensors": [],
+        "actuators": [],
+        "objectives": [],
+        "policy": {
+         "id": "supervise",
+         "kind": "cooperative-rule",
+         "measurements": [],
+         "actuators": [],
+         "messages": [],
+         "updateRateHz": 20.0,
+         "failureBehaviour": "holds its last command",
+         "status": "implemented",
+         "controlLaw": "supervise",
+         "objective": "the target's pressure (target-pressure)",
+         "estimates": [],
+         "sends": [],
+         "constraints": [],
+         "calibration": "none",
+         "envelope": "the network's band around 1 kHz"
+        },
+        "mode": "coordinated",
+        "history": [],
+        "clock": {
+         "offset": 0.0,
+         "driftPpm": 0.0,
+         "jitterRms": 0.0
+        }
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       }
+      }
+     ],
+     "couplings": [
+      {
+       "identity": {
+        "id": "T.mouth-Q.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-Q.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N1.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N1.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N1.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N1.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N2.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N2.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N2.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N2.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N3.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N3.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N3.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N3.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "T.mouth-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air T.mouth-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "T",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N1.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N1.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N1.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N1.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N2.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N2.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N2.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N2.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N3.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N3.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N3.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N3.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "Q.mouth-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air Q.mouth-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "Q",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.mouth-N1.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.mouth-N1.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.mouth-N2.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.mouth-N2.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.mouth-N2.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.mouth-N2.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.mouth-N3.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.mouth-N3.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.mouth-N3.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.mouth-N3.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.mouth-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.mouth-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.mouth-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.mouth-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.membrane-N2.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.membrane-N2.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.membrane-N2.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.membrane-N2.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.membrane-N3.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.membrane-N3.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.membrane-N3.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.membrane-N3.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.membrane-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.membrane-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N1.membrane-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N1.membrane-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N1",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.mouth-N2.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.mouth-N2.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.mouth-N3.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.mouth-N3.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.mouth-N3.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.mouth-N3.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.mouth-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.mouth-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.mouth-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.mouth-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.membrane-N3.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.membrane-N3.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.membrane-N3.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.membrane-N3.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.membrane-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.membrane-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N2.membrane-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N2.membrane-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N2",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N3.mouth-N3.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N3.mouth-N3.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N3.mouth-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N3.mouth-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N3.mouth-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N3.mouth-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N3",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N3.membrane-N4.mouth",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N3.membrane-N4.mouth",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N3.membrane-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N3.membrane-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N3",
+        "interface": "membrane"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      },
+      {
+       "identity": {
+        "id": "N4.mouth-N4.membrane",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "air N4.mouth-N4.membrane",
+       "mechanism": "acoustic-propagation",
+       "from": {
+        "node": "N4",
+        "interface": "mouth"
+       },
+       "to": {
+        "node": "N4",
+        "interface": "membrane"
+       },
+       "bidirectional": true,
+       "model": "acoustic.freefield.point",
+       "parameters": {},
+       "path": [],
+       "through": [],
+       "bandMin": null,
+       "bandMax": null,
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": ""
+      }
+     ],
+     "channels": [
+      {
+       "identity": {
+        "id": "radio-T",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio of T",
+       "from": "T",
+       "to": [
+        "Q",
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-Q",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio of Q",
+       "from": "Q",
+       "to": [
+        "T",
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-N1",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio of N1",
+       "from": "N1",
+       "to": [
+        "T",
+        "Q",
+        "N2",
+        "N3",
+        "N4",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-N2",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio of N2",
+       "from": "N2",
+       "to": [
+        "T",
+        "Q",
+        "N1",
+        "N3",
+        "N4",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-N3",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio of N3",
+       "from": "N3",
+       "to": [
+        "T",
+        "Q",
+        "N1",
+        "N2",
+        "N4",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-N4",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio of N4",
+       "from": "N4",
+       "to": [
+        "T",
+        "Q",
+        "N1",
+        "N2",
+        "N3",
+        "C"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": "a digital radio link"
+      },
+      {
+       "identity": {
+        "id": "radio-C",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "radio of C",
+       "from": "C",
+       "to": [
+        "T",
+        "Q",
+        "N1",
+        "N2",
+        "N3",
+        "N4"
+       ],
+       "carries": [
+        "measurement",
+        "state-estimate",
+        "synchronization",
+        "objective-update",
+        "control-proposal",
+        "configuration-update",
+        "health-status",
+        "fault-notification",
+        "acknowledgment"
+       ],
+       "transport": "digital",
+       "couplings": [],
+       "latency": {
+        "value": 0.002,
+        "unit": "s"
+       },
+       "bandwidth": {
+        "value": 250000.0,
+        "unit": "Hz"
+       },
+       "lossProbability": 0.0,
+       "energyPerBit": {
+        "value": 5e-08,
+        "unit": "J"
+       },
+       "provenance": {
+        "origin": "authored",
+        "author": "Resonant examples",
+        "tool": "",
+        "created": "2026-12-04",
+        "derivedFrom": [
+         "cooperative-focusing"
+        ],
+        "note": "CAN-1 reference network: illustrative values, nothing measured"
+       },
+       "note": "a digital radio link"
+      }
+     ],
+     "regions": [
+      {
+       "id": "target",
+       "name": "target region",
+       "min": [
+        -0.1,
+        1.8,
+        -0.2
+       ],
+       "max": [
+        0.3,
+        2.2,
+        0.2
+       ]
+      },
+      {
+       "id": "quiet",
+       "name": "quiet zone (unwanted exposure)",
+       "min": [
+        1.15,
+        1.25,
+        -0.15
+       ],
+       "max": [
+        1.45,
+        1.55,
+        0.15
+       ]
+      }
+     ],
+     "objectives": [
+      {
+       "identity": {
+        "id": "focus-at-target",
+        "revision": 1,
+        "parentKey": ""
+       },
+       "name": "focus on the target",
+       "scope": "network",
+       "kind": "focus",
+       "region": "target",
+       "metrics": [
+        "target-pressure",
+        "unwanted-exposure",
+        "control-energy"
+       ],
+       "sense": "maximize",
+       "target": null,
+       "frequency": {
+        "value": 1000.0,
+        "unit": "Hz"
+       }
+      }
+     ],
+     "provenance": {
+      "origin": "authored",
+      "author": "Resonant examples",
+      "tool": "",
+      "created": "2026-12-04",
+      "derivedFrom": [
+       "cooperative-focusing"
+      ],
+      "note": "CAN-1 reference network: illustrative values, nothing measured"
+     },
+     "coordination": {
+      "architecture": "hybrid",
+      "central": "C",
+      "groups": [],
+      "target": "T",
+      "note": "CAN-1: the experiments change the architecture and the policies on copies of this system"
+     }
+    }
+   ]
+  },
+  "fpcm": {
+   "version": 1,
+   "materials": [
+    {
+     "id": "pzt-membrane",
+     "name": "PZT-5A strip under each node's membrane, with a programmable shunt",
+     "material": {
+      "source": "piezoelectric-catalog",
+      "reference": "PZT-5A",
+      "revision": ""
+     },
+     "mechanism": "piezoelectric.shunt-stiffness",
+     "state": [
+      {
+       "key": "shunt",
+       "label": "Shunt (0 short, 1 open, 2 resistance, 3 capacitance)",
+       "unit": "1",
+       "class": "reversible",
+       "description": ""
+      },
+      {
+       "key": "shuntValue",
+       "label": "Shunt resistance or capacitance",
+       "unit": "ohm or F",
+       "class": "reversible",
+       "description": ""
+      }
+     ],
+     "controls": [
+      {
+       "id": "shunt",
+       "kind": "shunt-impedance",
+       "unit": "-",
+       "description": "the programmable circuit across the strip's electrodes"
+      }
+     ],
+     "parameters": {
+      "d31": {
+       "value": -1.71e-10,
+       "unit": "C/N",
+       "provenance": "database",
+       "source": "PZT-5A (the tabulated catalog value)",
+       "uncertainty": 1e-11
+      }
+     },
+     "transition": {
+      "kind": "first-order",
+      "parameters": {
+       "tau": {
+        "value": 0.002,
+        "unit": "s",
+        "provenance": "illustrative"
+       }
+      },
+      "hysteresisModel": "",
+      "reversible": true,
+      "note": "the switch network settling"
+     },
+     "envelope": [],
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "provenance": "illustrative",
+     "note": "a synthetic example: nothing measured"
+    }
+   ],
+   "channels": [],
+   "regions": [],
+   "history": []
+  }
+ }
+}

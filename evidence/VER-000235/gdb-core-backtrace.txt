@@ -1,0 +1,18 @@
+Program terminated with signal SIGSEGV, Segmentation fault.
+#0  0x00005f5f5ff0a728 in std::string::basic_string(std::string const&) ()
+#0  0x00005f5f5ff0a728 in std::string::basic_string(std::string const&) ()
+#1  0x00005f5f600990e7 in json::basic_json<std::string const&, std::string, 0>(std::string const&) ()
+#2  0x00005f5f62572204 in resonant::materialstate::StateVariable::toJson[abi:cxx11]() const ()
+#3  0x00005f5f624243e3 in resonant::fpcm::FieldResponsiveMaterial::toJson[abi:cxx11]() const ()
+#4  0x00005f5f6242523e in resonant::fpcm::FieldResponsiveMaterial::revision[abi:cxx11]() const ()
+#5  0x00005f5f61098119 in resonant::coupling::calibratedFpcmRevision(resonant::Project const&, json const&, std::vector<json, std::allocator<json > > const&, std::function<bool (std::string const&)> const&, std::string const&, std::string const&) ()
+#6  0x00005f5f62ae5295 in resonant::services::LaboratoryService::applyCalibration(resonant::services::CallContext const&, std::string const&, json const&)::{lambda(resonant::Project&)#1}::operator()(resonant::Project&) const ()
+#7  0x00005f5f62ae7cf4 in std::_Function_handler<resonant::services::Outcome<bool> (resonant::Project&), resonant::services::LaboratoryService::applyCalibration(resonant::services::CallContext const&, std::string const&, json const&)::{lambda(resonant::Project
+#8  0x00005f5f62ace219 in resonant::services::LaboratoryService::change(resonant::services::CallContext const&, std::string const&, std::string const&, std::function<resonant::services::Outcome<bool> (resonant::Project&)> const&) ()
+#9  0x00005f5f62adb328 in resonant::services::LaboratoryService::applyCalibration(resonant::services::CallContext const&, std::string const&, json const&) ()
+#10 0x00005f5f60766e26 in FpcmLaboratory_AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData_Test::TestBody() ()
+rip            0x5f5f5ff0a728      0x5f5f5ff0a728 <std::string::basic_string(std::string const&)+8>
+rsi            0x6f7461757463612d  8031151192600174893
+* 1    Thread 0x764c1db8a000 (LWP 2103407) 0x00005f5f5ff0a728 in std::string::basic_string(std::string const&) ()
+  2    Thread 0x764c1d384000 (LWP 2103410) 0x0000764c1ea98e31 in __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5f5f87921250) at ./nptl/futex-internal.c:57
+  3    Thread 0x764c1db85000 (LWP 2103411) 0x0000764c1ea98e31 in __futex_abstimed_wait_common64 (private=24415, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5f5f87921254) at ./nptl/futex-internal.c:57

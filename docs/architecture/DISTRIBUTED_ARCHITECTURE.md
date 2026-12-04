@@ -26,7 +26,7 @@ data model, and the order of the stages.
 | Energy accounting | `accounting/` (`Ledger`, `AccountingSystem`, `evaluate`) | network ledgers: nodes as entities, physical couplings as exchanges; information channels never enter a ledger (stage 5) | works |
 | Sensors, clocks, laboratory | `experiments/` (`ClockDomain` with offset, drift and uncertainty; synchronization; calibration), `laboratory/` (import, compare, calibrate, validate) | node clocks (stage 3); measurement association and validation (stage 7) | works; the laboratory's model links need a distributed-system kind (stage 7) |
 | Optimization | `optimization/` (problems, engine, robust, multi-fidelity) | centralized and decentralized optimization (stage 5) | works for one problem; no decomposition across agents |
-| Visualization, Demo Studio, automation | `visualization/`, `demo/`, `services/`, `proto/resonant/v1/` | the studio, the network views, Demo U and the service (stages 6 and 7) | stage 6: the Distributed Systems panel, the datasets of the visualization data model, `DistributedSystemService` (its MCP tool rows still open; `docs/distributed/STUDIO_AND_AUTOMATION.md`); Demo U is stage 7 |
+| Visualization, Demo Studio, automation | `visualization/`, `demo/`, `services/`, `proto/resonant/v1/` | the studio, the network views, Demo U and the service (stages 6 and 7) | stage 6: the Distributed Systems panel, the datasets of the visualization data model, `DistributedSystemService` (its MCP tool rows still open; `docs/distributed/STUDIO_AND_AUTOMATION.md`); Demo U is stage 7 (delivered, `docs/distributed/DEMO_U.md`) |
 
 **Not found, and not claimed:**
 
@@ -165,5 +165,5 @@ is the general free-space form.
 | 4 | -176 | cooperative field-programmable materials: control input, then material state, then constitutive response, then network response |
 | 5 | -177 | faults and recovery, distributed optimization, network energy accounting |
 | 6 | -178 | the Distributed Physical Systems Studio, visualization, automation and MCP |
-| 7 | -179 | laboratory integration, CAN-1 and Demo U |
+| 7 | -179 | laboratory integration, CAN-1 and Demo U (delivered: `coupling/DistributedLaboratory`, `coupling/DistributedCan1`, ADR-000319, `docs/distributed/EXPERIMENTAL_VALIDATION.md`, `CAN_1_REFERENCE_STUDY.md`, `DEMO_U.md`) |
 | 8 | -180 | numerical integrity and model fidelity |

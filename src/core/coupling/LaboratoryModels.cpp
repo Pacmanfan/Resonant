@@ -11,6 +11,7 @@
 #include "conversion/Photovoltaic.h"
 #include "coupling/ComputingExperiment.h"
 #include "coupling/FpcmLaboratory.h"
+#include "coupling/DistributedLaboratory.h"
 #include "coupling/MaterialStateModels.h"
 #include "coupling/StateEvolution.h"
 #include "electromagnetics/LayeredMedia.h"
@@ -1027,6 +1028,8 @@ const std::vector<LabModel>& laboratoryModels()
         // Field-responsive materials (REQ-CHAT-20261128-162): induced strain, a shunted layer, switching.
         for (LabModel& x : fpcmLabModels())
             v.push_back(std::move(x));
+        // Distributed systems (REQ-CHAT-20261128-179): a node's transfer through the network.
+        v.push_back(distributedLaboratoryModel());
         return v;
     }();
     return m;
@@ -1088,6 +1091,8 @@ Result<std::vector<LabModelParameter>> laboratoryModelParameters(const std::stri
         return computingNetworkParameters(cfg, project);
     if (isFpcmLabModel(id))
         return fpcmLabParameters(id, cfg, project);
+    if (id == kDistributedLabModel)
+        return distributedLabParameters(cfg, project);
     return std::vector<LabModelParameter>{};
 }
 
@@ -1149,6 +1154,8 @@ Result<Prediction> predictLaboratoryModel(const std::string& id, const json& cfg
         return predictComputingNetwork(cfg, p, axis, project, ctx);
     if (isFpcmLabModel(id))
         return predictFpcmLab(id, cfg, p, axis, project);
+    if (id == kDistributedLabModel)
+        return predictDistributedLab(cfg, p, axis, project);
     if (id == "design-revision.metric") {
         const auto w = optimization::workspaceOf(project);
         const std::string rid = cfg.value("revision", std::string());
