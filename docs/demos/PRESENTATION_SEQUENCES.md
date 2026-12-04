@@ -17,8 +17,9 @@ number is typed in.
 
 ## The timeline
 
-**Demo Studio > Timeline...** opens the selected demonstration as a timeline
-in nine lanes:
+**Demo Studio > Author...** opens the selected demonstration in the authoring
+workspace (RES-DEMO-028, `DEMONSTRATION_AUTHORING.md`), around a timeline in
+nine lanes:
 
 | Lane | What is on it |
 |---|---|
@@ -130,6 +131,7 @@ step with the reason.
 - Parametric transitions (a layer's opacity, threshold or density changing
   over time) are the visualization choreography's `animate` and `spotlight`
   (RES-DEMO-026, `VISUALIZATION_CHOREOGRAPHY.md`).
-- The editor changes timing, pacing, order, transitions and annotation
-  times. Steps and annotation content are written in the sequence file (or,
-  later, in the authoring editor of step 12).
+- The timeline's own edits are timing, pacing, order, transitions and
+  annotation times. Steps, their content, annotations, camera keys, notes and
+  the profile are edited in the authoring workspace around it (RES-DEMO-028,
+  `DEMONSTRATION_AUTHORING.md`).

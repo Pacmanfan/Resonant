@@ -1325,6 +1325,8 @@ json toJson(const DemoRun& r)
         out["markers"] = r.markers;
     if (!r.failure.empty())
         out["failure"] = r.failure;
+    if (!r.validation.empty())
+        out["validation"] = r.validation;
     return out;
 }
 

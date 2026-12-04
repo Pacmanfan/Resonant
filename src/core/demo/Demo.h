@@ -375,6 +375,8 @@ struct DemoRun {
     nlohmann::json states = nlohmann::json::array();
     nlohmann::json markers = nlohmann::json::array();   // recording markers: {name, step, seconds, frame}
     nlohmann::json failure = nlohmann::json::object();  // what failed, where, and the preserved context
+    // The demonstration checked before it ran (RES-DEMO-028, DemoValidation): what was checked, the errors and warnings.
+    nlohmann::json validation = nlohmann::json::object();
 };
 nlohmann::json toJson(const DemoRun& run);
 

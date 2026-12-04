@@ -98,7 +98,7 @@ they are now.
 | A presentation timeline (steps, camera, simulation events, visualization changes, annotations, graphs, callouts, narration, markers) with play, scrub, zoom, duration editing; transitions; pacing (fixed, presenter, automatic, wait for a condition or a calculation); world-space annotations, arrows, leader lines, highlight regions, equations, legends | 5 (037): done, RES-DEMO-025, ADR-000306 |
 | Demo steps that add, remove, hide or change visualization layers (opacity, colormap, threshold, density, rendering technique); multitechnique scenes; synchronized views; spotlighting; comparison sequences | 6 (038): done, RES-DEMO-026, ADR-000308 (the instant changes came with Milestone 28's `layers` action) |
 | One timeline for transient, frequency-domain (phase) and modal animation, with the reconstruction of a time-harmonic field stated as such | 7 (039) |
-| An authoring editor for demonstrations | 12 (044) |
+| An authoring editor for demonstrations; validation before execution | 12 (044): done, RES-DEMO-028, ADR-000311 (the presentation editor extended into the authoring workspace; `DemoValidation`) |
 | Reusable camera sequences, visualization presets, annotation sets, recording profiles, data displays | 13 (045) |
 | Versioned profiles with migration; demonstration package import | 14 (046) |
 | Demonstrations A-H upgraded to the new system; Demo G with calibration and independent validation | 15 (047) |
