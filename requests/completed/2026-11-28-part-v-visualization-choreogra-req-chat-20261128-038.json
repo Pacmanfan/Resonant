@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261128-038",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:00-05:00",
+  "created_utc": "2026-11-28T16:36:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART V \u2014 VISUALIZATION CHOREOGRAPHY\n\nIntegrate directly with Milestone 28.\n\nA demonstration must be capable of changing visualization configurations during execution.\n\n## 5.1 Visualization layer sequencing\n\nSupport:\n\n- Adding layers.\n- Removing layers.\n- Hiding layers.\n- Changing opacity.\n- Changing color maps.\n- Changing thresholds.\n- Changing vector density.\n- Changing particle density.\n- Changing volume rendering settings.\n- Changing rendering technique.\n\n## 5.2 Multitechnique demonstrations\n\nSupport coordinated combinations of:\n\n- Volumetric clouds.\n- Density maps.\n- Particle systems.\n- Vector fields.\n- Streamlines.\n- LIC.\n- Isosurfaces.\n- Cross-sections.\n- Tensor glyphs.\n- Wavefronts.\n- Deformation.\n- Energy-flow visualization.\n\n## 5.3 Synchronized views\n\nAllow demonstrations to coordinate:\n\n- 3D geometry.\n- 2D cross-sections.\n- Field plots.\n- Time series.\n- Spectrograms.\n- Energy accounting.\n- Numerical readouts.\n- Experimental comparisons.\n\nAll views must share the correct simulation time and data source.\n\n## 5.4 Scientific focus\n\nSupport spotlighting specific physical phenomena.\n\nExamples:\n\n- Isolate an acoustic pressure field.\n- Highlight a resonance mode.\n- Illuminate a region of concentrated energy.\n- Display the E-field while hiding other field components.\n- Reveal the H-field.\n- Show a tensor field's principal direction.\n- Highlight a material interface.\n- Display a thermal gradient.\n\n## 5.5 Visual comparison sequences\n\nAllow demonstrations to transition between:\n\n- Before and after.\n- Input and output.\n- Uniform and optimized.\n- Bare and coated structures.\n- Uncalibrated and calibrated models.\n- Simulation and measurement.\n- Original and modified material architectures.",
+  "file": "requests/inbox/2026-11-28-part-v-visualization-choreogra-req-chat-20261128-038.md",
+  "attachments": [],
+  "context": "Step 6 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Visualization choreography. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "4c00c97faff2a37ac37008f4f609ccb8f7724ae4a3ff938224c69d7c0633824f",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Integrate, Milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate directly with Milestone 28."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate directly with Milestone 28."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Adding",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Adding layers."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support coordinated combinations of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow demonstrations to coordinate:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support spotlighting specific physical phenomena."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow demonstrations to transition between:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimized",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Uniform and optimized."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 6
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 9,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000211"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T05:26:06.380323+00:00",
+    "by": "agent-dev-20261203223232-e586e6",
+    "gates": [
+      {
+        "work": "WORK-000211",
+        "at": "2026-12-04T05:25:59.065834+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b9716af9dec251d92644c9623e074d3e1ff90943a754fb9c7c4c8c0d228351a0",
+        "test_runs": [
+          "20261204T000900-3432392"
+        ]
+      }
+    ]
+  }
+}
