@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-b-acoustic-focusing",
- "sequenceVersion": "2",
+ "sequenceVersion": "3",
  "name": "B. Acoustic focusing",
  "steps": [
   {
@@ -38,9 +38,11 @@
    "action": "camera",
    "description": "Frame the scene",
    "params": {
+    "op": "move",
     "preset": "frame-all",
     "yaw": -90,
-    "pitch": 10
+    "pitch": 10,
+    "seconds": 2
    },
    "timeoutSeconds": 60
   },
@@ -67,6 +69,53 @@
    "params": {
     "domain": "acoustics",
     "quantity": "decibels"
+   },
+   "timeoutSeconds": 60,
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
+  },
+  {
+   "id": "in-phase-import",
+   "action": "layers",
+   "description": "Keep the in-phase field in the visualization for the comparison",
+   "params": {
+    "op": "import",
+    "as": "in-phase"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "in-phase-layer",
+   "action": "layers",
+   "description": "The in-phase field as a layer of its own",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "field",
+     "name": "field",
+     "technique": "color-map",
+     "dataset": "acoustics/in-phase/pressure",
+     "quantity": {
+      "derivation": "magnitude"
+     },
+     "scale": {
+      "colorMap": "viridis"
+     }
+    }
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "in-phase-state",
+   "action": "layers",
+   "description": "Save the in-phase picture",
+   "params": {
+    "op": "save-state",
+    "name": "in phase"
    },
    "timeoutSeconds": 60
   },
@@ -147,6 +196,90 @@
    }
   },
   {
+   "id": "focused-import",
+   "action": "layers",
+   "description": "Keep the focused field in the visualization",
+   "params": {
+    "op": "import",
+    "as": "focused"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "focused-layer",
+   "action": "layers",
+   "description": "The layer shows the focused field",
+   "params": {
+    "op": "update",
+    "layer": "field",
+    "set": {
+     "dataset": "acoustics/focused/pressure"
+    }
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "wavefronts",
+   "action": "layers",
+   "description": "Wavefronts: the zero crossings of the focused field at one instant",
+   "params": {
+    "op": "add",
+    "layer": {
+     "id": "wavefronts",
+     "name": "wavefronts",
+     "technique": "contours",
+     "dataset": "acoustics/focused/pressure",
+     "quantity": {
+      "derivation": "instantaneous"
+     },
+     "levels": [
+      0.0
+     ],
+     "scale": {
+      "colorMap": "gray"
+     }
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The lines are the wavefronts of the focused field at one instant: they curve around the target, where the waves meet in step.",
+   "caption": {
+    "text": "Calculated in this run with the free-field model of ideal point sources",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "focused-state",
+   "action": "layers",
+   "description": "Save the focused picture",
+   "params": {
+    "op": "save-state",
+    "name": "focused"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "compare",
+   "action": "layers",
+   "description": "From the in-phase field to the focused one, as a wipe",
+   "params": {
+    "op": "compare",
+    "from": "in phase",
+    "to": "focused",
+    "mode": "wipe",
+    "seconds": 2,
+    "labels": [
+     "in phase",
+     "focused"
+    ]
+   },
+   "timeoutSeconds": 60,
+   "narration": "The same array before and after: the wipe goes from the phases that make a beam to the phases that make a focus.",
+   "caption": {
+    "text": "Calculated in this run with the free-field model of ideal point sources",
+    "provenance": "idealized"
+   }
+  },
+  {
    "id": "inspect",
    "action": "show",
    "description": "The Field Analysis summary compares the results",
@@ -173,7 +306,41 @@
    "caption": {
     "text": "Calculated field, focused by phase: free field, ideal point-source elements",
     "provenance": "idealized"
-   }
+   },
+   "annotations": [
+    {
+     "kind": "marker",
+     "anchor": "world",
+     "object": "demo-b-focus",
+     "text": "target"
+    },
+    {
+     "kind": "value",
+     "anchor": "viewport",
+     "x": 0.78,
+     "y": 0.12,
+     "text": "focused peak",
+     "value": {
+      "step": "focused",
+      "pointer": "/farPeakPa"
+     },
+     "unit": "Pa",
+     "digits": 3
+    },
+    {
+     "kind": "value",
+     "anchor": "viewport",
+     "x": 0.78,
+     "y": 0.2,
+     "text": "in-phase peak",
+     "value": {
+      "step": "uniform",
+      "pointer": "/farPeakPa"
+     },
+     "unit": "Pa",
+     "digits": 3
+    }
+   ]
   }
  ]
 }

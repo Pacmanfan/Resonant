@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-d-mechanical-resonance",
  "name": "D. Mechanical resonance",
  "description": "An aluminium cantilever: its natural frequencies and mode shapes, then its forced response near the first resonance.",

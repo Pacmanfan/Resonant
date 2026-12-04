@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "1",
+ "profileVersion": "2",
  "id": "demo-a-overview",
  "name": "A. Resonant overview",
  "description": "A tour of one real project: the scene, the 3D viewport, a calculated field, and where mechanics and electromagnetics live.",
@@ -12,9 +12,35 @@
  "workspace": "acoustics",
  "requires": [],
  "datasets": [],
+ "objective": "Show in one pass what Resonant is for: a scene of physical objects, a field calculated from it, and where the other domains and the help are.",
+ "learningObjectives": [
+  "the scene, the properties and the 3D viewport of one project",
+  "that a field shown is calculated from the scene in the run",
+  "where acoustics, mechanics, electromagnetics and the help are"
+ ],
+ "capabilities": [
+  "acoustics.field"
+ ],
+ "simulation": {
+  "analyses": [
+   "the acoustic pressure of the array on a plane through its focus"
+  ],
+  "model": "free-field analytical superposition of point sources (acoustic.freefield.analytical)",
+  "frequencyHz": 40000,
+  "projects": [
+   "examples/acoustics/c-focused-planar-array.resonant"
+  ]
+ },
+ "geometry": [
+  "an 8 x 8 planar array of point transducers at 40 kHz, focused on a target 10 cm in front of it",
+  "a field plane through the array's axis and the target"
+ ],
+ "materials": [
+  "air at 20 degrees C (ideal gas): sound speed 343 m/s, density 1.20 kg/m3"
+ ],
  "sequence": "demos/sequences/demo-a-overview.json",
  "expected": [
-  "a focal spot on the field plane at the target, about 6 cm in front of the array",
+  "a focal spot on the field plane in front of the array, towards the target 10 cm away; the maximum lies a little closer to the array (a focused aperture's focal shift)",
   "a saved copy of the project in the run folder"
  ],
  "camera": {
@@ -30,6 +56,24 @@
  ],
  "notes": "demos/presenter_notes/demo-a-overview.md",
  "durationMinutes": 5,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "target-pressure",
+   "description": "the pressure at the target against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 607.2 Pa (from the array's geometry), within 1 %",
+   "step": "field",
+   "pointer": "/pointsPa/ex-c-target",
+   "unit": "Pa",
+   "min": 601.14,
+   "max": 613.29
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done",
   "the field result exists"
