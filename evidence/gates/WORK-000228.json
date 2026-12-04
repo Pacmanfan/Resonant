@@ -1,0 +1,44 @@
+{
+ "work": "WORK-000228",
+ "runs": [
+  {
+   "at": "2026-12-04T11:30:35.337695+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000228",
+   "request": "2026-11-28-part-xiii-architected-matter-w-req-chat-20261128-111.md",
+   "request_id": "REQ-CHAT-20261128-111",
+   "request_fingerprint": "5b8939301619488fe3f8756bf6b36fda1dc0b17b4a3afddd66f894b2bcaeb838",
+   "request_code_paths": [
+    "src/app/MainWindow.cpp",
+    "src/app/MatterController.cpp",
+    "src/app/MatterController.h",
+    "src/app/MatterPanel.cpp",
+    "src/app/MatterPanel.h",
+    "src/app/forms/MatterPanel.ui",
+    "src/core/coupling/ArchitectureWorkspace.cpp",
+    "src/core/coupling/ArchitectureWorkspace.h",
+    "src/core/coupling/MatterWorkflows.cpp",
+    "src/core/coupling/MatterWorkflows.h",
+    "src/core/coupling/WorkflowActions.cpp",
+    "src/core/coupling/WorkflowTemplates.cpp",
+    "src/core/services/MatterServices.cpp",
+    "tests/app/test_matter_panel.cpp",
+    "tests/core/test_architecture_workspace.cpp"
+   ],
+   "test_runs": [
+    "20261204T060020-1300704"
+   ],
+   "evidence": [
+    "VER-000229"
+   ],
+   "head": "e1d31a60873346c9e9b2e869b34eda37af9db02d",
+   "agent_id": "agent-dev-20261204031431-68f802",
+   "fails": [],
+   "warns": [
+    "28 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}

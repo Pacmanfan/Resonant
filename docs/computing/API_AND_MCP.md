@@ -1,6 +1,6 @@
 # Physical computing: automation API and MCP
 
-**Status:** current (REQ-CHAT-20261128-143, -149, -151, -152, -170; ADR-000259, ADR-000304). The contract is
+**Status:** current (REQ-CHAT-20261128-143, -149, -151, -152, -170, -166; ADR-000259, ADR-000304, ADR-000314). The contract is
 `proto/resonant/v1/computing/physical_computing_service.proto`; the generated reference is
 `docs/reference/PROTOBUF_API.md` (never edited by hand). The Python client is `resonant_api`; the
 MCP tools are in `python/resonant_api/mcp.py`. Every method goes through
@@ -51,6 +51,10 @@ whose parts carry their computation records (`coupling/ComputingRequests.h`).
 | `material-encoding` | encoding, values, samples, seed, coverage | a material-state encoding's round trip: control, state, property, decoded value, error, uncertainty, resolution |
 | `reference` | operation, inputs, frequencies | the conventional digital reference from the operation's own parameters (digital, labelled reference); refused where the reference is the network's own response |
 | `decode` | encoding, measured `{sampleRate, startTime, channels}`, label, analysisStart, delay, noiseRms, quantizationStep | recorded samples decoded with their uncertainty; the caller states the samples' label and the result carries it |
+| `programmability` | device, frequency | what the device's field-programmable materials can change, each of the ten changes of Prompt 37 section 5 with its computed range or the reason it is not supported (`FIELD_PROGRAMMABLE_NETWORKS.md`) |
+| `operation-profile` | operation, device | the operation's profile on the device (task, mechanism, material family, structure, encodings, controls, operating range, measurement, decoder, reference, fidelity, limitations), what each configuration performs (calculated) and the feasibility verdict before optimization |
+| `switching` | sequence, frequencies, switchEnergyPerCell, transient, amplitude, frequency, input, output, tolerance | a sequence of configurations: keys and responses checked for reproducibility, each switch's cells, control energy and transient |
+| `adaptive` | configurations, schedule, controller, sensing, input, output, amplitude, duration, sampleRate, noiseRms, seed, window, controlPeriod, hysteresis, dwell, requireLock, switchEnergyPerCell, settlingTolerance | an adaptive run in time: sensing, tracking, selection among material states, lock, settling, switching overhead, stability; hybrid with a controller (`ADAPTIVE_COMPUTING.md`) |
 
 A design with programmable elements runs with the project's field-programmable materials (the
 service passes them; a job copies them when it starts); every kind that runs on a network then
@@ -71,7 +75,7 @@ programmed is computed.
 | decode outputs | an `operation` decodes its output; `decode` decodes recorded samples; `material-encoding` decodes a material state |
 | run digital references | `reference` (and every `operation` carries its reference) |
 | benchmark results | `benchmark`, `integrity` |
-| compare configurations | `compare` |
+| compare configurations | `compare`; `switching` (a sequence, reproducibility); `operation-profile` (what each configuration performs) |
 | perform robustness analysis | the `benchmark`'s robustness (Monte Carlo over the uncertainty model against the linear estimate); an `operation` with `sensitivity` |
 | export results | `ExportPhysicalComputingResult` |
 | create laboratory experiments | `CreatePhysicalComputingExperiment`, then `AcquirePhysicalComputingMeasurement` (synthetic) and `GetPhysicalComputingExperiment` |
@@ -89,8 +93,9 @@ from. A recorded run of another revision of the design is refused.
 `get_physical_computing_result`, `get_physical_computing_views`,
 `acquire_physical_computing_measurement`, `get_physical_computing_experiment` - one per method,
 with the method's permission level. They are tested by `python/tests/test_physical_computing_api.py`.
-Every request kind, the Studio's included, is reached through `run_physical_computing` and
-`start_physical_computing_job`. `EditPhysicalComputingDesign`, `ExportPhysicalComputingResult` and
+Every request kind, the Studio's and those of field-programmable networks and adaptation
+(`programmability`, `operation-profile`, `switching`, `adaptive`, REQ-CHAT-20261128-166) included, is
+reached through `run_physical_computing` and `start_physical_computing_job`. `EditPhysicalComputingDesign`, `ExportPhysicalComputingResult` and
 `CreatePhysicalComputingExperiment` are methods of the API and the Python client and not yet MCP tools:
 the MCP adapter (`python/resonant_api/mcp.py`) was held by another request when REQ-CHAT-20261128-170
 and -172 were made (RES-PHC-081).

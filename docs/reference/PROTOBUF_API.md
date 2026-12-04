@@ -4375,7 +4375,7 @@ How a result was produced (docs/reference/PROTOBUF_API.md "Provenance").
 | Field | Type | Description |
 |---|---|---|
 | `header` | `RequestHeader` |  |
-| `spec` | `google.protobuf.Struct` | {"kind": operation / benchmark / integrity / compare / topology / transition / characterize / field / study / full-wave / program / transfer / encode / material-encoding / reference / decode, "design" (inline) or "designId" (stored), and the kind's fields (the catalog's "requests"). A design with programmable elements runs with the project's field-programmable materials. |
+| `spec` | `google.protobuf.Struct` | {"kind": operation / benchmark / integrity / compare / topology / transition / characterize / field / study / full-wave / program / transfer / encode / material-encoding / reference / decode / programmability / operation-profile / switching / adaptive, "design" (inline) or "designId" (stored), and the kind's fields (the catalog's "requests"). A design with programmable elements runs with the project's field-programmable materials. |
 
 ### RunPhysicalComputingResponse
 
