@@ -9,6 +9,8 @@
 #include "coupling/ElectricBellWorkspace.h"
 #include "coupling/ComputingExperiment.h"
 #include "coupling/FpcmLaboratory.h"
+#include "coupling/DistributedLaboratory.h"
+#include "distributed/DistributedSystem.h"
 #include "fpcm/FieldProgrammableMaterial.h"
 #include "coupling/LaboratoryModels.h"
 #include "coupling/LaboratoryStudies.h"
@@ -906,6 +908,18 @@ Outcome<LabChange> LaboratoryService::applyCalibration(const CallContext& c, con
                        {"device", r["device"]},
                        {"materialCopies", r["materialCopies"]},
                        {"regions", r["regions"]}};
+        } else if (model == coupling::kDistributedLabModel) {
+            // A distributed system (REQ-CHAT-20261128-179, RES-DPS-039): a calibrated revision beside the original.
+            auto revised = coupling::calibratedDistributedRevision(p, cal, suffix, date);
+            if (!revised)
+                return invalid(revised.message(), "calibration");
+            auto dw = distributed::Workspace::fromJson(revised.value()["workspace"]);
+            if (!dw)
+                return invalid(dw.message(), "systems");
+            if (Status st = distributed::storeWorkspace(p, dw.value()); !st)
+                return invalid(st.message(), "systems");
+            applied = {{"kind", "distributed-system-revision"}, {"system", revised.value()["system"]}, {"from", revised.value()["from"]},
+                       {"fitted", revised.value()["fitted"]}};
         } else if (coupling::isFpcmLabModel(model)) {
             // A field-responsive material (REQ-CHAT-20261128-162, RES-FPCM-039): a calibrated copy of each
             // material beside the original, validated only by a passed validation on independent measured data.

@@ -33,6 +33,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
 | T. The Programmable Physical Computer (`demo-t-programmable-physical-computer`) | available | acoustic | `examples/computing/programmable-cavities.resonant` | 34 | 8 |
 | S. A Material That Changes Its Mind (`demo-s-material-that-changes-its-mind`) | available | mechanical | `examples/fpcm/epewl-1.resonant` | 28 | 7 |
+| U. A Cooperative Physical Network (`demo-u-cooperative-physical-network`) | available | acoustic | `examples/distributed/can-1.resonant` | 20 | 6 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
 | J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 79 | 8.0 |
@@ -216,6 +217,18 @@ limitations: `docs/fpcm/DEMO_S.md`.
 - **Calculated:** The solved control field, the commanded states, the property maps, the plate's harmonic wave field and energy, EPEWL-1's comparison of two configurations with the baseline, the control energy and the envelope.
 - **Assumptions:** Linear piezoelectricity, ideal passive shunts, Kirchhoff plate elements with laminated patch cells, illustrative PZT-5A and aluminium.
 - **Measured in a run:** nothing is measured; it is a numerical simulation and says so.
+
+## U. A Cooperative Physical Network
+
+From isolated acoustic nodes to coordinated behaviour on CAN-1's own runs: the network, a node in its
+context, independent and coordinated fields, CAN-1's experiments (centralized and decentralized
+coordination, latency, synchronization, material states, a failing node and its recovery), the energy and
+the network-level analysis. Details and limitations: `docs/distributed/DEMO_U.md`.
+
+- **Problem:** Is a network of separate acoustic nodes more capable together than alone?
+- **Calculated:** CAN-1's experiments A-F, the fields of independent and coordinated operation, a node's inspection, the energy statement.
+- **Assumptions:** Free-field acoustics, lumped membranes on shunted strips, modelled clocks, channels, sensors and faults; illustrative values.
+- **Measured in a run:** nothing is measured; CAN-1 has not been built.
 
 ## Q. Matter That Reconfigures
 

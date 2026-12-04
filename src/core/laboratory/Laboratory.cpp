@@ -16,7 +16,8 @@ const std::vector<std::string>& modelLinkKinds()
                                                "multiscale-representation", "scene-object", "accounting-study", "matter-architecture",
                                                "physical-computing-design",
                                                "programmable-structure",
-                                               "field-responsive-material"};
+                                               "field-responsive-material",
+                                               "distributed-system"};
     return k;
 }
 

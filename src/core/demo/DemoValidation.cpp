@@ -34,7 +34,7 @@ const std::vector<RunKind>& runKinds()
         {"accounting.run", "accounting"},       {"accounting.scene", "accounting"},   {"accounting.flow", "accounting"},
         {"structure.analyze", "functional-structures"}, {"structure.sweep", "functional-structures"},
         {"metamaterial.focus", "metamaterial"}, {"metamaterial.compare", "metamaterial"},
-        {"fpcm.evaluate", "fpcm"}};
+        {"fpcm.evaluate", "fpcm"},              {"distributed.evaluate", "distributed"}};
     return kinds;
 }
 
