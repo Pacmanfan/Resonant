@@ -125,6 +125,33 @@
        <item><spacer name="viewSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>
       </layout>
      </widget>
+     <widget class="QWidget" name="workspaceTab">
+      <attribute name="title"><string>Workspace</string></attribute>
+      <layout class="QVBoxLayout" name="workspaceLayout">
+       <item><widget class="QLabel" name="workspaceNextLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+       <item><widget class="QTreeWidget" name="workspaceTree">
+        <property name="toolTip"><string>The guided workflow's fourteen steps and the fifteen parts of the work on this architecture, each read from the project: done, attention (done, with a finding), open or not applicable, with its evidence and where it is done.</string></property>
+        <property name="columnCount"><number>4</number></property>
+        <column><property name="text"><string>Step</string></property></column>
+        <column><property name="text"><string>Status</string></property></column>
+        <column><property name="text"><string>Evidence</string></property></column>
+        <column><property name="text"><string>Where</string></property></column>
+       </widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="workspaceButtons">
+         <item><widget class="QPushButton" name="workspaceRefreshButton"><property name="text"><string>Refresh</string></property></widget></item>
+         <item><widget class="QPushButton" name="workspaceGoButton"><property name="text"><string>Go to the selected step</string></property><property name="toolTip"><string>Opens the tab of this panel or the dock where the selected step is done.</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="historyTab">
+      <attribute name="title"><string>History</string></attribute>
+      <layout class="QVBoxLayout" name="historyLayout">
+       <item><widget class="QTableWidget" name="historyTable"><property name="toolTip"><string>The revision records of this architecture: each revision, where it came from, why (calibrated, optimized, derived, as-built), its basis and what changed. The source of a revision is never overwritten.</string></property></widget></item>
+       <item><widget class="QLabel" name="historyDerivedLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+      </layout>
+     </widget>
      <widget class="QWidget" name="compareTab">
       <attribute name="title"><string>Compare</string></attribute>
       <layout class="QVBoxLayout" name="compareLayout">

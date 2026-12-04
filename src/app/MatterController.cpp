@@ -173,6 +173,11 @@ MatterController::visualizationDatasets(const QString& architecture, const json&
     return sets;
 }
 
+Result<json> MatterController::evaluate(const QString& architecture, const QString& operation, const json& options) const
+{
+    return unwrap(document_->services().matter.evaluate(DocumentController::guiContext(), architecture.toStdString(), operation.toStdString(), options));
+}
+
 Result<json> MatterController::showView(const QString& architecture, const QString& stack, const QString& field, const json& options,
                                         const MatterViewLayers& layers)
 {

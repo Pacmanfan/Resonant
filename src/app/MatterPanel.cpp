@@ -292,6 +292,19 @@ void MatterPanel::setController(MatterController* controller)
             QMessageBox::warning(this, tr("Export CAD"), error);
     });
     connect(ui_->editButton, &QPushButton::clicked, this, [this] { showEditor(); });
+    // The workspace and the history are read when their tab is shown, or refreshed.
+    connect(ui_->workspaceRefreshButton, &QPushButton::clicked, this, &MatterPanel::showWorkspace);
+    connect(ui_->workspaceGoButton, &QPushButton::clicked, this, &MatterPanel::goToSelectedStep);
+    connect(ui_->workspaceTree, &QTreeWidget::itemDoubleClicked, this, [this] { goToSelectedStep(); });
+    connect(ui_->tabs, &QTabWidget::currentChanged, this, [this](int index) {
+        if (ui_->tabs->widget(index) == ui_->workspaceTab)
+            showWorkspace();
+        else if (ui_->tabs->widget(index) == ui_->historyTab)
+            showHistory();
+    });
+    ui_->historyTable->setColumnCount(6);
+    ui_->historyTable->setHorizontalHeaderLabels({tr("Revision"), tr("From"), tr("Reason"), tr("Date"), tr("Basis"), tr("Changes")});
+    ui_->historyTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     refresh();
 }
 
@@ -346,6 +359,134 @@ void MatterPanel::showView()
     for (const json& n : view["notes"])
         lines << QStringLiteral("- %1").arg(QString::fromStdString(n.get<std::string>()));
     ui_->viewLegendLabel->setText(lines.join(QLatin1Char('\n')));
+}
+
+void MatterPanel::showWorkspace()
+{
+    ui_->workspaceTree->clear();
+    workspace_ = json::object();
+    if (!controller_ || currentId().isEmpty())
+        return;
+    auto r = controller_->evaluate(currentId(), QStringLiteral("workspace"), json::object());
+    if (!r) {
+        ui_->workspaceNextLabel->setText(tr("Not read: %1").arg(QString::fromStdString(r.message())));
+        return;
+    }
+    workspace_ = r.value();
+    const auto whereText = [](const json& w) {
+        QString place = w.contains("dock") ? QObject::tr("%1 dock").arg(text(w, "dock")) : QObject::tr("Matter panel, %1").arg(text(w, "tab"));
+        return place + QStringLiteral(" - ") + text(w, "service");
+    };
+    const auto add = [&](QTreeWidgetItem* parent, const json& e, const QString& label) {
+        auto* item = new QTreeWidgetItem(parent, {label, text(e, "status"), QString::fromStdString(e.value("evidence", json::object()).dump()), whereText(e["where"])});
+        item->setData(0, Qt::UserRole, QString::fromStdString(e["where"].dump()));
+        item->setToolTip(2, item->text(2));
+    };
+    auto* steps = new QTreeWidgetItem(ui_->workspaceTree, {tr("Guided workflow")});
+    for (const json& s : workspace_.value("steps", json::array()))
+        add(steps, s, QStringLiteral("%1. %2").arg(s.value("step", 0)).arg(text(s, "title")));
+    auto* items = new QTreeWidgetItem(ui_->workspaceTree, {tr("Workspace")});
+    for (const json& i : workspace_.value("items", json::array()))
+        add(items, i, text(i, "title"));
+    ui_->workspaceTree->expandAll();
+    for (int c = 0; c < 4; ++c)
+        ui_->workspaceTree->resizeColumnToContents(c);
+    const json next = workspace_.value("next", json());
+    ui_->workspaceNextLabel->setText(next.is_object() ? tr("Next: step %1, %2 (%3)").arg(next.value("step", 0)).arg(text(next, "title"), text(next, "status"))
+                                                      : tr("Every step is done or does not apply."));
+}
+
+void MatterPanel::showHistory()
+{
+    ui_->historyTable->setRowCount(0);
+    ui_->historyDerivedLabel->clear();
+    if (!controller_ || currentId().isEmpty())
+        return;
+    auto r = controller_->evaluate(currentId(), QStringLiteral("history"), json::object());
+    if (!r) {
+        ui_->historyDerivedLabel->setText(tr("Not read: %1").arg(QString::fromStdString(r.message())));
+        return;
+    }
+    for (const json& h : r.value().value("history", json::array())) {
+        const int row = ui_->historyTable->rowCount();
+        ui_->historyTable->insertRow(row);
+        QStringList changes;
+        for (const json& c : h.value("changes", json::array()))
+            changes << QString::fromStdString(c.get<std::string>());
+        const QStringList cells{text(h, "revision"), text(h, "from"), text(h, "reason"), text(h, "date"), text(h, "basis"), changes.join(QStringLiteral("; "))};
+        for (int c = 0; c < cells.size(); ++c)
+            ui_->historyTable->setItem(row, c, new QTableWidgetItem(cells[c]));
+    }
+    QStringList derived;
+    for (const json& d : r.value().value("derived", json::array()))
+        derived << QString::fromStdString(d.get<std::string>());
+    const QString parent = text(r.value(), "parent");
+    ui_->historyDerivedLabel->setText((parent.isEmpty() ? tr("No parent.") : tr("Alternative of %1.").arg(parent)) + QLatin1Char(' ') +
+                                      (derived.isEmpty() ? tr("No revision is derived from it.") : tr("Derived from it: %1.").arg(derived.join(QStringLiteral(", ")))));
+}
+
+void MatterPanel::goToSelectedStep()
+{
+    const QTreeWidgetItem* item = ui_->workspaceTree->currentItem();
+    if (!item || item->data(0, Qt::UserRole).toString().isEmpty())
+        return;
+    const json where = json::parse(item->data(0, Qt::UserRole).toString().toStdString());
+    if (where.contains("dock")) {
+        emit dockRequested(text(where, "dock"));
+        return;
+    }
+    const QString tab = text(where, "tab");
+    for (int i = 0; i < ui_->tabs->count(); ++i)
+        if (ui_->tabs->tabText(i) == tab)
+            ui_->tabs->setCurrentIndex(i);
+}
+
+int MatterPanel::workspaceSteps() const
+{
+    return ui_->workspaceTree->topLevelItemCount() > 0 ? ui_->workspaceTree->topLevelItem(0)->childCount() : 0;
+}
+
+int MatterPanel::workspaceItems() const
+{
+    return ui_->workspaceTree->topLevelItemCount() > 1 ? ui_->workspaceTree->topLevelItem(1)->childCount() : 0;
+}
+
+QString MatterPanel::workspaceStatus(int step) const
+{
+    if (step < 1 || step > workspaceSteps())
+        return {};
+    return ui_->workspaceTree->topLevelItem(0)->child(step - 1)->text(1);
+}
+
+QString MatterPanel::workspaceNext() const
+{
+    return ui_->workspaceNextLabel->text();
+}
+
+void MatterPanel::selectWorkspaceStep(int step)
+{
+    if (step >= 1 && step <= workspaceSteps())
+        ui_->workspaceTree->setCurrentItem(ui_->workspaceTree->topLevelItem(0)->child(step - 1));
+}
+
+QPushButton* MatterPanel::workspaceGoButton() const
+{
+    return ui_->workspaceGoButton;
+}
+
+int MatterPanel::historyRows() const
+{
+    return ui_->historyTable->rowCount();
+}
+
+QString MatterPanel::historyDerived() const
+{
+    return ui_->historyDerivedLabel->text();
+}
+
+QString MatterPanel::currentTabTitle() const
+{
+    return ui_->tabs->tabText(ui_->tabs->currentIndex());
 }
 
 void MatterPanel::selectViewField(const QString& key)

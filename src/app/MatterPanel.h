@@ -64,6 +64,18 @@ public:
     // What was registered: the service's report (rows, levels, manufacturing, warnings) and the ids, or why nothing was.
     void setVisualizationResult(const nlohmann::json& report, const QStringList& registered);
     void setVisualizationError(const QString& message);
+    // The workspace (REQ-CHAT-20261128-111): the guided workflow and the parts of the work, and the history.
+    void showWorkspace();
+    void showHistory();
+    int workspaceSteps() const;           // rows under "Guided workflow"
+    int workspaceItems() const;           // rows under "Workspace"
+    QString workspaceStatus(int step) const;  // the status of step 1..14
+    QString workspaceNext() const;
+    void selectWorkspaceStep(int step);
+    QPushButton* workspaceGoButton() const;
+    int historyRows() const;
+    QString historyDerived() const;
+    QString currentTabTitle() const;
     // Writes the CAD file (as the Export button does, without its file dialog); returns an error or empty.
     QString exportCadTo(const QString& path, const QString& format);
     MatterEditorDialog* showEditor();
@@ -71,6 +83,8 @@ public:
 signals:
     // The architecture and the options (JSON) whose datasets are to be registered in the visualization workspace.
     void visualizationRequested(const QString& architecture, const QString& options);
+    // A step is done in another dock: "Laboratory", "Optimization Studio", "Material Scales".
+    void dockRequested(const QString& dock);
 
 public slots:
     void refresh();
@@ -80,7 +94,9 @@ private:
     void showStack();
     QString currentId() const;
     void showView();
+    void goToSelectedStep();
     nlohmann::json current_ = nlohmann::json::object();
+    nlohmann::json workspace_ = nlohmann::json::object();
     MatterEditorDialog* editor_ = nullptr;
     std::unique_ptr<Ui::MatterPanel> ui_;
     MatterController* controller_ = nullptr;

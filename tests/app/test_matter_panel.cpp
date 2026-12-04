@@ -11,8 +11,10 @@
 #include "ViewportWidget.h"
 #include "VisualizationWorkspace.h"
 #include "render/ScalarMeshLayer.h"
+#include "services/Services.h"
 
 #include <QAction>
+#include <QDockWidget>
 #include <QFile>
 #include <QImage>
 #include <QPushButton>
@@ -283,4 +285,49 @@ TEST_F(MatterPanelTest, TheLatticeCoreGoesToTheVisualizationWorkspaceWithEachLev
     panel().visualizeButton()->click();
     QCoreApplication::processEvents();
     EXPECT_TRUE(panel().visualizationText().startsWith("Not registered")) << panel().visualizationText().toStdString();
+}
+
+TEST_F(MatterPanelTest, TheWorkspaceGuidesTheFourteenStepsAndKeepsTheHistory)
+{
+    // REQ-CHAT-20261128-111: the guided workflow read from the project, each step opening where it is done;
+    // a derived revision in the history, its source unchanged.
+    open("f-multimaterial-structure.resonant");
+    panel().selectArchitecture("arch-multi");
+    panel().showWorkspace();
+    EXPECT_EQ(panel().workspaceSteps(), 14);
+    EXPECT_EQ(panel().workspaceItems(), 15);
+    EXPECT_EQ(panel().workspaceStatus(6).toStdString(), "done");   // the process
+    EXPECT_EQ(panel().workspaceStatus(11).toStdString(), "open");  // no measurement yet
+    EXPECT_TRUE(panel().workspaceNext().startsWith("Next: step")) << panel().workspaceNext().toStdString();
+    // Step 7 is done in this panel's Manufacture tab; step 11 in the Laboratory dock.
+    panel().selectWorkspaceStep(7);
+    panel().workspaceGoButton()->click();
+    EXPECT_EQ(panel().currentTabTitle().toStdString(), "Manufacture");
+    auto* laboratory = window_->findChild<QDockWidget*>("laboratoryDock");
+    ASSERT_NE(laboratory, nullptr);
+    laboratory->hide();
+    panel().selectWorkspaceStep(11);
+    panel().workspaceGoButton()->click();
+    QCoreApplication::processEvents();
+    EXPECT_TRUE(laboratory->isVisible());
+
+    // Step 14: a revision derived from the architecture appears in the history and the guide.
+    auto& matter = window_->controller().services().matter;
+    const auto context = DocumentController::guiContext();
+    nlohmann::json changed = matter.architecture(context, "arch-multi").value();
+    changed.erase("revision");
+    changed.erase("issues");
+    changed["regions"][0]["properties"]["mechanical.youngsModulus"] = {
+        {"value", 6.6e10}, {"unit", "Pa"}, {"provenance", "calibrated"}, {"source", "calibration cal-1"}, {"uncertainty", 1.2e9}};
+    const nlohmann::json request{{"newId", "arch-multi-cal"}, {"reason", "calibrated"}, {"basis", "calibration cal-1"}, {"evidence", {"dataset ds-1"}}};
+    ASSERT_TRUE(matter.deriveRevision(context, "arch-multi", changed, request));
+    panel().refresh();
+    panel().selectArchitecture("arch-multi");
+    panel().showHistory();
+    EXPECT_TRUE(panel().historyDerived().contains("arch-multi-cal")) << panel().historyDerived().toStdString();
+    panel().selectArchitecture("arch-multi-cal");
+    panel().showHistory();
+    EXPECT_GE(panel().historyRows(), 1);
+    panel().showWorkspace();
+    EXPECT_EQ(panel().workspaceStatus(14).toStdString(), "done");
 }
