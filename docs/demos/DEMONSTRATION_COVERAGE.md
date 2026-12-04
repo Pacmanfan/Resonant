@@ -9,7 +9,7 @@ A capability is demonstrated only when an available demonstration runs a step th
 registry's evidence). A panel visible in a screenshot is never evidence. A demonstration that shows
 a part of a capability, or is itself partial, makes it partially demonstrated.
 
-**59 capabilities** (41 in the earlier documentation coverage report, 18 new): demonstrated 31, partially demonstrated 9, demonstration prepared 0, not demonstrated 18, not currently supported 1. Checked numerically by a demonstration: 16. With a screenshot captured from the application: 26.
+**59 capabilities** (41 in the earlier documentation coverage report, 18 new): demonstrated 32, partially demonstrated 9, demonstration prepared 0, not demonstrated 17, not currently supported 1. Checked numerically by a demonstration: 16. With a screenshot captured from the application: 26.
 
 ## Capabilities
 
@@ -69,7 +69,7 @@ a part of a capability, or is itself partial, makes it partially demonstrated.
 | Energy conversion chains | new | demonstrated | I [prepare]; O [conventional, mode, load, ledger] | shown, not checked numerically | - | `ui.electric-bell-panel` (available) | `docs/requirements/energy_conversion.md` |
 | The coupled physical-systems engine | new | partially demonstrated | L (partial) [compare, residuals] | shown, not checked numerically | - | - | `docs/requirements/coupled_engine.md` |
 | Field-programmable constitutive materials | new | demonstrated | S [fixed, mechanism, electrodes, program, state, study, second, second-wave, limits, validation] | shown, not checked numerically | - | - | `docs/requirements/fpcm.md` |
-| Distributed physical systems | new | not demonstrated | - | - | - | - | `docs/requirements/distributed_physical_systems.md` |
+| Distributed physical systems | new | demonstrated | U [inspect, independent, study, coordinated, energy] | shown, not checked numerically | - | - | `docs/requirements/distributed_physical_systems.md` |
 | The matter fabricator | new | not demonstrated | - | - | - | - | `docs/requirements/matter_fabricator.md` |
 | Scientific animation on one simulation clock | new | not currently supported | - | - | - | - | - |
 | Demonstration authoring and validation before a run | new | not demonstrated | - | - | - | `ui.demo-studio` (available) | `docs/demos/DEMONSTRATION_AUTHORING.md` |
@@ -122,6 +122,7 @@ techniques its sequence uses (read from its steps).
 | Energy conversion chains | I: Multiphysics energy conversion: a hand bell struck by its clapper - its modes, the strike, its ringing heard as computed sound, the sound leaving its surface (full-wave), a Helmholtz resonator, a piezoelectric cantilever, the voltage and energy in a load, and the ledger from the clapper to the load, every number calculated in the run.; O: From incident sound to useful electrical power: REH-1's energy source, its conventional Helmholtz resonator and cantilever, an engineered channel and an architected substrate compared under one wave, the coupled modes, the piezoelectric conversion at a chosen instant, the load, the energy followed stage by stage, an optimization of the load and the tuning, and the reference study's engineering report - every number computed in the run, nothing measured. | presentation controller (bell) |
 | The coupled physical-systems engine | L: Show how the experimental laboratory turns a measurement into a calibrated and validated model without losing the original record: import, report, view, compare, calibrate, judge identifiability, validate on independent data, read the residuals, apply as a new revision and check the original. (L shows a part: the coupled thermal evolution of a heated sheet, compared with data) | camera: fixed view |
 | Field-programmable constitutive materials | S: A plate whose piezoelectric patches change how it guides a flexural wave when their electrical circuits change: a fixed-property material, the field-responsive regions and their mechanism, an addressable cell's electrodes with its solved field, a commanded state cell by cell, the stiffness map it gives, the wave field and its energy, a second electrical configuration, the quantitative comparison with the baseline (EPEWL-1), and the energy and operating limits - every number calculated. | - |
+| Distributed physical systems | U: From isolated acoustic nodes to coordinated distributed behaviour on CAN-1: the network, a node in its context, independent operation and its field, the coordinated network, centralized and decentralized cooperation, latency and synchronization, the membranes' material states, a node failing and recovering, the energy, and the network-level analysis - every number from CAN-1's runs. | - |
 
 ## Demonstration prepared
 
@@ -143,7 +144,6 @@ None.
 - **Demo Studio and presenter mode**: every demonstration runs in Demo Studio, but none switches presenter mode on as a step; presenter mode is shown in the help's screenshots, which is not a demonstration
 - **Recording, the frame clock and video export**: recording is how any demonstration is made into a video (--demo-video, Demo Studio); no demonstration shows it as a step
 - **Demonstration versions and packages**: export and import of demonstrations (Demo Studio, --export-demo, --import-demo); no demonstration shows them
-- **Distributed physical systems**: no demonstration yet
 - **The matter fabricator**: no demonstration yet
 - **Demonstration authoring and validation before a run**: the authoring workspace (Demo Studio's Author...) and the check before every run; no demonstration shows authoring as a step
 - **Reusable demonstration components**: bundled components exist in demos/components; no bundled demonstration uses one yet

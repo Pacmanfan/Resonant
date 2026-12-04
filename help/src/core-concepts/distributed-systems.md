@@ -117,3 +117,28 @@ reproduce every number. MCP tools for AI assistants are not offered yet.
 Open `examples/distributed/cooperative-focusing.resonant` to start: four
 emitters focus a tone on a target station by answering its pilot, under a
 supervisor, beside a passive resonator.
+
+## CAN-1, the Cooperative Acoustic Network
+
+`examples/distributed/can-1.resonant` holds CAN-1: four nodes, each with a
+loudspeaker, a microphone, a membrane on a piezoelectric strip whose circuit
+sets its stiffness, a local policy and a radio. **Analysis > CAN-1 study**
+runs six experiments - the nodes alone, coordinated centrally, cooperating
+locally, choosing their membranes' states together, losing a node, and with
+their clocks out of step - and reports what each changes at the target and
+in a quiet zone, with the energy, the messages and the time it takes. Every
+number is a simulation; CAN-1 has not been built.
+
+## Measurements of a network
+
+When the nodes are measured, the laboratory keeps every node's file apart,
+with its own clock. A sound every node heard lets the studio estimate how far
+each clock is off, and the comparisons use those offsets only where asked.
+Measured pressures are compared with the network model and with the nodes on
+their own, message logs with the channels, and a node's parameter (where it
+stands, for example) can be calibrated into a new revision of the system.
+
+## Demo U
+
+**Demo U - A Cooperative Physical Network** walks through CAN-1 from the
+isolated nodes to the coordinated network, using its runs' own numbers.

@@ -5,7 +5,7 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**43 features.** Help topic: 43/43. Illustrated with a screenshot: 25/43. Example project: 35/43. Demonstration: 24/43. Python API: 34/43.
+**43 features.** Help topic: 43/43. Illustrated with a screenshot: 25/43. Example project: 35/43. Demonstration: 25/43. Python API: 34/43.
 Help: 145 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
@@ -51,7 +51,7 @@ Help: 145 topics in 12 categories.
 | Adaptive resonant systems | `concepts.adaptive-systems` | available | adaptive-response.png | adaptive/ars-1.resonant, mechanics/i-resonant-pendulum.resonant | P, N | resonant_api (AdaptiveSystemsService) |
 | Physical computing | `concepts.physical-computing` | available | physical-computing.png | computing/rapn-1.resonant, computing/programmable-resonator.resonant, computing/programmable-cavities.resonant | R, T | resonant_api (PhysicalComputingService) |
 | Programmable structures | `concepts.programmable-structures` | available | programmable-structure.png | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
-| Distributed physical systems | `concepts.distributed-systems` | available | - | distributed/cooperative-focusing.resonant | - | resonant_api (DistributedSystemService) |
+| Distributed physical systems | `concepts.distributed-systems` | available | - | distributed/cooperative-focusing.resonant, distributed/can-1.resonant | U | resonant_api (DistributedSystemService) |
 | Field-programmable materials | `concepts.field-programmable-materials` | available | - | fpcm/programmable-plate.resonant, fpcm/epewl-1.resonant | S | resonant_api (FieldProgrammableMaterialService) |
 
 ## Topics that are not fully available

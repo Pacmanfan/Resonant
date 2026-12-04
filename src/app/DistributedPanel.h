@@ -65,6 +65,12 @@ public:
     const nlohmann::json& lastAnalysis() const { return analysis_; }
     const nlohmann::json& lastScene() const { return scene_; }
     const nlohmann::json& lastStatus() const { return status_; }
+    // CAN-1 and Demo Studio (REQ-CHAT-20261128-179, Demo U): an evaluation run through the service with its result
+    // shown in the analysis section; a section shown by name.
+    bool runRequest(const nlohmann::json& request, QString* why = nullptr);
+    bool showSection(const QString& name);
+    QStringList sectionChoices() const;
+    bool showDataset(const QString& id, QString* why = nullptr);
     bool running() const;
     void selectDataset(const QString& id);
     // Advances a running operation by one timer tick (what the timer does).
@@ -99,6 +105,8 @@ private:
     void reconfigure();
     void compareStrategies();
     void analyze();
+    void can1Study();
+    void fillScene();
     void computeScene();
     void showInViewport();
     void plotSeries();
