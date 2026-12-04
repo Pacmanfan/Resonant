@@ -1,0 +1,129 @@
+{
+  "request_id": "REQ-CHAT-20261128-046",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:01-05:00",
+  "created_utc": "2026-11-28T16:36:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 9.4 Demonstration versioning\n\nSupport versioned demonstration profiles.\n\nPreserve compatibility with older profiles.\n\nProvide migration procedures when schemas change.\n\n## 9.5 Import and export\n\nAllow demonstration packages to be exported and imported.\n\nA package should include, where appropriate:\n\n- Demonstration definition.\n- Configuration.\n- Geometry.\n- Material references.\n- Required datasets.\n- Visualization presets.\n- Camera paths.\n- Narration.\n- Documentation.\n- Asset manifest.\n\nRespect licensing and data provenance.\n\nDo not include proprietary or user-private source data without explicit authorization.",
+  "file": "requests/inbox/2026-11-28-9-4-demonstration-versioning-s-req-chat-20261128-046.md",
+  "attachments": [],
+  "context": "Step 14 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration package import/export. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "9a0c479280c3292398081d63b929bc5b89ed85b1b4e126cddc36d54fe9b0062c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Support",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support versioned demonstration profiles."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide migration procedures when schemas change."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow demonstration packages to be exported and imported."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should include",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A package should include, where appropriate:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 1
+      }
+    },
+    "evidence_total": 6,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000213"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T09:46:50.228096+00:00",
+    "by": "agent-dev-20261204004408-103135",
+    "gates": [
+      {
+        "work": "WORK-000213",
+        "at": "2026-12-04T09:46:46.776897+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "7f97a6501ccb6d6f4d77e15717bbbdc2eae7cdb7649eb260455b3065e2aad1d8",
+        "test_runs": [
+          "20261204T042302-695928"
+        ]
+      }
+    ]
+  }
+}

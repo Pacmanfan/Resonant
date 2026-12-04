@@ -5,7 +5,7 @@ category: User Interface Reference
 order: 120
 status: available
 summary: Repeatable, narrated demonstrations of Resonant's capabilities walked step by step with the application's own commands, recorded as voiced videos, toured one after the other, with a manifest of every run.
-keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next, camera, orbit, bookmark, fly-through, keyframe, timeline, pace, transition, annotation]
+keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next, camera, orbit, bookmark, fly-through, keyframe, timeline, pace, transition, annotation, package, export, import, version, migration]
 related: [py.workflows, ui.help-window, ui.main-window, py.console]
 ---
 
@@ -218,6 +218,28 @@ with its SHA-256, the solver settings, the outcome, message, start time and
 duration of every step, what each step calculated, the screenshots and the
 presenter notes. **Export Manifest...** saves a copy. Two runs of a demonstration
 from a clean start give the same calculated values.
+
+## Sharing a demonstration
+
+**Export Package...** writes the selected demonstration into a folder you can
+pass on: its steps, the projects it opens, its data, camera views, recorded
+narration, notes, a `README.md` and `package.json`, which lists every file with
+its role, where it comes from (Resonant, or your own), whether its data are
+measured, synthetic or computed, its licence and its checksum. Files of your own
+and data that may not be passed on are listed and left out, unless you confirm
+that you are authorized to share them; the package records that you did.
+
+**Import Package...** checks a package (every file and its checksum, nothing
+outside it, the demonstration loading) and adds the demonstration to your list,
+marked as imported. It cannot replace one of Resonant's own demonstrations.
+
+Each demonstration shows its version. A demonstration written for an earlier
+Resonant still opens: it is read through a migration, and the panel says so and
+what its author should check. On the command line:
+
+    resonant --export-demo demo-b-acoustic-focusing --demo-package-output <folder>
+    resonant --import-demo <folder>
+    resonant --migrate-demo <profile file> --migrate-demo-output <profile file>
 
 ## Recorded videos
 

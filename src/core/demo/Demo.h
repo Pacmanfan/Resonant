@@ -7,6 +7,7 @@
 #pragma once
 
 #include "demo/CameraChoreography.h"
+#include "demo/Versioning.h"
 #include "foundation/Result.h"
 
 #include <nlohmann/json.hpp>
@@ -230,13 +231,30 @@ Status validateCameraParams(const nlohmann::json& p);
 // A visualization step's parameters (domain, quantity, animate, grid, axes) checked.
 Status validateVisualizationParams(const nlohmann::json& p);
 
+// A dataset a demonstration uses (RES-DEMO-030; profile format version 2): the file (relative to the
+// resource root) or, for data that is not a file, a description; where it comes from; and the terms
+// it may be passed on under, which a demonstration package respects.
+struct DatasetReference {
+    std::string file;
+    std::string description;
+    std::string origin = "unstated";  // datasetOrigins()
+    std::string source;               // how it was made or measured (instrument and date, generator, publication)
+    std::string licence;              // its terms; empty: those of the resources it comes with
+    bool redistributable = true;      // false: never put in a package without the explicit authorization
+};
+// measured, synthetic (generated, never a measurement), computed (by Resonant, recorded), supplied
+// (given material, such as a recording), unstated (a version 1 profile did not say).
+const std::vector<std::string>& datasetOrigins();
+nlohmann::json toJson(const DatasetReference& d);
+
 struct DemoProfile {
     std::string id, name, description, audience, domain;
+    std::string profileVersion = "1";  // the demonstration's own revision (RES-DEMO-030)
     std::string status = "available";  // available | partial | planned
     std::string project;               // example project, relative to the resource root
     std::string workspace;             // initial workspace (panel)
     std::vector<std::string> requires_;  // capabilities ("python", workflow ids, actions)
-    std::vector<std::string> data;       // datasets used (labelled synthetic or measured)
+    std::vector<DatasetReference> datasets;  // datasets used, with their origin and terms (version 1: `data`, texts)
     std::string sequence;                // sequence file, relative to the resource root
     std::vector<std::string> expected;   // expected results, in words
     nlohmann::json camera = nlohmann::json::object();
@@ -260,6 +278,9 @@ struct DemoProfile {
     double budgetSeconds = 0.0;                // an unattended run's time limit; 0: none
     std::vector<VerificationCriterion> verification;
     DemoExportConfig exportConfig;
+    // The version of the profile format the file was written in, and what reading it through the
+    // migrations changed (RES-DEMO-030); `migration.from == migration.to` when it was current.
+    MigrationRecord migration;
     Status validate() const;
 };
 
@@ -273,6 +294,10 @@ nlohmann::json toJson(const DemoProfile& profile);
 struct LoadedDemo {
     DemoProfile profile;
     DemoSequence sequence;
+    // Where its files are (the resource root, or an imported package's folder) and where it comes
+    // from: "bundled" (the application's resources) or "imported" (a demonstration package, RES-DEMO-030).
+    std::filesystem::path root;
+    std::string origin = "bundled";
 };
 
 // A tour (RES-DEMO-016): several demonstrations walked in sequence, live or recorded. An

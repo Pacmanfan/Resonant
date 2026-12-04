@@ -6,6 +6,8 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 
@@ -175,4 +177,96 @@ TEST(LaboratoryImport, JsonScalarsAndWave)
     EXPECT_DOUBLE_EQ(w.datasets[0].record.timeBase.sampleRateHz, 8000.0);
     EXPECT_DOUBLE_EQ(w.datasets[0].data.real[0], 0.5);
     EXPECT_DOUBLE_EQ(w.datasets[1].data.real[0], -0.5);
+}
+
+// REQ-CHAT-20261204-003: a declared quantity is recognised by its canonical name or its
+// identifier, in any letter case, for every quantity; an unknown one is refused with the
+// reason instead of falling back to the unit's quantity (which read S11 data as strain).
+TEST(LaboratoryImport, EveryDeclaredQuantityIsRecognisedByItsNameAndAnUnknownOneIsRefused)
+{
+    const auto& all = ex::allQuantities();
+    ASSERT_EQ(all.size(), static_cast<size_t>(ex::Quantity::Irradiance) + 1);
+    for (size_t i = 0; i < all.size(); ++i)
+        EXPECT_EQ(all[i], static_cast<ex::Quantity>(i));
+    for (ex::Quantity q : all) {
+        const std::string name(ex::toString(q)), id(ex::quantityIdentifier(q));
+        std::string spaced = name, upper = name;
+        std::replace(spaced.begin(), spaced.end(), '-', ' ');
+        std::transform(upper.begin(), upper.end(), upper.begin(), [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+        for (const std::string& text : {name, id, spaced, upper}) {
+            auto r = ex::quantityFromName(text);
+            ASSERT_TRUE(r) << text << ": " << r.message();
+            EXPECT_EQ(r.value(), q) << text;
+        }
+        // Through the importer: a column named neutrally, in the quantity's SI unit, takes the declared quantity.
+        const std::string unit(ex::siUnit(q));
+        for (const std::string& text : {name, id}) {
+            const ImportResult r = csv("# provenance: synthetic\n# quantity: " + text + "\ntime [s], reading [" + unit + "]\n0, 1\n1, 2\n");
+            ASSERT_TRUE(r.report.accepted) << text << ": " << r.report.toJson().dump();
+            ASSERT_EQ(r.datasets.size(), 1u) << text;
+            EXPECT_EQ(r.datasets[0].record.quantity.quantity, q) << text << " [" << unit << "]";
+            EXPECT_FALSE(has(r.report, "assumed-quantity", "info")) << text;
+            EXPECT_FALSE(has(r.report, "quantity-mismatch", "warning")) << text;
+        }
+    }
+    // Full scale is a dimensionless reading: declared over a [1] column it is kept as full scale.
+    ImportResult fs = csv("# provenance: measured\n# instrument: daq\n# quantity: DigitalFullScale\ntime [s], channel [1]\n0, 0.5\n1, -0.5\n");
+    ASSERT_TRUE(fs.report.accepted) << fs.report.toJson().dump();
+    EXPECT_EQ(fs.datasets[0].record.quantity.quantity, ex::Quantity::DigitalFullScale);
+    // The framework's own records stay exact.
+    EXPECT_FALSE(ex::quantityFromString("ScatteringParameter"));
+    EXPECT_FALSE(ex::quantityFromName(""));
+
+    // The S11 file of example d: before the fix, '# quantity: ScatteringParameter' was not recognised and the [1]
+    // column was stored as strain [m/m].
+    const std::string s11 = "# provenance: synthetic\n# instrument: synthetic network analyser (example)\n# quantity: ScatteringParameter\n"
+                            "frequency [GHz], real [1], imag [1], uncertainty [1]\n2, -0.90, 0.43, 0.0042\n2.05, -0.90, 0.44, 0.0042\n";
+    ImportResult r = csv(s11);
+    ASSERT_TRUE(r.report.accepted) << r.report.toJson().dump();
+    EXPECT_EQ(r.datasets[0].record.quantity.quantity, ex::Quantity::ScatteringParameter);
+    EXPECT_EQ(r.datasets[0].record.quantity.unit(), "1");
+    EXPECT_EQ(r.datasets[0].record.domain, PhysicsDomain::Electromagnetic);
+    EXPECT_FALSE(has(r.report, "assumed-quantity", "info"));
+
+    // An unknown declared quantity: refused with the reason and the known names; nothing falls back silently.
+    r = csv("# provenance: synthetic\n# quantity: Scattering Parametre\nfrequency [Hz], real [1], imag [1]\n1, 0.5, 0.1\n2, 0.4, 0.2\n");
+    EXPECT_FALSE(r.report.accepted);
+    EXPECT_TRUE(r.datasets.empty());
+    ASSERT_TRUE(has(r.report, "unknown-quantity", "error"));
+    for (const auto& i : r.report.issues)
+        if (i.code == "unknown-quantity") {
+            EXPECT_NE(i.message.find("Scattering Parametre"), std::string::npos) << i.message;
+            EXPECT_NE(i.message.find("s-parameter"), std::string::npos) << i.message;
+        }
+    // With partial acceptance the data is kept, the error stays in the report.
+    ImportOptions partial;
+    partial.acceptPartial = true;
+    r = csv("# provenance: synthetic\n# quantity: Scattering Parametre\nfrequency [Hz], real [1], imag [1]\n1, 0.5, 0.1\n2, 0.4, 0.2\n", partial);
+    ASSERT_TRUE(r.report.accepted);
+    EXPECT_TRUE(has(r.report, "unknown-quantity", "error"));
+    EXPECT_FALSE(r.datasets[0].record.quality.notes.empty());
+    // The axis of a sweep, and a JSON scalar.
+    EXPECT_TRUE(has(csv("# provenance: synthetic\n# axis quantity: lenght\ndepth [mm], temperature [K]\n1, 300\n2, 301\n").report, "unknown-quantity", "error"));
+    ImportOptions js;
+    js.fileName = "s.json";
+    r = importData(R"({"format": "resonant.dataset", "metadata": {"provenance": "measured", "instrument": "meter"},
+        "scalars": [{"name": "gain", "quantity": "Gainz", "unit": "1", "value": 2.0}]})", js);
+    EXPECT_FALSE(r.report.accepted);
+    EXPECT_TRUE(has(r.report, "unknown-quantity", "error"));
+
+    // A declared ratio, a declaration the unit does not fit (said, with what was taken), a column named by a quantity.
+    r = csv("# provenance: synthetic\n# quantity: Velocity per Voltage\nfrequency [Hz], magnitude [m/s/V]\n1, 0.5\n2, 0.4\n");
+    ASSERT_TRUE(r.report.accepted) << r.report.toJson().dump();
+    EXPECT_EQ(r.datasets[0].record.quantity.quantity, ex::Quantity::Velocity);
+    ASSERT_TRUE(r.datasets[0].record.quantity.per.has_value());
+    EXPECT_EQ(*r.datasets[0].record.quantity.per, ex::Quantity::Voltage);
+    r = csv("# provenance: synthetic\n# quantity: voltage\ntime [s], current [A]\n0, 1\n1, 2\n");
+    ASSERT_TRUE(r.report.accepted);
+    EXPECT_EQ(r.datasets[0].record.quantity.quantity, ex::Quantity::Current);
+    EXPECT_TRUE(has(r.report, "quantity-mismatch", "warning"));
+    r = csv("# provenance: synthetic\ntime [s], s-parameter [1], angle [rad]\n0, 1, 0.1\n1, 2, 0.2\n");
+    ASSERT_TRUE(r.report.accepted);
+    EXPECT_EQ(r.datasets[0].record.quantity.quantity, ex::Quantity::ScatteringParameter);
+    EXPECT_EQ(r.datasets[1].record.quantity.quantity, ex::Quantity::Angle);
+    EXPECT_FALSE(has(r.report, "assumed-quantity", "info"));
 }

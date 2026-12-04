@@ -56,7 +56,9 @@ they are now.
   bookmarks and safety, RES-DEMO-024, `CAMERA_CHOREOGRAPHY.md`; a classic
   pose stays a cut)
 - **The schema is version 1, strictly.** A profile or sequence of another
-  version is refused; there is no migration. (046)
+  version is refused; there is no migration. (046; done: a registry of formats
+  and a migration chain, profile format 2, `--migrate-demo`, RES-DEMO-030,
+  `DEMO_VERSIONING.md`)
 - **Demo G** compares a synthetic Touchstone file through the older
   experiments controller; it does not use the laboratory, and has no
   calibration or independent validation. (047)
@@ -100,7 +102,7 @@ they are now.
 | One timeline for transient, frequency-domain (phase) and modal animation, with the reconstruction of a time-harmonic field stated as such | 7 (039) |
 | An authoring editor for demonstrations; validation before execution | 12 (044): done, RES-DEMO-028, ADR-000311 (the presentation editor extended into the authoring workspace; `DemoValidation`) |
 | Reusable camera sequences, visualization presets, annotation sets, recording profiles, data displays | 13 (045): done, RES-DEMO-029, ADR-000313 (component files used by `use` steps and `set` annotations) |
-| Versioned profiles with migration; demonstration package import | 14 (046) |
+| Versioned profiles with migration; demonstration package import | 14 (046): done, RES-DEMO-030, ADR-000310 (`DEMO_VERSIONING.md`, `DEMO_PACKAGES.md`) |
 | Demonstrations A-H upgraded to the new system; Demo G with calibration and independent validation | 15 (047) |
 | Demonstrations J-N | 17-21 (049-053) |
 | A persistent coverage registry of capabilities against demonstrations and its report | 22 (054) |

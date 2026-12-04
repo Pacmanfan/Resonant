@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "1",
  "id": "demo-t-programmable-physical-computer",
  "name": "T. The Programmable Physical Computer",
  "description": "A material state programs what an acoustic network computes: a band-pass filter through a resonant piston whose suspension is two shunted piezoelectric strips - the task, the network, the encoded input, the excitation, the material programming cell by cell, the transfer, the filter against its digital reference, the output read in time, a change of the strips' shunts that moves the band, and the accuracy, uncertainty, energy and numerical integrity of each material state.",
@@ -10,7 +11,7 @@
  "project": "examples/computing/programmable-cavities.resonant",
  "workspace": "computing",
  "requires": [],
- "data": [],
+ "datasets": [],
  "sequence": "demos/sequences/demo-t-programmable-physical-computer.json",
  "expected": [
   "the material state, constitutive response and suspension stiffness of each strip, open and short-circuited",
