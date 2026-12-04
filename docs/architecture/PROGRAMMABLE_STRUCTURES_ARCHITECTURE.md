@@ -57,7 +57,7 @@ words occur only for kinematic hardening (plasticity) and wave interference.
 | Reconfiguration energy accounting and economics | `accounting` ledgers built in `coupling` | 7 (REQ-CHAT-20261128-139) |
 | Visualization, the Programmable Structures workspace, services, automation and MCP | `coupling`, `services`, `app`, `proto`, `python` | 8 (REQ-CHAT-20261128-140) |
 | Experimental validation, PWS-1, Demo Q | `laboratory`, `coupling`, `demos` | 9 (REQ-CHAT-20261128-141) |
-| Verification, fidelity statements, governance | tests, documentation | 10 (REQ-CHAT-20261128-142) |
+| Verification, fidelity statements, governance | tests (`tests/core/test_programmable_verification.cpp`), the catalog's fidelity classes (`coupling/ProgrammableOperations`), `docs/programmable/PROGRAMMABLE_STRUCTURE_VALIDATION.md` | 10 (REQ-CHAT-20261128-142) |
 
 ## 3. Architecture
 
