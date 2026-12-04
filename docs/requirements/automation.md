@@ -754,3 +754,66 @@ it: only the viewport's camera moves.
   REQ-CHAT-20261128-047); demonstration D orbits its beam.
   (REQ-CHAT-20261128-036, ADR-000305)
 *Verification:* `DemoCamera.*` (`tests/core/test_demo_camera.cpp`); `DemoCameraTest.*` (`tests/app/test_demo_camera.cpp`); `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults` (demonstration D's orbit).
+
+### RES-DEMO-025 — Scientific presentation sequences: the timeline, pacing, transitions and annotations
+
+A demonstration is authored as a scientific presentation, not edited as a
+video (`src/core/demo/PresentationTimeline`, the presentation editor;
+`docs/demos/PRESENTATION_SEQUENCES.md`). Every result shown is still
+calculated by the run.
+- **Timeline.** A sequence is laid out in time in nine lanes: steps, camera
+  movements, simulation events, visualization changes, annotations, graphs
+  (panels shown), numerical callouts, narration and recording markers. Each
+  item has its planned start and length. A wait whose length only the run
+  decides (a calculation, the presenter, a condition) is marked open.
+- **Editor.** Demo Studio's **Timeline...** opens it for the selected
+  demonstration. It offers play, pause, stop, restart, looping, scrubbing,
+  step selection and zoom. It edits a step's duration (a fixed pace), pace,
+  place in the sequence, scene transition, and when each annotation shows.
+  Each edit is checked like a sequence file and refused with the reason. A
+  step never moves before a result it shows, and the project opens first.
+  The edited sequence is saved as a sequence file and played by the engine
+  like any other. During a run the playhead follows the run. Scrubbing back
+  shows an earlier step again, as Back does (`seekStep`): nothing is
+  calculated again.
+- **Pacing** (`pace`):
+  - `auto` (the default): as before.
+  - `fixed`: the step is shown for at least `seconds`.
+  - `presenter`: in an attended run the presenter advances it.
+  - `condition`: the run goes on when `until` holds. `until` uses the checks
+    of `expect`, re-evaluated as calculations, the scene or the document
+    change.
+  - `calculation`: the run goes on when every running calculation has
+    finished.
+
+  The step's time limit bounds every wait, and a condition that never holds
+  fails its step with what it waited for. The order is: the condition or the
+  calculations, then the least time the step is shown (its fixed pace, its
+  transition, its timed annotations, its narration when the narration sets
+  the pace), then the presenter. Automatic advancement and user-triggered
+  pauses (`pause`) work as before.
+- **Transitions.** A step's scene `transition` is a `dissolve` (the picture
+  as it was fades into the step's) or a `fade` (through a colour), over
+  `seconds` with an easing. Only the picture is blended, so no dataset,
+  layer, colour map, visibility or camera is interpolated and the step's own
+  state is exactly what shows at the end. This covers changes of layers,
+  colour maps, geometry, graphs and scenes. Camera transitions are the
+  camera's (RES-DEMO-024). Annotations fade in and out.
+- **Annotations.** Kinds:
+  - callout (numbered), label, arrow, leader line, highlight region (a screen
+    rectangle, or a sphere in the world), an object's bounding box,
+    coordinate marker (with its coordinates);
+  - numerical callout (`value`: a number an earlier step of the run recorded,
+    at a JSON pointer, with its unit and significant digits, never typed in);
+  - physical quantity (its name and unit, with its computed value when it
+    has one), equation, legend (colour swatches and labels).
+
+  Each is placed on the screen (a fraction of the window or of the viewport)
+  or in the world (a coordinate, or a scientific object of the scene). A
+  world annotation is drawn where the camera shows it, frame after frame.
+  It shows from `at` for `seconds` within its step, with `fadeIn` and
+  `fadeOut`. On the frame clock its time is counted in frames. A number
+  that is not there, or an object the scene does not show, fails the step.
+- **Not required.** Sequences without these fields behave as before.
+  (REQ-CHAT-20261128-037, ADR-000306)
+*Verification:* `DemoTimeline.*`, `DemoAnnotations.*`, `DemoPace.*` (`tests/core/test_demo_timeline.cpp`); `PresentationTimelineTest.*` (`tests/app/test_presentation_timeline.cpp`); `DemoWalkthroughTest.*` (narration pacing unchanged).

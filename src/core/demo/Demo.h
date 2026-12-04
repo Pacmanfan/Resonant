@@ -68,11 +68,60 @@ struct StepNotes {
 };
 
 // A callout a step draws over the window while it is shown (RES-DEMO-018): a numbered marker
-// with a label, at a fraction of the window or of the 3D viewport.
+// with a label, at a fraction of the window or of the 3D viewport. The presentation annotations
+// (RES-DEMO-025) add kinds, the world as an anchor (a coordinate or a scientific object, followed
+// as the camera moves), numbers this run computed, and a time within the step with fades.
 struct StepAnnotation {
-    double x = 0.5, y = 0.5;
+    double x = 0.5, y = 0.5;        // window, viewport: a fraction of the anchor's width and height
     std::string text;
-    std::string anchor = "window";  // window | viewport
+    std::string anchor = "window";  // window | viewport | world
+    std::string kind = "callout";   // annotationKinds()
+    std::optional<Vec3> point;      // world: a coordinate (m) ...
+    std::string object;             // ... or a scientific object of the scene (its centre; its bounds for a box)
+    // arrow, leader: what it points at - [x, y] (fractions of the anchor), [x, y, z] (world, m) or an object's name.
+    nlohmann::json to;
+    double width = 0.0, height = 0.0;  // highlight: a rectangle (fractions of its anchor) or, in the world, a sphere of radius `width` (m)
+    // value, quantity: a number this run computed - {step, pointer} into an earlier step's recorded result.
+    nlohmann::json value;
+    std::string unit;               // value, quantity: the number's unit, as stated
+    int digits = 3;                 // value, quantity: significant digits shown
+    std::vector<std::pair<std::string, std::string>> legend;  // legend: [colour (#rrggbb), label]
+    std::string color;              // #rrggbb; empty: the overlay's own
+    double at = 0.0, seconds = 0.0;      // when it shows within its step: from `at`, for `seconds` (0: until the step ends)
+    double fadeIn = 0.0, fadeOut = 0.0;  // seconds
+    bool timed() const { return at > 0.0 || seconds > 0.0 || fadeIn > 0.0 || fadeOut > 0.0; }
+};
+// callout (a numbered marker and its label), label (a text box), arrow, leader (a label with a line
+// to what it names), highlight (a region), box (an object's bounding box), marker (a coordinate,
+// with its coordinates), value (a number this run computed, with its unit), quantity (a physical
+// quantity's name and unit, with its computed value when it has one), equation, legend.
+const std::vector<std::string>& annotationKinds();
+nlohmann::json toJson(const StepAnnotation& a);
+Result<StepAnnotation> annotationFromJson(const nlohmann::json& j);
+
+// When the presentation goes on after a step (RES-DEMO-025). auto (or empty): when its action is
+// done (and its narration, when the narration sets the pace); fixed: the step is shown for at least
+// `seconds`; presenter: the presenter advances it (an unattended run goes on); condition: when
+// `until` holds (the vocabulary of `expect`), checked as the application changes; calculation:
+// when every calculation running has finished. The step's time limit bounds every wait.
+struct StepPace {
+    std::string mode;
+    double seconds = 0.0;
+    nlohmann::json until = nlohmann::json::object();
+    bool empty() const { return mode.empty() || mode == "auto"; }
+};
+const std::vector<std::string>& paceModes();  // auto, fixed, presenter, condition, calculation
+
+// How the picture becomes the step's (RES-DEMO-025): a scene transition over `seconds`. dissolve:
+// the picture as it was fades into the new one; fade: through a colour. Only the picture is
+// blended: no data, layer or setting is interpolated, so what is shown at the end is exactly the
+// step's own state.
+struct StepTransition {
+    std::string kind;              // "" (none), dissolve, fade
+    double seconds = 0.0;
+    std::string easing = "smooth";
+    std::string color = "#000000";  // fade
+    bool empty() const { return kind.empty() || seconds <= 0.0; }
 };
 
 struct DemoStep {
@@ -87,6 +136,8 @@ struct DemoStep {
     StepNotes notesParts;    // ... and in parts: talking points, explanation, key results, warnings, suggested duration
     std::vector<StepSound> sounds;
     std::vector<StepAnnotation> annotations;  // shown during the step (a `capture` step's own are in its params)
+    StepPace pace;                            // when the presentation goes on (RES-DEMO-025)
+    StepTransition transition;                // how the picture becomes the step's (RES-DEMO-025)
     std::string screenshot;  // the screenshot this step illustrates (or captures)
     // What the viewer is told during the step and where it comes from (REQ-CHAT-20261128-011):
     // computed (by this run), idealized (a computed model with stated idealizations), synthetic

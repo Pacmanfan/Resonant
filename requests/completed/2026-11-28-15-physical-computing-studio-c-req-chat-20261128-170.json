@@ -1,0 +1,234 @@
+{
+  "request_id": "REQ-CHAT-20261128-170",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:24-05:00",
+  "created_utc": "2026-11-28T17:44:24+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 15. Physical Computing Studio\n\nCreate a dedicated workspace:\n\n**Physical Computing Studio**\n\nIt must integrate with existing RESONANT navigation and design conventions.\n\nProvide modular panels.\n\n### A. Computational Task Designer\n\nDefine the computational task, input, expected output, operation, and precision requirements.\n\n### B. Physical Architecture Designer\n\nCreate or import a physical network.\n\nReuse existing geometry, material, resonator, metamaterial, and programmable-structure editors.\n\n### C. Material Programming\n\nConfigure local material states, electrode layouts, control fields, and state transitions.\n\n### D. Input Encoding\n\nConfigure excitation signals, amplitude, phase, frequency, spatial distribution, and timing.\n\n### E. Physical Simulation\n\nRun the appropriate existing solvers.\n\nShow the physical process, internal state, and output response.\n\n### F. Readout and Decoding\n\nConfigure virtual or experimental sensors and output decoding.\n\n### G. Digital Reference\n\nRun a conventional numerical reference.\n\n### H. Benchmarking\n\nCompare outputs, accuracy, latency, energy, robustness, and uncertainty.\n\n### I. Configuration Comparison\n\nCompare multiple physical implementations of the same task.\n\n### J. Experimental Validation\n\nSend suitable designs and measurement plans to the Experimental Laboratory.\n\n### K. Provenance\n\nPreserve every input, material configuration, model version, solver setting, calibration profile, and result.\n\n---\n\n# 16. Scientific Visualization\n\nIntegrate with the Universal Scientific Visualization Engine.\n\nProvide synchronized views of:\n\n1. Input information.\n2. Input encoding.\n3. Electrical control field.\n4. Material-state distribution.\n5. Constitutive-property distribution.\n6. Physical network.\n7. Wave propagation.\n8. Interference and resonance.\n9. Output measurements.\n10. Decoded output.\n11. Digital reference.\n12. Error and uncertainty.\n\nSupport:\n\n- Wave propagation through programmable materials.\n- Dynamic material-state visualization.\n- Amplitude and phase fields.\n- Resonant modes.\n- Coupling relationships.\n- Signal routing.\n- Transfer-function magnitude and phase.\n- Configuration transitions.\n- Energy distribution.\n- Measurement locations.\n- Error maps.\n\nAllow an engineer to follow a computational operation from input to physical transformation to output.\n\nAll visualizations must use actual simulation or measurement data.\n\n# 20. Automation and MCP Integration\n\nExpose the physical computing architecture through existing automation infrastructure.\n\nSupport operations to:\n\n- Create a physical computing system.\n- Define computational tasks.\n- Configure input encoding.\n- Build physical networks.\n- Configure material states.\n- Configure electrical control.\n- Run physical simulations.\n- Calculate transfer functions.\n- Decode outputs.\n- Run digital references.\n- Benchmark results.\n- Compare configurations.\n- Perform robustness analysis.\n- Export results.\n- Create Laboratory experiments.\n\nUse existing service conventions, job management, cancellation, and provenance.\n\nDocument stable schemas.\n\nDo not expose operations that silently substitute digital calculations for physical computation.",
+  "file": "requests/inbox/2026-11-28-15-physical-computing-studio-c-req-chat-20261128-170.md",
+  "attachments": [],
+  "context": "Stage 8 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): Physical Computing Studio (programmable), visualization and automation. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "824a844ab193f8f3c2f500927c560b102f1b615dd7ffb9d430352e53afd71dec",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Create",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a dedicated workspace:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It must integrate with existing RESONANT navigation and design conventions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide modular panels."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or import a physical network."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Reuse existing geometry, material, resonator, metamaterial, and programmable-structure editors."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "enumeration",
+        "sentence": "Compare outputs, accuracy, latency, energy, robustness, and uncertainty."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate with the Universal Scientific Visualization Engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide synchronized views of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow an engineer to follow a computational operation from input to physical transformation to output."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "All visualizations must use actual simulation or measurement data."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expose the physical computing architecture through existing automation infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support operations to:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a physical computing system."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Build physical networks."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create Laboratory experiments."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not expose operations that silently substitute digital calculations for physical computation."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 15
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 3
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 21,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000207"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T04:18:55.794332+00:00",
+    "by": "agent-dev-20261203222642-0d44cd",
+    "gates": [
+      {
+        "work": "WORK-000207",
+        "at": "2026-12-04T04:18:50.854925+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e520d5ca41eecd5f5ef882330cdee0d5ecdddd4d61e62577253abb246b439913",
+        "test_runs": [
+          "20261203T230216-2712558",
+          "20261203T231815-2856664"
+        ]
+      }
+    ]
+  }
+}

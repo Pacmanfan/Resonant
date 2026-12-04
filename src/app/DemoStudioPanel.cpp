@@ -1,6 +1,7 @@
 #include "DemoStudioPanel.h"
 
 #include "DemoController.h"
+#include "PresentationEditor.h"
 #include "ui_DemoStudioPanel.h"
 
 #include "demo/Narration.h"
@@ -56,6 +57,7 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
     });
     connect(ui_->runTourButton, &QPushButton::clicked, this, [this] { runTour(ui_->attendedCheck->isChecked(), ui_->presenterCheck->isChecked()); });
     connect(ui_->goToBookmarkButton, &QPushButton::clicked, this, [this] { goToBookmark(ui_->bookmarkCombo->currentData().toString()); });
+    connect(ui_->timelineButton, &QPushButton::clicked, this, [this] { openTimeline(); });
     connect(ui_->saveBookmarkButton, &QPushButton::clicked, this, [this] {
         bool ok = false;
         const QString name = QInputDialog::getText(this, tr("Save Camera View"), tr("Name of the view:"), QLineEdit::Normal, QString(), &ok);
@@ -204,6 +206,19 @@ void DemoStudioPanel::refreshBookmarks()
     const int index = ui_->bookmarkCombo->findData(current);
     if (index >= 0)
         ui_->bookmarkCombo->setCurrentIndex(index);
+}
+
+PresentationEditor* DemoStudioPanel::openTimeline()
+{
+    if (!controller_)
+        return nullptr;
+    if (!editor_)
+        editor_ = new PresentationEditor(*controller_, this);
+    if (!editor_->loadProfile(selectedProfile()))
+        return editor_;
+    editor_->show();
+    editor_->raise();
+    return editor_;
 }
 
 QStringList DemoStudioPanel::bookmarkIds() const

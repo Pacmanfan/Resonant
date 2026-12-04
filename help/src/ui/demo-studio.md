@@ -5,7 +5,7 @@ category: User Interface Reference
 order: 120
 status: available
 summary: Repeatable, narrated demonstrations of Resonant's capabilities walked step by step with the application's own commands, recorded as voiced videos, toured one after the other, with a manifest of every run.
-keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next, camera, orbit, bookmark, fly-through, keyframe]
+keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next, camera, orbit, bookmark, fly-through, keyframe, timeline, pace, transition, annotation]
 related: [py.workflows, ui.help-window, ui.main-window, py.console]
 ---
 
@@ -126,6 +126,26 @@ top, isometric, a close-up of the selection, and the field. Each frames what
 is in the project, so it works in every demonstration. **Go** moves the
 viewport there. **Save View...** keeps the camera as it is under a name of
 your choice; your saved views are offered in every demonstration.
+
+## The presentation timeline
+
+**Timeline...** shows the selected demonstration in time, lane by lane: its
+steps, camera moves, calculations, changes of what is drawn, annotations,
+graphs, numerical callouts, narration and recording markers. A wait that
+only the run can end (a calculation, the presenter, a condition) has a ragged
+end. Click or drag to scrub and select a step; zoom with + and - or
+Ctrl+wheel; **Play**, **Pause**, **Stop**, **Restart** and **Loop** run the
+presentation as edited.
+
+For the selected step you can set how long it is shown, when the
+presentation goes on (by itself, after a fixed time, when the presenter
+presses Next, when a condition holds, or when every calculation has
+finished), its place, a transition (the picture dissolves or fades through
+black; the data are never blended), and when each of its annotations
+appears. **Save Sequence As...** keeps your version. Annotations can be
+labels, arrows, leader lines, highlighted regions, an object's box,
+coordinate markers, numbers the run computed with their units, quantities,
+equations and legends, on the screen or attached to objects in the 3D view.
 
 ## Presenter mode
 

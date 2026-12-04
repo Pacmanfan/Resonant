@@ -98,6 +98,9 @@ void CameraDirector::advance(double playbackSeconds)
         return;
     }
     elapsed_ = std::min(shot_->seconds, elapsed_ + std::max(0.0, playbackSeconds) * timeScale_);
+    // Frames of 1/fps add up to the shot's length only to the last bit: within that, the shot has ended.
+    if (elapsed_ >= shot_->seconds * (1.0 - 1e-12) - 1e-12)
+        elapsed_ = shot_->seconds;
     show(elapsed_);
     if (elapsed_ >= shot_->seconds) {
         timer_.stop();

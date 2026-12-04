@@ -36,6 +36,7 @@
 #include "MechanicsPanel.h"
 #include "AnnotationOverlay.h"
 #include "CameraDirector.h"
+#include "TransitionOverlay.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
 #include "OptimizationController.h"
@@ -307,6 +308,15 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             camera_->stop();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
+        if (wait_ == Wait::Condition) {
+            // The step's action is done; what it waited for did not come within its limit.
+            conditionPoll_.stop();
+            wait_ = Wait::None;
+            pending_.reset();
+            clearWait();
+            completeStep(false, QStringLiteral("waited %1 s (the step's limit) for %2").arg(s.timeoutSeconds).arg(conditionText_), json::object());
+            return;
+        }
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
     connect(&frameTimer_, &QTimer::timeout, this, [this] { captureFrame(); });
@@ -320,6 +330,21 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
     // The camera choreography (RES-DEMO-024): shots played in the viewport, and the user's own bookmarks.
     camera_ = new CameraDirector(window_.viewport(), this);
+    // Presentation sequences (RES-DEMO-025): scene transitions over the window, conditions re-checked as the
+    // application changes, timed annotations on the wall clock.
+    transition_ = new TransitionOverlay(&window_);
+    conditionPoll_.setInterval(200);
+    connect(&conditionPoll_, &QTimer::timeout, this, [this] {
+        if (running_ && wait_ == Wait::Condition && condition_ && condition_())
+            advancePace();
+    });
+    annotationClock_.setInterval(33);
+    connect(&annotationClock_, &QTimer::timeout, this, [this] {
+        if (running_ && index_ >= 0)
+            window_.annotationOverlay().setTime(runSeconds() - stepStartSeconds_);
+        else
+            annotationClock_.stop();
+    });
     userBookmarkFile_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/camera-bookmarks.json");
     loadUserBookmarks();
     // Lines a voice engine has spoken are kept with the user's cached data, never with the project.
@@ -504,6 +529,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             window_.bellPresentation().setFrameLocked(true);
             window_.pendulumPresentation().setFrameLocked(true);
             camera_->setFrameLocked(true);
+            transition_->setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -750,6 +776,7 @@ void DemoController::restoreSafeState()
     window_.bellPresentation().cancel();
     window_.pendulumPresentation().cancel();
     camera_->stop();
+    transition_->stop();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -810,6 +837,10 @@ void DemoController::runStep()
         return;
     }
     const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    // The picture as it was, for the step's scene transition (RES-DEMO-025): taken before anything changes.
+    transition_->stop();
+    transitionBefore_ = step.transition.empty() ? QImage() : window_.grab().toImage();
+    paceStage_ = 0;
     stepStart_ = std::chrono::steady_clock::now();
     stepStartSeconds_ = clockAt(stepStart_);
     stepFirstFrame_ = frameClock_.frames();
@@ -897,12 +928,20 @@ void DemoController::runStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
-    showAnnotations(index_);
+    const QString annotationProblem = showAnnotations(index_);
+    if (!step.transition.empty() && !transitionBefore_.isNull())
+        transition_->start(transitionBefore_, qs(step.transition.kind), step.transition.seconds, easingFromName(step.transition.easing).value_or(Easing::Smooth),
+                           QColor(qs(step.transition.color)));
+    transitionBefore_ = QImage();
     playComputedSounds(run_.steps.back().sounds);
     emit stepStarted(index_);
     publishState();
     if (!missingSound.isEmpty()) {
         finishStep(false, missingSound);
+        return;
+    }
+    if (!annotationProblem.isEmpty()) {
+        finishStep(false, annotationProblem);
         return;
     }
     const json& p = step.params;
@@ -1034,28 +1073,122 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
     // The caption is on show again once the action is done (a calculation writes its own status meanwhile).
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
-    // The narration sets the pace of a narrated step whose action is done (RES-DEMO-013).
-    if (ok && !stopRequested_ && hasNarration(index_)) {
-        if (pacing_ == Pacing::WaitForNext && attended_ && step.action != "pause") {
-            pending_ = Pending{text, std::move(result)};
-            wait_ = Wait::Presenter;
-            emit waitingForPresenter(index_, narration_);
-            publishState();
-            return;  // next() completes it
-        }
-        if (pacing_ == Pacing::FollowNarration) {
-            const double elapsed = runSeconds() - stepStartSeconds_;  // on the run's clock
-            const double remaining = holdSeconds(index_) - elapsed;
-            if (remaining > 0.01) {
-                pending_ = Pending{text, std::move(result)};
-                wait_ = Wait::Narration;
-                startHold(remaining);
-                publishState();
-                return;  // the end of the narration completes it
+    // The step's own pace and the narration's (RES-DEMO-013, RES-DEMO-025) decide when it is complete.
+    if (ok && !stopRequested_) {
+        pending_ = Pending{text, std::move(result)};
+        paceStage_ = 0;
+        advancePace();
+        return;
+    }
+    completeStep(ok, text, std::move(result));
+}
+
+double DemoController::leastSeconds(int index) const
+{
+    // How long a step is shown at least, on the run's clock: its fixed pace, its scene transition and its
+    // annotations shown for a time.
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index)];
+    double least = step.pace.mode == "fixed" ? step.pace.seconds : 0.0;
+    if (!step.transition.empty())
+        least = std::max(least, step.transition.seconds / transition_->timeScale());
+    for (const StepAnnotation& a : step.annotations)
+        if (a.seconds > 0.0)
+            least = std::max(least, a.at + a.seconds);
+    return least;
+}
+
+void DemoController::waitFor(std::function<bool()> holds, const QString& what)
+{
+    // Event-based: checked whenever a calculation or the project changes, and every 200 ms for what has no
+    // event of its own (the console); bounded by what is left of the step's time limit.
+    condition_ = std::move(holds);
+    conditionText_ = what;
+    wait_ = Wait::Condition;
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    const double used = std::chrono::duration<double>(std::chrono::steady_clock::now() - stepStart_).count();
+    timeout_.start(static_cast<int>(std::max(1.0, (step.timeoutSeconds - used) * 1000.0)));
+    const auto check = [this] {
+        if (running_ && wait_ == Wait::Condition && condition_ && condition_())
+            QTimer::singleShot(0, this, [this] {
+                if (running_ && wait_ == Wait::Condition)
+                    advancePace();
+            });
+    };
+    connections_.append(connect(&window_.controller(), &DocumentController::jobChanged, this, [check](const JobInfo&) { check(); }));
+    connections_.append(connect(&window_.controller(), &DocumentController::sceneChanged, this, [check](const resonant::SceneEvent&) { check(); }));
+    connections_.append(connect(&window_.controller(), &DocumentController::documentStateChanged, this, check));
+    connections_.append(connect(&window_.controller(), &DocumentController::projectReplaced, this, check));
+    conditionPoll_.start();
+    publishState();
+}
+
+void DemoController::advancePace()
+{
+    if (!running_ || !pending_ || index_ < 0 || index_ >= stepCount())
+        return;
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    if (wait_ == Wait::Condition) {
+        // What it waited for holds: the wait ends (its connections and its limit with it).
+        for (const auto& c : connections_)
+            disconnect(c);
+        connections_.clear();
+        timeout_.stop();
+        conditionPoll_.stop();
+        condition_ = nullptr;
+        wait_ = Wait::None;
+    }
+    if (paceStage_ == 0) {
+        paceStage_ = 1;
+        if (step.pace.mode == "condition") {
+            const json until = step.pace.until;
+            const auto holds = [this, until] {
+                json ignored;
+                return checkExpect(until, ignored).ok();
+            };
+            if (!holds()) {
+                waitFor(holds, QStringLiteral("the condition %1").arg(qs(until.dump())));
+                return;
+            }
+        } else if (step.pace.mode == "calculation") {
+            // A demonstration never goes on before a calculation it needs has finished.
+            const auto idle = [this] {
+                for (const JobInfo& job : window_.controller().jobs().jobs())
+                    if (!isFinished(job.state))
+                        return false;
+                return true;
+            };
+            if (!idle()) {
+                waitFor(idle, QStringLiteral("every running calculation to finish"));
+                return;
             }
         }
     }
-    completeStep(ok, text, std::move(result));
+    if (paceStage_ == 1) {
+        paceStage_ = 2;
+        double least = leastSeconds(index_);
+        if (hasNarration(index_) && pacing_ == Pacing::FollowNarration)
+            least = std::max(least, holdSeconds(index_));
+        const double remaining = least - (runSeconds() - stepStartSeconds_);  // on the run's clock
+        if (remaining > 0.01) {
+            wait_ = Wait::Narration;
+            startHold(remaining);
+            publishState();
+            return;  // the end of the hold goes on
+        }
+    }
+    if (paceStage_ == 2) {
+        paceStage_ = 3;
+        const bool narrated = hasNarration(index_) && pacing_ == Pacing::WaitForNext && attended_ && step.action != "pause";
+        if (narrated || (step.pace.mode == "presenter" && attended_)) {
+            wait_ = Wait::Presenter;
+            emit waitingForPresenter(index_, narrated ? narration_ : qs(step.description.empty() ? step.id : step.description));
+            publishState();
+            return;  // next() completes it
+        }
+    }
+    Pending p = std::move(*pending_);
+    pending_.reset();
+    completeStep(true, p.text, std::move(p.result));
 }
 
 void DemoController::recordStep(bool ok, const QString& text, json result)
@@ -1112,6 +1245,8 @@ void DemoController::finishRun(const QString& requestedStatus, const QString& re
     replayWait_ = false;
     paused_ = false;
     hideNarration();
+    annotationClock_.stop();
+    transition_->stop();
     window_.annotationOverlay().setCallouts({});
     // Steps never reached are recorded as skipped (a failed run shows where it stopped).
     for (int k = static_cast<int>(run_.steps.size()); k < stepCount(); ++k) {
@@ -1169,6 +1304,7 @@ void DemoController::concludeRun()
     window_.bellPresentation().setFrameLocked(false);
     window_.pendulumPresentation().setFrameLocked(false);
     camera_->setFrameLocked(false);
+    transition_->setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1178,6 +1314,13 @@ void DemoController::concludeRun()
     logInfo("demo", "finished " + run_.sequenceId + ": " + run_.status + (message.isEmpty() ? "" : " - " + message.toStdString()));
     emit runFinished(status, message);
     publishState();
+    if (looping_ && status == QLatin1String("completed") && !tourActive_) {
+        // Looping (RES-DEMO-025): again from the beginning, until Stop or looping is switched off.
+        QTimer::singleShot(0, this, [this] {
+            if (looping_ && !running_)
+                restart();
+        });
+    }
     if (!tourActive_ || tourAt_ < 0 || tourAt_ >= static_cast<int>(tourStops_.size()))
         return;
     // A stop of a tour: recorded, then the next one (a stop that did not complete ends the tour).
@@ -1250,9 +1393,7 @@ void DemoController::endHold()
         replayWait_ = false;
         scheduleStep();
     } else if (pending_) {
-        Pending p = std::move(*pending_);
-        pending_.reset();
-        completeStep(true, p.text, std::move(p.result));
+        advancePace();  // the hold is over: the presenter may still be awaited (RES-DEMO-025)
     }
 }
 
@@ -1360,6 +1501,8 @@ void DemoController::clearWait()
     collect_ = nullptr;
     failureText_ = nullptr;
     pythonRequest_ = 0;
+    conditionPoll_.stop();
+    condition_ = nullptr;
     if (wait_ != Wait::Presenter && wait_ != Wait::Narration && wait_ != Wait::Video)
         wait_ = Wait::None;
 }
@@ -2147,7 +2290,8 @@ void DemoController::frameTick()
     }
     BellPresentationController& bell = window_.bellPresentation();
     PendulumPresentationController& pendulum = window_.pendulumPresentation();
-    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active());
+    const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active())) ||
+                         transition_->active();
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
         return;
@@ -2164,10 +2308,14 @@ void DemoController::frameTick()
         pendulum.advance(frame);
     if (playing && camera_->active())
         camera_->advance(frame);
+    if (transition_->active())
+        transition_->advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
     QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    if (index_ >= 0 && window_.annotationOverlay().timed())
+        window_.annotationOverlay().setTime(frameClock_.now() + frame - stepStartSeconds_);  // the time of the frame taken now
     captureFrame();
     if (limitLeft >= 0 && timeout_.isActive())
         timeout_.start(limitLeft);
@@ -2289,6 +2437,7 @@ int DemoController::estimateFrames() const
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / scale));
         if (s.action == "camera")
             step = std::max(step, clock.framesFor(plannedSeconds(s.params) / camera_->timeScale()));
+        step = std::max(step, clock.framesFor(leastSeconds(k)));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
         frames += step;
@@ -4114,15 +4263,75 @@ void DemoController::playComputedSounds(const json& sounds)
     }
 }
 
-void DemoController::showAnnotations(int index)
+QString DemoController::showAnnotations(int index)
 {
-    // A step's callouts are shown with the step and go when the next step begins.
-    QVector<AnnotationOverlay::Callout> callouts;
-    for (const StepAnnotation& a : sequence_.steps[static_cast<size_t>(index)].annotations)
-        callouts.append({a.x, a.y, qs(a.text), a.anchor == "viewport"});
-    window_.annotationOverlay().setCallouts(callouts);
-    if (!callouts.isEmpty() && window_.narrationOverlay().isVisible())
+    // A step's annotations are shown with the step and go when the next step begins (RES-DEMO-018,
+    // RES-DEMO-025). What each needs is resolved now: a scientific object's place and bounds in the scene,
+    // and a number from the result an earlier step of this run recorded - never typed in.
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index)];
+    std::vector<AnnotationOverlay::Item> items;
+    std::shared_ptr<const CameraScene> scene;
+    const auto objectOf = [&](const std::string& name) -> const CameraSceneObject* {
+        if (!scene)
+            scene = cameraScene();
+        return scene->find(name);
+    };
+    for (const StepAnnotation& a : step.annotations) {
+        AnnotationOverlay::Item item;
+        item.annotation = a;
+        item.text = qs(a.text);
+        if (a.point)
+            item.point = *a.point;
+        if (!a.object.empty()) {
+            const CameraSceneObject* o = objectOf(a.object);
+            if (!o)
+                return QStringLiteral("the annotation names the object '%1', which the scene does not show").arg(qs(a.object));
+            item.point = o->box.center();
+            if (a.kind == "box") {
+                for (int c = 0; c < 8; ++c)
+                    item.corners.push_back(Vec3((c & 1) ? o->box.max.x() : o->box.min.x(), (c & 2) ? o->box.max.y() : o->box.min.y(),
+                                                (c & 4) ? o->box.max.z() : o->box.min.z()));
+                if (item.text.isEmpty())
+                    item.text = qs(o->name.empty() ? o->id : o->name);
+            }
+        }
+        if (a.to.is_string()) {
+            const CameraSceneObject* o = objectOf(a.to.get<std::string>());
+            if (!o)
+                return QStringLiteral("the annotation points at the object '%1', which the scene does not show").arg(qs(a.to.get<std::string>()));
+            item.toPoint = o->box.center();
+        } else if (a.to.is_array() && a.to.size() == 3) {
+            item.toPoint = Vec3(a.to[0].get<double>(), a.to[1].get<double>(), a.to[2].get<double>());
+        }
+        if (!a.value.is_null()) {
+            // The number the run computed, as the step recorded it.
+            const std::string source = a.value["step"].get<std::string>(), pointer = a.value["pointer"].get<std::string>();
+            const StepRun* from = nullptr;
+            for (const StepRun& s : run_.steps)
+                if (s.id == source && s.outcome == StepOutcome::Done)
+                    from = &s;
+            if (!from)
+                return QStringLiteral("the annotation shows a number of the step '%1', which has not completed in this run").arg(qs(source));
+            const json::json_pointer at(pointer);
+            if (!from->result.contains(at) || !from->result[at].is_number())
+                return QStringLiteral("the step '%1' recorded no number at %2").arg(qs(source), qs(pointer));
+            const QString number = QString::number(from->result[at].get<double>(), 'g', a.digits) + QStringLiteral(" ") + qs(a.unit);
+            item.text = a.text.empty() ? number : qs(a.text) + QStringLiteral(" = ") + number;
+        } else if (a.kind == "quantity") {
+            item.text = qs(a.text) + QStringLiteral(" (") + qs(a.unit) + QStringLiteral(")");
+        }
+        items.push_back(std::move(item));
+    }
+    AnnotationOverlay& overlay = window_.annotationOverlay();
+    overlay.setItems(std::move(items));
+    overlay.setTime(0.0);
+    if (overlay.timed() && !frameClocked())
+        annotationClock_.start();
+    else
+        annotationClock_.stop();
+    if (!step.annotations.empty() && window_.narrationOverlay().isVisible())
         window_.narrationOverlay().raise();  // the narration stays readable above them
+    return {};
 }
 
 double DemoController::holdSeconds(int index) const
@@ -4188,21 +4397,41 @@ void DemoController::updateOverlay()
 
 bool DemoController::canGoBack() const
 {
-    if (!running_ || wait_ == Wait::Jobs || wait_ == Wait::Python || wait_ == Wait::Video)
+    if (!running_ || wait_ == Wait::Jobs || wait_ == Wait::Python || wait_ == Wait::Video || wait_ == Wait::Condition)
         return false;
     if (wait_ == Wait::None && !paused_)
         return false;  // a step is about to run
     return previousNarrated(index_) >= 0;
 }
 
+bool DemoController::seekStep(int index)
+{
+    if (!running_ || index < 0 || index >= index_ || wait_ == Wait::Jobs || wait_ == Wait::Python || wait_ == Wait::Video || wait_ == Wait::Condition)
+        return false;
+    if (wait_ == Wait::None && !paused_)
+        return false;  // a step is about to run
+    return goBackTo(index, "seek");
+}
+
+double DemoController::stepElapsedSeconds() const
+{
+    return running_ && index_ >= 0 ? runSeconds() - stepStartSeconds_ : 0.0;
+}
+
 void DemoController::back()
 {
     if (!canGoBack())
         return;
-    const int target = previousNarrated(index_);
+    goBackTo(previousNarrated(index_), "back");
+}
+
+bool DemoController::goBackTo(int target, const char* action)
+{
     const std::string from = index_ >= 0 && index_ < stepCount() ? sequence_.steps[static_cast<size_t>(index_)].id : std::string();
     stopHold();
     voicePlayer_->stop();
+    camera_->stop();
+    transition_->stop();
     if (wait_ != Wait::None) {
         const bool presenter = wait_ == Wait::Presenter;
         wait_ = Wait::None;
@@ -4216,7 +4445,7 @@ void DemoController::back()
             recordStep(true, QString(), json{{"presenter", "went back"}});
     }
     replayUntil_ = std::max(replayUntil_, index_);
-    run_.navigation.push_back({{"action", "back"},
+    run_.navigation.push_back({{"action", action},
                                {"from", from},
                                {"to", sequence_.steps[static_cast<size_t>(target)].id},
                                {"seconds", runSeconds()},
@@ -4225,6 +4454,7 @@ void DemoController::back()
     index_ = target - 1;
     publishState();
     scheduleStep();
+    return true;
 }
 
 void DemoController::replayStep()
@@ -4237,7 +4467,9 @@ void DemoController::replayStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
-    showAnnotations(index_);
+    if (const QString problem = showAnnotations(index_); !problem.isEmpty())
+        logWarning("demo", step.id + " (shown again): " + problem.toStdString());
+    paceStage_ = 0;
     emit stepStarted(index_);
     // What only changes the view is done again; what calculates or changes the project is not.
     const std::string& a = step.action;

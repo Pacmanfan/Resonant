@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
@@ -87,6 +88,238 @@ const std::vector<std::pair<std::string, std::vector<std::string>>>& visualizati
         {"em", {"magnitude", "phase", "instantaneous", "decibels"}}};
     return q;
 }
+
+// --- presentation annotations, pace and transitions (RES-DEMO-025) ---------------------------------
+
+const std::vector<std::string>& annotationKinds()
+{
+    static const std::vector<std::string> kinds = {"callout", "label", "arrow", "leader", "highlight", "box", "marker", "value", "quantity", "equation", "legend"};
+    return kinds;
+}
+
+const std::vector<std::string>& paceModes()
+{
+    static const std::vector<std::string> modes = {"auto", "fixed", "presenter", "condition", "calculation"};
+    return modes;
+}
+
+namespace {
+
+bool isColour(const std::string& c)
+{
+    return c.size() == 7 && c[0] == '#' && std::all_of(c.begin() + 1, c.end(), [](char ch) { return std::isxdigit(static_cast<unsigned char>(ch)) != 0; });
+}
+
+bool isPointJson(const json& v, size_t n)
+{
+    return v.is_array() && v.size() == n && std::all_of(v.begin(), v.end(), [](const json& x) { return x.is_number(); });
+}
+
+const std::set<std::string>& expectKeys()
+{
+    static const std::set<std::string> keys = {"object", "minModes", "minCandidates", "acousticResults", "consoleContains", "patternContains", "undoAvailable", "revisions"};
+    return keys;
+}
+
+// One annotation checked on its own (the steps it reads are checked with the sequence).
+std::string annotationProblem(const StepAnnotation& a)
+{
+    const auto& kinds = annotationKinds();
+    if (std::find(kinds.begin(), kinds.end(), a.kind) == kinds.end())
+        return "unknown annotation kind '" + a.kind + "'";
+    if (a.anchor != "window" && a.anchor != "viewport" && a.anchor != "world")
+        return "an annotation is anchored to the window or to the viewport, or placed in the world";
+    if (a.anchor == "world") {
+        if (a.point.has_value() == !a.object.empty())
+            return "an annotation in the world is at a coordinate (point) or on a scientific object (object), one of them";
+        if (a.kind == "legend" || a.kind == "equation")
+            return "a " + a.kind + " is placed on the screen (window or viewport), not in the world";
+    } else {
+        if (!(a.x >= 0.0 && a.x <= 1.0 && a.y >= 0.0 && a.y <= 1.0))
+            return "an annotation lies inside its anchor (x and y between 0 and 1)";
+        if (a.point || !a.object.empty())
+            return "a point or an object places an annotation in the world (anchor world)";
+    }
+    if (a.kind == "box" && a.object.empty())
+        return "a bounding box is an object's (object, anchor world)";
+    if (a.kind == "callout" && a.text.empty())
+        return "an annotation says what it points at (text)";
+    if ((a.kind == "label" || a.kind == "leader" || a.kind == "equation" || a.kind == "quantity") && a.text.empty())
+        return "a " + a.kind + " says what it shows (text)";
+    if (a.kind == "arrow" || a.kind == "leader") {
+        const bool screen = isPointJson(a.to, 2) && a.to[0].get<double>() >= 0.0 && a.to[0].get<double>() <= 1.0 && a.to[1].get<double>() >= 0.0 &&
+                            a.to[1].get<double>() <= 1.0;
+        if (!screen && !isPointJson(a.to, 3) && !(a.to.is_string() && !a.to.get<std::string>().empty()))
+            return "an " + a.kind + " points at [x, y] (fractions of its anchor), [x, y, z] (m) or an object (to)";
+    } else if (!a.to.is_null()) {
+        return "only an arrow or a leader points at something (to)";
+    }
+    if (a.kind == "highlight") {
+        if (!(a.width > 0.0))
+            return "a highlight has a size (width; and height on the screen)";
+        if (a.anchor != "world" && !(a.height > 0.0 && a.width <= 1.0 && a.height <= 1.0))
+            return "a highlight on the screen is a rectangle of width and height, fractions of its anchor";
+    }
+    if (a.kind == "value" || a.kind == "quantity") {
+        const bool hasValue = !a.value.is_null();
+        if (a.kind == "value" && !hasValue)
+            return "a numerical callout shows a number this run computed: value {step, pointer}";
+        if (hasValue && !(a.value.is_object() && a.value.size() == 2 && a.value.contains("step") && a.value["step"].is_string() &&
+                          a.value.contains("pointer") && a.value["pointer"].is_string() && a.value["pointer"].get<std::string>().rfind("/", 0) == 0))
+            return "a value is {step: an earlier step's id, pointer: a JSON pointer into its result}";
+        if (a.unit.empty())
+            return "a " + a.kind + " states its unit (unit)";
+        if (a.digits < 1 || a.digits > 15)
+            return "a value shows 1 to 15 significant digits";
+    } else if (!a.value.is_null()) {
+        return "only a value or a quantity shows a computed number";
+    }
+    if (a.kind == "legend") {
+        if (a.legend.empty())
+            return "a legend has entries [colour, label]";
+        for (const auto& [colour, label] : a.legend)
+            if (!isColour(colour) || label.empty())
+                return "a legend entry is a colour #rrggbb and a label";
+    }
+    if (!a.color.empty() && !isColour(a.color))
+        return "an annotation's colour is #rrggbb";
+    if (a.at < 0.0 || a.seconds < 0.0 || a.fadeIn < 0.0 || a.fadeOut < 0.0 || a.at > 3600.0 || a.seconds > 3600.0)
+        return "an annotation's time (at, seconds, fadeIn, fadeOut) is from 0 to 3600 s";
+    if (a.seconds > 0.0 && a.fadeIn + a.fadeOut > a.seconds + 1e-12)
+        return "an annotation's fades fit within the time it is shown";
+    return {};
+}
+
+}  // namespace
+
+json toJson(const StepAnnotation& a)
+{
+    json j = {{"text", a.text}, {"anchor", a.anchor}};
+    if (a.anchor != "world") {
+        j["x"] = a.x;
+        j["y"] = a.y;
+    }
+    if (a.kind != "callout")
+        j["kind"] = a.kind;
+    if (a.point)
+        j["point"] = json::array({a.point->x(), a.point->y(), a.point->z()});
+    if (!a.object.empty())
+        j["object"] = a.object;
+    if (!a.to.is_null())
+        j["to"] = a.to;
+    if (a.width > 0.0)
+        j["width"] = a.width;
+    if (a.height > 0.0)
+        j["height"] = a.height;
+    if (!a.value.is_null())
+        j["value"] = a.value;
+    if (!a.unit.empty())
+        j["unit"] = a.unit;
+    if (a.digits != 3)
+        j["digits"] = a.digits;
+    if (!a.legend.empty()) {
+        json entries = json::array();
+        for (const auto& [colour, label] : a.legend)
+            entries.push_back(json::array({colour, label}));
+        j["legend"] = entries;
+    }
+    if (!a.color.empty())
+        j["color"] = a.color;
+    for (const auto& [key, v] : {std::pair<const char*, double>{"at", a.at}, {"seconds", a.seconds}, {"fadeIn", a.fadeIn}, {"fadeOut", a.fadeOut}})
+        if (v > 0.0)
+            j[key] = v;
+    return j;
+}
+
+Result<StepAnnotation> annotationFromJson(const json& j)
+{
+    using R = Result<StepAnnotation>;
+    if (!j.is_object())
+        return R::failure("an annotation is an object");
+    static const std::set<std::string> keys = {"x", "y", "text", "anchor", "kind", "point", "object", "to", "width", "height", "value",
+                                               "unit", "digits", "legend", "color", "at", "seconds", "fadeIn", "fadeOut"};
+    for (const auto& [key, value] : j.items())
+        if (!keys.count(key))
+            return R::failure("unknown annotation field '" + key + "'");
+    try {
+        StepAnnotation a;
+        a.x = j.value("x", 0.5);
+        a.y = j.value("y", 0.5);
+        a.text = j.value("text", std::string());
+        a.anchor = j.value("anchor", std::string("window"));
+        a.kind = j.value("kind", std::string("callout"));
+        if (j.contains("point")) {
+            if (!isPointJson(j["point"], 3))
+                return R::failure("an annotation's point is [x, y, z] (m)");
+            a.point = Vec3(j["point"][0].get<double>(), j["point"][1].get<double>(), j["point"][2].get<double>());
+        }
+        a.object = j.value("object", std::string());
+        if (j.contains("to"))
+            a.to = j["to"];
+        a.width = j.value("width", 0.0);
+        a.height = j.value("height", 0.0);
+        if (j.contains("value"))
+            a.value = j["value"];
+        a.unit = j.value("unit", std::string());
+        a.digits = j.value("digits", 3);
+        const json legend = j.value("legend", json::array());
+        for (const json& e : legend) {
+            if (!(e.is_array() && e.size() == 2 && e[0].is_string() && e[1].is_string()))
+                return R::failure("a legend entry is [colour, label]");
+            a.legend.emplace_back(e[0].get<std::string>(), e[1].get<std::string>());
+        }
+        a.color = j.value("color", std::string());
+        a.at = j.value("at", 0.0);
+        a.seconds = j.value("seconds", 0.0);
+        a.fadeIn = j.value("fadeIn", 0.0);
+        a.fadeOut = j.value("fadeOut", 0.0);
+        if (const std::string problem = annotationProblem(a); !problem.empty())
+            return R::failure(problem);
+        return a;
+    } catch (const std::exception& e) {
+        return R::failure(std::string("annotation: ") + e.what());
+    }
+}
+
+namespace {
+
+std::string paceProblem(const StepPace& p)
+{
+    const auto& modes = paceModes();
+    if (!p.mode.empty() && std::find(modes.begin(), modes.end(), p.mode) == modes.end())
+        return "unknown pace '" + p.mode + "' (auto, fixed, presenter, condition, calculation)";
+    if (p.mode == "fixed" && !(p.seconds > 0.0 && p.seconds <= 3600.0))
+        return "a fixed pace shows the step for 0 to 3600 seconds (seconds)";
+    if (p.mode != "fixed" && p.seconds != 0.0)
+        return "only a fixed pace has seconds";
+    if (p.mode == "condition") {
+        if (!p.until.is_object() || p.until.empty())
+            return "a pace that waits for a condition names it (until: checks of expect)";
+        for (const auto& [key, value] : p.until.items())
+            if (!expectKeys().count(key))
+                return "unknown condition '" + key + "' (" + std::string("object, minModes, minCandidates, acousticResults, consoleContains, patternContains, undoAvailable, revisions") + ")";
+    } else if (!p.until.empty()) {
+        return "only a pace that waits for a condition has until";
+    }
+    return {};
+}
+
+std::string transitionProblem(const StepTransition& t)
+{
+    if (t.kind.empty())
+        return {};
+    if (t.kind != "dissolve" && t.kind != "fade")
+        return "a scene transition is a dissolve or a fade";
+    if (!(t.seconds > 0.0 && t.seconds <= 30.0))
+        return "a scene transition takes 0 to 30 seconds";
+    if (!easingFromName(t.easing))
+        return "a scene transition's easing is linear, ease-in, ease-out, ease-in-out or smooth";
+    if (!isColour(t.color))
+        return "a fade's colour is #rrggbb";
+    return {};
+}
+
+}  // namespace
 
 Status validateCameraParams(const json& p)
 {
@@ -404,13 +637,20 @@ Status DemoSequence::validate() const
                 return Status::failure(id + "/" + s.id + ": sound - " + problem);
         }
         for (const StepAnnotation& a : s.annotations) {
-            if (!(a.x >= 0.0 && a.x <= 1.0 && a.y >= 0.0 && a.y <= 1.0))
-                return Status::failure(id + "/" + s.id + ": an annotation lies inside its anchor (x and y between 0 and 1)");
-            if (a.anchor != "window" && a.anchor != "viewport")
-                return Status::failure(id + "/" + s.id + ": an annotation is anchored to the window or to the viewport");
-            if (a.text.empty())
-                return Status::failure(id + "/" + s.id + ": an annotation says what it points at");
+            if (const std::string problem = annotationProblem(a); !problem.empty())
+                return Status::failure(id + "/" + s.id + ": " + problem);
+            // A number shown is one this run computed before the step: an earlier step's result.
+            if (!a.value.is_null()) {
+                const std::string source = a.value["step"].get<std::string>();
+                const auto self = std::find_if(steps.begin(), steps.end(), [&](const DemoStep& d) { return &d == &s; });
+                if (std::find_if(steps.begin(), self, [&](const DemoStep& d) { return d.id == source; }) == self)
+                    return Status::failure(id + "/" + s.id + ": a value reads the result of an earlier step ('" + source + "' is not one)");
+            }
         }
+        if (const std::string problem = paceProblem(s.pace); !problem.empty())
+            return Status::failure(id + "/" + s.id + ": " + problem);
+        if (const std::string problem = transitionProblem(s.transition); !problem.empty())
+            return Status::failure(id + "/" + s.id + ": " + problem);
         if (s.notesParts.narrationSeconds < 0.0 || s.notesParts.narrationSeconds > 600.0)
             return Status::failure(id + "/" + s.id + ": a suggested narration duration is between 0 and 600 seconds");
         if (s.action == "workspace")
@@ -593,8 +833,39 @@ Result<DemoSequence> sequenceFromJson(const json& j)
                 d.notesParts.narrationSeconds = n.value("narrationSeconds", 0.0);
             } else
                 d.notes = step.value("notes", std::string());
-            for (const json& a : step.value("annotations", json::array()))
-                d.annotations.push_back({a.value("x", 0.5), a.value("y", 0.5), a.value("text", std::string()), a.value("anchor", std::string("window"))});
+            const json annotations = step.value("annotations", json::array());
+            for (const json& a : annotations) {
+                auto annotation = annotationFromJson(a);
+                if (!annotation)
+                    return R::failure(s.id + "/" + d.id + ": " + annotation.message());
+                d.annotations.push_back(annotation.take());
+            }
+            if (step.contains("pace")) {
+                const json& pace = step["pace"];
+                if (pace.is_string())
+                    d.pace.mode = pace.get<std::string>();
+                else if (pace.is_object()) {
+                    for (const auto& [key, value] : pace.items())
+                        if (key != "mode" && key != "seconds" && key != "until")
+                            return R::failure(s.id + "/" + d.id + ": unknown pace field '" + key + "'");
+                    d.pace.mode = pace.value("mode", std::string());
+                    d.pace.seconds = pace.value("seconds", 0.0);
+                    d.pace.until = pace.value("until", json::object());
+                } else
+                    return R::failure(s.id + "/" + d.id + ": a pace is a mode or {mode, seconds, until}");
+            }
+            if (step.contains("transition")) {
+                const json& t = step["transition"];
+                if (!t.is_object())
+                    return R::failure(s.id + "/" + d.id + ": a scene transition is {kind, seconds, easing, color}");
+                for (const auto& [key, value] : t.items())
+                    if (key != "kind" && key != "seconds" && key != "easing" && key != "color")
+                        return R::failure(s.id + "/" + d.id + ": unknown scene transition field '" + key + "'");
+                d.transition.kind = t.value("kind", std::string());
+                d.transition.seconds = t.value("seconds", 0.0);
+                d.transition.easing = t.value("easing", std::string("smooth"));
+                d.transition.color = t.value("color", std::string("#000000"));
+            }
             for (const json& sound : step.value("sounds", json::array()))
                 d.sounds.push_back({sound.value("file", std::string()), sound.value("label", std::string()), sound.value("offset", 0.0),
                                     sound.value("volume", 1.0), sound.value("fadeIn", 0.0), sound.value("fadeOut", 0.0),
@@ -668,9 +939,19 @@ json toJson(const DemoSequence& s)
         if (!d.annotations.empty()) {
             json annotations = json::array();
             for (const StepAnnotation& a : d.annotations)
-                annotations.push_back({{"x", a.x}, {"y", a.y}, {"text", a.text}, {"anchor", a.anchor}});
+                annotations.push_back(toJson(a));
             step["annotations"] = annotations;
         }
+        if (!d.pace.empty()) {
+            json pace = {{"mode", d.pace.mode}};
+            if (d.pace.seconds > 0.0)
+                pace["seconds"] = d.pace.seconds;
+            if (!d.pace.until.empty())
+                pace["until"] = d.pace.until;
+            step["pace"] = pace;
+        }
+        if (!d.transition.empty())
+            step["transition"] = {{"kind", d.transition.kind}, {"seconds", d.transition.seconds}, {"easing", d.transition.easing}, {"color", d.transition.color}};
         if (!d.sounds.empty()) {
             json sounds = json::array();
             for (const StepSound& sound : d.sounds) {

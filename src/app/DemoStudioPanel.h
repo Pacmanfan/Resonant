@@ -11,6 +11,7 @@
 #include <memory>
 
 class DemoController;
+class PresentationEditor;
 namespace Ui {
 class DemoStudioPanel;
 }
@@ -57,6 +58,9 @@ public:
     QStringList bookmarkIds() const;
     bool goToBookmark(const QString& id);
     bool saveBookmark(const QString& name);
+    // The presentation editor (RES-DEMO-025) of the selected demonstration, opened (created once).
+    PresentationEditor* openTimeline();
+    PresentationEditor* presentationEditor() const { return editor_; }
 
 private:
     void showProfile();
@@ -74,5 +78,6 @@ private:
     std::function<bool()> confirm_;
     std::function<void(bool)> presenter_;
     bool profileApplied_ = false;  // the controller has a profile from this panel
+    PresentationEditor* editor_ = nullptr;
     QString recordingText_;        // the recording's line, whole
 };

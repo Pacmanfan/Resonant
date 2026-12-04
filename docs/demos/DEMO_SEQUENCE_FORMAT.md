@@ -62,7 +62,18 @@ focus", "anchor": "viewport"}]`. `x` and `y` are fractions of the anchor
 (`window`, the default, or `viewport`); each callout is a numbered marker with
 its label. They go when the next step begins. (A `capture` step's
 `params.annotations` are drawn into the annotated copy of its screenshot
-instead.)
+instead.) Presentation annotations (RES-DEMO-025, `PRESENTATION_SEQUENCES.md`)
+add a `kind` (label, arrow, leader, highlight, box, marker, value, quantity,
+equation, legend), the `world` anchor (`point` or `object`), `to`, `width`,
+`height`, `value` {`step`, `pointer`} with `unit` and `digits`, `legend`,
+`color`, and the time within the step: `at`, `seconds`, `fadeIn`, `fadeOut`.
+
+**Pace and scene transition** (RES-DEMO-025, `PRESENTATION_SEQUENCES.md`):
+`"pace"` is `auto` (the default), `{"mode": "fixed", "seconds": 5}`,
+`presenter`, `{"mode": "condition", "until": {...checks of expect...}}` or
+`calculation`; `"transition": {"kind": "dissolve" | "fade", "seconds": 1.5,
+"easing": "smooth", "color": "#000000"}` blends the picture (never the data)
+into the step's.
 
 **Notes** are for the presenter. They are a text, or parts:
 `"notes": {"text": "...", "talkingPoints": [...], "explanation": "...",
