@@ -3,6 +3,7 @@
 #include "acoustic_optimization/AcousticOptimization.h"
 #include "coupling/ElectricBellOptimization.h"
 #include "coupling/AdaptiveOptimization.h"
+#include "coupling/ComputingInverseDesign.h"
 #include "coupling/FpcmOptimization.h"
 #include "coupling/FunctionalAdapter.h"
 #include "coupling/HarvesterOptimization.h"
@@ -25,6 +26,7 @@ void registerOptimizationAdapters(optimization::AdapterRegistry& registry)
     registerFpcmOptimization(registry);
     registerProgrammableOptimization(registry);
     registerHarvesterOptimization(registry);
+    registerInverseDesignOptimization(registry);
 }
 
 }  // namespace resonant::coupling
