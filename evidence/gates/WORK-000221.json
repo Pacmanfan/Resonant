@@ -1,0 +1,41 @@
+{
+ "work": "WORK-000221",
+ "runs": [
+  {
+   "at": "2026-12-04T09:45:24.950768+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000221",
+   "request": "2026-11-28-17-reference-application-elect-req-chat-20261128-161.md",
+   "request_id": "REQ-CHAT-20261128-161",
+   "request_fingerprint": "fecded7879ade4c8df4750c0a8ae9dca736781eded3d819ec022c7244bf485a1",
+   "request_code_paths": [
+    "examples/fpcm/epewl-1.resonant",
+    "src/app/FpcmPanel.cpp",
+    "src/app/FpcmPanel.h",
+    "src/app/forms/FpcmPanel.ui",
+    "src/core/coupling/FpcmLens.cpp",
+    "src/core/coupling/FpcmLens.h",
+    "src/core/coupling/FpcmOperations.cpp",
+    "src/core/coupling/FpcmOperations.h",
+    "src/core/services/FpcmServices.cpp",
+    "tests/app/test_fpcm_panel.cpp",
+    "tests/core/test_fpcm_lens.cpp",
+    "tests/core/test_fpcm_studio.cpp"
+   ],
+   "test_runs": [
+    "20261204T042159-687837"
+   ],
+   "evidence": [
+    "VER-000221"
+   ],
+   "head": "b02410dd8c5d8b6ed04e3a546d853748f6a803cc",
+   "agent_id": "agent-dev-20261204032950-359f9e",
+   "fails": [],
+   "warns": [
+    "25 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -1,0 +1,333 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-fpcm-epewl-1",
+  "name": "epewl-1",
+  "createdUtc": "2026-12-04T00:00:00Z",
+  "modifiedUtc": "2026-12-04T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "epewl-plate",
+    "type": "geometry",
+    "name": "Aluminium plate, 1 mm (EPEWL-1)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.2275,
+      0.105,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.455,
+      "depth": 0.21,
+      "height": 0.001
+     }
+    }
+   },
+   {
+    "id": "epewl-patches",
+    "type": "geometry",
+    "name": "14 x 12 shunted PZT-5A patches (the lens)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.14,
+      0.105,
+      0.00075
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.14,
+      "depth": 0.12,
+      "height": 0.0005
+     }
+    }
+   },
+   {
+    "id": "epewl-driven-cell",
+    "type": "geometry",
+    "name": "One voltage-driven cell (the prestress investigation)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.03,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.01,
+      "depth": 0.01,
+      "height": 0.0005
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "fpcm": {
+   "version": 1,
+   "materials": [
+    {
+     "id": "pzt5a-patch",
+     "name": "PZT-5A shunted patches (EPEWL-1)",
+     "material": {
+      "source": "piezoelectric-catalog",
+      "reference": "PZT-5A",
+      "revision": ""
+     },
+     "mechanism": "piezoelectric.shunt-stiffness",
+     "state": [
+      {
+       "key": "shunt",
+       "label": "Shunt (0 short, 1 open, 2 resistance, 3 capacitance)",
+       "unit": "1",
+       "class": "reversible",
+       "description": ""
+      },
+      {
+       "key": "shuntValue",
+       "label": "Shunt resistance or capacitance",
+       "unit": "ohm or F",
+       "class": "reversible",
+       "description": ""
+      }
+     ],
+     "controls": [
+      {
+       "id": "shunt",
+       "kind": "shunt-impedance",
+       "unit": "-",
+       "description": "the circuit across each patch's electrodes"
+      }
+     ],
+     "parameters": {},
+     "transition": {
+      "kind": "instantaneous",
+      "parameters": {},
+      "hysteresisModel": "",
+      "reversible": true,
+      "note": "a switched circuit: quasi-static"
+     },
+     "envelope": [],
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "provenance": "illustrative",
+     "note": "a synthetic example: nothing measured; each cell's electrodes closed by a programmable passive shunt"
+    },
+    {
+     "id": "pzt5a-actuator",
+     "name": "PZT-5A voltage-driven layer (EPEWL-1 investigation)",
+     "material": {
+      "source": "piezoelectric-catalog",
+      "reference": "PZT-5A",
+      "revision": ""
+     },
+     "mechanism": "piezoelectric.induced-strain",
+     "state": [
+      {
+       "key": "electricField",
+       "label": "Electric field across the layer",
+       "unit": "V/m",
+       "class": "reversible",
+       "description": ""
+      }
+     ],
+     "controls": [
+      {
+       "id": "voltage",
+       "kind": "electric-potential",
+       "unit": "V",
+       "description": "the potential difference across the layer"
+      }
+     ],
+     "parameters": {
+      "d31": {
+       "value": -1.71e-10,
+       "unit": "C/N",
+       "provenance": "database",
+       "source": "PZT-5A (the tabulated catalog value)",
+       "uncertainty": 1e-11
+      }
+     },
+     "transition": {
+      "kind": "first-order",
+      "parameters": {
+       "tau": {
+        "value": 0.0001,
+        "unit": "s",
+        "provenance": "illustrative"
+       }
+      },
+      "hysteresisModel": "",
+      "reversible": true,
+      "note": "the drive's output resistance charging the layer"
+     },
+     "envelope": [
+      {
+       "quantity": "electric-potential",
+       "unit": "V",
+       "validatedMin": -100.0,
+       "validatedMax": 150.0,
+       "documentedMin": -150.0,
+       "documentedMax": 250.0,
+       "hardMin": -200.0,
+       "hardMax": 400.0,
+       "source": "illustrative values for the example, not a datasheet"
+      },
+      {
+       "quantity": "electric-field",
+       "unit": "V/m",
+       "validatedMin": null,
+       "validatedMax": 400000.0,
+       "documentedMin": null,
+       "documentedMax": 800000.0,
+       "hardMin": null,
+       "hardMax": 2000000.0,
+       "source": "illustrative values for the example, not a datasheet"
+      },
+      {
+       "quantity": "switching-frequency",
+       "unit": "Hz",
+       "validatedMin": 0.0,
+       "validatedMax": 100.0,
+       "documentedMin": 0.0,
+       "documentedMax": 1000.0,
+       "hardMin": 0.0,
+       "hardMax": 10000.0,
+       "source": "illustrative values for the example, not a datasheet"
+      }
+     ],
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "provenance": "illustrative",
+     "note": "a synthetic example: nothing measured"
+    }
+   ],
+   "channels": [
+    {
+     "id": "bias",
+     "input": "voltage",
+     "minimum": -100.0,
+     "maximum": 150.0,
+     "currentLimit": null,
+     "note": "the driven cell's voltage (the prestress investigation)"
+    }
+   ],
+   "regions": [
+    {
+     "id": "epewl-lens",
+     "name": "EPEWL-1 lens: 14 x 12 shunted patches",
+     "material": "pzt5a-patch",
+     "object": "epewl-patches",
+     "length": 0.14,
+     "width": 0.12,
+     "thickness": 0.0005,
+     "cellsX": 14,
+     "cellsY": 12,
+     "electrodes": []
+    },
+    {
+     "id": "epewl-driven-cell",
+     "name": "One lens cell driven by a voltage",
+     "material": "pzt5a-actuator",
+     "object": "epewl-driven-cell",
+     "length": 0.01,
+     "width": 0.01,
+     "thickness": 0.0005,
+     "cellsX": 1,
+     "cellsY": 1,
+     "electrodes": [
+      {
+       "id": "driven-ground",
+       "region": "epewl-driven-cell",
+       "face": "bottom",
+       "x0": 0.0,
+       "y0": 0.0,
+       "x1": 0.01,
+       "y1": 0.01,
+       "channel": "ground"
+      },
+      {
+       "id": "driven-top",
+       "region": "epewl-driven-cell",
+       "face": "top",
+       "x0": 0.0,
+       "y0": 0.0,
+       "x1": 0.01,
+       "y1": 0.01,
+       "channel": "bias"
+      }
+     ]
+    }
+   ],
+   "history": []
+  }
+ }
+}
