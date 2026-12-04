@@ -109,6 +109,11 @@ double CameraState::nearPlane() const
     return nearClip > 0.0 ? nearClip : std::max(1e-6, distance * 0.01);
 }
 
+bool CameraState::finite() const
+{
+    return target.allFinite() && std::isfinite(distance) && std::isfinite(yaw) && std::isfinite(pitch) && std::isfinite(fov) && std::isfinite(nearClip);
+}
+
 CameraState CameraState::looking(const Vec3& eye, const Vec3& target, double fov, const CameraState& fallback)
 {
     CameraState s = fallback;
@@ -331,6 +336,8 @@ Status CameraBookmark::validate() const
     if (state) {
         if (!subject.empty())
             return Status::failure("the camera bookmark '" + id + "' is either a camera or a view of a subject, not both");
+        if (!state->finite())
+            return Status::failure("the camera bookmark '" + id + "': its camera is not a number");
         return Status::success();
     }
     if (subject.empty())
@@ -1633,8 +1640,21 @@ json CameraSafetyReport::toJson() const
 CameraSafetyReport checkShot(const CameraShot& shot)
 {
     CameraSafetyReport report;
+    const int n = shot.seconds > 0.0 ? std::max(32, static_cast<int>(std::ceil(shot.seconds * 60.0))) : 0;
+    const auto timeOf = [&](int i) { return n > 0 ? shot.seconds * i / n : shot.seconds; };
+    // Whatever the safety, a camera that is not a number (a NaN or an infinity anywhere in it) is
+    // never played: the shot is refused before it moves anything (REQ-CHAT-20261204-001).
+    const auto notANumber = [&](double t) {
+        report.violations.push_back("the camera is not a number " + at(t) + ": the shot cannot be played");
+        report.ok = false;
+    };
     if (shot.safety.mode == SafetyMode::Off) {
         report.corrections.push_back("not checked: the shot's safety is off");
+        for (int i = 0; i <= n; ++i)
+            if (!shot.at(timeOf(i)).finite()) {
+                notANumber(timeOf(i));
+                break;
+            }
         return report;
     }
     static const CameraScene empty;
@@ -1660,15 +1680,21 @@ CameraSafetyReport checkShot(const CameraShot& shot)
                         std::abs(first.fov - shot.initial.fov) > 1e-9))
         violation("start", "the shot starts away from the camera: give it a lead-in (lead, seconds) or ask for a cut (transition cut)");
 
-    const int n = shot.seconds > 0.0 ? std::max(32, static_cast<int>(std::ceil(shot.seconds * 60.0))) : 0;
     report.samples = n + 1;
     CameraState previous;
     double previousT = 0.0;
+    bool havePrevious = false;  // a finite sample before this one
     for (int i = 0; i <= n; ++i) {
-        const double t = n > 0 ? shot.seconds * i / n : shot.seconds;
+        const double t = timeOf(i);
         const CameraState raw = shot.raw(t);
         std::vector<std::string> notes;
         const CameraState s = correct ? holdSafe(raw, scene, safety, &notes) : raw;
+        if (!s.finite()) {
+            // Nothing else can be measured of it (every comparison with a NaN is false).
+            if (seen.insert("v:finite").second)
+                notANumber(t);
+            continue;
+        }
         for (const std::string& note : notes)
             correction(note, t);
         // Extreme zoom (refused in check mode; held in correct mode).
@@ -1700,7 +1726,7 @@ CameraSafetyReport checkShot(const CameraShot& shot)
                                          " of the view");
         }
         // Rates between samples, except across a cut asked for.
-        if (i > 0) {
+        if (havePrevious) {
             const double dt = t - previousT;
             bool acrossCut = false;
             for (const CameraSegment& seg : shot.segments)
@@ -1726,6 +1752,7 @@ CameraSafetyReport checkShot(const CameraShot& shot)
         }
         previous = s;
         previousT = t;
+        havePrevious = true;
     }
     report.ok = report.violations.empty();
     return report;

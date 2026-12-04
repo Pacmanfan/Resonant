@@ -619,7 +619,8 @@ Status DemoController::applyInitialView()
             auto shot = planShot(profile_->camera);
             if (!shot)
                 return Status::failure(shot.message());
-            CameraDirector::apply(shot.value().end(), window_.viewport().camera());
+            if (!CameraDirector::apply(shot.value().end(), window_.viewport().camera()))
+                return Status::failure("the initial view's camera is not a number");
             if (profile_->camera.contains("grid"))
                 window_.viewport().setGridVisible(profile_->camera["grid"].get<bool>());
             if (profile_->camera.contains("axes"))
@@ -2463,8 +2464,12 @@ void DemoController::captureFrame(bool final)
     if (const int callouts = window_.annotationOverlay().isVisible() ? window_.annotationOverlay().calloutCount() : 0; callouts > 0)
         frame["annotations"] = callouts;
     // From where the scene was seen; on the frame clock also the picture's fingerprint and the
-    // simulated time shown, so two recordings can be compared frame by frame (RES-DEMO-019).
-    frame["camera"] = cameraPose();
+    // simulated time shown, so two recordings can be compared frame by frame (RES-DEMO-019). A camera
+    // that is not a number is not recorded: the frame has no pose and the recording says so.
+    if (json pose = cameraPose(); !pose.is_null())
+        frame["camera"] = std::move(pose);
+    else
+        noteRecordingError(QStringLiteral("frame %1: the camera is not a number, so no pose is recorded for it").arg(index));
     if (clocked) {
         const QImage pixels = image.convertToFormat(QImage::Format_RGB32);
         QCryptographicHash hash(QCryptographicHash::Sha256);
@@ -2598,6 +2603,10 @@ void DemoController::frameTick()
 
 json DemoController::cameraPose() const
 {
+    // Null for a camera that is not a number (a NaN or an infinity in any of its numbers): such a
+    // pose is never recorded (REQ-CHAT-20261204-001).
+    if (!CameraDirector::stateOf(window_.viewport().camera()).finite())
+        return nullptr;
     const render::CameraPose pose = render::CameraPose::of(window_.viewport().camera());
     return {{"yaw", pose.yaw * 180.0 / kPi}, {"pitch", pose.pitch * 180.0 / kPi}, {"distance", pose.distance},
             {"target", json::array({pose.target.x(), pose.target.y(), pose.target.z()})}, {"fov", window_.viewport().camera().verticalFov * 180.0 / kPi}};
@@ -2608,7 +2617,7 @@ void DemoController::noteKeyframes(const DemoStep& step)
     // The camera after each step that moved it, the visualization settings a step made, and the
     // files the run read: what a reproduction depends on besides the sequence.
     const json pose = cameraPose();
-    if (keyframes_.empty() || keyframes_.back()["camera"] != pose)
+    if (!pose.is_null() && (keyframes_.empty() || keyframes_.back()["camera"] != pose))
         keyframes_.push_back({{"step", step.id}, {"camera", pose}});
     if (step.action == "visualization" || step.action == "animate") {
         json settings = step.params;
@@ -4754,8 +4763,10 @@ void DemoController::replayStep()
             status = doCamera(step.params);
         else if (const auto end = shotEnds_.find(index_); end != shotEnds_.end()) {
             // A shot shown again: where it ended, at once (Back repeats no movement).
-            CameraDirector::apply(end->second, window_.viewport().camera());
-            window_.viewport().update();
+            if (CameraDirector::apply(end->second, window_.viewport().camera()))
+                window_.viewport().update();
+            else
+                status = Status::failure("the shot's end camera is not a number");
         }
     } else if (a == "visualization")
         status = doVisualization(step.params);
