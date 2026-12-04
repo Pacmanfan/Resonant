@@ -1,0 +1,412 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-m-energy-ledger",
+ "sequenceVersion": "1",
+ "name": "M. The Energy Ledger",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the microwave-heated food layer (a copy in the run folder)",
+   "params": {
+    "path": "examples/accounting/e-microwave-absorption.resonant",
+    "copyToRunDirectory": true
+   },
+   "timeoutSeconds": 60,
+   "narration": "The energy ledger. A layer of food lies in a microwave beam. Where does the beam's energy go, and is every joule accounted for? Everything here is calculated, nothing is measured.",
+   "caption": {
+    "text": "A food layer in a plane microwave wave, and its accounting studies, defined in the example project. Simulation-based: nothing measured.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Accounting panel beside the scene",
+   "params": {
+    "panel": "accounting",
+    "docks": [
+     "accounting",
+     "scene"
+    ]
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "system",
+   "action": "select",
+   "description": "Step 1: the physical system, the food layer",
+   "params": {
+    "object": "ex-acc-food"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "system-view",
+   "action": "camera",
+   "description": "Look at the layer edge-on, along its width",
+   "params": {
+    "preset": "frame-all",
+    "yaw": -90,
+    "pitch": 0,
+    "zoom": 1.4
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "introduce",
+   "action": "show",
+   "description": "Step 1: the system and its studies",
+   "params": {
+    "panel": "accounting",
+    "study": "st-heating"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The system: a food layer a finger thick, seen edge-on. A plane microwave wave arrives from below. The food's permittivity and losses, and the air cooling both faces, are in the project.",
+   "caption": {
+    "text": "The physical system: a layered food slab in a plane wave at normal incidence, cooled by convection on both faces.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "inputs",
+   "action": "run",
+   "description": "Step 2: the heating's ledger over five minutes; the inputs",
+   "params": {
+    "what": "accounting.run",
+    "study": "st-heating",
+    "tab": "flows",
+    "inputs": [
+     "incident plane wave"
+    ],
+    "status": "verified"
+   },
+   "timeoutSeconds": 300,
+   "narration": "First, the inputs. Over five minutes of heating, only one source of energy enters the system: the incident wave, the band on the left of the flow diagram.",
+   "caption": {
+    "text": "The heating's energy ledger over five minutes: the incident wave its only input. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "inputs-shot",
+   "action": "capture",
+   "description": "The inputs",
+   "params": {
+    "name": "demo-m-1-inputs.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "stored-field",
+   "action": "run",
+   "description": "Step 3: the energy the wave stores in its fields, in space",
+   "params": {
+    "what": "accounting.scene",
+    "study": "st-steady",
+    "map": "em-density",
+    "vectors": "none",
+    "tracers": false,
+    "expect": [
+     {
+      "pointer": "/features/densityInsideToBefore",
+      "min": 0.5,
+      "max": 2.0
+     },
+     {
+      "pointer": "/features/densityAfterToBefore",
+      "max": 0.1
+     }
+    ],
+    "frame": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "Stored energy. The colours show the energy the wave holds in its fields: about as much inside the food as in front of it, and very little behind it, where only the transmitted wave remains.",
+   "caption": {
+    "text": "The time-averaged electromagnetic energy density on the plane through the layer, from the exact layered solution. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "stored-heat",
+   "action": "show",
+   "description": "The heat the food stores while it warms",
+   "params": {
+    "panel": "accounting",
+    "tab": "history",
+    "series": "energy:stored"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The food stores energy too, as heat. Over the five minutes the stored heat keeps growing as the food warms.",
+   "caption": {
+    "text": "The heat stored in the food over the five minutes of heating, from the coupled engine's time steps. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "stored-shot",
+   "action": "capture",
+   "description": "Stored energy",
+   "params": {
+    "name": "demo-m-2-stored.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "transfer",
+   "action": "run",
+   "description": "Step 4: the flow of the wave's energy, as vectors and moving tracers",
+   "params": {
+    "what": "accounting.scene",
+    "study": "st-steady",
+    "map": "em-density",
+    "vectors": "poynting",
+    "tracers": true,
+    "expect": [
+     {
+      "pointer": "/features/velocityInsideToBefore",
+      "max": 0.9
+     },
+     {
+      "pointer": "/features/velocityAfterToLight",
+      "min": 0.999999,
+      "max": 1.000001
+     },
+     {
+      "pointer": "/features/transmittedFraction",
+      "max": 0.1
+     }
+    ]
+   },
+   "timeoutSeconds": 120,
+   "narration": "Energy transfer. The arrows are the net flow of the wave's energy. The dots carry it at the speed the energy itself travels: slower inside the food, at the speed of light behind it.",
+   "caption": {
+    "text": "The time-averaged Poynting vector as arrows; tracers moving at the energy's transport velocity, the flux over the energy density. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "flow",
+   "action": "run",
+   "description": "Play the tracers, slowed down",
+   "params": {
+    "what": "accounting.flow",
+    "loopSeconds": 6.0,
+    "minSlowdown": 1000000000.0
+   },
+   "timeoutSeconds": 60,
+   "narration": "Played slowed down billions of times, the energy streams into the food and only a trickle leaves the far side.",
+   "caption": {
+    "text": "Tracers at the energy's transport velocity, played slowed down by the stated factor. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "transfer-shot",
+   "action": "capture",
+   "description": "Energy transfer",
+   "params": {
+    "name": "demo-m-3-transfer.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "conversion",
+   "action": "run",
+   "description": "Step 5: where the wave's energy becomes heat",
+   "params": {
+    "what": "accounting.scene",
+    "study": "st-steady",
+    "map": "converted-density",
+    "vectors": "poynting",
+    "tracers": true
+   },
+   "timeoutSeconds": 120,
+   "narration": "Conversion. The colours now show where, and how strongly, the food turns the wave's energy into heat: dielectric loss, the field working against the food's polar molecules.",
+   "caption": {
+    "text": "The power converted to heat per volume, from the field and the food's loss factor; the same heat source the thermal model receives. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "conversion-shot",
+   "action": "capture",
+   "description": "Conversion",
+   "params": {
+    "name": "demo-m-4-conversion.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "dissipation",
+   "action": "run",
+   "description": "Step 6: the heat, conducted to both faces and lost to the air",
+   "params": {
+    "what": "accounting.scene",
+    "study": "st-steady",
+    "map": "temperature",
+    "vectors": "heat-flux",
+    "tracers": false,
+    "expect": [
+     {
+      "pointer": "/features/heatFluxTowardsIncidentFace",
+      "max": 0.0
+     },
+     {
+      "pointer": "/features/heatFluxTowardsExitFace",
+      "min": 0.0
+     },
+     {
+      "pointer": "/powers/convected",
+      "min": 0.0
+     }
+    ],
+    "frame": "slab"
+   },
+   "timeoutSeconds": 120,
+   "narration": "Dissipation. The absorbed energy is now heat. It flows from the warm middle towards both faces, and leaves the food there by convection to the air.",
+   "caption": {
+    "text": "The steady temperature and the conducted heat flux in the food, from the coupled engine; convection carries the heat away at both faces. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "dissipation-books",
+   "action": "show",
+   "description": "The convection at both faces in the books",
+   "params": {
+    "panel": "accounting",
+    "tab": "breakdown"
+   },
+   "timeoutSeconds": 60,
+   "narration": "In the books, convection at both faces is the heat's way out, and the reflected and transmitted waves are the beam's.",
+   "caption": {
+    "text": "The heating's breakdown: every exchange with its amount and its role. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "dissipation-shot",
+   "action": "capture",
+   "description": "Dissipation",
+   "params": {
+    "name": "demo-m-5-dissipation.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "ledger",
+   "action": "show",
+   "description": "Step 7: the system's energy ledger as a flow diagram",
+   "params": {
+    "panel": "accounting",
+    "tab": "flows"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The ledger. The wave brings energy in; reflection, transmission and convection carry it out; what remains is stored as heat. Every band's width is a calculated amount.",
+   "caption": {
+    "text": "The heating's energy flows, each band as wide as its calculated amount. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "ledger-shot",
+   "action": "capture",
+   "description": "The ledger",
+   "params": {
+    "name": "demo-m-6-ledger.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "compare",
+   "action": "show",
+   "description": "Step 8: input against output and storage over time",
+   "params": {
+    "panel": "accounting",
+    "tab": "history",
+    "series": "energy:balance"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Input against output. At every moment, what has come in equals what has gone out plus what is stored: the two curves lie on top of each other.",
+   "caption": {
+    "text": "The energy that came in, against the energy that went out plus the energy stored, over the five minutes. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "compare-shot",
+   "action": "capture",
+   "description": "Input against output",
+   "params": {
+    "name": "demo-m-7-balance.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "residuals",
+   "action": "show",
+   "description": "Step 9: the conservation checks and their residuals",
+   "params": {
+    "panel": "accounting",
+    "tab": "checks"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The residuals. What the ledger leaves unexplained lies within the numerical errors the solvers state, so nothing is missing and nothing is invented.",
+   "caption": {
+    "text": "The conservation checks: residuals against the solvers' stated numerical errors and the tolerance. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "junctions",
+   "action": "run",
+   "description": "Every junction at the steady state",
+   "params": {
+    "what": "accounting.run",
+    "study": "st-steady",
+    "tab": "junctions",
+    "status": "verified",
+    "junctions": "within"
+   },
+   "timeoutSeconds": 300,
+   "narration": "Every junction is checked on its own: what the wave gives up is what the heat receives, and each part balances its own books, within its stated tolerance.",
+   "caption": {
+    "text": "Each junction of the steady state: what one side gives against what the other receives, with its difference and tolerance. Simulation-based: calculated in this run, nothing measured.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "junctions-shot",
+   "action": "capture",
+   "description": "The junctions",
+   "params": {
+    "name": "demo-m-8-junctions.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "Every joule accounted for.",
+   "params": {
+    "text": "Every joule accounted for."
+   },
+   "timeoutSeconds": 60,
+   "narration": "Every joule is accounted for: in, stored and out, and every join between them, each within its stated tolerance. All of it calculated, none of it measured.",
+   "caption": {
+    "text": "The food layer is an illustrative example with stated material values; every result here is a simulation.",
+    "provenance": "explanatory"
+   }
+  }
+ ]
+}

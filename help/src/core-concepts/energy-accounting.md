@@ -54,6 +54,24 @@ Nothing runs again: the same numbers are classified for the new boundary.
 - **Over time:** stored energy, cumulative input and dissipation, and each
   check's residual over time.
 
+- **Junctions:** every junction of the ledger, with what one side gives
+  against what the other receives. For a coupled system, each part's own
+  balance is listed too. After **Show in space**, the junctions that space
+  resolves are listed as well.
+- **Over time, input against output and stored:** the input against the
+  output plus the stored energy. When the books close, the two curves lie on
+  top of each other.
+
+**Show in space** puts the energy of a layered system in a plane wave in the
+viewport, on the plane through the layer:
+- the energy density;
+- the Poynting vector as arrows;
+- tracers moving at the speed the energy travels (shown slowed down).
+
+The converted power and the temperature with its heat flux are also shown in
+Demonstration M; see
+[Demonstration M: The Energy Ledger](../ui/energy-ledger-demo.md).
+
 **Save record** keeps the accounting in the project, and you can undo it.
 **Export…** writes Markdown, CSV or JSON.
 

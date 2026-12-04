@@ -48,7 +48,7 @@ FEATURES = [
      "resonant_api (FunctionalStructureService.CreateEffectiveMaterial)"),
     ("Multiscale materials and lineage", "concepts.multiscale", ["multiscale/a-crystalline-argon.resonant", "multiscale/c-porous-composite.resonant"], [],
      "resonant_api (MultiscaleService)"),
-    ("Energy, momentum and force accounting", "concepts.accounting", ["accounting/d-coupled-resonators.resonant", "accounting/e-microwave-absorption.resonant"], [],
+    ("Energy, momentum and force accounting", "concepts.accounting", ["accounting/d-coupled-resonators.resonant", "accounting/e-microwave-absorption.resonant"], ["demo-m-energy-ledger"],
      "resonant_api (AccountingService)"),
     ("Functionally architected matter", "concepts.architected-matter", ["matter/b-energy-converter.resonant", "matter/c-thermal-barrier.resonant"], [],
      "resonant_api (MatterService)"),

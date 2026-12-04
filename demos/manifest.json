@@ -141,6 +141,25 @@
    "steps": 29
   },
   {
+   "id": "demo-m-energy-ledger",
+   "name": "M. The Energy Ledger",
+   "status": "available",
+   "project": "examples/accounting/e-microwave-absorption.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the heating's ledger over five minutes with the incident wave its only input",
+    "the electromagnetic energy density in space, much lower behind the food",
+    "the stored heat growing over the heating",
+    "the Poynting vector as arrows and tracers at the energy velocity, slower inside the food, the speed of light behind it",
+    "the converted power density in the food",
+    "the temperature and the heat flux towards both faces",
+    "the flow diagram, input against output plus storage, every check verified and every junction within its tolerance"
+   ],
+   "screenshots": [],
+   "steps": 26
+  },
+  {
    "id": "demo-h-python-automation",
    "name": "H. Python automation",
    "status": "available",

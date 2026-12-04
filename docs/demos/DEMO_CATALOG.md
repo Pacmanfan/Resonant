@@ -21,6 +21,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
 | L. From Experiment to Model (`demo-l-experiment-to-model`) | available | experimental | `examples/laboratory/c-thermal-slab.resonant` | 29 | 5 |
+| M. The Energy Ledger (`demo-m-energy-ledger`) | available | cross-domain | `examples/accounting/e-microwave-absorption.resonant` | 26 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
@@ -111,6 +112,15 @@ The experimental laboratory's workflow in ten steps on a heated polymer sheet: a
 - **Assumptions:** The data files are SYNTHETIC examples generated with the coupled thermal model and noise, not measurements; one-dimensional conduction with convective faces; the material's properties are the only calibrated parameters.
 - **Measured in a run:** nothing is measured; the conductivity recovered from the synthetic calibration run and checked against its generator's value, the validation on the second run, the new material revision, the preserved original record, and the study's report in the run folder with its SHA-256.
 - **Data:** examples/laboratory/data/c-thermal-run1.csv, examples/laboratory/data/c-thermal-run2.csv (SYNTHETIC)
+
+## M. The Energy Ledger
+
+Energy transformations made understandable on a microwave-heated food layer: the system, its only input, the energy stored in the wave's fields and as heat, the wave's energy flowing (the Poynting vector as arrows, tracers at the energy's own speed, slowed down), where the wave becomes heat, the heat conducted to both faces and lost to the air, the ledger as a flow diagram, input against output plus storage over time, and every conservation residual and junction within its tolerance. Every number is computed in the run; each qualitative claim of the narration is checked by its step. Details and limitations: `docs/demos/ENERGY_LEDGER_DEMO.md`.
+
+- **Problem:** Where does a microwave beam's energy go when it heats food, and how do we know every joule is accounted for?
+- **Calculated:** The exact layered wave solution, the coupled heating step by step and at the steady state, the accounting ledger with its checks and junctions, and the energy in space with the local checks of its junctions.
+- **Assumptions:** Illustrative material values, a plane wave at normal incidence, one-way coupling, the non-dispersive energy density; simulation-based, nothing measured.
+- **Measured in a run:** nothing is measured; the heating's ledger and its residual, the energy in space with its local checks, the junctions of the steady state, the playback's slow-down.
 
 ## H. Python automation
 
