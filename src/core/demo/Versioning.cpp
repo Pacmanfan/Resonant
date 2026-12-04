@@ -2,6 +2,7 @@
 // migrations. See docs/demos/DEMO_VERSIONING.md for the procedure when a format changes.
 #include "demo/Versioning.h"
 
+#include "demo/Coverage.h"
 #include "demo/DemoComponents.h"
 #include "demo/Package.h"
 
@@ -119,7 +120,7 @@ std::string describe(std::string_view format)
     static const std::map<std::string, std::string, std::less<>> names = {
         {kProfileFormat, "demonstration profile"},   {kSequenceFormat, "demonstration sequence"}, {kTourFormat, "demonstration tour"},
         {kCameraBookmarksFormat, "camera bookmarks"}, {kPackageFormat, "demonstration package"},   {kRunFormat, "demonstration run manifest"},
-        {kComponentFormat, "demonstration component"}};
+        {kComponentFormat, "demonstration component"}, {kCoverageFormat, "demonstration coverage registry"}};
     const auto it = names.find(format);
     return it == names.end() ? std::string(format) : it->second;
 }
@@ -158,6 +159,11 @@ const std::vector<SchemaInfo>& demonstrationSchemas()
          {{1, "2026-12-04", "REQ-CHAT-20261128-045",
            "a reusable demonstration component: camera sequence, visualization preset, presentation sequence, annotation set, recording "
            "profile or data display, with parameters"}}},
+        {kCoverageFormat,
+         1,
+         1,
+         {{1, "2026-12-04", "REQ-CHAT-20261128-054",
+           "the capabilities, each with its evidence, the demonstrations meant to show it, what prepares one, its help topic and documentation"}}},
     };
     return schemas;
 }

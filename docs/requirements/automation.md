@@ -1116,3 +1116,36 @@ installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
   of the application's own demonstrations; an earlier import is replaced only
   when asked. (REQ-CHAT-20261128-046, ADR-000310)
 *Verification:* `DemoVersioning.*` (`tests/core/test_demo_versioning.cpp`, with the version 1 profile of Demonstration G in `tests/data/demos/`); `DemoPackage.*` (`tests/core/test_demo_package.cpp`); `DemoPackagesTest.*` (`tests/app/test_demo_packages.cpp`); `docs/demos/DEMO_VERSIONING.md`, `docs/demos/DEMO_PACKAGES.md`.
+
+### RES-DEMO-031 — Demonstration coverage: a registry, its assessment and the report
+
+- **Registry.** The application's major capabilities are listed in
+  `demos/coverage.json` (`resonant.demo-coverage`, version 1): each with its
+  domain, whether it was in the earlier documentation coverage report or is
+  new, whether the application supports it (and what is missing when not), its
+  help topic, its documentation, the evidence a demonstration step must hold to
+  show it, the demonstrations meant to show it (a partial one with the part it
+  shows), what prepares a demonstration of it, screenshots and notes. Wrong
+  entries are refused with the reason.
+- **Categories.** Each capability is demonstrated, partially demonstrated,
+  demonstration prepared, not demonstrated or not currently supported, worked
+  out from the demonstrations as they are: a capability is demonstrated only
+  when an available demonstration it lists runs a step matching its evidence.
+  A listed demonstration without such a step does not count and is reported. A
+  screenshot or a panel on screen is never evidence.
+- **Model.** For each capability the report gives the demonstrations with the
+  steps that show it and their status, the demonstrations' scientific
+  objectives, the visualization techniques read from their sequences, the
+  verification status (numerically checked when a verification criterion reads
+  a step that shows it, checked by expected states, or shown and not checked),
+  the help topic and its status, the documentation, and the screenshots with
+  whether each is captured from the application.
+- **Report.** `resonant --demo-coverage <file>` writes
+  `docs/demos/DEMONSTRATION_COVERAGE.md`: the counts, every capability (existing
+  and new), what each demonstration shows, and the capabilities prepared, not
+  demonstrated and not supported. The committed report is the one generated
+  from the repository, and has no problem.
+- **Screenshots.** New genuine screenshots, captured from the running
+  application by the screenshot manifest, illustrate major capabilities that
+  had none, in their help topics. (REQ-CHAT-20261128-054, ADR-000317)
+*Verification:* `DemoCoverage.*` (`tests/core/test_demo_coverage.cpp`); the screenshots by `resonant --capture-screenshots help/screenshots/manifest.json` (evidence) and the help build; `docs/demos/DEMO_COVERAGE_SYSTEM.md`.
