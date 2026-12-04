@@ -78,3 +78,22 @@ The lens is honest about its limits: the patches change the wave's speed by
 only about 4 %, so the focus is gentle (less than twice the baseline's energy)
 and long. Everything is a simulation with illustrative values; nothing is
 measured.
+
+## Measuring a field-responsive material
+
+The **Experimental Laboratory** compares a material's measured response with
+its model: the strain or prestress over the voltage, a shunted layer's stress
+or loss over frequency, and a channel's voltage after a switching step. A
+calibration estimates the material's own constants (such as d31) and, when
+applied, creates a calibrated copy of the material beside the original; the
+copy is called validated only when other, measured data confirm it. Loops,
+drift over many cycles and temperature changes are characterized against the
+model, which has none of them. Without samples, the studio writes synthetic
+files that say so in their header; they test the method, not the material.
+
+## Demo S
+
+**Demo S - A Material That Changes Its Mind** runs through the whole chain on
+`epewl-1.resonant`: a fixed material, the patches and their electrodes, the
+control field, the state of every cell, the stiffness it gives, the wave and
+its energy, a second configuration and the comparison with the baseline.

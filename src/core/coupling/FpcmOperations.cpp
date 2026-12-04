@@ -2,6 +2,7 @@
 
 #include "coupling/DistributedMaterials.h"
 #include "coupling/FpcmElectrostatics.h"
+#include "coupling/FpcmLaboratory.h"
 #include "coupling/FpcmLens.h"
 #include "coupling/FpcmMechanisms.h"
 #include "coupling/FpcmOptimization.h"
@@ -64,7 +65,9 @@ json fpcmCatalog()
                                    "removeElectrode", "segmentElectrodes", "saveState", "removeState"})},
             {"evaluations", json::array({"describe", "mechanism", "respond", "field", "properties", "wave", "compare", "sweep", "simulate",
                                          "inverseDesign", "sensitivity", "transition", "cycle", "uncertainty", "validation", "scene", "export", "lens",
-                                         "lensStudy"})},
+                                         "lensStudy", "synthetic", "characterize"})},
+            {"laboratoryModels", json::array({kFpcmStrainModel, kFpcmShuntModel, kFpcmSwitchingModel})},
+            {"characterizations", json::array({"hysteresis", "cycling", "temperature", "switching"})},
             {"jobs", json::array({"simulate", "sweep", "inverseDesign", "sensitivity", "compare", "wave", "lensStudy"})},
             {"configurations", json::array({"snapshot", "uniform", "cells", "base + areas", "graded", "fromField", "lens"})},
             {"referenceApplications",
@@ -80,8 +83,10 @@ json fpcmCatalog()
                           "(the plate has no geometric stiffness)",
                           "the control field is the static coupled piezoelectric solid; the response follows the solved field one way",
                           "threshold and hysteresis switching laws are refused (no switching model)",
-                          "laboratory experiments for field-responsive materials are the laboratory-integration stage (REQ-CHAT-20261128-162); "
-                          "calibration status is set by the laboratory, never edited here"})}};
+                          "laboratory: three models (induced strain, a shunted layer over frequency, switching) are compared, calibrated and "
+                          "validated by the Experimental Laboratory; hysteresis, cycling and temperature are characterized against the models, "
+                          "which have none of them; the repository holds no physical measurement, so nothing is experimentally validated",
+                          "calibration status is set by the laboratory (a calibrated copy of the material), never edited here"})}};
 }
 
 // --- configurations ----------------------------------------------------------------------------------
@@ -269,6 +274,12 @@ Result<fpcm::Workspace> editFpcm(const fpcm::Workspace& w, const json& edit)
         auto m = fpcm::FieldResponsiveMaterial::fromJson(item);
         if (!m)
             return RW::failure(m.message());
+        // The calibration profile is the laboratory's record (RES-FPCM-028, -039): an edit keeps it as it is.
+        const fpcm::FieldResponsiveMaterial* before = w.material(m.value().id);
+        const json kept = before ? before->calibration.toJson() : fpcm::CalibrationProfile{}.toJson();
+        if (m.value().calibration.toJson() != kept)
+            return RW::failure("the calibration of '" + m.value().id +
+                               "' is set by the laboratory (LaboratoryService.ApplyCalibration makes a calibrated copy), not edited here");
         replaceById(out.materials, m.value());
     } else if (op == "removeMaterial") {
         for (const auto& r : w.regions)
@@ -909,6 +920,22 @@ Result<json> evaluateFpcm(const json& request, const Project* project, JobContex
         if (!study)
             return R::failure(study.message());
         out["result"] = study.value().toJson();
+        return out;
+    }
+    if (op == "synthetic") {
+        // A labelled synthetic measurement file for the laboratory (RES-FPCM-038): nothing is measured.
+        auto f = fpcmSyntheticMeasurement(w, request.value("spec", json::object()));
+        if (!f)
+            return R::failure(f.message());
+        out["result"] = f.value();
+        return out;
+    }
+    if (op == "characterize") {
+        // What the mechanisms do not model, characterized against them (RES-FPCM-038): nothing changes.
+        auto c = characterizeFpcm(w, request);
+        if (!c)
+            return R::failure(c.message());
+        out["result"] = c.value();
         return out;
     }
     if (op == "inverseDesign") {

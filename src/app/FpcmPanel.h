@@ -66,6 +66,13 @@ public:
     int states() const;
     const PlotWidget& plot(const QString& name) const;
     const nlohmann::json& lastResult() const { return last_; }
+    // Demo Studio (REQ-CHAT-20261128-162, Demo S): a request through the service as the panel's own actions
+    // make it (an edit is one undoable step; a scene fills the datasets; a lens study its section), a section
+    // shown, a computed dataset shown in the viewport as a layer.
+    bool runRequest(nlohmann::json request, QString* why = nullptr);
+    QStringList sectionChoices() const;
+    bool showSection(const QString& name);
+    bool showDataset(const QString& id, QString* why = nullptr);
     const nlohmann::json& lastScene() const { return scene_; }
     bool jobRunning() const;
 
@@ -90,6 +97,8 @@ private:
     void segment();
     void solveField();
     void computeScene();
+    void fillDatasets();
+    void showField(const nlohmann::json& field);
     void showInViewport();
     void plotSeries();
     void simulate();

@@ -8,6 +8,7 @@
 #include "AcousticsPanel.h"
 #include "AdaptivePanel.h"
 #include "ProgrammablePanel.h"
+#include "FpcmPanel.h"
 #include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
@@ -125,6 +126,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
         {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
+        {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -1790,6 +1792,17 @@ Status DemoController::doShow(const json& p)
         }
         if (p.contains("play"))
             studio.playField(p["play"].get<bool>());
+    }
+    // The Field-Programmable Materials Studio (REQ-CHAT-20261128-162, Demo S): a section, a computed dataset in the viewport.
+    if (panel == QLatin1String("fpcm")) {
+        FpcmPanel& studio = window_.fpcmPanel();
+        if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
+            return Status::failure("the field-programmable materials studio has no section '" + str(p, "section") + "'");
+        if (p.contains("dataset")) {
+            QString why;
+            if (!studio.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
+        }
     }
     // The Programmable Structures panel (REQ-CHAT-20261128-141): a view by name, computed when shown.
     if (panel == QLatin1String("programmable") && p.contains("view")) {
@@ -3622,6 +3635,28 @@ bool DemoController::beginRun(const json& p, QString& error)
                 views.push_back(view.toStdString());
             return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
                         {"provenance", "computed (a simulation of lumped models; no measurement)"}};
+        };
+    } else if (what == "fpcm.evaluate") {
+        // An evaluation or edit of the Field-Programmable Materials Studio, run within this call (REQ-CHAT-20261128-162, Demo S).
+        FpcmPanel& studio = window_.fpcmPanel();
+        QString why;
+        started = studio.runRequest(p.value("request", json::object()), &why);
+        if (!started)
+            error = QStringLiteral("the field-programmable materials request did not run: ") + why;
+        collect = [this, op = p.value("request", json::object()).value("operation", std::string())] {
+            const FpcmPanel& panel = window_.fpcmPanel();
+            const json& r = panel.lastResult();
+            json out = {{"status", panel.statusText().toStdString()}, {"operation", op}, {"provenance", "computed (a simulation of the stated models; nothing measured)"}};
+            if (op == "scene") {
+                json ids = json::array();
+                for (const auto& item : panel.lastScene().value("items", json::array()))
+                    ids.push_back(item.value("id", std::string()));
+                out["datasets"] = ids;
+            }
+            for (const char* k : {"conclusions", "between", "energy", "channelEnvelope", "fieldEnvelope", "validationStatus", "maxField"})
+                if (r.is_object() && r.contains(k))
+                    out[k] = r[k];
+            return out;
         };
     } else if (what == "programmable.study") {
         // PWS-1's reference study, run by the Programmable Structures panel within this call (REQ-CHAT-20261128-141).

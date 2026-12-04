@@ -1,13 +1,14 @@
 # Field-programmable constitutive materials (RES-FPCM)
 
-**Owner of:** `RES-FPCM-001..036`
+**Owner of:** `RES-FPCM-001..041`
 
 **Requests:** REQ-CHAT-20261128-153 (Prompt 36, the field-programmable constitutive
 materials: the audit, the architecture and the material-state foundation). The
 stages REQ-CHAT-20261128-154..162 extend this requirement file; REQ-CHAT-20261128-160 (stage 8)
 adds the studio, its visualization and its automation (RES-FPCM-027..032); REQ-CHAT-20261128-161
-(stage 9) adds the reference application EPEWL-1 (RES-FPCM-033..036).
-**Decisions:** ADR-000279, ADR-000312 (stage 8; stage 9 adds no architecture). **Architecture:** `docs/architecture/FPCM_ARCHITECTURE.md`.
+(stage 9) adds the reference application EPEWL-1 (RES-FPCM-033..036); REQ-CHAT-20261128-162 (stage 10) the
+laboratory, Demo S, the verification and the completion (RES-FPCM-037..041).
+**Decisions:** ADR-000279, ADR-000312 (stage 8; stage 9 adds no architecture), ADR-000316 (stage 10). **Architecture:** `docs/architecture/FPCM_ARCHITECTURE.md`.
 **Studio and automation:** `docs/fpcm/STUDIO_AND_AUTOMATION.md` (stage 8). **EPEWL-1:** `docs/fpcm/EPEWL_1_REFERENCE_APPLICATION.md` (stage 9).
 
 **Builds on:** `architected_matter.md` (regions, sourced values, property fields,
@@ -520,3 +521,108 @@ against `T t`, `T` against `-d31 E / (s11 + s12)`, the wavenumber change against
 
 **Verification (RES-FPCM-033..036):** `tests/core/test_fpcm_lens.cpp` (`FpcmLens`),
 `tests/app/test_fpcm_panel.cpp` (`FpcmPanelTest.TheLensStudyRunsAsAJob`).
+
+## Stage 10: the laboratory, Demo S, verification and completion (REQ-CHAT-20261128-162, ADR-000316)
+
+The last stage of the second Prompt 36: sections 16 (Experimental Laboratory integration), 18 (Demo
+S), 20 (tests), 21 (documentation) and 23 (completion criteria). Code: `src/core/coupling/FpcmLaboratory.{h,cpp}`,
+the laboratory's hooks (`coupling/LaboratoryModels`, `coupling/LaboratoryStudies`, `laboratory/Laboratory`,
+`services/LaboratoryServices`), the studio's Demo Studio actions. Documents: `docs/fpcm/EXPERIMENTAL_VALIDATION.md`,
+`docs/fpcm/DEMO_S.md`, `docs/fpcm/FIDELITY_AND_LIMITATIONS.md`, `docs/fpcm/API_AND_MCP.md`.
+
+### RES-FPCM-037 — Laboratory models of field-responsive materials
+
+The Experimental Laboratory compares, calibrates and validates field-responsive materials with its
+own records - there is no second laboratory. Three laboratory models predict from the mechanisms and
+the switching law, as functions of the material's own constants:
+
+| Model | Prediction | Axis | Parameters |
+|---|---|---|---|
+| `fpcm.induced-strain` | a cell's free strain S1 (`strain`), thickness strain S3 (`thickness-strain`) or restrained biaxial prestress (`prestress`) | voltage (V) | `material:<id>.d31` (S1, prestress) or `.d33` (S3) |
+| `fpcm.shunt-response` | the stress amplitude at a stated strain amplitude (`stress`) or the loss factor (`loss-factor`) of a shunted layer | frequency (Hz) | `material:<id>.youngsModulus`, `.d31`, `.eps33T` (relative) |
+| `fpcm.switching` | the actual voltage after a commanded step through the first-order law | time (s) | `material:<id>.tau` |
+
+Each states its quantity and axis, so a dataset of another quantity or axis is refused. The
+parameters start from the material's own values (else the referenced catalog's) within half and one
+and a half times them. The stiffness a shunt state determines is never a laboratory parameter: a
+value given for anything but the material's constants, for another material, or for a model whose
+mechanism the material does not have, is refused. A model link of kind `field-responsive-material`
+records the material's definition, so a study against a changed material is reported stale.
+*Verification:* `FpcmLaboratory.TheModelsPredictTheMechanismsClosedForms` (S1 = d31 V / t, S3 = d33 V / t,
+T = -d31 (V / t) / (s11 + s12), Y^E / (1 - k31^2) open, the loss peak k31^2 / (2 sqrt(1 - k31^2)), the
+first-order step).
+
+### RES-FPCM-038 — Measurements, synthetic files and characterization
+
+- **Imports** are the laboratory's (CSV, TSV, JSON, WAV): the original bytes kept read-only under their
+  SHA-256, raw records never changed, processing into new records. A strain or stress sweep over
+  voltage or frequency is a sweep file; a switching record a time series.
+- **Synthetic files** (`fpcmSyntheticMeasurement`, the studio's evaluation `synthetic`): without a
+  material sample or test equipment, a file from a stated "built" material (`truth`), relative noise
+  and seed, for each model and for the characterizations; its header says `provenance: synthetic` and
+  "not a physical measurement", and the laboratory labels every dataset from it synthetic.
+- **Characterization** (`characterizeFpcm`, the evaluation `characterize`) of what the mechanisms do not
+  model, against them, changing nothing:
+  - hysteresis: a strain-voltage loop's least-squares slope against the material's d31 / t, the loop's
+    area relative to its span, the widest separation of its branches; the mechanism is linear (a
+    threshold or hysteresis law is refused), and the finding says whether the loop exceeds 1 % of the span;
+  - repeated cycling: the drift per cycle against the model's none, the cycle count in the envelope;
+  - temperature: the relative temperature coefficient about a reference, the model's error at each
+    temperature (its constants are temperature-independent), each temperature in the envelope;
+  - switching time: the 10-90 % rise and the settling time of a step, the fitted time constant against
+    the first-order law's.
+*Verification:* `FpcmLaboratory.CharacterizationReportsWhatTheMechanismsDoNotModel` (a phase lag phi draws
+a loop of relative area pi sin(phi) / 4 and slope cos(phi); a stated drift and temperature coefficient
+recovered; the rise time tau ln 9).
+
+### RES-FPCM-039 — Calibration into new material revisions; validation on independent data
+
+Applying a kept calibration of an fpcm model (LaboratoryService.ApplyCalibration) creates, for each
+material it estimated, a calibrated copy `<material>-cal-<id>` beside the original - its fitted
+parameters (provenance fitted, the standard error as the uncertainty, the calibration as the source),
+its calibration profile (the calibration, its datasets, the revision it produced) - as one undoable
+change; the original material, its regions and states are not changed. The copy's status is
+`validated` only when the laboratory holds a validation of that calibration that passed ("validated
+within uncertainty") on datasets the calibration did not use and when no dataset of either is
+synthetic; otherwise `calibrated`, with a note that says why (synthetic data verify the method, not the
+material). The laboratory refuses a validation on the calibration's own datasets. The studio does not
+write a calibration profile: `setMaterial` refuses any change to it.
+*Verification:* `FpcmLaboratory.AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData` (d31
+recovered within 1 % from a run of a layer 10 % stronger than stated; validation refused on the same
+run and passed on the other; the copy beside the unchanged original, `calibrated` because synthetic;
+undone).
+
+### RES-FPCM-040 — Demo S, A Material That Changes Its Mind
+
+`demos/sequences/demo-s-material-that-changes-its-mind.json` (28 steps, unattended) on
+`examples/fpcm/epewl-1.resonant`: a fixed-property material (every patch short) and its wave field; the
+field-responsive regions and their mechanism; one cell's electrodes and its solved potential and field
+(the applied electrical control); the lens configuration saved as a commanded state and its state map
+(the internal material state); the shunted modulus map (the constitutive properties); the programmed
+plate's displacement, energy density and scattered field (propagation and the changed energy
+distribution); EPEWL-1's second configuration and quantitative comparison with the baseline; the second
+configuration's state and energy; the driven cell's supplied energy and envelope classes and the
+materials' validation status (energy and operating limits). The Demo Studio drives the studio through
+`run` with `what: fpcm.evaluate` (an evaluation, or an edit as one undoable step) and `show` with
+`panel: fpcm` (`section`, `dataset` shown in the viewport as a layer); the study and the workspace report
+are exported beside the run manifest. Every caption is computed or explanatory; the demonstration says
+it is a numerical simulation.
+*Verification:* `DemoStudio/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_s_material_that_changes_its_mind`.
+
+### RES-FPCM-041 — Verification, documentation and the completion criteria
+
+The tests of section 20 are mapped item by item in `docs/fpcm/FIDELITY_AND_LIMITATIONS.md`; the items
+the earlier stages did not test are added: a plate's resonance converging with the mesh; a slab of
+patches reflecting and transmitting a plane wave without creating energy; the shunts moving a plate's
+resonances by the curvature of each mode (the twisting mode by sqrt of the D66 ratio, every mode within
+the twisting and dilatational ratios); an inverse design reproduced from its seed. Section 21's
+documents and section 23's criteria are stated there with their status - what is implemented,
+simulated, experimentally validated (nothing) and future work. Open, stated: the MCP tool rows
+(RES-FPCM-032), no physical measurement, the CMake build and CTest run by the lead's periodic
+verification rather than by t2 (ADR-000277).
+*Verification:* `FpcmVerification.APlatesResonanceConvergesWithTheMesh`,
+`-ARegionOfPatchesReflectsAndTransmitsAndCreatesNoEnergy`, `-OpeningThePatchesRaisesAPlatesResonancesByTheirKindOfCurvature`,
+`-AnInverseDesignIsReproducibleFromItsSeed`.
+
+**Verification (RES-FPCM-037..041):** `tests/core/test_fpcm_laboratory.cpp` (`FpcmLaboratory`),
+`tests/core/test_fpcm_verification.cpp` (`FpcmVerification`), `tests/app/test_demo_studio.cpp` (Demo S).

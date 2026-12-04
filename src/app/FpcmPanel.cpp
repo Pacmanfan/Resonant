@@ -387,7 +387,11 @@ void FpcmPanel::solveField()
     auto r = evaluate({{"operation", "field"}, {"region", s(ui_->regionCombo->currentText())}, {"voltages", v}});
     if (!r)
         return;
-    const json& f = r.value()["result"];
+    showField(r.value()["result"]);
+}
+
+void FpcmPanel::showField(const json& f)
+{
     QStringList envelope;
     const json channelEnvelope = f.value("channelEnvelope", json::object());
     for (const auto& [ch, cls] : channelEnvelope.items())
@@ -423,6 +427,11 @@ void FpcmPanel::computeScene()
     if (!r)
         return;
     scene_ = r.value()["result"];
+    fillDatasets();
+}
+
+void FpcmPanel::fillDatasets()
+{
     ui_->datasetsTree->clear();
     for (const auto& item : scene_.value("items", json::array())) {
         auto* row = new QTreeWidgetItem(ui_->datasetsTree, {q(item.value("domain", std::string())), q(item.value("title", std::string())),
@@ -471,6 +480,88 @@ void FpcmPanel::plotSeries()
         return;
     }
     status(tr("%1 is not a series: show it in the viewport").arg(item->text(1)));
+}
+
+// --- Demo Studio ----------------------------------------------------------------------------------------
+
+namespace {
+const QStringList& sectionNames()
+{
+    static const QStringList names{QStringLiteral("mechanism"), QStringLiteral("states"),     QStringLiteral("electrodes"),  QStringLiteral("field"),
+                                   QStringLiteral("simulation"), QStringLiteral("design"), QStringLiteral("transition"), QStringLiteral("validation")};
+    return names;
+}
+}  // namespace
+
+QStringList FpcmPanel::sectionChoices() const { return sectionNames(); }
+
+bool FpcmPanel::showSection(const QString& name)
+{
+    const int i = sectionNames().indexOf(name);
+    if (i < 0 || i >= ui_->sections->count())
+        return false;
+    ui_->sections->setCurrentIndex(i);
+    return true;
+}
+
+bool FpcmPanel::runRequest(json request, QString* why)
+{
+    const auto failed = [&] {
+        if (why)
+            *why = statusText();
+        return false;
+    };
+    if (!controller_) {
+        status(tr("No controller"));
+        return failed();
+    }
+    const std::string op = request.value("operation", std::string());
+    const json edits = catalog_.value("edits", json::array());
+    if (std::find(edits.begin(), edits.end(), json(op)) != edits.end())
+        return edit(request, tr("%1: done as one undoable step").arg(q(op))) || failed();
+    if (op == "scene" && !request.contains("values"))
+        request["values"] = true;
+    auto r = evaluate(request);
+    if (!r)
+        return failed();
+    const json& result = r.value()["result"];
+    if (op == "scene") {
+        scene_ = result;
+        fillDatasets();
+    } else if (op == "lensStudy") {
+        showLensStudy(tr("of this step"));
+        return true;
+    } else if (op == "field") {
+        showField(result);
+        return true;
+    } else if (op == "validation") {
+        fillJsonTree(ui_->validationTree, result);
+    } else if (op == "mechanism") {
+        fillJsonTree(ui_->materialTree, result);
+    } else {
+        fillJsonTree(ui_->simulationTree, result);
+    }
+    status(tr("%1 evaluated").arg(q(op)));
+    return true;
+}
+
+bool FpcmPanel::showDataset(const QString& id, QString* why)
+{
+    selectDataset(id);
+    const auto* item = ui_->datasetsTree->currentItem();
+    if (!item || item->data(0, Qt::UserRole).toString() != id) {
+        status(tr("No dataset %1 in the computed scene").arg(id));
+        if (why)
+            *why = statusText();
+        return false;
+    }
+    showInViewport();
+    if (!statusText().contains(QStringLiteral("shown as a layer"))) {
+        if (why)
+            *why = statusText();
+        return false;
+    }
+    return true;
 }
 
 // --- F, G: the coupled chain, the comparison, a sweep as a job ---------------------------------------
