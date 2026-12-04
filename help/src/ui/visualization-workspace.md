@@ -5,7 +5,7 @@ category: User Interface Reference
 order: 75
 status: available
 summary: Layers of visualization techniques over the calculated results - colour maps, contours, volumes, isosurfaces, glyphs, streamlines, particles, tensor glyphs - with colour maps, transfer functions, probes, time, slices, comparison and presets, in one dock.
-keywords: [visualization, layers, colour map, transfer function, volume, isosurface, glyphs, streamlines, probe, timeline, slice, compare, preset, state]
+keywords: [visualization, layers, colour map, transfer function, volume, isosurface, glyphs, streamlines, probe, timeline, slice, compare, preset, state, choreography, spotlight, fade, wipe]
 related: [ui.visualization, ui.viewport, ui.demo-studio, sim.comparison]
 ---
 
@@ -95,6 +95,22 @@ state...** reads one back, so a view can be reproduced in another session: a
 dataset that is another run of the same simulation is shown and the panel says
 so; one that is missing, or comes from another solver, refuses the restore with
 the list. The Demo Studio uses the same states (its `layers` action).
+
+## In a demonstration
+
+A demonstration can change what this workspace shows while it runs. It can:
+
+- fade a layer in or out, or move its opacity, colour range, thresholds,
+  density or levels smoothly to new values;
+- add several layers together as one scene;
+- set one simulation time and check that every view shows that time from
+  the same run, with readings at chosen points;
+- put a spotlight on one field and dim the others, then bring them back;
+- wipe or dissolve from one saved state to another (before and after,
+  uniform and optimized, simulation and measurement), with their names.
+
+Only how the data are shown changes; a colour map or a technique switches,
+it is never blended into colours that belong to neither.
 
 ## Diagnostics
 

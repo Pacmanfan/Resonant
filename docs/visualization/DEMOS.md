@@ -23,6 +23,11 @@ edits - so a demonstration can do everything a user can:
 | `save-state`, `restore-state` | `name` | presentation states: layers, camera, time and probes |
 | `transition` | `name`, `seconds` | the target state's layers at once, the camera along an eased path (the Living Wave Engine's camera paths) |
 | `screenshot` | - | the viewport's frame and the SHA-256 of its pixels: the same state gives the same digest |
+| `animate` | `layer`, `set`, `seconds`, `easing` | a layer's display over time: continuous settings eased, discrete ones switched at the end, never its data (RES-DEMO-026, `docs/demos/VISUALIZATION_CHOREOGRAPHY.md`) |
+| `ensemble` | `layers`, `replace` | several layers checked and added together, or none |
+| `sync` | `time`, `source`, `allShared`, `readouts` | one simulation time for every view, checked: each layer's frame and data source; probes recorded |
+| `spotlight` | `layers`, `dim`, `seconds` (or `off`) | the phenomenon's layers kept, the others dimmed or faded out; switched off, restored |
+| `compare` | `from`, `to`, `mode` (dissolve, wipe, cut), `seconds`, `labels` | from one saved state to another, the pictures blended with their names |
 
 Fields are animated through `time` (series) or by the existing `animate` action (the
 wave experiment); camera movements use the existing `camera` action or `transition`;

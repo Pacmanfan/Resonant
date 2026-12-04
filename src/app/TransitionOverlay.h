@@ -11,6 +11,7 @@
 #include <QColor>
 #include <QElapsedTimer>
 #include <QImage>
+#include <QStringList>
 #include <QTimer>
 #include <QWidget>
 
@@ -19,8 +20,13 @@ class TransitionOverlay : public QWidget {
 public:
     explicit TransitionOverlay(QWidget* host);
 
-    // Starts a transition from `before` (the window's picture as it was): kind dissolve or fade.
-    void start(const QImage& before, const QString& kind, double seconds, resonant::demo::Easing easing, const QColor& colour);
+    // Starts a transition from `before` (the window's picture as it was): kind dissolve, fade or wipe
+    // (the new picture revealed from the left behind a moving edge). `labels`, when given, name the
+    // picture as it was and the new one (a comparison, RES-DEMO-026), each shown over its own picture.
+    void start(const QImage& before, const QString& kind, double seconds, resonant::demo::Easing easing, const QColor& colour,
+               const QStringList& labels = {});
+    // Where a wipe's edge is now, as a fraction of the width (0 at its start).
+    double wipeEdge() const;
     void stop();
     bool active() const { return seconds_ > 0.0; }
     double elapsed() const { return elapsed_; }
@@ -45,6 +51,7 @@ private:
     QImage before_;
     QString kind_;
     QColor colour_;
+    QStringList labels_;
     resonant::demo::Easing easing_ = resonant::demo::Easing::Smooth;
     double seconds_ = 0.0, elapsed_ = 0.0, clockAtLastTick_ = 0.0, timeScale_ = 1.0;
     bool frameLocked_ = false;

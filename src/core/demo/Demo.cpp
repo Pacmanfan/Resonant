@@ -1,6 +1,7 @@
 #include "demo/Demo.h"
 
 #include "demo/Recording.h"
+#include "demo/VisualizationChoreography.h"
 
 #include <algorithm>
 #include <array>
@@ -53,7 +54,8 @@ const std::vector<std::string>& stepActions()
         "pendulum",       // params: op (prepare | show | play | export | close) of the project's Resonant Pendulum (REQ-CHAT-20261128-053):
                           //         calculates it in the background, shows a scene, a run and a time, plays a run's time (or the resonance
                           //         sweep) with a camera move, writes its report into the run folder
-        "layers",         // params: op (import | add | update | remove | visible | move | technique | preset | clear | time | probe |
+        "layers",         // params: op (animate | spotlight | sync | compare | ensemble: RES-DEMO-026, VisualizationChoreography;
+                          //         import | add | update | remove | visible | move | technique | preset | clear | time | probe |
                           //         save-state | restore-state | transition | screenshot) of the visualization workspace (REQ-CHAT-20261128-030)
         "marker",         // params: name, description; records a recording marker (step, time, frame) in the manifest (RES-DEMO-023)
         "wait",           // params: until (idle: every running calculation has finished); event-based, bounded by the time limit
@@ -688,6 +690,10 @@ Status DemoSequence::validate() const
                 return Status::failure(id + "/" + s.id + ": " + st.message());
         if (s.action == "visualization")
             if (Status st = validateVisualizationParams(s.params); !st)
+                return Status::failure(id + "/" + s.id + ": " + st.message());
+        // The visualization choreography's operations (RES-DEMO-026); the workspace's own are checked when they run.
+        if (s.action == "layers" && s.params.is_object() && isChoreography(s.params.value("op", std::string())))
+            if (Status st = validateChoreography(s.params); !st)
                 return Status::failure(id + "/" + s.id + ": " + st.message());
         if (s.action == "marker") {
             const auto markerName = s.params.find("name");
