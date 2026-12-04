@@ -152,6 +152,7 @@ every line of the flow begins).
 | The focusing experiment | RES-META-024 (`StructureFocusing.*`): a graded lens focuses short of the ray focus, a diffraction-limited spot, an empty structure changes nothing | unchanged |
 | The 3D solver with layered materials | RES-LWE-013 (the exact layered-sphere series) | unchanged |
 | The demonstration | `EnergyFocusingDemo.*`, `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`: from a clean state to completion, six numerical criteria met | the tests run the 3D experiment at an eighth of its frequency, where the rods are not resolved; the 2D experiments at full resolution |
+| Through Demo Studio, recorded (REQ-CHAT-20261128-092) | `EnergyFocusingDemo.DemoJThroughDemoStudioRecordsItsStepsCameraResultsComparisonScreenshotsVideoAndManifest`: a recording on the frame clock at 10 frames per second, the segments 25 times faster than presented | all 79 steps done and in the picture in order (98 frames); the five camera steps' poses exact; the five animated segments' cameras on their eased paths at the fraction of the simulated time shown (17 frames between poses); the picture changes at eight transitions; 11 verification values equal to the step results they read; the comparison's ratios and file equal to the focusing runs; 15 distinct captures; the video assembled and checked; the manifest's sequence, profile and project digests, keyframes, settings, solvers, timing and export digests |
 
 ## Limitations
 

@@ -16,8 +16,10 @@
 #include "RenderLayer.h"
 
 #include "foundation/Result.h"
+#include "visualization/Performance.h"
 #include "visualization/VisualizationScene.h"
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -43,6 +45,15 @@ public:
     int builds(const std::string& id) const;
     // The legend notes of a drawn layer (length scales, decimations, refusals) as built.
     std::vector<std::string> notes(const std::string& id) const;
+    // What drawn layers leave out to keep within the budget (streamlines: the lines and points), by
+    // layer id - the notices the diagnostics show (RES-VIS-079, REQ-CHAT-20261203-003).
+    std::map<std::string, std::vector<std::string>> notices() const;
+    // The view's budget (streamline lines and points); a change rebuilds the layers it bounds.
+    void setBudget(const visualization::Budget& budget);
+    const visualization::Budget& budget() const { return budget_; }
+    // Called after the layers were (re)built (problems and notices are then current); on the render
+    // thread, inside the frame: the receiver queues what it does.
+    void setBuiltCallback(std::function<void()> callback) { builtCallback_ = std::move(callback); }
 
     bool initialize(QOpenGLFunctions_4_5_Core& gl, ShaderLibrary& shaders) override;
     void draw(const RenderContext& context) override;
@@ -62,6 +73,8 @@ private:
     std::map<std::string, std::unique_ptr<Built>> built_;
     std::map<std::string, std::string> problems_;
     std::map<std::string, int> builds_;
+    visualization::Budget budget_;
+    std::function<void()> builtCallback_;
 };
 
 }  // namespace resonant::render

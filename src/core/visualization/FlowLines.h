@@ -35,7 +35,7 @@ namespace resonant::visualization {
 
 enum class FlowDirection { Forward, Backward, Both };
 enum class Integrator { RungeKutta4, DormandPrince45 };
-enum class Termination { None, LeftDomain, NoValue, Stagnation, MaximumLength, MaximumSteps, MaximumTime, StepTooSmall };
+enum class Termination { None, LeftDomain, NoValue, Stagnation, MaximumLength, MaximumSteps, MaximumTime, StepTooSmall, PointBudget };
 std::string_view toString(Termination t);
 
 struct FlowOptions {
@@ -46,7 +46,16 @@ struct FlowOptions {
     double maximumLength = 0.0; // m, per direction; 0: ten times the dataset's extent
     int maximumSteps = 20000;   // per direction
     double minimumSpeed = 0.0;  // a line stops where |v| falls below this (stagnation); 0: where it is exactly zero
+    // Streamlines: the whole set's points at most, over every line and both directions (0: no
+    // budget). The seeds share it evenly: a line ends at its share (Termination::PointBudget), and
+    // when the seeds are more than the budget can give lines of kMinimumPointsPerLine, every n-th
+    // seed is traced. The work is then bounded by the budget whatever the field's size, and the set
+    // says what was left out (REQ-CHAT-20261203-003).
+    std::size_t maximumPoints = 0;
 };
+
+// The fewest points a line of a budgeted set is given (else fewer seeds are traced).
+inline constexpr std::size_t kMinimumPointsPerLine = 16;
 
 struct FlowLine {
     Vec3 seed = Vec3::Zero();
@@ -64,12 +73,30 @@ struct FlowLineSet {
     std::string kind;  // "streamline", "pathline", "streakline"
     std::string unit;  // the field's
     std::vector<std::string> notes;
+    // Streamlines under a point budget (FlowOptions::maximumPoints): the seeds given, the seeds
+    // traced (every n-th when the budget is short of them), the lines cut at their share, and the
+    // statement of what was left out (empty when nothing was; it is in the notes too).
+    std::size_t seeds = 0, traced = 0, cut = 0;
+    std::string budgetNotice;
+    bool truncated() const { return traced < seeds || cut > 0; }
+    std::size_t pointCount() const;
 };
 
 // Seeds: the points of a grid; the centroids of the cells of one region of a mesh (or every
 // stride-th of them).
 std::vector<Vec3> seedGrid(const StructuredGrid& grid);
 Result<std::vector<Vec3>> seedRegion(const Geometry& geometry, int region, int stride = 1);
+// Seeds over a whole dataset (a streamline layer's): every stride-th sample along each axis of a
+// grid, every stride-th point of other geometries, with the stride raised until there are at most
+// `maximum` seeds (0: no limit). The seeds are never listed before the stride is known, so a dataset
+// of any size costs only the seeds kept (REQ-CHAT-20261203-003).
+struct Seeding {
+    std::vector<Vec3> seeds;
+    int stride = 1;              // the stride used
+    std::size_t requested = 0;   // the seeds the stride asked for would have given
+    std::string notice;          // non-empty when the stride was raised to keep within the maximum
+};
+Seeding seedsAcross(const Geometry& geometry, int stride, std::size_t maximum);
 
 Result<FlowLineSet> streamlines(const FieldDataset& field, std::size_t frame, const std::vector<Vec3>& seeds, const FlowOptions& options = {});
 // Pathlines from seeds released at time `start` (s), integrated forward to `end`.

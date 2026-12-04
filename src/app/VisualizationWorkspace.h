@@ -75,6 +75,9 @@ public:
     // Why each layer that is not drawn is not drawn (after the last frame).
     std::map<std::string, std::string> problems() const;
     std::vector<std::string> drawnLayers() const;
+    // What each drawn layer leaves out to keep within the view's budget (after the last frame): the
+    // streamlines' lines and points (REQ-CHAT-20261203-003).
+    std::map<std::string, std::vector<std::string>> notices() const;
 
     // The scene's time (the layers that follow it show the frame at or before it).
     void setTime(double seconds);
@@ -116,6 +119,8 @@ public:
 
 signals:
     void changed();
+    // The layers were (re)built for a frame: problems() and notices() are current (queued after the frame).
+    void layersBuilt();
 
 private:
     void push();
