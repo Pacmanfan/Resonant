@@ -231,7 +231,12 @@ setting; `--window-size` replaces the profile's size.
 
 **Checked, not claimed.** After writing the video, `ffprobe` reads its
 streams. The codec, size, rate, duration and sound are compared with what was
-asked for, and the result is in the manifest (`video.validated`). The command
+asked for, the picture's frame count with the plan's (a frame missing or
+repeated) and the sound's length with the picture's (within a frame and 0.1 s:
+in step), and the result is in the manifest (`video.validated`). The frame
+index itself is checked when the frames end: every frame once, numbered without
+a gap, in order and, on the frame clock, at its frame number over the rate
+(`frames.check`; REQ-CHAT-20261128-056, `DEMO_REGRESSION_TESTING.md`). The command
 prints it as `video checked: ...`. A profile is listed as working below only
 where that check passed:
 

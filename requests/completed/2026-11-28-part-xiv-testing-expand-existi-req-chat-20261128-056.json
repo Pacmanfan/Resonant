@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261128-056",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:02-05:00",
+  "created_utc": "2026-11-28T16:36:02+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART XIV \u2014 TESTING\n\nExpand existing Demo Studio tests.\n\nDo not discard or weaken current tests.\n\n## 14.1 Existing demonstrations\n\nRun every existing demonstration from a clean application state.\n\nVerify:\n\n- Initialization.\n- Execution.\n- Step progression.\n- Screenshots.\n- Manifest generation.\n- Stop and restart.\n- Failure handling.\n- Presenter mode.\n\n## 14.2 New demonstrations\n\nTest every new demonstration.\n\nVerify that each required physical calculation actually runs.\n\nVerify that visualization states reference valid data.\n\nVerify that presentation steps do not advance prematurely.\n\n## 14.3 Camera testing\n\nTest:\n\n- Keyframe interpolation.\n- Camera paths.\n- Transitions.\n- Bookmarks.\n- Focus targets.\n- Clipping.\n- Camera restoration.\n\n## 14.4 Recording testing\n\nTest:\n\n- Recording initialization.\n- Frame scheduling.\n- Simulation-time synchronization.\n- Frame capture.\n- Encoding.\n- Audio synchronization.\n- Cancellation.\n- Recovery.\n- Output validation.\n\nInspect exported video files for:\n\n- Correct duration.\n- Correct resolution.\n- Correct frame rate.\n- Valid encoding.\n- Correct synchronization.\n- Missing or duplicated frames.\n- Rendering artifacts.\n\n## 14.5 Reproducibility\n\nRun selected demonstrations twice from identical configurations.\n\nCompare:\n\n- Scientific outputs.\n- Numerical results.\n- Frame timing.\n- Camera positions.\n- Visualization configuration.\n- Export manifests.\n\nDistinguish acceptable rendering variation from actual scientific differences.\n\n## 14.6 Performance\n\nBenchmark:\n\n- Interactive demonstration execution.\n- Unattended execution.\n- High-resolution recording.\n- Multiple visualization layers.\n- Long recordings.\n- Memory usage.\n- Rendering throughput.\n- Encoding throughput.\n\nDocument tested hardware.",
+  "file": "requests/inbox/2026-11-28-part-xiv-testing-expand-existi-req-chat-20261128-056.md",
+  "attachments": [],
+  "context": "Step 24 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Full regression testing. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "db31484c7ca1fa9272b9a75b2e87127d02b1aab15d5996e032c9dc433624b9be",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource symptoms dominate the request body)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "advance",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Verify that presentation steps do not advance prematurely."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "frame rate",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Correct frame rate."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Memory usage",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Memory usage."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "throughput",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Rendering throughput."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "throughput",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Encoding throughput."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 4
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 3
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 2
+      }
+    },
+    "evidence_total": 12,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000235"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T16:04:08.323779+00:00",
+    "by": "agent-dev-20261204070859-e0e9ee",
+    "gates": [
+      {
+        "work": "WORK-000235",
+        "at": "2026-12-04T16:04:04.910581+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "67217f5827d5473eb706d5a027f6064915653173d4e6e9934aab2de0fe3ec719",
+        "test_runs": [
+          "20261204T104204-2793815"
+        ]
+      }
+    ]
+  }
+}
