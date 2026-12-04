@@ -73,6 +73,8 @@ FEATURES = [
     ("Physical computing", "concepts.physical-computing", ["computing/rapn-1.resonant", "computing/programmable-resonator.resonant", "computing/programmable-cavities.resonant"], ["demo-r-computing-with-waves", "demo-t-programmable-physical-computer"], "resonant_api (PhysicalComputingService)"),
     ("Programmable structures", "concepts.programmable-structures", ["programmable/waveguide-router.resonant", "programmable/pws-1.resonant"],
      ["demo-q-matter-that-reconfigures"], "resonant_api (ProgrammableStructureService)"),
+    ("Distributed physical systems", "concepts.distributed-systems", ["distributed/cooperative-focusing.resonant"], [],
+     "resonant_api (DistributedSystemService)"),
 ]
 
 

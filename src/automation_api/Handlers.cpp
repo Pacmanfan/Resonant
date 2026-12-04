@@ -28,6 +28,7 @@
 #include "resonant/v1/computing/physical_computing_service.pb.h"
 #include "resonant/v1/electricbell/electric_bell_service.pb.h"
 #include "resonant/v1/programmable/programmable_service.pb.h"
+#include "resonant/v1/distributed/distributed_service.pb.h"
 #include "resonant/v1/harvester/energy_harvester_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
 #include "resonant/v1/project/project_service.pb.h"
@@ -2935,6 +2936,72 @@ void Dispatcher::registerAutomation()
         "ProgrammableStructureService", "PerformProgrammableTransition", Permission::Modify, true, false,
         [this](const v1::PerformProgrammableTransitionRequest& in, v1::PerformProgrammableTransitionResponse& out, const CallContext& c) -> Failure {
             auto r = session_.services().programmable.transition(c, jsonOf(in.transition()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+
+    // Distributed physical systems (REQ-CHAT-20261128-178, RES-DPS-037). The network operation checks its own
+    // permission per action: reading its status, record and views needs Read, changing the run Modify.
+    const auto distributedChanged = [](v1::ResponseHeader* header, v1::ChangeSummary* changes, const services::Mutation& m) {
+        detail::mutated(header, m);
+        toProto(m.changes, changes);
+    };
+    unary<v1::GetDistributedCatalogRequest, v1::GetDistributedCatalogResponse>(
+        "DistributedSystemService", "GetDistributedCatalog", Permission::Read, false, true,
+        [this](const v1::GetDistributedCatalogRequest&, v1::GetDistributedCatalogResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().distributed.catalog(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::ListDistributedSystemsRequest, v1::ListDistributedSystemsResponse>(
+        "DistributedSystemService", "ListDistributedSystems", Permission::Read, false, true,
+        [this](const v1::ListDistributedSystemsRequest&, v1::ListDistributedSystemsResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().distributed.systems(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_workspace());
+        });
+    unary<v1::EvaluateDistributedRequest, v1::EvaluateDistributedResponse>(
+        "DistributedSystemService", "EvaluateDistributed", Permission::Read, false, true,
+        [this](const v1::EvaluateDistributedRequest& in, v1::EvaluateDistributedResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().distributed.evaluate(c, jsonOf(in.evaluation()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::SetDistributedSystemRequest, v1::SetDistributedSystemResponse>(
+        "DistributedSystemService", "SetDistributedSystem", Permission::Modify, true, false,
+        [this, distributedChanged](const v1::SetDistributedSystemRequest& in, v1::SetDistributedSystemResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().distributed.setSystem(c, jsonOf(in.system()));
+            if (!m)
+                return m.error();
+            distributedChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteDistributedSystemRequest, v1::DeleteDistributedSystemResponse>(
+        "DistributedSystemService", "DeleteDistributedSystem", Permission::Modify, true, false,
+        [this, distributedChanged](const v1::DeleteDistributedSystemRequest& in, v1::DeleteDistributedSystemResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().distributed.deleteSystem(c, in.system_id());
+            if (!m)
+                return m.error();
+            distributedChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::EditDistributedSystemRequest, v1::EditDistributedSystemResponse>(
+        "DistributedSystemService", "EditDistributedSystem", Permission::Modify, true, false,
+        [this, distributedChanged](const v1::EditDistributedSystemRequest& in, v1::EditDistributedSystemResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().distributed.edit(c, jsonOf(in.edit()));
+            if (!m)
+                return m.error();
+            distributedChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::OperateDistributedNetworkRequest, v1::OperateDistributedNetworkResponse>(
+        "DistributedSystemService", "OperateDistributedNetwork", Permission::Read, false, false,
+        [this](const v1::OperateDistributedNetworkRequest& in, v1::OperateDistributedNetworkResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().distributed.operate(c, jsonOf(in.operation()));
             if (!r)
                 return r.error();
             return structOf(r.value(), out.mutable_result());
