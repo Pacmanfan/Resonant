@@ -40,7 +40,12 @@ Metadata keys: `quantity`, `axis quantity` (a sweep's axis), `provenance`
 Units are parsed by `foundation/Dimensions`, and the quantity follows from the
 dimension:
 
-- a quantity stated in the metadata or named by the column wins;
+- a quantity stated in the metadata or named by the column wins when the unit
+  fits it. Every quantity is recognised by its name (`s-parameter`) or its
+  identifier (`ScatteringParameter`), in any letter case, and a ratio is
+  written `<quantity> per <quantity>`. An unknown stated quantity is an error,
+  never replaced silently by the unit's quantity; a stated quantity the unit
+  does not fit is a warning naming what was taken instead;
 - an assumed quantity is reported;
 - ratios such as m/N become a quantity per a quantity (Displacement per Force);
 - W/m² is a heat flux unless the column or metadata names an irradiance.
@@ -57,6 +62,8 @@ Every issue has a severity, a code, a message, and its row and column:
 | Code | |
 |---|---|
 | missing-unit, unknown-unit | a column without a unit, or one that is not a unit of a measured quantity (error) |
+| unknown-quantity | a declared quantity that is not a quantity, with the known names (error) |
+| quantity-mismatch | a declared quantity the column's unit does not fit, with what was taken instead (warning) |
 | malformed-row | the wrong number of fields, or a field that is not a number (error) |
 | missing-value, not-finite | an empty field, NaN or infinity: kept as read (warning) |
 | non-monotonic-time, duplicate-time | the axis does not increase (error) |
