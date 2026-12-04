@@ -439,6 +439,9 @@ int main(int argc, char** argv)
         if (c.moreDifferences > 0)
             std::printf("  ... and %lld more\n", c.moreDifferences);
         std::printf("frames compared: %lld, with identical pictures: %lld\n", c.frames, c.identicalPictures);
+        // What the differences amount to (REQ-CHAT-20261128-056): scientific, presentation or rendering only.
+        std::printf("differences: %lld scientific, %lld presentation, %lld rendering\n%s\n", c.scientificDifferences, c.presentationDifferences,
+                    c.renderingDifferences, c.verdict().c_str());
         return c.reproduced ? 0 : 1;
     }
 

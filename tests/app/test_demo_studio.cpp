@@ -22,6 +22,7 @@
 #include <QDockWidget>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QFileInfo>
 #include <QImage>
 #include <QMenuBar>
 #include <QSignalSpy>
@@ -593,12 +594,57 @@ TEST_P(DemoStudioTest, EveryDemonstrationRunsFromACleanStateWithRealResults)
     const QString id = QString::fromStdString(GetParam());  // SetUp made a clean application for it
     if (id == QLatin1String("demo-h-python-automation") && !window_->startPython())
         GTEST_SKIP() << GetParam() << ": Python is not available";
+    // Step progression (REQ-CHAT-20261128-056): each step begins only after the one before it has
+    // finished, in order, and a step that calculates has recorded what it calculated when it finishes.
+    std::vector<std::pair<char, int>> events;
+    std::vector<std::string> unrecorded;
+    QObject::connect(&demos(), &DemoController::stepStarted, window_.get(), [&](int index) { events.push_back({'s', index}); });
+    QObject::connect(&demos(), &DemoController::stepFinished, window_.get(), [&](int index, bool ok, const QString&) {
+        events.push_back({'f', index});
+        const auto& steps = demos().sequence().steps;
+        if (!ok || index < 0 || index >= static_cast<int>(steps.size()) || stepCalculation(steps[static_cast<size_t>(index)]).empty())
+            return;
+        const StepRun& record = demos().lastRun().steps.back();
+        if (record.id != steps[static_cast<size_t>(index)].id || record.result.empty())
+            unrecorded.push_back(steps[static_cast<size_t>(index)].id);
+    });
     const QString status = runProfile(id);
     EXPECT_EQ(status, QStringLiteral("completed")) << demos().lastRun().message;
     for (const StepRun& s : demos().lastRun().steps)
         EXPECT_EQ(s.outcome, StepOutcome::Done) << s.id << ": " << s.message;
     EXPECT_TRUE(QFile::exists(demos().manifestPath()));
     EXPECT_EQ(demos().lastRun().projectSha256.size(), 64u);
+
+    const DemoSequence& sequence = demos().sequence();
+    ASSERT_EQ(events.size(), 2 * sequence.steps.size());
+    for (size_t k = 0; k < sequence.steps.size(); ++k) {
+        EXPECT_EQ(events[2 * k], std::make_pair('s', static_cast<int>(k))) << "step " << k << " began out of turn";
+        EXPECT_EQ(events[2 * k + 1], std::make_pair('f', static_cast<int>(k))) << sequence.steps[k].id << " did not finish before the next began";
+    }
+    // Every calculation the demonstration needs ran and recorded its result.
+    EXPECT_TRUE(unrecorded.empty()) << "no result recorded by " << unrecorded.front();
+    // The manifest as written: the demonstration, every step with its outcome, the checks passed.
+    QFile file(demos().manifestPath());
+    ASSERT_TRUE(file.open(QIODevice::ReadOnly));
+    const nlohmann::json manifest = nlohmann::json::parse(file.readAll().toStdString(), nullptr, false);
+    ASSERT_TRUE(manifest.is_object());
+    EXPECT_EQ(manifest.value("format", std::string()), kRunFormat);
+    EXPECT_EQ(manifest.value("profile", std::string()), GetParam());
+    EXPECT_EQ(manifest.value("status", std::string()), "completed");
+    ASSERT_EQ(manifest["steps"].size(), sequence.steps.size());
+    for (size_t k = 0; k < sequence.steps.size(); ++k)
+        EXPECT_EQ(manifest["steps"][k].value("id", std::string()), sequence.steps[k].id);
+    for (const auto& v : manifest.value("verification", nlohmann::json::array()))
+        EXPECT_TRUE(v.value("passed", false)) << v.dump();
+    // Screenshots: each capture step's image is in the run folder, at the size the manifest records.
+    const QString folder = QFileInfo(demos().manifestPath()).absolutePath();
+    for (const StepRun& s : demos().lastRun().steps)
+        if (s.action == "capture" && s.result.contains("file")) {
+            const QImage shot(folder + QLatin1Char('/') + QString::fromStdString(s.result["file"].get<std::string>()));
+            ASSERT_FALSE(shot.isNull()) << s.id;
+            EXPECT_EQ(shot.width(), s.result.value("width", 0)) << s.id;
+            EXPECT_EQ(shot.height(), s.result.value("height", 0)) << s.id;
+        }
 }
 
 INSTANTIATE_TEST_SUITE_P(, DemoStudioTest, ::testing::ValuesIn(bundledDemonstrations()),
