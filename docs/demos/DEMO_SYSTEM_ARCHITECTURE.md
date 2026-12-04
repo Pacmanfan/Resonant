@@ -1,12 +1,14 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..026, RES-DEMO-028. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000311.
+**Requirements:** RES-DEMO-001..026, RES-DEMO-028..029. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305, ADR-000306, ADR-000308, ADR-000311, ADR-000313.
 **Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
 demos/tours/               tours: several demonstrations in sequence
 demos/cameras/             camera bookmarks every demonstration can use (RES-DEMO-024)
+demos/components/          reusable components: camera sequences, visualization presets, presentation
+                           sequences, annotation sets, recording profiles, data displays (RES-DEMO-029)
 src/core/demo/Demo         formats: profile (with its definition and numerical verification
                            criteria), sequence, run manifest; validation; library; SHA-256
 src/core/demo/RunState     the run's states and their transitions, run modes, step operations,
@@ -26,7 +28,9 @@ src/core/demo/DemoAuthoring  the authoring workspace's checked edits: steps from
                            notes, camera keys, visualization states, the profile (DEMONSTRATION_AUTHORING.md)
 src/core/demo/DemoValidation  a demonstration checked before a run against what the installation
                            provides: engines, datasets, geometry, visualization, dependencies,
-                           camera, recording, output
+                           camera, recording, output, components
+src/core/demo/DemoComponents  reusable components: the format, parameters, `use` steps and `set` annotations
+                           expanded, the timeline of uses, components from steps (REUSABLE_COMPONENTS.md)
 src/app/DemoController     the engine: runs steps with the application's commands, waits for events;
                            narration pacing, Back, clips, video assembly, tours
 src/app/CameraDirector     plays a camera shot in the viewport, on the wall clock or frame by frame

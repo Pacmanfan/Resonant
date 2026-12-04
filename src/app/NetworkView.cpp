@@ -67,8 +67,42 @@ void NetworkView::setSystem(const json& system, const json& view)
         for (const auto& id : view.value("channels", json::array()))
             shownChannels_.insert(QString::fromStdString(id.get<std::string>()));
     }
+    select();
     fit();
     update();
+}
+
+void NetworkView::select()
+{
+    auto shown = [&](const QString& id) { return !filtered_ || shownNodes_.contains(id); };
+    visible_.clear();
+    couplings_.clear();
+    links_.clear();
+    QSet<QString> present;
+    for (const auto& n : nodes_) {
+        present.insert(n.id);
+        if (shown(n.id))
+            visible_ << n.id;
+    }
+    for (const auto& c : system_.value("couplings", json::array())) {
+        const QString id = QString::fromStdString(c.value("identity", json::object()).value("id", std::string()));
+        const QString a = QString::fromStdString(c.value("from", json::object()).value("node", std::string()));
+        const QString b = QString::fromStdString(c.value("to", json::object()).value("node", std::string()));
+        if ((filtered_ && !shownCouplings_.contains(id)) || !present.contains(a) || !present.contains(b))
+            continue;
+        couplings_.append({a, b});
+    }
+    for (const auto& c : system_.value("channels", json::array())) {
+        const QString id = QString::fromStdString(c.value("identity", json::object()).value("id", std::string()));
+        if (filtered_ && !shownChannels_.contains(id))
+            continue;
+        const QString from = QString::fromStdString(c.value("from", std::string()));
+        for (const auto& t : c.value("to", json::array())) {
+            const QString to = QString::fromStdString(t.get<std::string>());
+            if (present.contains(from) && present.contains(to) && shown(from) && shown(to))
+                links_.append({from, to});
+        }
+    }
 }
 
 void NetworkView::setModes(const QMap<QString, QString>& modes)
@@ -137,56 +171,35 @@ void NetworkView::paintEvent(QPaintEvent*)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
     p.fillRect(rect(), palette().base());
-    auto shown = [&](const QString& id) { return !filtered_ || shownNodes_.contains(id); };
     QMap<QString, QPointF> at;
     for (const auto& n : nodes_)
         at[n.id] = toScreen(n.x, n.y);
     // Physical couplings: solid.
-    drawnCouplings_ = 0;
     p.setPen(QPen(QColor(60, 90, 160), 2.0, Qt::SolidLine));
-    for (const auto& c : system_.value("couplings", json::array())) {
-        const QString id = QString::fromStdString(c.value("identity", json::object()).value("id", std::string()));
-        const QString a = QString::fromStdString(c.value("from", json::object()).value("node", std::string()));
-        const QString b = QString::fromStdString(c.value("to", json::object()).value("node", std::string()));
-        if ((filtered_ && !shownCouplings_.contains(id)) || !at.contains(a) || !at.contains(b))
-            continue;
+    for (const auto& [a, b] : couplings_)
         p.drawLine(at[a], at[b]);
-        ++drawnCouplings_;
-    }
     // Information channels: dashed arrows, offset to the side so they never lie on a coupling.
-    drawnChannels_ = 0;
     QPen dashed(QColor(220, 120, 20), 1.4, Qt::DashLine);
     p.setPen(dashed);
-    for (const auto& c : system_.value("channels", json::array())) {
-        const QString id = QString::fromStdString(c.value("identity", json::object()).value("id", std::string()));
-        if (filtered_ && !shownChannels_.contains(id))
-            continue;
-        const QString from = QString::fromStdString(c.value("from", std::string()));
-        for (const auto& t : c.value("to", json::array())) {
-            const QString to = QString::fromStdString(t.get<std::string>());
-            if (!at.contains(from) || !at.contains(to) || !shown(from) || !shown(to))
-                continue;
-            const QPointF a = at[from], b = at[to];
-            const QPointF d = b - a;
-            const double len = std::hypot(d.x(), d.y());
-            if (len < 1.0)
-                continue;
-            const QPointF u = d / len, n(-u.y(), u.x());
-            const QPointF s = a + n * 4.0 + u * kRadius, e = b + n * 4.0 - u * kRadius;
-            p.drawLine(s, e);
-            QPainterPath head;
-            head.moveTo(e);
-            head.lineTo(e - u * 7.0 + n * 3.5);
-            head.lineTo(e - u * 7.0 - n * 3.5);
-            head.closeSubpath();
-            p.fillPath(head, dashed.color());
-            ++drawnChannels_;
-        }
+    for (const auto& [from, to] : links_) {
+        const QPointF a = at[from], b = at[to];
+        const QPointF d = b - a;
+        const double len = std::hypot(d.x(), d.y());
+        if (len < 1.0)
+            continue;  // two nodes at one place: no arrow to draw between them
+        const QPointF u = d / len, n(-u.y(), u.x());
+        const QPointF s0 = a + n * 4.0 + u * kRadius, e = b + n * 4.0 - u * kRadius;
+        p.drawLine(s0, e);
+        QPainterPath head;
+        head.moveTo(e);
+        head.lineTo(e - u * 7.0 + n * 3.5);
+        head.lineTo(e - u * 7.0 - n * 3.5);
+        head.closeSubpath();
+        p.fillPath(head, dashed.color());
     }
     // Nodes.
-    drawnNodes_ = 0;
     for (const auto& n : nodes_) {
-        if (!shown(n.id))
+        if (!visible_.contains(n.id))
             continue;
         const QPointF c = at[n.id];
         const QString mode = modes_.value(n.id, n.mode);
@@ -200,7 +213,6 @@ void NetworkView::paintEvent(QPaintEvent*)
             p.setPen(palette().text().color());
             p.drawText(c + QPointF(kRadius + 3.0, -kRadius), n.id + (mode != n.mode ? QStringLiteral(" (%1)").arg(mode) : QString()));
         }
-        ++drawnNodes_;
     }
     // Legend.
     p.setPen(palette().text().color());

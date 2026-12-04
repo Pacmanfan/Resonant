@@ -35,6 +35,10 @@
      <item><widget class="QPushButton" name="duplicateStepButton"><property name="text"><string>Duplicate</string></property><property name="toolTip"><string>Copy the selected step after itself, with a new id</string></property></widget></item>
      <item><widget class="QPushButton" name="removeStepButton"><property name="text"><string>Remove</string></property><property name="toolTip"><string>Remove the selected step; refused while another step reads its result</string></property></widget></item>
      <item><spacer name="stepToolSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+     <item><widget class="QLabel" name="componentLabel"><property name="text"><string>Component</string></property></widget></item>
+     <item><widget class="QComboBox" name="componentCombo"><property name="toolTip"><string>Reusable components: camera sequences, visualization presets, presentation sequences and data displays, bundled and your own</string></property></widget></item>
+     <item><widget class="QPushButton" name="useComponentButton"><property name="text"><string>Use</string></property><property name="toolTip"><string>Insert a step that uses the component after the selected step; its parameters are written under Content (with)</string></property></widget></item>
+     <item><widget class="QPushButton" name="saveComponentButton"><property name="text"><string>Save as Component...</string></property><property name="toolTip"><string>Save the selected step (or its annotations, as an annotation set) as a component of your own, usable in every demonstration</string></property></widget></item>
      <item><widget class="QPushButton" name="newDemonstrationButton"><property name="text"><string>New Demonstration...</string></property><property name="toolTip"><string>Start a new demonstration: a profile and a sequence of one step</string></property></widget></item>
     </layout>
    </item>

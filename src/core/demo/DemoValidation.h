@@ -12,6 +12,7 @@
 
 #include "demo/CameraChoreography.h"
 #include "demo/Demo.h"
+#include "demo/DemoComponents.h"
 
 #include <nlohmann/json.hpp>
 
@@ -23,7 +24,7 @@
 
 namespace resonant::demo {
 
-// physics, datasets, geometry, visualization, dependencies, camera, recording, output.
+// physics, datasets, geometry, visualization, dependencies, camera, recording, output, components.
 const std::vector<std::string>& validationCategories();
 
 // The calculations a `run` step can make (its `what`), and the physics engine of each.
@@ -75,6 +76,9 @@ struct ValidationEnvironment {
     std::vector<std::string> openObjects;
     bool openProjectKnown = false;
     std::vector<CameraBookmark> bookmarks;  // the bundled and the user's (the sequence's own are added)
+    // The reusable components (RES-DEMO-029): a sequence's uses are expanded with them before the other parts
+    // are checked. Null: a sequence that uses components cannot be checked further.
+    const ComponentLibrary* components = nullptr;
     // The recording asked for.
     bool frames = false;              // frames are captured
     bool video = false;               // a video is assembled

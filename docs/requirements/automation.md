@@ -927,8 +927,9 @@ and refused with the reason.
 
 **Validation before a run** (`src/core/demo/DemoValidation`). A
 demonstration is checked against what the installation and the machine
-provide. The check has eight parts, and each problem names the part, the step
-and what is missing:
+provide. The check has eight parts (a ninth, **components**, checks the
+reusable components it uses first, RES-DEMO-029), and each problem names the
+part, the step and what is missing:
 - **Physics engines.** Every calculation of the sequence (a `run`'s kind, a
   workflow, Python, measured data, the wave experiment, the bell, the
   pendulum) and every capability and requirement of the profile is provided.
@@ -965,3 +966,58 @@ problems under **Validation**. Every run records its report in the manifest
 tests) records the report and leaves refusing to its caller. Every bundled
 demonstration passes with no error. (REQ-CHAT-20261128-044, ADR-000311)
 *Verification:* `DemoAuthoring.*`, `DemoValidation.*` (`tests/core/test_demo_authoring.cpp`); `DemoAuthoringTest.*` (`tests/app/test_demo_authoring.cpp`); `PresentationTimelineTest.*` (the timeline editor unchanged).
+
+### RES-DEMO-029 — Reusable demonstration components
+
+Parts of a demonstration are written once and used by many
+(`docs/demos/REUSABLE_COMPONENTS.md`, `src/core/demo/DemoComponents`). A
+component is a file (`resonant.demo-component`, version 1) with an id, a
+kind, a name, a description, declared parameters (`${name}` in its body, with
+or without a default) and a body of its kind:
+- **Camera sequences** (`camera-sequence`): camera steps (RES-DEMO-024).
+- **Visualization presets** (`visualization-preset`): the parameters of one
+  `visualization` or `layers` step (RES-DEMO-026).
+- **Presentation sequences** (`presentation-sequence`): steps of any action,
+  with their narration, paces and annotations (RES-DEMO-025).
+- **Annotation sets** (`annotation-set`): annotations.
+- **Recording profiles** (`recording-profile`): a recording profile's
+  settings (RES-DEMO-020). It is offered after the built-in profiles and never
+  replaces one.
+- **Scientific data displays** (`data-display`): steps that show a result,
+  with the numbers an earlier step computed as `value` annotations (never
+  typed in).
+
+**Where they are.** Bundled components are in `demos/components/`, one of each
+kind at least. The user's are in `components/` of the user's data folder, and
+a user's component replaces a bundled one with the same id. Every component is
+checked when it is read, like the steps, annotations or recording profile it
+describes. A broken file is reported.
+
+**Use.** A sequence names a component with a `use` step (`component`, `with`)
+or, for an annotation set, with an annotation of kind `set` (`set`, `with`).
+Before a demonstration is checked (RES-DEMO-028), laid out on the timeline
+(RES-DEMO-025) or run, every use is expanded:
+- the component's steps take the use step's place, with ids
+  `<use>.<step>`;
+- the use step's narration, caption, description, notes, annotations and
+  transition go with the first of them, its pace with the last;
+- the set's annotations take the set annotation's place.
+
+The expanded sequence is checked like any other. A missing component or
+parameter, an undeclared parameter, a component of a kind that does not fit,
+or a number read before it is calculated refuses the run and names the use.
+Components do not use other components.
+
+**Records.** A run's reproduction record lists every use
+(`reproduction.components`): the step, the component, its kind, origin,
+version, SHA-256, parameters and the steps it became.
+
+**Authoring.** The authoring workspace inserts a component (**Use**) and lays
+a use out on the timeline as the steps it becomes. **Save as Component...**
+saves the selected step as a camera sequence, visualization preset,
+presentation sequence or data display, or its annotations as an annotation
+set, among the user's components. Demo Studio and the workspace offer the
+components' recording profiles. The validation gains a ninth part,
+**components**. A component of this user's is a warning there: another
+installation needs it too. (REQ-CHAT-20261128-045, ADR-000313)
+*Verification:* `DemoComponents.*` (`tests/core/test_demo_components.cpp`); `DemoComponentsTest.*` (`tests/app/test_demo_components.cpp`); `DemoValidation.*`, `DemoAuthoringTest.*`.

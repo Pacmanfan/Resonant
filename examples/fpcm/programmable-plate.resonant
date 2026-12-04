@@ -1,0 +1,880 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-fpcm-plate",
+  "name": "programmable-plate",
+  "createdUtc": "2026-12-04T00:00:00Z",
+  "modifiedUtc": "2026-12-04T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "fp-plate",
+    "type": "geometry",
+    "name": "Aluminium plate with the patch lens",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.2,
+      0.13,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.4,
+      "depth": 0.26,
+      "height": 0.001
+     }
+    }
+   },
+   {
+    "id": "fp-strip",
+    "type": "geometry",
+    "name": "Segmented actuator strip",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      -0.1,
+      0.0
+     ],
+     "rotation": [
+      0,
+      0,
+      0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.04,
+      "depth": 0.01,
+      "height": 0.0005
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "fpcm": {
+   "version": 1,
+   "materials": [
+    {
+     "id": "pzt5a-actuator",
+     "name": "PZT-5A actuator layer",
+     "material": {
+      "source": "piezoelectric-catalog",
+      "reference": "PZT-5A",
+      "revision": ""
+     },
+     "mechanism": "piezoelectric.induced-strain",
+     "state": [
+      {
+       "key": "electricField",
+       "label": "Electric field across the layer",
+       "unit": "V/m",
+       "class": "reversible",
+       "description": ""
+      }
+     ],
+     "controls": [
+      {
+       "id": "voltage",
+       "kind": "electric-potential",
+       "unit": "V",
+       "description": "the potential difference across the layer"
+      }
+     ],
+     "parameters": {
+      "d31": {
+       "value": -1.71e-10,
+       "unit": "C/N",
+       "provenance": "database",
+       "source": "PZT-5A (the tabulated catalog value)",
+       "uncertainty": 1e-11
+      }
+     },
+     "transition": {
+      "kind": "first-order",
+      "parameters": {
+       "tau": {
+        "value": 0.0001,
+        "unit": "s",
+        "provenance": "illustrative"
+       }
+      },
+      "hysteresisModel": "",
+      "reversible": true,
+      "note": "the drive's output resistance charging the layer"
+     },
+     "envelope": [
+      {
+       "quantity": "electric-potential",
+       "unit": "V",
+       "validatedMin": -100.0,
+       "validatedMax": 150.0,
+       "documentedMin": -150.0,
+       "documentedMax": 250.0,
+       "hardMin": -200.0,
+       "hardMax": 400.0,
+       "source": "illustrative values for the example, not a datasheet"
+      },
+      {
+       "quantity": "electric-field",
+       "unit": "V/m",
+       "validatedMin": null,
+       "validatedMax": 400000.0,
+       "documentedMin": null,
+       "documentedMax": 800000.0,
+       "hardMin": null,
+       "hardMax": 2000000.0,
+       "source": "illustrative values for the example, not a datasheet"
+      },
+      {
+       "quantity": "switching-frequency",
+       "unit": "Hz",
+       "validatedMin": 0.0,
+       "validatedMax": 100.0,
+       "documentedMin": 0.0,
+       "documentedMax": 1000.0,
+       "hardMin": 0.0,
+       "hardMax": 10000.0,
+       "source": "illustrative values for the example, not a datasheet"
+      }
+     ],
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "provenance": "illustrative",
+     "note": "a synthetic example: nothing measured"
+    },
+    {
+     "id": "pzt5a-patch",
+     "name": "PZT-5A shunted patches",
+     "material": {
+      "source": "piezoelectric-catalog",
+      "reference": "PZT-5A",
+      "revision": ""
+     },
+     "mechanism": "piezoelectric.shunt-stiffness",
+     "state": [
+      {
+       "key": "shunt",
+       "label": "Shunt (0 short, 1 open, 2 resistance, 3 capacitance)",
+       "unit": "1",
+       "class": "reversible",
+       "description": ""
+      },
+      {
+       "key": "shuntValue",
+       "label": "Shunt resistance or capacitance",
+       "unit": "ohm or F",
+       "class": "reversible",
+       "description": ""
+      }
+     ],
+     "controls": [
+      {
+       "id": "shunt",
+       "kind": "shunt-impedance",
+       "unit": "-",
+       "description": "the circuit across each patch's electrodes"
+      }
+     ],
+     "parameters": {},
+     "transition": {
+      "kind": "instantaneous",
+      "parameters": {},
+      "hysteresisModel": "",
+      "reversible": true,
+      "note": "a switched circuit: quasi-static"
+     },
+     "envelope": [],
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "provenance": "illustrative",
+     "note": "a synthetic example: nothing measured"
+    }
+   ],
+   "channels": [
+    {
+     "id": "strip-0-0",
+     "input": "voltage",
+     "minimum": -100.0,
+     "maximum": 150.0,
+     "currentLimit": null,
+     "note": "segment (0, 0) of strip"
+    },
+    {
+     "id": "strip-1-0",
+     "input": "voltage",
+     "minimum": -100.0,
+     "maximum": 150.0,
+     "currentLimit": null,
+     "note": "segment (1, 0) of strip"
+    },
+    {
+     "id": "strip-2-0",
+     "input": "voltage",
+     "minimum": -100.0,
+     "maximum": 150.0,
+     "currentLimit": null,
+     "note": "segment (2, 0) of strip"
+    },
+    {
+     "id": "strip-3-0",
+     "input": "voltage",
+     "minimum": -100.0,
+     "maximum": 150.0,
+     "currentLimit": null,
+     "note": "segment (3, 0) of strip"
+    }
+   ],
+   "regions": [
+    {
+     "id": "strip",
+     "name": "Segmented actuator strip",
+     "material": "pzt5a-actuator",
+     "object": "fp-strip",
+     "length": 0.04,
+     "width": 0.01,
+     "thickness": 0.0005,
+     "cellsX": 4,
+     "cellsY": 1,
+     "electrodes": [
+      {
+       "id": "strip-ground",
+       "region": "strip",
+       "face": "bottom",
+       "x0": 0.0,
+       "y0": 0.0,
+       "x1": 0.04,
+       "y1": 0.01,
+       "channel": "ground"
+      },
+      {
+       "id": "strip-0-0",
+       "region": "strip",
+       "face": "top",
+       "x0": 0.00025,
+       "y0": 0.00025,
+       "x1": 0.00975,
+       "y1": 0.00975,
+       "channel": "strip-0-0"
+      },
+      {
+       "id": "strip-1-0",
+       "region": "strip",
+       "face": "top",
+       "x0": 0.01025,
+       "y0": 0.00025,
+       "x1": 0.01975,
+       "y1": 0.00975,
+       "channel": "strip-1-0"
+      },
+      {
+       "id": "strip-2-0",
+       "region": "strip",
+       "face": "top",
+       "x0": 0.02025,
+       "y0": 0.00025,
+       "x1": 0.02975,
+       "y1": 0.00975,
+       "channel": "strip-2-0"
+      },
+      {
+       "id": "strip-3-0",
+       "region": "strip",
+       "face": "top",
+       "x0": 0.03025,
+       "y0": 0.00025,
+       "x1": 0.03975,
+       "y1": 0.00975,
+       "channel": "strip-3-0"
+      }
+     ]
+    },
+    {
+     "id": "lens",
+     "name": "Shunted patch lens",
+     "material": "pzt5a-patch",
+     "object": "fp-plate",
+     "length": 0.08,
+     "width": 0.08,
+     "thickness": 0.0005,
+     "cellsX": 8,
+     "cellsY": 8,
+     "electrodes": []
+    }
+   ],
+   "history": [
+    {
+     "id": "upper-open",
+     "region": "lens",
+     "kind": "commanded",
+     "materialRevision": "0a958f0def22b222",
+     "modelConfiguration": "fpcm.plate-wave",
+     "time": 0.0,
+     "cells": [
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        0.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      },
+      {
+       "shunt": [
+        1.0
+       ],
+       "shuntValue": [
+        0.0
+       ]
+      }
+     ],
+     "controls": {},
+     "source": "the example"
+    }
+   ]
+  }
+ }
+}

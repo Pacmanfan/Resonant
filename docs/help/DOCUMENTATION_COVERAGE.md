@@ -5,8 +5,8 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**42 features.** Help topic: 42/42. Illustrated with a screenshot: 19/42. Example project: 34/42. Demonstration: 23/42. Python API: 33/42.
-Help: 144 topics in 12 categories.
+**43 features.** Help topic: 43/43. Illustrated with a screenshot: 19/43. Example project: 35/43. Demonstration: 23/43. Python API: 34/43.
+Help: 145 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -52,6 +52,7 @@ Help: 144 topics in 12 categories.
 | Physical computing | `concepts.physical-computing` | available | - | computing/rapn-1.resonant, computing/programmable-resonator.resonant, computing/programmable-cavities.resonant | R, T | resonant_api (PhysicalComputingService) |
 | Programmable structures | `concepts.programmable-structures` | available | - | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
 | Distributed physical systems | `concepts.distributed-systems` | available | - | distributed/cooperative-focusing.resonant | - | resonant_api (DistributedSystemService) |
+| Field-programmable materials | `concepts.field-programmable-materials` | available | - | fpcm/programmable-plate.resonant | - | resonant_api (FieldProgrammableMaterialService) |
 
 ## Topics that are not fully available
 

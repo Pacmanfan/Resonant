@@ -1,0 +1,44 @@
+{
+ "format": "resonant.demo-component",
+ "version": 1,
+ "id": "orbit-reveal",
+ "kind": "camera-sequence",
+ "name": "Orbit reveal",
+ "description": "Frames a subject, then goes round it: a structure seen from every side. Only the camera moves.",
+ "parameters": {
+  "subject": {
+   "description": "the object to frame (its name or id), or scene for everything shown",
+   "default": "scene"
+  },
+  "degrees": {
+   "description": "how far round, in degrees (negative: clockwise)",
+   "default": 120
+  },
+  "seconds": {
+   "description": "how long the orbit takes",
+   "default": 6
+  }
+ },
+ "steps": [
+  {
+   "id": "frame",
+   "action": "camera",
+   "description": "The subject framed from where the camera looks",
+   "params": {
+    "op": "focus",
+    "object": "${subject}",
+    "seconds": 2
+   }
+  },
+  {
+   "id": "orbit",
+   "action": "camera",
+   "description": "Round the subject",
+   "params": {
+    "op": "orbit",
+    "degrees": "${degrees}",
+    "seconds": "${seconds}"
+   }
+  }
+ ]
+}

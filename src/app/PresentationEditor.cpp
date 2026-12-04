@@ -4,6 +4,7 @@
 #include "DemoController.h"
 #include "TimelineView.h"
 #include "demo/DemoAuthoring.h"
+#include "demo/DemoComponents.h"
 #include "demo/Recording.h"
 #include "ui_PresentationEditor.h"
 
@@ -11,6 +12,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QInputDialog>
+#include <QSignalBlocker>
 #include <QTimer>
 
 #include <algorithm>
@@ -103,9 +105,11 @@ PresentationEditor::PresentationEditor(DemoController& controller, QWidget* pare
     };
     fillQuantities();
     connect(ui_->domainCombo, &QComboBox::currentIndexChanged, this, fillQuantities);
-    ui_->recordingProfileCombo->addItem(tr("(none: chosen in Demo Studio)"), QString());
-    for (const RecordingProfile& r : recordingProfiles())
-        ui_->recordingProfileCombo->addItem(qs(r.name), qs(r.id));
+    refreshComponents();
+    connect(&controller_, &DemoController::libraryReloaded, this, [this] {
+        refreshComponents();
+        rebuild();
+    });
     const auto describeRecording = [this] {
         const RecordingProfile* r = findRecordingProfile(ui_->recordingProfileCombo->currentData().toString().toStdString());
         ui_->recordingInfoLabel->setText(r ? tr("%1: %2 x %3 at %4 frames per second, the %5 clock, the %6 layout.")
@@ -119,6 +123,35 @@ PresentationEditor::PresentationEditor(DemoController& controller, QWidget* pare
     describeRecording();
     connect(ui_->recordingProfileCombo, &QComboBox::currentIndexChanged, this, describeRecording);
     connect(ui_->addStepButton, &QPushButton::clicked, this, [this] { addStep(ui_->addActionCombo->currentText()); });
+    connect(ui_->useComponentButton, &QPushButton::clicked, this, [this] { useComponent(ui_->componentCombo->currentData().toString()); });
+    connect(ui_->saveComponentButton, &QPushButton::clicked, this, [this] {
+        const DemoStep* s = selectedStepData();
+        if (!s)
+            return;
+        // The kinds this step can be saved as: by its action, or its annotations as a set.
+        QStringList kinds;
+        if (s->action == "camera")
+            kinds << QStringLiteral("camera-sequence");
+        if (s->action == "layers" || s->action == "visualization")
+            kinds << QStringLiteral("visualization-preset");
+        if (s->action != "use")
+            kinds << QStringLiteral("presentation-sequence") << QStringLiteral("data-display");
+        if (!s->annotations.empty())
+            kinds << QStringLiteral("annotation-set");
+        if (kinds.isEmpty())
+            return;
+        bool ok = false;
+        const QString kind = QInputDialog::getItem(this, tr("Save as Component"), tr("Kind:"), kinds, 0, false, &ok);
+        if (!ok)
+            return;
+        const QString id = QInputDialog::getText(this, tr("Save as Component"), tr("Id (lower-case letters, digits and hyphens):"), QLineEdit::Normal,
+                                                 qs(s->id), &ok);
+        if (!ok || id.isEmpty())
+            return;
+        const QString name = QInputDialog::getText(this, tr("Save as Component"), tr("Name:"), QLineEdit::Normal, id, &ok);
+        if (ok)
+            saveAsComponent(id, kind, name);
+    });
     connect(ui_->duplicateStepButton, &QPushButton::clicked, this, [this] { duplicateStep(); });
     connect(ui_->removeStepButton, &QPushButton::clicked, this, [this] { removeStep(); });
     connect(ui_->newDemonstrationButton, &QPushButton::clicked, this, [this] {
@@ -204,7 +237,8 @@ PresentationEditor::PresentationEditor(DemoController& controller, QWidget* pare
     connect(&controller_, &DemoController::stepStarted, this, [this](int index) {
         if (!running_)
             return;
-        ui_->timelineView->setSelectedStep(index);
+        // The run's step is one of the expanded sequence (RES-DEMO-029): the written step it comes from is shown.
+        ui_->timelineView->setSelectedStep(index >= 0 && index < static_cast<int>(origin_.size()) ? origin_[static_cast<size_t>(index)] : index);
         followRun();
     });
     connect(&controller_, &DemoController::runFinished, this, [this](const QString& status, const QString&) {
@@ -258,7 +292,16 @@ void PresentationEditor::rebuild()
     TimelineOptions o;
     o.cameraTimeScale = controller_.cameraDirector().timeScale();
     o.followNarration = controller_.pacing() == DemoController::Pacing::FollowNarration;
-    timeline_ = buildTimeline(sequence_, o);
+    // A use of a reusable component lasts as long as the steps it becomes (RES-DEMO-029); a run plays those steps.
+    origin_.clear();
+    auto expanded = expandComponents(sequence_, controller_.components(), nullptr, &origin_);
+    runTimeline_ = buildTimeline(expanded ? expanded.value() : sequence_, o);
+    if (!expanded) {
+        origin_.clear();
+        for (size_t k = 0; k < sequence_.steps.size(); ++k)
+            origin_.push_back(static_cast<int>(k));
+    }
+    timeline_ = buildComponentTimeline(sequence_, controller_.components(), o);
     ui_->timelineView->setTimeline(timeline_);
     ui_->timelineView->setSelectedStep(selected_);
     ui_->placeSpin->setMaximum(std::max<int>(1, static_cast<int>(sequence_.steps.size())));
@@ -440,8 +483,13 @@ void PresentationEditor::scrub(double seconds)
     if (step >= 0 && step != selected_)
         selectStep(step);
     // During a run of this sequence, an earlier step is shown again (its view actions; nothing is calculated again).
-    if (running_ && controller_.isRunning() && step >= 0 && step < controller_.currentStep())
-        controller_.seekStep(step);
+    // The run's steps are the expanded sequence's: a written step is its first one there.
+    int runStep = -1;
+    for (size_t k = 0; k < origin_.size() && runStep < 0; ++k)
+        if (origin_[k] == step)
+            runStep = static_cast<int>(k);
+    if (running_ && controller_.isRunning() && runStep >= 0 && runStep < controller_.currentStep())
+        controller_.seekStep(runStep);
     ui_->timeLabel->setText(tr("%1 s of %2 s").arg(seconds, 0, 'f', 1).arg(timeline_.seconds, 0, 'f', 1));
 }
 
@@ -450,9 +498,9 @@ void PresentationEditor::followRun()
     if (!running_ || !controller_.isRunning())
         return;
     const int step = controller_.currentStep();
-    if (step < 0 || step >= static_cast<int>(timeline_.steps.size()))
+    if (step < 0 || step >= static_cast<int>(runTimeline_.steps.size()))
         return;
-    const TimelineStep& t = timeline_.steps[static_cast<size_t>(step)];
+    const TimelineStep& t = runTimeline_.steps[static_cast<size_t>(step)];
     const double into = std::max(0.0, controller_.stepElapsedSeconds());
     const double at = t.start + (t.open ? into : std::min(into, t.seconds));
     ui_->timelineView->setPlayhead(at);
@@ -908,4 +956,77 @@ void PresentationEditor::showValidation(const ValidationReport& report)
         new QTreeWidgetItem(ui_->validationTree, {qs(i.severity), qs(i.category), qs(i.step), qs(i.message)});
     for (int c = 0; c < 3; ++c)
         ui_->validationTree->resizeColumnToContents(c);
+}
+
+// --- Reusable components (RES-DEMO-029, REQ-CHAT-20261128-045) ---------------------------------------
+
+void PresentationEditor::refreshComponents()
+{
+    const QString component = ui_->componentCombo->currentData().toString();
+    ui_->componentCombo->clear();
+    for (const DemoComponent& c : controller_.components().components) {
+        if (c.kind == "annotation-set" || c.kind == "recording-profile")
+            continue;  // used by an annotation, and by a recording
+        ui_->componentCombo->addItem(tr("%1 (%2)").arg(qs(c.name), qs(c.kind)), qs(c.id));
+        ui_->componentCombo->setItemData(ui_->componentCombo->count() - 1, qs(c.description), Qt::ToolTipRole);
+    }
+    ui_->componentCombo->setCurrentIndex(std::max(0, ui_->componentCombo->findData(component)));
+    const QString recording = ui_->recordingProfileCombo->currentData().toString();
+    const QSignalBlocker block(ui_->recordingProfileCombo);
+    ui_->recordingProfileCombo->clear();
+    ui_->recordingProfileCombo->addItem(tr("(none: chosen in Demo Studio)"), QString());
+    for (const RecordingProfile& r : allRecordingProfiles())
+        ui_->recordingProfileCombo->addItem(qs(r.name), qs(r.id));
+    ui_->recordingProfileCombo->setCurrentIndex(std::max(0, ui_->recordingProfileCombo->findData(recording)));
+}
+
+bool PresentationEditor::useComponent(const QString& id)
+{
+    const DemoComponent* c = controller_.components().find(id.toStdString());
+    if (!c) {
+        ui_->statusLabel->setText(tr("Not changed: there is no component '%1'.").arg(id));
+        return false;
+    }
+    if (c->kind == "annotation-set" || c->kind == "recording-profile") {
+        ui_->statusLabel->setText(tr("Not changed: a %1 is not a step (an annotation set is an annotation of kind set; a recording profile is chosen for a recording).")
+                                      .arg(qs(c->kind)));
+        return false;
+    }
+    DemoStep step = stepTemplate("use", sequence_);
+    step.id = stepTemplate(id.toStdString(), sequence_).id;  // "<component>-<n>"
+    step.params = {{"component", c->id}};
+    // The parameters it needs, to be written under Content (with).
+    json with = json::object();
+    for (const ComponentParameter& p : c->parameters)
+        if (p.defaultValue.is_null())
+            with[p.name] = "";
+    if (!with.empty())
+        step.params["with"] = with;
+    const int at = selected_ < 0 ? static_cast<int>(sequence_.steps.size()) : selected_ + 1;
+    if (!replace(insertStep(sequence_, at, step),
+                 with.empty() ? tr("%1 uses the component '%2'.").arg(qs(step.id), id)
+                              : tr("%1 uses the component '%2': give its parameters under Content (with).").arg(qs(step.id), id)))
+        return false;
+    selectStep(at);
+    return true;
+}
+
+bool PresentationEditor::saveAsComponent(const QString& id, const QString& kind, const QString& name)
+{
+    const DemoStep* s = selectedStepData();
+    if (!s)
+        return false;
+    auto component = kind == QLatin1String("annotation-set") ? componentFromAnnotations(id.toStdString(), name.toStdString(), s->annotations)
+                                                              : componentFromSteps(id.toStdString(), kind.toStdString(), name.toStdString(), {*s});
+    if (!component) {
+        ui_->statusLabel->setText(tr("Not saved: %1").arg(qs(component.message())));
+        return false;
+    }
+    QString error;
+    if (!controller_.saveComponent(component.value(), &error)) {
+        ui_->statusLabel->setText(tr("Not saved: %1").arg(error));
+        return false;
+    }
+    ui_->statusLabel->setText(tr("Saved as the component '%1' (%2) among your components.").arg(id, kind));
+    return true;
 }

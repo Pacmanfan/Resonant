@@ -1,0 +1,57 @@
+{
+ "work": "WORK-000218",
+ "runs": [
+  {
+   "at": "2026-12-04T08:14:02.623096+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000218",
+   "request": "2026-11-28-9-2-reusable-components-suppor-req-chat-20261128-045.md",
+   "request_id": "REQ-CHAT-20261128-045",
+   "request_fingerprint": "c6e961687366ac52348e80315118548e50eebfe723ebdb0cbe7c7878711d17db",
+   "request_code_paths": [
+    "demos/components/acoustic-pressure.json",
+    "demos/components/computed-number.json",
+    "demos/components/field-scale-legend.json",
+    "demos/components/mode-shape.json",
+    "demos/components/orbit-reveal.json",
+    "demos/components/section-opening.json",
+    "demos/components/square-1080.json",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/DemoStudioPanel.cpp",
+    "src/app/DemoStudioPanel.h",
+    "src/app/PresentationEditor.cpp",
+    "src/app/PresentationEditor.h",
+    "src/app/forms/DemoStudioPanel.ui",
+    "src/app/forms/PresentationEditor.ui",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/DemoAuthoring.cpp",
+    "src/core/demo/DemoComponents.cpp",
+    "src/core/demo/DemoComponents.h",
+    "src/core/demo/DemoValidation.cpp",
+    "src/core/demo/DemoValidation.h",
+    "src/core/demo/Recording.cpp",
+    "src/core/demo/Recording.h",
+    "tests/app/test_demo_authoring.cpp",
+    "tests/app/test_demo_components.cpp",
+    "tests/core/test_demo_authoring.cpp",
+    "tests/core/test_demo_components.cpp"
+   ],
+   "test_runs": [
+    "20261204T025302-162073"
+   ],
+   "evidence": [
+    "VER-000218"
+   ],
+   "head": "867ef77666ca35ff44d1d622447e5c63303f2f17",
+   "agent_id": "agent-dev-20261204005840-ea6028",
+   "fails": [],
+   "warns": [
+    "44 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

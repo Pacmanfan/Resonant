@@ -14,7 +14,8 @@ using json = nlohmann::json;
 
 const std::vector<std::string>& validationCategories()
 {
-    static const std::vector<std::string> c = {"physics", "datasets", "geometry", "visualization", "dependencies", "camera", "recording", "output"};
+    static const std::vector<std::string> c = {"physics", "datasets", "geometry", "visualization", "dependencies", "camera", "recording", "output",
+                                               "components"};
     return c;
 }
 
@@ -705,7 +706,31 @@ json ValidationReport::toJson() const
 
 ValidationReport validateDemonstration(const DemoSequence& sequence, const DemoProfile* profile, const ValidationEnvironment& environment)
 {
-    return Checker(sequence, profile, environment).run();
+    // The components first (RES-DEMO-029): the other parts check the steps they become.
+    if (!usesComponents(sequence)) {
+        ValidationReport r = Checker(sequence, profile, environment).run();
+        return r;
+    }
+    std::vector<ComponentUse> uses;
+    Result<DemoSequence> expanded = environment.components ? expandComponents(sequence, *environment.components, &uses)
+                                                           : Result<DemoSequence>::failure("the sequence uses components, and none are known here");
+    if (!expanded) {
+        ValidationReport r;
+        r.demonstration = profile && !profile->id.empty() ? profile->id : sequence.id;
+        r.issues.push_back({"components", "error", {}, expanded.message()});
+        for (const std::string& c : validationCategories())
+            r.checked.emplace_back(c, c == "components" ? 1 : 0);
+        return r;
+    }
+    ValidationReport r = Checker(expanded.value(), profile, environment).run();
+    for (auto& [category, n] : r.checked)
+        if (category == "components")
+            n += static_cast<int>(uses.size());
+    for (const ComponentUse& u : uses)
+        if (u.origin == "user")
+            r.issues.push_back({"components", "warning", u.step,
+                                "uses the component '" + u.component + "' of this user: another installation needs it too (a package carries it)"});
+    return r;
 }
 
 }  // namespace resonant::demo
