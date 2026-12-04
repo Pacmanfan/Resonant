@@ -29,6 +29,7 @@
 #include <map>
 #include <optional>
 
+class AccountingPanel;
 class MainWindow;
 class NarrationVoice;
 class QProcess;
@@ -237,6 +238,8 @@ private:
     resonant::Status doShow(const nlohmann::json& p);
     resonant::Result<nlohmann::json> runHarvester(const std::string& what, const nlohmann::json& p);
     resonant::Result<nlohmann::json> runLaboratory(const std::string& what, const nlohmann::json& p);  // Demo L (REQ-CHAT-20261128-051)
+    resonant::Result<nlohmann::json> runAccounting(const std::string& what, const nlohmann::json& p);  // Demo M (REQ-CHAT-20261128-052)
+    nlohmann::json accountingOutcome(AccountingPanel& panel, const nlohmann::json& p, QString& problem);
     // The engineered structures' steps (REQ-CHAT-20261128-049, Demo J): the Functional Structures panel's analysis and
     // sweep, a focusing experiment whose datasets go into the visualization workspace, and the comparison of those runs.
     bool beginStructureStep(const std::string& what, const nlohmann::json& p, QString& error);
@@ -273,6 +276,8 @@ private:
     bool beginAnimate(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
     // The `bell` action: the project's Electric Bell (BellPresentationController). False with `error` when it could not start.
     bool beginBell(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    // The `pendulum` action: the project's Resonant Pendulum (PendulumPresentationController, REQ-CHAT-20261128-053).
+    bool beginPendulum(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
     QString root_;

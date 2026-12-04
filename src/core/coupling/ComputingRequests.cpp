@@ -5,6 +5,7 @@
 #include "coupling/ComputingBenchmark.h"
 #include "coupling/ComputingNonlinear.h"
 #include "coupling/ComputingFullWave.h"
+#include "coupling/ComputingIntegrity.h"
 #include "coupling/ComputingReferenceStudy.h"
 #include "coupling/ComputingTopology.h"
 #include "coupling/ComputingViews.h"
@@ -21,7 +22,8 @@ const std::map<std::string, std::set<std::string>>& fields()
 {
     static const std::map<std::string, std::set<std::string>> f = {
         {"operation", {"operation", "configuration", "inputs", "frequencies", "sampleRate", "duration", "output", "sensitivity", "backend", "cellSize"}},
-        {"benchmark", {"benchmark", "inputs", "sampleRate", "monteCarloSamples", "targetErrorProbability"}},
+        {"benchmark", {"benchmark", "inputs", "sampleRate", "monteCarloSamples", "targetErrorProbability", "integrity"}},
+        {"integrity", {"configuration", "frequency", "frequencies", "sampleRate", "settlingTolerance", "maximumDuration", "backend", "cellSize"}},
         {"compare", {"operation", "configurations", "inputs", "frequencies", "output", "sampleRate"}},
         {"topology", {"configuration"}},
         {"transition", {"from", "to", "rateLimit", "timeConstant", "holdingPower", "powerPerUnitRate", "idealized", "channel", "amplitude", "frequency",
@@ -67,7 +69,10 @@ json computingRequestCatalog()
     json kinds = json::array();
     const std::map<std::string, std::string> meaning = {
         {"operation", "runs one operation of the task on one configuration end to end (encode, backend, read, decode, reference, compare)"},
-        {"benchmark", "runs a benchmark of the design: references, accuracy, noise, robustness, capacity, cost inside the system boundary"},
+        {"benchmark", "runs a benchmark of the design: references with their provenance, accuracy, noise, robustness, capacity, cost inside the system "
+                      "boundary (a digital system compared only inside an equivalent boundary); with integrity, each configuration's numerical integrity"},
+        {"integrity", "the numerical integrity of a configuration's model: convergence, time step, frequency resolution, boundary, mesh, dispersion, "
+                      "energy conservation, phase accuracy, coupling stability, settling, sampling, material state; and the claims its record permits"},
         {"compare", "runs one operation on several configurations of one structure"},
         {"topology", "the physical graph of a configuration with the model's coupling coefficients and effective transfer"},
         {"transition", "a change between two configurations by an actuator under the operating drive: ledger, settling, cost"},
@@ -104,7 +109,18 @@ Result<json> runComputingRequest(const computing::PhysicalComputingDesign& desig
             q.sampleRateHz = r.value("sampleRate", 8000.0);
             q.monteCarloSamples = r.value("monteCarloSamples", 0);
             q.targetErrorProbability = r.value("targetErrorProbability", 1e-3);
+            q.integrity = r.value("integrity", false);
             out = runBenchmark(design, q, job);
+        } else if (kind == "integrity") {
+            IntegrityOptions o;
+            o.frequencyHz = r.value("frequency", 0.0);
+            o.frequenciesHz = r.value("frequencies", std::vector<double>());
+            o.sampleRateHz = r.value("sampleRate", 0.0);
+            o.settlingTolerance = r.value("settlingTolerance", o.settlingTolerance);
+            o.maximumDuration = r.value("maximumDuration", o.maximumDuration);
+            o.model.backend = r.value("backend", std::string());
+            o.model.fdtdCellSize = r.value("cellSize", 0.0);
+            out = checkNumericalIntegrity(design, r.value("configuration", std::string()), o, nullptr, job);
         } else if (kind == "compare") {
             OperationRequest q = operationOf(r);
             q.timeDomain = false;

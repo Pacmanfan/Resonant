@@ -22,6 +22,9 @@
 #include "FunctionalController.h"
 #include "FunctionalPanel.h"
 #include "HelpWindow.h"
+#include "AccountingController.h"
+#include "AccountingPanel.h"
+#include "EnergyFlowPresenter.h"
 #include "LaboratoryController.h"
 #include "LaboratoryPanel.h"
 #include "PluginsDialog.h"
@@ -43,9 +46,11 @@
 #include "WaveAnimationController.h"
 #include "render/Renderer.h"
 #include "BellPresentationController.h"
+#include "PendulumPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
 #include "coupling/EngineeredStructureAnalyses.h"
+#include "coupling/EnergyLedgerScene.h"
 #include "coupling/WorkflowActions.h"
 #include "fdtd/FocusExperiment.h"
 #include "functional/FunctionalStudy.h"
@@ -139,6 +144,26 @@ QString laboratoryDataset(LaboratoryPanel& panel, const json& p, const char* key
 // What every laboratory step of Demo L computes from: the example's data files, which are synthetic.
 constexpr const char* kLaboratoryProvenance =
     "the laboratory's operations on the example's data files, which are synthetic (generated with stated parameters and noise, not measured)";
+
+// What an accounting step expects of a number (REQ-CHAT-20261128-052): {"pointer", "min", "max"} into the step's result.
+QString expectationProblem(const json& expectations, const json& result)
+{
+    for (const json& e : expectations.is_array() ? expectations : json::array()) {
+        const std::string pointer = e.value("pointer", std::string());
+        json::json_pointer at;
+        try {
+            at = json::json_pointer(pointer);
+        } catch (const std::exception&) {
+            return qs("'" + pointer + "' is not a JSON pointer");
+        }
+        if (!result.contains(at) || !result.at(at).is_number())
+            return qs("the result has no number at " + pointer);
+        const double v = result.at(at).get<double>();
+        if ((e.contains("min") && v < e["min"].get<double>()) || (e.contains("max") && v > e["max"].get<double>()))
+            return qs(pointer + " is " + std::to_string(v) + ", outside the range the step states");
+    }
+    return {};
+}
 
 std::optional<Id> objectId(const Project& project, const std::string& reference)
 {
@@ -275,6 +300,7 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
         if (wait_ == Wait::Animation) {
             window_.waveAnimation().cancel();
             window_.bellPresentation().cancel();
+            window_.pendulumPresentation().cancel();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
@@ -467,6 +493,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             window_.mechanics().setFrameLocked(true);
             window_.waveAnimation().setFrameLocked(true);
             window_.bellPresentation().setFrameLocked(true);
+            window_.pendulumPresentation().setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -700,6 +727,7 @@ void DemoController::restoreSafeState()
     json restored = json::array();
     window_.waveAnimation().cancel();
     window_.bellPresentation().cancel();
+    window_.pendulumPresentation().cancel();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -945,6 +973,10 @@ void DemoController::runStep()
         if (!beginBell(p, step, error))
             finishStep(false, error);
         return;
+    } else if (a == "pendulum") {
+        if (!beginPendulum(p, step, error))
+            finishStep(false, error);
+        return;
     } else if (a == "layers") {
         status = window_.visualization().demoAction(p, result, window_);
     }
@@ -1107,6 +1139,7 @@ void DemoController::concludeRun()
     window_.acoustics().setFrameLocked(false);
     window_.mechanics().setFrameLocked(false);
     window_.bellPresentation().setFrameLocked(false);
+    window_.pendulumPresentation().setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1258,6 +1291,7 @@ void DemoController::stop()
     if (wait_ == Wait::Animation) {
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
         window_.bellPresentation().cancel();
+        window_.pendulumPresentation().cancel();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -1389,7 +1423,10 @@ Status DemoController::doShow(const json& p)
             window_.emPanel().showTab(tab);
         else if (panel == QLatin1String("optimization"))
             window_.optimizationPanel().showTab(tab);
-        else if (panel == QLatin1String("laboratory")) {
+        else if (panel == QLatin1String("accounting")) {
+            if (!window_.accountingPanel().showTab(tab))
+                return Status::failure("the Accounting panel has no tab '" + tab.toStdString() + "' (flows, checks, breakdown, forces, history, junctions)");
+        } else if (panel == QLatin1String("laboratory")) {
             if (!window_.laboratoryPanel().showTab(tab))
                 return Status::failure("the Laboratory panel has no tab '" + tab.toStdString() + "' (study, data, compare, calibrate, report)");
         } else
@@ -1472,6 +1509,16 @@ Status DemoController::doShow(const json& p)
             if (window_.optimization().workspace().problems.size() != before + 1)
                 return Status::failure("the optimization problem was not added: " + window_.optimizationPanel().statusText().toStdString());
         }
+    }
+    // The Accounting panel (REQ-CHAT-20261128-052): a study, a series by name, a family.
+    if (panel == QLatin1String("accounting")) {
+        AccountingPanel& acc = window_.accountingPanel();
+        if (p.contains("study"))
+            acc.selectStudy(qs(str(p, "study")));
+        if (p.contains("family"))
+            acc.selectFamily(qs(str(p, "family")));
+        if (p.contains("series") && !acc.selectSeries(qs(str(p, "series"))))
+            return Status::failure("the accounting result has no series '" + str(p, "series") + "'");
     }
     // The Laboratory panel (REQ-CHAT-20261128-051): a study and a dataset (an id or {"role"}), shown as they are.
     if (panel == QLatin1String("laboratory")) {
@@ -1855,7 +1902,8 @@ void DemoController::frameTick()
         return;
     }
     BellPresentationController& bell = window_.bellPresentation();
-    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive());
+    PendulumPresentationController& pendulum = window_.pendulumPresentation();
+    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive());
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
         return;
@@ -1868,6 +1916,8 @@ void DemoController::frameTick()
         animation.advance(frame);
     if (playing && bell.segmentActive())
         bell.advance(frame);
+    if (playing && pendulum.segmentActive())
+        pendulum.advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
@@ -1989,7 +2039,7 @@ int DemoController::estimateFrames() const
     for (int k = 0; k < stepCount(); ++k) {
         const DemoStep& s = sequence_.steps[static_cast<size_t>(k)];
         long long step = 1;
-        if (s.action == "animate" && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
+        if ((s.action == "animate" || s.action == "pendulum") && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / scale));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
@@ -2733,6 +2783,47 @@ bool DemoController::beginRun(const json& p, QString& error)
                         {"transitions", study.value("transitions", json::array()).size()},
                         {"provenance", "computed (a simulation of the structure's models; no measurement)"}};
         };
+    } else if (what == "accounting.run") {
+        // An accounting study run as a job by the Accounting panel (REQ-CHAT-20261128-052, Demo M), awaited with the
+        // controller's own signal. The energy check's status, the inputs and the junctions the step names are checked.
+        AccountingPanel& acc = window_.accountingPanel();
+        if (auto* dock = dockFor(window_, QStringLiteral("accounting"))) {
+            dock->show();
+            dock->raise();
+        }
+        if (p.contains("study"))
+            acc.selectStudy(qs(str(p, "study")));
+        auto problem = std::make_shared<QString>();
+        if (p.contains("study") && acc.currentStudy() != qs(str(p, "study"))) {
+            error = QStringLiteral("the project has no accounting study '%1'").arg(qs(str(p, "study")));
+            return false;
+        }
+        awaitSignal(connect(&window_.accounting(), &AccountingController::resultReady, this, seen));
+        connections_.append(connect(&window_.accounting(), &AccountingController::runFailed, this, [problem, seen](const QString& message) {
+            *problem = QStringLiteral("the accounting failed: ") + message;
+            seen();
+        }));
+        QString why;
+        started = acc.runStudy(&why);
+        if (!started)
+            error = QStringLiteral("the accounting did not start: ") + why;
+        collect = [this, p, problem] {
+            AccountingPanel& panel = window_.accountingPanel();
+            if (p.contains("tab"))
+                panel.showTab(qs(str(p, "tab")));
+            return accountingOutcome(panel, p, *problem);
+        };
+        failed = [problem] { return *problem; };
+    } else if (what.rfind("accounting.", 0) == 0) {
+        // The energy in space and its playback (REQ-CHAT-20261128-052, Demo M), each within this call.
+        auto outcome = runAccounting(what, p);
+        if (!outcome) {
+            error = qs(outcome.message());
+            return false;
+        }
+        const json r = outcome.take();
+        collect = [r] { return r; };
+        started = true;
     } else if (what == "laboratory.calibrate") {
         // A calibration job of the Laboratory panel (REQ-CHAT-20261128-051, Demo L), awaited with the controller's own
         // signal. The step names the parameters; a status or an identifiability other than the step names fails it,
@@ -3076,6 +3167,114 @@ resonant::Result<json> DemoController::runLaboratory(const std::string& what, co
         return R(json{{"file", name}, {"sha256", e.sha256}, {"bytes", e.bytes}, {"provenance", kLaboratoryProvenance}});
     }
     return R::failure("unknown laboratory step '" + what + "'");
+}
+
+// The outcome of an accounting run (REQ-CHAT-20261128-052, Demo M): the energy check of the whole system, the energy's
+// breakdown, the junctions; what the step names (status, inputs, junctions within) is checked.
+json DemoController::accountingOutcome(AccountingPanel& panel, const json& p, QString& problem)
+{
+    const json& report = panel.report();
+    json energy = json::object(), breakdown = json::object(), inputs = json::array();
+    for (const json& c : report.value("checks", json::array()))
+        if (c.value("model", std::string()) == "energy.total")
+            for (const char* key : {"status", "residual", "numericalError", "tolerance", "attribution", "unit"})
+                if (c.contains(key))
+                    energy[key] = c[key];
+    for (const json& b : report.value("breakdown", json::array()))
+        if (b.value("family", std::string()) == "energy") {
+            for (const char* key : {"input", "output", "dissipated", "stored", "residual", "unit", "status"})
+                if (b.contains(key))
+                    breakdown[key] = b[key];
+            for (const json& x : b.value("contributions", json::array()))
+                if (x.value("role", std::string()) == "input")
+                    inputs.push_back(x.value("mechanism", std::string()));
+        }
+    json junctions = json::array();
+    bool closed = true;
+    for (const json& j : resonant::coupling::accountingJunctions(panel.result())) {
+        junctions.push_back({{"junction", j.value("junction", std::string())}, {"status", j.value("status", std::string())},
+                             {"difference", j.value("difference", 0.0)}, {"tolerance", j.value("tolerance", 0.0)}});
+        closed = closed && j.value("status", std::string()) == "within";
+    }
+    const json out{{"study", panel.result().value("study", json())}, {"energy", energy}, {"breakdown", breakdown}, {"inputs", inputs},
+                   {"junctions", junctions}, {"provenance", "computed (the coupled engine and the accounting of this run; nothing measured)"}};
+    if (!problem.isEmpty())
+        return out;
+    if (p.contains("status") && energy.value("status", std::string()) != str(p, "status"))
+        problem = qs("the energy check is '" + energy.value("status", std::string()) + "', the step expects '" + str(p, "status") + "'");
+    else if (p.contains("inputs") && inputs != p["inputs"])
+        problem = qs("the inputs are " + inputs.dump() + ", the step expects " + p["inputs"].dump());
+    else if (str(p, "junctions") == "within" && (!closed || junctions.empty()))
+        problem = QStringLiteral("a junction of the ledger is not within its tolerance");
+    return out;
+}
+
+resonant::Result<json> DemoController::runAccounting(const std::string& what, const json& p)
+{
+    using R = resonant::Result<json>;
+    AccountingPanel& acc = window_.accountingPanel();
+    if (auto* dock = dockFor(window_, QStringLiteral("accounting"))) {
+        dock->show();
+        dock->raise();
+    }
+    EnergyFlowPresenter& flow = window_.energyFlow();
+    if (what == "accounting.scene") {
+        if (p.contains("study"))
+            acc.selectStudy(qs(str(p, "study")));
+        json view = {{"map", str(p, "map", "em-density")}, {"vectors", str(p, "vectors", "poynting")}, {"tracers", p.value("tracers", false)}};
+        auto shown = window_.showEnergyScene(acc.currentStudy(), view);
+        if (!shown)
+            return R::failure("the energy scene could not be shown: " + shown.message());
+        json r = shown.take();
+        if (!r.value("closed", false))
+            return R::failure("a junction of the energy scene is not within its tolerance");
+        const std::string frame = p.contains("frame") ? (p["frame"].is_boolean() ? (p["frame"].get<bool>() ? "plane" : "") : str(p, "frame")) : std::string();
+        if (!frame.empty() && frame != "plane" && frame != "slab")
+            return R::failure("an energy scene is framed as 'plane' or 'slab', not '" + frame + "'");
+        if (!frame.empty()) {
+            // Face on, the whole plane (or the slab with half its thickness either side) in view; a narrow viewport is
+            // filled by its height or its width, whichever needs more.
+            const json placement = r.value("placement", json::object());
+            const json lo = placement.value("min", json::array()), hi = placement.value("max", json::array());
+            if (lo.size() == 3 && hi.size() == 3) {
+                Aabb box;
+                const double margin = 0.5 * (placement.value("exitFace", 0.0) - placement.value("incidentFace", 0.0));
+                const double z0 = frame == "slab" ? placement.value("incidentFace", 0.0) - margin : lo[2].get<double>();
+                const double z1 = frame == "slab" ? placement.value("exitFace", 0.0) + margin : hi[2].get<double>();
+                box.extend(Vec3(lo[0].get<double>(), lo[1].get<double>(), z0));
+                box.extend(Vec3(hi[0].get<double>(), hi[1].get<double>(), z1));
+                ViewportWidget& v = window_.viewport();
+                v.viewFront();
+                v.frameBox(box);
+                auto& cam = v.camera();
+                const double aspect = v.width() > 0 && v.height() > 0 ? static_cast<double>(v.width()) / v.height() : 1.0;
+                const double t = std::tan(0.5 * cam.verticalFov);
+                cam.distance = std::max(cam.distance, 1.15 * std::max(0.5 * box.size().z() / t, 0.5 * box.size().x() / (aspect * t)));
+                v.refresh();
+            }
+        }
+        if (const QString why = expectationProblem(p.value("expect", json::array()), r); !why.isEmpty())
+            return R::failure(why.toStdString());
+        r["provenance"] = "computed (the exact layered solution and the coupled engine of this run; nothing measured)";
+        return R(r);
+    }
+    if (what == "accounting.flow") {
+        if (p.value("stop", false)) {
+            flow.stop();
+            return R(json{{"playing", false}});
+        }
+        const double seconds = p.value("loopSeconds", 6.0);
+        // A recording follows its own clock frame by frame; otherwise the tracers follow the wall clock.
+        if (Status s = flow.play(seconds, frameRate_ <= 0.0); !s)
+            return R::failure(s.message());
+        if (frameRate_ > 0.0)
+            flow.followFrames(*this, frameRate_);
+        if (p.contains("minSlowdown") && flow.slowdown() < p.value("minSlowdown", 0.0))
+            return R::failure("the tracers are slowed down " + std::to_string(flow.slowdown()) + " times, less than the step states");
+        return R(json{{"playing", true}, {"loopSeconds", seconds}, {"energyLoopSeconds", flow.scene() ? flow.scene()->loopSeconds : 0.0},
+                      {"slowdown", flow.slowdown()}, {"provenance", "computed (the energy's transport velocity; shown slowed down by the stated factor)"}});
+    }
+    return R::failure("unknown accounting step '" + what + "'");
 }
 
 // The engineered structures' steps of a demonstration (REQ-CHAT-20261128-049, Demo J). structure.analyze and structure.sweep
@@ -3816,6 +4015,10 @@ void DemoController::replayStep()
         json shown;
         bool waits = false;
         status = window_.bellPresentation().demoStep(step.params, runDirectory_, shown, waits);
+    } else if (a == "pendulum" && str(step.params, "op") == "show") {
+        json shown;
+        bool waits = false;
+        status = window_.pendulumPresentation().demoStep(step.params, runDirectory_, shown, waits);
     }
     if (!status)
         logWarning("demo", step.id + " (shown again): " + status.message());
@@ -4225,5 +4428,62 @@ bool DemoController::beginBell(const json& p, const DemoStep& step, QString& err
         }));
     else
         connections_.append(connect(&bell, &BellPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- the Resonant Pendulum's presentation (Demonstration N, REQ-CHAT-20261128-053: see PendulumPresentationController) ---
+
+bool DemoController::beginPendulum(const json& p, const DemoStep& step, QString& error)
+{
+    PendulumPresentationController& pendulum = window_.pendulumPresentation();
+    json result = json::object();
+    bool waits = false;
+    if (Status s = pendulum.demoStep(p, runDirectory_, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (result.value("exported", false)) {
+        RunExport e;
+        e.step = step.id;
+        e.file = result.value("file", std::string());
+        e.method = result.value("method", std::string());
+        e.sha256 = result.value("sha256", std::string());
+        e.bytes = result.value("bytes", std::uint64_t{0});
+        run_.exports.push_back(e);
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    const bool preparing = str(p, "op") == "prepare";
+    const auto finish = [this, result, preparing](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message, result, preparing] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            json r = result;
+            PendulumPresentationController& shown = window_.pendulumPresentation();
+            r["status"] = shown.statusText().toStdString();
+            if (preparing && ok) {
+                // The numbers the run computed, for the profile's verification criteria and the manifest.
+                json quantities = json::object();
+                for (const std::string& key : resonant::coupling::pendulumQuantityKeys())
+                    if (auto v = shown.quantity(key))
+                        quantities[key] = *v;
+                r["quantities"] = quantities;
+                r["provenance"] = "computed in this run (a lumped model of the apparatus; nothing measured)";
+            }
+            finishStep(ok, message, r);
+        });
+    };
+    if (preparing)
+        connections_.append(connect(&pendulum, &PendulumPresentationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.pendulumPresentation().statusText());
+        }));
+    else
+        connections_.append(connect(&pendulum, &PendulumPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
     return true;
 }

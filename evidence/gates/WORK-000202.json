@@ -1,0 +1,52 @@
+{
+ "work": "WORK-000202",
+ "runs": [
+  {
+   "at": "2026-12-04T03:01:52.987261+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000202",
+   "request": "2026-11-28-10-6-new-demonstration-n-reson-req-chat-20261128-053.md",
+   "request_id": "REQ-CHAT-20261128-053",
+   "request_fingerprint": "9a4346132652f29ca93cc34137b4d6cde6ee9b293ea883bdff0c1c2d31f8a58a",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-n-resonant-pendulum.json",
+    "demos/scenarios/resonant-pendulum.json",
+    "demos/sequences/demo-n-resonant-pendulum.json",
+    "demos/tours/standard-tour.json",
+    "examples/mechanics/i-resonant-pendulum.resonant",
+    "src/app/BellPresentationController.cpp",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/PendulumPresentationController.cpp",
+    "src/app/PendulumPresentationController.h",
+    "src/app/PresentationOverlay.cpp",
+    "src/app/PresentationOverlay.h",
+    "src/core/coupling/ResonantPendulum.cpp",
+    "src/core/coupling/ResonantPendulum.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/RunState.cpp",
+    "tests/app/test_resonant_pendulum_demo.cpp",
+    "tests/core/test_demo_scenarios.cpp",
+    "tests/core/test_resonant_pendulum.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261203T214639-2306787"
+   ],
+   "evidence": [
+    "VER-000205"
+   ],
+   "head": "e4c57059cdcb8c180e6cd8750b10640c7b340e20",
+   "agent_id": "agent-dev-20261203205841-f0e8da",
+   "fails": [],
+   "warns": [
+    "7 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

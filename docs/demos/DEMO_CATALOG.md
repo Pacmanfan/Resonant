@@ -21,6 +21,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
 | L. From Experiment to Model (`demo-l-experiment-to-model`) | available | experimental | `examples/laboratory/c-thermal-slab.resonant` | 29 | 5 |
+| M. The Energy Ledger (`demo-m-energy-ledger`) | available | cross-domain | `examples/accounting/e-microwave-absorption.resonant` | 26 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
@@ -29,6 +30,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
 | J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 79 | 8.0 |
+| N. The Resonant Pendulum (`demo-n-resonant-pendulum`) | available | mechanical | `examples/mechanics/i-resonant-pendulum.resonant` | 22 | 4.0 |
 
 ## A. Resonant overview
 
@@ -112,6 +114,15 @@ The experimental laboratory's workflow in ten steps on a heated polymer sheet: a
 - **Measured in a run:** nothing is measured; the conductivity recovered from the synthetic calibration run and checked against its generator's value, the validation on the second run, the new material revision, the preserved original record, and the study's report in the run folder with its SHA-256.
 - **Data:** examples/laboratory/data/c-thermal-run1.csv, examples/laboratory/data/c-thermal-run2.csv (SYNTHETIC)
 
+## M. The Energy Ledger
+
+Energy transformations made understandable on a microwave-heated food layer: the system, its only input, the energy stored in the wave's fields and as heat, the wave's energy flowing (the Poynting vector as arrows, tracers at the energy's own speed, slowed down), where the wave becomes heat, the heat conducted to both faces and lost to the air, the ledger as a flow diagram, input against output plus storage over time, and every conservation residual and junction within its tolerance. Every number is computed in the run; each qualitative claim of the narration is checked by its step. Details and limitations: `docs/demos/ENERGY_LEDGER_DEMO.md`.
+
+- **Problem:** Where does a microwave beam's energy go when it heats food, and how do we know every joule is accounted for?
+- **Calculated:** The exact layered wave solution, the coupled heating step by step and at the steady state, the accounting ledger with its checks and junctions, and the energy in space with the local checks of its junctions.
+- **Assumptions:** Illustrative material values, a plane wave at normal incidence, one-way coupling, the non-dispersive energy density; simulation-based, nothing measured.
+- **Measured in a run:** nothing is measured; the heating's ledger and its residual, the energy in space with its local checks, the junctions of the steady state, the playback's slow-down.
+
 ## H. Python automation
 
 The Python console changes the open project, runs a simulation with the API, exports the result and applies the change as one undoable step.
@@ -190,3 +201,12 @@ A flat slab of aluminium rods in air whose radius is graded from the axis to the
 - **Calculated:** The cell's band structure (plane-wave Bloch analysis), the steady fields of the lens and the uniform slab in the plane with and without them (full-wave, every rod resolved), the power through a box around each, a frequency sweep, and a burst through both slabs in three dimensions on one grid.
 - **Assumptions:** Rigid rods, lossless air; the plane experiments treat the rods as infinitely long, the three-dimensional runs are transient with rods 130 mm tall; an illustrative design, nothing measured.
 - **Measured in a run:** nothing is measured; computed at full resolution: the lens raises the energy density at its focus 3.19 times over the empty run, the uniform slab 1.34 times; the power around both balances to 10^-6; in three dimensions the lens's target exposure is 1.64 times the uniform slab's; `efm-1-comparison.json` and `efm-1-wave-experiment.json` are written into the run folder.
+
+## N. The Resonant Pendulum
+
+Two steel pendulums clamped on one thin steel rod whose twist is their only coupling, in the owner's ten steps: the apparatus, the initial state, the release, the motion with markers along the spheres' paths, the two modes and the release as both, the energy passing through the rod, resonance under a torque on one pivot (the sweep, then the build-up at each peak), phase-space trajectories, damping and the dissipation ledger - animated in the viewport from the calculated motion, with plots and tables of the computed numbers. No caption or narration states a number. Simulation-based: nothing measured. Details and limitations: `docs/demos/RESONANT_PENDULUM_DEMO.md`.
+
+- **Problem:** Show what coupling does to two oscillators - how they move, exchange energy, resonate and lose energy - without claiming more than the model represents.
+- **Calculated:** The modes and their closed forms; the lossless release and each mode on its own; a damped release; a stepped-sine resonance sweep with the steady states at its peaks; the build-up at each peak; every motion's energy ledger.
+- **Assumptions:** Point-mass pendulums with their full gravity torque on massless arms, an elastic torsion rod without inertia, viscous pivot dampers, the air's quadratic drag with a constant coefficient, library constants; nothing measured.
+- **Measured in a run:** nothing is measured; the report (the apparatus, the model with its sources, every quantity shown, each motion's ledger) is written into the run folder, and the profile's checks (the modes, the transfer, the steady power balance, the ledgers) are recorded in the manifest.

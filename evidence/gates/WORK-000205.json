@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000205",
+ "runs": [
+  {
+   "at": "2026-12-04T03:25:22.509555+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000205",
+   "request": "2026-11-28-13-digital-reference-and-physi-req-chat-20261128-168.md",
+   "request_id": "REQ-CHAT-20261128-168",
+   "request_fingerprint": "698ccbe4f5df11882bab09f5a68d7c9024f825041cd443796e8110849855d64e",
+   "request_code_paths": [
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingBenchmark.cpp",
+    "src/core/coupling/ComputingBenchmark.h",
+    "src/core/coupling/ComputingIntegrity.cpp",
+    "src/core/coupling/ComputingIntegrity.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "tests/core/test_computing_benchmark.cpp",
+    "tests/core/test_computing_integrity.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261203T220805-2438690"
+   ],
+   "evidence": [
+    "VER-000206"
+   ],
+   "head": "eb94829f96262ba51dbbbc0711107431b0c8877a",
+   "agent_id": "agent-dev-20261203205841-f0e8da",
+   "fails": [],
+   "warns": [
+    "29 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

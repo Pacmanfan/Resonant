@@ -5,7 +5,7 @@ category: Core Concepts
 order: 41
 status: available
 summary: Physical structures that process information - resonator networks that filter and separate bands, sources whose waves combine and cancel, a bistable element that thresholds and remembers - designed, run on the application's solvers, read through modelled sensors and compared with a digital reference.
-keywords: [physical computing, wave computing, inverse design, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, threshold, memory, chaos, Lyapunov]
+keywords: [physical computing, wave computing, inverse design, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, numerical integrity, convergence, fidelity, threshold, memory, chaos, Lyapunov]
 related: [concepts.adaptive-systems, concepts.sensors, concepts.sources]
 ---
 
@@ -44,7 +44,8 @@ Choose a request kind on the **Run** page and press **Run**:
 | Kind | What it computes |
 |---|---|
 | operation | one operation on one configuration: encoded inputs, the physical response, the decoded output, the digital reference and the comparison |
-| benchmark | references, accuracy, noise through the readout, tolerances, distinguishable levels, and cost inside a stated system boundary |
+| benchmark | references with their provenance, accuracy, noise through the readout, tolerances, distinguishable levels with the dynamic range, and cost inside a stated system boundary (a digital system is compared only inside an equivalent boundary) |
+| integrity | the numerical integrity of a configuration's model - convergence, time step, frequency resolution, boundary, mesh, dispersion, energy, phase, stability, settling, sampling, material state - each verified, failed, assumed or not applicable with the reason |
 | compare | one operation on several configurations of one structure |
 | topology | the physical graph with the model's coupling coefficients |
 | transition | a change of configuration by an actuator: parametric work, settling and measurement time |

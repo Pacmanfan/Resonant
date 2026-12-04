@@ -23,6 +23,7 @@
 #include "MaterialScalesPanel.h"
 #include "AccountingController.h"
 #include "AccountingPanel.h"
+#include "EnergyFlowPresenter.h"
 #include "ElectricBellController.h"
 #include "ElectricBellPanel.h"
 #include "EnergyHarvesterController.h"
@@ -59,6 +60,7 @@
 #include "DemoController.h"
 #include "WaveAnimationController.h"
 #include "BellPresentationController.h"
+#include "PendulumPresentationController.h"
 #include "WaveAnimationPanel.h"
 #include "DemoStudioPanel.h"
 #include "HelpTopics.h"
@@ -203,6 +205,8 @@ MainWindow::MainWindow(QWidget* parent)
     connectDemos();
     connectWaveAnimation();
     connectBellPresentation();
+    // The Resonant Pendulum (Demonstration N, REQ-CHAT-20261128-053): calculated when a project holds its apparatus.
+    pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
     connectDistributed();
 
@@ -751,6 +755,37 @@ void MainWindow::connectAccounting()
     ui_->accountingPanel->setController(accounting_);
     connect(accounting_, &AccountingController::runFailed, this,
             [this](const QString& message) { statusBar()->showMessage(tr("Accounting: %1").arg(message), 8000); });
+    // "Show in space" (REQ-CHAT-20261128-052): the study's energy in the viewport, the tracers playing.
+    connect(ui_->accountingPanel, &AccountingPanel::energySceneRequested, this, [this](const QString& study) {
+        auto shown = showEnergyScene(study, {{"map", "em-density"}, {"vectors", "poynting"}, {"tracers", true}});
+        if (!shown) {
+            statusBar()->showMessage(tr("Accounting: %1").arg(QString::fromStdString(shown.message())), 8000);
+            return;
+        }
+        energyFlow().play(6.0);
+    });
+}
+
+EnergyFlowPresenter& MainWindow::energyFlow()
+{
+    if (!energyFlow_)
+        energyFlow_ = new EnergyFlowPresenter(*visualization_, this);
+    return *energyFlow_;
+}
+
+resonant::Result<nlohmann::json> MainWindow::showEnergyScene(const QString& studyId, const nlohmann::json& view)
+{
+    using R = resonant::Result<nlohmann::json>;
+    auto scene = accounting_->energyScene(studyId);
+    if (!scene)
+        return R::failure(scene.message());
+    auto shown = energyFlow().show(scene.value(), view);
+    if (!shown)
+        return R::failure(shown.message());
+    ui_->accountingPanel->setSceneChecks(scene.value()->checks);
+    nlohmann::json out = scene.value()->toJson();
+    out["shown"] = shown.value();
+    return out;
 }
 
 ElectricBellPanel& MainWindow::electricBellPanel()

@@ -141,6 +141,25 @@
    "steps": 29
   },
   {
+   "id": "demo-m-energy-ledger",
+   "name": "M. The Energy Ledger",
+   "status": "available",
+   "project": "examples/accounting/e-microwave-absorption.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the heating's ledger over five minutes with the incident wave its only input",
+    "the electromagnetic energy density in space, much lower behind the food",
+    "the stored heat growing over the heating",
+    "the Poynting vector as arrows and tracers at the energy velocity, slower inside the food, the speed of light behind it",
+    "the converted power density in the food",
+    "the temperature and the heat flux towards both faces",
+    "the flow diagram, input against output plus storage, every check verified and every junction within its tolerance"
+   ],
+   "screenshots": [],
+   "steps": 26
+  },
+  {
    "id": "demo-h-python-automation",
    "name": "H. Python automation",
    "status": "available",
@@ -286,6 +305,23 @@
    ],
    "screenshots": [],
    "steps": 79
+  },
+  {
+   "id": "demo-n-resonant-pendulum",
+   "name": "N. The Resonant Pendulum",
+   "status": "available",
+   "project": "examples/mechanics/i-resonant-pendulum.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the two modes of the pair, equal to their closed forms",
+    "the release of one pendulum passing almost all its energy to the other in about half a beat period, and back",
+    "two resonance peaks of the driven pair near the two mode frequencies, the drive's power equal to the dissipated power in the steady swing",
+    "phase-space trajectories that breathe without losses and spiral inward with them",
+    "the damped release's ledger: the energy still stored plus the energy taken by the dampers and by the air equals the energy of the release"
+   ],
+   "screenshots": [],
+   "steps": 22
   }
  ]
 }

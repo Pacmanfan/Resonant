@@ -1,0 +1,102 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-m-energy-ledger",
+ "name": "M. The Energy Ledger",
+ "description": "Energy transformations made understandable on a microwave-heated food layer: the system, its only input, the energy it stores in the wave's fields and as heat, the wave's energy flowing (arrows and tracers at the energy's own speed, slowed down), where the wave becomes heat, the heat conducted to both faces and lost to the air, the ledger as a flow diagram, input against output and storage over time, and every conservation residual and junction within its stated tolerance. Simulation-based: nothing measured.",
+ "audience": "engineers, students and scientists: where energy goes, and how the books are kept",
+ "domain": "cross-domain",
+ "status": "available",
+ "project": "examples/accounting/e-microwave-absorption.resonant",
+ "workspace": "accounting",
+ "requires": [],
+ "data": [],
+ "objective": "Make the energy transformations of one physical system understandable: its inputs, storage, transfer, conversion and dissipation, the ledger that accounts for all of them, and the residuals that show nothing is missing.",
+ "learningObjectives": [
+  "that energy entering a system is reflected, transmitted, converted, stored or lost, and that the ledger accounts for each",
+  "the difference between stored energy, a flow of energy (the Poynting vector) and the speed the energy moves at",
+  "how dielectric loss turns a wave's energy into heat, and how the heat leaves",
+  "why input equals output plus storage at every moment, and what a residual within the numerical errors means",
+  "that every junction between two parts is checked: what one gives, the other receives"
+ ],
+ "simulation": {
+  "model": "a plane wave at normal incidence on a layered food slab (the exact transfer-matrix solution) coupled one way to transient and steady heat conduction with convective faces (the coupled engine)",
+  "studies": [
+   "st-heating: five minutes of heating, step by step",
+   "st-steady: the steady state, with each participant's own balance"
+  ],
+  "space": "the energy density, the converted power density, the Poynting vector, the energy velocity, the temperature and the heat flux on the vertical plane through the slab",
+  "projects": [
+   "examples/accounting/e-microwave-absorption.resonant"
+  ]
+ },
+ "geometry": [
+  "a food layer 15 mm thick, 0.02 m^2 of it in the beam"
+ ],
+ "materials": [
+  "food (example): relative permittivity 40 and loss tangent 0.2 (a homogenized value), conductivity 0.5 W/(m K), density 1050 kg/m3, specific heat 3600 J/(kg K)"
+ ],
+ "sequence": "demos/sequences/demo-m-energy-ledger.json",
+ "expected": [
+  "the heating's ledger over five minutes with the incident wave its only input",
+  "the electromagnetic energy density in space, much lower behind the food",
+  "the stored heat growing over the heating",
+  "the Poynting vector as arrows and tracers at the energy velocity, slower inside the food, the speed of light behind it",
+  "the converted power density in the food",
+  "the temperature and the heat flux towards both faces",
+  "the flow diagram, input against output plus storage, every check verified and every junction within its tolerance"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-m-energy-ledger.md",
+ "durationMinutes": 5,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "ledger-closes",
+   "description": "the heating's energy residual within its tolerance (J)",
+   "step": "inputs",
+   "pointer": "/energy/residual",
+   "unit": "J",
+   "min": -0.001,
+   "max": 0.001
+  },
+  {
+   "id": "light-behind-the-food",
+   "description": "the energy behind the food moves at the speed of light (ratio 1 within 1e-6)",
+   "step": "transfer",
+   "pointer": "/features/velocityAfterToLight",
+   "unit": "1",
+   "min": 0.999999,
+   "max": 1.000001
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
+ "completion": [
+  "every step done",
+  "the energy checks verified and every junction within its tolerance",
+  "every local check of the energy in space within its tolerance"
+ ],
+ "limitations": [
+  "the food layer is an illustrative example with homogenized dielectric values; nothing is measured",
+  "a plane wave at normal incidence on an infinitely wide layer: the fields vary only through the depth",
+  "the energy density is the non-dispersive form; the coupling is one way (the heating does not change the food's permittivity)",
+  "momentum is not accounted for in this system (declared missing in the ledger)"
+ ],
+ "remaining": [],
+ "story": {
+  "problem": "Where does a microwave beam's energy go when it heats food, and how do we know every joule is accounted for?",
+  "configure": "A food layer in a plane microwave wave, its material's permittivity, losses and thermal properties, convection at both faces, and two accounting studies: five minutes of heating and the steady state.",
+  "calculate": "The exact layered wave solution, the coupled heating step by step and at the steady state, the accounting ledger with its checks and junctions, and the energy in space with its local checks.",
+  "meaning": "Most of the beam is reflected; a quarter of it is converted to heat, which the food stores and slowly loses to the air; the books close within the solvers' numerical errors at every junction.",
+  "inspect": "The Accounting panel's flows, breakdown, conservation checks, junctions and histories, and the energy in space in the viewport.",
+  "value": "The same ledger, checks and views apply to any system the accounting can follow: the demonstration is an ordinary project.",
+  "assumptions": "Illustrative material values, a plane wave at normal incidence, one-way coupling, the non-dispersive energy density; simulation-based, nothing measured."
+ }
+}

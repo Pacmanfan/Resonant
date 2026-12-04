@@ -1,10 +1,12 @@
 // The Accounting panel in the real main window (RES-ACC-016): a study run as a job; flows
 // whose band widths follow the calculated amounts; the conservation checks with honest
 // statuses; forces; histories; a custom boundary reclassifying the same exchanges without
-// running again; a record kept in the project and an export.
+// running again; a record kept in the project and an export. The junctions, the input against the output
+// plus the stored energy and the energy in space (RES-ACC-017, Demonstration M).
 #include "AccountingController.h"
 #include "AccountingPanel.h"
 #include "DocumentController.h"
+#include "EnergyFlowPresenter.h"
 #include "EnergyFlowView.h"
 #include "MainWindow.h"
 
@@ -135,4 +137,46 @@ TEST_F(AccountingPanelTest, MissingMomentumIsSaidAndRecordsAndExportsWork)
     QFile f(path);
     ASSERT_TRUE(f.open(QIODevice::ReadOnly));
     EXPECT_TRUE(f.readAll().contains("| Check | Status |"));
+}
+
+// The energy ledger (REQ-CHAT-20261128-052, RES-ACC-017): the junctions of a result and the local checks of the
+// energy shown in space, the input against the output plus the stored energy, and "Show in space".
+TEST_F(AccountingPanelTest, JunctionsInputAgainstOutputAndTheEnergyInSpace)
+{
+    open("e-microwave-absorption.resonant");
+    EXPECT_FALSE(panel().showTab(QStringLiteral("nonsense")));
+    // The heating: input against output plus stored, two curves on top of each other.
+    run("st-heating");
+    ASSERT_TRUE(panel().selectSeries(QStringLiteral("energy:balance")));
+    EXPECT_EQ(panel().plottedCurves(), 2);
+    EXPECT_GT(panel().plottedPoints(), 10);
+    ASSERT_TRUE(panel().selectSeries(QStringLiteral("energy:stored")));
+    EXPECT_FALSE(panel().selectSeries(QStringLiteral("energy:nonsense")));
+    // The steady state: the transfer and each participant's balance, all within.
+    run("st-steady");
+    ASSERT_TRUE(panel().showTab(QStringLiteral("junctions")));
+    EXPECT_EQ(panel().currentTab(), QStringLiteral("junctionsTab"));
+    ASSERT_EQ(panel().junctionRows(), 3);
+    for (int r = 0; r < panel().junctionRows(); ++r)
+        EXPECT_EQ(panel().junctionCell(r, 1), QStringLiteral("within")) << panel().junctionCell(r, 0).toStdString();
+    // Show in space: the scene's datasets and layers in the viewport, its local checks among the junctions, the tracers playing.
+    panel().selectStudy(QStringLiteral("st-steady"));
+    panel().spaceButton()->click();
+    QTest::qWait(50);
+    ASSERT_NE(window_->energyFlow().scene(), nullptr);
+    EXPECT_TRUE(window_->energyFlow().scene()->closed());
+    EXPECT_EQ(window_->energyFlow().layers().size(), 3u);
+    EXPECT_TRUE(window_->energyFlow().playing());
+    EXPECT_GT(window_->energyFlow().slowdown(), 1e9);
+    EXPECT_EQ(panel().junctionRows(), 7);
+    for (int r = 0; r < panel().junctionRows(); ++r)
+        EXPECT_EQ(panel().junctionCell(r, 1), QStringLiteral("within")) << panel().junctionCell(r, 0).toStdString();
+    // Another view of the same scene; a system without a plane wave is refused with the reason.
+    auto shown = window_->showEnergyScene(QStringLiteral("st-steady"), {{"map", "temperature"}, {"vectors", "heat-flux"}, {"tracers", false}});
+    ASSERT_TRUE(shown) << shown.message();
+    EXPECT_EQ(window_->energyFlow().layers().size(), 2u);
+    EXPECT_FALSE(window_->showEnergyScene(QStringLiteral("st-steady"), {{"map", "nonsense"}}));
+    window_->energyFlow().stop();
+    open("b-damped-driven-oscillator.resonant");
+    EXPECT_FALSE(window_->showEnergyScene(QStringLiteral("st-driven"), json::object()));
 }

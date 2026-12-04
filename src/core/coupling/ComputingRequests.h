@@ -6,7 +6,8 @@
 //
 //   {"kind": "operation",    "operation", "configuration", "inputs": {rep: [values]}, "frequencies",
 //                            "sampleRate", "duration", "output", "sensitivity", "backend", "cellSize"}
-//   {"kind": "benchmark",    "benchmark", "inputs", "sampleRate", "monteCarloSamples", "targetErrorProbability"}
+//   {"kind": "benchmark",    "benchmark", "inputs", "sampleRate", "monteCarloSamples", "targetErrorProbability", "integrity"}
+//   {"kind": "integrity",    "configuration", "frequency", "frequencies", "sampleRate", "settlingTolerance", "maximumDuration", "backend", "cellSize"}
 //   {"kind": "compare",      "operation", "configurations": [...], "inputs", "frequencies", "output"}
 //   {"kind": "topology",     "configuration"}
 //   {"kind": "transition",   "from", "to", "rateLimit", "timeConstant", "holdingPower", "powerPerUnitRate",

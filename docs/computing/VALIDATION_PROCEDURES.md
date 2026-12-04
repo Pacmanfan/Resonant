@@ -25,6 +25,10 @@ computing is checked; each check is a test named in `docs/verification/REFERENCE
    the calibration did not consume, with every dataset and result labelled
    (`EXPERIMENTAL_VALIDATION.md`).
 
+7. **Numerical integrity** - each configuration's model checked for convergence, time step,
+   frequency resolution, boundary, mesh, dispersion, energy, phase, stability, settling, sampling
+   and material state, each with its status (`NUMERICAL_INTEGRITY.md`, REQ-CHAT-20261128-168).
+
 ## For a new device or operation
 
 - add the kind to the catalog as `specified`, with its stage;

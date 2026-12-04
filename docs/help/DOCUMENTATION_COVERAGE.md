@@ -5,8 +5,8 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**42 features.** Help topic: 42/42. Illustrated with a screenshot: 19/42. Example project: 34/42. Demonstration: 22/42. Python API: 33/42.
-Help: 142 topics in 12 categories.
+**41 features.** Help topic: 41/41. Illustrated with a screenshot: 19/41. Example project: 33/41. Demonstration: 23/41. Python API: 32/41.
+Help: 143 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Help: 142 topics in 12 categories.
 | Resonance engineering | `opt.functional-structures` | available | - | resonance/a-helmholtz-resonator.resonant, resonance/b-coupled-cantilevers.resonant | - | resonant_api (FunctionalStructureService, ResonanceService) |
 | Metamaterials and effective properties | `opt.metamaterials` | available | - | metamaterials/a-mass-in-mass-lattice.resonant, metamaterials/e-layered-thermal.resonant, metamaterials/f-energy-focusing-lens.resonant | J | resonant_api (FunctionalStructureService.CreateEffectiveMaterial) |
 | Multiscale materials and lineage | `concepts.multiscale` | available | - | multiscale/a-crystalline-argon.resonant, multiscale/c-porous-composite.resonant | - | resonant_api (MultiscaleService) |
-| Energy, momentum and force accounting | `concepts.accounting` | available | - | accounting/d-coupled-resonators.resonant, accounting/e-microwave-absorption.resonant | - | resonant_api (AccountingService) |
+| Energy, momentum and force accounting | `concepts.accounting` | available | - | accounting/d-coupled-resonators.resonant, accounting/e-microwave-absorption.resonant | M | resonant_api (AccountingService) |
 | Functionally architected matter | `concepts.architected-matter` | available | - | matter/b-energy-converter.resonant, matter/c-thermal-barrier.resonant | - | resonant_api (MatterService) |
 | Experimental laboratory | `exp.laboratory` | available | - | laboratory/a-resonator-frf.resonant, laboratory/c-thermal-slab.resonant | L | resonant_api (LaboratoryService) |
 | Dynamic material state | `concepts.material-state` | available | - | materialstate/c-plastic-bar.resonant, materialstate/d-damage-resonance.resonant | - | resonant_api (MaterialStateService) |
@@ -48,7 +48,7 @@ Help: 142 topics in 12 categories.
 | Plugins | `py.plugins` | available | plugins-dialog.png | - | - | resonant.plugins |
 | Help | `ui.help-window` | available | help-window.png | - | A | - |
 | Demo Studio and presenter mode | `ui.demo-studio` | available | demo-studio.png, presenter-mode.png | - | A | - |
-| Adaptive resonant systems | `concepts.adaptive-systems` | available | - | adaptive/ars-1.resonant | P | resonant_api (AdaptiveSystemsService) |
+| Adaptive resonant systems | `concepts.adaptive-systems` | available | - | adaptive/ars-1.resonant, mechanics/i-resonant-pendulum.resonant | P, N | resonant_api (AdaptiveSystemsService) |
 | Physical computing | `concepts.physical-computing` | available | - | computing/rapn-1.resonant | R | resonant_api (PhysicalComputingService) |
 | Programmable structures | `concepts.programmable-structures` | available | - | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
 | Distributed physical systems | `concepts.distributed-systems` | available | - | distributed/cooperative-focusing.resonant | - | resonant_api (DistributedSystemService) |
