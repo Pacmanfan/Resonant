@@ -61,7 +61,9 @@ electrical contact resistance (only "greater than"), and several structural chec
 - The existing matter, multiscale, laboratory and visualization tests re-run in the core suite: t2 PASS
   (core 1904 cases, GUI 270, demos 39).
 
-**Test-Run:** 20261204T111752-2988566
+- t2 on the tree merged with master (programmable structures stage 10): PASS (core 1911, GUI 271, demos 39).
+
+**Test-Run:** 20261204T111752-2988566, 20261204T120542-3255937
 
 ## Regression impact and documentation
 
