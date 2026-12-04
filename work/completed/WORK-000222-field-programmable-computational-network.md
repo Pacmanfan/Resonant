@@ -68,6 +68,7 @@ computational) with a digital controller labelled hybrid.
 - `tests/core/test_computing_requests.cpp`: the kind count (20) and a fixed device's programmability.
 
 **Test-Run:** 20261204T052133-1030154 (t2, all scope: PASS, 15 groups)
+**Test-Run:** 20261204T060907-1318473 (t2 on the tree merged with master after the commit, all scope: PASS, 14 groups)
 
 ## Regression impact and documentation
 

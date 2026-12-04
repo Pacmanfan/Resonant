@@ -39,6 +39,46 @@
     "33 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 14
+  },
+  {
+   "at": "2026-12-04T11:35:18.383428+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000222",
+   "request": "2026-11-28-5-field-programmable-computati-req-chat-20261128-166.md",
+   "request_id": "REQ-CHAT-20261128-166",
+   "request_fingerprint": "250ecadfe034e064515b383d297a87d557bf694f6e3d7f713723b6266f6033d1",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "python/tests/test_physical_computing_api.py",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingAdaptive.cpp",
+    "src/core/coupling/ComputingAdaptive.h",
+    "src/core/coupling/ComputingReconfiguration.cpp",
+    "src/core/coupling/ComputingReconfiguration.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "tests/app/test_physical_computing_panel.cpp",
+    "tests/core/ProgrammableComputingFixture.h",
+    "tests/core/test_computing_adaptive.cpp",
+    "tests/core/test_computing_reconfiguration.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261204T052133-1030154",
+    "20261204T060907-1318473"
+   ],
+   "evidence": [
+    "VER-000225"
+   ],
+   "head": "d9fe37055247e2ad9fc895ca73aabb816e47ccae",
+   "agent_id": "agent-dev-20261204040314-2ad69d",
+   "fails": [],
+   "warns": [
+    "1 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
   }
  ]
 }
