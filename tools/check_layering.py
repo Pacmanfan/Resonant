@@ -65,13 +65,21 @@ includes a C++ gRPC header):
                         no Qt header and nothing from src/app, src/render or
                         src/hardware
 
-and one build rule: no two sources of one library or test target share a
+and two build rules: no two sources of one library or test target share a
 file name (qmake writes every object of a target into one directory, so
 the second would overwrite the first); the same holds for the .proto files,
-whose generated objects join the adapter's.
+whose generated objects join the adapter's. And every qmake sub-project
+depends, directly or through another, on each sub-project whose build output
+it uses - a library it links, generated headers it compiles against
+($$OUT_PWD/<path into the other's build directory>) - so a parallel make
+never links a target against a library that is still being written
+(REQ-CHAT-20261202-001, RES-API-PB-002). project.pro is read as qmake reads
+it, in order (`=` replaces, `+=` appends, `-=` removes), with every scope
+entered: the build in which every optional sub-project exists.
 
 Exit status 0 when the rules hold, 1 with one line per violation otherwise.
 """
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -291,6 +299,119 @@ def violations():
                 found.append(f"{path.relative_to(ROOT)}: has the same file name as {seen[path.name].relative_to(ROOT)} in the "
                              f"same target; qmake would overwrite one object file with the other")
             seen.setdefault(path.name, path)
+    found.extend(qmake_build_order())
+    return found
+
+
+QMAKE_STATEMENT = re.compile(r"^(SUBDIRS|[A-Za-z_]\w*\.(?:file|subdir|depends))\s*([-+*]?=)\s*(.*)$")
+QMAKE_SCOPE_PREFIX = re.compile(r"^!?[\w.|]+(?:\([^()]*\))?\s*:\s*")
+OUT_PWD_REFERENCE = re.compile(r"\$\$(?:\{OUT_PWD\}|OUT_PWD)((?:/[^\s/\"'\\()$]+)*)")
+
+
+def qmake_lines(path):
+    """The logical lines of a qmake file: comments removed, continuations joined."""
+    lines, pending = [], ""
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].rstrip()
+        if line.endswith("\\"):
+            pending += line[:-1] + " "
+            continue
+        lines.append((pending + line).strip())
+        pending = ""
+    if pending.strip():
+        lines.append(pending.strip())
+    return [line for line in lines if line]
+
+
+def qmake_assign(values, operator, words):
+    if operator == "=":
+        return list(words)
+    if operator == "-=":
+        return [value for value in values if value not in words]
+    if operator == "*=":
+        return values + [word for word in words if word not in values]
+    return values + list(words)
+
+
+def qmake_subdirs(project):
+    """SUBDIRS and the .file / .subdir / .depends of each entry, evaluated in order.
+    Every scope is entered: its condition is taken as met."""
+    subdirs, attributes = [], {}
+    for line in qmake_lines(project):
+        line = line.lstrip("}").strip()
+        if line.endswith("{"):
+            line = line[:-1].strip()
+        statement = QMAKE_STATEMENT.match(line)
+        while not statement:
+            prefix = QMAKE_SCOPE_PREFIX.match(line)
+            if not prefix:
+                break
+            line = line[prefix.end():]
+            statement = QMAKE_STATEMENT.match(line)
+        if not statement:
+            continue
+        name, operator, value = statement.groups()
+        words = value.split()
+        if name == "SUBDIRS":
+            subdirs = qmake_assign(subdirs, operator, words)
+        else:
+            entry, attribute = name.split(".", 1)
+            current = attributes.setdefault(entry, {}).get(attribute, [])
+            attributes[entry][attribute] = qmake_assign(current, operator, words)
+    return subdirs, attributes
+
+
+def qmake_build_order():
+    """Every sub-project of project.pro is built after each one whose output it uses."""
+    project = ROOT / "project.pro"
+    if not project.exists():
+        return []
+    found = []
+    subdirs, attributes = qmake_subdirs(project)
+    files, directories = {}, {}
+    for entry in subdirs:
+        given = attributes.get(entry, {})
+        if given.get("file"):
+            file = Path(given["file"][0])
+        else:
+            directory = Path(given["subdir"][0]) if given.get("subdir") else Path(entry)
+            file = directory / (directory.name + ".pro")
+        files[entry] = file
+        directories[entry] = file.parent.as_posix()
+
+    def built_in(path):
+        """The sub-project whose build directory holds `path` (the most specific one)."""
+        owners = [entry for entry, directory in directories.items()
+                  if path == directory or path.startswith(directory + "/")]
+        return max(owners, key=lambda entry: len(directories[entry]), default=None)
+
+    def before(entry, seen=None):
+        """Every sub-project make builds before `entry` (its depends, transitively)."""
+        seen = set() if seen is None else seen
+        for dependency in attributes.get(entry, {}).get("depends", []):
+            if dependency not in seen:
+                seen.add(dependency)
+                before(dependency, seen)
+        return seen
+
+    for entry in subdirs:
+        file = ROOT / files[entry]
+        if not file.exists():
+            found.append(f"project.pro: sub-project {entry}: {files[entry].as_posix()} does not exist")
+            continue
+        uses = {}
+        for line in qmake_lines(file):
+            for match in OUT_PWD_REFERENCE.finditer(line):
+                path = posixpath.normpath(posixpath.join(directories[entry], match.group(1).lstrip("/")))
+                producer = built_in(path)
+                if producer and producer != entry:
+                    uses.setdefault(producer, match.group(0))
+        ordered = before(entry)
+        for producer, reference in sorted(uses.items()):
+            if producer not in ordered:
+                found.append(f"project.pro: {entry} ({files[entry].as_posix()}) uses {reference} from {producer} but "
+                             f"does not depend on it; a parallel make can build {entry} before {producer} has "
+                             f"written it (add `{entry}.depends += {producer}` after {entry}.depends is set)")
     return found
 
 
