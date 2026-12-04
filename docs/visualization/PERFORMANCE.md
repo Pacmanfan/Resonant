@@ -34,12 +34,16 @@ map or camera uploads only the colour table (`ScalarFieldRender.*`, `GlyphRender
 ## Budgets, level of detail, quality
 
 `visualization::Budget` holds the most particles (2 000 000), glyphs (250 000), voxels
-(256^3), triangles (4 000 000) and GPU bytes (1 GB) a view draws. Above a budget the
-view draws every n-th particle or glyph (`decimate`, `decimateGlyphs`, the particle
-view's display limit) or samples a volume every n-th voxel on all axes
-(`volumeResolution`, the volume layer's budget), and the notice is part of the layer's
-legend and the diagnostics: "every 4th particle drawn: 250 000 of 1 000 000 (budget
-250 000)". Draft, normal and high quality set the ray steps per voxel, the sphere
+(256^3), triangles (4 000 000), streamlines (1 000 lines, 200 000 points) and GPU bytes
+(1 GB) a view draws. Above a budget the view draws every n-th particle or glyph
+(`decimate`, `decimateGlyphs`, the particle view's display limit), samples a volume
+every n-th voxel on all axes (`volumeResolution`, the volume layer's budget), or seeds
+streamlines every n-th sample (`seedsAcross`) and cuts each line at its share of the
+points (`FlowOptions::maximumPoints`) - a streamline layer's work, about 3 microseconds
+per point, is then bounded whatever the dataset's size (REQ-CHAT-20261203-003). The
+notice is part of the layer's legend and the diagnostics: "every 4th particle drawn:
+250 000 of 1 000 000 (budget 250 000)", "flow within the budget: streamlines: point
+budget 200000: 961 of 961 lines end at their share of 207 points". Draft, normal and high quality set the ray steps per voxel, the sphere
 tessellation, the LIC resolution and the isosurface sampling, and say so.
 
 ## Diagnostics

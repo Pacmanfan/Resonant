@@ -14,6 +14,7 @@
 
 #include <QCryptographicHash>
 #include <QFile>
+#include <QPointer>
 
 #include <algorithm>
 
@@ -81,6 +82,13 @@ void VisualizationWorkspace::attach(ViewportWidget* viewport)
     viewport_->makeCurrent();
     renderer_ = static_cast<resonant::render::LayerStackRenderer*>(
         viewport_->renderer().addLayer(std::make_unique<resonant::render::LayerStackRenderer>()));
+    // After a frame that rebuilt layers, what is not drawn and what is left out are current: say so
+    // once the frame is done (queued: the callback runs inside the frame).
+    QPointer<VisualizationWorkspace> self(this);
+    renderer_->setBuiltCallback([self] {
+        if (self)
+            QMetaObject::invokeMethod(self.data(), [self] { if (self) emit self->layersBuilt(); }, Qt::QueuedConnection);
+    });
     viewport_->doneCurrent();
     push();
 }
@@ -251,6 +259,11 @@ void VisualizationWorkspace::clearLayers()
 std::map<std::string, std::string> VisualizationWorkspace::problems() const
 {
     return renderer_ ? renderer_->problems() : std::map<std::string, std::string>{};
+}
+
+std::map<std::string, std::vector<std::string>> VisualizationWorkspace::notices() const
+{
+    return renderer_ ? renderer_->notices() : std::map<std::string, std::vector<std::string>>{};
 }
 
 std::vector<std::string> VisualizationWorkspace::drawnLayers() const
@@ -541,6 +554,9 @@ Status VisualizationWorkspace::demoAction(const json& p, json& result, MainWindo
             return Status::failure(image.message());
         result["digest"] = digest(image.value()).toStdString();
         result["size"] = {image.value().width(), image.value().height()};
+        // What the layers drawn in the frame left out to keep within the budget, in the run's record.
+        if (const auto left = notices(); !left.empty())
+            result["notices"] = left;
         return Status::success();
     }
     return Status::failure("unknown layers operation '" + op + "' (import, add, update, remove, visible, move, technique, preset, clear, time, probe, "

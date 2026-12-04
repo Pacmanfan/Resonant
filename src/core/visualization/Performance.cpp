@@ -105,7 +105,9 @@ double FrameClock::framesPerSecond() const
 
 nlohmann::json toJson(const Budget& b)
 {
-    return {{"particles", b.particles}, {"glyphs", b.glyphs}, {"voxels", b.voxels}, {"triangles", b.triangles}, {"gpuBytes", b.gpuBytes}};
+    return {{"particles", b.particles},     {"glyphs", b.glyphs},           {"voxels", b.voxels},
+            {"triangles", b.triangles},     {"gpuBytes", b.gpuBytes},       {"streamlines", b.streamlines},
+            {"streamlinePoints", b.streamlinePoints}};
 }
 
 Budget budgetFromJson(const nlohmann::json& v)
@@ -118,6 +120,8 @@ Budget budgetFromJson(const nlohmann::json& v)
     b.voxels = v.value("voxels", b.voxels);
     b.triangles = v.value("triangles", b.triangles);
     b.gpuBytes = v.value("gpuBytes", b.gpuBytes);
+    b.streamlines = v.value("streamlines", b.streamlines);
+    b.streamlinePoints = v.value("streamlinePoints", b.streamlinePoints);
     return b;
 }
 

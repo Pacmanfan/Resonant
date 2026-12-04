@@ -34,6 +34,7 @@ struct LayerStackRenderer::Built {
     std::unique_ptr<RenderLayer> layer;
     bool initialized = false;
     std::vector<std::string> notes;
+    std::vector<std::string> notices;  // what the layer leaves out to keep within the budget (also in notes)
 };
 
 namespace {
@@ -68,25 +69,6 @@ Result<vis::ColorScale> resolved(const vis::Layer& layer, const vis::FieldDatase
     vis::ColorScale s = layer.scale;
     s.opacity = std::clamp(layer.opacity, 0.0, 1.0) * s.opacity;
     return vis::resolve(s, d, frame);
-}
-
-// Seeds for streamlines: the dataset's grid samples, every stride-th along each axis.
-std::vector<Vec3> seedsOf(const vis::FieldDataset& d, int stride)
-{
-    std::vector<Vec3> seeds;
-    const vis::Geometry& g = *d.geometry;
-    stride = std::max(stride, 1);
-    if (g.kind == vis::GeometryKind::Grid) {
-        const vis::StructuredGrid& grid = g.grid;
-        for (int w = 0; w < grid.nw; w += stride)
-            for (int v = 0; v < grid.nv; v += stride)
-                for (int u = 0; u < grid.nu; u += stride)
-                    seeds.push_back(grid.point(u, v, w));
-    } else {
-        for (std::size_t i = 0; i < g.pointCount(); i += static_cast<std::size_t>(stride))
-            seeds.push_back(g.position(i));
-    }
-    return seeds;
 }
 
 }  // namespace
@@ -128,6 +110,24 @@ std::vector<std::string> LayerStackRenderer::notes(const std::string& id) const
 {
     const auto it = built_.find(id);
     return it == built_.end() ? std::vector<std::string>{} : it->second->notes;
+}
+
+std::map<std::string, std::vector<std::string>> LayerStackRenderer::notices() const
+{
+    std::map<std::string, std::vector<std::string>> out;
+    for (const vis::Layer& l : stack_.layers())
+        if (l.visible && built_.count(l.id) && built_.at(l.id)->layer && !built_.at(l.id)->notices.empty())
+            out[l.id] = built_.at(l.id)->notices;
+    return out;
+}
+
+void LayerStackRenderer::setBudget(const vis::Budget& budget)
+{
+    budget_ = budget;
+    for (auto& [id, b] : built_)
+        if (b)
+            b->description.clear();  // rebuilt at the next frame, within the new budget
+    dirty_ = true;
 }
 
 bool LayerStackRenderer::initialize(QOpenGLFunctions_4_5_Core& gl, ShaderLibrary& shaders)
@@ -305,8 +305,13 @@ Status LayerStackRenderer::build(const vis::Layer& layer, Built& b)
         return Status::success();
     }
     case vis::Technique::Streamlines: {
+        // Seeded over the whole dataset (every stride-th sample, at least every 4th) within the view's
+        // line and point budgets, so a field of any size is drawn in bounded time and what is left out
+        // is stated (REQ-CHAT-20261203-003).
+        const vis::Seeding seeding = vis::seedsAcross(*d->geometry, std::max(layer.stride, 4), budget_.streamlines);
         vis::FlowOptions o;
-        auto lines = vis::streamlines(*d, frame, seedsOf(*d, std::max(layer.stride, 4)), o);
+        o.maximumPoints = budget_.streamlinePoints;
+        auto lines = vis::streamlines(*d, frame, seeding.seeds, o);
         if (!lines)
             return Status::failure(lines.message());
         double fastest = 0.0;
@@ -321,6 +326,11 @@ Status LayerStackRenderer::build(const vis::Layer& layer, Built& b)
         auto l = std::make_unique<LineLayer>();
         l->setLines(flowLineItems(lines.value(), s, map));
         b.notes = lines.value().notes;
+        for (const std::string& notice : {seeding.notice, lines.value().budgetNotice})
+            if (!notice.empty())
+                b.notices.push_back("streamlines: " + notice);
+        if (!seeding.notice.empty())
+            b.notes.push_back(seeding.notice);
         b.layer = std::move(l);
         return Status::success();
     }
@@ -456,6 +466,8 @@ void LayerStackRenderer::sync()
         if (b && b->layer && b->initialized && !kept.count(id))
             b->layer->shutdown();
     built_ = std::move(kept);
+    if (builtCallback_)
+        builtCallback_();
 }
 
 void LayerStackRenderer::draw(const RenderContext& context)

@@ -99,4 +99,7 @@ the list. The Demo Studio uses the same states (its `layers` action).
 ## Diagnostics
 
 The number of datasets and layers, how many are drawn, the last frame's GPU
-time, and why any layer is not drawn.
+time, why any layer is not drawn, and what a layer leaves out to stay within
+the view's budget: streamlines over a large field are seeded more sparsely
+(at most 1 000 lines) and cut at their share of 200 000 points, so the view
+stays responsive whatever the field's size, and the diagnostics say so.

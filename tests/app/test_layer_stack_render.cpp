@@ -180,8 +180,9 @@ TEST_F(LayerStackRender, AnIsosurfaceOrVolumeTheCheckAcceptsIsDrawnAndOneItRefus
                                      << (layers->problems().count(id) ? ", the renderer '" + layers->problems().at(id) + "'" : std::string());
         if (!check) {
             EXPECT_EQ(layers->problems().count(id), 1u) << dataset;
-            if (layers->problems().count(id))
+            if (layers->problems().count(id)) {
                 EXPECT_EQ(layers->problems().at(id), check.message()) << dataset;
+            }
         }
         return check;
     };
@@ -198,4 +199,79 @@ TEST_F(LayerStackRender, AnIsosurfaceOrVolumeTheCheckAcceptsIsDrawnAndOneItRefus
         // ... and shown, as the reason says, as a volume.
         EXPECT_TRUE(shown(vis::Technique::Volume, statistic)) << statistic;
     }
+}
+
+// REQ-CHAT-20261203-003: a streamline layer seeded over a whole two-dimensional field had no point
+// budget and hung the application (Demo J's test that tried it on an intensity field was killed).
+// On 1201 x 1201 samples of a closed circulation the layer as it was seeded 301 x 301 lines, each traced
+// to ten times the field's extent both ways - hours of work inside one frame, past the suite's timeout.
+// Within the view's budgets it is drawn in bounded work whatever the field's size, and says what it
+// left out; a smaller budget of the view's own rebuilds it; a field within the budget is drawn whole.
+TEST_F(LayerStackRender, StreamlinesOverAWholeLargeFieldKeepWithinTheBudgetAndSayWhatTheyLeaveOut)
+{
+    const auto circulation = [](int n) {
+        vis::StructuredGrid g;
+        g.origin = Vec3(-1, -1, 0);
+        g.axisU = Vec3(2, 0, 0);
+        g.axisV = Vec3(0, 2, 0);
+        g.nu = g.nv = n;
+        auto flow = std::make_shared<vis::FieldDataset>();
+        flow->name = "intensity";
+        flow->metadata = metadata("intensity", "W/m^2");
+        flow->geometry = std::make_shared<const vis::Geometry>(vis::Geometry::ofGrid(g));
+        flow->layout = vis::ComponentLayout::vector();
+        std::vector<double> x, y, z;
+        for (std::size_t i = 0; i < flow->geometry->pointCount(); ++i) {
+            const Vec3 p = flow->geometry->position(i);
+            x.push_back(-p.y());
+            y.push_back(p.x());
+            z.push_back(0.0);
+        }
+        flow->frames.push_back({0.0, {vis::ValueView::own(x), vis::ValueView::own(y), vis::ValueView::own(z)}});
+        return std::shared_ptr<const vis::FieldDataset>(flow);
+    };
+    vis::DatasetRegistry registry;
+    registry.add("large", circulation(1201));
+    registry.add("small", circulation(41));
+    vis::LayerStack stack;
+    vis::Layer lines;
+    lines.name = "flow";
+    lines.technique = vis::Technique::Streamlines;
+    lines.dataset = "large";
+    const std::string id = stack.add(lines).value();
+    auto* layers = add<render::LayerStackRenderer>();
+    ASSERT_NE(layers, nullptr);
+    layers->setScene(stack, registry);
+    draw();
+    ASSERT_EQ(layers->drawnLayers(), std::vector<std::string>{id}) << (layers->problems().count(id) ? layers->problems().at(id) : "");
+    EXPECT_TRUE(drawnNear(Vec3(0.0, 0.5, 0.0)) || drawnNear(Vec3(0.5, 0.0, 0.0)));  // lines on circles about the centre
+    // Both budgets are stated: the seeds (fewer lines than every 4th sample) and the points (lines cut at their share).
+    ASSERT_EQ(layers->notices().count(id), 1u);
+    const std::vector<std::string> notices = layers->notices().at(id);
+    ASSERT_EQ(notices.size(), 2u);
+    EXPECT_NE(notices[0].find("instead of 90601 (the line budget is 1000)"), std::string::npos) << notices[0];
+    EXPECT_NE(notices[1].find("point budget 200000"), std::string::npos) << notices[1];
+    const auto notes = layers->notes(id);
+    EXPECT_GE(std::count_if(notes.begin(), notes.end(), [](const std::string& n) { return n.find("budget") != std::string::npos; }), 2);
+
+    // A budget of the view's own rebuilds the layer within it, and the statement follows.
+    vis::Budget tight;
+    tight.streamlines = 25;
+    tight.streamlinePoints = 2000;
+    layers->setBudget(tight);
+    draw();
+    EXPECT_EQ(layers->builds(id), 2);
+    ASSERT_EQ(layers->notices().count(id), 1u);
+    EXPECT_NE(layers->notices().at(id).front().find("the line budget is 25"), std::string::npos) << layers->notices().at(id).front();
+    EXPECT_NE(layers->notices().at(id).back().find("point budget 2000"), std::string::npos) << layers->notices().at(id).back();
+
+    // A field within the budget: every 4th sample seeded, every line whole, nothing to say.
+    layers->setBudget(vis::Budget{});
+    lines = *stack.find(id);
+    lines.dataset = "small";
+    ASSERT_TRUE(stack.update(lines));
+    layers->setScene(stack, registry);
+    draw();
+    EXPECT_EQ(layers->drawnLayers(), std::vector<std::string>{id});
+    EXPECT_EQ(layers->notices().count(id), 0u);
 }
