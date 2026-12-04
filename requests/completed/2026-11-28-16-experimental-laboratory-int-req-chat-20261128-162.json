@@ -1,0 +1,249 @@
+{
+  "request_id": "REQ-CHAT-20261128-162",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:40:34-05:00",
+  "created_utc": "2026-11-28T17:40:34+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 16. Experimental Laboratory Integration\n\nExtend the Experimental Laboratory to support characterization and validation of field-responsive materials.\n\nSupport:\n\n- Material characterization.\n- Voltage-dependent response measurements.\n- Frequency-dependent measurements.\n- Hysteresis characterization.\n- Switching-time measurement.\n- Repeated cycling.\n- Temperature-dependent behavior.\n- Calibration.\n- Independent validation.\n- Measurement uncertainty.\n\nAllow imported measurement files.\n\nPreserve original measurements.\n\nUse calibration data to create new material revisions rather than silently altering existing models.\n\nSupport comparison between predicted and measured material response.\n\nWhere actual material samples or electrical test equipment are unavailable, complete the software architecture and use clearly labeled synthetic examples.\n\nDo not claim experimental validation from synthetic data.\n\n# 18. Demo Studio Integration\n\nCreate:\n\n**Demo S \u2014 A Material That Changes Its Mind**\n\nThe demonstration should show:\n\n1. A conventional fixed-property material.\n2. The introduction of field-responsive material regions.\n3. Electrode layout.\n4. Applied electrical control.\n5. Internal material-state changes.\n6. Constitutive-property changes.\n7. Elastic-wave propagation.\n8. The resulting change in energy distribution.\n9. A second control configuration.\n10. Quantitative baseline comparison.\n11. Energy and operating-limit analysis.\n\nUse existing Demo Studio and cinematic presentation infrastructure.\n\nShow the control field, material state, and wave field in synchronized views.\n\nUse actual simulation outputs.\n\nClearly identify the demonstration as numerical simulation unless experimental data is genuinely available.\n\nThe demo must run unattended and produce its complete artifact manifest.\n\n# 20. Testing and Numerical Verification\n\nAdd comprehensive tests.\n\n### Material architecture\n- Material-state creation.\n- State serialization.\n- Constitutive model selection.\n- Provenance.\n- Spatial material regions.\n- Revision behavior.\n\n### Electrical control\n- Electrode geometry.\n- Potential boundary conditions.\n- Electric-field calculation.\n- Voltage limits.\n- Field distribution.\n- Control-region addressing.\n\n### Constitutive response\n- Field-induced strain.\n- Piezoelectric coupling.\n- State-dependent properties.\n- Anisotropy.\n- Orientation transformations.\n- Hysteresis where implemented.\n- Relaxation where implemented.\n\n### Multiphysics\n- Electrical-mechanical coupling.\n- Material-state evolution.\n- Prestress.\n- Wave propagation.\n- Energy balance.\n- Numerical stability.\n\n### Wave-field behavior\n- Baseline versus controlled configuration.\n- Focusing metrics.\n- Wave-routing objectives.\n- Reflection and transmission.\n- Resonance changes.\n- Configuration comparisons.\n\n### Optimization\n- Control-field constraints.\n- Physical feasibility.\n- Objective evaluation.\n- Sensitivity.\n- Reproducibility.\n\n### Energy and reliability\n- Electrical energy accounting.\n- Dissipation.\n- Switching limits.\n- Breakdown constraints.\n- Operating-envelope checks.\n\n### Integration\n- Field-Programmable Materials Studio.\n- Existing material systems.\n- Existing solvers.\n- Visualization.\n- Optimization.\n- Experimental Laboratory.\n- Automation and MCP.\n- Demo Studio.\n\n### Regression\n- Existing material workflows.\n- Piezoelectric simulations.\n- Metamaterial simulations.\n- Architected matter.\n- Programmable structures.\n- Existing energy accounting.\n- Existing demos.\n\nAdd GUI and end-to-end tests for the reference application.\n\nDo not require laboratory hardware for automated testing.\n\n---\n\n# 21. Documentation and Architectural Governance\n\nCreate or update:\n\n- Field-Programmable Constitutive Materials architecture.\n- Material-state model documentation.\n- Electrical control and electrode documentation.\n- Field-responsive material mechanism documentation.\n- Constitutive modeling documentation.\n- Multiphysics coupling documentation.\n- EPEWL-1 reference application.\n- Demo S documentation.\n- Experimental validation procedures.\n- API and MCP documentation.\n- Model-fidelity and limitations documentation.\n- `IMPLEMENTATION_STATUS.md`.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n\nRecord architectural decisions through ADRs.\n\nCreate appropriate WORK and VER records.\n\nExplicitly document:\n\n- What physical mechanisms are implemented.\n- Which material families are supported.\n- Which properties can actually change.\n- Which changes are intrinsic versus effective.\n- Which mechanisms are simulated versus experimentally validated.\n- Which proposed mechanisms remain future work.\n\nDo not mark an architecture extension complete merely because an interface or placeholder exists.\n\n# 23. Completion Criteria\n\nThis milestone is complete only when:\n\n- Field-programmable material architecture exists.\n- Material internal state is spatially and temporally represented.\n- Constitutive models can depend on supported control fields and material states.\n- At least one genuine field-responsive physical mechanism is implemented.\n- Electrical control and electrode configurations are represented.\n- The electric field is calculated or explicitly approximated with disclosed limitations.\n- Material response is coupled to existing mechanical and wave physics.\n- Spatially varying material properties can be evaluated.\n- At least one field-controlled elastic-wave transformation is demonstrated.\n- Baseline and controlled configurations can be quantitatively compared.\n- The inverse-design architecture can optimize physically achievable control configurations.\n- Operating limits and energy costs are represented to the extent supported.\n- Field-Programmable Materials Studio is functional.\n- Experimental Laboratory integration is available.\n- EPEWL-1 is reproducible.\n- Demo S runs unattended and produces its artifact manifest.\n- Automation and MCP interfaces are documented and tested.\n- Numerical verification and regression tests pass.\n- Scientific limitations are documented honestly.\n- ADR, WORK, VER, status, and coverage records are complete.\n\nRun the full project-mandated T2 completion gate:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Integration and regression tests.\n- Reference application execution.\n- Demo execution.\n- Packaging or distribution checks required by the current project process.\n\nResolve failures or document genuine external blockers with evidence.\n\nCommit and push the completed work according to established repository conventions.\n\nDo not declare completion based on compilation alone.",
+  "file": "requests/inbox/2026-11-28-16-experimental-laboratory-int-req-chat-20261128-162.md",
+  "attachments": [],
+  "context": "Stage 10 of 10 of the second Prompt 36 (REQ-CHAT-20261128-153, field-programmable constitutive materials): Laboratory and Demo S integration, verification and completion. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "b14d06fcb534bc1b85cc36c40cd95e7dbc20ce9db0c2cf7d19f81f423b52b2c4",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend, Integration",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Experimental Laboratory Integration"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the Experimental Laboratory to support characterization and validation of field-responsive materials."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow imported measurement files."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Use calibration data to create new material revisions rather than silently altering existing models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support comparison between predicted and measured material response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should show",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration should show:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add comprehensive tests."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Wave-routing objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective evaluation."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature coverage reports."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create appropriate WORK and VER records."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone is complete only when:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimize",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The inverse-design architecture can optimize physically achievable control configurations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Experimental Laboratory integration is available."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integration and regression tests."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 15
+      },
+      "BUG": {
+        "head": 0,
+        "body": 3
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 2
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 13
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 4
+      }
+    },
+    "evidence_total": 45,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000225"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T10:45:09.343395+00:00",
+    "by": "agent-dev-20261204032950-359f9e",
+    "gates": [
+      {
+        "work": "WORK-000225",
+        "at": "2026-12-04T10:45:05.306105+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "683bb0bfdbf8fc1741b046330c9e940b661a5b23ea2bd9a8a2df7175f6deb373",
+        "test_runs": [
+          "20261204T052202-1032403"
+        ]
+      }
+    ]
+  }
+}

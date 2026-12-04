@@ -17,6 +17,7 @@ demonstration shows is calculated when it runs.
 | `assets/` | data a demonstration uses (none yet beyond the example projects; see its README) |
 | `screenshots/`, `reports/` | where to keep curated captures and write-ups (runs write theirs to the user's data folder) |
 | `manifest.json` | every demonstration's project, dependencies, data and expected outputs |
+| `coverage.json` | the coverage registry: each major capability, the demonstrations that show it and the steps that count as showing it (`docs/demos/DEMO_COVERAGE_SYSTEM.md`) |
 
 Run one from **Tools > Demo Studio**, or unattended:
 

@@ -20,6 +20,7 @@
 #include "HelpWindow.h"
 #include "ResourcePaths.h"
 #include "RuntimeDiagnostics.h"
+#include "demo/Coverage.h"
 #include "demo/Demo.h"
 #include "demo/Package.h"
 #include "demo/Recording.h"
@@ -229,6 +230,13 @@ int main(int argc, char** argv)
     parser.addOption(importDemoOption);
     const QCommandLineOption replaceDemoOption(QStringLiteral("replace-demo"), QStringLiteral("With --import-demo: replace an earlier import."));
     parser.addOption(replaceDemoOption);
+    const QCommandLineOption demoCoverageOption(
+        QStringLiteral("demo-coverage"),
+        QStringLiteral("Assess the demonstration coverage registry (demos/coverage.json) against the demonstrations, the help and the "
+                       "screenshots, and write the report (docs/demos/DEMONSTRATION_COVERAGE.md) to the file given. Exits 1 when the "
+                       "registry names something missing or a demonstration that does not show what it is listed for."),
+        QStringLiteral("report file"));
+    parser.addOption(demoCoverageOption);
     // Recording quality and the presentation package (RES-DEMO-020).
     const QCommandLineOption recordingProfileOption(
         QStringLiteral("recording-profile"),
@@ -442,6 +450,28 @@ int main(int argc, char** argv)
             std::printf("written: %s\n", qPrintable(QFileInfo(parser.value(migrateOutputOption)).fileName()));
         }
         return 0;
+    }
+    // --demo-coverage: the coverage registry assessed and its report written (RES-DEMO-031); no main window.
+    if (parser.isSet(demoCoverageOption)) {
+        const std::filesystem::path root = ResourcePaths::locate().resourceRoot.toStdString();
+        auto registry = resonant::demo::loadCoverage(root / "demos" / "coverage.json");
+        if (!registry) {
+            std::fprintf(stderr, "%s\n", registry.message().c_str());
+            return 1;
+        }
+        const resonant::demo::CoverageReport report =
+            resonant::demo::assessCoverage(registry.value(), resonant::demo::loadDemoLibrary(root), root);
+        QFile out(parser.value(demoCoverageOption));
+        const std::string text = report.markdown();
+        if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate) || out.write(text.data(), static_cast<qint64>(text.size())) < 0) {
+            std::fprintf(stderr, "cannot write %s\n", qPrintable(parser.value(demoCoverageOption)));
+            return 1;
+        }
+        for (const auto& [category, count] : report.counts)
+            std::printf("%s: %d\n", std::string(resonant::demo::toString(category)).c_str(), count);
+        for (const std::string& p : report.problems)
+            std::printf("problem: %s\n", p.c_str());
+        return report.problems.empty() ? 0 : 1;
     }
     if (parser.isSet(exportDemoOption) || parser.isSet(importDemoOption)) {
         const QString resources = ResourcePaths::locate().resourceRoot;
