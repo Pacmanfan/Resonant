@@ -31,7 +31,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
 - [OptimizationService](#optimizationservice) (3 methods)
-- [PhysicalComputingService](#physicalcomputingservice) (11 methods)
+- [PhysicalComputingService](#physicalcomputingservice) (14 methods)
 - [ProgrammableStructureService](#programmablestructureservice) (8 methods)
 - [ProjectService](#projectservice) (8 methods)
 - [ResonanceService](#resonanceservice) (1 method)
@@ -347,8 +347,11 @@ Physical information processing (Prompt 36): designs of physical systems that pr
 | Method | Request | Response | Description |
 |---|---|---|---|
 | `AcquirePhysicalComputingMeasurement` | `AcquirePhysicalComputingMeasurementRequest` | `AcquirePhysicalComputingMeasurementResponse` | A synthetic acquisition imported into the laboratory (one undoable step); labelled synthetic, never a measurement. |
+| `CreatePhysicalComputingExperiment` | `CreatePhysicalComputingExperimentRequest` | `CreatePhysicalComputingExperimentResponse` | A laboratory study with its measurement plan for a stored design's configuration (one undoable step); nothing is measured. |
 | `DeletePhysicalComputingDesign` | `DeletePhysicalComputingDesignRequest` | `DeletePhysicalComputingDesignResponse` | Removes a stored design (one undoable step); an unknown id is refused. |
 | `DescribePhysicalComputing` | `DescribePhysicalComputingRequest` | `DescribePhysicalComputingResponse` | The catalog of physical computing with an example design. |
+| `EditPhysicalComputingDesign` | `EditPhysicalComputingDesignRequest` | `EditPhysicalComputingDesignResponse` | Edits a stored design (one undoable step): a section's object set or removed, or a configuration's material state; revisions are chained. |
+| `ExportPhysicalComputingResult` | `ExportPhysicalComputingResultRequest` | `ExportPhysicalComputingResultResponse` | A result exported as JSON with its provenance, or its views as CSV; nothing of the project changes. |
 | `GetPhysicalComputingExperiment` | `GetPhysicalComputingExperimentRequest` | `GetPhysicalComputingExperimentResponse` | The experimental workflow of a laboratory study that links a design: each step, its records and their labels. |
 | `GetPhysicalComputingResult` | `GetPhysicalComputingResultRequest` | `GetPhysicalComputingResultResponse` | The result of a finished job. |
 | `GetPhysicalComputingViews` | `GetPhysicalComputingViewsRequest` | `GetPhysicalComputingViewsResponse` | The views of a result: curves from its own numbers and the pipeline of the operation's stages. |
@@ -1219,6 +1222,23 @@ Creates a material from its JSON form (the project file's material format) or fr
 | `material` | `Material` |  |
 | `changes` | `ChangeSummary` |  |
 
+### CreatePhysicalComputingExperimentRequest
+
+A laboratory study with its measurement plan for one configuration of a stored design (REQ-CHAT-20261128-170): {"designId", "configuration", "excitation", "readout", "input", "output", "id", "name", "objective"}. The study links the design at its revision; nothing is measured by planning it.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `spec` | `google.protobuf.Struct` |  |
+
+### CreatePhysicalComputingExperimentResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+| `result` | `google.protobuf.Struct` | {"study": the laboratory study as kept, "plan": [{"step", "what"}], "programmed"} |
+
 ### CreatePhysicalSystemFromStackRequest
 
 | Field | Type | Description |
@@ -1617,6 +1637,24 @@ Copies objects with their children (new ids), placed after the originals.
 | `header` | `ResponseHeader` |  |
 | `objects` | repeated `SceneObject` |  |
 | `changes` | `ChangeSummary` |  |
+
+### EditPhysicalComputingDesignRequest
+
+An edit of a stored design (REQ-CHAT-20261128-170): {"op": "set", "section", "item"} sets an object of a section (task, representations, operations, sequences, devices, configurations, encodings, excitations, readouts, calibrations, noiseModels, uncertaintyModels, references, benchmarks, validations) by its id, {"op": "remove", "section", "id"} removes one, and {"op": "material-state", "configuration", "setting": {"region", "cells", "shunt" | "controls" | "snapshot"}} sets a configuration's material state at the material's current revision. The edited design is validated (and checked against the project's materials) before it is kept; a device or configuration whose physical content changed becomes a new revision chained to the previous one's key, and so does the design.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `design_id` | `string` |  |
+| `edit` | `google.protobuf.Struct` |  |
+
+### EditPhysicalComputingDesignResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+| `result` | `google.protobuf.Struct` | {"design" (as kept), "changed": [...], "revisions": [{"object", "revision", "parentKey"}], "designKey"} |
 
 ### EditProgrammableStructureRequest
 
@@ -2044,6 +2082,23 @@ format: step or stl.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `text` | `string` |  |
+
+### ExportPhysicalComputingResultRequest
+
+A result exported with its provenance (REQ-CHAT-20261128-170): {"result" (a result of RunPhysicalComputing) or "resultId" (a job's), "format": "json" | "csv"}. JSON carries the result and its provenance (format resonant.physical-computing-export); CSV carries each view's curves with the request and the design key as comments.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `spec` | `google.protobuf.Struct` |  |
+
+### ExportPhysicalComputingResultResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `content` | `string` |  |
+| `format` | `string` |  |
 
 ### ExportProjectJsonRequest
 
@@ -4115,7 +4170,7 @@ How a result was produced (docs/reference/PROTOBUF_API.md "Provenance").
 | Field | Type | Description |
 |---|---|---|
 | `header` | `RequestHeader` |  |
-| `spec` | `google.protobuf.Struct` | {"kind": operation / benchmark / compare / topology / transition / characterize / field, "design" (inline) or "designId" (stored), and the kind's fields (the catalog's "requests"). |
+| `spec` | `google.protobuf.Struct` | {"kind": operation / benchmark / integrity / compare / topology / transition / characterize / field / study / full-wave / program / transfer / encode / material-encoding / reference / decode, "design" (inline) or "designId" (stored), and the kind's fields (the catalog's "requests"). A design with programmable elements runs with the project's field-programmable materials. |
 
 ### RunPhysicalComputingResponse
 

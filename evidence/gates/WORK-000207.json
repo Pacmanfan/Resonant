@@ -1,0 +1,53 @@
+{
+ "work": "WORK-000207",
+ "runs": [
+  {
+   "at": "2026-12-04T04:18:50.854925+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000207",
+   "request": "2026-11-28-15-physical-computing-studio-c-req-chat-20261128-170.md",
+   "request_id": "REQ-CHAT-20261128-170",
+   "request_fingerprint": "e520d5ca41eecd5f5ef882330cdee0d5ecdddd4d61e62577253abb246b439913",
+   "request_code_paths": [
+    "examples/computing/programmable-coupling.resonant",
+    "examples/computing/programmable-resonator.resonant",
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "python/tests/test_physical_computing_api.py",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/PhysicalComputingController.cpp",
+    "src/app/PhysicalComputingController.h",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/app/PhysicalComputingPanel.h",
+    "src/app/forms/PhysicalComputingPanel.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "src/core/coupling/ComputingStudio.h",
+    "src/core/coupling/ComputingViews.cpp",
+    "src/core/coupling/ComputingViews.h",
+    "src/core/services/PhysicalComputingServices.cpp",
+    "src/core/services/Services.h",
+    "tests/app/test_physical_computing_panel.cpp",
+    "tests/core/test_computing_requests.cpp",
+    "tests/core/test_computing_studio.cpp"
+   ],
+   "test_runs": [
+    "20261203T230216-2712558",
+    "20261203T231815-2856664"
+   ],
+   "evidence": [
+    "VER-000208"
+   ],
+   "head": "71392eafc979a444a343ad760971133c8d3118fc",
+   "agent_id": "agent-dev-20261203222642-0d44cd",
+   "fails": [],
+   "warns": [
+    "38 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

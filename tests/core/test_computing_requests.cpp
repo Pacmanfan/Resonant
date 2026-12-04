@@ -72,7 +72,7 @@ TEST(ComputingRequests, EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused)
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "operation"}, {"operation", "select"}, {"configuraton", "coupled"}}));
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "telepathy"}}));
     EXPECT_FALSE(runComputingRequest(d, {{"kind", "characterize"}, {"configuration", "coupled"}}));  // a linear device has no states to characterize
-    EXPECT_EQ(computingRequestCatalog()["requests"].size(), 10u);
+    EXPECT_EQ(computingRequestCatalog()["requests"].size(), 16u);  // ten, and the Studio's six (REQ-CHAT-20261128-170)
 }
 
 TEST(ComputingRequests, ViewsComeFromTheResultAndTheFieldFromTheSolver)

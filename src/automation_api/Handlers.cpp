@@ -3100,6 +3100,37 @@ void Dispatcher::registerAutomation()
                 return r.error();
             return structOf(r.value(), out.mutable_workflow());
         });
+    // The Physical Computing Studio's automation (REQ-CHAT-20261128-170, RES-PHC-076).
+    unary<v1::EditPhysicalComputingDesignRequest, v1::EditPhysicalComputingDesignResponse>(
+        "PhysicalComputingService", "EditPhysicalComputingDesign", Permission::Modify, true, false,
+        [this, changed](const v1::EditPhysicalComputingDesignRequest& in, v1::EditPhysicalComputingDesignResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().computing.edit(c, in.design_id(), jsonOf(in.edit()));
+            if (!m)
+                return m.error();
+            changed(out.mutable_header(), out.mutable_changes(), m.value().mutation);
+            return structOf(m.value().result, out.mutable_result());
+        });
+    unary<v1::ExportPhysicalComputingResultRequest, v1::ExportPhysicalComputingResultResponse>(
+        "PhysicalComputingService", "ExportPhysicalComputingResult", Permission::Read, false, true,
+        [this](const v1::ExportPhysicalComputingResultRequest& in, v1::ExportPhysicalComputingResultResponse& out, const CallContext& c) -> Failure {
+            const nlohmann::json spec = jsonOf(in.spec());
+            auto r = session_.services().computing.exportResult(c, spec);
+            if (!r)
+                return r.error();
+            out.set_content(r.value());
+            out.set_format(spec.value("format", std::string("json")));
+            return std::nullopt;
+        });
+    unary<v1::CreatePhysicalComputingExperimentRequest, v1::CreatePhysicalComputingExperimentResponse>(
+        "PhysicalComputingService", "CreatePhysicalComputingExperiment", Permission::Modify, true, false,
+        [this, changed](const v1::CreatePhysicalComputingExperimentRequest& in, v1::CreatePhysicalComputingExperimentResponse& out,
+                        const CallContext& c) -> Failure {
+            auto m = session_.services().computing.createExperiment(c, jsonOf(in.spec()));
+            if (!m)
+                return m.error();
+            changed(out.mutable_header(), out.mutable_changes(), m.value().mutation);
+            return structOf(m.value().result, out.mutable_result());
+        });
 }
 
 }  // namespace resonant::automation_api

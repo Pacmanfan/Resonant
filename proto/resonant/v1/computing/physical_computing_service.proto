@@ -44,8 +44,11 @@ message DeletePhysicalComputingDesignResponse { ResponseHeader header = 1; Chang
 
 message RunPhysicalComputingRequest {
   RequestHeader header = 1;
-  // {"kind": operation | benchmark | compare | topology | transition | characterize | field,
-  //  "design" (inline) or "designId" (stored), and the kind's fields (the catalog's "requests").
+  // {"kind": operation | benchmark | integrity | compare | topology | transition | characterize |
+  //  field | study | full-wave | program | transfer | encode | material-encoding | reference |
+  //  decode, "design" (inline) or "designId" (stored), and the kind's fields (the catalog's
+  //  "requests"). A design with programmable elements runs with the project's field-programmable
+  //  materials.
   google.protobuf.Struct spec = 2;
 }
 message RunPhysicalComputingResponse {
@@ -99,6 +102,46 @@ message GetPhysicalComputingExperimentResponse {
   google.protobuf.Struct workflow = 2;
 }
 
+// An edit of a stored design (REQ-CHAT-20261128-170): {"op": "set", "section", "item"} sets an
+// object of a section (task, representations, operations, sequences, devices, configurations,
+// encodings, excitations, readouts, calibrations, noiseModels, uncertaintyModels, references,
+// benchmarks, validations) by its id, {"op": "remove", "section", "id"} removes one, and
+// {"op": "material-state", "configuration", "setting": {"region", "cells", "shunt" | "controls" |
+// "snapshot"}} sets a configuration's material state at the material's current revision. The
+// edited design is validated (and checked against the project's materials) before it is kept; a
+// device or configuration whose physical content changed becomes a new revision chained to the
+// previous one's key, and so does the design.
+message EditPhysicalComputingDesignRequest {
+  RequestHeader header = 1;
+  string design_id = 2;
+  google.protobuf.Struct edit = 3;
+}
+message EditPhysicalComputingDesignResponse {
+  ResponseHeader header = 1;
+  ChangeSummary changes = 2;
+  // {"design" (as kept), "changed": [...], "revisions": [{"object", "revision", "parentKey"}], "designKey"}
+  google.protobuf.Struct result = 3;
+}
+
+// A result exported with its provenance (REQ-CHAT-20261128-170): {"result" (a result of
+// RunPhysicalComputing) or "resultId" (a job's), "format": "json" | "csv"}. JSON carries the
+// result and its provenance (format resonant.physical-computing-export); CSV carries each view's
+// curves with the request and the design key as comments.
+message ExportPhysicalComputingResultRequest { RequestHeader header = 1; google.protobuf.Struct spec = 2; }
+message ExportPhysicalComputingResultResponse { ResponseHeader header = 1; string content = 2; string format = 3; }
+
+// A laboratory study with its measurement plan for one configuration of a stored design
+// (REQ-CHAT-20261128-170): {"designId", "configuration", "excitation", "readout", "input",
+// "output", "id", "name", "objective"}. The study links the design at its revision; nothing is
+// measured by planning it.
+message CreatePhysicalComputingExperimentRequest { RequestHeader header = 1; google.protobuf.Struct spec = 2; }
+message CreatePhysicalComputingExperimentResponse {
+  ResponseHeader header = 1;
+  ChangeSummary changes = 2;
+  // {"study": the laboratory study as kept, "plan": [{"step", "what"}], "programmed"}
+  google.protobuf.Struct result = 3;
+}
+
 // Physical information processing (Prompt 36): designs of physical systems that process
 // information through waves, resonance and coupling. The task is stated apart from the
 // device; every result names its computation class (physical, simulated, reduced-order,
@@ -127,4 +170,10 @@ service PhysicalComputingService {
   rpc AcquirePhysicalComputingMeasurement(AcquirePhysicalComputingMeasurementRequest) returns (AcquirePhysicalComputingMeasurementResponse);
   // The experimental workflow of a laboratory study that links a design: each step, its records and their labels.
   rpc GetPhysicalComputingExperiment(GetPhysicalComputingExperimentRequest) returns (GetPhysicalComputingExperimentResponse);
+  // Edits a stored design (one undoable step): a section's object set or removed, or a configuration's material state; revisions are chained.
+  rpc EditPhysicalComputingDesign(EditPhysicalComputingDesignRequest) returns (EditPhysicalComputingDesignResponse);
+  // A result exported as JSON with its provenance, or its views as CSV; nothing of the project changes.
+  rpc ExportPhysicalComputingResult(ExportPhysicalComputingResultRequest) returns (ExportPhysicalComputingResultResponse);
+  // A laboratory study with its measurement plan for a stored design's configuration (one undoable step); nothing is measured.
+  rpc CreatePhysicalComputingExperiment(CreatePhysicalComputingExperimentRequest) returns (CreatePhysicalComputingExperimentResponse);
 }

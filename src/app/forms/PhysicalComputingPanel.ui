@@ -13,44 +13,92 @@
     </layout>
    </item>
    <item>
-    <widget class="QTabWidget" name="tabs">
-     <widget class="QWidget" name="designTab">
-      <attribute name="title"><string>Design</string></attribute>
-      <layout class="QVBoxLayout" name="designLayout">
-       <item><widget class="QLabel" name="designHint"><property name="text"><string>Operations, physical network, encodings, excitations, readouts, references and benchmarks of one design (JSON, checked against the catalog)</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
-       <item><widget class="QPlainTextEdit" name="designText"/></item>
-       <item><widget class="QListWidget" name="issuesList"/></item>
-      </layout>
+    <widget class="QSplitter" name="studioSplitter">
+     <property name="orientation"><enum>Qt::Horizontal</enum></property>
+     <widget class="QListWidget" name="moduleList">
+      <property name="toolTip"><string>The Studio's modules: each is a view of the same design and the requests that act on it</string></property>
+      <property name="maximumWidth"><number>260</number></property>
      </widget>
-     <widget class="QWidget" name="runTab">
-      <attribute name="title"><string>Run</string></attribute>
-      <layout class="QVBoxLayout" name="runLayout">
-       <item>
-        <layout class="QHBoxLayout" name="runRow">
-         <item><widget class="QComboBox" name="kindCombo"/></item>
-         <item><widget class="QPushButton" name="runButton"><property name="text"><string>Run</string></property></widget></item>
-         <item><widget class="QComboBox" name="viewCombo"/></item>
-        </layout>
-       </item>
-       <item><widget class="QPlainTextEdit" name="requestText"><property name="maximumHeight"><number>120</number></property></widget></item>
-       <item>
-        <layout class="QHBoxLayout" name="fieldRow">
-         <item><widget class="QLabel" name="fieldLabel"><property name="text"><string>Field</string></property></widget></item>
-         <item><widget class="QComboBox" name="fieldPlaneCombo"><property name="toolTip"><string>The plane of a full-wave run's field shown in the 3D view</string></property></widget></item>
-         <item><widget class="QPushButton" name="fieldPlayButton"><property name="text"><string>Play</string></property><property name="checkable"><bool>true</bool></property></widget></item>
-         <item><widget class="QSlider" name="fieldFrameSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="toolTip"><string>The frame shown: one snapshot of the solver</string></property></widget></item>
-        </layout>
-       </item>
-       <item><widget class="PlotWidget" name="plot"/></item>
-       <item><widget class="QLabel" name="noteLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
-       <item><widget class="QPlainTextEdit" name="resultText"><property name="readOnly"><bool>true</bool></property><property name="maximumHeight"><number>140</number></property></widget></item>
-      </layout>
-     </widget>
-     <widget class="QWidget" name="provenanceTab">
-      <attribute name="title"><string>Provenance</string></attribute>
-      <layout class="QVBoxLayout" name="provenanceLayout">
-       <item><widget class="QPlainTextEdit" name="provenanceText"><property name="readOnly"><bool>true</bool></property></widget></item>
-      </layout>
+     <widget class="QTabWidget" name="tabs">
+      <widget class="QWidget" name="moduleTab">
+       <attribute name="title"><string>Module</string></attribute>
+       <layout class="QVBoxLayout" name="moduleLayout">
+        <item><widget class="QLabel" name="moduleTitle"><property name="text"><string>Module</string></property></widget></item>
+        <item><widget class="QLabel" name="modulePurpose"><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item>
+         <layout class="QHBoxLayout" name="editorRow">
+          <item><widget class="QLabel" name="editorLabel"><property name="text"><string>Existing editors</string></property></widget></item>
+          <item><widget class="QComboBox" name="editorCombo"><property name="toolTip"><string>The application's own editors this module works with</string></property></widget></item>
+          <item><widget class="QPushButton" name="openEditorButton"><property name="text"><string>Open</string></property></widget></item>
+          <item><spacer name="editorSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+         </layout>
+        </item>
+        <item><widget class="QTableWidget" name="moduleTable"><property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property></widget></item>
+        <item><widget class="QLabel" name="sectionLabel"><property name="text"><string>This module's part of the design (JSON, checked with the whole design)</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QPlainTextEdit" name="sectionText"/></item>
+        <item>
+         <layout class="QHBoxLayout" name="sectionRow">
+          <item><widget class="QPushButton" name="applySectionButton"><property name="text"><string>Apply to design</string></property></widget></item>
+          <item><widget class="QComboBox" name="moduleKindCombo"><property name="toolTip"><string>The request kinds of this module</string></property></widget></item>
+          <item><widget class="QPushButton" name="moduleRunButton"><property name="text"><string>Prepare request</string></property></widget></item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="actionRow">
+          <item><widget class="QComboBox" name="actionCombo"><property name="toolTip"><string>The module's other actions</string></property></widget></item>
+          <item><widget class="QPushButton" name="actionButton"><property name="text"><string>Do</string></property></widget></item>
+         </layout>
+        </item>
+        <item><widget class="QPlainTextEdit" name="actionText"><property name="maximumHeight"><number>110</number></property></widget></item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="designTab">
+       <attribute name="title"><string>Design</string></attribute>
+       <layout class="QVBoxLayout" name="designLayout">
+        <item><widget class="QLabel" name="designHint"><property name="text"><string>Operations, physical network, encodings, excitations, readouts, references and benchmarks of one design (JSON, checked against the catalog)</string></property><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QPlainTextEdit" name="designText"/></item>
+        <item><widget class="QListWidget" name="issuesList"/></item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="runTab">
+       <attribute name="title"><string>Run</string></attribute>
+       <layout class="QVBoxLayout" name="runLayout">
+        <item>
+         <layout class="QHBoxLayout" name="runRow">
+          <item><widget class="QComboBox" name="kindCombo"/></item>
+          <item><widget class="QPushButton" name="runButton"><property name="text"><string>Run</string></property></widget></item>
+          <item><widget class="QComboBox" name="stageCombo"><property name="toolTip"><string>The stages of the computation, from the input to the error: each shows its views</string></property></widget></item>
+          <item><widget class="QComboBox" name="viewCombo"/></item>
+         </layout>
+        </item>
+        <item><widget class="QPlainTextEdit" name="requestText"><property name="maximumHeight"><number>120</number></property></widget></item>
+        <item>
+         <layout class="QHBoxLayout" name="fieldRow">
+          <item><widget class="QLabel" name="fieldLabel"><property name="text"><string>Field</string></property></widget></item>
+          <item><widget class="QComboBox" name="fieldPlaneCombo"><property name="toolTip"><string>The plane of a full-wave run's field shown in the 3D view</string></property></widget></item>
+          <item><widget class="QPushButton" name="fieldPlayButton"><property name="text"><string>Play</string></property><property name="checkable"><bool>true</bool></property></widget></item>
+          <item><widget class="QSlider" name="fieldFrameSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="toolTip"><string>The frame shown: one snapshot of the solver</string></property></widget></item>
+         </layout>
+        </item>
+        <item><widget class="PlotWidget" name="plot"/></item>
+        <item><widget class="QLabel" name="noteLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+        <item><widget class="QPlainTextEdit" name="resultText"><property name="readOnly"><bool>true</bool></property><property name="maximumHeight"><number>140</number></property></widget></item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="provenanceTab">
+       <attribute name="title"><string>Provenance</string></attribute>
+       <layout class="QVBoxLayout" name="provenanceLayout">
+        <item><widget class="QLabel" name="historyLabel"><property name="text"><string>The runs of this session</string></property></widget></item>
+        <item><widget class="QListWidget" name="historyList"><property name="maximumHeight"><number>120</number></property></widget></item>
+        <item><widget class="QPlainTextEdit" name="provenanceText"><property name="readOnly"><bool>true</bool></property></widget></item>
+        <item>
+         <layout class="QHBoxLayout" name="exportRow">
+          <item><widget class="QPushButton" name="exportJsonButton"><property name="text"><string>Export JSON...</string></property></widget></item>
+          <item><widget class="QPushButton" name="exportCsvButton"><property name="text"><string>Export CSV...</string></property></widget></item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
      </widget>
     </widget>
    </item>

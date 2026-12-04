@@ -1,10 +1,10 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..071`
+**Owner of:** `RES-PHC-001..077`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259, ADR-000294, ADR-000302
+**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304
 **Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -967,3 +967,140 @@ material configuration that its materials cannot produce is refused before any r
 none is shown as realizable. A record that claims more than its class allows is refused (RES-PHC-004).
 *Verification:* `ComputingIntegrity.ALumpedNetworkConvergesConservesItsEnergyAndAgreesWithItsPhasor` (the label and the claims), `PhysicalComputingModel.AComputationRecordClaimsOnlyWhatItsClassAllows`.
 
+
+## The Physical Computing Studio, its visualization and its automation (REQ-CHAT-20261128-170, ADR-000304)
+
+Prompt 37 sections 15, 16 and 20. The Studio of Prompt 36 (RES-PHC-036..039) is extended into the
+workspace of programmable physical computing, not duplicated: the same panel, the same design document,
+the same request entry, the same service.
+
+### RES-PHC-072 — The Studio's modules over one design
+
+The Physical Computing Studio (**Panels > Physical Computing Studio**) is organized in eleven modules,
+each a view of the one design and of the requests that act on it (`coupling::computingStudioModules`):
+A Computational Task Designer (the task: representations with their ranges, operations with their
+parameters, precision metric and tolerance, the references asked for), B Physical Architecture Designer
+(the devices: backend, nodes, couplings, channels, encodings), C Material Programming (the programmable
+elements and every configuration's material states), D Input Encoding (encodings and excitations),
+E Physical Simulation, F Readout and Decoding (readouts, calibration profiles, noise models), G Digital
+Reference, H Benchmarking (benchmarks, uncertainty models), I Configuration Comparison, J Experimental
+Validation (validation records and the laboratory) and K Provenance. A module shows the objects of its
+sections as a table read from the design, edits its sections as JSON - applied into the design, which is
+then validated whole - prepares the request kinds it runs with a template that fits the design, and opens
+the application's existing editors it works with (the scene and properties for geometry, the material
+library, the Material State panel, the Acoustics panel's resonators, the Mechanics panel's unit cells, the
+Programmable Structures panel, the Laboratory) - none is reimplemented. A physical network is imported
+from a design file or a project's stored designs (its devices with the configurations, encodings,
+excitations, readouts and calibrations that belong to them; a clashing id is refused, the task kept);
+a configuration is made from a saved configuration of a programmable structure
+(`configurationFromProgrammable`). Every section of a design is edited by a module and every request
+kind is offered by one.
+*Verification:* `ComputingStudio.TheModulesAreViewsOfOneDesignAndCoverItsSectionsAndKinds`,
+`ComputingStudio.ANetworkAndAConfigurationAreImportedWithWhatBelongsToThem`,
+`PhysicalComputingPanelTest.TheModulesShowTheDesignsPartsPrepareTheirRequestsAndOpenTheEditors`.
+
+### RES-PHC-073 — Programmed designs through the project's materials
+
+A request on a design with a material configuration runs with the project's field-programmable
+materials (the project extension `fpcm`), which the service passes to it (a job keeps the copy it
+started with): an operation through `runProgrammedOperation`, a benchmark and an integrity check with
+the materials, and every kind that runs on a network (compare, topology, transition, field,
+characterize, full-wave) on the network the materials resolve, its result carrying the material state of
+every configuration it rests on. A configuration whose state has no frequency-independent network is
+refused for those kinds with the reason. Without the materials nothing programmed is computed and
+nothing is substituted. (This lifts the limitation stated by REQ-CHAT-20261128-168: programmed
+configurations are no longer refused by the service.)
+*Verification:* `ComputingStudio.AProgrammedDesignRunsThroughItsMaterialsAndIsRefusedWithoutThem`,
+`PhysicalComputingService.TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService`.
+
+### RES-PHC-074 — The Studio's request kinds
+
+Six kinds join the request entry (RES-PHC-036), each computed by an existing function and labelled:
+**program** - a configuration's material programming stage by stage (`programConfiguration`: each
+cell's setting, state and constitutive response, each element's parameter, a reduced-order record), the
+operating limits (stale references, values outside the validated range) and the electrical control of
+each setting: a passive shunt across the cells' electrodes, which applies no field and says so (no
+implemented mechanism programs an element's parameter by a voltage, RES-PHC-068, so a valid design
+commands no channel voltage on an element; the field of driven electrodes is the field-programmable
+materials' own, RES-FPCM-010); **transfer** - H(omega; q, c) from one input to one output over stated frequencies
+(`programmedTransfer` for a programmed configuration, the backend's transfer otherwise), a transfer
+relationship with its computation record; **encode** - the waveforms an encoding makes of values, or an
+excitation's signals (labelled synthetic: a drive, not a measurement); a material-state encoding makes no
+waveform and is refused here; **material-encoding** - a material-state encoding's round trip
+(`materialStateRoundTrip`); **reference** - the conventional digital reference of an operation from its
+own parameters (the second-order band-pass of a filter, sum w_i v_i of a combination, the stated phase or
+delay), class digital, label reference; an operation whose reference is the network's own response
+(linear transform, convolution, features, correlation) is refused with that reason; **decode** - recorded
+samples decoded by an encoding's decoder with their uncertainty; the caller states the samples' label,
+which the result carries, and a request without one is refused.
+*Verification:* `ComputingStudio.AProgrammedDesignRunsThroughItsMaterialsAndIsRefusedWithoutThem`,
+`ComputingStudio.EncodingsReferencesAndDecodingAreLabelledForWhatTheyAre`,
+`ComputingStudio.AMaterialStateEncodingRoundTripRunsAsARequest`,
+`ComputingRequests.EveryKindRunsFromItsRequestAndUnknownFieldsAreRefused`.
+
+### RES-PHC-075 — Synchronized views from input to output
+
+The views of a result are built from its own numbers (RES-PHC-037) and grouped by the stage of the
+computation they show; the Studio selects a stage and shows its views, the 3D view's full-wave field in
+step with the plot. Of section 16's twelve views: the input information and its encoding (the encoded
+waveforms and each channel's amplitude and phase), the electrical control (each cell's shunt; a passive
+shunt applies no field and it is said), the material-state distribution (each cell's state), the
+constitutive-property distribution (each cell's effective modulus and loss factor)
+and the programmed element parameters, the physical network (topology, transfer magnitude and phase with
+its peaks), wave propagation (the free-field plane and the full-wave frames of a Helmholtz network),
+interference and resonance (the combined field and its parts, the resonant transfer), the output
+measurements, the decoded output, the digital reference and the error and uncertainty (errors, requested
+against realized weights, decoded values with their uncertainty, the benchmark's repeats). A programmed
+result adds the stages control, material and constitutive before the network, so that an operation is
+followed from its input through the material state to its output. Not available, and stated: wave
+propagation through a programmed material inside a computing backend (the programmed elements are lumped
+strips; the field-programmable plate wave model, RES-FPCM-020, is not a computing backend), a solved
+electrical control field (no computing element is voltage-programmed), a spatial map of a region's cells
+in the 3D view (cells are plotted by index), and an animation of a material-state transition (a
+transition is the response envelope through a stiffness change).
+*Verification:* `ComputingStudio.AProgrammedDesignRunsThroughItsMaterialsAndIsRefusedWithoutThem`,
+`PhysicalComputingPanelTest.AProgrammedDesignIsFollowedFromItsControlToItsOutputAndSentToTheLaboratory`.
+
+### RES-PHC-076 — The automation operations
+
+Every operation of section 20 is an operation of PhysicalComputingService, the automation API and the
+Python client: a physical computing system is created (SetPhysicalComputingDesign); tasks,
+encodings, networks, material states and electrical control are defined by EditPhysicalComputingDesign
+(an object of a section set or removed, the task replaced, or a configuration's material-state setting -
+shunts, channel controls, a snapshot - set at the material's current revision), one undoable step whose
+edited design is validated and checked against the materials before it is kept, a changed device or
+configuration becoming a new revision chained to the previous one's key (RES-PHC-005), and the design
+too; simulations, transfer functions, decoding, digital references, benchmarks, comparisons and
+robustness analysis (the benchmark's Monte Carlo over the uncertainty model and an operation's parameter
+sensitivities) are request kinds of RunPhysicalComputing and StartPhysicalComputingJob (jobs with the
+existing progress and cancellation); a result is exported (ExportPhysicalComputingResult: JSON with its
+provenance, or its views as CSV); a laboratory experiment is created (CreatePhysicalComputingExperiment:
+a study linking the stored design at its revision, the configuration and its key, the excitation, the
+readout and its sensor, and the measurement plan; nothing is measured by planning it). The schemas are
+documented in the protobuf contract. Every request kind is reached through MCP by the existing
+`run_physical_computing` and `start_physical_computing_job` tools; the MCP tools of the three new methods
+are added by REQ-CHAT-20261128-172. No method substitutes a digital computation for a physical one.
+*Verification:* `ComputingStudio.EditsChainRevisionsAndAreValidatedBeforeTheyAreKept`,
+`ComputingStudio.AnExperimentIsPlannedForAConfigurationAndAResultIsExportedWithItsProvenance`,
+`PhysicalComputingService.TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService`,
+`python/tests/test_physical_computing_api.py`.
+
+### RES-PHC-077 — Provenance of every run
+
+Every run of the Studio is kept in the session's history with what it rests on
+(`coupling::computingProvenance`): the request (the inputs and the solver settings it states), the design
+key, revision and parent key, each device's revision, key, backend and model fidelity, each configuration's
+revision and key, the material revisions of the regions it uses, the calibration profiles of its readouts,
+the material state of a programmed configuration and every computation record in the result (the model or
+solver with its version and fidelity). An exported result carries it; a design whose key is not the
+result's is not attached to it.
+*Verification:* `ComputingStudio.AnExperimentIsPlannedForAConfigurationAndAResultIsExportedWithItsProvenance`,
+`PhysicalComputingService.TheStudiosEditsExperimentsAndProgrammedRequestsGoThroughTheService`,
+`PhysicalComputingPanelTest.TheModulesShowTheDesignsPartsPrepareTheirRequestsAndOpenTheEditors`.
+
+Stated limitations of the Studio (also in `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`): the design's
+parts are edited as JSON in their modules, with tables to read them; there is no graphical network
+editor. The field-programmable materials, regions, electrodes and channels are read from the project and
+referred to, not edited here (their workspace is REQ-CHAT-20261128-160). Experimental sensors are the
+readout's sensor models; acquisition hardware is reached only through the laboratory, and where none is
+attached a synthetic acquisition stands in, labelled synthetic.

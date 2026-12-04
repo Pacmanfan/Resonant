@@ -792,6 +792,13 @@ private:
 // physical computing (computation classes, data labels, layers, every kind with its parameters
 // and status) and the validation of a design (computing/ComputingDesign.h). Later stages of
 // Prompt 36 add the runs. Nothing here changes the project.
+// A change made by the Physical Computing Studio's automation (REQ-CHAT-20261128-170): the project
+// mutation and what it made (the edited design and its revisions, or the planned study).
+struct ComputingChange {
+    Mutation mutation;
+    nlohmann::json result = nlohmann::json::object();
+};
+
 class PhysicalComputingService {
 public:
     explicit PhysicalComputingService(Session& s) : s_(s) {}
@@ -822,6 +829,14 @@ public:
     // {"<element>.<parameter>": value}, "seed",
     // "fileName", "study", "role"}. The file says it is synthetic; the import keeps its bytes.
     Outcome<LabChange> acquire(const CallContext& c, const nlohmann::json& spec);
+    // The Physical Computing Studio's automation (REQ-CHAT-20261128-170, RES-PHC-076): a design edit
+    // (coupling::editComputingDesign: a section's object set or removed, a material-state setting) as
+    // one undoable step, with the revisions it chained; a result exported ({"result" | "resultId",
+    // "format": json | csv}); a laboratory study with its measurement plan for a stored design's
+    // configuration (coupling::computingExperimentStudy).
+    Outcome<ComputingChange> edit(const CallContext& c, const std::string& designId, const nlohmann::json& edit);
+    Outcome<std::string> exportResult(const CallContext& c, const nlohmann::json& spec);
+    Outcome<ComputingChange> createExperiment(const CallContext& c, const nlohmann::json& spec);
 
     static constexpr const char* kExtension = "physical-computing";
     static constexpr const char* kResultKind = "physical-computing";
