@@ -10,6 +10,7 @@ demonstration shows is calculated when it runs.
 | `profiles/` | one profile per demonstration (`resonant.demo-profile`): story, audience, project, status, expected results, limits |
 | `sequences/` | the steps (`resonant.demo-sequence`): application-level actions with parameters, expected state, time limit, failure behaviour, notes |
 | `tours/` | tours (`resonant.demo-tour`): several demonstrations walked one after the other |
+| `cameras/` | camera bookmarks every demonstration can use (`resonant.camera-bookmarks`): overview, front, side, top, isometric, close-up, field (`docs/demos/CAMERA_CHOREOGRAPHY.md`) |
 | `audio/` | recorded voice-overs a step names (`demos/audio/<demo>/<step>.wav`); none yet |
 | `presenter_notes/` | the presenter's own notes (what the audience hears is each step's `narration`) |
 | `assets/` | data a demonstration uses (none yet beyond the example projects; see its README) |

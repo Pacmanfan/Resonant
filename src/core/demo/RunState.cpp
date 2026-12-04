@@ -154,7 +154,8 @@ std::vector<std::string> stepOperations(const DemoStep& step)
     const std::string op = opOf(step);
     const bool waits = a == "run" || a == "workflow" || a == "python" || a == "pause" || a == "wait" ||
                        ((a == "animate" || a == "bell") && (op == "prepare" || op == "await" || op == "move" || op == "play" || op == "show")) ||
-                       (a == "pendulum" && (op == "prepare" || op == "play"));
+                       (a == "pendulum" && (op == "prepare" || op == "play")) || (a == "camera" && plannedSeconds(step.params) > 0.0) ||
+                       !step.pace.empty();  // a camera shot plays (RES-DEMO-024); a pace waits (RES-DEMO-025)
     if (waits)
         add("wait");
     if (!step.annotations.empty())

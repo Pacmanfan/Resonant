@@ -19,6 +19,23 @@
 //   {"kind": "full-wave",    "configuration", "drive", "cellSize", "duration", "sourceHeight", "waveform" (ricker | burst),
 //                            "frequency", "cycles", "backend" (cpu | cuda | fastest), "frames", "frameStride", "viscous"}
 //
+// The Physical Computing Studio's kinds (Prompt 37, REQ-CHAT-20261128-170, RES-PHC-073, RES-PHC-074):
+//   {"kind": "program",           "configuration", "frequency"}  the material programming of a configuration, stage by stage
+//                                 (electrical control, material state, constitutive response, element parameter) and its limits
+//   {"kind": "transfer",          "configuration", "input", "output", "frequencies" | ("from", "to", "points"), "backend", "cellSize"}
+//                                 H(omega; q, c): a transfer relationship computed by the configuration's model
+//   {"kind": "encode",            "encoding", "values" | "excitation", "sampleRate", "duration"}  input encoding as waveforms
+//   {"kind": "material-encoding", "encoding", "values", "samples", "seed", "coverage"}  a material-state encoding's round trip
+//   {"kind": "reference",         "operation", "inputs", "frequencies"}  the conventional digital reference of an operation from its
+//                                 own parameters (digital, labelled reference; refused where the reference is the network's own)
+//   {"kind": "decode",            "encoding", "measured": {"sampleRate", "startTime", "channels": {id: [samples]}}, "label",
+//                                 "analysisStart", "delay", "noiseRms", "quantizationStep"}  recorded samples decoded; the data's
+//                                 label is stated by the caller and carried by the result
+//
+// A design with a material configuration (programmable elements) runs with the project's
+// field-programmable materials: an operation through runProgrammedOperation, a benchmark and an
+// integrity check with the materials, and the other kinds on the network the materials resolve
+// (each result then carries the configurations' material states); without them it is refused.
 // Unknown fields are refused. A result repeats its request and the design's content key.
 
 #include "computing/PhysicalComputing.h"
@@ -28,12 +45,17 @@
 namespace resonant {
 class JobContext;
 }
+namespace resonant::fpcm {
+struct Workspace;
+}
 
 namespace resonant::coupling {
 
 inline constexpr const char* kComputingResultFormat = "resonant.physical-computing-result";
 
 nlohmann::json computingRequestCatalog();
-Result<nlohmann::json> runComputingRequest(const computing::PhysicalComputingDesign& design, const nlohmann::json& request, JobContext* context = nullptr);
+// `materials`: the project's field-programmable materials (needed by a design with a material configuration).
+Result<nlohmann::json> runComputingRequest(const computing::PhysicalComputingDesign& design, const nlohmann::json& request, JobContext* context = nullptr,
+                                           const fpcm::Workspace* materials = nullptr);
 
 }  // namespace resonant::coupling

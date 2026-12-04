@@ -42,6 +42,7 @@ void ViewportWidget::setController(DocumentController* controller)
 
 void ViewportWidget::setField(const render::ComplexFieldGrid& grid, const render::FieldDisplay& display)
 {
+    field_ = grid;
     renderer_.field().setField(grid);
     renderer_.field().setDisplay(display);
     update();

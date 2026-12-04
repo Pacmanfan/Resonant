@@ -18,7 +18,7 @@ Nothing here is a second computing, material-state, solver, optimization or visu
 | Operations with digital references | `coupling/ComputingOperations.h`, `computing/References.h` | reused; H(w; q, c) of programmed networks with the material state in every report (REQ-CHAT-20261128-165) |
 | Topologies, transitions, Prompt 35 configurations | `coupling/ComputingTopology.h` | reused |
 | Benchmark, capacity, cost inside a boundary | `coupling/ComputingBenchmark.h` | reused; extended (REQ-CHAT-20261128-168: the references' provenance, equivalent boundaries, the dynamic range, programmed devices; the numerical integrity in `coupling/ComputingIntegrity.h`) |
-| Studio, requests, views, API, MCP | `services/PhysicalComputingServices.cpp`, `app/PhysicalComputing*` | reused; programmable views (REQ-CHAT-20261128-170) |
+| Studio, requests, views, API, MCP | `services/PhysicalComputingServices.cpp`, `app/PhysicalComputing*`, `coupling/ComputingStudio.h` | extended (REQ-CHAT-20261128-170, ADR-000304): the Studio's modules A..K over one design, programmed requests through the project's materials, the kinds program, transfer, encode, material-encoding, reference and decode, views by stage, design edits, export, laboratory experiments, provenance |
 | RAPN-1 study, its full-wave check, Demo R | `coupling/ComputingReferenceStudy.h`, `ComputingFullWave.h` | reused; PAPN-1 and Demo T build on them (REQ-CHAT-20261128-171, -172) |
 | Laboratory experiments | `coupling/ComputingExperiment.h` | reused; programmable networks measured (REQ-CHAT-20261128-172) |
 

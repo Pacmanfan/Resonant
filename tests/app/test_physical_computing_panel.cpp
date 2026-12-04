@@ -1,7 +1,9 @@
 // The Physical Computing Studio in the real main window (REQ-CHAT-20261128-149, RES-PHC-039):
 // the catalog's example validated, kept in the project and found again; an operation run and
 // drawn from its own numbers; a wave field; a refused request shows nothing; the full-wave field
-// of RAPN-1 in the viewport in step with the plot (REQ-CHAT-20261128-152).
+// of RAPN-1 in the viewport in step with the plot (REQ-CHAT-20261128-152). The Studio's modules
+// (REQ-CHAT-20261128-170): the parts of one design, their requests and editors, a programmed design
+// followed from its control to its output, a laboratory study planned and a result exported.
 #include "DocumentController.h"
 #include "MainWindow.h"
 #include "PhysicalComputingController.h"
@@ -10,10 +12,13 @@
 
 #include "coupling/ComputingRequests.h"
 
+#include <QDockWidget>
 #include <QMessageBox>
 #include <QTest>
 
 #include <gtest/gtest.h>
+
+#include <cmath>
 
 using namespace resonant;
 using nlohmann::json;
@@ -125,3 +130,119 @@ TEST_F(PhysicalComputingPanelTest, AFullWaveFieldIsShownInTheViewportInStepWithT
     EXPECT_EQ(panel().fieldFrameCount(), 0);
     EXPECT_TRUE(lastEmpty);
 }
+
+TEST_F(PhysicalComputingPanelTest, TheModulesShowTheDesignsPartsPrepareTheirRequestsAndOpenTheEditors)
+{
+    panel().loadExample();
+    ASSERT_EQ(panel().moduleIds().size(), 11);
+    // A: the task's representations and operations, read from the design.
+    ASSERT_TRUE(panel().selectModule("task"));
+    bool select = false;
+    for (int r = 0; r < panel().moduleRowCount(); ++r)
+        select = select || (panel().moduleCell(r, 1) == "select" && panel().moduleCell(r, 2) == "frequency-selective-filter");
+    EXPECT_TRUE(select);
+    // D: the encodings edited as the design's part; applied, the whole design is validated.
+    ASSERT_TRUE(panel().selectModule("encoding"));
+    json part = json::parse(panel().sectionText().toStdString());
+    ASSERT_EQ(part["encodings"][0]["id"], "amp-ab");
+    part["encodings"][0]["parameters"]["carrierFrequency"] = 110.0;
+    panel().setSectionText(QString::fromStdString(part.dump()));
+    ASSERT_TRUE(panel().applySection()) << panel().statusText().toStdString();
+    EXPECT_EQ(json::parse(panel().designText().toStdString())["encodings"][0]["parameters"]["carrierFrequency"], 110.0);
+    // Another module's section is refused, and the design is left as it was.
+    panel().setSectionText(QString::fromStdString(json{{"devices", json::array()}}.dump()));
+    EXPECT_FALSE(panel().applySection());
+    EXPECT_FALSE(json::parse(panel().designText().toStdString())["devices"].empty());
+    // G: the digital reference, prepared for this design and run; its stage and view.
+    ASSERT_TRUE(panel().selectModule("reference"));
+    ASSERT_TRUE(panel().moduleKinds().contains("reference"));
+    ASSERT_TRUE(panel().prepareRequest("reference"));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    EXPECT_TRUE(panel().viewChoices().contains("reference"));
+    EXPECT_TRUE(panel().stageChoices().contains("reference"));
+    ASSERT_TRUE(panel().selectStage("reference"));
+    EXPECT_GT(panel().plot().curveCount(), 1);
+    EXPECT_EQ(panel().result()["result"]["record"]["computation"], "digital");
+    // D: the encoding's waveform; the run history keeps both runs with their provenance.
+    ASSERT_TRUE(panel().prepareRequest("encode"));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    EXPECT_TRUE(panel().viewChoices().contains("waveforms"));
+    EXPECT_EQ(panel().historyCount(), 2);
+    EXPECT_TRUE(panel().provenance().contains("designKey"));
+    // K: the result exported as JSON and CSV.
+    const QString exported = panel().exportResult("json");
+    ASSERT_FALSE(exported.isEmpty()) << panel().statusText().toStdString();
+    EXPECT_EQ(json::parse(exported.toStdString())["format"], "resonant.physical-computing-export");
+    EXPECT_TRUE(panel().exportResult("csv").contains("view,curve,x,y"));
+    // B: the existing editors of the application are opened, not copied.
+    ASSERT_TRUE(panel().selectModule("architecture"));
+    EXPECT_TRUE(panel().editorChoices().contains("programmable-structures"));
+    auto* programmable = window_->findChild<QDockWidget*>("programmableDock");
+    ASSERT_NE(programmable, nullptr);
+    programmable->hide();
+    ASSERT_TRUE(panel().openEditor("programmable-structures"));
+    EXPECT_TRUE(programmable->isVisible());
+    EXPECT_FALSE(panel().openEditor("no-such-editor"));
+}
+
+TEST_F(PhysicalComputingPanelTest, AProgrammedDesignIsFollowedFromItsControlToItsOutputAndSentToTheLaboratory)
+{
+    // The example project keeps the field-programmable materials and a design whose resonator stands on shunted strips.
+    const QString path = QStringLiteral(RESONANT_SOURCE_DIR "/examples/computing/programmable-resonator.resonant");
+    ASSERT_TRUE(window_->openProjectFile(path).ok());
+    ASSERT_GE(panel().storedCount(), 1);
+    panel().selectStored("programmable-resonator");
+    ASSERT_TRUE(panel().validateDesign()) << panel().statusText().toStdString();
+    // C: the programmable element and each configuration's material state.
+    ASSERT_TRUE(panel().selectModule("material"));
+    int states = 0;
+    for (int r = 0; r < panel().moduleRowCount(); ++r)
+        states += panel().moduleCell(r, 0) == "material state";
+    EXPECT_GE(states, 4);
+    ASSERT_TRUE(panel().prepareRequest("program"));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    for (const char* stage : {"material", "constitutive"})
+        EXPECT_TRUE(panel().stageChoices().contains(stage)) << stage;
+    ASSERT_TRUE(panel().selectStage("constitutive"));
+    const json& cell = panel().result()["result"]["elements"][0]["chain"][0];
+    ASSERT_GT(panel().plot().curveCount(), 1);
+    EXPECT_DOUBLE_EQ(panel().plot().yValues(1)[0], 1e-9 * cell["strip"]["modulus"][0].get<double>());
+    // E: an operation on the programmed device reports its material state, and is followed stage by stage.
+    panel().setRequestText(QString::fromStdString(
+        json{{"kind", "operation"}, {"operation", "tuned-filter"}, {"configuration", "t-open"}, {"output", "x"}}.dump()));
+    ASSERT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+    EXPECT_EQ(panel().result()["result"]["materialState"]["configuration"], "t-open");
+    const QStringList stages = panel().stageChoices();
+    ASSERT_TRUE(stages.contains("material") && stages.contains("network") && stages.contains("error")) << stages.join(",").toStdString();
+    EXPECT_LT(stages.indexOf("material"), stages.indexOf("network"));
+    // I: two configurations compared on the transfer of the same device: the open shunt resonates higher.
+    auto peak = [&](const char* configuration) {
+        panel().setRequestText(QString::fromStdString(
+            json{{"kind", "transfer"}, {"configuration", configuration}, {"from", 500.0}, {"to", 2000.0}, {"points", 601}}.dump()));
+        EXPECT_TRUE(panel().runRequest()) << panel().statusText().toStdString();
+        const json& t = panel().result()["result"];
+        double best = 0.0, at = 0.0;
+        for (size_t k = 0; k < t["frequenciesHz"].size(); ++k) {
+            const double m = std::hypot(t["real"][k].get<double>(), t["imaginary"][k].get<double>());
+            if (m > best) {
+                best = m;
+                at = t["frequenciesHz"][k].get<double>();
+            }
+        }
+        return at;
+    };
+    EXPECT_GT(peak("t-open"), peak("t-short"));
+    // J: a laboratory study planned for a stored configuration; nothing is measured by planning it.
+    ASSERT_TRUE(panel().selectModule("validation"));
+    ASSERT_TRUE(panel().selectAction("experiment"));
+    json spec = json::parse(panel().actionText().toStdString());
+    EXPECT_EQ(spec["designId"], "programmable-resonator");
+    spec["configuration"] = "coupled";
+    spec["excitation"] = "drive";
+    spec["readout"] = "displacements";
+    panel().setActionText(QString::fromStdString(spec.dump()));
+    ASSERT_TRUE(panel().runAction()) << panel().statusText().toStdString();
+    EXPECT_EQ(panel().actionResult()["study"]["models"][0]["kind"], "physical-computing-design");
+    EXPECT_TRUE(panel().statusText().contains("nothing is measured"));
+}
+

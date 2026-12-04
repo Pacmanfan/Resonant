@@ -3,7 +3,8 @@
 Against a real headless host: the catalog names the five computation classes and states what
 runs; the catalog's example design validates, with its content keys and its layer map; a
 design with a broken reference is a result listing its issue; a document of a later version is
-refused; the MCP tools. Skipped when this build has no automation API.
+refused; the MCP tools; the Studio's request kinds, its export and its guarded edits and experiments
+(REQ-CHAT-20261128-170). Skipped when this build has no automation API.
 """
 
 import json
@@ -128,6 +129,36 @@ class PhysicalComputingApiTests(unittest.TestCase):
             service.GetPhysicalComputingExperiment(study_id="no-such-study")
         with self.assertRaises(ApiError):
             service.AcquirePhysicalComputingMeasurement(spec={"design": self.catalog()["example"], "configuration": "coupled", "excitation": "none"})
+
+    def test_the_studios_requests_export_and_guarded_changes(self):
+        # REQ-CHAT-20261128-170: the Studio's request kinds, an export, and the edits and experiments
+        # that change the project (refused for a read-only session).
+        from google.protobuf.json_format import MessageToDict
+        from resonant_api import ApiError
+
+        service = self.api.PhysicalComputingService
+        example = self.catalog()["example"]
+        ref = MessageToDict(service.RunPhysicalComputing(spec={"kind": "reference", "design": example, "operation": "select",
+                                                               "frequencies": [100.0]}).result)
+        self.assertEqual(ref["result"]["record"]["computation"], "digital")
+        self.assertEqual(ref["result"]["record"]["label"], "reference")
+        sample = ref["result"]["reference"]["bands"][0]["transfer"][0]
+        self.assertAlmostEqual(abs(complex(sample[1], sample[2])), 1.0, places=12)
+        transfer = MessageToDict(service.RunPhysicalComputing(spec={"kind": "transfer", "design": example, "configuration": "coupled",
+                                                                    "frequencies": [50.0, 100.0, 150.0]}).result)
+        self.assertEqual(transfer["result"]["format"], "resonant.transfer-relationship")
+        self.assertEqual(len(transfer["result"]["real"]), 3)
+        exported = service.ExportPhysicalComputingResult(spec={"result": transfer, "format": "csv"})
+        self.assertEqual(exported.format, "csv")
+        self.assertIn("view,curve,x,y", exported.content)
+        document = json.loads(service.ExportPhysicalComputingResult(spec={"result": transfer, "format": "json"}).content)
+        self.assertEqual(document["format"], "resonant.physical-computing-export")
+        self.assertEqual(document["provenance"]["designKey"], transfer["designKey"])
+        with self.assertRaises(ApiError):
+            service.EditPhysicalComputingDesign(design_id="example-two-resonator-filter",
+                                                edit={"op": "remove", "section": "encodings", "id": "amp-ab"})
+        with self.assertRaises(ApiError):
+            service.CreatePhysicalComputingExperiment(spec={"designId": "example-two-resonator-filter", "configuration": "coupled"})
 
     def test_the_mcp_tools_reach_the_service(self):
         from resonant_api import mcp

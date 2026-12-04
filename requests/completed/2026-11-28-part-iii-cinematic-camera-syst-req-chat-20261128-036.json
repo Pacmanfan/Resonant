@@ -1,0 +1,225 @@
+{
+  "request_id": "REQ-CHAT-20261128-036",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:35:59-05:00",
+  "created_utc": "2026-11-28T16:35:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART III \u2014 CINEMATIC CAMERA SYSTEM\n\nThis is a major priority.\n\nImplement a professional camera choreography subsystem.\n\nThe objective is to make scientific demonstrations visually engaging without compromising spatial accuracy.\n\n## 3.1 Camera operations\n\nSupport:\n\n- Orbit.\n- Pan.\n- Zoom.\n- Dolly.\n- Tracking.\n- Fly-through.\n- Focus on object.\n- Focus on region.\n- Focus on field feature.\n- Camera path following.\n- Camera transitions.\n\n## 3.2 Camera keyframes\n\nImplement keyframe-based camera control.\n\nEach keyframe should support:\n\n- Position.\n- Orientation.\n- Focal target.\n- Field of view.\n- Camera distance.\n- Time.\n- Transition type.\n- Easing.\n\nSupport interpolation between keyframes.\n\nAvoid abrupt camera movement unless explicitly requested.\n\n## 3.3 Camera paths\n\nSupport:\n\n- Circular paths.\n- Elliptical paths.\n- Linear paths.\n- Spline paths.\n- User-defined paths.\n- Target-following paths.\n- Geometry-relative paths.\n\nAllow camera movement around structures while maintaining a specified focal target.\n\n## 3.4 Camera bookmarks\n\nAllow saved camera positions.\n\nBookmarks should be reusable across demonstrations.\n\nSupport:\n\n- Initial overview.\n- Front.\n- Side.\n- Top.\n- Isometric.\n- Close-up.\n- Field-focused views.\n- Custom views.\n\n## 3.5 Camera safety\n\nEnsure camera paths cannot accidentally:\n\n- Enter invalid geometry.\n- Clip important structures.\n- Lose the demonstration subject.\n- Create unintended extreme zoom.\n- Produce disorienting transitions.\n\nProvide configurable clipping and framing controls.",
+  "file": "requests/inbox/2026-11-28-part-iii-cinematic-camera-syst-req-chat-20261128-036.md",
+  "attachments": [],
+  "context": "Step 4 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Camera choreography engine. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "c94b3d98cb696e2e08c5f2411126bffabdfdc788fc9b93fc3685a4ecc45aa8b7",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "low",
+    "validation": "PASS",
+    "classifier_reason": "no framing in the request statement; body suggests feature: Allow, Create, Implement, Produce",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a professional camera choreography subsystem."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is to make scientific demonstrations visually engaging without compromising spatial accuracy."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Focus on field feature."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement keyframe-based camera control."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each keyframe should support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support interpolation between keyframes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow camera movement around structures while maintaining a specified focal target."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow saved camera positions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Bookmarks should be reusable across demonstrations."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create unintended extreme zoom."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Produce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Produce disorienting transitions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide configurable clipping and framing controls."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide configurable clipping and framing controls."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 16
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 18,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000208"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T04:30:41.131966+00:00",
+    "by": "agent-dev-20261203223232-e586e6",
+    "gates": [
+      {
+        "work": "WORK-000208",
+        "at": "2026-12-04T04:30:35.818158+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "8fda245afd93a8f276143a292d4d19a0364bf86f2963a59e8419158edeb44562",
+        "test_runs": [
+          "20261203T231301-2812457"
+        ]
+      }
+    ]
+  }
+}

@@ -714,6 +714,28 @@ void MainWindow::connectPhysicalComputing()
     // The full-wave field of a run, frame by frame (REQ-CHAT-20261128-152).
     connect(physicalComputing_, &PhysicalComputingController::fieldChanged, this,
             [this](const resonant::render::ComplexFieldGrid& grid, const resonant::render::FieldDisplay& display) { ui_->viewport->setField(grid, display); });
+    // The Studio's modules open the application's existing editors (REQ-CHAT-20261128-170, RES-PHC-072).
+    connect(ui_->physicalComputingPanel, &PhysicalComputingPanel::editorRequested, this, [this](const QString& editor) {
+        if (editor == QLatin1String("materials")) {
+            ui_->actionMaterialLibrary->trigger();
+            return;
+        }
+        QDockWidget* dock = editor == QLatin1String("geometry")                  ? ui_->sceneDock
+                            : editor == QLatin1String("material-state")          ? ui_->materialStateDock
+                            : editor == QLatin1String("resonators")              ? ui_->acousticsDock
+                            : editor == QLatin1String("metamaterials")           ? ui_->mechanicsDock
+                            : editor == QLatin1String("programmable-structures") ? ui_->programmableDock
+                            : editor == QLatin1String("laboratory")              ? ui_->laboratoryDock
+                                                                                 : nullptr;
+        if (!dock)
+            return;
+        if (editor == QLatin1String("geometry")) {
+            ui_->propertiesDock->show();
+            ui_->propertiesDock->raise();
+        }
+        dock->show();
+        dock->raise();
+    });
 }
 
 void MainWindow::connectAdaptive()

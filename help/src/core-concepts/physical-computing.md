@@ -5,7 +5,7 @@ category: Core Concepts
 order: 41
 status: available
 summary: Physical structures that process information - resonator networks that filter and separate bands, sources whose waves combine and cancel, a bistable element that thresholds and remembers - designed, run on the application's solvers, read through modelled sensors and compared with a digital reference.
-keywords: [physical computing, wave computing, inverse design, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, numerical integrity, convergence, fidelity, threshold, memory, chaos, Lyapunov]
+keywords: [physical computing, wave computing, material programming, studio modules, transfer function, export, provenance, inverse design, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, numerical integrity, convergence, fidelity, threshold, memory, chaos, Lyapunov]
 related: [concepts.adaptive-systems, concepts.sensors, concepts.sources]
 ---
 
@@ -37,6 +37,27 @@ A design holds, as one JSON document checked against the catalog:
 Press **Example** for the catalog's small design (illustrative numbers), **Validate** to check it
 (each issue names its place), and **Keep** to store it in the project.
 
+## The modules
+
+The list on the left of the Studio holds its modules, each a view of the same design: **A** the
+task, **B** the physical architecture, **C** material programming, **D** input encoding, **E**
+physical simulation, **F** readout and decoding, **G** the digital reference, **H** benchmarking,
+**I** configuration comparison, **J** experimental validation and **K** provenance. A module shows
+its objects as a table and its part of the design as text: **Apply to design** writes your change
+into the design and checks the whole design again. **Prepare request** puts one of the module's
+request kinds, filled in for your design, on the Run page. **Open** raises the application's own
+editor the module works with - the scene and properties, the material library, the Material State
+panel, the resonators of the Acoustics panel, the unit cells of the Mechanics panel, the
+Programmable Structures panel, the Laboratory. The architecture module imports a network from
+another design or project file; the material programming module makes a configuration from a
+programmable structure's saved configuration; the validation module plans a laboratory study for a
+kept design.
+
+Open the example project **programmable-resonator** (`examples/computing`) to see material
+programming: a resonator stands on two piezoelectric strips whose shunt - open, short or a
+capacitor - sets their stiffness. Its project keeps the field-programmable materials the design
+refers to, and every request on it is computed through them.
+
 ## Run it
 
 Choose a request kind on the **Run** page and press **Run**:
@@ -53,10 +74,19 @@ Choose a request kind on the **Run** page and press **Run**:
 | field | the pressure field of a free-field device on a plane |
 | study | the RAPN-1 reference study: every operation on every configuration, its checks and answers |
 | full-wave | a resonator network's own geometry in the full-wave solver: the field and the cavities against the lumped network |
+| program | a configuration's material programming: each cell's shunt, its material state and its stiffness, then each element's parameter |
+| transfer | the transfer function of a configuration from one input to one output |
+| encode | the waveforms an encoding makes of values, or an excitation's signals |
+| material-encoding | values carried by a material state and read back, with their error and uncertainty |
+| reference | the operation's conventional digital reference, labelled as such |
+| decode | recorded samples decoded, carrying the label you give them |
 
-The views are drawn from the result's own numbers, in the order of the operation: the input, the
-physical field, the network, the measured output, the decoded result, the digital reference and the
-error. The **Provenance** page lists the design's key, the configuration's key and the request.
+The views are drawn from the result's own numbers, grouped by the stages of the computation: the
+input, the physical field, the network, the measured output, the decoded result, the digital
+reference and the error - and, for a programmed design, the electrical control, the material state
+and the constitutive response before the network. Choose a stage to see its views. The
+**Provenance** page keeps every run of the session with its keys, revisions, material revisions,
+solver settings and computation records, and exports the selected run as JSON or CSV.
 
 ## The full-wave field
 
@@ -102,3 +132,5 @@ checked first.
   correlator.
 - No speed or energy advantage is claimed without stated figures inside a complete system boundary.
 - RAPN-1 is a design: nothing in the Studio or in Demo R is a measurement of a built network.
+- Every programmed element is shunt-controlled: a passive shunt applies no field, so the Studio shows
+  each cell's shunt rather than a field.
