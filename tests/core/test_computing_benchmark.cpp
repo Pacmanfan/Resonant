@@ -2,7 +2,11 @@
 // (REQ-CHAT-20261128-147, RES-PHC-025..030): repeatability through the readout against its
 // prediction, Monte Carlo tolerances against the linear estimate and the closed form, environmental
 // drift, input perturbations, distinguishable levels against seeded decisions, and energy only
-// inside a stated, complete boundary.
+// inside a stated, complete boundary. REQ-CHAT-20261128-168 (RES-PHC-025, -029, -030, -069, -070):
+// the references' provenance, the dynamic range, comparisons only between equivalent boundaries and
+// never for a passive network alone, the numerical integrity on request, and programmed devices.
+#include "ProgrammableComputingFixture.h"
+
 #include "computing/ComputingDesign.h"
 #include "coupling/ComputingBenchmark.h"
 #include "optimization/Random.h"
@@ -90,7 +94,8 @@ json designJson()
     json filterBench = {{"id", "filter-bench"}, {"operations", {"bp"}}, {"configurations", {"r"}}, {"metrics", {"relative-rms", "robustness"}},
                         {"repeats", 1}, {"seed", 1}};
     filterBench["conditions"] = {{"environment", {{"name", "temperature"}, {"span", 10.0}, {"unit", "K"}}},
-                                 {"digitalSystem", {{"latency", 1e-3}, {"power", 2.0}, {"source", "illustrative embedded processor figure"}}}};
+                                 {"digitalSystem", {{"latency", 1e-3}, {"power", 2.0}, {"source", "illustrative embedded processor figure"},
+                                                    {"boundary", {"excitation", "computation"}}}}};
     filterBench["boundary"] = {{"included", {"excitation"}},
                                {"figures", {{"excitation", {{"value", 1.0}, {"unit", "W"}, {"source", "illustrative shaker amplifier"}}}}}};
     j["benchmarks"].push_back(fieldBench);
@@ -146,6 +151,17 @@ TEST(ComputingBenchmark, ThePhysicalOutputIsMeasuredThroughTheReadoutAndCompared
     EXPECT_FALSE(row["cost"]["boundaryComplete"].get<bool>());
     EXPECT_FALSE(row["cost"]["digitalComparison"]["made"].get<bool>());
     EXPECT_NEAR(row["cost"]["latencyParts"]["propagation"].get<double>(), std::hypot(0.3, 1.0) / 343.2, 1e-9);
+    // The references' provenance: the routine and its version, the backend with its label, and no
+    // experimental reference stated where no measurement exists.
+    const json& p = row["referenceProvenance"];
+    EXPECT_TRUE(p["analytical"]["available"].get<bool>());
+    EXPECT_NE(p["digital"]["implementation"].get<std::string>().find("computing::References"), std::string::npos);
+    EXPECT_EQ(p["simulated"]["backend"], "acoustic.free-field");
+    EXPECT_NE(p["simulated"]["fidelity"].get<std::string>().find("simulated data"), std::string::npos);
+    EXPECT_FALSE(p["experimental"]["available"].get<bool>());
+    EXPECT_NE(p["experimental"]["reason"].get<std::string>().find("none is invented"), std::string::npos);
+    // The dynamic range of the output: its range over the repeatability.
+    EXPECT_NEAR(c["dynamicRangeDb"].get<double>(), 20.0 * std::log10(4.0 / n["repeatability"].get<double>()), 1e-9);
 }
 
 TEST(ComputingBenchmark, TolerancesAndTheEnvironmentPropagateThroughTheModel)
@@ -207,4 +223,97 @@ TEST(ComputingBenchmark, DistinguishableLevelsFollowTheirErrorProbability)
         errors += decided != level;
     }
     EXPECT_NEAR(errors, pe * trials, 4.0 * std::sqrt(trials * pe * (1.0 - pe)));
+}
+
+TEST(ComputingBenchmark, ADigitalSystemIsComparedOnlyInsideAnEquivalentBoundary)
+{
+    const auto run = [](const json& digital, const json& included) {
+        json j = designJson();
+        j["benchmarks"][1]["conditions"]["digitalSystem"] = digital;
+        j["benchmarks"][1]["boundary"]["included"] = included;
+        if (included.empty())
+            j["benchmarks"][1]["boundary"]["figures"] = json::object();
+        BenchmarkRequest q;
+        q.benchmark = "filter-bench";
+        auto r = runBenchmark(read(j), q);
+        EXPECT_TRUE(r) << r.message();
+        return r ? r.value()["results"][0]["cost"]["digitalComparison"] : json();
+    };
+    const json figures = {{"latency", 1e-3}, {"power", 2.0}, {"source", "illustrative embedded processor figure"}};
+    // Equivalent: both count the excitation (the digital side also its processor, the physical side its network).
+    json digital = figures;
+    digital["boundary"] = {"excitation", "computation"};
+    json c = run(digital, {"excitation"});
+    ASSERT_TRUE(c["made"].get<bool>()) << c.dump();
+    EXPECT_NEAR(c["throughputRatio"].get<double>() * c["latencyRatio"].get<double>(), 1.0, 1e-12);
+    // The digital figure covers sensing and digitization too: not equivalent, no comparison.
+    digital["boundary"] = {"excitation", "sensing", "digitization", "computation"};
+    c = run(digital, {"excitation"});
+    EXPECT_FALSE(c["made"].get<bool>());
+    EXPECT_NE(c["reason"].get<std::string>().find("not equivalent"), std::string::npos);
+    // A passive network alone is never compared with a digital system.
+    digital["boundary"] = {"computation"};
+    c = run(digital, json::array());
+    EXPECT_FALSE(c["made"].get<bool>());
+    EXPECT_NE(c["reason"].get<std::string>().find("passive network alone"), std::string::npos);
+    // Digital figures that do not say what they cover establish no equivalence.
+    c = run(figures, {"excitation"});
+    EXPECT_FALSE(c["made"].get<bool>());
+    EXPECT_NE(c["reason"].get<std::string>().find("do not state the components"), std::string::npos);
+}
+
+TEST(ComputingBenchmark, TheNumericalIntegrityOfEachConfigurationIsReportedOnRequest)
+{
+    const auto d = read();
+    BenchmarkRequest q;
+    q.benchmark = "filter-bench";
+    auto plain = runBenchmark(d, q);
+    ASSERT_TRUE(plain) << plain.message();
+    EXPECT_TRUE(plain.value()["integrity"].empty());
+    q.integrity = true;
+    auto r = runBenchmark(d, q);
+    ASSERT_TRUE(r) << r.message();
+    const json& i = r.value()["integrity"]["r"];
+    ASSERT_TRUE(i["computed"].get<bool>()) << i.dump();
+    EXPECT_TRUE(i["failed"].empty()) << i.dump();
+    EXPECT_GE(i["summary"]["verified"].get<int>(), 5);
+    EXPECT_NE(i["fidelity"].get<std::string>().find("reduced-order"), std::string::npos);
+}
+
+TEST(ComputingBenchmark, AProgrammedDeviceIsBenchmarkedThroughItsMaterialState)
+{
+    using namespace programmable_computing_test;
+    const fpcm::Workspace w = programmableMaterials();
+    json j = tunableDesign(w);
+    j["task"]["operations"].push_back({{"id", "tune-filter"}, {"kind", "frequency-selective-filter"}, {"inputs", {"x"}}, {"outputs", {"y"}},
+                                       {"parameters", {{"filterType", "band-pass"}, {"centerFrequency", 1050.0}, {"bandwidth", 50.0}}}});
+    j["benchmarks"] = json::array({{{"id", "tuning"}, {"operations", {"tune-filter"}}, {"configurations", {"t-open", "t-short"}},
+                                    {"metrics", {"relative-rms"}}, {"repeats", 1}, {"seed", 1}}});
+    auto d = designFromJson(j);
+    ASSERT_TRUE(d) << d.message();
+    BenchmarkRequest q;
+    q.benchmark = "tuning";
+    q.integrity = true;
+    // Without its materials a programmed configuration cannot run.
+    auto bare = runBenchmark(d.value(), q);
+    ASSERT_TRUE(bare) << bare.message();
+    EXPECT_FALSE(bare.value()["results"][0].value("ran", true));
+    auto r = runBenchmark(d.value(), w, q);
+    ASSERT_TRUE(r) << r.message();
+    double centre[2] = {0.0, 0.0};
+    for (int k = 0; k < 2; ++k) {
+        const json& row = r.value()["results"][k];
+        ASSERT_TRUE(row["ran"].get<bool>()) << row.dump();
+        EXPECT_EQ(row["materialState"]["configuration"], row["configuration"]);
+        centre[k] = row["headline"].get<double>();
+        const json& integrity = r.value()["integrity"][row["configuration"].get<std::string>()];
+        ASSERT_TRUE(integrity["computed"].get<bool>()) << integrity.dump();
+        bool material = false;
+        for (const auto& c : integrity["checks"])
+            if (c["id"] == "material-state-validity")
+                material = c["status"] == "verified";
+        EXPECT_TRUE(material) << integrity.dump();
+    }
+    // The short-circuited strips are softer than the open ones: the programmed filter's centre is lower.
+    EXPECT_LT(centre[1], centre[0]);
 }

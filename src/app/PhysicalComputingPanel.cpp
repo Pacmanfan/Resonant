@@ -42,6 +42,8 @@ json requestTemplate(const QString& kind)
         return {{"kind", "transition"}, {"from", "coupled"}, {"to", "uncoupled"}, {"rateLimit", 20.0}};
     if (k == "characterize")
         return {{"kind", "characterize"}, {"configuration", ""}};
+    if (k == "integrity")
+        return {{"kind", "integrity"}, {"configuration", "coupled"}, {"frequency", 110.0}};
     return {{"kind", k}};
 }
 

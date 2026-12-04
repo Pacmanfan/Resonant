@@ -33,7 +33,8 @@ whose parts carry their computation records (`coupling/ComputingRequests.h`).
 | Kind | Fields | Result |
 |---|---|---|
 | `operation` | operation, configuration, inputs, frequencies, sampleRate, duration, output, sensitivity, backend, cellSize | encode, solve, read, decode, the digital reference, the comparison |
-| `benchmark` | benchmark, inputs, sampleRate, monteCarloSamples, targetErrorProbability | references, accuracy, noise (each repeat measured), robustness, capacity, cost inside the boundary |
+| `benchmark` | benchmark, inputs, sampleRate, monteCarloSamples, targetErrorProbability, integrity | references with their provenance, accuracy, noise (each repeat measured), robustness, capacity with the dynamic range, cost inside the boundary (a digital system only inside an equivalent boundary); with `integrity`, each configuration's checks |
+| `integrity` | configuration, frequency, frequencies, sampleRate, settlingTolerance, maximumDuration, backend, cellSize | the numerical integrity of the configuration's model and the claims its record permits (`NUMERICAL_INTEGRITY.md`) |
 | `compare` | operation, configurations, inputs, frequencies, output, sampleRate | one operation on several configurations |
 | `topology` | configuration | the physical graph with the model's coefficients |
 | `transition` | from, to, rateLimit, timeConstant, holdingPower, powerPerUnitRate, idealized, channel, amplitude, frequency, tolerance, output, before, after | a reconfiguration by an actuator: ledger, settling, cost |

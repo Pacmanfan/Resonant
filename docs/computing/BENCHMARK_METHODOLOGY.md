@@ -1,6 +1,6 @@
 # Benchmark Methodology: Physical Computation Against Its Digital Reference
 
-**Status:** current (REQ-CHAT-20261128-147, RES-PHC-025..030, ADR-000259). Prompt 36, sections 10 and 11.
+**Status:** current (REQ-CHAT-20261128-147, RES-PHC-025..030, ADR-000259; REQ-CHAT-20261128-168, RES-PHC-069..071, ADR-000302). Prompt 36, sections 10 and 11; Prompt 37, sections 13 and 14.
 Code: `src/core/coupling/ComputingBenchmark.h`. Requirements: `docs/requirements/physical_computing.md`.
 
 A benchmark is part of a design: the operations it runs, the configurations it runs them on, the
@@ -15,6 +15,13 @@ metrics it reports, its operating conditions, its system boundary, its repeats a
 | digital | the operation has a conventional numerical routine (`computing/References.h`) |
 | simulated | always: the configuration's backend, with its computation class and solver named |
 | experimental | measured datasets are recorded for the configuration (the laboratory, REQ-CHAT-20261128-151); otherwise "none", stated |
+
+Each reference carries its provenance (`referenceProvenance` of a result row): the analytical and
+digital references the routine that computes them (`computing::References` with its version) and
+the design's declared references of the operation; the simulated output its backend, what produced
+it and its fidelity label; the experimental output the measured datasets with their labels, digests
+and sources. No physical computation in this application has been measured, so every experimental
+reference today reads: none exist, and none is invented or synthesized in its place.
 
 ## Accuracy, noise and repeatability
 
@@ -54,7 +61,8 @@ From the repeatability sigma over the output's range, the benchmark reports how 
 spaced levels can be read with the nearest-level rule at a target error probability:
 P = 2 (1 - 1/L) Q(spacing / 2 sigma) per reading. The figure names its noise model (Gaussian with
 the measured deviation) and its decision rule, and it is a practical number from the simulated
-readout - never a Shannon capacity, never a substitute for a measurement on hardware.
+readout - never a Shannon capacity, never a substitute for a measurement on hardware. The output's
+dynamic range, 20 log10(range / sigma), is reported with it.
 
 ## Cost and the system boundary
 
@@ -71,9 +79,56 @@ readout - never a Shannon capacity, never a substitute for a measurement on hard
 
 The boundary is explicit. A component the boundary includes without a figure is listed as
 missing, and the boundary is then incomplete. A comparison with a digital system is made only
-when the benchmark states that system's latency, power and source and the physical boundary is
-complete; otherwise the benchmark says that no speed or energy comparison is made. The energy of a
-physical resonator alone is never compared with a complete digital system.
+when the benchmark states that system's latency, power and source, the components its figures
+cover (`conditions.digitalSystem.boundary`), the physical boundary is complete, and both boundaries
+cover the same components besides the computing element on each side (the network; the processor,
+`computation`). Otherwise the benchmark gives the reason and compares nothing: an incomplete
+boundary, digital figures that do not say what they cover, boundaries that differ (both sides are
+named), or a physical boundary that counts the passive network alone - whose energy is never
+compared with a digital system. A comparison reports the latency, throughput and energy ratios of
+the stated figures; it is not a verdict that either system is better.
+
+    "conditions": {"digitalSystem": {"latency": 1e-3, "power": 2.0, "source": "...",
+                                     "boundary": ["excitation", "computation"]}},
+    "boundary": {"included": ["excitation"], "figures": {"excitation": {"value": 1.0, "unit": "W", "source": "..."}}}
+
+## Programmed devices
+
+`runBenchmark(design, workspace, request)` benchmarks a design whose devices are programmed by
+material states (Prompt 37): the material configuration is resolved through the materials'
+workspace first - a frequency-dependent state (a resistive shunt) at the benchmark's condition
+`frequencyHz` only - and the benchmark then runs on the resolved networks. Each row carries its
+configuration's material state (its key, the control conditions, the programmed chain); a
+configuration whose state has no network there is reported as not run, with the reason. Without the
+materials a programmed configuration does not run.
+
+## Numerical integrity
+
+With `"integrity": true` the benchmark adds, for each configuration, the checks of
+`NUMERICAL_INTEGRITY.md`: convergence, time step, frequency resolution, boundary, mesh, dispersion,
+energy conservation, phase accuracy, coupling stability, settling, sampling and material state,
+each with its status, and the claims the record permits.
+
+## Sections 13 and 14: where each item is computed
+
+| Item | Where | Status |
+|---|---|---|
+| analytical, digital, simulated, experimental references with provenance | `references`, `referenceProvenance` | computed; experimental: none exist, stated |
+| absolute, relative, RMS, relative RMS, amplitude and phase errors, correlation | `accuracy` (`computing::compare`) | computed |
+| normalized error, output and input SNR, repeatability | `noise` | computed for operations with a decoded value read through a readout; otherwise the reason is given |
+| robustness (component, material and coupling tolerances) | `robustness`: Monte Carlo and the linear estimate over the uncertainty model's paths (`node:`, `coupling:`) | computed; a programmed element's tolerance enters on its resolved parameter |
+| sensitivity | the operation's +1 % parameter sensitivity; `inputSensitivity` | computed |
+| latency, throughput, energy, size, hardware complexity, calibration burden, readout and reconfiguration overhead | `cost`, `reconfiguration` | computed or stated with a source; size not stated for lumped mechanical models |
+| equivalent energy boundaries | `cost.digitalComparison` | enforced |
+| channel crosstalk | the band-separation operation's crosstalk; the readout's cross-channel coupling (`computing::crossChannel`) | computed where the operation has channels to separate |
+| dynamic range | `capacity.dynamicRangeDb` | computed with the repeatability |
+| phase noise, timing jitter, quantization | the noise model's `phase`, `timing` and `quantization` sources through the readout | computed for decoded outputs |
+| frequency drift, temperature variation | the noise model's `environment` sources over the benchmark's condition span (`environment`) | computed when stated; no thermal model of the materials |
+| measurement repeatability | `noise.repeatability`; repeated laboratory estimates (`computingExperiment`) | computed |
+| calibration sensitivity | the calibration's gain and phase uncertainties propagated into a decoded value's standard uncertainty (RES-PHC-012) | computed for decoded values; the benchmark's robustness does not vary sensor parameters |
+| material-state reproducibility, distinguishable material states | the material-state round trip's Monte Carlo uncertainty and resolution (RES-PHC-059) | computed |
+| distinguishable output states, decision rule, error probability | `capacity` | computed; never a Shannon capacity |
+| Monte Carlo and uncertainty propagation | `robustness` (seeded), the round trip, `optimization::assessRobustness` in inverse design | computed |
 
 ## Limitations
 

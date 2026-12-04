@@ -1,6 +1,6 @@
 # Physical computing: fidelity and limitations
 
-**Status:** current (REQ-CHAT-20261128-152, ADR-000259). What each model of physical computing is,
+**Status:** current (REQ-CHAT-20261128-152, ADR-000259; REQ-CHAT-20261128-168, ADR-000302: one label). What each model of physical computing is,
 what it leaves out, and how its results are labelled. The catalog (`DescribePhysicalComputing`)
 marks every kind `implemented` or `specified`; a specified kind is refused when run, never
 approximated, and is not reported as done.
@@ -13,6 +13,27 @@ states what it omits), digital (a reference implementation) or hybrid (states it
 data label: synthetic, simulated, imported experimental, live experimental, calibrated model,
 independently validated, reference. No physical computation in this application has been measured
 on hardware; RAPN-1 is a design.
+
+## One label (REQ-CHAT-20261128-168, RES-PHC-071)
+
+`coupling::fidelityLabel(record)` writes the same label for a computation record in every report,
+request result, view and the Studio: the class, the data label and, where a model computed it, the
+model's fidelity - "reduced-order computation; simulated data; model fidelity ReducedOrder". Other
+modules keep their own fidelity words for their own work; where their results enter physical
+computing they read as follows (`NUMERICAL_INTEGRITY.md` checks the models themselves):
+
+| Module's word | Computing class | Data label |
+|---|---|---|
+| `metastructure::Fidelity` ReducedOrder, AnalyticalUnitCell | reduced-order | simulated |
+| `metastructure::Fidelity` Modal | reduced-order (a few modes superposed) or simulated (a solver's eigenproblem), as the result's record states | simulated |
+| `metastructure::Fidelity` FrequencyDomainSpatial, TransientSpatial, FullyCoupledMultiphysics | simulated | simulated |
+| `optimization::Fidelity` Analytical, Reduced | reduced-order | simulated |
+| `optimization::Fidelity` HighFidelity | simulated | simulated |
+| `optimization::Fidelity` Experimental | physical (names its measurements) | imported or live experimental |
+| `distributed::Fidelity` Analytical, ReducedOrder, Lumped | reduced-order | simulated |
+| `distributed::Fidelity` FullWave | simulated | simulated |
+| `distributed::Fidelity` Measured | physical (names its measurements) | imported or live experimental |
+| `distributed::Fidelity` Descriptive | none: nothing is computed, and nothing is reported as computed | - |
 
 ## The models
 
@@ -34,6 +55,11 @@ against the lumped network of the grid's own neck sections and cavity volumes (w
 the staircase from the lumped physics); two cell sizes give the grid uncertainty.
 
 ## What is not claimed
+
+- A computed transfer function or output is labelled computed and never presented as a measured
+  one; a linear model is not the validation of a nonlinear operation; a reduced-order model lists
+  what it omits; a material configuration the materials cannot produce is refused, not shown as
+  realizable (`NUMERICAL_INTEGRITY.md`, the claims of a configuration's integrity).
 
 - No result is a measurement of a built physical computer. Imported data are the file's
   statement; synthetic data verify methods.
