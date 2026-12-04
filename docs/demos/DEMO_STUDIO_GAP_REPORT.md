@@ -52,7 +52,9 @@ they are now.
 - **No run time budget**: only waiting steps have a limit. (034+035)
 - **The camera step jumps.** It sets presets, yaw, pitch, distance, zoom and a
   target instantly; only the Living Wave Engine and the bell ease one segment
-  between two poses. (036)
+  between two poses. (036; done: camera shots with keyframes, paths,
+  bookmarks and safety, RES-DEMO-024, `CAMERA_CHOREOGRAPHY.md`; a classic
+  pose stays a cut)
 - **The schema is version 1, strictly.** A profile or sequence of another
   version is refused; there is no migration. (046)
 - **Demo G** compares a synthetic Touchstone file through the older
@@ -92,7 +94,7 @@ they are now.
 |---|---|
 | An expanded profile schema: scientific and learning objectives, required physics capabilities and datasets, initial configuration, geometry and materials, visualization configuration, camera choreography, timing, expected observations, numerical verification criteria, export configuration | 2 (034) |
 | Explicit, checked run states; typed step operations (scientific, visualization, camera, data selection, annotation, text, wait condition, verification, screenshot, recording marker), independently testable; failure recovery that restores a safe state | 3 (035) |
-| Camera keyframes with field of view, transition and easing; circular, elliptical, linear, spline, user and target-following paths; orbit, pan, dolly, tracking, focus on object, region or field feature; bookmarks; camera safety (no clipping into geometry, no lost subject, no extreme zoom) | 4 (036) |
+| Camera keyframes with field of view, transition and easing; circular, elliptical, linear, spline, user and target-following paths; orbit, pan, dolly, tracking, focus on object, region or field feature; bookmarks; camera safety (no clipping into geometry, no lost subject, no extreme zoom) | 4 (036): done, RES-DEMO-024, ADR-000305 |
 | A presentation timeline (steps, camera, simulation events, visualization changes, annotations, graphs, callouts, narration, markers) with play, scrub, zoom, duration editing; transitions; pacing (fixed, presenter, automatic, wait for a condition or a calculation); world-space annotations, arrows, leader lines, highlight regions, equations, legends | 5 (037) |
 | Demo steps that add, remove, hide or change visualization layers (opacity, colormap, threshold, density, rendering technique); multitechnique scenes; synchronized views; spotlighting; comparison sequences | 6 (038) |
 | One timeline for transient, frequency-domain (phase) and modal animation, with the reconstruction of a time-harmonic field stated as such | 7 (039) |

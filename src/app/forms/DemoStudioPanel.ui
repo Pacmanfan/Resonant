@@ -19,6 +19,14 @@
     </layout>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="cameraLayout">
+     <item><widget class="QLabel" name="cameraLabel"><property name="text"><string>Camera</string></property></widget></item>
+     <item><widget class="QComboBox" name="bookmarkCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property><property name="toolTip"><string>Camera bookmarks: the standard views (overview, front, side, top, isometric, close-up of the selection, the field), the views you saved and the demonstration's own</string></property></widget></item>
+     <item><widget class="QPushButton" name="goToBookmarkButton"><property name="text"><string>Go</string></property><property name="toolTip"><string>Move the viewport to the bookmark, eased over two seconds and kept safe (never inside a solid, no extreme zoom)</string></property></widget></item>
+     <item><widget class="QPushButton" name="saveBookmarkButton"><property name="text"><string>Save View...</string></property><property name="toolTip"><string>Save the viewport's camera as a bookmark of your own, usable in every demonstration</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
     <layout class="QHBoxLayout" name="paceLayout">
      <item><widget class="QLabel" name="paceLabel"><property name="text"><string>Narration</string></property></widget></item>
      <item>

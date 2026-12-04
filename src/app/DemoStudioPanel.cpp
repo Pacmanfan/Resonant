@@ -9,6 +9,8 @@
 
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QInputDialog>
+#include <QRegularExpression>
 
 using namespace resonant::demo;
 
@@ -53,6 +55,13 @@ DemoStudioPanel::DemoStudioPanel(QWidget* parent) : QWidget(parent), ui_(std::ma
             controller_->back();
     });
     connect(ui_->runTourButton, &QPushButton::clicked, this, [this] { runTour(ui_->attendedCheck->isChecked(), ui_->presenterCheck->isChecked()); });
+    connect(ui_->goToBookmarkButton, &QPushButton::clicked, this, [this] { goToBookmark(ui_->bookmarkCombo->currentData().toString()); });
+    connect(ui_->saveBookmarkButton, &QPushButton::clicked, this, [this] {
+        bool ok = false;
+        const QString name = QInputDialog::getText(this, tr("Save Camera View"), tr("Name of the view:"), QLineEdit::Normal, QString(), &ok);
+        if (ok && !name.trimmed().isEmpty())
+            saveBookmark(name);
+    });
     connect(ui_->stopButton, &QPushButton::clicked, this, [this] {
         if (controller_)
             controller_->stop();
@@ -153,6 +162,7 @@ void DemoStudioPanel::refresh()
         ui_->tourCombo->setItemData(ui_->tourCombo->count() - 1, qs(t.description), Qt::ToolTipRole);
     }
     selectTour(tour);
+    refreshBookmarks();
     // Which voice a run would get, said before it starts.
     const VoiceTools tools = controller_->voiceTools();
     ui_->voiceCheck->setText(!tools.voiceCommand.empty() ? tr("Speak the narration (recorded voice-over, else the voice engine '%1')").arg(qs(tools.voiceEngine))
@@ -168,6 +178,79 @@ void DemoStudioPanel::refresh()
     }
     if (!selectProfile(selected) && ui_->profileList->count() > 0)
         ui_->profileList->setCurrentRow(0);
+}
+
+void DemoStudioPanel::refreshBookmarks()
+{
+    const QString current = ui_->bookmarkCombo->currentData().toString();
+    ui_->bookmarkCombo->clear();
+    if (!controller_)
+        return;
+    QStringList seen;
+    const std::vector<CameraBookmark> all = controller_->cameraBookmarks();
+    // The last of an id is the one used (the user's replaces a bundled one): list each id once, as it is used.
+    for (auto it = all.rbegin(); it != all.rend(); ++it) {
+        const QString id = qs(it->id);
+        if (seen.contains(id))
+            continue;
+        seen.prepend(id);
+    }
+    for (const QString& id : seen) {
+        const CameraBookmark* b = findBookmark(all, id.toStdString());
+        const QString label = b->name.empty() ? id : qs(b->name);
+        ui_->bookmarkCombo->addItem(b->origin == "user" ? tr("%1 (yours)").arg(label) : label, id);
+        ui_->bookmarkCombo->setItemData(ui_->bookmarkCombo->count() - 1, qs(b->description), Qt::ToolTipRole);
+    }
+    const int index = ui_->bookmarkCombo->findData(current);
+    if (index >= 0)
+        ui_->bookmarkCombo->setCurrentIndex(index);
+}
+
+QStringList DemoStudioPanel::bookmarkIds() const
+{
+    QStringList out;
+    for (int k = 0; k < ui_->bookmarkCombo->count(); ++k)
+        out.append(ui_->bookmarkCombo->itemData(k).toString());
+    return out;
+}
+
+bool DemoStudioPanel::goToBookmark(const QString& id)
+{
+    if (!controller_)
+        return false;
+    QString error;
+    if (!controller_->goToBookmark(id, 2.0, &error)) {
+        ui_->statusLabel->setText(tr("Camera: %1").arg(error));
+        return false;
+    }
+    const int index = ui_->bookmarkCombo->findData(id);
+    if (index >= 0)
+        ui_->bookmarkCombo->setCurrentIndex(index);
+    ui_->statusLabel->setText(tr("Camera: moving to %1").arg(ui_->bookmarkCombo->currentText()));
+    return true;
+}
+
+bool DemoStudioPanel::saveBookmark(const QString& name)
+{
+    if (!controller_)
+        return false;
+    // The id from the name: lower case, words joined by hyphens.
+    QString id = name.trimmed().toLower();
+    id.replace(QRegularExpression(QStringLiteral("[^a-z0-9]+")), QStringLiteral("-"));
+    id.remove(QRegularExpression(QStringLiteral("^-+|-+$")));
+    if (id.isEmpty())
+        id = QStringLiteral("view");
+    QString error;
+    if (!controller_->saveCameraBookmark(id, name.trimmed(), &error)) {
+        ui_->statusLabel->setText(tr("Camera view not saved: %1").arg(error));
+        return false;
+    }
+    refreshBookmarks();
+    const int index = ui_->bookmarkCombo->findData(id);
+    if (index >= 0)
+        ui_->bookmarkCombo->setCurrentIndex(index);
+    ui_->statusLabel->setText(tr("Camera view saved as %1").arg(name.trimmed()));
+    return true;
 }
 
 QStringList DemoStudioPanel::profileIds() const

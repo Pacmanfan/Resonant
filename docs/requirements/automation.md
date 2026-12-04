@@ -690,3 +690,67 @@ fields are added to version 1 of the format:
   the run completes and its message names the steps that failed.
   (REQ-CHAT-20261128-035, ADR-000297)
 *Verification:* `DemoRunState.TheStatesHaveStableNamesAndTheTransitionsAreTheOnlyOnesAllowed`, `TheRunModeFollowsHowTheRunIsExecuted`, `EveryStepSaysWhichOperationsItPerforms`, `AScientificStepNeverLetsARunGoOnAfterItFailed`; `DemoStudioTest.ARunGoesThroughExplicitStatesTheSameWayEveryTime`, `MarkersWaitsAndVerificationsAreStepsOfTheirOwn`, `AFailureKeepsItsContextLeavesTheApplicationSafeAndAllowsARestart`, `CaptionsExportsAndFramesAreRecordedWithTheRun` (mode and states of a recording).
+
+### RES-DEMO-024 — Cinematic camera: shots, keyframes, paths, bookmarks and camera safety
+
+A demonstration's camera moves are planned and played by one choreography
+(`src/core/demo/CameraChoreography`, played by `CameraDirector`;
+`docs/demos/CAMERA_CHOREOGRAPHY.md`). The scientific scene is never changed by
+it: only the viewport's camera moves.
+- **Shots.** A `camera` step with any parameter beyond the classic pose
+  (preset, yaw, pitch, distance, zoom, target, grid, axes) is a shot. Its
+  operation (`op`) is move, orbit, pan, zoom (the field of view), dolly (the
+  distance), focus (on an object, a region or a field feature: the peak of
+  the field shown, or where it is above a level of its peak), bookmark,
+  keyframes, path, fly (a fly-through), or track (the target follows points
+  or an object). A shot lasts `seconds` (default 2 s for moves) and ends its
+  step when it has played. A step that sets only the classic pose is applied
+  at once, as before: it is a cut.
+- **Keyframes.** Each key has a time and a pose: position (the eye) or yaw
+  and pitch, focal target, field of view, distance, near clipping plane, a
+  bookmark or a focus. It also has the transition by which the camera
+  arrives (cut, blend about the targets, or fly in straight lines) and an
+  easing (linear, ease-in, ease-out, ease-in-out, smooth). The camera is
+  interpolated between keys, the yaw the short way and the distance
+  geometrically.
+- **Paths.** Circular, elliptical, linear, spline (centripetal Catmull-Rom
+  through every point), waypoints (user-defined straight stretches at an
+  even speed) and follow (a moving target with the eye at a fixed offset).
+  Any path can be relative to an object, the scene or the selection, with
+  positions about its centre and lengths in its bounding radius. A path
+  keeps its focal target (a point, an object or region) or looks ahead.
+- **Never abrupt unless asked.** A shot starts where the camera is. A
+  different start needs a lead-in (`lead`, seconds) or an explicit cut
+  (`transition: cut`). A cut within a keyframe track is a key's transition.
+- **Bookmarks.** `demos/cameras/bookmarks.json` holds the views every
+  demonstration can use: initial overview, front, side, top, isometric,
+  close-up (the selection) and field-focused. Each frames a subject from a
+  direction, so it works in any project; a step may frame another subject
+  from the same direction (`object`), through its own lens (`fov`) or
+  tighter (`fill`). A sequence may define its own bookmarks; Demo Studio
+  moves the viewport to a bookmark and saves the user's own views (a camera
+  as it was) in the user's data folder. A bundled sequence naming an
+  unknown bookmark fails to load.
+- **Safety.** Before a shot plays it is sampled at least 60 times a second.
+  The eye never enters a solid (a parity test against the object's drawn
+  surface) or comes within the clearance or the near plane's reach of one.
+  The distance stays within 0.5 % and 50 times the scene's radius, and the
+  field of view within 5 to 120 degrees. The view turns at most 90
+  degrees/s, the framing changes at most 8 times in a second, and the
+  subject (the shot's focus, or the one named) stays in view and is not
+  shrunk below 2 % of it. All of these are configurable (`safety`). In the
+  default mode `correct`, the zoom is held at the limits and the eye is
+  pulled back out of a solid along its line of sight. A shot that still
+  breaks a rule is refused with the reason, as is any break in mode
+  `check`; `off` must be asked for. Limits never pull the camera away from
+  where the shot starts.
+- **Deterministic.** A shot is a function of its time. On the frame clock
+  (RES-DEMO-019) it moves by one frame's time per frame. The step's result
+  records the plan, the end camera and the safety report. The reproduction
+  record keeps the camera after each step, with its field of view; Back
+  shows a shot's end again without moving.
+- **Not required.** Sequences without shots behave as before. The bundled
+  demonstrations keep their cuts until they are upgraded (Prompt 29 step 15,
+  REQ-CHAT-20261128-047); demonstration D orbits its beam.
+  (REQ-CHAT-20261128-036, ADR-000305)
+*Verification:* `DemoCamera.*` (`tests/core/test_demo_camera.cpp`); `DemoCameraTest.*` (`tests/app/test_demo_camera.cpp`); `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults` (demonstration D's orbit).

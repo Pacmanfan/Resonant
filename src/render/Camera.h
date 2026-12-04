@@ -19,6 +19,7 @@ public:
     double yaw = -1.0471975511965976;       // -60 degrees
     double pitch = 0.4363323129985824;      // 25 degrees
     double verticalFov = 0.7853981633974483; // 45 degrees
+    double nearClip = 0.0;                   // metres; 0: automatic (1 % of the distance). A demonstration's camera may set it (RES-DEMO-024)
 
     Vec3 eye() const;
     Vec3 forward() const;  // unit vector from the eye to the target

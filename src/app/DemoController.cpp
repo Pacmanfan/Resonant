@@ -35,6 +35,7 @@
 #include "MechanicsController.h"
 #include "MechanicsPanel.h"
 #include "AnnotationOverlay.h"
+#include "CameraDirector.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
 #include "OptimizationController.h"
@@ -55,6 +56,8 @@
 #include "fdtd/FocusExperiment.h"
 #include "functional/FunctionalStudy.h"
 #include "foundation/Log.h"
+#include "foundation/Transform.h"
+#include "scene/Scene.h"
 #include "foundation/Time.h"
 #include "foundation/Version.h"
 #include "optimization/Engine.h"
@@ -301,6 +304,7 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
             window_.waveAnimation().cancel();
             window_.bellPresentation().cancel();
             window_.pendulumPresentation().cancel();
+            camera_->stop();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
@@ -314,6 +318,10 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
     connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
+    // The camera choreography (RES-DEMO-024): shots played in the viewport, and the user's own bookmarks.
+    camera_ = new CameraDirector(window_.viewport(), this);
+    userBookmarkFile_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/camera-bookmarks.json");
+    loadUserBookmarks();
     // Lines a voice engine has spoken are kept with the user's cached data, never with the project.
     const QByteArray cache = qgetenv("RESONANT_NARRATION_CACHE");
     narrationCache_ = cache.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/narration") : QString::fromLocal8Bit(cache);
@@ -338,7 +346,7 @@ void DemoController::setResourceRoot(const QString& root)
 
 void DemoController::reloadLibrary()
 {
-    library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}} : loadDemoLibrary(root_.toStdString());
+    library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}, {}} : loadDemoLibrary(root_.toStdString());
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
     emit libraryReloaded();
@@ -479,6 +487,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     keyframes_ = json::array();
     visualization_ = json::array();
     datasets_ = json::array();
+    shotEnds_.clear();
     resultsBefore_.clear();
     for (const SolverUse& use : solverUses(window_))
         resultsBefore_.insert(use.result);
@@ -494,6 +503,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             window_.waveAnimation().setFrameLocked(true);
             window_.bellPresentation().setFrameLocked(true);
             window_.pendulumPresentation().setFrameLocked(true);
+            camera_->setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -572,7 +582,18 @@ Status DemoController::applyInitialView()
         return Status::success();
     json applied = json::object();
     if (!profile_->camera.empty()) {
-        if (Status s = doCamera(profile_->camera); !s)
+        if (isCameraShot(profile_->camera)) {
+            // A bookmark or another shot as the initial view: where it ends, at once (RES-DEMO-024).
+            auto shot = planShot(profile_->camera);
+            if (!shot)
+                return Status::failure(shot.message());
+            CameraDirector::apply(shot.value().end(), window_.viewport().camera());
+            if (profile_->camera.contains("grid"))
+                window_.viewport().setGridVisible(profile_->camera["grid"].get<bool>());
+            if (profile_->camera.contains("axes"))
+                window_.viewport().setAxesVisible(profile_->camera["axes"].get<bool>());
+            window_.viewport().refresh();
+        } else if (Status s = doCamera(profile_->camera); !s)
             return s;
         applied["camera"] = profile_->camera;
     }
@@ -728,6 +749,7 @@ void DemoController::restoreSafeState()
     window_.waveAnimation().cancel();
     window_.bellPresentation().cancel();
     window_.pendulumPresentation().cancel();
+    camera_->stop();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -901,9 +923,15 @@ void DemoController::runStep()
         status = doWorkspace(p);
     else if (a == "select")
         status = doSelect(p);
-    else if (a == "camera")
+    else if (a == "camera") {
+        if (isCameraShot(p)) {
+            // A shot of the camera choreography (RES-DEMO-024): it ends the step when it has played.
+            if (!beginCamera(p, step, error))
+                finishStep(false, error);
+            return;
+        }
         status = doCamera(p);
-    else if (a == "visualization")
+    } else if (a == "visualization")
         status = doVisualization(p);
     else if (a == "show")
         status = doShow(p);
@@ -1140,6 +1168,7 @@ void DemoController::concludeRun()
     window_.mechanics().setFrameLocked(false);
     window_.bellPresentation().setFrameLocked(false);
     window_.pendulumPresentation().setFrameLocked(false);
+    camera_->setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1292,6 +1321,7 @@ void DemoController::stop()
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
         window_.bellPresentation().cancel();
         window_.pendulumPresentation().cancel();
+        camera_->stop();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -1600,6 +1630,220 @@ Status DemoController::doCamera(const json& p)
     return Status::success();
 }
 
+// --- the camera choreography (RES-DEMO-024, ADR-000305) -------------------------------------------
+
+std::shared_ptr<const CameraScene> DemoController::cameraScene() const
+{
+    auto scene = std::make_shared<CameraScene>();
+    ViewportWidget& v = window_.viewport();
+    scene->bounds = v.sceneBounds();  // rebuilds the drawn frame (and its pickables) when it is stale
+    scene->aspect = v.height() > 0 ? static_cast<double>(v.width()) / v.height() : 16.0 / 9.0;
+    const auto& pickables = v.bridge().pickables();
+    const Scene& sc = window_.controller().scene();
+    const QList<Id>& selection = window_.controller().selection();
+    sc.forEach([&](const SceneObject& o) {
+        if (sc.isRoot(o) || !sc.isEffectivelyVisible(o))
+            return;
+        CameraSceneObject object;
+        object.name = o.state.name;
+        object.id = o.id().str();
+        object.type = o.type();
+        // What is drawn for it: its own surface first (the bridge draws it before any decoration).
+        for (const SceneRenderBridge::Pickable& pick : pickables) {
+            if (!(pick.id == o.id()) || !pick.mesh)
+                continue;
+            if (!object.mesh) {
+                object.mesh = pick.mesh;
+                object.model = pick.model;
+            }
+            const Aabb local = pick.mesh->bounds();
+            for (int corner = 0; corner < 8 && local.isValid(); ++corner)
+                object.box.extend(transformPoint(pick.model, Vec3((corner & 1) ? local.max.x() : local.min.x(), (corner & 2) ? local.max.y() : local.min.y(),
+                                                                 (corner & 4) ? local.max.z() : local.min.z())));
+        }
+        if (!object.box.isValid() && o.state.geometry) {
+            // Not drawn with its own surface just now (a domain shows something in its place, such as a
+            // mode shape): its engineering geometry, placed in the world.
+            object.mesh = std::make_shared<TriangleMesh>(o.state.geometry->tessellate());
+            object.model = sc.worldMatrix(o);
+            const Aabb local = object.mesh->bounds();
+            for (int corner = 0; corner < 8 && local.isValid(); ++corner)
+                object.box.extend(transformPoint(object.model, Vec3((corner & 1) ? local.max.x() : local.min.x(), (corner & 2) ? local.max.y() : local.min.y(),
+                                                                   (corner & 4) ? local.max.z() : local.min.z())));
+        }
+        if (!object.box.isValid())
+            return;
+        // A solid is a shape of its own; regions (domains of a calculation) and markers are not.
+        const std::string& type = o.type();
+        object.solid = o.state.geometry.has_value() && !(type.size() >= 7 && type.compare(type.size() - 7, 7, ".region") == 0);
+        bool selected = false;
+        for (const SceneObject* node = &o; node && !sc.isRoot(*node); node = node->parent())
+            selected = selected || selection.contains(node->id());
+        if (selected) {
+            scene->selection.extend(object.box.min);
+            scene->selection.extend(object.box.max);
+        }
+        scene->objects.push_back(std::move(object));
+    });
+    // The field shown, by magnitude (at most about 200 000 samples: a coarser stride for larger grids).
+    const render::ComplexFieldGrid& grid = v.shownField();
+    if (!grid.empty()) {
+        const long long total = static_cast<long long>(grid.nu) * grid.nv * std::max(grid.nw, 1);
+        const int stride = static_cast<int>(std::max(1.0, std::ceil(std::cbrt(static_cast<double>(total) / 200000.0))));
+        const int nw = std::max(grid.nw, 1);
+        for (int k = 0; k < nw; k += stride)
+            for (int j = 0; j < grid.nv; j += stride)
+                for (int i = 0; i < grid.nu; i += stride) {
+                    const size_t index = static_cast<size_t>(i) + static_cast<size_t>(grid.nu) * (static_cast<size_t>(j) + static_cast<size_t>(grid.nv) * static_cast<size_t>(k));
+                    const Vec3 position = grid.origin + (grid.nu > 1 ? static_cast<double>(i) / (grid.nu - 1) : 0.0) * grid.axisU +
+                                          (grid.nv > 1 ? static_cast<double>(j) / (grid.nv - 1) : 0.0) * grid.axisV +
+                                          (nw > 1 ? static_cast<double>(k) / (nw - 1) : 0.0) * grid.axisW;
+                    scene->field.push_back({position, static_cast<double>(std::abs(grid.samples[index]))});
+                }
+        scene->fieldName = "the field shown";
+    }
+    return scene;
+}
+
+std::vector<CameraBookmark> DemoController::cameraBookmarks() const
+{
+    std::vector<CameraBookmark> all = library_.bookmarks;
+    all.insert(all.end(), userBookmarks_.begin(), userBookmarks_.end());
+    all.insert(all.end(), sequence_.bookmarks.begin(), sequence_.bookmarks.end());
+    return all;
+}
+
+void DemoController::setUserBookmarkFile(const QString& file)
+{
+    userBookmarkFile_ = file;
+    loadUserBookmarks();
+}
+
+void DemoController::loadUserBookmarks()
+{
+    userBookmarks_.clear();
+    QFile file(userBookmarkFile_);
+    if (userBookmarkFile_.isEmpty() || !file.exists())
+        return;
+    if (!file.open(QIODevice::ReadOnly)) {
+        logWarning("demo", "the camera bookmarks " + QFileInfo(userBookmarkFile_).fileName().toStdString() + " could not be read");
+        return;
+    }
+    const json doc = json::parse(file.readAll().toStdString(), nullptr, false);
+    auto bookmarks = bookmarkLibraryFromJson(doc);
+    if (!bookmarks) {
+        logWarning("demo", "the user's camera bookmarks: " + bookmarks.message());
+        return;
+    }
+    userBookmarks_ = bookmarks.take();
+    for (CameraBookmark& b : userBookmarks_)
+        b.origin = "user";
+}
+
+bool DemoController::saveCameraBookmark(const QString& id, const QString& name, QString* error)
+{
+    CameraBookmark b;
+    b.id = id.trimmed().toStdString();
+    b.name = name.trimmed().toStdString();
+    b.state = CameraDirector::stateOf(window_.viewport().camera());
+    b.origin = "user";
+    if (Status s = b.validate(); !s) {
+        if (error)
+            *error = qs(s.message());
+        return false;
+    }
+    std::vector<CameraBookmark> saved = userBookmarks_;
+    std::erase_if(saved, [&](const CameraBookmark& other) { return other.id == b.id; });
+    saved.push_back(b);
+    QDir().mkpath(QFileInfo(userBookmarkFile_).absolutePath());
+    QFile file(userBookmarkFile_);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(QByteArray::fromStdString(bookmarkLibraryToJson(saved).dump(1))) < 0) {
+        if (error)
+            *error = tr("the bookmarks file could not be written");
+        return false;
+    }
+    userBookmarks_ = std::move(saved);
+    return true;
+}
+
+bool DemoController::goToBookmark(const QString& id, double seconds, QString* error)
+{
+    const auto fail = [&](const QString& why) {
+        if (error)
+            *error = why;
+        return false;
+    };
+    if (running_)
+        return fail(tr("a demonstration is running: its own steps move the camera"));
+    json p = {{"bookmark", id.toStdString()}};
+    if (seconds > 0.0)
+        p["seconds"] = seconds;
+    else
+        p["transition"] = "cut";
+    auto shot = planShot(p);
+    if (!shot)
+        return fail(qs(shot.message()));
+    const CameraSafetyReport report = checkShot(shot.value());
+    if (!report.ok)
+        return fail(tr("the move is not safe: %1").arg(qs(report.violations.front())));
+    camera_->play(shot.take());
+    return true;
+}
+
+Result<CameraShot> DemoController::planShot(const json& p) const
+{
+    CameraPlanContext context;
+    context.current = CameraDirector::stateOf(window_.viewport().camera());
+    context.scene = cameraScene();
+    context.bookmarks = cameraBookmarks();
+    return planCameraShot(p, context);
+}
+
+bool DemoController::beginCamera(const json& p, const DemoStep& step, QString& error)
+{
+    auto planned = planShot(p);
+    if (!planned) {
+        error = QStringLiteral("camera: %1").arg(qs(planned.message()));
+        return false;
+    }
+    CameraShot shot = planned.take();
+    const CameraSafetyReport report = checkShot(shot);
+    json result = {{"shot", shot.describe()}, {"safety", report.toJson()}};
+    if (!report.ok) {
+        // A shot that is not safe never plays: the step fails and says why (RES-DEMO-024).
+        std::string why;
+        for (const std::string& v : report.violations)
+            why += (why.empty() ? "" : "; ") + v;
+        finishStep(false, QStringLiteral("the camera shot is not safe: %1").arg(qs(why)), result);
+        return true;
+    }
+    ViewportWidget& v = window_.viewport();
+    if (p.contains("grid"))
+        v.setGridVisible(p["grid"].get<bool>());
+    if (p.contains("axes"))
+        v.setAxesVisible(p["axes"].get<bool>());
+    shotEnds_[index_] = shot.end();
+    if (!(shot.seconds > 0.0)) {
+        camera_->play(std::move(shot));  // a cut: applied at once
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    connections_.append(connect(camera_, &CameraDirector::finished, this, [this, result] {
+        // From the event loop, so the shot's last camera is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, result] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            finishStep(true, QString(), result);
+        });
+    }));
+    camera_->play(std::move(shot));
+    publishState();
+    return true;
+}
+
 Status DemoController::doVisualization(const json& p)
 {
     const std::string domain = str(p, "domain", "acoustics");
@@ -1903,7 +2147,7 @@ void DemoController::frameTick()
     }
     BellPresentationController& bell = window_.bellPresentation();
     PendulumPresentationController& pendulum = window_.pendulumPresentation();
-    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive());
+    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active());
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
         return;
@@ -1918,6 +2162,8 @@ void DemoController::frameTick()
         bell.advance(frame);
     if (playing && pendulum.segmentActive())
         pendulum.advance(frame);
+    if (playing && camera_->active())
+        camera_->advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
@@ -1937,7 +2183,7 @@ json DemoController::cameraPose() const
 {
     const render::CameraPose pose = render::CameraPose::of(window_.viewport().camera());
     return {{"yaw", pose.yaw * 180.0 / kPi}, {"pitch", pose.pitch * 180.0 / kPi}, {"distance", pose.distance},
-            {"target", json::array({pose.target.x(), pose.target.y(), pose.target.z()})}};
+            {"target", json::array({pose.target.x(), pose.target.y(), pose.target.z()})}, {"fov", window_.viewport().camera().verticalFov * 180.0 / kPi}};
 }
 
 void DemoController::noteKeyframes(const DemoStep& step)
@@ -2041,6 +2287,8 @@ int DemoController::estimateFrames() const
         long long step = 1;
         if ((s.action == "animate" || s.action == "pendulum") && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / scale));
+        if (s.action == "camera")
+            step = std::max(step, clock.framesFor(plannedSeconds(s.params) / camera_->timeScale()));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
         frames += step;
@@ -3998,9 +4246,15 @@ void DemoController::replayStep()
         status = doWorkspace(step.params);
     else if (a == "select")
         status = doSelect(step.params);
-    else if (a == "camera")
-        status = doCamera(step.params);
-    else if (a == "visualization")
+    else if (a == "camera") {
+        if (!isCameraShot(step.params))
+            status = doCamera(step.params);
+        else if (const auto end = shotEnds_.find(index_); end != shotEnds_.end()) {
+            // A shot shown again: where it ended, at once (Back repeats no movement).
+            CameraDirector::apply(end->second, window_.viewport().camera());
+            window_.viewport().update();
+        }
+    } else if (a == "visualization")
         status = doVisualization(step.params);
     else if (a == "show")
         status = doShow(step.params);
