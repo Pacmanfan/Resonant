@@ -3,17 +3,17 @@
  "demonstration": "demo-j-energy-focusing-metamaterial",
  "exports": [
   {
-   "bytes": 12118,
+   "bytes": 15589,
    "file": "efm-1-comparison.json",
    "method": "Demo Studio metamaterial.compare (this run's focusing experiments)",
-   "sha256": "af62f07aee46d232387b9b98b71daabc1a00733c2cfc966f2211ba678e608418",
+   "sha256": "c2c23388886139b849d4f25bc2785f77ebdc592763105ccd9a84be16fbe9ec0b",
    "step": "compare"
   },
   {
-   "bytes": 70035,
+   "bytes": 70029,
    "file": "efm-1-wave-experiment.json",
    "method": "wave-experiment.report",
-   "sha256": "540fa613e435f203495d8daa4e313a1046e53a5ed33a101b91f1e07f7ea202e1",
+   "sha256": "10de9be95fae93d792ed6b51ea7f80da57d923beebd92b234a0dde8b9baf1d18",
    "step": "report-3d"
   }
  ],
@@ -22,15 +22,15 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:50:25Z",
+  "finishedUtc": "2026-12-04T16:38:40Z",
   "mode": "unattended",
   "profile": "demo-j-energy-focusing-metamaterial",
-  "profileVersion": "1",
+  "profileVersion": "2",
   "project": "examples/metamaterials/f-energy-focusing-lens.resonant",
-  "projectSha256": "e63bfeaa19ce602c7f3486be6b172825b276616b70df8a45727436748489a918",
+  "projectSha256": "ea6e6186dde3b8d41e0cb1db4309f7cff90a5763eded7223075efe130056c416",
   "sequence": "demo-j-energy-focusing-metamaterial",
   "sequenceVersion": "1",
-  "startedUtc": "2026-12-04T12:44:54Z",
+  "startedUtc": "2026-12-04T16:31:15Z",
   "status": "completed"
  },
  "screenshots": [
@@ -44,11 +44,13 @@
   "demo-j-6-flow.png",
   "demo-j-7-lens-energy.png",
   "demo-j-7-uniform-energy.png",
+  "demo-j-7-difference.png",
   "demo-j-7-comparison-3d.png",
   "demo-j-8-exposure-3d.png",
   "demo-j-8-gain.png",
   "demo-j-9-sweep.png",
-  "demo-j-9-higher-frequency.png"
+  "demo-j-9-higher-frequency.png",
+  "demo-j-9-geometry.png"
  ],
  "steps": [
   {
@@ -79,6 +81,7 @@
     "drawnInFromTheSidesShare": 0.018970223690788445,
     "frequencyHz": 5000.0,
     "gain": 3.1900332839276526,
+    "peakEnergyDensity": 0.000379882322039811,
     "peakGain": 3.066644124885275,
     "peakPositionM": [
      0.2679655174531051,
@@ -91,6 +94,7 @@
      0.05312716325705147
     ],
     "steadiness": 0.0008044107112151341,
+    "targetMeanEnergyDensity": 0.000366951011625485,
     "withoutConcentrationRatio": 2.8127133765220753
    },
    "outcome": "done",
@@ -169,6 +173,7 @@
     "drawnInFromTheSidesShare": 0.03631930586971418,
     "frequencyHz": 5000.0,
     "gain": 1.3361935796632578,
+    "peakEnergyDensity": 0.0001742465162407301,
     "peakGain": 1.4066252213109365,
     "peakPositionM": [
      0.27999999999999997,
@@ -181,7 +186,21 @@
      0.1697447637942146
     ],
     "steadiness": 0.0010262172511031585,
+    "targetMeanEnergyDensity": 0.00015370296863524217,
     "withoutConcentrationRatio": 2.8127133765220753
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "difference",
+   "numbers": {
+    "concentrationRatioDifference": 1.7366154263775115,
+    "gainDifference": 1.8538397042643948,
+    "targetMeanDifference": 0.00021324804299024282,
+    "targetMeanRatio": 2.387403541282987
    },
    "outcome": "done",
    "provenance": "computed",
@@ -276,6 +295,7 @@
     "drawnInFromTheSidesShare": 0.050833963374291226,
     "frequencyHz": 6500.0,
     "gain": 6.200219182851486,
+    "peakEnergyDensity": 0.00026301577743818936,
     "peakGain": 5.990857633299963,
     "peakPositionM": [
      0.2733166066853577,
@@ -288,11 +308,50 @@
      0.040793823071591455
     ],
     "steadiness": 0.00030543853059712196,
+    "targetMeanEnergyDensity": 0.00024762104633463915,
     "withoutConcentrationRatio": 1.157573438500093
    },
    "outcome": "done",
    "provenance": "computed",
    "what": ""
+  },
+  {
+   "action": "run",
+   "id": "geometry",
+   "numbers": {
+    "balanceResidual": 1.0892677646522118e-06,
+    "concentrationRatio": 13.52698729471385,
+    "drawnInFromTheSidesShare": 0.0233281184310271,
+    "frequencyHz": 5000.0,
+    "gain": 1.7882867374858538,
+    "peakEnergyDensity": 0.00022354811008797726,
+    "peakGain": 1.804618058427732,
+    "peakPositionM": [
+     0.27999999999999997,
+     1.0337867714649285e-15
+    ],
+    "rearShare": 1.0233291789291485,
+    "reflectedShare": 0.07223675507115923,
+    "spotWidthM": [
+     0.1880960385157162,
+     0.07131904175627987
+    ],
+    "steadiness": 0.0009021237844769219,
+    "targetMeanEnergyDensity": 0.00020570745474759585,
+    "withoutConcentrationRatio": 2.8127133765220753
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "what": ""
+  },
+  {
+   "action": "verify",
+   "id": "geometry-effect",
+   "numbers": {
+    "value": 1.7882867374858538
+   },
+   "outcome": "done",
+   "text": "1.78829 within [-inf, 2.5]"
   },
   {
    "action": "run",
@@ -326,7 +385,7 @@
    "action": "animate",
    "id": "report-3d",
    "numbers": {
-    "bytes": 70035
+    "bytes": 70029
    },
    "outcome": "done",
    "provenance": "computed"
@@ -372,6 +431,14 @@
    "passed": true,
    "unit": "Hz",
    "value": 6500.0
+  },
+  {
+   "description": "with the axis rods at 2.5 mm the gain stays well below the design's (3.2 at 5 kHz)",
+   "id": "geometry-effect",
+   "message": "1.78829 within [-inf, 2.5]",
+   "passed": true,
+   "unit": "",
+   "value": 1.7882867374858538
   },
   {
    "description": "the operating frequency (5 kHz) lies below the axis cell's first gap along the propagation direction",
