@@ -34,6 +34,43 @@
     "16 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 14
+  },
+  {
+   "at": "2026-12-04T09:01:49.077616+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000215",
+   "request": "2026-12-04-the-cinematic-camera-s-orbit-s-req-chat-20261204-001.md",
+   "request_id": "REQ-CHAT-20261204-001",
+   "request_fingerprint": "6b42d93f09b96693ca58a09c8c51a1f949276e3b1c4aa23f962a96e8a356be49",
+   "request_code_paths": [
+    "src/app/CameraDirector.cpp",
+    "src/app/CameraDirector.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/core/demo/CameraChoreography.cpp",
+    "src/core/demo/CameraChoreography.h",
+    "src/render/CameraPath.cpp",
+    "src/render/CameraPath.h",
+    "tests/app/test_demo_camera.cpp",
+    "tests/core/test_demo_camera.cpp"
+   ],
+   "test_runs": [
+    "20261204T013801-3907078",
+    "20261204T023203-4192952",
+    "20261204T031327-272629",
+    "20261204T034045-425681"
+   ],
+   "evidence": [
+    "VER-000214"
+   ],
+   "head": "fec8b994152e53764c99d1475ff87178c1ec2eb3",
+   "agent_id": "agent-dev-20261204011430-858dc6",
+   "fails": [],
+   "warns": [
+    "1 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 17
   }
  ]
 }

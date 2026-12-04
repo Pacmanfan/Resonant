@@ -7,7 +7,7 @@
 **Decision:** ADR-000305
 **Evidence:** VER-000214
 **Test-Suites:** app, core
-**Test-Run:** 20261204T013801-3907078
+**Test-Run:** 20261204T013801-3907078 20261204T023203-4192952 20261204T031327-272629 20261204T034045-425681
 
 ## Scope
 
@@ -44,6 +44,7 @@ As asked, every place a camera pose is applied or recorded now refuses one that 
   - A cut to a bookmark recovers.
   - A bookmark with a NaN camera does not validate.
 - t2 run 20261204T013801-3907078 (qmake tree, `--build --jobs 2`): PASS. 14 of 14 groups: core/unit 1781 cases, app/gui 242, app/gui-demos 18, audits, layering. The three camera cases above ran in it.
+- After the request's commit (aaccc25), master was merged into the track three times. Each merge kept both sides' manifest rows. The last two merges also merged other requests' changes to `src/app/DemoController.cpp` automatically, with this request's guards kept. Every merge was followed by a t2 on the merged tree (`--build --jobs 2`), each PASS with 14 of 14 groups: 20261204T023203-4192952 (with the Distributed Physical Systems Studio; core/unit 1797, app/gui 247, app/gui-demos 18), 20261204T031327-272629 (with the demonstration authoring workspace; core/unit 1802, app/gui 249, app/gui-demos 18), 20261204T034045-425681 (with the per-demonstration Demo Studio cases, the FPM Studio and the reusable demonstration components; core/unit 1816, app/gui 257, app/gui-demos 37). The last of them covers the code published.
 - The CMake tree (`build/cmake-verify`, Debug, `-g0 -O1`, where the case failed): rebuilt with this change and run under `xvfb-run -a -s '-screen 0 1920x1080x24'` with a private HOME, XDG_RUNTIME_DIR and TMPDIR. The failing case alone: PASS. `DemoCameraTest.*`: 5 of 5 PASS. `Demo*`: 33 of 33 PASS (DemoCameraTest, DemoStudioTest including every demonstration, DemoWalkthroughTest).
 - Sanitizers (scratch, not committed): `CameraChoreography.cpp` and `tests/core/test_demo_camera.cpp` compiled with `-O1 -fsanitize=address,undefined -fsanitize-address-use-after-scope` and linked against the CMake tree's core library. All 10 `DemoCamera.*` cases pass with no AddressSanitizer or UBSan report (`detect_stack_use_after_return=1`). The original `eyeOf` pattern, compiled alone the same way, is reported as `stack-use-after-scope` in Eigen's evaluation of the returned expression.
 
