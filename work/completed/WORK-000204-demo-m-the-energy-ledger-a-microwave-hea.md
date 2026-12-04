@@ -1,11 +1,11 @@
 # WORK-000204: Demo M: The Energy Ledger, a microwave-heated layer's energy in space and in the books
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-28-10-5-new-demonstration-m-the-e-req-chat-20261128-052.md
 **Requirements:** RES-ACC-017
 **Decision:** ADR-000301
-**Evidence:** pending
+**Evidence:** VER-000207
 **Test-Suites:** core, app
 
 ## Scope
@@ -56,6 +56,12 @@ ledger closes within its stated numerical errors and every junction is checked. 
 - Existing: `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`, `DemoNarration.*`, `Demo.*`,
   `DemoTours.*`.
 
+**Test-Run:** 20261203T221552-2484384
+
+The t2 run after merging master (Demo N, Demo J's recording check): PASS, every group (core 1743 cases in four shards,
+app/gui 228, app/gui-demos 18 with DemoStudioTest running Demo M, audits, layering; the scripts groups reused from an
+earlier passing run on the same inputs). The run before that merge, 20261203T215757-2374550, also passed.
+
 ## Regression impact and documentation
 
 - The Accounting panel's Run button calls the same operation as before (now `runStudy`); the flow view draws the same
@@ -70,3 +76,4 @@ REQ-CHAT-20261128-052 -> RES-ACC-017 -> WORK-000204 -> evidence (pending)
 ## Transitions
 
 - 2026-12-04T02:43:11.005894+00:00 created in active by agent-dev-20261203201215-e173db
+- 2026-12-04T03:30:40.856693+00:00 active -> completed by agent-dev-20261203201215-e173db
