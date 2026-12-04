@@ -217,3 +217,4 @@ WORK-000214 | completed | Field-programmable materials: the studio, visualizatio
 WORK-000218 | completed | Reusable demonstration components | completed/WORK-000218-reusable-demonstration-components.md | RES-DEMO-029 | VER-000218
 WORK-000219 | completed | The laboratory importer recognises every declared quantity by its name and refuses an unknown one | completed/WORK-000219-the-laboratory-importer-recognises-every.md | RES-LAB-003, RES-LAB-019 | VER-000219
 WORK-000220 | completed | Scientific validation of engineered wave structures: benchmark catalogue, numerical convergence, failure reporting and the milestone's acceptance | completed/WORK-000220-scientific-validation-of-engineered-wave.md | RES-META-035 | VER-000220
+WORK-000223 | completed | Starter structures of engineered acoustic waves: an example library with its catalogue | completed/WORK-000223-starter-structures-of-engineered-acousti.md | RES-META-012, RES-META-024, RES-META-026 | VER-000223

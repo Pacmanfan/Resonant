@@ -45,7 +45,9 @@ graphical unit-cell editor does not exist.
 
 - **Band structure** (`acoustic.periodic-bands`): Bloch waves of the cell
   repeated without end; bands along a path, gaps of the whole path or along
-  one direction, long-wave speed, one mode inspected.
+  one direction, long-wave speed, one mode inspected. With a `defect`
+  setting it also gives the states of a point defect (one rod removed) or
+  the guided bands of a line defect (a row removed) inside the complete gap.
 - **Transmission** (`acoustic.structure-transmission`): a plane wave through
   the finite structure in the full-wave solver; reflected, transmitted and
   remaining power as spectra, and where the pulse's energy went, with the
@@ -56,6 +58,28 @@ graphical unit-cell editor does not exist.
 - **Effective properties** (`acoustic.effective-properties`): effective
   density, bulk modulus, impedance and sound speed where a homogenized
   description holds, with its validity range.
+
+## Starter structures
+
+Eight starter structures are in `examples/wave_structures`: open one and
+press Analyze. Its README and `catalog.json` say, for each, the principle,
+the model and its fidelity, the frequency range, the assumptions, what to
+expect and what validates it.
+
+| Structure | Example |
+|---|---|
+| Simple periodic medium | `a-sonic-crystal`: rods in air, a complete gap |
+| Layered structure | `b-layered-stack`: a water-acrylic Bragg mirror |
+| Helmholtz-resonator array | `metamaterials/b-resonator-duct` |
+| Membrane-resonator array | `c-membrane-duct`: a negative bulk modulus above 400 Hz |
+| Graded structure | `d-graded-stack`: a wider stop band than its uniform reference |
+| Defect in a periodic structure | `e-point-defect`: a state inside the gap |
+| Focusing structure | `metamaterials/f-energy-focusing-lens` (EFM-1) |
+| Waveguide | `f-line-defect-guide`: guided bands inside the gap |
+
+Only the two resonator arrays and the lens are called metamaterials. The
+others are what they are: a phononic crystal, Bragg mirrors, a defect and a
+waveguide.
 
 ## The guided workflow
 
