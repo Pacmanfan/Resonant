@@ -52,6 +52,11 @@ public:
     QString recordingStatusText() const;
     // The run's explicit state as the panel shows it (RES-DEMO-023), e.g. "State: running (unattended)".
     QString stateText() const;
+    // Camera bookmarks (RES-DEMO-024): the ones offered, moving the viewport to one (eased over two
+    // seconds), and saving the viewport's camera as the user's own under a name.
+    QStringList bookmarkIds() const;
+    bool goToBookmark(const QString& id);
+    bool saveBookmark(const QString& name);
 
 private:
     void showProfile();
@@ -62,6 +67,7 @@ private:
     void summarizeRecording();
     void setRecordingLine(const QString& text);
     void applyExportDefaults();  // the selected profile's export configuration (RES-DEMO-022)
+    void refreshBookmarks();
 
     std::unique_ptr<Ui::DemoStudioPanel> ui_;
     DemoController* controller_ = nullptr;

@@ -30,6 +30,7 @@
 #include <optional>
 
 class AccountingPanel;
+class CameraDirector;
 class MainWindow;
 class NarrationVoice;
 class QProcess;
@@ -174,6 +175,23 @@ public:
     // Where a project path of a step resolves (relative to the resource root).
     QString resolve(const QString& path) const;
 
+    // --- Camera choreography (RES-DEMO-024, ADR-000305) ----------------------------------------
+    // The bookmarks a camera step can name: the bundled ones (demos/cameras/bookmarks.json), the
+    // user's, then the running sequence's own (a later one replaces an earlier one of the same id).
+    std::vector<resonant::demo::CameraBookmark> cameraBookmarks() const;
+    // The user's bookmarks (default: camera-bookmarks.json in the user's data folder).
+    QString userBookmarkFile() const { return userBookmarkFile_; }
+    void setUserBookmarkFile(const QString& file);
+    // Saves the viewport's camera as a bookmark of the user's (replacing one of the same id).
+    bool saveCameraBookmark(const QString& id, const QString& name, QString* error = nullptr);
+    // Moves the viewport to a bookmark over `seconds` (0: at once, a cut), outside a run, eased and
+    // held by the camera's safety like a step. False with the reason when it cannot.
+    bool goToBookmark(const QString& id, double seconds, QString* error = nullptr);
+    // What a camera shot is planned against now: the visible objects with their surfaces, the
+    // selection and the field the viewport shows.
+    std::shared_ptr<const resonant::demo::CameraScene> cameraScene() const;
+    CameraDirector& cameraDirector() { return *camera_; }
+
 signals:
     void runStarted();
     void stepStarted(int index);
@@ -234,6 +252,11 @@ private:
     resonant::Status doWorkspace(const nlohmann::json& p);
     resonant::Status doSelect(const nlohmann::json& p);
     resonant::Status doCamera(const nlohmann::json& p);
+    // A camera step that is a shot (RES-DEMO-024): planned, checked for safety, then played by the
+    // camera director (frame by frame on the frame clock). False with `error` when it cannot start.
+    bool beginCamera(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    resonant::Result<resonant::demo::CameraShot> planShot(const nlohmann::json& p) const;
+    void loadUserBookmarks();
     resonant::Status doVisualization(const nlohmann::json& p);
     resonant::Status doShow(const nlohmann::json& p);
     resonant::Result<nlohmann::json> runHarvester(const std::string& what, const nlohmann::json& p);
@@ -280,6 +303,10 @@ private:
     bool beginPendulum(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
+    CameraDirector* camera_ = nullptr;
+    std::vector<resonant::demo::CameraBookmark> userBookmarks_;
+    QString userBookmarkFile_;
+    std::map<int, resonant::demo::CameraState> shotEnds_;  // where each camera shot of the run ended (Back shows it again)
     QString root_;
     QString outputDirectory_;
     resonant::demo::DemoLibrary library_;

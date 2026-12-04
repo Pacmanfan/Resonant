@@ -6,6 +6,7 @@
 // calculated by Resonant when the step runs.
 #pragma once
 
+#include "demo/CameraChoreography.h"
 #include "foundation/Result.h"
 
 #include <nlohmann/json.hpp>
@@ -115,6 +116,9 @@ struct DemoSequence {
     std::string version = "1";
     std::string name;
     std::vector<DemoStep> steps;
+    // The sequence's own camera bookmarks (RES-DEMO-024): added to the bundled and the user's, and
+    // replacing one of theirs with the same id.
+    std::vector<CameraBookmark> bookmarks;
     Status validate() const;
 };
 
@@ -164,7 +168,8 @@ const std::vector<std::string>& physicsCapabilities();
 // The quantities each visualization domain shows (the `visualization` step and a profile's initial
 // visualization): domain -> quantities.
 const std::vector<std::pair<std::string, std::vector<std::string>>>& visualizationQuantities();
-// A camera description (the `camera` step's parameters and a profile's initial camera) checked.
+// A camera description (the `camera` step's parameters and a profile's initial camera) checked: a
+// pose applied at once, or a shot of the camera choreography (RES-DEMO-024, validateCameraShot).
 Status validateCameraParams(const nlohmann::json& p);
 // A visualization step's parameters (domain, quantity, animate, grid, axes) checked.
 Status validateVisualizationParams(const nlohmann::json& p);
@@ -234,6 +239,7 @@ struct DemoLibrary {
     std::vector<LoadedDemo> demos;
     std::vector<DemoTour> tours;  // <root>/demos/tours/*.json
     std::vector<std::string> errors;
+    std::vector<CameraBookmark> bookmarks;  // <root>/demos/cameras/bookmarks.json (RES-DEMO-024)
     const LoadedDemo* find(const std::string& id) const;
     const DemoTour* findTour(const std::string& id) const;
 };

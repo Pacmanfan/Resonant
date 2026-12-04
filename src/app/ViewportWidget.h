@@ -31,6 +31,8 @@ public:
     SceneRenderBridge& bridge() { return bridge_; }
     // The field to display (an empty grid hides it) and how.
     void setField(const resonant::render::ComplexFieldGrid& grid, const resonant::render::FieldDisplay& display);
+    // The field shown (empty: none), for a demonstration's camera to focus on its features (RES-DEMO-024).
+    const resonant::render::ComplexFieldGrid& shownField() const { return field_; }
     // A coloured surface drawn in world coordinates (a deformed structure), and
     // lines drawn with it (its undeformed outline). Null clears both.
     void setScalarMesh(std::shared_ptr<const resonant::render::ScalarMesh> mesh, std::vector<resonant::render::LineItem> lines = {});
@@ -104,6 +106,7 @@ private:
     SceneRenderBridge bridge_;
     SceneRenderBridge::Frame frame_;
     bool frameStale_ = true;
+    resonant::render::ComplexFieldGrid field_;
     std::vector<resonant::render::LineItem> extraLines_;
     std::vector<resonant::render::DrawItem> extraItems_;
     std::vector<resonant::render::LineItem> presentationLines_;

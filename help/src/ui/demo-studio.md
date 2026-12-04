@@ -5,7 +5,7 @@ category: User Interface Reference
 order: 120
 status: available
 summary: Repeatable, narrated demonstrations of Resonant's capabilities walked step by step with the application's own commands, recorded as voiced videos, toured one after the other, with a manifest of every run.
-keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next]
+keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next, camera, orbit, bookmark, fly-through, keyframe]
 related: [py.workflows, ui.help-window, ui.main-window, py.console]
 ---
 
@@ -104,6 +104,28 @@ voice is generated narration, not a measurement and not a live recording.
 A tour walks several demonstrations one after the other, each introduced by a
 sentence. Choose it beside **Tour** and press **Run Tour**. A demonstration that
 a tour lists as optional and that is not installed is passed.
+
+## Camera moves and bookmarks
+
+A demonstration moves the camera with **shots**: an orbit round a structure,
+a pan, a zoom or a dolly, a focus on an object, a region or the peak of the
+field shown, a keyframed move, a path (circle, ellipse, line, spline, your own
+waypoints, or one that follows a target) or a fly-through. Each move is eased,
+so the camera starts and stops gently, and it never jumps unless the
+demonstration asks for a cut.
+
+Before a shot plays, Resonant checks that it is safe. The eye never goes
+inside a structure or so close to one that it would be clipped, never zooms to
+an extreme, keeps the subject in view, and never turns or zooms faster than
+the eye can follow. A move that would go into a structure stops at its
+surface; a shot that would lose its subject or move too fast is not played,
+and its step says why.
+
+The **Camera** row offers the bookmarks: the initial overview, front, side,
+top, isometric, a close-up of the selection, and the field. Each frames what
+is in the project, so it works in every demonstration. **Go** moves the
+viewport there. **Save View...** keeps the camera as it is under a name of
+your choice; your saved views are offered in every demonstration.
 
 ## Presenter mode
 

@@ -1,11 +1,12 @@
 # Demonstration system architecture
 
-**Requirements:** RES-DEMO-001..023. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297.
+**Requirements:** RES-DEMO-001..024. **Decisions:** ADR-000215, ADR-000240, ADR-000246, ADR-000252, ADR-000280, ADR-000296, ADR-000297, ADR-000305.
 **Prompt 29 (Demo Studio evolution):** the audit and gap report is `DEMO_STUDIO_GAP_REPORT.md`; one track owns the schema, the engine and the timeline while the milestone's steps are processed (ADR-000296).
 
 ```text
 demos/                     profiles, sequences, presenter notes, assets, manifest (data)
 demos/tours/               tours: several demonstrations in sequence
+demos/cameras/             camera bookmarks every demonstration can use (RES-DEMO-024)
 src/core/demo/Demo         formats: profile (with its definition and numerical verification
                            criteria), sequence, run manifest; validation; library; SHA-256
 src/core/demo/RunState     the run's states and their transitions, run modes, step operations,
@@ -15,8 +16,11 @@ src/core/demo/Recording    the video: frame list and encoder arguments from fram
                            the frame clock; two recordings compared; the encoder's settings
                            and progress; recording profiles; the presentation package's texts
 src/core/demo/Tour         tours: format, optional stops, the introduction step
+src/core/demo/CameraChoreography  camera shots: keyframes, easing, transitions, paths, operations,
+                           bookmarks and camera safety; pure mathematics (CAMERA_CHOREOGRAPHY.md)
 src/app/DemoController     the engine: runs steps with the application's commands, waits for events;
                            narration pacing, Back, clips, video assembly, tours
+src/app/CameraDirector     plays a camera shot in the viewport, on the wall clock or frame by frame
 src/app/NarrationOverlay   the narration over the window (forms/NarrationOverlay.ui)
 src/app/NarrationVoice     runs the voice command, espeak-ng and the audio player
 src/app/DemoStudioPanel    Demo Studio (forms/DemoStudioPanel.ui)

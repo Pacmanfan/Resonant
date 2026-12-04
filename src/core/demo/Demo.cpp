@@ -23,7 +23,10 @@ const std::vector<std::string>& stepActions()
         "workspace",      // params: panel, tab
         "select",         // params: object (id or name)
         "camera",         // params: preset (front|top|right|iso|reset|frame-all|frame-selection) and/or yaw, pitch (deg),
-                          //         distance, zoom (a factor), target [x, y, z], grid, axes (bool)
+                          //         distance, zoom (a factor), target [x, y, z], grid, axes (bool): applied at once; or a
+                          //         shot (RES-DEMO-024): op (move|orbit|pan|zoom|dolly|focus|bookmark|keyframes|path|fly|track),
+                          //         seconds, transition, easing, bookmark, object/region/feature, fov, position, keys, path,
+                          //         safety, ... (docs/demos/CAMERA_CHOREOGRAPHY.md)
         "visualization",  // params: domain (acoustics|mechanics|em), quantity (visualizationQuantities()), animate (bool)
         "run",            // params: what (acoustics.field|acoustics.focus|full-wave|mechanics.modal|mechanics.harmonic|
                           //         mechanics.transient|mechanics.static|em.analyse|em.pattern|em.array|optimization|experiment|
@@ -89,6 +92,8 @@ Status validateCameraParams(const json& p)
 {
     if (!p.is_object())
         return Status::failure("a camera description is an object");
+    if (isCameraShot(p))
+        return validateCameraShot(p);
     static const std::set<std::string> keys = {"preset", "yaw", "pitch", "distance", "zoom", "target", "grid", "axes"};
     static const std::set<std::string> presets = {"front", "top", "right", "iso", "reset", "frame-all", "frame-selection"};
     for (const auto& [key, value] : p.items()) {
@@ -619,6 +624,14 @@ Result<DemoSequence> sequenceFromJson(const json& j)
             }
             s.steps.push_back(std::move(d));
         }
+        if (j.contains("bookmarks")) {
+            auto bookmarks = bookmarkLibraryFromJson({{"format", kCameraBookmarksFormat}, {"version", 1}, {"bookmarks", j["bookmarks"]}});
+            if (!bookmarks)
+                return R::failure(s.id + ": " + bookmarks.message());
+            s.bookmarks = bookmarks.take();
+            for (CameraBookmark& b : s.bookmarks)
+                b.origin = "sequence";
+        }
         if (Status st = s.validate(); !st)
             return R::failure(st.message());
         return s;
@@ -706,7 +719,10 @@ json toJson(const DemoSequence& s)
         }
         steps.push_back(step);
     }
-    return {{"format", kSequenceFormat}, {"version", kFormatVersion}, {"id", s.id}, {"sequenceVersion", s.version}, {"name", s.name}, {"steps", steps}};
+    json out = {{"format", kSequenceFormat}, {"version", kFormatVersion}, {"id", s.id}, {"sequenceVersion", s.version}, {"name", s.name}, {"steps", steps}};
+    if (!s.bookmarks.empty())
+        out["bookmarks"] = bookmarkLibraryToJson(s.bookmarks)["bookmarks"];
+    return out;
 }
 
 Result<DemoProfile> profileFromJson(const json& j)
@@ -909,6 +925,34 @@ DemoLibrary loadDemoLibrary(const std::filesystem::path& root)
         }
     }
     loadTours(root, library);
+    // The camera bookmarks every demonstration can use (RES-DEMO-024), and the bundled sequences' references to them.
+    const std::filesystem::path bookmarks = root / "demos" / "cameras" / "bookmarks.json";
+    if (std::filesystem::exists(bookmarks)) {
+        try {
+            auto b = bookmarkLibraryFromJson(json::parse(std::ifstream(bookmarks)));
+            if (b) {
+                library.bookmarks = b.take();
+                for (CameraBookmark& bookmark : library.bookmarks)
+                    bookmark.origin = "bundled";
+            } else
+                library.errors.push_back("demos/cameras/bookmarks.json: " + b.message());
+        } catch (const std::exception& e) {
+            library.errors.push_back(std::string("demos/cameras/bookmarks.json: ") + e.what());
+        }
+    }
+    for (const LoadedDemo& d : library.demos)
+        for (const DemoStep& step : d.sequence.steps) {
+            std::vector<std::string> named;
+            if (step.action == "camera" && step.params.contains("bookmark"))
+                named.push_back(step.params["bookmark"].get<std::string>());
+            const json keys = step.action == "camera" ? step.params.value("keys", json::array()) : json::array();
+            for (const json& key : keys)
+                if (key.contains("bookmark"))
+                    named.push_back(key["bookmark"].get<std::string>());
+            for (const std::string& id : named)
+                if (!findBookmark(library.bookmarks, id) && !findBookmark(d.sequence.bookmarks, id))
+                    library.errors.push_back(d.profile.id + "/" + step.id + ": there is no camera bookmark '" + id + "'");
+        }
     return library;
 }
 

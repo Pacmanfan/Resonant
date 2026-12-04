@@ -34,7 +34,7 @@ Vec3 Camera::up() const
 
 double Camera::nearPlane() const
 {
-    return std::max(1e-6, distance * 0.01);
+    return nearClip > 0.0 ? nearClip : std::max(1e-6, distance * 0.01);
 }
 
 double Camera::farPlane() const

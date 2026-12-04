@@ -75,6 +75,19 @@
    "timeoutSeconds": 60
   },
   {
+   "id": "orbit-mode1",
+   "action": "camera",
+   "description": "The camera goes a quarter of the way round the beam, keeping it in the middle of the view",
+   "params": {
+    "op": "orbit",
+    "around": "ex-me-beam",
+    "degrees": 90,
+    "seconds": 6
+   },
+   "notes": "A camera move only (RES-DEMO-024): the mode shape is the one just calculated; the orbit shows it from the side and from the front.",
+   "timeoutSeconds": 60
+  },
+  {
    "id": "explain-mode1",
    "action": "pause",
    "description": "The first natural frequency: the beam bends once, the tip moves most.",

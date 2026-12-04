@@ -86,6 +86,13 @@ A caption without a provenance is refused. The caption shows in the status
 bar during the step, so it appears in screenshots and frames. It is recorded
 with the step in the run manifest.
 
+## Camera bookmarks
+
+A sequence may define its own camera bookmarks in `bookmarks`: a list with the
+fields of `demos/cameras/bookmarks.json` (RES-DEMO-024,
+`CAMERA_CHOREOGRAPHY.md`). A `camera` step names one with `bookmark`. A
+sequence's own bookmark replaces a bundled or user bookmark of the same id.
+
 ## Actions
 
 | Action | Parameters | Does |
@@ -93,7 +100,7 @@ with the step in the run manifest.
 | `open-project` | `path`, `copyToRunDirectory` | opens a project (a copy in the run folder when asked) and records its SHA-256 and solver settings |
 | `workspace` | `panel`, `tab`, `docks` (only these shown), `windowSize`, `dockHeights`, `dockWidths` | arranges the window |
 | `select` | `object` (id or name) | selects it |
-| `camera` | `preset` (front, top, right, iso, reset, frame-all, frame-selection), `yaw`, `pitch` (degrees), `distance`, `zoom`, `target`, `grid`, `axes` | sets the view |
+| `camera` | `preset` (front, top, right, iso, reset, frame-all, frame-selection), `yaw`, `pitch` (degrees), `distance`, `zoom`, `target`, `grid`, `axes`; or a shot (RES-DEMO-024): `op` (move, orbit, pan, zoom, dolly, focus, bookmark, keyframes, path, fly, track), `seconds`, `transition`, `easing`, `bookmark`, `object`/`region`/`feature`, `fov`, `position`, `near`, `keys`, `path`, `through`, `targets`, `lead`, `safety` (`CAMERA_CHOREOGRAPHY.md`) | sets the view at once; a shot is checked for safety, plays (frame by frame on the frame clock) and ends the step when it has played; an unsafe shot fails the step |
 | `visualization` | `domain` (acoustics, mechanics, em), `quantity`, `animate` | sets what is drawn |
 | `run` | `what`: `acoustics.field` (region), `acoustics.focus` (array, target), `full-wave` (region), `mechanics.modal / harmonic / transient / static` (structure), `em.analyse / em.pattern` (object, show3d), `em.array` (object), `optimization` (problem), `experiment` (experiment; never authorized) | runs through the panel and waits |
 | `show` | `panel`, `tab`, `domain`, `result`, `item`, `pattern3d` | shows a panel, tab or result (a mode shape) |
