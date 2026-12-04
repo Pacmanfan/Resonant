@@ -2652,7 +2652,12 @@ void DemoController::finishFrames()
     QFile f(index);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         f.write(QByteArray::fromStdString(json{{"fps", frameRate_}, {"frames", frameIndex_}}.dump(1)));
+    // Every frame once, in order, at its time (REQ-CHAT-20261128-056).
+    const FrameIndexCheck frameCheck = checkFrameIndex(json{{"fps", frameRate_}, {"frames", frameIndex_}}, frameClocked());
+    for (const std::string& problem : frameCheck.problems)
+        noteRecordingError(QStringLiteral("the frames were checked and ") + qs(problem));
     run_.frames = {{"fps", frameRate_}, {"count", frameIndex_.size()}, {"folder", "frames"}, {"index", "frames/frames.json"},
+                   {"check", frameCheck.toJson()},
                    {"size", json::array({frameSize_.width(), frameSize_.height()})},
                    {"composition", composition_ == Composition::Presentation ? "presentation: the clean layout (viewport, narration, callouts and the panels a step shows)"
                                                                             : "workspace: the whole window"},
@@ -2943,7 +2948,7 @@ void DemoController::validateVideo(const QString& file)
     }
     QProcess p;
     p.start(probe, {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
-                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt:format=duration"), QStringLiteral("-of"),
+                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,nb_frames,duration:format=duration"), QStringLiteral("-of"),
                     QStringLiteral("json"), file});
     if (!p.waitForFinished(30000)) {
         p.kill();
@@ -2979,6 +2984,18 @@ void DemoController::validateVideo(const QString& file)
         problems.push_back("it lasts " + std::to_string(seconds) + " s, not " + std::to_string(plannedSeconds) + " s");
     if (videoPlan_.value("audio", false) != audio.is_object())
         problems.push_back(audio.is_object() ? "it has a sound track that was not asked for" : "its sound track is missing");
+    // Every planned frame once (REQ-CHAT-20261128-056): the container's frame count against the plan's,
+    // and the sound as long as the picture, within a frame (a sound that drifts ends early or late).
+    const long long plannedFrames = videoPlan_.value("frames", 0LL);
+    const long long frameCount = video.is_object() ? std::atoll(video.value("nb_frames", std::string("0")).c_str()) : 0;
+    if (plannedFrames > 0 && frameCount > 0 && std::llabs(frameCount - plannedFrames) > 1)
+        problems.push_back("it holds " + std::to_string(frameCount) + " frames, not the " + std::to_string(plannedFrames) + " planned (frames missing or repeated)");
+    const double pictureSeconds = video.is_object() ? std::atof(video.value("duration", std::string("0")).c_str()) : 0.0;
+    const double soundSeconds = audio.is_object() ? std::atof(audio.value("duration", std::string("0")).c_str()) : 0.0;
+    if (audio.is_object() && pictureSeconds > 0.0 && soundSeconds > 0.0 && plannedFps > 0.0 &&
+        std::abs(soundSeconds - pictureSeconds) > 1.0 / plannedFps + 0.1)
+        problems.push_back("its sound lasts " + std::to_string(soundSeconds) + " s and its picture " + std::to_string(pictureSeconds) +
+                           " s: they are not synchronized");
     v = {{"ok", problems.empty()},
          {"by", "ffprobe"},
          {"codec", video.is_object() ? video.value("codec_name", std::string()) : std::string()},
@@ -2986,6 +3003,9 @@ void DemoController::validateVideo(const QString& file)
          {"fps", fps},
          {"seconds", seconds},
          {"audio", audio.is_object() ? audio.value("codec_name", std::string()) : std::string("none")},
+         {"frames", frameCount},
+         {"pictureSeconds", pictureSeconds},
+         {"soundSeconds", soundSeconds},
          {"problems", problems}};
     run_.video["validated"] = v;
     for (const json& problem : problems)

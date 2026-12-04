@@ -909,6 +909,27 @@ TEST_F(DemoWalkthroughTest, OneRunWritesAVideoWithTheNarrationSpokenAndOnScreen)
         EXPECT_TRUE(codecs.count("aac"));
         EXPECT_NEAR(std::stod(info["format"]["duration"].get<std::string>()), video["seconds"].get<double>(), 0.15);
     }
+    // Inspected (REQ-CHAT-20261128-056): the application's own check holds every planned frame once and the sound
+    // in step with the picture; the frame index has every frame once, in order; no frame is of one colour (what a
+    // window that failed to draw leaves).
+    const json checked = video["validated"];
+    if (checked.value("by", std::string()) == "ffprobe") {
+        EXPECT_TRUE(checked.value("ok", false)) << checked.dump();
+        EXPECT_NEAR(checked["frames"].get<double>(), video["frames"].get<double>(), 1.0) << checked.dump();
+        EXPECT_GT(checked["soundSeconds"].get<double>(), 0.0);
+        EXPECT_NEAR(checked["soundSeconds"].get<double>(), checked["pictureSeconds"].get<double>(), 1.0 / 30.0 + 0.1);
+    }
+    EXPECT_TRUE(j["frames"]["check"].value("ok", false)) << j["frames"].dump();
+    int blankFrames = 0;
+    for (const auto& f : frames["frames"]) {
+        const QImage image(runFolder() + QStringLiteral("/frames/") + QString::fromStdString(f["frame"].get<std::string>()));
+        bool uniform = !image.isNull();
+        for (int y = 0; uniform && y < image.height(); y += 8)
+            for (int x = 0; uniform && x < image.width(); x += 8)
+                uniform = image.pixel(x, y) == image.pixel(0, 0);
+        blankFrames += uniform || image.isNull() ? 1 : 0;
+    }
+    EXPECT_EQ(blankFrames, 0);
 }
 
 // A missing or failing encoder is a stated result: the run is kept, the frames and clips are

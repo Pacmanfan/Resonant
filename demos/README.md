@@ -46,3 +46,5 @@ Catalog: `docs/demos/DEMO_CATALOG.md`, generated with the demonstrations' assets
     resonant --demo-catalog docs/demos/DEMO_CATALOG.md
 
 The eight kinds of asset and their provenance: `docs/demos/DEMO_ASSETS.md`.
+How the demonstrations are tested, and their benchmarks (`tools/demo/benchmark_demonstrations.py`):
+`docs/demos/DEMO_REGRESSION_TESTING.md`.
