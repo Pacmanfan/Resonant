@@ -71,6 +71,45 @@
     "1 unowned change(s) in the tree (not this request's; never committed by it)"
    ],
    "passes": 14
+  },
+  {
+   "at": "2026-12-04T16:24:19.462069+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000227",
+   "request": "2026-11-28-part-x-flagship-demonstration--req-chat-20261128-091.md",
+   "request_id": "REQ-CHAT-20261128-091",
+   "request_fingerprint": "0412431cd762b212365aa3b2be3bdbd982930a911d14dd3867cbd602657af670",
+   "request_code_paths": [
+    "demos/coverage.json",
+    "demos/profiles/demo-j-energy-focusing-metamaterial.json",
+    "demos/sequences/demo-j-energy-focusing-metamaterial.json",
+    "examples/metamaterials/f-energy-focusing-lens.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/core/coupling/EngineeredStructureVisualization.cpp",
+    "src/core/coupling/EngineeredStructureVisualization.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/DemoValidation.cpp",
+    "tests/app/test_energy_focusing_demo.cpp",
+    "tests/core/test_structure_visualization.cpp"
+   ],
+   "test_runs": [
+    "20261204T054456-1215991",
+    "20261204T063512-1495283",
+    "20261204T105659-2872961"
+   ],
+   "evidence": [
+    "VER-000228",
+    "VER-000239"
+   ],
+   "head": "56f6e979f55ecfbff2dbd43e1c5ae4c3f207cca3",
+   "agent_id": "agent-dev-20261204030947-684d5f",
+   "fails": [],
+   "warns": [
+    "7 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 16
   }
  ]
 }

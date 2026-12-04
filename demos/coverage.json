@@ -384,6 +384,7 @@
     "runs": [
      "metamaterial.focus",
      "metamaterial.compare",
+     "metamaterial.difference",
      "structure.analyze"
     ]
    },
@@ -752,7 +753,8 @@
    "demonstrations": [
     "demo-a-overview",
     "demo-b-acoustic-focusing",
-    "demo-d-mechanical-resonance"
+    "demo-d-mechanical-resonance",
+    "demo-j-energy-focusing-metamaterial"
    ],
    "topicScreenshots": false
   },

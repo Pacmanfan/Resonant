@@ -4,9 +4,9 @@
 **Type:** FEATURE
 **Request:** requests/processing/2026-11-28-part-x-flagship-demonstration--req-chat-20261128-091.md
 **Requirements:** RES-META-034, RES-META-033
-**Evidence:** VER-000228
+**Evidence:** VER-000228, VER-000239
 **Test-Suites:** core, app
-**Test-Run:** 20261204T054456-1215991 20261204T063512-1495283
+**Test-Run:** 20261204T054456-1215991 20261204T063512-1495283 20261204T105659-2872961
 
 ## Scope
 
