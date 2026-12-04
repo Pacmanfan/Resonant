@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000231",
+ "runs": [
+  {
+   "at": "2026-12-04T12:22:16.613441+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000231",
+   "request": "2026-12-04-the-layered-bloch-band-search--req-chat-20261204-006.md",
+   "request_id": "REQ-CHAT-20261204-006",
+   "request_fingerprint": "609e11310d5ba59ff5aebf0d91ed1bb89b7bb595d3621b885f28a84a0f41ac59",
+   "request_code_paths": [
+    "src/core/acoustics/LayeredAcoustics.cpp",
+    "src/core/acoustics/LayeredAcoustics.h",
+    "src/core/coupling/EngineeredStructureAnalyses.cpp",
+    "tests/core/test_periodic_bands_analysis.cpp",
+    "tests/core/test_structure_acoustics.cpp"
+   ],
+   "test_runs": [
+    "20261204T070241-1666579"
+   ],
+   "evidence": [
+    "VER-000233"
+   ],
+   "head": "a0dc6836aa4ae173906c6f5b7708dc0a8d437d6e",
+   "agent_id": "agent-dev-20261204063400-32c6a6",
+   "fails": [],
+   "warns": [
+    "14 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  }
+ ]
+}
