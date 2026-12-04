@@ -157,9 +157,11 @@ TEST(DemoScenarios, TheThreeFlagshipScenariosNameOnlyCapabilitiesThatExist)
         if (s.readiness == "ready") {
             EXPECT_EQ(available, static_cast<int>(s.stages.size())) << s.id;
         }
-        // Demonstration J made the energy-focusing scenario ready (REQ-CHAT-20261128-049); the others are not yet.
-        if (s.id != "energy-focusing-metamaterial")
+        // Demonstration J made the energy-focusing scenario ready (REQ-CHAT-20261128-049) and Demonstration N the
+        // resonant pendulum (REQ-CHAT-20261128-053); the others are not yet.
+        if (s.id != "energy-focusing-metamaterial" && s.id != "resonant-pendulum") {
             EXPECT_NE(s.readiness, "ready") << s.id << ": not ready in this milestone";
+        }
         // The rules on measured and synthetic data are stated.
         bool measured = false;
         for (const std::string& r : s.rules)
@@ -177,6 +179,12 @@ TEST(DemoScenarios, TheThreeFlagshipScenariosNameOnlyCapabilitiesThatExist)
 TEST(DemoScenarios, BrokenScenariosAreRefusedWithTheReason)
 {
     json good = json::parse(std::ifstream(kSource / "demos" / "scenarios" / "resonant-pendulum.json"));
+    ASSERT_TRUE(scenarioFromJson(good)) << scenarioFromJson(good).message();
+    // Its last stage made missing again (as it was before Demonstration N), with what it needs: a valid, partly ready scenario.
+    good["readiness"] = "partly ready";
+    good["stages"][4]["status"] = "missing";
+    good["stages"][4]["capabilities"] = json::array({{{"kind", "none"}, {"id", ""}}});
+    good["stages"][4]["needed"] = "animation of the motion with its plots";
     ASSERT_TRUE(scenarioFromJson(good)) << scenarioFromJson(good).message();
     json ready = good;
     ready["readiness"] = "ready";

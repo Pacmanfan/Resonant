@@ -1,10 +1,10 @@
 # Adaptive Resonant Systems: Nonlinear Dynamics, Resonance Tracking, Feedback Control and Adaptive Energy Capture
 
-**Owner of:** `RES-ADS-001..032`
-**Source:** REQ-CHAT-20261128-123 (Prompt 34, "Adaptive Resonant Systems"); its parts REQ-CHAT-20261128-124..132 extend this document
+**Owner of:** `RES-ADS-001..036`
+**Source:** REQ-CHAT-20261128-123 (Prompt 34, "Adaptive Resonant Systems"); its parts REQ-CHAT-20261128-124..132 extend this document; REQ-CHAT-20261128-053 (Demonstration N, the Resonant Pendulum) adds RES-ADS-033..036
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-010 (Duffing and Mathieu interfaces); `accounting.md` (energy ledgers of lumped networks)
-**Decisions:** ADR-000244
-**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`, `docs/physics/ADAPTIVE_SYSTEMS.md`, `docs/physics/ADAPTIVE_ENERGY_HARVESTING.md`, `docs/optimization/ADAPTIVE_SYSTEM_OPTIMIZATION.md`, `docs/physics/ADAPTIVE_SYSTEM_VIEWS.md`, `docs/physics/ARS_1_REFERENCE_STUDY.md`
+**Decisions:** ADR-000244, ADR-000300 (Demonstration N)
+**Documents:** `docs/architecture/ADAPTIVE_SYSTEMS_ARCHITECTURE.md` (audit, capability matrix, architecture), `docs/physics/NONLINEAR_DYNAMICS.md`, `docs/physics/NONLINEAR_RESONANCE.md`, `docs/physics/NONLINEAR_COUPLED_RESONATORS.md`, `docs/physics/RESONANCE_TRACKING.md`, `docs/physics/FEEDBACK_CONTROL.md`, `docs/physics/ADAPTIVE_SYSTEMS.md`, `docs/physics/ADAPTIVE_ENERGY_HARVESTING.md`, `docs/optimization/ADAPTIVE_SYSTEM_OPTIMIZATION.md`, `docs/physics/ADAPTIVE_SYSTEM_VIEWS.md`, `docs/physics/ARS_1_REFERENCE_STUDY.md`, `docs/demos/RESONANT_PENDULUM_DEMO.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-ADS-001 — Audit and reuse
@@ -428,3 +428,87 @@ drift spans, the smallest at which the tuned harvester nets more than the
 fixed one, together with the control power above which it nets less. With
 no drift the tuned harvester is reported as not worthwhile.
 *Verification:* `AdaptiveReferenceStudy.TheFullDepthAddsSensitivityDriftRateAndBreakEven`.
+
+## Demonstration N: the Resonant Pendulum (REQ-CHAT-20261128-053, ADR-000300)
+
+### RES-ADS-033 — The resonant pendulum's apparatus and its model
+
+The apparatus of Demonstration N is kept in the project extension
+`resonantPendulum` (`{"version": 1, "apparatus": {...}}`): two identical
+pendulums - solid spheres on arms of a stated length - clamped a stated
+distance apart on one torsion rod of a stated diameter, the materials of the
+spheres, the rod and the air by their ids in the project's library, a drag
+coefficient, gravity, the release angle, the pivot damping, the drive's torque
+and the runs' durations and sampling. Unknown fields, missing materials and
+inconsistent geometry (touching spheres, a rod thicker than a sphere, a release
+angle beyond the horizontal) are refused. The model's parameters follow from
+the apparatus and the materials, each with its stated source: the sphere's
+mass from its volume and density, its inertia as a point mass on a massless arm,
+the coupling as the torsional stiffness G J / s of the rod's free piece
+(G = E / (2 (1 + ν)), J = π d⁴ / 32), the air's quadratic drag
+ρ C_d (π r²) L³ / 2. The model is a nonlinear lumped network (RES-ADS-004) with
+two angle coordinates: each pendulum's full gravity torque (a `pendulum`
+element), the rod as a linear spring between the two angles - the only coupling
+the model has - and, in the damped and driven runs only, a viscous damper at
+each pivot, a quadratic-drag element on each bob, and a harmonic torque on
+pendulum 1. The rod's inertia, bearing friction and the arms' drag are not
+modelled, and nothing is measured.
+*Verification:* `ResonantPendulum.TheModelFollowsFromTheGeometryAndTheMaterials`, `ResonantPendulum.TheExampleHoldsTheApparatusAndTheReportCarriesEveryQuantity`.
+
+### RES-ADS-034 — The demonstration's calculation, verified against independent references
+
+One calculation (`coupling::computeResonantPendulum`) provides everything the
+demonstration shows: the modes of the network linearized about rest, equal to
+their closed forms √(g/L)/2π and √(g/L + 2κ/(mL²))/2π, and the beat period
+between them; the lossless release of pendulum 1 with pendulum 2 held hanging
+(both held, so the rod starts twisted), and each mode on its own; a damped
+release; a stepped-sine sweep of the steady swing under a torque on
+pendulum 1 with the losses on, with the network's linearized response beside
+it; the steady states at the two peaks with the drive's mean power and the mean
+dissipated power; and the build-up from rest at each peak. Each run carries the
+network's energy ledger - each pendulum's kinetic and gravity energy, the rod's
+twist energy counted once, the supplied work, the dissipation by damper and by
+drag element - and its residual. The in-phase mode is the exact pendulum (its
+period equals the elliptic-integral period), the energies recomputed from the
+states equal the ledger's, almost all of the energy reaches pendulum 2 after
+about half a beat period, the dampers' and the drag's dissipation equal
+independent quadratures of c ω² and c₂ |ω|³, the peaks lie at the modes and the
+steady power balances. Every number is available by key and in a report
+(format `resonant.resonant-pendulum-report`) with the apparatus, the model and
+the source of each value.
+*Verification:* `ResonantPendulum.ModesMatchTheClosedForms`, `ResonantPendulum.EachModeOnItsOwnKeepsItsShapeAndTheInPhaseModeIsTheExactPendulum`, `ResonantPendulum.TheReleaseMovesTheEnergyThroughTheRodAndTheLedgerCloses`, `ResonantPendulum.TheDampedLedgerAccountsForEveryJoule`, `ResonantPendulum.TheDrivenPairResonatesAtItsModesAndTheSteadyPowerBalances`, `ResonantPendulum.StatesBetweenSamplesFollowTheCubicThroughAnglesAndRates`.
+
+### RES-ADS-035 — The pendulums animated in the viewport from the calculated motion
+
+When a project holding the apparatus is opened, the calculation runs in the
+background. The presentation takes the viewport over and draws the apparatus at
+its true size - the base, the bearing posts, the rod, the clamps, the arms and
+the spheres - with each pendulum at the angle of the shown run at the shown time
+(between stored samples, the cubic through the stored angles and rates), the
+rod's twist as ticks turned by the rod's angle along its free piece, the
+spheres' trajectories over the last seconds, the dampers in the runs that have
+them and the drive's torque as an arc that follows it. A painted overlay shows,
+for each scene, a table of the result's numbers and plots from the same run at
+the same time: the angles against time, the energies of the ledger, the phase
+portraits with the current state, the resonance curve with its cursor. A
+segment plays a run's time, or moves the drive's frequency along the sweep, over
+a stated playback duration with an eased camera move; on the recording's frame
+clock it moves frame by frame. Nothing is drawn that the result does not hold,
+and a project without the apparatus shows nothing.
+*Verification:* `ResonantPendulumDemo.ThePendulumsAreDrawnAtTheCalculatedAnglesWithTheRodAndTheirPaths`, `ResonantPendulumDemo.ASegmentPlaysARunsTimeWithACameraMoveOnTheWallClockOrFrameByFrame`, `ResonantPendulumDemo.AProjectWithoutTheApparatusShowsNothingAndItsStepsFail`.
+
+### RES-ADS-036 — Demonstration N in Demo Studio
+
+Demonstration N (`demo-n-resonant-pendulum`) follows the owner's ten steps in
+order - the geometry, the initial state, the excitation (the release), the
+motion, the coupled response (each mode, then the release as both), the energy
+transfer, resonance (the sweep and the build-up at each peak), phase-space
+trajectories, damping and the energy dissipation - through the step action
+`pendulum` (`prepare`, `show`, `play`, `export`, `close`) and the profile
+capability `resonant-pendulum`. It runs unattended from a clean application,
+narrates every scene without stating numbers, captions every calculated scene
+with its provenance, meets its profile's verification criteria (the modes, the
+transfer, the steady balance, the ledgers) and writes its report into the run
+folder with its SHA-256 in the manifest. It claims only the coupling the model
+represents: the rod's twist.
+*Verification:* `ResonantPendulumDemo.TheDemonstrationRunsUnattendedWithItsChecksMetAndItsReport`, `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`, `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`.

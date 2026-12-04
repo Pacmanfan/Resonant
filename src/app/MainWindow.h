@@ -74,6 +74,7 @@ class WaveAnimationController;
 class VisualizationWorkspace;
 class VisualizationPanel;
 class BellPresentationController;
+class PendulumPresentationController;
 class WaveAnimationPanel;
 class QDockWidget;
 class DemoStudioPanel;
@@ -184,6 +185,8 @@ public:
     bool startLivingWaveEngine();
     // The Electric Bell's presentation (REQ-CHAT-20261128-070) and its demonstration from the interface.
     BellPresentationController& bellPresentation() { return *bellPresentation_; }
+    // The Resonant Pendulum's presentation (Demonstration N, REQ-CHAT-20261128-053).
+    PendulumPresentationController& pendulumPresentation() { return *pendulumPresentation_; }
     // The visualization workspace (REQ-CHAT-20261128-030): the layer stack over the application's results,
     // drawn in the viewport; the Demo Studio's "layers" action and the visualization dock edit it.
     VisualizationWorkspace& visualization() { return *visualization_; }
@@ -299,6 +302,7 @@ private:
     WaveAnimationPanel* waveAnimationPanel_ = nullptr;
     QDockWidget* waveAnimationDock_ = nullptr;
     BellPresentationController* bellPresentation_ = nullptr;
+    PendulumPresentationController* pendulumPresentation_ = nullptr;
     VisualizationWorkspace* visualization_ = nullptr;
     EnergyFlowPresenter* energyFlow_ = nullptr;  // made on first use, over visualization_
     VisualizationPanel* visualizationPanel_ = nullptr;

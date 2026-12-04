@@ -276,6 +276,8 @@ private:
     bool beginAnimate(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
     // The `bell` action: the project's Electric Bell (BellPresentationController). False with `error` when it could not start.
     bool beginBell(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
+    // The `pendulum` action: the project's Resonant Pendulum (PendulumPresentationController, REQ-CHAT-20261128-053).
+    bool beginPendulum(const nlohmann::json& p, const resonant::demo::DemoStep& step, QString& error);
 
     MainWindow& window_;
     QString root_;

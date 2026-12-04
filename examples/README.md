@@ -37,6 +37,7 @@ silently go stale.
 | `mechanics/f-vibration-concentration.resonant` | four actuators on a plate, one 10 um target and two quiet points at 150 Hz, with solved inputs | harmonic, loss factor 0.01 |
 | `mechanics/g-phononic-rod.resonant` | a steel rod of 8 cells of two diameters | longitudinal waves; band structure from the Mechanics panel |
 | `mechanics/h-stepped-horn.resonant` | a stepped titanium horn 20 / 10 mm | half-wave axial mode with displacement gain 4 |
+| `mechanics/i-resonant-pendulum.resonant` | two steel pendulums (50 mm spheres on 0.5 m arms) clamped 0.3 m apart on a 1.8 mm steel torsion rod (extension `resonantPendulum`) | Demonstration N: the modes, the beat, resonance and damping of the pair, calculated when the project opens |
 | `electromagnetics/a-half-wave-dipole.resonant` | a copper half-wave dipole at 1 GHz | analytical: 73.08 + j42.51 ohm, directivity 1.64, gain and realized gain against 50 ohm |
 | `electromagnetics/b-quarter-wave-monopole.resonant` | a quarter-wave monopole at 1 GHz | analytical, infinite ground plane by images: half the impedance, twice the directivity |
 | `electromagnetics/c-linear-array.resonant` | 16 half-wave dipoles, half-wave spacing, Dolph-Chebyshev 30 dB | array factor (no coupling): -30 dB sidelobes |

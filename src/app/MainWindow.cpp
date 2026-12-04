@@ -58,6 +58,7 @@
 #include "DemoController.h"
 #include "WaveAnimationController.h"
 #include "BellPresentationController.h"
+#include "PendulumPresentationController.h"
 #include "WaveAnimationPanel.h"
 #include "DemoStudioPanel.h"
 #include "HelpTopics.h"
@@ -202,6 +203,8 @@ MainWindow::MainWindow(QWidget* parent)
     connectDemos();
     connectWaveAnimation();
     connectBellPresentation();
+    // The Resonant Pendulum (Demonstration N, REQ-CHAT-20261128-053): calculated when a project holds its apparatus.
+    pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
 
     unsavedChangesPrompt = [this] {

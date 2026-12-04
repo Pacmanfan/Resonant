@@ -1,0 +1,519 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-n-resonant-pendulum",
+ "sequenceVersion": "1",
+ "name": "N. The Resonant Pendulum",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the resonant pendulum",
+   "params": {
+    "path": "examples/mechanics/i-resonant-pendulum.resonant"
+   },
+   "timeoutSeconds": 60,
+   "narration": "This is the resonant pendulum: two pendulums joined by a twisting steel rod. We follow how they move, how energy passes between them, how they resonate and how damping ends the motion.",
+   "caption": {
+    "text": "Opening the project starts the calculation in the background: the modes, the free, damped and driven motions and a resonance sweep",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "stage",
+   "action": "workspace",
+   "description": "The viewport alone",
+   "params": {
+    "panel": "viewport",
+    "only": true,
+    "docks": []
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "prepare",
+   "action": "pendulum",
+   "description": "The calculation (started when the project opened)",
+   "params": {
+    "op": "prepare"
+   },
+   "timeoutSeconds": 120,
+   "caption": {
+    "text": "Calculated in this run from the apparatus and the project's materials: the modes, six motions and the resonance sweep; nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "geometry",
+   "action": "pendulum",
+   "description": "The apparatus",
+   "params": {
+    "op": "show",
+    "scene": "geometry",
+    "run": "free",
+    "time": 0.0,
+    "camera": {
+     "yaw": -55,
+     "pitch": 18,
+     "distance": 1.8,
+     "target": [
+      0.24,
+      0.17,
+      0.42
+     ]
+    }
+   },
+   "timeoutSeconds": 120
+  },
+  {
+   "id": "geometry-orbit",
+   "action": "pendulum",
+   "description": "Around the apparatus",
+   "params": {
+    "op": "play",
+    "scene": "geometry",
+    "run": "free",
+    "from": 0.0,
+    "to": 0.0,
+    "seconds": 7.0,
+    "camera": {
+     "yaw": -68,
+     "pitch": 30,
+     "distance": 1.9,
+     "target": [
+      0.28,
+      0.11,
+      0.4
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Two identical steel spheres hang on light arms, clamped side by side on one thin steel rod. The rod can twist between the clamps, and that twist is the only thing joining the two pendulums.",
+   "caption": {
+    "text": "Steel spheres on light arms, clamped on a thin steel rod; the rod's twist couples them. Masses, coupling and drag follow from the geometry and the project's materials",
+    "provenance": "idealized"
+   }
+  },
+  {
+   "id": "initial",
+   "action": "pendulum",
+   "description": "The initial state",
+   "params": {
+    "op": "show",
+    "scene": "initial",
+    "run": "free",
+    "time": 0.0,
+    "camera": {
+     "yaw": -48,
+     "pitch": 14,
+     "distance": 1.35,
+     "target": [
+      0.16,
+      0.15,
+      0.36
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "At the start, the first pendulum is held out to one side and the second is held hanging straight down. The energy is stored in the raised sphere, and a little in the twisted rod.",
+   "caption": {
+    "text": "The initial state of the calculated release: its energy from the model, both pendulums at rest",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "excitation",
+   "action": "pendulum",
+   "description": "The release",
+   "params": {
+    "op": "play",
+    "scene": "excitation",
+    "run": "free",
+    "from": 0.0,
+    "to": 1.2,
+    "seconds": 4.0,
+    "trail": 2.5
+   },
+   "timeoutSeconds": 120,
+   "narration": "Both are let go together. That release is the whole excitation: no force acts on them afterwards.",
+   "caption": {
+    "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "motion",
+   "action": "pendulum",
+   "description": "The motion",
+   "params": {
+    "op": "play",
+    "scene": "motion",
+    "run": "free",
+    "from": 1.2,
+    "to": 11.0,
+    "seconds": 9.8,
+    "trail": 2.5,
+    "camera": {
+     "yaw": -55,
+     "pitch": 18,
+     "distance": 1.8,
+     "target": [
+      0.24,
+      0.17,
+      0.42
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The first pendulum swings. Its traced path shows each arc; slowly, the second one begins to swing as well.",
+   "caption": {
+    "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "in-phase",
+   "action": "pendulum",
+   "description": "The in-phase mode",
+   "params": {
+    "op": "play",
+    "scene": "coupled",
+    "run": "in-phase",
+    "from": 0.0,
+    "to": 6.0,
+    "seconds": 6.0,
+    "camera": {
+     "yaw": -46,
+     "pitch": 22,
+     "distance": 1.5,
+     "target": [
+      0.18,
+      0.17,
+      0.44
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Released together and in step, they swing as one. The rod is never twisted, and they keep the frequency of a single pendulum.",
+   "caption": {
+    "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "anti-phase",
+   "action": "pendulum",
+   "description": "The anti-phase mode",
+   "params": {
+    "op": "play",
+    "scene": "coupled",
+    "run": "anti-phase",
+    "from": 0.0,
+    "to": 6.0,
+    "seconds": 6.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "Released opposite, they swing against each other. Now the rod twists back and forth and adds its stiffness, so this motion is a little faster.",
+   "caption": {
+    "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "beat",
+   "action": "pendulum",
+   "description": "The release is both modes at once",
+   "params": {
+    "op": "play",
+    "scene": "coupled",
+    "run": "free",
+    "from": 0.0,
+    "to": 14.0,
+    "seconds": 8.0,
+    "camera": {
+     "yaw": -55,
+     "pitch": 18,
+     "distance": 1.8,
+     "target": [
+      0.24,
+      0.17,
+      0.42
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "The single release contains both of these motions. Their frequencies differ slightly, so they drift in and out of step, and the swing passes from one pendulum to the other.",
+   "caption": {
+    "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "transfer",
+   "action": "pendulum",
+   "description": "Energy through the rod",
+   "params": {
+    "op": "play",
+    "scene": "transfer",
+    "run": "free",
+    "from": 0.0,
+    "to": 21.0,
+    "seconds": 12.0,
+    "camera": {
+     "yaw": -48,
+     "pitch": 14,
+     "distance": 1.35,
+     "target": [
+      0.16,
+      0.15,
+      0.36
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Follow the energy. The first pendulum slows to almost nothing while the second swings fully, and then it comes back. It can only travel through the twisting rod, and the ledger accounts for every part of it at each moment.",
+   "caption": {
+    "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "sweep",
+   "action": "pendulum",
+   "description": "The resonance sweep",
+   "params": {
+    "op": "play",
+    "scene": "resonance",
+    "run": "driven-in-phase",
+    "sweep": true,
+    "from": 0.6,
+    "to": 0.9,
+    "seconds": 7.0,
+    "camera": {
+     "yaw": -55,
+     "pitch": 18,
+     "distance": 1.8,
+     "target": [
+      0.24,
+      0.17,
+      0.42
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now a small motor torque drives the first pendulum, steadily, and the dampers are switched on. Stepping the drive's frequency, the steady swing peaks twice, once near each of the two motions.",
+   "caption": {
+    "text": "Computed in this run: the same model with viscous pivot dampers and the air's quadratic drag; nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "drive-low",
+   "action": "pendulum",
+   "description": "Driven at the lower resonance",
+   "params": {
+    "op": "play",
+    "scene": "resonance",
+    "run": "driven-in-phase",
+    "from": 0.0,
+    "to": 60.0,
+    "seconds": 10.0
+   },
+   "timeoutSeconds": 120,
+   "narration": "At the lower peak the drive builds up a swing in which both pendulums move together.",
+   "caption": {
+    "text": "Computed in this run: the same model with viscous pivot dampers and the air's quadratic drag; nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "drive-high",
+   "action": "pendulum",
+   "description": "Driven at the upper resonance",
+   "params": {
+    "op": "play",
+    "scene": "resonance",
+    "run": "driven-anti-phase",
+    "from": 0.0,
+    "to": 60.0,
+    "seconds": 10.0,
+    "camera": {
+     "yaw": -46,
+     "pitch": 22,
+     "distance": 1.5,
+     "target": [
+      0.18,
+      0.17,
+      0.44
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "At the upper peak they move against each other. Once the swing is steady, the drive's power equals what the dampers and the air remove.",
+   "caption": {
+    "text": "Computed in this run: the same model with viscous pivot dampers and the air's quadratic drag; nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "phase",
+   "action": "pendulum",
+   "description": "Phase-space trajectories",
+   "params": {
+    "op": "play",
+    "scene": "phase",
+    "run": "free",
+    "from": 0.0,
+    "to": 28.0,
+    "seconds": 10.0,
+    "trail": 1.5,
+    "camera": {
+     "yaw": -55,
+     "pitch": 18,
+     "distance": 1.8,
+     "target": [
+      0.24,
+      0.17,
+      0.42
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "In phase space each pendulum traces its angle against its angular velocity. Without losses, the loops widen and shrink as the energy moves between them, and they never settle.",
+   "caption": {
+    "text": "Computed in this run: a lumped model of the apparatus (point-mass pendulums with their full gravity torque, an elastic torsion rod); nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "damping",
+   "action": "pendulum",
+   "description": "The losses",
+   "params": {
+    "op": "show",
+    "scene": "damping",
+    "run": "damped",
+    "time": 0.0,
+    "camera": {
+     "yaw": -52,
+     "pitch": 20,
+     "distance": 1.1,
+     "target": [
+      0.13,
+      0.1,
+      0.5
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Now damping is introduced: a damper at each pivot, and the drag of the air on each sphere.",
+   "caption": {
+    "text": "Computed in this run: the same model with viscous pivot dampers and the air's quadratic drag; nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "damped",
+   "action": "pendulum",
+   "description": "The damped release",
+   "params": {
+    "op": "play",
+    "scene": "damping",
+    "run": "damped",
+    "from": 0.0,
+    "to": 30.0,
+    "seconds": 9.0,
+    "trail": 2.5,
+    "camera": {
+     "yaw": -55,
+     "pitch": 18,
+     "distance": 1.8,
+     "target": [
+      0.24,
+      0.17,
+      0.42
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Released the same way, the swing still passes from one pendulum to the other, but every swing is smaller than the one before.",
+   "caption": {
+    "text": "Computed in this run: the same model with viscous pivot dampers and the air's quadratic drag; nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "dissipation",
+   "action": "pendulum",
+   "description": "Where the energy goes",
+   "params": {
+    "op": "play",
+    "scene": "dissipation",
+    "run": "damped",
+    "from": 0.0,
+    "to": 60.0,
+    "seconds": 10.0,
+    "trail": 1.5
+   },
+   "timeoutSeconds": 120,
+   "narration": "The ledger follows the energy of the release: what is still swinging, what the dampers have taken and what the air has taken. Together they account for all of it, and in phase space the paths spiral inward towards rest.",
+   "caption": {
+    "text": "Computed in this run: the same model with viscous pivot dampers and the air's quadratic drag; nothing measured",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "export",
+   "action": "pendulum",
+   "description": "The report",
+   "params": {
+    "op": "export",
+    "file": "resonant-pendulum-report.json"
+   },
+   "timeoutSeconds": 60,
+   "caption": {
+    "text": "The report: the apparatus, the model with the source of each value, every quantity shown and each motion's energy ledger",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "conclusion",
+   "action": "pendulum",
+   "description": "The conclusion",
+   "params": {
+    "op": "play",
+    "scene": "conclusion",
+    "run": "free",
+    "from": 0.0,
+    "to": 6.0,
+    "seconds": 6.0,
+    "trail": 2.5,
+    "camera": {
+     "yaw": -68,
+     "pitch": 30,
+     "distance": 1.9,
+     "target": [
+      0.28,
+      0.11,
+      0.4
+     ]
+    }
+   },
+   "timeoutSeconds": 120,
+   "narration": "Two pendulums and an elastic rod: two modes, a beat that carries the energy back and forth, two resonances under a drive, and damping that turns the motion into heat. Everything shown was computed from this model; nothing was measured.",
+   "caption": {
+    "text": "Computed in this run; the limits of the model are listed in the report",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "close",
+   "action": "pendulum",
+   "description": "Back to the project",
+   "params": {
+    "op": "close"
+   },
+   "timeoutSeconds": 30
+  }
+ ]
+}

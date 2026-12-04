@@ -66,6 +66,11 @@
    "demo": "demo-j-energy-focusing-metamaterial",
    "optional": true,
    "narration": "Then: an energy-focusing metamaterial, a flat slab of rods that gathers sound by its inner structure."
+  },
+  {
+   "demo": "demo-n-resonant-pendulum",
+   "optional": true,
+   "narration": "Then: the resonant pendulum, two pendulums that share their energy through a twisting rod."
   }
  ]
 }
