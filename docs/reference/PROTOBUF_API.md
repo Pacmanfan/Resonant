@@ -17,6 +17,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [ApplicationService](#applicationservice) (3 methods)
 - [ArrayService](#arrayservice) (4 methods)
 - [AuditService](#auditservice) (1 method)
+- [DistributedSystemService](#distributedsystemservice) (7 methods)
 - [ElectricBellService](#electricbellservice) (6 methods)
 - [EmitterService](#emitterservice) (4 methods)
 - [EnergyHarvesterService](#energyharvesterservice) (6 methods)
@@ -107,6 +108,20 @@ The audit trail of changes made through the API, the GUI's services and scripts.
 | Method | Request | Response | Description |
 |---|---|---|---|
 | `QueryAudit` | `QueryAuditRequest` | `QueryAuditResponse` | Audit records of changes and refused changes: the caller's own session's, or any session's with the admin permission. |
+
+## DistributedSystemService
+
+Distributed physical systems: nodes joined by physical couplings (computed by catalogued models, never gains) and by information channels (messages, kept apart from the physics), their network operator, local control and coordination, faults and resilience, energy accounting and visualization datasets. Every edit goes through the same rules as the studio; a network operation runs the same engine epoch by epoch, with simulated time and wall-clock time reported apart.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DeleteDistributedSystem` | `DeleteDistributedSystemRequest` | `DeleteDistributedSystemResponse` | Removes a system from the project, as an undoable change; its network operation ends. |
+| `EditDistributedSystem` | `EditDistributedSystemRequest` | `EditDistributedSystemResponse` | One edit (nodes, interfaces, sensors, actuators, policies, couplings, channels, regions, objectives, environment, coordination), validated, as an undoable change. |
+| `EvaluateDistributed` | `EvaluateDistributedRequest` | `EvaluateDistributedResponse` | One evaluation by name (describe, solve, inspect, analyze, energy, coordinate, compareStrategies, validation, scene, export, replay, ...). Nothing of the project is changed. |
+| `GetDistributedCatalog` | `GetDistributedCatalogRequest` | `GetDistributedCatalogResponse` | The kinds, models, operations and limitations of distributed physical systems. |
+| `ListDistributedSystems` | `ListDistributedSystemsRequest` | `ListDistributedSystemsResponse` | The distributed systems the project keeps. |
+| `OperateDistributedNetwork` | `OperateDistributedNetworkRequest` | `OperateDistributedNetworkResponse` | Operates the network of a system: initialize, start, pause, step, resume, stop, reset, faults, the medium, moves and modes while it runs, and its record, inspection, analysis and datasets. |
+| `SetDistributedSystem` | `SetDistributedSystemRequest` | `SetDistributedSystemResponse` | Stores a system in the project (replacing the one with the same id), validated, as an undoable change. |
 
 ## ElectricBellService
 
@@ -1351,6 +1366,20 @@ Replaces the open project with a new, empty one. Refused (FAILED_PRECONDITION) w
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
+### DeleteDistributedSystemRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `system_id` | `string` |  |
+
+### DeleteDistributedSystemResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
 ### DeleteElectricBellSystemRequest
 
 | Field | Type | Description |
@@ -1638,23 +1667,21 @@ Copies objects with their children (new ids), placed after the originals.
 | `objects` | repeated `SceneObject` |  |
 | `changes` | `ChangeSummary` |  |
 
-### EditPhysicalComputingDesignRequest
+### EditDistributedSystemRequest
 
-An edit of a stored design (REQ-CHAT-20261128-170): {"op": "set", "section", "item"} sets an object of a section (task, representations, operations, sequences, devices, configurations, encodings, excitations, readouts, calibrations, noiseModels, uncertaintyModels, references, benchmarks, validations) by its id, {"op": "remove", "section", "id"} removes one, and {"op": "material-state", "configuration", "setting": {"region", "cells", "shunt" | "controls" | "snapshot"}} sets a configuration's material state at the material's current revision. The edited design is validated (and checked against the project's materials) before it is kept; a device or configuration whose physical content changed becomes a new revision chained to the previous one's key, and so does the design.
+{"system", "operation" (addNode, positionNode, setMode, setClock, addSensor, addActuator, setPolicy, addCoupling, addChannel, addObjective, setEnvironment, setCoordination, remove..., ...), "item" | "id" | fields}
 
 | Field | Type | Description |
 |---|---|---|
 | `header` | `RequestHeader` |  |
-| `design_id` | `string` |  |
 | `edit` | `google.protobuf.Struct` |  |
 
-### EditPhysicalComputingDesignResponse
+### EditDistributedSystemResponse
 
 | Field | Type | Description |
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
-| `result` | `google.protobuf.Struct` | {"design" (as kept), "changed": [...], "revisions": [{"object", "revision", "parentKey"}], "designKey"} |
 
 ### EditPhysicalComputingDesignRequest
 
@@ -1794,6 +1821,24 @@ operation: one of the matter capabilities' evaluations (elements, origins, histo
 | `options` | `google.protobuf.Struct` |  |
 
 ### EvaluateArchitectureResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
+### EvaluateDistributedRequest
+
+{"operation" (describe, view, solve, sweep, region, influence, inspect, analyze, resilience, energy, coordinate, compareStrategies, compareOptimization, stability, validation, scene, export, replay), "system" (an id in the project) or "inline" (a document), options}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `evaluation` | `google.protobuf.Struct` |  |
+
+### EvaluateDistributedResponse
+
+{"operation", "system", "revision", "drive", "result"}
 
 | Field | Type | Description |
 |---|---|---|
@@ -2517,6 +2562,21 @@ Geometry of an object: a kind of the geometry registry with its parameters (SI u
 | `header` | `ResponseHeader` |  |
 | `diagnostics` | `Diagnostics` |  |
 
+### GetDistributedCatalogRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetDistributedCatalogResponse
+
+Node kinds, domains, mechanisms, coupling and port models, message kinds, transports, modes, metrics, laws, architectures, faults, edits, evaluations, operations and the stated limitations.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` |  |
+
 ### GetEffectivePropertiesRequest
 
 | Field | Type | Description |
@@ -3235,6 +3295,21 @@ Requests and responses of functionally architected matter (REQ-CHAT-20261127-001
 | `header` | `ResponseHeader` |  |
 | `methods` | repeated `google.protobuf.Struct` |  |
 
+### ListDistributedSystemsRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### ListDistributedSystemsResponse
+
+{"systems": [documents of a resonant.distributed-physical-systems workspace]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `workspace` | `google.protobuf.Struct` |  |
+
 ### ListElectricBellSystemsRequest
 
 | Field | Type | Description |
@@ -3766,6 +3841,24 @@ Opens a project file. `file_name` is relative to the server's project directory 
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `session` | `Session` |  |
+
+### OperateDistributedNetworkRequest
+
+{"system", "action" (initialize, start, pause, step, resume, stop, reset, run, fault, environment, move, mode, extend, status, record, inspect, analyze, scene), options}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `operation` | `google.protobuf.Struct` |  |
+
+### OperateDistributedNetworkResponse
+
+{"action", "status" (state, simulated and wall-clock time, epochs, objective, log), "result"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
 
 ### OperationCapability
 
@@ -4365,6 +4458,22 @@ The study needs an "id"; it is validated as RunAdaptiveStudy validates it.
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `array` | `AcousticArray` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetDistributedSystemRequest
+
+A distributed system document (identity, environment, nodes, couplings, channels, regions, objectives, coordination).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `system` | `google.protobuf.Struct` |  |
+
+### SetDistributedSystemResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
 | `changes` | `ChangeSummary` |  |
 
 ### SetElectricBellSystemRequest

@@ -1,12 +1,13 @@
 # WORK-000206: Distributed physical systems: the studio, visualization and automation (Prompt 38 stage 6)
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-28-13-distributed-physical-system-req-chat-20261128-178.md
 **Requirements:** RES-DPS-032, RES-DPS-033, RES-DPS-034, RES-DPS-035, RES-DPS-036, RES-DPS-037
 **Decision:** ADR-000303
-**Evidence:** pending
+**Evidence:** VER-000213
 **Test-Suites:** core, app, audits
+**Test-Run:** 20261204T005406-3690827
 
 ## Scope
 
@@ -79,3 +80,4 @@ REQ-CHAT-20261128-178 -> RES-DPS-032, RES-DPS-033, RES-DPS-034, RES-DPS-035, RES
 ## Transitions
 
 - 2026-12-04T03:41:45.417725+00:00 created in active by agent-dev-20261203215921-9d1c49
+- 2026-12-04T06:14:34.724309+00:00 active -> completed by agent-dev-20261203215921-9d1c49
