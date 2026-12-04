@@ -1,11 +1,11 @@
 # WORK-000198: Demo L: From Experiment to Model, the laboratory workflow in ten steps
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-28-10-4-new-demonstration-l-from--req-chat-20261128-051.md
 **Requirements:** RES-LAB-021
 **Decision:** ADR-000299
-**Evidence:** pending
+**Evidence:** VER-000202
 **Test-Suites:** core, app
 
 ## Scope
@@ -58,6 +58,12 @@ physical measurement); every caption that uses them says so.
 - Existing: `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`, `DemoNarration.*`, `Demo.*`,
   `DemoTours.*` cover the new profile, sequence and tour stop.
 
+**Test-Run:** 20261203T211605-2098847
+
+The t2 run after merging master (Demo J and the inverse design of physical computation): PASS, every group (core
+1729 cases in four shards, app/gui 217, app/gui-demos 18 with DemoStudioTest running Demo L, audits, layering; the
+scripts groups reused from the run 20261203T205717-1936247 on the same inputs, which passed before the merge).
+
 ## Regression impact and documentation
 
 - The Laboratory panel's buttons call the same operations as before (refactored into methods); its estimate table
@@ -73,3 +79,4 @@ REQ-CHAT-20261128-051 -> RES-LAB-021 -> WORK-000198 -> evidence (pending)
 ## Transitions
 
 - 2026-12-04T01:22:15.547345+00:00 created in active by agent-dev-20261203201215-e173db
+- 2026-12-04T02:31:11.809146+00:00 active -> completed by agent-dev-20261203201215-e173db

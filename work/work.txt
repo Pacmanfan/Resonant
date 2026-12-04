@@ -197,4 +197,4 @@ WORK-000197 | completed | Demo J, the energy-focusing metamaterial: EFM-1 in 2D 
 WORK-000194 | completed | qmake builds every target after the automation library it links | completed/WORK-000194-qmake-builds-every-target-after-the-auto.md | RES-API-PB-002 | VER-000197
 WORK-000195 | completed | The Living Wave Engine recording-clock GUI test waits for the segment's own end instead of wall-clock sleeps | completed/WORK-000195-the-living-wave-engine-recording-clock-g.md | RES-LWE-007 | VER-000196
 WORK-000199 | completed | Inverse design of physical computation: a computing adapter of the optimization framework (Prompt 37, stage 5) | completed/WORK-000199-inverse-design-of-physical-computation-a.md | RES-PHC-064, RES-PHC-065, RES-PHC-066, RES-PHC-067, RES-PHC-068 | VER-000199
-WORK-000198 | active | Demo L: From Experiment to Model, the laboratory workflow in ten steps | active/WORK-000198-demo-l-from-experiment-to-model-the-labo.md | RES-LAB-021 | pending
+WORK-000198 | completed | Demo L: From Experiment to Model, the laboratory workflow in ten steps | completed/WORK-000198-demo-l-from-experiment-to-model-the-labo.md | RES-LAB-021 | VER-000202
