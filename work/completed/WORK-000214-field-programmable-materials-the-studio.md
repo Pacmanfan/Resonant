@@ -1,12 +1,13 @@
 # WORK-000214: Field-programmable materials: the studio, visualization and automation (Prompt 36 stage 8)
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-28-14-field-programmable-material-req-chat-20261128-160.md
 **Requirements:** RES-FPCM-027, RES-FPCM-028, RES-FPCM-029, RES-FPCM-030, RES-FPCM-031, RES-FPCM-032
 **Decision:** ADR-000312
-**Evidence:** pending
+**Evidence:** VER-000217
 **Test-Suites:** core, app, audits
+**Test-Run:** 20261204T025148-154261
 
 ## Scope
 
@@ -69,3 +70,4 @@ REQ-CHAT-20261128-160 -> RES-FPCM-027, RES-FPCM-028, RES-FPCM-029, RES-FPCM-030,
 ## Transitions
 
 - 2026-12-04T06:17:16.880835+00:00 created in active by agent-dev-20261203215921-9d1c49
+- 2026-12-04T08:12:17.906867+00:00 active -> completed by agent-dev-20261203215921-9d1c49
