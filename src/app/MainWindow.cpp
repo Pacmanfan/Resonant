@@ -34,6 +34,8 @@
 #include "ProgrammablePanel.h"
 #include "DistributedController.h"
 #include "DistributedPanel.h"
+#include "FpcmController.h"
+#include "FpcmPanel.h"
 #include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
 #include "LaboratoryController.h"
@@ -209,6 +211,7 @@ MainWindow::MainWindow(QWidget* parent)
     pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
     connectDistributed();
+    connectFpcm();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -769,6 +772,22 @@ void MainWindow::connectDistributed()
     ui_->distributedPanel->setController(distributed_);
     ui_->menuPanels->addAction(ui_->distributedDock->toggleViewAction());
     tabifyDockWidget(ui_->programmableDock, ui_->distributedDock);
+}
+
+FpcmPanel& MainWindow::fpcmPanel()
+{
+    return *ui_->fpcmPanel;
+}
+
+// The Field-Programmable Materials panel (REQ-CHAT-20261128-160): its own dock beside the other studios,
+// its datasets shown in the visualization workspace.
+void MainWindow::connectFpcm()
+{
+    fpcm_ = new FpcmController(controller_, this);
+    fpcm_->setVisualization(visualization_);
+    ui_->fpcmPanel->setController(fpcm_);
+    ui_->menuPanels->addAction(ui_->fpcmDock->toggleViewAction());
+    tabifyDockWidget(ui_->distributedDock, ui_->fpcmDock);
 }
 
 void MainWindow::connectAccounting()

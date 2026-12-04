@@ -7,6 +7,8 @@
 // captures write the image and its annotated copy. Explicit run states, step
 // operations of their own, failure context and recovery, and a profile's initial view,
 // numerical checks and time budget (REQ-CHAT-20261128-034/035, RES-DEMO-022/023).
+// Each bundled demonstration is a case of its own, made from the catalog
+// (REQ-CHAT-20261204-002, RES-DEMO-009).
 #include "AcousticController.h"
 #include "DemoController.h"
 #include "DemoStudioPanel.h"
@@ -14,6 +16,7 @@
 #include "MainWindow.h"
 #include "PresenterOverlay.h"
 #include "PythonSession.h"
+#include "demo/Demo.h"
 #include "project/ProjectSerializer.h"
 
 #include <QDockWidget>
@@ -27,8 +30,12 @@
 
 #include <gtest/gtest.h>
 
+#include <cctype>
+#include <cstdlib>
 #include <functional>
 #include <set>
+#include <string>
+#include <vector>
 
 using namespace resonant::demo;
 
@@ -46,7 +53,33 @@ bool waitUntil(const std::function<bool()>& condition, int ms = 120000)
     return true;
 }
 
-class DemoStudioTest : public ::testing::Test {
+// The bundled demonstrations' ids, from the catalog the application loads (demos/profiles under its
+// resource root). Read once, when GoogleTest makes the cases: before the QApplication exists, so
+// only the core's loader is used. A demonstration added to the catalog gets its case by itself.
+const std::vector<std::string>& bundledDemonstrations()
+{
+    static const std::vector<std::string> ids = [] {
+        const char* root = std::getenv("RESONANT_RESOURCE_ROOT");  // read first, as ResourcePaths does
+        std::vector<std::string> out;
+        for (const LoadedDemo& d : loadDemoLibrary(root && *root ? root : RESONANT_SOURCE_DIR).demos)
+            out.push_back(d.profile.id);
+        return out;
+    }();
+    return ids;
+}
+
+// A demonstration's case name: GoogleTest allows letters, digits and '_' only.
+std::string caseName(const std::string& id)
+{
+    std::string out = id;
+    for (char& c : out)
+        if (!std::isalnum(static_cast<unsigned char>(c)))
+            c = '_';
+    return out;
+}
+
+// Parameterized by a bundled demonstration's id; the other cases ignore the parameter.
+class DemoStudioTest : public ::testing::TestWithParam<std::string> {
 protected:
     void SetUp() override { fresh(); }
     void TearDown() override { close(); }
@@ -101,25 +134,6 @@ DemoSequence sequenceOf(const nlohmann::json& steps)
 }
 
 }  // namespace
-
-TEST_F(DemoStudioTest, EveryDemonstrationRunsFromACleanStateWithRealResults)
-{
-    ASSERT_GE(window_->demoStudioPanel().profileIds().size(), 8);  // A to H, and those added since
-    for (const QString& id : window_->demoStudioPanel().profileIds()) {
-        SCOPED_TRACE(id.toStdString());
-        fresh();  // a clean application for each demonstration
-        if (id == QLatin1String("demo-h-python-automation") && !window_->startPython()) {
-            std::printf("[ SKIPPED  ] %s: Python is not available\n", qPrintable(id));
-            continue;
-        }
-        const QString status = runProfile(id);
-        EXPECT_EQ(status, QStringLiteral("completed")) << demos().lastRun().message;
-        for (const StepRun& s : demos().lastRun().steps)
-            EXPECT_EQ(s.outcome, StepOutcome::Done) << s.id << ": " << s.message;
-        EXPECT_TRUE(QFile::exists(demos().manifestPath()));
-        EXPECT_EQ(demos().lastRun().projectSha256.size(), 64u);
-    }
-}
 
 TEST_F(DemoStudioTest, ARunIsReproducibleAndRecordedInItsManifest)
 {
@@ -540,3 +554,52 @@ TEST_F(DemoStudioTest, AProfilesInitialViewNumericalChecksAndTimeBudgetApplyToIt
     EXPECT_NE(demos().lastRun().message.find("time budget"), std::string::npos) << demos().lastRun().message;
     EXPECT_TRUE(waitUntil([&] { return !window_->controller().jobs().hasUnfinishedJobs(); }, 30000));
 }
+
+// --- Every bundled demonstration, one case each (REQ-CHAT-20261204-002, RES-DEMO-009) ---
+//
+// Keep this at the end of the file. GoogleTest registers these cases after every TEST_F of the
+// suite, and runs a suite's cases in (file, line) order; here the two orders agree, which the
+// runner contract needs to name the case a crash or a hang ended in (scripts/run_tests.py).
+
+// The whole catalog, quickly: at least demonstrations A to H, and every demonstration the
+// application lists has its own case below - none missing, none left over.
+TEST_F(DemoStudioTest, EveryBundledDemonstrationHasItsOwnCase)
+{
+    const QStringList listed = window_->demoStudioPanel().profileIds();
+    ASSERT_GE(listed.size(), 8);  // A to H, and those added since
+    std::set<std::string> expected, cases;
+    for (const QString& id : listed)
+        expected.insert(caseName(id.toStdString()));
+    const std::string family = "EveryDemonstrationRunsFromACleanStateWithRealResults/";
+    const ::testing::UnitTest& unit = *::testing::UnitTest::GetInstance();
+    for (int s = 0; s < unit.total_test_suite_count(); ++s) {
+        const ::testing::TestSuite& suite = *unit.GetTestSuite(s);
+        if (std::string(suite.name()) != "DemoStudioTest")
+            continue;
+        for (int t = 0; t < suite.total_test_count(); ++t)
+            if (const std::string name = suite.GetTestInfo(t)->name(); name.rfind(family, 0) == 0)
+                cases.insert(name.substr(family.size()));
+    }
+    EXPECT_EQ(cases, expected);
+}
+
+// One case per bundled demonstration, from a clean application state to completion with real
+// results: DemoStudioTest/EveryDemonstrationRunsFromACleanStateWithRealResults/demo_b_acoustic_focusing.
+// Each case stays well inside the runner's per-case watchdog and a failure names its demonstration.
+// The instantiation has no prefix, so the cases keep the suite name DemoStudioTest that the
+// app/gui-demos group of scripts/test_manifest.json selects.
+TEST_P(DemoStudioTest, EveryDemonstrationRunsFromACleanStateWithRealResults)
+{
+    const QString id = QString::fromStdString(GetParam());  // SetUp made a clean application for it
+    if (id == QLatin1String("demo-h-python-automation") && !window_->startPython())
+        GTEST_SKIP() << GetParam() << ": Python is not available";
+    const QString status = runProfile(id);
+    EXPECT_EQ(status, QStringLiteral("completed")) << demos().lastRun().message;
+    for (const StepRun& s : demos().lastRun().steps)
+        EXPECT_EQ(s.outcome, StepOutcome::Done) << s.id << ": " << s.message;
+    EXPECT_TRUE(QFile::exists(demos().manifestPath()));
+    EXPECT_EQ(demos().lastRun().projectSha256.size(), 64u);
+}
+
+INSTANTIATE_TEST_SUITE_P(, DemoStudioTest, ::testing::ValuesIn(bundledDemonstrations()),
+                         [](const ::testing::TestParamInfo<std::string>& demo) { return caseName(demo.param); });

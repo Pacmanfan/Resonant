@@ -24,6 +24,8 @@ the reason in the status line.
 | **Duplicate** | copies the selected step after itself, with a new id (`orbit-2` copies as `orbit-3`) and its own screenshot, export file or marker name |
 | **Remove** | removes the selected step. Refused while another step reads its result (a number shown, a verification) |
 | **New Demonstration...** | a new profile and a sequence of one step, with an id of lower-case letters, digits and hyphens |
+| **Component** + **Use** | inserts a step that uses a reusable component after the selected one; the parameters without a default are left in `with` to fill in under Content (RES-DEMO-029, `REUSABLE_COMPONENTS.md`) |
+| **Save as Component...** | saves the selected step as a camera sequence, visualization preset, presentation sequence or data display, or its annotations as an annotation set, among your components |
 
 ## The tabs
 
@@ -58,6 +60,7 @@ states were saved, and what earlier steps prepared or wrote.
 | camera | shots, keyframes and paths are valid; bookmarks exist (bundled, the user's, the sequence's own); the objects they frame are in the scene |
 | recording | the recording profiles exist; a frame rate; an encoder (ffmpeg) for a video; supplied sounds and voice-overs exist; a voice without a synthesizer |
 | output | the output folder is, or can be made, a writable folder; free space for a recording; files written twice |
+| components | checked first: every use of a reusable component expands (the component exists, fits there, gets its parameters); a component of this user's is a warning, as another installation needs it too. The other parts check the steps the uses became |
 
 **Error** means the run would fail, or could not record or write.
 **Warning** means it may not show what was meant. Examples: an object a
@@ -90,5 +93,5 @@ in the project ...".
   unknown calculations, a missing Python and missing workflows.
 - A step's content is edited as the JSON of the sequence file, not with a
   form per action.
-- Reusable camera sequences, presets and annotation sets are
-  REQ-CHAT-20261128-045.
+- Reusable components are used and saved here; they are written and
+  described in `REUSABLE_COMPONENTS.md` (RES-DEMO-029).

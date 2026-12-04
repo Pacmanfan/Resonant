@@ -125,6 +125,6 @@ The workspace is stored in the project extension `fpcm`.
 | REQ-CHAT-20261128-157 | 5 | spatially programmable property fields |
 | REQ-CHAT-20261128-158 | 8, 9 | programmable elastic waves, focusing and routing objectives |
 | REQ-CHAT-20261128-159 | 10 | inverse design of control configurations |
-| REQ-CHAT-20261128-160 | 14, 15, 19 | the Field-Programmable Materials Studio, its visualization, the automation API |
+| REQ-CHAT-20261128-160 | 14, 15, 19 | the Field-Programmable Materials Studio, its visualization, the automation API (delivered: `docs/fpcm/STUDIO_AND_AUTOMATION.md`, ADR-000312; the MCP tool rows still open) |
 | REQ-CHAT-20261128-161 | 17 | EPEWL-1, the electrically programmable elastic-wave lens |
 | REQ-CHAT-20261128-162 | 16, 18, 20, 21, 23 | the laboratory, Demo S, the tests, the records and the completion |

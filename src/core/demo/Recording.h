@@ -99,6 +99,12 @@ struct RecordingProfile {
 };
 // preview, standard, high-quality, presentation, high-resolution.
 const std::vector<RecordingProfile>& recordingProfiles();
+// Recording profiles of reusable components (RES-DEMO-029): offered after the built-in ones, which they never
+// replace (a component with a built-in profile's id is ignored); a later one replaces an earlier one of its id.
+void addRecordingProfiles(const std::vector<RecordingProfile>& profiles);
+// The built-in profiles, then the added ones.
+std::vector<RecordingProfile> allRecordingProfiles();
+// A built-in or added profile (the pointer stays valid while the process runs).
 const RecordingProfile* findRecordingProfile(std::string_view id);
 nlohmann::json toJson(const RecordingProfile& profile);
 // The volume layer's samples along its longest ray for a rendering quality (0: unknown quality).

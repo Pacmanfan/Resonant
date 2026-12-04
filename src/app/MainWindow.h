@@ -43,6 +43,8 @@ class ProgrammableController;
 class ProgrammablePanel;
 class DistributedController;
 class DistributedPanel;
+class FpcmController;
+class FpcmPanel;
 class PhysicalComputingPanel;
 class PhysicalComputingController;
 class LaboratoryPanel;
@@ -142,6 +144,8 @@ public:
     ProgrammableController& programmable() { return *programmable_; }
     DistributedPanel& distributedPanel();
     DistributedController& distributed() { return *distributed_; }
+    FpcmPanel& fpcmPanel();
+    FpcmController& fpcm() { return *fpcm_; }
     AdaptiveController& adaptive() { return *adaptive_; }
     PhysicalComputingPanel& physicalComputingPanel();
     PhysicalComputingController& physicalComputing() { return *physicalComputing_; }
@@ -247,6 +251,7 @@ private:
     void connectAdaptive();
     void connectProgrammable();
     void connectDistributed();
+    void connectFpcm();
     void connectPhysicalComputing();
     void connectLaboratory();
     void connectMatter();
@@ -279,6 +284,7 @@ private:
     AdaptiveController* adaptive_ = nullptr;
     ProgrammableController* programmable_ = nullptr;
     DistributedController* distributed_ = nullptr;
+    FpcmController* fpcm_ = nullptr;
     PhysicalComputingController* physicalComputing_ = nullptr;
     LaboratoryController* laboratory_ = nullptr;
     MatterController* matter_ = nullptr;

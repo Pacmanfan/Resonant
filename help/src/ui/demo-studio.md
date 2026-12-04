@@ -172,6 +172,22 @@ Every change is checked and refused with the reason. **New
 Demonstration...** starts one from scratch; **Save Sequence As...** and
 **Save Profile As...** keep your files.
 
+## Reusable components
+
+Parts of a demonstration can be written once and used by every demonstration:
+camera sequences (an orbit round a subject), visualization presets (an
+animated mode shape), presentation sequences (a titled opening), annotation
+sets (a scale legend), recording profiles (a square picture) and data
+displays (a number the run computed, as a callout). Resonant comes with one
+of each; your own are kept in your data folder.
+
+In the authoring workspace, pick one under **Component** and press **Use**:
+a step that uses it is inserted after the selected step, and its parameters
+(such as the object to orbit) are filled in under **Content**. On the
+timeline it lasts as long as the steps it becomes. **Save as Component...**
+keeps the selected step, or its annotations, as a component of your own. A
+component's recording profile is offered in Demo Studio's **Recording** list.
+
 ## Checked before it runs
 
 **Check** in Demo Studio looks at the selected demonstration before you run

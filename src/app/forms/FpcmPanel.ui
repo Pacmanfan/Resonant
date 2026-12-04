@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>FpcmPanel</class>
+ <widget class="QWidget" name="FpcmPanel">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <layout class="QHBoxLayout" name="topRow">
+     <item><widget class="QLabel" name="regionLabel"><property name="text"><string>Region</string></property></widget></item>
+     <item><widget class="QComboBox" name="regionCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+     <item><widget class="QLabel" name="materialLabel"><property name="text"><string>Material</string></property></widget></item>
+     <item><widget class="QComboBox" name="materialCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"/></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QScrollArea" name="sectionsScroll">
+     <property name="widgetResizable"><bool>true</bool></property>
+     <widget class="QWidget" name="sectionsContents">
+      <layout class="QVBoxLayout" name="sectionsLayout">
+       <item>
+    <widget class="QTabWidget" name="sections">
+     <property name="currentIndex"><number>0</number></property>
+     <widget class="QWidget" name="mechanismTab">
+      <attribute name="title"><string>Mechanism</string></attribute>
+      <layout class="QVBoxLayout" name="mechanismLayout">
+       <item><widget class="QComboBox" name="familyCombo"><property name="toolTip"><string>A material family: its mechanisms, implemented or an interface that names what it misses.</string></property></widget></item>
+       <item>
+        <widget class="QTreeWidget" name="mechanismsTree">
+         <property name="columnCount"><number>3</number></property>
+         <column><property name="text"><string>Mechanism</string></property></column>
+         <column><property name="text"><string>Status</string></property></column>
+         <column><property name="text"><string>Changes</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTreeWidget" name="materialTree">
+         <property name="columnCount"><number>2</number></property>
+         <column><property name="text"><string>The material</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="respondRow">
+         <item><widget class="QLineEdit" name="respondControlsEdit"><property name="placeholderText"><string>{"voltage": 100} or {"shunt": "open"}</string></property></widget></item>
+         <item><widget class="QDoubleSpinBox" name="respondThicknessSpin"><property name="decimals"><number>3</number></property><property name="maximum"><double>100.0</double></property><property name="value"><double>0.5</double></property><property name="suffix"><string> mm</string></property></widget></item>
+         <item><widget class="QPushButton" name="respondButton"><property name="text"><string>Evaluate a cell</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QPlainTextEdit" name="responseText"><property name="readOnly"><bool>true</bool></property><property name="maximumSize"><size><width>16777215</width><height>120</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="statesTab">
+      <attribute name="title"><string>States</string></attribute>
+      <layout class="QVBoxLayout" name="statesLayout">
+       <item><widget class="QPlainTextEdit" name="configurationText"><property name="toolTip"><string>A configuration: {"snapshot"}, {"uniform"}, {"cells"}, {"base" with "areas"}, {"graded"} or {"fromField"} - local and spatially varying states.</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="statesRow">
+         <item><widget class="QPushButton" name="propertiesButton"><property name="text"><string>Evaluate properties</string></property></widget></item>
+         <item><widget class="QLineEdit" name="stateIdEdit"><property name="placeholderText"><string>state id</string></property></widget></item>
+         <item><widget class="QPushButton" name="saveStateButton"><property name="text"><string>Save as commanded state</string></property></widget></item>
+         <item><widget class="QPushButton" name="removeStateButton"><property name="text"><string>Remove state</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QListWidget" name="statesList"><property name="maximumSize"><size><width>16777215</width><height>100</height></size></property></widget></item>
+       <item>
+        <widget class="QTableWidget" name="mapsTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Property</string></property></column>
+         <column><property name="text"><string>Kind</string></property></column>
+         <column><property name="text"><string>Unit</string></property></column>
+         <column><property name="text"><string>Minimum</string></property></column>
+         <column><property name="text"><string>Maximum</string></property></column>
+         <column><property name="text"><string>Worst envelope class</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="electrodesTab">
+      <attribute name="title"><string>Electrodes</string></attribute>
+      <layout class="QVBoxLayout" name="electrodesLayout">
+       <item>
+        <widget class="QTableWidget" name="electrodesTable">
+         <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+         <column><property name="text"><string>Electrode</string></property></column>
+         <column><property name="text"><string>Face</string></property></column>
+         <column><property name="text"><string>x0</string></property></column>
+         <column><property name="text"><string>y0</string></property></column>
+         <column><property name="text"><string>x1</string></property></column>
+         <column><property name="text"><string>y1</string></property></column>
+         <column><property name="text"><string>Channel</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="electrodeRow">
+         <item><widget class="QLineEdit" name="electrodeEdit"><property name="placeholderText"><string>{"id": "e1", "face": "top", "x0": 0, "y0": 0, "x1": 0.01, "y1": 0.01, "channel": "a"}</string></property></widget></item>
+         <item><widget class="QPushButton" name="addElectrodeButton"><property name="text"><string>Add electrode</string></property></widget></item>
+         <item><widget class="QPushButton" name="removeElectrodeButton"><property name="text"><string>Remove selected</string></property></widget></item>
+         <item><widget class="QPushButton" name="segmentButton"><property name="text"><string>Segment per cell</string></property><property name="toolTip"><string>One top electrode and one channel per cell (separated by a gap), and a full ground electrode at the bottom.</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="channelsTable">
+         <property name="toolTip"><string>The control channels; the voltage column is what the field and the simulation apply (each is checked against the channel's limits and the material's envelope).</string></property>
+         <column><property name="text"><string>Channel</string></property></column>
+         <column><property name="text"><string>Input</string></property></column>
+         <column><property name="text"><string>Minimum</string></property></column>
+         <column><property name="text"><string>Maximum</string></property></column>
+         <column><property name="text"><string>Voltage (V)</string></property></column>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="fieldTab">
+      <attribute name="title"><string>Field and properties</string></attribute>
+      <layout class="QVBoxLayout" name="fieldLayout">
+       <item>
+        <layout class="QHBoxLayout" name="fieldRow">
+         <item><widget class="QPushButton" name="fieldButton"><property name="text"><string>Solve the control field</string></property></widget></item>
+         <item><widget class="QPushButton" name="sceneButton"><property name="text"><string>Compute datasets</string></property></widget></item>
+         <item><widget class="QPushButton" name="viewportButton"><property name="text"><string>Show in viewport</string></property></widget></item>
+         <item><widget class="QPushButton" name="plotButton"><property name="text"><string>Plot series</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="fieldLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTreeWidget" name="datasetsTree">
+         <property name="columnCount"><number>4</number></property>
+         <column><property name="text"><string>Domain</string></property></column>
+         <column><property name="text"><string>Dataset</string></property></column>
+         <column><property name="text"><string>Unit</string></property></column>
+         <column><property name="text"><string>Shown as</string></property></column>
+        </widget>
+       </item>
+       <item><widget class="PlotWidget" name="seriesPlot"><property name="minimumSize"><size><width>0</width><height>140</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="simulationTab">
+      <attribute name="title"><string>Simulation</string></attribute>
+      <layout class="QVBoxLayout" name="simulationLayout">
+       <item><widget class="QPlainTextEdit" name="waveText"><property name="toolTip"><string>The plate the region lies on, the source, the targets and the frequency.</string></property></widget></item>
+       <item><widget class="QPlainTextEdit" name="baselineText"><property name="maximumSize"><size><width>16777215</width><height>50</height></size></property><property name="toolTip"><string>The baseline configuration the configured field is compared with.</string></property></widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="simulationRow">
+         <item><widget class="QPushButton" name="simulateButton"><property name="text"><string>Run the coupled chain</string></property></widget></item>
+         <item><widget class="QPushButton" name="compareButton"><property name="text"><string>Compare with the baseline</string></property></widget></item>
+         <item><widget class="QLineEdit" name="frequenciesEdit"><property name="placeholderText"><string>4000, 4500, 5000, 5500, 6000</string></property></widget></item>
+         <item><widget class="QPushButton" name="sweepButton"><property name="text"><string>Sweep (job)</string></property><property name="toolTip"><string>Runs as a job: it can be cancelled, and the panel shows its result when it finishes.</string></property></widget></item>
+         <item><widget class="QPushButton" name="cancelButton"><property name="text"><string>Cancel job</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="simulationLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTreeWidget" name="simulationTree">
+         <property name="columnCount"><number>2</number></property>
+         <column><property name="text"><string>Result</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+        </widget>
+       </item>
+       <item><widget class="PlotWidget" name="sweepPlot"><property name="minimumSize"><size><width>0</width><height>140</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="designTab">
+      <attribute name="title"><string>Inverse design</string></attribute>
+      <layout class="QVBoxLayout" name="designLayout">
+       <item>
+        <layout class="QHBoxLayout" name="designRow">
+         <item><widget class="QComboBox" name="objectiveCombo"><property name="editable"><bool>true</bool></property><property name="toolTip"><string>A quantity of the adapter fpcm.programmable-wave: a target's energy, ratio, suppression or share, the plate's energy, the switched cells.</string></property></widget></item>
+         <item><widget class="QComboBox" name="senseCombo"/></item>
+         <item><widget class="QComboBox" name="algorithmCombo"/></item>
+         <item><widget class="QSpinBox" name="budgetSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>100000</number></property><property name="value"><number>40</number></property><property name="suffix"><string> evaluations</string></property></widget></item>
+         <item><widget class="QPushButton" name="designButton"><property name="text"><string>Optimize</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="designLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item>
+        <widget class="QTreeWidget" name="designTree">
+         <property name="columnCount"><number>2</number></property>
+         <column><property name="text"><string>Design</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="promoteRow">
+         <item><widget class="QLineEdit" name="promoteIdEdit"><property name="placeholderText"><string>state id for the best design</string></property></widget></item>
+         <item><widget class="QPushButton" name="promoteButton"><property name="text"><string>Save the best as a commanded state</string></property></widget></item>
+         <item><widget class="QPushButton" name="sensitivityButton"><property name="text"><string>Sensitivity per cell</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="transitionTab">
+      <attribute name="title"><string>Transitions</string></attribute>
+      <layout class="QVBoxLayout" name="transitionLayout">
+       <item>
+        <layout class="QHBoxLayout" name="betweenRow">
+         <item><widget class="QComboBox" name="fromStateCombo"/></item>
+         <item><widget class="QComboBox" name="toStateCombo"/></item>
+         <item><widget class="QDoubleSpinBox" name="durationSpin"><property name="decimals"><number>4</number></property><property name="maximum"><double>100.0</double></property><property name="value"><double>0.002</double></property><property name="suffix"><string> s</string></property></widget></item>
+         <item><widget class="QPushButton" name="betweenButton"><property name="text"><string>Evaluate the change</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="stepRow">
+         <item><widget class="QDoubleSpinBox" name="capacitanceSpin"><property name="decimals"><number>3</number></property><property name="maximum"><double>1000000.0</double></property><property name="value"><double>10.0</double></property><property name="suffix"><string> nF</string></property></widget></item>
+         <item><widget class="QDoubleSpinBox" name="stepFromSpin"><property name="minimum"><double>-10000.0</double></property><property name="maximum"><double>10000.0</double></property><property name="suffix"><string> V</string></property></widget></item>
+         <item><widget class="QDoubleSpinBox" name="stepToSpin"><property name="minimum"><double>-10000.0</double></property><property name="maximum"><double>10000.0</double></property><property name="value"><double>100.0</double></property><property name="suffix"><string> V</string></property></widget></item>
+         <item><widget class="QPushButton" name="stepButton"><property name="text"><string>Step a channel</string></property></widget></item>
+         <item><widget class="QDoubleSpinBox" name="cycleFrequencySpin"><property name="maximum"><double>1000000.0</double></property><property name="value"><double>50.0</double></property><property name="suffix"><string> Hz</string></property></widget></item>
+         <item><widget class="QPushButton" name="cycleButton"><property name="text"><string>Cost of cycling</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="transitionLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+       <item><widget class="PlotWidget" name="transitionPlot"><property name="minimumSize"><size><width>0</width><height>150</height></size></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="validationTab">
+      <attribute name="title"><string>Validation</string></attribute>
+      <layout class="QVBoxLayout" name="validationLayout">
+       <item><widget class="QPushButton" name="validateButton"><property name="text"><string>Calibration, uncertainty, limits and status</string></property></widget></item>
+       <item>
+        <widget class="QTreeWidget" name="validationTree">
+         <property name="columnCount"><number>2</number></property>
+         <column><property name="text"><string>Provenance</string></property></column>
+         <column><property name="text"><string>Value</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="uncertaintyRow">
+         <item><widget class="QLineEdit" name="uncertaintyPropertyEdit"><property name="text"><string>mechanical.strain</string></property></widget></item>
+         <item><widget class="QSpinBox" name="samplesSpin"><property name="minimum"><number>10</number></property><property name="maximum"><number>100000</number></property><property name="value"><number>1000</number></property><property name="suffix"><string> samples</string></property></widget></item>
+         <item><widget class="QPushButton" name="uncertaintyButton"><property name="text"><string>Propagate the uncertainty</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="uncertaintyLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+      </layout>
+     </widget>
+    </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>PlotWidget</class><extends>QWidget</extends><header>PlotWidget.h</header><container>1</container></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

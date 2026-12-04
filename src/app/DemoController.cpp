@@ -289,6 +289,7 @@ json focusSummary(const coupling::StructureFocusingRun& run, const fdtd::PowerBo
 
 DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(parent), window_(window)
 {
+    userComponentFolder_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/components");
     timeout_.setSingleShot(true);
     // An unattended run's time budget (RES-DEMO-022): its expiry stops the run, which is then recorded as failed.
     budget_.setSingleShot(true);
@@ -381,6 +382,7 @@ void DemoController::reloadLibrary()
     library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}, {}} : loadDemoLibrary(root_.toStdString());
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
+    loadComponentLibrary();
     emit libraryReloaded();
     publishState();
 }
@@ -417,10 +419,24 @@ bool DemoController::startProfile(const QString& id, bool attended)
     return start(d->sequence, &d->profile, attended);
 }
 
-bool DemoController::start(const DemoSequence& sequence, const DemoProfile* profile, bool attended)
+bool DemoController::start(const DemoSequence& written, const DemoProfile* profile, bool attended)
 {
     if (running_)
         return false;
+    // A sequence that uses reusable components runs as the steps they become (RES-DEMO-029).
+    std::vector<ComponentUse> uses;
+    DemoSequence expansion;
+    const bool composed = usesComponents(written);
+    if (composed) {
+        auto expanded = expandComponents(written, components_, &uses);
+        if (!expanded) {
+            logError("demo", expanded.message());
+            validated_ = false;
+            return false;
+        }
+        expansion = expanded.take();
+    }
+    const DemoSequence& sequence = composed ? expansion : written;
     if (Status s = sequence.validate(); !s) {
         logError("demo", s.message());
         return false;
@@ -447,6 +463,9 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     index_ = -1;
     run_ = DemoRun{};
     run_.validation = validation_.toJson();
+    componentUses_ = json::array();
+    for (const ComponentUse& u : uses)
+        componentUses_.push_back(u.toJson());
     runStartedWall_ = std::chrono::system_clock::now();
     initialViewApplied_ = false;
     continuedAfter_.clear();
@@ -2997,6 +3016,9 @@ void DemoController::writeReproduction()
     if (!run_.tour.empty())
         configuration["tour"] = run_.tour;
     r["configuration"] = configuration;
+    // The reusable components the sequence used (RES-DEMO-029): which, from where, their SHA-256 and what they became.
+    if (!componentUses_.empty())
+        r["components"] = componentUses_;
     // The application as built: a bundle's build record when there is one.
     json application = {{"name", kApplicationName}, {"version", kApplicationVersion}, {"qt", qVersion()},
 #ifdef __VERSION__
@@ -5328,6 +5350,7 @@ ValidationEnvironment DemoController::validationEnvironment() const
     env.openObjects = objectsOf(window_.controller().project());
     env.openProjectKnown = true;
     env.bookmarks = cameraBookmarks();
+    env.components = &components_;
     env.frames = frameRate_ > 0.0;
     env.video = video_;
     env.voice = voice_;
@@ -5371,4 +5394,51 @@ json DemoController::workspaceLayers() const
     for (const resonant::visualization::Layer& l : window_.visualization().stack().layers())
         layers.push_back(resonant::visualization::toJson(l));
     return layers;
+}
+
+// --- Reusable components (RES-DEMO-029, REQ-CHAT-20261128-045) ------------------------------------
+
+void DemoController::loadComponentLibrary()
+{
+    components_ = ComponentLibrary{};
+    if (!root_.isEmpty())
+        loadComponents(components_, std::filesystem::path(root_.toStdString()) / "demos" / "components", "bundled");
+    if (!userComponentFolder_.isEmpty())
+        loadComponents(components_, std::filesystem::path(userComponentFolder_.toStdString()), "user");
+    for (const std::string& e : components_.errors)
+        logWarning("demo", "component " + e);
+    // Their recording profiles are offered after the built-in ones.
+    std::vector<RecordingProfile> profiles;
+    for (const DemoComponent& c : components_.components)
+        if (c.kind == "recording-profile")
+            if (auto r = recordingProfileOf(c))
+                profiles.push_back(r.take());
+    addRecordingProfiles(profiles);
+}
+
+void DemoController::setUserComponentFolder(const QString& folder)
+{
+    userComponentFolder_ = folder;
+    loadComponentLibrary();
+    emit libraryReloaded();
+}
+
+bool DemoController::saveComponent(const DemoComponent& component, QString* error)
+{
+    const auto fail = [&](const QString& why) {
+        if (error)
+            *error = why;
+        return false;
+    };
+    if (Status s = component.validate(); !s)
+        return fail(qs(s.message()));
+    if (userComponentFolder_.isEmpty() || !QDir().mkpath(userComponentFolder_))
+        return fail(tr("the folder of your components cannot be made"));
+    QFile file(QDir(userComponentFolder_).filePath(qs(component.id) + QStringLiteral(".json")));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(QByteArray::fromStdString(toJson(component).dump(1) + "\n")) < 0)
+        return fail(tr("the component could not be written"));
+    file.close();
+    loadComponentLibrary();
+    emit libraryReloaded();
+    return true;
 }

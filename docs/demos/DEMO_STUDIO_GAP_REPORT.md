@@ -99,7 +99,7 @@ they are now.
 | Demo steps that add, remove, hide or change visualization layers (opacity, colormap, threshold, density, rendering technique); multitechnique scenes; synchronized views; spotlighting; comparison sequences | 6 (038): done, RES-DEMO-026, ADR-000308 (the instant changes came with Milestone 28's `layers` action) |
 | One timeline for transient, frequency-domain (phase) and modal animation, with the reconstruction of a time-harmonic field stated as such | 7 (039) |
 | An authoring editor for demonstrations; validation before execution | 12 (044): done, RES-DEMO-028, ADR-000311 (the presentation editor extended into the authoring workspace; `DemoValidation`) |
-| Reusable camera sequences, visualization presets, annotation sets, recording profiles, data displays | 13 (045) |
+| Reusable camera sequences, visualization presets, annotation sets, recording profiles, data displays | 13 (045): done, RES-DEMO-029, ADR-000313 (component files used by `use` steps and `set` annotations) |
 | Versioned profiles with migration; demonstration package import | 14 (046) |
 | Demonstrations A-H upgraded to the new system; Demo G with calibration and independent validation | 15 (047) |
 | Demonstrations J-N | 17-21 (049-053) |

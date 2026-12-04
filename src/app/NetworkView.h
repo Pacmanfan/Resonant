@@ -26,10 +26,11 @@ public:
     void select(const QString& node);
     QString selected() const { return selected_; }
 
-    // For tests.
-    int drawnCouplings() const { return drawnCouplings_; }
-    int drawnChannels() const { return drawnChannels_; }
-    int drawnNodes() const { return drawnNodes_; }
+    // What the map draws (computed when the system or the view changes, so it does not depend on a
+    // paint having happened): nodes, coupling lines and channel arrows (one per source and destination).
+    int drawnCouplings() const { return static_cast<int>(couplings_.size()); }
+    int drawnChannels() const { return static_cast<int>(links_.size()); }
+    int drawnNodes() const { return static_cast<int>(visible_.size()); }
     QPointF screenOf(const QString& node) const;
     QPointF worldOf(const QPointF& screen) const;
 
@@ -49,6 +50,7 @@ private:
         double x = 0.0, y = 0.0, z = 0.0;
     };
     void fit();
+    void select();  // what is drawn, from the system and the view
     QString nodeAt(const QPointF& screen) const;
     QPointF toScreen(double x, double y) const;
 
@@ -61,5 +63,7 @@ private:
     QPointF dragAt_, pressAt_;
     bool labels_ = true;
     double minX_ = -1.0, minY_ = -1.0, scale_ = 100.0;
-    int drawnCouplings_ = 0, drawnChannels_ = 0, drawnNodes_ = 0;
+    QStringList visible_;                     // nodes drawn
+    QList<QPair<QString, QString>> couplings_;  // coupling lines, node to node
+    QList<QPair<QString, QString>> links_;      // channel arrows, source to destination
 };
