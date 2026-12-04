@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261128-168",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:24-05:00",
+  "created_utc": "2026-11-28T17:44:24+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 13. Digital Reference and Physical Benchmarking\n\nEvery computational operation must have a defined digital reference.\n\nWhere possible, compare:\n\n1. Analytical reference.\n2. Conventional digital numerical reference.\n3. Simulated physical-system output.\n4. Experimental physical-system output.\n\nNot every operation will have all four.\n\nRecord the available references and their provenance.\n\nSupport appropriate metrics:\n\n- Absolute error.\n- Relative error.\n- RMS error.\n- Normalized error.\n- Phase error.\n- Amplitude error.\n- Correlation coefficient.\n- Signal-to-noise ratio.\n- Repeatability.\n- Robustness.\n- Sensitivity.\n- Throughput.\n- Latency.\n\nFor suitable operations, compare:\n\n- Accuracy.\n- Processing latency.\n- Throughput.\n- Energy consumption.\n- Physical size.\n- Hardware complexity.\n- Calibration burden.\n- Readout overhead.\n- Reconfiguration overhead.\n\nEnergy comparisons must use equivalent system boundaries.\n\nInclude excitation, actuation, sensing, digitization, control, and supporting electronics where applicable.\n\nDo not compare a passive physical resonator's energy consumption with the energy consumption of an entire digital computing system.\n\nDo not claim superior speed, efficiency, or accuracy without defensible evidence.\n\n---\n\n# 14. Noise, Precision, and Information Capacity\n\nEstablish a quantitative reliability framework.\n\nInvestigate:\n\n- Input signal-to-noise ratio.\n- Output signal-to-noise ratio.\n- Channel crosstalk.\n- Dynamic range.\n- Phase noise.\n- Frequency drift.\n- Material tolerances.\n- Temperature variation.\n- Coupling variation.\n- Measurement repeatability.\n- Calibration sensitivity.\n- Material-state reproducibility.\n\nWhere justified, estimate information capacity and distinguishable output states.\n\nDefine the measurement resolution, noise assumptions, decision criteria, and error probability.\n\nDo not substitute theoretical channel capacity for demonstrated practical information capacity.\n\nSupport Monte Carlo analysis and uncertainty propagation where existing infrastructure permits.\n\nReport how many reliably distinguishable states the physical system can actually support under specified conditions.\n\n# 21. Numerical Integrity and Scientific Limitations\n\nEstablish explicit verification for:\n\n- Solver convergence.\n- Time-step stability.\n- Frequency resolution.\n- Boundary-condition validity.\n- Mesh discretization.\n- Numerical dispersion.\n- Energy conservation.\n- Phase accuracy.\n- Coupling stability.\n- Transient settling.\n- Sampling and aliasing.\n- Material-state validity.\n\nA numerically computed transfer function must not be presented as a measured one.\n\nA linear model must not be presented as validating nonlinear operation.\n\nA reduced-order model must disclose omitted physical effects.\n\nA material-control configuration must not be presented as physically realizable if the underlying material mechanism cannot produce it.\n\nUse consistent fidelity labels throughout the UI, API, reports, and demonstrations.",
+  "file": "requests/inbox/2026-11-28-13-digital-reference-and-physi-req-chat-20261128-168.md",
+  "attachments": [],
+  "context": "Stage 6 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): Benchmarking, reliability, noise and information capacity, numerical integrity. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "806bedcacc79a525dac4b42a38edade31e6450c2613e43ead03a771cb175d88b",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource symptoms dominate the request body)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support appropriate metrics:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Throughput",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Throughput."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Latency."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Processing latency."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Throughput",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Throughput."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Energy comparisons must use equivalent system boundaries."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Establish a quantitative reliability framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support Monte Carlo analysis and uncertainty propagation where existing infrastructure permits."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 4
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 4
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 14,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000205"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T03:25:27.535642+00:00",
+    "by": "agent-dev-20261203205841-f0e8da",
+    "gates": [
+      {
+        "work": "WORK-000205",
+        "at": "2026-12-04T03:25:22.509555+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "698ccbe4f5df11882bab09f5a68d7c9024f825041cd443796e8110849855d64e",
+        "test_runs": [
+          "20261203T220805-2438690"
+        ]
+      }
+    ]
+  }
+}
