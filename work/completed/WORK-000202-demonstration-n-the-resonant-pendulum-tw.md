@@ -1,11 +1,12 @@
 # WORK-000202: Demonstration N: the Resonant Pendulum - two pendulums on a torsion rod, animated from their calculated motion
 
-**Status:** active
+**Status:** completed
 **Type:** FEATURE
 **Request:** requests/processing/2026-11-28-10-6-new-demonstration-n-reson-req-chat-20261128-053.md
 **Requirements:** RES-ADS-033, RES-ADS-034, RES-ADS-035, RES-ADS-036
 **Decision:** ADR-000300
-**Evidence:** pending
+**Evidence:** VER-000205
+**Test-Run:** 20261203T214639-2306787
 
 ## Scope
 
@@ -77,3 +78,4 @@ REQ-CHAT-20261128-053 -> RES-ADS-033, RES-ADS-034, RES-ADS-035, RES-ADS-036 -> W
 ## Transitions
 
 - 2026-12-04T02:35:54.538345+00:00 created in active by agent-dev-20261203205841-f0e8da
+- 2026-12-04T03:01:57.244956+00:00 active -> completed by agent-dev-20261203205841-f0e8da

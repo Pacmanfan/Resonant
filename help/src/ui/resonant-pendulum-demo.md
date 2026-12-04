@@ -2,7 +2,7 @@
 id: ui.resonant-pendulum-demo
 title: Demonstration N: The Resonant Pendulum
 category: User Interface Reference
-order: 129
+order: 133
 status: available
 summary: Two pendulums clamped on one twisting steel rod, animated in the viewport from their calculated motion - the apparatus, the release, the motion with the spheres' paths, the two modes and the beat, the energy passing through the rod, resonance under a drive, phase-space trajectories, damping and the dissipation ledger. Simulation-based.
 keywords: [demonstration, pendulum, coupled pendulums, torsion, normal modes, beat, energy transfer, resonance, phase space, damping, dissipation, energy ledger, Demo Studio]
