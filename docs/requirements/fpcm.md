@@ -586,11 +586,17 @@ change; the original material, its regions and states are not changed. The copy'
 within uncertainty") on datasets the calibration did not use and when no dataset of either is
 synthetic; otherwise `calibrated`, with a note that says why (synthetic data verify the method, not the
 material). The laboratory refuses a validation on the calibration's own datasets. The studio does not
-write a calibration profile: `setMaterial` refuses any change to it.
+write a calibration profile: `setMaterial` refuses any change to it. The applied result's `from` gives
+each original's revision as it was before any copy was added; every original is read before the
+copies are appended to the materials, so applying never reads a material through storage the append
+has grown and freed (REQ-CRASH-20261204-001: the core suite crashed with signal 11 when it did).
 *Verification:* `FpcmLaboratory.AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData` (d31
 recovered within 1 % from a run of a layer 10 % stronger than stated; validation refused on the same
 run and passed on the other; the copy beside the unchanged original, `calibrated` because synthetic;
-undone).
+`from` the original's revision; undone);
+`FpcmLaboratory.ApplyingACalibrationNeverReadsAMaterialThroughStorageItGrew` (two materials of eight
+calibrated under a perturbed heap: `from` and every original's revision unchanged, the copies appended;
+a read of the freed storage fails it every time).
 
 ### RES-FPCM-040 — Demo S, A Material That Changes Its Mind
 

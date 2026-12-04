@@ -663,10 +663,15 @@ Result<json> calibratedFpcmRevision(const Project& project, const json& cal, con
         }
     }
     json copies = json::object(), from = json::object();
+    // The copies are appended to w.materials only after the loop: `original` points into them, and an
+    // append that grows them frees that storage. Reading the original after such an append read freed
+    // memory and crashed the core suite intermittently (REQ-CRASH-20261204-001).
+    std::vector<fpcm::FieldResponsiveMaterial> made;
     for (const auto& [materialId, estimates] : byMaterial) {
         const fpcm::FieldResponsiveMaterial* original = w.material(materialId);
         if (!original)
             return R::failure("the project has no field-responsive material '" + materialId + "'");
+        const std::string originalRevision = original->revision();
         fpcm::FieldResponsiveMaterial copy = *original;
         copy.id = materialId + "-" + suffix;
         if (w.material(copy.id))
@@ -682,7 +687,7 @@ Result<json> calibratedFpcmRevision(const Project& project, const json& cal, con
                 copy.parameters[name] = v;
             }
         }
-        copy.provenance = "fitted by the laboratory calibration " + calId + " of " + materialId + " (revision " + original->revision() + ")";
+        copy.provenance = "fitted by the laboratory calibration " + calId + " of " + materialId + " (revision " + originalRevision + ")";
         copy.note = passed ? "validated by " + validationId + " on independent measured data"
                     : passedSynthetic
                         ? "the validation " + validationId + " passed on synthetic data only: the method is verified, the material is not experimentally validated"
@@ -693,10 +698,12 @@ Result<json> calibratedFpcmRevision(const Project& project, const json& cal, con
         copy.calibration.datasets = calDatasets;
         copy.calibration.status = passed ? "validated" : "calibrated";
         copy.calibration.producedRevision = copy.revision();
-        w.materials.push_back(copy);
         copies[materialId] = {{"id", copy.id}, {"revision", copy.revision()}, {"status", copy.calibration.status}, {"note", copy.note}};
-        from[materialId] = original->revision();
+        from[materialId] = originalRevision;
+        made.push_back(std::move(copy));
     }
+    for (fpcm::FieldResponsiveMaterial& m : made)
+        w.materials.push_back(std::move(m));
     if (Status v = w.validate(); !v)
         return R::failure(v.message());
     return json{{"workspace", w.toJson()}, {"materialCopies", copies}, {"from", from}};
