@@ -7,8 +7,8 @@
 //   (from timer queries, when the driver has them), GPU memory (when the driver reports it), the
 //   process's resident memory, the time spent preparing data, each layer's dataset dimensions,
 //   items drawn and GPU bytes, and the active layer count.
-// - Budgets: how many particles, glyphs, voxels and triangles, and how many GPU bytes, a view
-//   draws at most. Above a budget the view is decimated - every n-th particle or glyph, a coarser
+// - Budgets: how many particles, glyphs, voxels, triangles and streamline lines and points, and
+//   how many GPU bytes, a view draws at most. Above a budget the view is decimated - every n-th particle or glyph, a coarser
 //   volume - and the decimation is always stated (a notice in the layer's legend and in the
 //   diagnostics): a lower-quality picture is never substituted silently.
 // - Quality: draft, normal, high - the ray-marching step, the sphere tessellation, the LIC
@@ -73,6 +73,11 @@ struct Budget {
     std::size_t voxels = 256u * 256u * 256u;
     std::size_t triangles = 4'000'000;
     std::size_t gpuBytes = 1024u * 1024u * 1024u;  // what the visualization may hold on the GPU
+    // Streamlines seeded over a whole dataset: the lines (seeds) and the points of all of them. They
+    // bound the work of a streamline layer whatever the dataset's size, so the view stays responsive
+    // (about 3 microseconds of CPU per point); what is left out is stated (REQ-CHAT-20261203-003).
+    std::size_t streamlines = 1'000;
+    std::size_t streamlinePoints = 200'000;
 };
 nlohmann::json toJson(const Budget& budget);
 Budget budgetFromJson(const nlohmann::json& value);

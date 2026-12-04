@@ -1,0 +1,41 @@
+{
+ "work": "WORK-000201",
+ "runs": [
+  {
+   "at": "2026-12-04T02:42:15.518805+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000201",
+   "request": "2026-12-03-a-streamline-layer-on-a-whole--req-chat-20261203-003.md",
+   "request_id": "REQ-CHAT-20261203-003",
+   "request_fingerprint": "674272cd3d728e82e123ad250a512117e75ec8d8c9cb418b266e3e5f0d59893b",
+   "request_code_paths": [
+    "src/app/VisualizationPanel.cpp",
+    "src/app/VisualizationWorkspace.cpp",
+    "src/app/VisualizationWorkspace.h",
+    "src/core/visualization/FlowLines.cpp",
+    "src/core/visualization/FlowLines.h",
+    "src/core/visualization/Performance.cpp",
+    "src/core/visualization/Performance.h",
+    "src/render/LayerStackRenderer.cpp",
+    "src/render/LayerStackRenderer.h",
+    "tests/app/test_layer_stack_render.cpp",
+    "tests/app/test_visualization_panel.cpp",
+    "tests/core/test_visualization_flow.cpp"
+   ],
+   "test_runs": [
+    "20261203T212709-2179750"
+   ],
+   "evidence": [
+    "VER-000203"
+   ],
+   "head": "10288206af260cb6ae3fb3c98aab29c4a4037b5d",
+   "agent_id": "agent-dev-20261203210017-7d90fb",
+   "fails": [],
+   "warns": [
+    "21 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -414,8 +414,19 @@ stagnated below a minimum speed, reached the maximum length, steps or time, or
 needed a step too small. Along it the time of flight is recorded and named
 what it is: the time of a massless tracer in a steady velocity field, or only
 a parameter otherwise.
+A set may have a point budget over all its lines (`FlowOptions::maximumPoints`):
+the seeds share it evenly, a line ends at its share (with that reason), and
+when there are more seeds than the budget gives lines of 16 points, every n-th
+seed is traced; a budgeted line is exactly the beginning of the line the field
+gives, and the set states what it left out. Seeds over a whole dataset
+(`seedsAcross`) are every n-th sample with the stride raised to keep within a
+line budget, listed only once the stride is known, so the work of a streamline
+layer is bounded whatever the dataset's size (REQ-CHAT-20261203-003: a layer
+seeded over a whole two-dimensional intensity field had no budget and hung the
+application).
 *Verification:* `VisualizationFlow.TheStreamlinesOfARigidRotationAreCirclesWithTheirTimeOfFlight`,
-`VisualizationFlow.AUniformFieldGivesStraightLinesThatStopAtTheBoundaryBothWays`.
+`VisualizationFlow.AUniformFieldGivesStraightLinesThatStopAtTheBoundaryBothWays`,
+`VisualizationFlow.AStreamlineSetKeepsWithinItsBudgetsWhateverTheFieldsSizeAndSaysWhatItLeftOut`.
 
 ### RES-VIS-031 — Pathlines and streaklines, kept apart from streamlines
 
@@ -875,14 +886,19 @@ report is said, not shown as zero.
 
 ### RES-VIS-080 — Budgets, level of detail and stated fallbacks
 
-Budgets of particles, glyphs, voxels, triangles and GPU bytes; above one, a view
-draws every n-th particle or glyph, or a volume sampled every n-th voxel on all
-axes, and the notice is part of the layer's legend and of the diagnostics; draft,
+Budgets of particles, glyphs, voxels, triangles, streamline lines (1 000) and
+points (200 000) and GPU bytes; above one, a view draws every n-th particle or
+glyph, a volume sampled every n-th voxel on all axes, or streamlines from every
+n-th sample cut at their share of the points, and the notice is part of the
+layer's legend and of the diagnostics (shown once the layer is built for a
+frame, and in the Demo Studio's screenshot result); draft,
 normal and high quality state what they change; a feature the GPU lacks is a
 capability with its fallback, stated. A lower-quality picture is never
 substituted silently.
 *Verification:* `VisualizationPerformance.DecimationKeepsWithinTheBudgetAndSaysSo`,
-`GpuPerformance.LargePopulationsAreOneDrawWithinTheirBudgets`.
+`GpuPerformance.LargePopulationsAreOneDrawWithinTheirBudgets`,
+`LayerStackRender.StreamlinesOverAWholeLargeFieldKeepWithinTheBudgetAndSayWhatTheyLeaveOut`,
+`VisualizationPanelTest.AStreamlineLayerThatLeavesLinesOutSaysSoInTheDiagnosticsAndTheScreenshot`.
 
 
 ## Configuration and reproducibility (Part XVII; REQ-CHAT-20261128-029, ADR-000272)
