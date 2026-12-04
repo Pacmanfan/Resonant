@@ -1,0 +1,185 @@
+{
+  "request_id": "REQ-CHAT-20261128-037",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:35:59-05:00",
+  "created_utc": "2026-11-28T16:35:59+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART IV \u2014 SCIENTIFIC PRESENTATION SEQUENCES\n\nDevelop a presentation sequence editor.\n\nThis is not intended to replace a full video-editing application.\n\nIt is a scientific presentation authoring environment.\n\n## 4.1 Presentation timeline\n\nProvide a timeline containing:\n\n- Demonstration steps.\n- Camera movements.\n- Simulation events.\n- Visualization changes.\n- Text annotations.\n- Graph visibility.\n- Numerical callouts.\n- Narration.\n- Recording markers.\n\n## 4.2 Timeline control\n\nSupport:\n\n- Play.\n- Pause.\n- Stop.\n- Scrubbing.\n- Step selection.\n- Timeline zoom.\n- Duration editing.\n- Event positioning.\n- Looping.\n- Restart.\n\n## 4.3 Transitions\n\nSupport:\n\n- Camera transitions.\n- Visualization layer transitions.\n- Color-map transitions.\n- Opacity transitions.\n- Geometry visibility transitions.\n- Annotation transitions.\n- Graph transitions.\n- Scene transitions.\n\nTransitions must preserve the underlying scientific data.\n\n## 4.4 Presentation pacing\n\nSupport:\n\n- Fixed-duration steps.\n- User-triggered pauses.\n- Presenter-controlled advancement.\n- Automatic advancement.\n- Wait-for-condition.\n- Wait-for-simulation-completion.\n\nA demonstration should not advance before a required calculation has completed.\n\n## 4.5 Presentation annotations\n\nSupport:\n\n- Text labels.\n- Arrows.\n- Leader lines.\n- Highlight regions.\n- Bounding boxes.\n- Coordinate markers.\n- Numerical callouts.\n- Physical quantity labels.\n- Units.\n- Equations.\n- Legends.\n\nAnnotations must be tied to meaningful scientific objects or coordinates where appropriate.\n\nAllow screen-space and world-space annotations.",
+  "file": "requests/inbox/2026-11-28-part-iv-scientific-presentatio-req-chat-20261128-037.md",
+  "attachments": [],
+  "context": "Step 5 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Presentation timeline and sequencing. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "8c90dd14567a4e648c83d2b453f6036893dda7b3b1051c96fc17af7394128958",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "DOCUMENTATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests DOCUMENTATION: request statement is framed as documentation: PRESENTATION, presentation)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "DOCUMENTATION",
+        "where": "head",
+        "phrase": "PRESENTATION",
+        "strength": "strong",
+        "note": "",
+        "sentence": "SCIENTIFIC PRESENTATION SEQUENCES"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Develop",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Develop a presentation sequence editor."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "head",
+        "phrase": "presentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Develop a presentation sequence editor."
+      },
+      {
+        "category": "DOCUMENTATION",
+        "where": "body",
+        "phrase": "presentation",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is a scientific presentation authoring environment."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide a timeline containing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "advance",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A demonstration should not advance before a required calculation has completed."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow screen-space and world-space annotations."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 7
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 2,
+        "body": 1
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 13,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000209"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T05:05:09.156232+00:00",
+    "by": "agent-dev-20261203223232-e586e6",
+    "gates": [
+      {
+        "work": "WORK-000209",
+        "at": "2026-12-04T05:05:00.033920+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "6eb522e1ac49b516a3064810ca4a06640763682a5bfc896289cadb176ee96151",
+        "test_runs": [
+          "20261203T234951-3247375"
+        ]
+      }
+    ]
+  }
+}
