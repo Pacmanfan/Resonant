@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..081`
+**Owner of:** `RES-PHC-001..087`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304, ADR-000307
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`, `docs/computing/DEMO_T.md`
+**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304, ADR-000307, ADR-000314
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`, `docs/computing/DEMO_T.md`, `docs/computing/FIELD_PROGRAMMABLE_NETWORKS.md`, `docs/computing/ADAPTIVE_COMPUTING.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -1175,9 +1175,119 @@ CreatePhysicalComputingExperiment) are MCP tools like the others when the MCP ad
 until then they are API and Python methods and every request kind reaches MCP through
 `run_physical_computing` (stated in `docs/computing/API_AND_MCP.md`). Of Prompt 37's completion criteria
 (section 25), `IMPLEMENTATION_STATUS.md` and `docs/computing/FIDELITY_AND_LIMITATIONS.md` state which are
-met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171), field-programmable
-computation and adaptation (REQ-CHAT-20261128-166) and nonlinear programmable processing
-(REQ-CHAT-20261128-169) are not delivered, so the milestone is not complete; every operation is listed
+met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171) and nonlinear
+programmable processing (REQ-CHAT-20261128-169) are not delivered, so the milestone is not complete
+(field-programmable computation and adaptation, REQ-CHAT-20261128-166, is: RES-PHC-082..087); every operation is listed
 as physically modelled (reduced-order or full-wave), digitally computed or hybrid, and none as
 experimentally validated, because no measurement of a built network exists.
 *Verification:* the documentation audits; `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.
+
+## Field-programmable computational networks, programmable operations and adaptation (REQ-CHAT-20261128-166, ADR-000314)
+
+Prompt 37 sections 5, 10 and 12. The programmed networks of RES-PHC-054..063, the comparison and
+transitions of RES-PHC-021..024, the operation library and the adaptive systems
+(`adaptive_systems.md`: the resonance tracker, the sensors) are extended, not duplicated
+(`coupling/ComputingReconfiguration`, `coupling/ComputingAdaptive`).
+
+### RES-PHC-082 — What a field-programmable network can change, computed from its mechanisms
+
+For a device's programmable elements, each of the ten changes of section 5 is assessed from the
+mechanism of the region's material and the states its cells can take (open, short, the capacitance
+range the device declares, a resistive shunt), every figure computed through the material stage
+(RES-PHC-057, RES-PHC-060) on states the materials can produce: local stiffness (the element's
+parameter from short to open), effective stiffness through electromechanical coupling (the same
+shunt law, Y^E unchanged), the effective electromechanical coupling of the shunted element
+k31^2 C^T / (C^T + C_s) (from k31^2 open to 0 short; the material's own k31, its poling, is not a
+state), local damping (the loss factor of a resistive shunt, at most k31^2 / (2 sqrt(1 - k31^2)) at
+omega R C^T = 1 / sqrt(1 - k31^2), frequency dependent), resonant frequencies (the modes of the
+network resolved at the extreme states), local wave impedance (the strips' A sqrt(rho Y_eff); the
+quasi-static strips carry it into the network only as stiffness), physical coupling paths (a
+programmed coupling's strength between two nodes within its range, the model's coupling coefficient
+at the extremes; a path switched off is a structural change, never a material state) and boundary
+conditions (a programmed spring to the ground: an elastic support within its range). Material
+anisotropy and orientation-dependent response are reported unsupported: the implemented mechanisms
+are transversely isotropic in plane and leave c^E unchanged, the strips' axis is the device's
+geometry (a new device revision), and the mechanisms that would change anisotropy are catalogue
+interfaces. Each change states supported, partly or not, how, its range and the reason. The request
+kind `programmability` returns it.
+*Verification:* `ComputingReconfiguration.WhatTheMaterialsCanChangeIsComputedFromTheirMechanism`.
+
+### RES-PHC-083 — The complete mapping, stage by stage
+
+The material programming of a configuration (the request kind `program`, RES-PHC-074) reports every
+stage of control input -> material state -> constitutive response -> element parameter -> physical
+network response: the last stage is the network the configuration's elements resolve (at the
+request's frequency when the state is frequency dependent) with its modes (natural frequency,
+damping ratio, quality factor) and, for each input and output in use, the frequency of the largest
+response. Each stage says whether it is calculated or approximated and how. Nothing jumps from a
+control value to a transfer function.
+*Verification:* `ComputingReconfiguration.TheChainEndsInTheNetworksResponseStageByStage`.
+
+### RES-PHC-084 — Programmable operations and their calculated outcomes
+
+An operation of a task on a device has a profile (the request kind `operation-profile`): the
+abstract task, the physical mechanism (the backend's model and the programmable elements'
+mechanism), the required material family, the required structure (inputs, outputs, resonant
+nodes), the supported input encodings, the control variables (the shunts the materials take, the
+capacitor bank the device declares), the operating range (the channels' limits, the validated
+control ranges, the strips' quasi-static limit), the output measurement, the decoder, the digital
+reference, the fidelity and the limitations. For every configuration of the device the response it
+performs is calculated, never assigned: for each input and output in use, the class of the transfer
+magnitude from its asymptotic slopes at the ends of a grid spanning the modes (low-pass, band-pass,
+high-pass, band-stop, flat), with the frequency and -3 dB band of its largest response, and, with
+two or more inputs in use, the weights the configuration realizes at the frequency (multi-channel
+interference). One network thus performs several operations through different valid configurations,
+and several configurations can perform one operation; which, is computed.
+*Verification:* `ComputingReconfiguration.OneNetworkPerformsSeveralOperationsAndSeveralConfigurationsOne`.
+
+### RES-PHC-085 — The feasibility of an operation before optimization
+
+Before any optimization, an operation is assessed on a device (part of `operation-profile`):
+structurally (RES-PHC-002: the backend executes the kind, the device encodes its inputs and has its
+outputs), then physically, by what the device's material states reach: for a filter, the centres
+the response reaches between the elements' extreme states, computed, against the requested centre;
+and the operation run on the device's configurations against its precision. The verdict is
+`achieved` (a configuration meets the precision), `reachable` (the target lies within what the
+material states reach, no configuration meets it yet: a search over the states, inverse design,
+RES-PHC-064, can find one), or `not achievable by the material states` with the reachable range
+(inverse design over the structure's other physical variables is the next step) or the structural
+reason. An arbitrary mathematical function is never assigned to a network.
+*Verification:* `ComputingReconfiguration.AnOperationIsAssessedFeasibleOnlyWithinWhatTheMaterialStatesReach`.
+
+### RES-PHC-086 — Reproducible switching between configurations
+
+A sequence of configurations of one device (the request kind `switching`) is programmed step by
+step: each step's configuration key, material state and computed response (its modes and its
+transfer at stated frequencies); a configuration visited again gives the same key and the same
+response, which is checked. Each switch states the cells whose shunt changes, its control energy
+(a stated switch energy per cell; the switch is not modelled), the material's transition (a shunt
+switches at once, quasi-static, RES-PHC-058) and, on a mechanical network, its transient under the
+operating drive (the tunable network of RES-PHC-023 with an instantaneous change: the parametric
+work, the settling to the new steady state).
+*Verification:* `ComputingReconfiguration.SwitchingBetweenConfigurationsIsReproducibleAndItsTransientIsComputed`.
+
+### RES-PHC-087 — Adaptive physical computing
+
+Three kinds of adaptation are kept apart (ADR-000244, ADR-000314): passive (the material responds by
+itself: none of the implemented mechanisms does, a shunted layer is linear), active (the material
+state is changed: the cells' shunts switched) and computational (a digital controller analyses
+measurements and selects a configuration). An adaptive run (the request kind `adaptive`) drives a
+programmed mechanical device through an operating condition that changes (the drive's frequency
+following a stated schedule) and simulates in time: a sensor (`control::Sensor`, noise seeded)
+measures the input or the output; the resonance tracker (`control::ResonanceTracker`) estimates
+the frequency with its uncertainty and lock state (state estimation; the material state is the
+commanded one, no material-state sensor); the controller selects, among candidate configurations
+that differ only in their material states, the one whose computed response peak is nearest the
+estimate, with a hysteresis and a dwell (configuration selection, resonance tracking, material-state
+control; sensing the output closes the loop through the network); the shunts switch at once and the
+network carries the transient (the parametric work at each switch, the state at the switch). It
+reports lock detection (the tracker's lock and the loop's), the settling time after each switch
+(the output envelope within a tolerance of the selected configuration's phasor amplitude), the
+switching overhead (cells, stated energy, unavailable time), control stability (the dwell against
+the slowest settling, the hysteresis against the estimates' uncertainty, reversals counted; stated
+criteria, not a proof) and the output against the best fixed configuration's. A run with a
+controller is labelled hybrid, its physical part (the network) and its digital part (tracking and
+selection) each with its record; without one, nothing adapts and the record is the physical one.
+*Verification:* `ComputingAdaptive.AControllerSelectsTheConfigurationNearestTheTrackedToneAndIsLabelledHybrid`,
+`ComputingAdaptive.SettlingSwitchingCostAndStabilityAreAssessedFromTheRun`,
+`ComputingAdaptive.WithoutAControllerNothingAdaptsAndThePhysicalRecordIsNotHybrid`.
