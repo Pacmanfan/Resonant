@@ -27,7 +27,8 @@ const std::vector<std::string>& stepActions()
         "visualization",  // params: domain (acoustics|mechanics|em), quantity (visualizationQuantities()), animate (bool)
         "run",            // params: what (acoustics.field|acoustics.focus|full-wave|mechanics.modal|mechanics.harmonic|
                           //         mechanics.transient|mechanics.static|em.analyse|em.pattern|em.array|optimization|experiment|
-                          //         computing.request|adaptive.study), ...; waits for completion
+                          //         computing.request|adaptive.study|programmable.study|harvester.*|structure.analyze|structure.sweep|
+                          //         metamaterial.focus|metamaterial.compare), ...; waits for completion
         "show",           // params: panel, tab, result (index), item
         "help",           // params: topic
         "capture",        // params: name, target (window|viewport|<dock>), page, annotations
@@ -69,7 +70,7 @@ const std::vector<std::string>& physicsCapabilities()
         // the `run` kinds
         "acoustics.field", "acoustics.focus", "full-wave", "mechanics.modal", "mechanics.harmonic", "mechanics.transient",
         "mechanics.static", "em.analyse", "em.pattern", "em.array", "optimization", "experiment", "computing.request",
-        "adaptive.study",
+        "adaptive.study", "structure.analyze", "structure.sweep", "metamaterial.focus", "metamaterial.compare",
         // the calculations of other step actions
         "workflow", "python", "experiment-data", "wave-experiment", "electric-bell", "resonant-pendulum"};
     return c;

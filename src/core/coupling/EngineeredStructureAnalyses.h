@@ -21,6 +21,11 @@
 #include <cstdint>
 #include "functional/Analysis.h"
 #include "metastructure/CellAssembly.h"
+#include "fdtd/FocusExperiment.h"
+#include "functional/Parameters.h"
+
+#include <array>
+#include <memory>
 
 namespace resonant::coupling {
 
@@ -84,6 +89,21 @@ Result<nlohmann::json> engineeredToleranceStudy(const functional::FunctionalStru
                                                 const std::vector<StructureTolerance>& tolerances, int samples, std::uint64_t seed,
                                                 const std::vector<std::string>& metrics = {}, const std::string& modelId = {},
                                                 JobContext* context = nullptr);
+
+// The focusing experiment of a functional structure analysed by acoustic.structure-focusing, run once with its whole result
+// kept (RES-META-033): the same set-up as the analysis (the structure or the designed lens, its materials, the source, the
+// regions), the steady fields with and without the structure, the material map. For the visualization engine
+// (coupling/EngineeredStructureVisualization.h) and the energy distribution (fdtd::powerBox); the analysis's metrics are the
+// analysis's. `overrides`: values of free parameters used instead of the stored ones.
+struct StructureFocusingRun {
+    std::shared_ptr<const fdtd::FocusResult> result;
+    nlohmann::json design = nullptr;            // the lens design, when the structure is a designed lens
+    acoustics::MeasureRegion target, reference;  // as run
+    functional::Values values;                   // the parameter values it ran with
+    std::array<Vec3, 2> structureBounds{Vec3::Zero(), Vec3::Zero()};  // the structure's lower and upper corners (x, y)
+};
+Result<StructureFocusingRun> runStructureFocusing(const functional::FunctionalStructure& structure, const Project& project,
+                                                  const functional::Values& overrides = {}, JobContext* context = nullptr);
 
 void registerEngineeredStructureAnalyses(functional::AnalysisRegistry& registry);
 

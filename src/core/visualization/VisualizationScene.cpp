@@ -1,6 +1,7 @@
 #include "visualization/VisualizationScene.h"
 
 #include "visualization/DerivedQuantities.h"
+#include "visualization/Isosurfaces.h"
 
 #include <algorithm>
 #include <array>
@@ -187,6 +188,19 @@ Result<std::shared_ptr<const FieldDataset>> LayerStack::resolve(const Layer& lay
     return std::shared_ptr<const FieldDataset>(std::make_shared<const FieldDataset>(derived.take()));
 }
 
+Status volumeSource(const FieldDataset& d)
+{
+    if (!d.geometry)
+        return Status::failure("the dataset has no geometry");
+    if (d.layout.rank != 0 || d.complex)
+        return Status::failure("a volume shows a real scalar: derive one first (a magnitude, a component, a level)");
+    if (d.geometry->kind != GeometryKind::Grid || d.geometry->grid.dimension() != 3)
+        return Status::failure("a volume needs a three-dimensional grid");
+    if (d.association != Association::Point)
+        return Status::failure("the volume layer draws values at the grid's samples (point association)");
+    return Status::success();
+}
+
 Status LayerStack::check(const Layer& layer, const DatasetRegistry& registry) const
 {
     if (layer.technique == Technique::Geometry)
@@ -212,11 +226,15 @@ Status LayerStack::check(const Layer& layer, const DatasetRegistry& registry) co
             return Status::failure("on a grid, colour maps and contours are drawn on a plane (a slice of a volume)");
         break;
     case Technique::Volume:
+        // The rule the volume layer itself applies (REQ-CHAT-20261203-002).
+        if (Status s = volumeSource(d); !s)
+            return s;
+        break;
     case Technique::Isosurface:
-        if (rank != 0 || d.complex)
-            return Status::failure("volumes and isosurfaces show a real scalar");
-        if (!grid || dim != 3)
-            return Status::failure("volumes and isosurfaces need a three-dimensional grid");
+        // The extraction's own rule: a per-cell statistic (nearest-sample) has no level set to draw,
+        // and the check says so instead of accepting a layer that then draws nothing (REQ-CHAT-20261203-002).
+        if (Status s = isosurfaceSource(d); !s)
+            return s;
         break;
     case Technique::Glyphs:
     case Technique::Streamlines:

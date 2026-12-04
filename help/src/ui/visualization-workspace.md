@@ -43,7 +43,9 @@ The selected layer's **technique** and **quantity** (the dataset itself, its
 magnitude, a part, its phase, a component, the von Mises stress, a principal
 value, a level in dB). A technique that does not fit the data is not applied,
 and the reason is shown below the controls (a volume needs a three-dimensional
-grid, glyphs a vector field).
+grid, glyphs a vector field, an isosurface values read linearly between the
+samples: a peak pressure or an exposure, which is kept per cell, is shown as a
+volume instead).
 
 The colour map: the map (each one says what it is for in its tooltip), the
 scaling (linear, logarithmic, symmetric about zero), an automatic or fixed

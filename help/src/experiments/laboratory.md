@@ -25,8 +25,12 @@ A **study** is a short record of the experiment. It names:
   material batch);
 - its datasets, each with a role: calibration, validation and so on.
 
-**Import study files** reads the study's files. Every problem is listed with its
-row and column, for example:
+**Import study files** reads the study's files. The Data tab shows the latest
+import report: the file and its SHA-256, the rows and columns read, the
+provenance, the metadata, the conversion of each column to SI units and the
+number of issues. A dataset with stated uncertainties is plotted with grey
+lines twice its standard uncertainty either side. Every problem is listed with
+its row and column, for example:
 
 - a missing unit;
 - a malformed row;
@@ -78,6 +82,17 @@ synthetic data are listed first.
 **Explain the latest record** lists what the records establish, possible causes
 (clearly marked as hypotheses), what is missing and what to measure next. It
 changes nothing.
+
+**Check the original record** checks, without changing anything, that the
+study's original record is intact:
+- each kept original file still holds the bytes its import report names, and is
+  read-only;
+- each stored dataset equals a fresh reading of those bytes;
+- each calibration's starting values are still the project's;
+- each applied calibration made a new revision that names it.
+
+Demonstration L walks this whole workflow step by step: see
+[Demonstration L: From Experiment to Model](../ui/experiment-to-model-demo.md).
 
 ## Limits
 

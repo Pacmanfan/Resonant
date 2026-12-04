@@ -1,0 +1,55 @@
+{
+ "work": "WORK-000197",
+ "runs": [
+  {
+   "at": "2026-12-04T01:57:57.329163+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000197",
+   "request": "2026-11-28-10-2-new-demonstration-j-energ-req-chat-20261128-049.md",
+   "request_id": "REQ-CHAT-20261128-049",
+   "request_fingerprint": "7e3313ca63027782c8a25d7e418b2ac562957ca84bc67addc66fc6b12e6b932c",
+   "request_code_paths": [
+    "demos/manifest.json",
+    "demos/profiles/demo-j-energy-focusing-metamaterial.json",
+    "demos/scenarios/energy-focusing-metamaterial.json",
+    "demos/sequences/demo-j-energy-focusing-metamaterial.json",
+    "demos/tours/standard-tour.json",
+    "examples/metamaterials/f-energy-focusing-lens.resonant",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/VisualizationWorkspace.cpp",
+    "src/app/VisualizationWorkspace.h",
+    "src/core/coupling/EngineeredStructureAnalyses.cpp",
+    "src/core/coupling/EngineeredStructureAnalyses.h",
+    "src/core/coupling/EngineeredStructureVisualization.cpp",
+    "src/core/coupling/EngineeredStructureVisualization.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/fdtd/FocusExperiment.cpp",
+    "src/core/fdtd/FocusExperiment.h",
+    "tests/app/CMakeLists.txt",
+    "tests/app/app_tests.pro",
+    "tests/app/test_energy_focusing_demo.cpp",
+    "tests/core/CMakeLists.txt",
+    "tests/core/core_tests.pro",
+    "tests/core/test_demo_scenarios.cpp",
+    "tests/core/test_energy_focusing_metamaterial.cpp",
+    "tests/core/test_structure_focusing_analysis.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261203T203949-1786520"
+   ],
+   "evidence": [
+    "VER-000200"
+   ],
+   "head": "e92df3942b1d8184d9620a7841f545df4c07591f",
+   "agent_id": "agent-dev-20261203192643-8f08a3",
+   "fails": [],
+   "warns": [
+    "44 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

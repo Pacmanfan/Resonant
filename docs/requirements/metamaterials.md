@@ -616,3 +616,82 @@ of a structure is edited as text in the analysis settings: a graphical
 unit-cell editor and a dedicated dock do not exist and are stated as
 missing.
 *Verification:* `MetamaterialWorkflow.*` (`tests/core/test_metamaterial_workflow.cpp`); the help build (links and front matter of `help/src/optimization/engineered-wave-structures.md`).
+
+## Demonstration J, the energy-focusing metamaterial (Prompt 29 step 17)
+
+Request REQ-CHAT-20261128-049; decision ADR-000298; the study and the
+demonstration: `docs/demos/ENERGY_FOCUSING_METAMATERIAL_DEMO.md`.
+
+### RES-META-032 — EFM-1, a resolved graded-index rod lens and its reference geometry
+
+The example project `examples/metamaterials/f-energy-focusing-lens.resonant`
+holds EFM-1: a flat slab of 21 rows of 8 aluminium rods in air on a square
+lattice of 10 mm, whose rod radius falls from the axis to the edges so that
+the long-wave effective index follows n0 sech(alpha y)
+(`acoustics::designSechRodLens`, Rayleigh's form for rigid rods), at 5 kHz,
+where a cell is a seventh of the wavelength and below the design's
+long-wave limit c0 / (4 a). Its reference geometry is the same slab with
+every rod of one radius and the same total cross-section: the same mean
+filling and index without the gradient. The project holds, as functional
+structures, the band structure of the axis cell (`acoustic.periodic-bands`;
+the rod as a dense fluid, which the plane-wave expansion needs), and the
+two-dimensional steady focusing experiments of the lens and of the
+reference slab (`acoustic.structure-focusing`, each with its run without
+the structure, the frequency a free parameter); and, as its wave
+experiment, the same two slabs with the rods resolved as rigid bodies of
+finite height, crossed by a burst from a plane of emitters in three
+dimensions on one grid of 1.25 mm cells. The rods of the scene match the
+design to rounding and the two slabs have the same total cross-section.
+The classification is stated with its grounds: the lens is a
+gradient-index metamaterial in the effective-medium sense (sub-wavelength
+cells, flat faces, the focusing set by the graded filling); it is not a
+locally resonant or negative-index metamaterial; the weak concentration of
+the uniform slab, from its finite width, is ordinary diffraction and is
+called so.
+*Verification:* `EnergyFocusingMetamaterial.*` (`tests/core/test_energy_focusing_metamaterial.cpp`).
+
+### RES-META-033 — Focusing experiments with their energy distribution in the visualization workspace
+
+A focusing experiment of a functional structure can be run with its whole
+result kept (`coupling::runStructureFocusing`: the same set-up as the
+analysis, the steady fields with and without the structure, the material
+map, the design): the application registers its datasets (pressure,
+energy density, intensity, materials, propagation over one period, gain
+over the run without the structure, displacement tracers, and the
+reference run's pressure, energy density and intensity) in the
+visualization workspace under a name, so wavefronts, streamlines, tracers,
+density maps and energy-density maps show them. The time-averaged power
+through the four sides of a rectangle (`fdtd::powerBox`) is computed from
+the discrete intensity Im(p_a conj(p_b)) / (2 omega rho dx) across cell
+faces, which a steady lossless field conserves: around a structure of
+rigid rods the power in balances the power out to the field's steadiness,
+for the run with and without the structure, and the shares leaving through
+each side give the energy's distribution. The visualization workspace
+imports the wave experiment's three-dimensional results per configuration
+(peak pressure, exposure, snapshots, materials) so volumes show them, and
+isosurfaces where the data are interpolated (the snapshots; the per-cell
+statistics are not interpolated, as their adapters declare).
+*Verification:* `FocusPowerBox.*`, `EnergyFocusingMetamaterial.*` (`tests/core/test_energy_focusing_metamaterial.cpp`); `EnergyFocusingDemo.*` (`tests/app/test_energy_focusing_demo.cpp`).
+
+### RES-META-034 — Demonstration J in Demo Studio
+
+Demo Studio's demonstration `demo-j-energy-focusing-metamaterial` shows,
+in order: the structure; its internal geometry; its material architecture
+(the graded radii, the cell's band structure, the material map); an
+incoming wave; its propagation through the structure; focusing and
+interference; the comparison with the reference geometry; the energy
+distribution; a parameter change (the frequency, swept); and the
+comparison results. It uses volumes of the three-dimensional run's
+pressure, peak pressure and exposure, isosurfaces of its instantaneous
+pressure, wavefronts, displacement tracers labelled as tracers, intensity
+streamlines, cross-sections, density maps and energy-density maps, each
+where its data support it. Its run steps
+`structure.analyze`, `structure.sweep`, `metamaterial.focus` and
+`metamaterial.compare` operate the Functional Structures panel and the
+visualization workspace; every number is computed in the run, no caption
+or explanatory narration holds a number, and the profile's numerical
+criteria check the two-dimensional gains, the power balances and the
+three-dimensional runs' comparability and passivity. It runs from a clean
+state to completion in the tests (the three-dimensional runs at the
+documented reduced frequency there).
+*Verification:* `EnergyFocusingDemo.*` (`tests/app/test_energy_focusing_demo.cpp`); `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`; `DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`.

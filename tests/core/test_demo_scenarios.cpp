@@ -157,8 +157,9 @@ TEST(DemoScenarios, TheThreeFlagshipScenariosNameOnlyCapabilitiesThatExist)
         if (s.readiness == "ready") {
             EXPECT_EQ(available, static_cast<int>(s.stages.size())) << s.id;
         }
-        // The resonant pendulum became ready with Demonstration N (REQ-CHAT-20261128-053); the others are not ready yet.
-        if (s.id != "resonant-pendulum") {
+        // Demonstration J made the energy-focusing scenario ready (REQ-CHAT-20261128-049) and Demonstration N the
+        // resonant pendulum (REQ-CHAT-20261128-053); the others are not yet.
+        if (s.id != "energy-focusing-metamaterial" && s.id != "resonant-pendulum") {
             EXPECT_NE(s.readiness, "ready") << s.id << ": not ready in this milestone";
         }
         // The rules on measured and synthetic data are stated.

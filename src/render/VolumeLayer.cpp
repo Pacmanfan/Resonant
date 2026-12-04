@@ -1,6 +1,7 @@
 #include "VolumeLayer.h"
 
 #include "visualization/Performance.h"
+#include "visualization/VisualizationScene.h"
 
 #include <algorithm>
 #include <array>
@@ -346,12 +347,9 @@ Status VolumeLayer::setDataset(std::shared_ptr<const visualization::FieldDataset
     const vis::FieldDataset& d = *dataset;
     if (Status s = d.validate(); !s)
         return s;
-    if (d.layout.rank != 0 || d.complex)
-        return Status::failure("a volume shows a real scalar: derive one first (a magnitude, a component, a level)");
-    if (d.geometry->kind != vis::GeometryKind::Grid || d.geometry->grid.dimension() != 3)
-        return Status::failure("a volume needs a three-dimensional grid");
-    if (d.association != vis::Association::Point)
-        return Status::failure("the volume layer draws values at the grid's samples (point association)");
+    // The rule the layer check applies too (REQ-CHAT-20261203-002): what the check accepts is drawn.
+    if (Status s = vis::volumeSource(d); !s)
+        return s;
     if (frame >= d.frames.size())
         return Status::failure("the dataset has no frame " + std::to_string(frame));
     const vis::StructuredGrid& g = d.geometry->grid;

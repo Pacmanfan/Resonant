@@ -72,6 +72,11 @@ private:
     std::map<std::string, std::shared_ptr<const ParticleDataset>> particles_;
 };
 
+// Whether the volume layer (render::VolumeLayer) can draw a dataset, with the reason when it cannot:
+// a real scalar at the samples (point association) of a three-dimensional grid. The layer check
+// and the volume layer ask this one rule (REQ-CHAT-20261203-002).
+Status volumeSource(const FieldDataset& dataset);
+
 class LayerStack {
 public:
     // Layers draw in this order (first below).
@@ -84,7 +89,9 @@ public:
     const Layer* find(const std::string& id) const;
 
     // A layer checked against the registry: the dataset exists, the technique fits its kind,
-    // rank and geometry, the quantity selection is defined for it.
+    // rank and geometry, the quantity selection is defined for it. A volume or an isosurface asks
+    // the same rule as what draws it (volumeSource, isosurfaceSource), so what the check accepts
+    // is drawn and what it refuses is refused for the reason the drawing would give.
     Status check(const Layer& layer, const DatasetRegistry& registry) const;
     // The dataset a layer shows: the registry's, or the named derivation of it.
     Result<std::shared_ptr<const FieldDataset>> resolve(const Layer& layer, const DatasetRegistry& registry) const;

@@ -1,0 +1,152 @@
+{
+  "format": "resonant.demo-profile",
+  "version": 1,
+  "id": "demo-j-energy-focusing-metamaterial",
+  "name": "J. The Energy-Focusing Metamaterial",
+  "description": "Geometry-driven wave interaction and energy redistribution: EFM-1, a flat slab of aluminium rods in air whose radius is graded from the axis to the edges, focuses a sound wave by its inner structure. The structure, its graded rods, its cell's band structure and the solver's material map; a burst crossing it in three dimensions, bending and converging into a focal line; the steady field in the plane with its wavefronts, interference, energy-flow streamlines and fluid tracers; the uniform slab of the same rods as the reference geometry; the wavefronts in three dimensions as surfaces of equal pressure; the energy in three dimensions as the exposure of both runs, and in the plane as the gain over the empty run with a closed power balance; a frequency sweep; the comparison written to the run folder - every number calculated in the run, nothing measured.",
+  "audience": "engineers and scientists: what makes an engineered structure a metamaterial, and what it does to a wave's energy",
+  "domain": "acoustic",
+  "status": "available",
+  "project": "examples/metamaterials/f-energy-focusing-lens.resonant",
+  "workspace": "viewport",
+  "requires": [],
+  "data": [],
+  "objective": "Show that a flat slab of sub-wavelength rods with a graded filling focuses a sound wave by its inner structure, where a uniform slab of the same rods does not, and follow where the wave's energy goes.",
+  "learningObjectives": [
+    "why cells much smaller than the wavelength make a lattice of rods act as one medium, and where that stops (the cell's first band and gap)",
+    "how a graded index across a flat slab bends wavefronts and gathers a wave into a focus",
+    "how the result differs from ordinary focusing by an outline or by the diffraction of a finite opening",
+    "that a lossless structure redistributes energy: the power around it balances, more on the axis, less beside it",
+    "how the focusing changes with frequency, and why it is weaker in three dimensions with rods of finite height"
+  ],
+  "capabilities": [
+    "wave-experiment",
+    "structure.analyze",
+    "structure.sweep",
+    "metamaterial.focus",
+    "metamaterial.compare"
+  ],
+  "simulation": {
+    "analyses": [
+      "the band structure of the axis cell (plane-wave Bloch analysis; the rod as a dense fluid)",
+      "two-dimensional steady focusing experiments of the graded lens and the uniform slab, each with the run without it (staggered-grid FDTD, every rod resolved on 1.25 mm cells, plane source)",
+      "a frequency sweep of the graded lens's focusing experiment",
+      "a three-dimensional transient wave experiment of both slabs on one grid (rods of finite height resolved as rigid bodies, a plane of emitters, a six-cycle burst)"
+    ],
+    "model": "linear acoustics of air at rest; rigid rods; no viscous or thermal losses",
+    "projects": [
+      "examples/metamaterials/f-energy-focusing-lens.resonant"
+    ]
+  },
+  "geometry": [
+    "a flat slab of 21 rows of 8 aluminium rods on a 10 mm square lattice, 80 mm thick and 210 mm wide; in three dimensions the rods are 130 mm tall",
+    "engineered: rod radii from 3.5 mm on the axis to 1.5 mm at the edges, so that the long-wave index follows n0 sech(alpha y)",
+    "reference geometry: every rod 2.90 mm, the same total cross-section, no gradient"
+  ],
+  "materials": [
+    "air: 1.204 kg/m3, 343 m/s (illustrative values from the project)",
+    "aluminium rods: rigid to sound in air (the solver's representation of a body without an acoustic density and speed); for the band analysis a dense fluid with aluminium's density and longitudinal speed"
+  ],
+  "sequence": "demos/sequences/demo-j-energy-focusing-metamaterial.json",
+  "expected": [
+    "the rods of the graded lens, seen along their length, thickest on the axis",
+    "the axis cell's band structure: the operating frequency below the first gap along the propagation direction",
+    "the design index across the lens and the solver's material map",
+    "a burst crossing the slab in three dimensions, its wavefronts curving and converging into a focal line behind it",
+    "the steady field in the plane: wavefronts, the interference in front of the slab, energy-flow streamlines converging, fluid tracers",
+    "the uniform slab's energy density against the graded lens's, and both three-dimensional runs side by side",
+    "the three-dimensional wavefronts as surfaces of equal pressure; the exposure of both three-dimensional runs side by side; the gain over the empty run in the plane",
+    "the power around the lens balanced, a small part sent back and power drawn in from the sides",
+    "the gain against frequency, largest inside the swept band",
+    "the comparison and the three-dimensional report in the run folder"
+  ],
+  "camera": {
+    "yaw": -62,
+    "pitch": 24,
+    "distance": 0.62,
+    "target": [
+      0.1,
+      0.0,
+      0.0
+    ]
+  },
+  "visualization": {},
+  "screenshots": [],
+  "notes": "demos/presenter_notes/demo-j-energy-focusing-metamaterial.md",
+  "durationMinutes": 8.0,
+  "timing": {
+    "budgetSeconds": 3600
+  },
+  "verification": [
+    {
+      "id": "below-the-gap",
+      "description": "the operating frequency (5 kHz) lies below the axis cell's first gap along the propagation direction",
+      "step": "cell",
+      "pointer": "/metrics/gap.directional.lower",
+      "unit": "Hz",
+      "min": 5000.0
+    },
+    {
+      "id": "lens-concentrates",
+      "description": "the graded lens raises the energy density in the target region at least twofold over the run without it",
+      "step": "lens-field",
+      "pointer": "/gain",
+      "min": 2.0
+    },
+    {
+      "id": "uniform-barely",
+      "description": "the uniform slab of the same rods raises it by less than a factor of two",
+      "step": "uniform-field",
+      "pointer": "/gain",
+      "max": 2.0
+    },
+    {
+      "id": "graded-over-uniform",
+      "description": "the graded lens concentrates at least one and a half times as much as the uniform slab",
+      "step": "compare",
+      "pointer": "/gainRatio",
+      "min": 1.5
+    },
+    {
+      "id": "power-balance",
+      "description": "around both slabs the power in equals the power out within 0.1 % (lossless rods, steady field)",
+      "step": "compare",
+      "pointer": "/balanceResidual",
+      "max": 0.001
+    },
+    {
+      "id": "sub-wavelength",
+      "description": "the lattice constant is below a quarter of the wavelength at the operating frequency",
+      "step": "lens-field",
+      "pointer": "/design/latticeOverWavelength",
+      "max": 0.25
+    }
+  ],
+  "export": {
+    "recordingProfile": "standard",
+    "package": false
+  },
+  "completion": [
+    "every step done",
+    "every numerical criterion met",
+    "the comparison and the three-dimensional report in the run folder with their SHA-256 in the manifest"
+  ],
+  "limitations": [
+    "EFM-1 is an illustrative design; the demonstration is simulation-based and nothing is measured",
+    "the rods are rigid and the air lossless: no viscous or thermal boundary layers at the rods",
+    "the steady fields are two-dimensional (rods without end); the three-dimensional runs are transient, with rods of finite height, and concentrate less",
+    "the band structure treats the rod as a dense fluid, the plane-wave expansion cannot hold a rigid body",
+    "the design index is a long-wave relation; it is a starting point, and the field is always the solver's",
+    "no optimization is run in the demonstration: the lens's functional structure can be optimized in the Optimization Studio"
+  ],
+  "remaining": [],
+  "story": {
+    "problem": "Gather a sound wave's energy into a focus with a structure whose faces are flat, and tell metamaterial behaviour apart from ordinary focusing.",
+    "configure": "EFM-1: a slab of aluminium rods in air on a square lattice much finer than the wavelength, the rod radius graded from the axis to the edges; the same slab with uniform rods of the same total cross-section as the reference geometry.",
+    "calculate": "The cell's band structure, the steady fields of both slabs in the plane with and without them, a frequency sweep, and a three-dimensional burst through both slabs with the rods resolved.",
+    "meaning": "The graded filling, not the outline, bends the wavefronts and gathers the energy; the structure redistributes energy without creating or absorbing it.",
+    "inspect": "Change the frequency or the rod radii in the Functional Structures panel, look at the layers in the Visualization dock, and replay the three-dimensional runs in the Living Wave Engine panel.",
+    "value": "The same models and checks apply to any engineered structure the user defines: the demonstration is an ordinary project.",
+    "assumptions": "Rigid rods, lossless air, two-dimensional steady fields and a three-dimensional transient; simulation-based, nothing measured."
+  }
+}

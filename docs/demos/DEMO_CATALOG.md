@@ -20,6 +20,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | E. RF antenna engineering (`demo-e-rf-antennas`) | available | electromagnetic | `examples/electromagnetics/a-half-wave-dipole.resonant` | 12 | 6 |
 | F. Inverse design (`demo-f-inverse-design`) | available | optimization | `examples/optimization/a-acoustic-focal-array.resonant` | 10 | 7 |
 | G. Experimental correlation (`demo-g-experimental-correlation`) | partial | experimental | `examples/experiments/rf_experiments.resonant` | 7 | 5 |
+| L. From Experiment to Model (`demo-l-experiment-to-model`) | available | experimental | `examples/laboratory/c-thermal-slab.resonant` | 29 | 5 |
 | H. Python automation (`demo-h-python-automation`) | available | automation | `examples/acoustics/b-linear-array.resonant` | 8 | 5 |
 | V. The Living Wave Engine (`demo-v-living-wave-engine`) | available | acoustic | `examples/living_wave_engine/lwe-1.resonant` | 37 | 3 |
 | I. The Electric Bell (`demo-i-electric-bell`) | available | cross-domain | `examples/conversion/electric-bell.resonant` | 49 | 4.0 |
@@ -27,6 +28,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
+| J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 79 | 8.0 |
 | N. The Resonant Pendulum (`demo-n-resonant-pendulum`) | available | mechanical | `examples/mechanics/i-resonant-pendulum.resonant` | 22 | 4.0 |
 
 ## A. Resonant overview
@@ -101,6 +103,16 @@ A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) i
 - **Data:** examples/experiments/rlc_antenna_and_line.s2p (SYNTHETIC)
 - **Steps:** open → layout → antenna → import → explain-import → compare → explain-compare
 
+## L. From Experiment to Model
+
+The experimental laboratory's workflow in ten steps on a heated polymer sheet: a measurement file imported with its report, the data with their uncertainty band, a comparison with the coupled thermal model, a calibration of the material's conductivity, its identifiability (with density and specific heat freed too, the data cannot separate them), validation on an independent run, the residuals, the calibration applied as a new material revision, and the original record checked without changing it. Every operation is the Laboratory panel's own; no caption or narration states a number. The two data files are SYNTHETIC examples, and every caption that uses them says so. Details and limitations: `docs/demos/EXPERIMENT_TO_MODEL_DEMO.md`.
+
+- **Problem:** A model is only as good as its parameters: how does a measurement correct them without losing what was measured?
+- **Calculated:** The import reports, the coupled engine's temperature history, the comparisons with their residuals, the calibration and its identifiability, the validation, the new material revision and the check of the original record.
+- **Assumptions:** The data files are SYNTHETIC examples generated with the coupled thermal model and noise, not measurements; one-dimensional conduction with convective faces; the material's properties are the only calibrated parameters.
+- **Measured in a run:** nothing is measured; the conductivity recovered from the synthetic calibration run and checked against its generator's value, the validation on the second run, the new material revision, the preserved original record, and the study's report in the run folder with its SHA-256.
+- **Data:** examples/laboratory/data/c-thermal-run1.csv, examples/laboratory/data/c-thermal-run2.csv (SYNTHETIC)
+
 ## H. Python automation
 
 The Python console changes the open project, runs a simulation with the API, exports the result and applies the change as one undoable step.
@@ -170,6 +182,15 @@ From incident sound to useful electrical power in ten scenes on the Energy Harve
 - **Calculated:** The incident field and the available power, the coupled steady states and frequency responses, the scenes of every domain from one solution, the comparisons with their gain factors, the load sweep, the conservation diagnostics, an optimization and the reference study.
 - **Assumptions:** An illustrative design with handbook constants, a prescribed incident wave, reduced-order models (the lumped collector, the cantilever's first mode, linear piezoelectricity); nothing measured.
 - **Measured in a run:** nothing is measured; the reference study's report (markdown and HTML), its CSV exports and its JSON are written into the run folder, each naming the device revision and the study run.
+
+## J. The Energy-Focusing Metamaterial
+
+A flat slab of aluminium rods in air whose radius is graded from the axis to the edges gathers a sound wave into a focus by its inner structure: the structure, its graded rods from above, the axis cell's band structure, the design index and the solver's material map; a burst crossing it in three dimensions, its wavefronts curving into a focal line; the plane's steady field with its wavefronts, energy-flow streamlines and tracers; the wavefronts in three dimensions as surfaces of equal pressure; the uniform slab of the same rods as the reference geometry; the exposure of both slabs in three dimensions, the gain over the empty run and the power balance; a frequency sweep; the comparison in the run folder. Every number is computed in the run; no caption or narration states one. Details, numbers and limitations: `docs/demos/ENERGY_FOCUSING_METAMATERIAL_DEMO.md`.
+
+- **Problem:** Gather a sound wave's energy into a focus with a structure whose faces are flat, and tell metamaterial behaviour apart from ordinary focusing.
+- **Calculated:** The cell's band structure (plane-wave Bloch analysis), the steady fields of the lens and the uniform slab in the plane with and without them (full-wave, every rod resolved), the power through a box around each, a frequency sweep, and a burst through both slabs in three dimensions on one grid.
+- **Assumptions:** Rigid rods, lossless air; the plane experiments treat the rods as infinitely long, the three-dimensional runs are transient with rods 130 mm tall; an illustrative design, nothing measured.
+- **Measured in a run:** nothing is measured; computed at full resolution: the lens raises the energy density at its focus 3.19 times over the empty run, the uniform slab 1.34 times; the power around both balances to 10^-6; in three dimensions the lens's target exposure is 1.64 times the uniform slab's; `efm-1-comparison.json` and `efm-1-wave-experiment.json` are written into the run folder.
 
 ## N. The Resonant Pendulum
 

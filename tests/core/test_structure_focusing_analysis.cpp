@@ -84,11 +84,15 @@ TEST(StructureFocusingAnalysis, MeasuresWithDefinitionsAndRegionsAndSensitivityT
     EXPECT_EQ(d["details"]["design"]["kind"], "graded-index (sech)");
     EXPECT_EQ(d["details"]["design"]["radii"].size(), 15u);
     EXPECT_FALSE(d["details"]["focus"].contains("field"));
-    // Curves: along the axis with and without the structure, and across the focus.
-    ASSERT_EQ(d["curves"].size(), 3u);
+    // Curves: along the axis with and without the structure, across the focus, and (a designed lens) the design
+    // index row by row (REQ-CHAT-20261128-049).
+    ASSERT_EQ(d["curves"].size(), 4u);
     EXPECT_EQ(d["curves"][0]["id"], "alongAxis");
     EXPECT_EQ(d["curves"][1]["id"], "alongAxisReference");
     EXPECT_EQ(d["curves"][2]["id"], "acrossFocus");
+    EXPECT_EQ(d["curves"][3]["id"], "designIndex");
+    EXPECT_EQ(d["curves"][3]["x"], d["details"]["design"]["rowHeights"]);
+    EXPECT_EQ(d["curves"][3]["y"], d["details"]["design"]["indices"]);
 
     // Sensitivity to geometry: thinner rods give a weaker index gradient and a weaker concentration.
     auto weaker = analyzeDocument(lensStructure(0.0025), *project, AnalysisRegistry::instance(), "", nullptr);
