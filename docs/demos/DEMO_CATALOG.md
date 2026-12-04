@@ -27,6 +27,7 @@ of the tour `standard-tour` (`--run-tour standard-tour`).
 | R. Computing With Waves (`demo-r-computing-with-waves`) | available | acoustic | `examples/computing/rapn-1.resonant` | 34 | 9 |
 | Q. Matter That Reconfigures (`demo-q-matter-that-reconfigures`) | available | cross-domain | `examples/programmable/pws-1.resonant` | 28 | 7 |
 | O. The Resonant Energy Harvester (`demo-o-energy-harvester`) | available | cross-domain | `examples/conversion/energy-harvester.resonant` | 33 | 5.0 |
+| J. The Energy-Focusing Metamaterial (`demo-j-energy-focusing-metamaterial`) | available | acoustic | `examples/metamaterials/f-energy-focusing-lens.resonant` | 79 | 8.0 |
 
 ## A. Resonant overview
 
@@ -169,3 +170,12 @@ From incident sound to useful electrical power in ten scenes on the Energy Harve
 - **Calculated:** The incident field and the available power, the coupled steady states and frequency responses, the scenes of every domain from one solution, the comparisons with their gain factors, the load sweep, the conservation diagnostics, an optimization and the reference study.
 - **Assumptions:** An illustrative design with handbook constants, a prescribed incident wave, reduced-order models (the lumped collector, the cantilever's first mode, linear piezoelectricity); nothing measured.
 - **Measured in a run:** nothing is measured; the reference study's report (markdown and HTML), its CSV exports and its JSON are written into the run folder, each naming the device revision and the study run.
+
+## J. The Energy-Focusing Metamaterial
+
+A flat slab of aluminium rods in air whose radius is graded from the axis to the edges gathers a sound wave into a focus by its inner structure: the structure, its graded rods from above, the axis cell's band structure, the design index and the solver's material map; a burst crossing it in three dimensions, its wavefronts curving into a focal line; the plane's steady field with its wavefronts, energy-flow streamlines and tracers; the wavefronts in three dimensions as surfaces of equal pressure; the uniform slab of the same rods as the reference geometry; the exposure of both slabs in three dimensions, the gain over the empty run and the power balance; a frequency sweep; the comparison in the run folder. Every number is computed in the run; no caption or narration states one. Details, numbers and limitations: `docs/demos/ENERGY_FOCUSING_METAMATERIAL_DEMO.md`.
+
+- **Problem:** Gather a sound wave's energy into a focus with a structure whose faces are flat, and tell metamaterial behaviour apart from ordinary focusing.
+- **Calculated:** The cell's band structure (plane-wave Bloch analysis), the steady fields of the lens and the uniform slab in the plane with and without them (full-wave, every rod resolved), the power through a box around each, a frequency sweep, and a burst through both slabs in three dimensions on one grid.
+- **Assumptions:** Rigid rods, lossless air; the plane experiments treat the rods as infinitely long, the three-dimensional runs are transient with rods 130 mm tall; an illustrative design, nothing measured.
+- **Measured in a run:** nothing is measured; computed at full resolution: the lens raises the energy density at its focus 3.19 times over the empty run, the uniform slab 1.34 times; the power around both balances to 10^-6; in three dimensions the lens's target exposure is 1.64 times the uniform slab's; `efm-1-comparison.json` and `efm-1-wave-experiment.json` are written into the run folder.

@@ -157,7 +157,9 @@ TEST(DemoScenarios, TheThreeFlagshipScenariosNameOnlyCapabilitiesThatExist)
         if (s.readiness == "ready") {
             EXPECT_EQ(available, static_cast<int>(s.stages.size())) << s.id;
         }
-        EXPECT_NE(s.readiness, "ready") << s.id << ": no flagship scenario is ready in this milestone";
+        // Demonstration J made the energy-focusing scenario ready (REQ-CHAT-20261128-049); the others are not yet.
+        if (s.id != "energy-focusing-metamaterial")
+            EXPECT_NE(s.readiness, "ready") << s.id << ": not ready in this milestone";
         // The rules on measured and synthetic data are stated.
         bool measured = false;
         for (const std::string& r : s.rules)

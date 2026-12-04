@@ -19,6 +19,8 @@
 #include "FdtdController.h"
 #include "FdtdPanel.h"
 #include "FieldAnalysisPanel.h"
+#include "FunctionalController.h"
+#include "FunctionalPanel.h"
 #include "HelpWindow.h"
 #include "PluginsDialog.h"
 #include "ScriptEditor.h"
@@ -41,7 +43,10 @@
 #include "BellPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
+#include "coupling/EngineeredStructureAnalyses.h"
 #include "coupling/WorkflowActions.h"
+#include "fdtd/FocusExperiment.h"
+#include "functional/FunctionalStudy.h"
 #include "foundation/Log.h"
 #include "foundation/Time.h"
 #include "foundation/Version.h"
@@ -56,8 +61,10 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <QDir>
+#include <QTabWidget>
 #include <QDockWidget>
 #include <QFile>
 #include <QPushButton>
@@ -100,6 +107,7 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("programmable"), QStringLiteral("programmableDock")},
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
+        {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -146,6 +154,80 @@ std::vector<SolverUse> solverUses(MainWindow& w)
     for (const auto& slot : w.waveAnimation().entries())
         if (slot.result)
             add(*slot.result, "wave experiment", slot.result->output.backend);
+    return out;
+}
+
+// Brings the Functional Structures panel's plot (its "Curves and sweep" tab) to the front, so a curve or a sweep it draws is seen.
+void showFunctionalPlot(FunctionalPanel& panel)
+{
+    if (auto* tabs = panel.findChild<QTabWidget*>(QStringLiteral("resultTabs")))
+        if (auto* plot = panel.findChild<QWidget*>(QStringLiteral("plotTab")))
+            tabs->setCurrentWidget(plot);
+}
+
+// A focusing experiment of a functional structure (REQ-CHAT-20261128-049), run on the worker thread on a copy of the project;
+// the user interface thread takes the finished result over.
+class FocusingRunJob final : public Job {
+public:
+    FocusingRunJob(std::shared_ptr<const Project> project, functional::FunctionalStructure structure, functional::Values overrides)
+        : project_(std::move(project)), structure_(std::move(structure)), overrides_(std::move(overrides))
+    {
+    }
+    std::string name() const override { return "Focusing experiment: " + structure_.name; }
+    JobEnd run(JobContext& context) override
+    {
+        auto r = coupling::runStructureFocusing(structure_, *project_, overrides_, &context);
+        if (!r)
+            return context.cancelRequested() ? JobEnd::cancelled() : JobEnd::failed(r.message());
+        result = r.take();
+        return JobEnd::completed();
+    }
+    std::optional<coupling::StructureFocusingRun> result;
+
+private:
+    std::shared_ptr<const Project> project_;
+    functional::FunctionalStructure structure_;
+    functional::Values overrides_;
+};
+
+// The step's summary of a focusing experiment: its measures, its power balance and where its numbers come from.
+json focusSummary(const coupling::StructureFocusingRun& run, const fdtd::PowerBox& box)
+{
+    const fdtd::FocusResult& r = *run.result;
+    const acoustics::FocusMetrics& m = r.metrics;
+    json out = {{"frequencyHz", r.frequencyHz},
+                {"values", run.values},
+                {"gain", r.gain},
+                {"peakGain", r.peakGain},
+                {"concentrationRatio", m.concentrationRatio},
+                {"withoutConcentrationRatio", r.hasReference ? r.referenceMetrics.concentrationRatio : 0.0},
+                {"peakPositionM", {m.peakPosition.x(), m.peakPosition.y()}},
+                {"spotWidthM", {m.spotWidthX, m.spotWidthY}},
+                {"steadiness", r.steadiness},
+                {"grid", {{"nx", r.nx}, {"ny", r.ny}, {"cellM", r.dx}, {"steps", r.steps}}},
+                {"power", box.toJson()}};
+    // Where the power goes (RES-META-033): what the structure sends back, what it draws in from beside it, and how well the
+    // balance around it closes.
+    if (box.hasWithout && box.without.front > 0.0)
+        out["reflectedShare"] = 1.0 - box.with.front / box.without.front;
+    if (box.with.front > 0.0) {
+        out["drawnInFromTheSidesShare"] = -(box.with.lowerSide + box.with.upperSide) / box.with.front;
+        out["rearShare"] = box.with.rear / box.with.front;
+    }
+    out["balanceResidual"] = std::max(std::abs(box.with.relativeResidual()), box.hasWithout ? std::abs(box.without.relativeResidual()) : 0.0);
+    if (run.design.is_object()) {
+        const double a = run.design.value("latticeConstant", 0.0);
+        out["design"] = {{"kind", run.design.value("kind", std::string())},
+                         {"centreIndex", run.design.value("centreIndex", 0.0)},
+                         {"edgeIndex", run.design.value("edgeIndex", 0.0)},
+                         {"longWaveLimitHz", run.design.value("longWaveLimitHz", 0.0)},
+                         {"rayFocalDistanceM", run.design.value("designFocalDistance", 0.0)},
+                         {"latticeConstantM", a}};
+        // The cell against the wavelength in the surrounding fluid (a corner cell of the run without the structure).
+        const acoustics::CellFluids& fluid = r.hasReference ? r.referenceFluids : r.fluids;
+        if (r.frequencyHz > 0.0 && a > 0.0 && !fluid.density.empty() && fluid.density[0] > 0.0 && fluid.bulkModulus[0] > 0.0)
+            out["design"]["latticeOverWavelength"] = a * r.frequencyHz / std::sqrt(fluid.bulkModulus[0] / fluid.density[0]);
+    }
     return out;
 }
 }  // namespace
@@ -261,6 +343,7 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     runStartedWall_ = std::chrono::system_clock::now();
     initialViewApplied_ = false;
     continuedAfter_.clear();
+    focusRuns_.clear();
     budgetExpired_ = false;
     presenterByRun_ = false;
     budget_.stop();
@@ -1364,6 +1447,22 @@ Status DemoController::doShow(const json& p)
             h.templateButton()->click();
             if (window_.optimization().workspace().problems.size() != before + 1)
                 return Status::failure("the optimization problem was not added: " + window_.optimizationPanel().statusText().toStdString());
+        }
+    }
+    // The Functional Structures panel (REQ-CHAT-20261128-049): a structure, and one of its last result's curves by id.
+    if (panel == QLatin1String("functional")) {
+        FunctionalPanel& f = window_.functionalPanel();
+        if (p.contains("structure")) {
+            f.selectStructure(qs(str(p, "structure")));
+            if (f.currentStructure() != qs(str(p, "structure")))
+                return Status::failure("the project has no functional structure '" + str(p, "structure") + "'");
+        }
+        if (p.contains("curve")) {
+            const int index = static_cast<int>(f.curveChoices().indexOf(qs(str(p, "curve"))));
+            if (index < 0)
+                return Status::failure("the structure's result has no curve '" + str(p, "curve") + "' (analyse it first)");
+            f.showCurve(index);
+            showFunctionalPlot(f);
         }
     }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
@@ -2594,6 +2693,9 @@ bool DemoController::beginRun(const json& p, QString& error)
                         {"transitions", study.value("transitions", json::array()).size()},
                         {"provenance", "computed (a simulation of the structure's models; no measurement)"}};
         };
+    } else if (what.rfind("structure.", 0) == 0 || what.rfind("metamaterial.", 0) == 0) {
+        // Engineered structures (REQ-CHAT-20261128-049): their own waits (a panel's study, a focusing experiment's job).
+        return beginStructureStep(what, p, error);
     } else if (what.rfind("harvester.", 0) == 0) {
         // The Energy Harvester workspace (REQ-CHAT-20261128-121): each operation runs within this call through the panel, and a
         // result that is not verified fails the step.
@@ -2725,6 +2827,267 @@ resonant::Result<json> DemoController::runHarvester(const std::string& what, con
                       {"provenance", provenance}});
     }
     return R::failure("unknown energy-harvester step '" + what + "'");
+}
+
+// The engineered structures' steps of a demonstration (REQ-CHAT-20261128-049, Demo J). structure.analyze and structure.sweep
+// operate the Functional Structures panel and wait for its study; metamaterial.focus runs a focusing experiment as a job and
+// registers its datasets in the visualization workspace under "metamaterial/<as>"; metamaterial.compare sets two of this
+// run's focusing experiments (and the wave experiment's two configurations, when they are current) against each other and
+// writes the comparison into the run folder.
+bool DemoController::beginStructureStep(const std::string& what, const json& p, QString& error)
+{
+    const size_t before = window_.controller().jobs().jobs().size();
+    const auto showPanel = [this] {
+        if (QDockWidget* dock = dockFor(window_, QStringLiteral("functional"))) {
+            dock->show();
+            dock->raise();
+        }
+    };
+    if (what == "structure.analyze" || what == "structure.sweep") {
+        FunctionalPanel& panel = window_.functionalPanel();
+        const QString id = qs(str(p, "structure"));
+        showPanel();
+        panel.selectStructure(id);
+        if (id.isEmpty() || panel.currentStructure() != id) {
+            error = QStringLiteral("the project has no functional structure '%1'").arg(id);
+            return false;
+        }
+        auto resultId = std::make_shared<QString>();
+        auto failure = std::make_shared<QString>();
+        needSignal_ = true;
+        signalSeen_ = false;
+        connections_.append(connect(&window_.functional(), &FunctionalController::resultReady, this, [this, resultId](const QString& rid, const QString&) {
+            *resultId = rid;
+            signalSeen_ = true;
+            QTimer::singleShot(0, this, &DemoController::checkJobs);
+        }));
+        connections_.append(connect(&window_.functional(), &FunctionalController::studyFailed, this, [this, failure](const QString& message) {
+            *failure = message;
+            signalSeen_ = true;
+            QTimer::singleShot(0, this, &DemoController::checkJobs);
+        }));
+        if (what == "structure.analyze")
+            panel.analyzeButton()->click();
+        else
+            panel.startSweep(qs(str(p, "parameter")), p.value("from", 0.0), p.value("to", 0.0), p.value("points", 5), qs(str(p, "metric")));
+        if (window_.controller().jobs().jobs().size() == before) {
+            clearWait();
+            error = QStringLiteral("the study did not start: ") + panel.statusText();
+            return false;
+        }
+        const std::string curve = str(p, "curve");
+        const std::string metric = str(p, "metric");
+        startJobWait(
+            before,
+            [this, resultId, what, curve, metric] {
+                const json r = window_.functional().result(*resultId);
+                json out = {{"structure", r.value("structure", json::object()).value("id", std::string())},
+                            {"analysis", r.value("analysis", json::object()).value("kind", std::string())},
+                            {"provenance", "computed (the structure's analysis in this run; no measurement)"}};
+                if (what == "structure.analyze") {
+                    json metrics = json::object();
+                    for (const json& m : r.value("metrics", json::array()))
+                        if (m.contains("key") && m.contains("value"))
+                            metrics[m["key"].get<std::string>()] = m["value"];
+                    out["metrics"] = metrics;
+                    json curves = json::array();
+                    for (const json& c : r.value("curves", json::array()))
+                        curves.push_back(c.value("id", std::string()));
+                    out["curves"] = curves;
+                    out["warnings"] = r.value("warnings", json::array());
+                    out["model"] = r.value("model", json::object()).value("id", std::string());
+                    if (!curve.empty()) {
+                        FunctionalPanel& panel = window_.functionalPanel();
+                        const int index = static_cast<int>(panel.curveChoices().indexOf(qs(curve)));
+                        if (index >= 0) {
+                            panel.showCurve(index);
+                            showFunctionalPlot(panel);
+                        }
+                        out["curveShown"] = index >= 0 ? json(curve) : json(nullptr);
+                    }
+                } else {
+                    // The sweep's points as (parameter value, metric) pairs, and the best of them by the metric.
+                    const json axes = r.value("axes", json::array());
+                    const std::string parameter = axes.empty() ? std::string() : axes[0].value("parameter", std::string());
+                    json points = json::array();
+                    double bestValue = 0.0, bestMetric = -std::numeric_limits<double>::infinity();
+                    for (const json& point : r.value("points", json::array())) {
+                        if (point.value("status", std::string()) != "ok")
+                            continue;
+                        const json values = point.value("values", json::object());
+                        const json metrics = point.value("metrics", json::object());
+                        if (!values.contains(parameter) || !metrics.contains(metric) || !metrics[metric].is_number())
+                            continue;
+                        const double x = values[parameter].get<double>(), y = metrics[metric].get<double>();
+                        points.push_back({x, y});
+                        if (y > bestMetric) {
+                            bestMetric = y;
+                            bestValue = x;
+                        }
+                    }
+                    showFunctionalPlot(window_.functionalPanel());
+                    out["parameter"] = parameter;
+                    out["metric"] = metric;
+                    out["points"] = points;
+                    if (!points.empty())
+                        out["best"] = {{"value", bestValue}, {"metric", bestMetric}};
+                }
+                return out;
+            },
+            [resultId, failure, what] {
+                if (!failure->isEmpty())
+                    return QStringLiteral("the study failed: ") + *failure;
+                return resultId->isEmpty() ? QStringLiteral("the study returned no result") : QString();
+            });
+        return true;
+    }
+    if (what == "metamaterial.focus") {
+        const std::string id = str(p, "structure");
+        auto all = functional::structuresOf(window_.controller().project());
+        if (!all) {
+            error = qs(all.message());
+            return false;
+        }
+        const auto found = std::find_if(all.value().begin(), all.value().end(), [&](const functional::FunctionalStructure& f) { return f.id == id; });
+        if (found == all.value().end()) {
+            error = QStringLiteral("the project has no functional structure '%1'").arg(qs(id));
+            return false;
+        }
+        functional::Values overrides;
+        const json set = p.value("set", json::object());  // named: items() of a temporary would dangle
+        for (const auto& [key, value] : set.items()) {
+            if (!value.is_number()) {
+                error = QStringLiteral("set: '%1' needs a number").arg(qs(key));
+                return false;
+            }
+            overrides[key] = value.get<double>();
+        }
+        auto copy = deserializeProject(serializeProject(window_.controller().project()));
+        if (!copy) {
+            error = qs(copy.message());
+            return false;
+        }
+        const std::shared_ptr<const Project> project(std::move(copy.value().project));
+        auto job = std::make_shared<FocusingRunJob>(project, *found, overrides);
+        window_.controller().submitJob(job);
+        needSignal_ = false;
+        const std::string name = str(p, "as", id);
+        const json box = p.value("box", json::array());
+        auto problem = std::make_shared<QString>();
+        startJobWait(
+            before,
+            [this, job, id, name, box, problem] {
+                if (!job->result)
+                    return json::object();
+                const coupling::StructureFocusingRun& run = *job->result;
+                // The power is taken around the structure: the rectangle given, or the structure's own box widened by a cell
+                // of the lattice along the wave and one and a half across it, which keeps its sides in the air.
+                Vec3 lower = run.structureBounds[0] - Vec3(0.01, 0.015, 0.0), upper = run.structureBounds[1] + Vec3(0.01, 0.015, 0.0);
+                if (box.is_array() && box.size() == 2 && box[0].size() == 2 && box[1].size() == 2) {
+                    lower = Vec3(box[0][0].get<double>(), box[0][1].get<double>(), 0.0);
+                    upper = Vec3(box[1][0].get<double>(), box[1][1].get<double>(), 0.0);
+                }
+                auto power = fdtd::powerBox(*run.result, lower, upper);
+                if (!power) {
+                    *problem = QStringLiteral("the power around the structure: ") + qs(power.message());
+                    return json::object();
+                }
+                json out = focusSummary(run, power.value());
+                out["structure"] = id;
+                out["as"] = name;
+                // The flow's streamlines start at the box's front side, downstream of the source.
+                out["datasets"] = window_.visualization().registerFocusing("metamaterial/" + name, run.result, lower.x());
+                out["provenance"] = "computed (a two-dimensional steady full-wave field of this run, with and without the structure; no measurement)";
+                focusRuns_[name] = out;
+                return out;
+            },
+            [job, problem] {
+                if (!problem->isEmpty())
+                    return *problem;
+                return job->result ? QString() : QStringLiteral("the focusing experiment produced no result");
+            });
+        return true;
+    }
+    if (what == "metamaterial.compare") {
+        auto compared = compareFocusing(p);
+        if (!compared) {
+            error = qs(compared.message());
+            return false;
+        }
+        const json out = compared.take();
+        needSignal_ = false;
+        startJobWait(before, [out] { return out; }, {});
+        return true;
+    }
+    error = QStringLiteral("unknown run '%1'").arg(qs(what));
+    return false;
+}
+
+// Two focusing experiments of this run set against each other (REQ-CHAT-20261128-049): the ratios of their measures, the
+// wave experiment's two configurations when both are current, and the whole of it written into the run folder.
+resonant::Result<json> DemoController::compareFocusing(const json& p)
+{
+    using R = resonant::Result<json>;
+    const std::string engineered = str(p, "engineered"), reference = str(p, "reference");
+    const auto e = focusRuns_.find(engineered), r = focusRuns_.find(reference);
+    if (e == focusRuns_.end() || r == focusRuns_.end())
+        return R::failure("the comparison needs two focusing experiments of this run ('" + engineered + "' and '" + reference + "')");
+    const auto ratio = [](const json& a, const json& b, const char* key) {
+        const double x = a.value(key, 0.0), y = b.value(key, 0.0);
+        return y > 0.0 ? x / y : 0.0;
+    };
+    json out = {{"engineered", engineered},
+                {"reference", reference},
+                {"gainRatio", ratio(e->second, r->second, "gain")},
+                {"concentrationRatio", ratio(e->second, r->second, "concentrationRatio")},
+                {"engineeredGain", e->second.value("gain", 0.0)},
+                {"referenceGain", r->second.value("gain", 0.0)},
+                {"engineeredReflectedShare", e->second.value("reflectedShare", 0.0)},
+                {"referenceReflectedShare", r->second.value("reflectedShare", 0.0)},
+                {"balanceResidual", std::max(e->second.value("balanceResidual", 0.0), r->second.value("balanceResidual", 0.0))},
+                {"threeDimensional", nullptr}};
+    // The wave experiment's configurations, in three dimensions, when both are current.
+    const WaveAnimationController& wave = window_.waveAnimation();
+    const int a = wave.slotOf("reference"), b = wave.slotOf("engineered");
+    if (a >= 0 && b >= 0) {
+        const WaveAnimationController::Slot& ref = wave.entries()[static_cast<size_t>(a)];
+        const WaveAnimationController::Slot& eng = wave.entries()[static_cast<size_t>(b)];
+        if (ref.result && eng.result && !ref.stale && !eng.stale && ref.metrics.valid && eng.metrics.valid) {
+            json three = fdtd::compareMetrics(ref.metrics, eng.metrics);
+            three["frequencyScale"] = eng.frequencyScale;
+            out["threeDimensional"] = three;
+        }
+    }
+    json runs = json::object();
+    for (const auto& [name, summary] : focusRuns_)
+        runs[name] = summary;
+    const json report = {{"format", "resonant.focusing-comparison"},
+                         {"version", 1},
+                         {"comparison", out},
+                         {"runs", runs},
+                         {"provenance", "computed in this run by the full-wave solver (two-dimensional steady fields; the three-dimensional wave "
+                                        "experiment where present); nothing measured"}};
+    const std::string file = str(p, "file", "focusing-comparison.json");
+    if (file.find('/') != std::string::npos || file.find('\\') != std::string::npos)
+        return R::failure("the comparison's file is a plain file name in the run folder");
+    const QString path = QDir(runDirectory_).absoluteFilePath(qs(file));
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return R::failure("the comparison could not be written to the run folder");
+    const QByteArray bytes = QByteArray::fromStdString(report.dump(2) + "\n");
+    f.write(bytes);
+    f.close();
+    RunExport x;
+    x.step = sequence_.steps[static_cast<size_t>(index_)].id;
+    x.file = file;
+    x.method = "Demo Studio metamaterial.compare (this run's focusing experiments)";
+    x.sha256 = sha256OfFile(path.toStdString());
+    x.bytes = static_cast<std::uint64_t>(bytes.size());
+    run_.exports.push_back(x);
+    out["file"] = file;
+    out["sha256"] = x.sha256;
+    out["provenance"] = "computed (ratios of this run's calculations; no measurement)";
+    return R(out);
 }
 
 bool DemoController::beginWorkflow(const json& p, QString& error)

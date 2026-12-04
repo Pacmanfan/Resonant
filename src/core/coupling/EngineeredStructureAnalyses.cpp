@@ -7,6 +7,7 @@
 #include "electromagnetics/Conventions.h"
 #include "electromagnetics/Retrieval.h"
 #include "functional/FunctionalStudy.h"
+#include "functional/Parameters.h"
 #include "optimization/Random.h"
 #include "functional/EffectiveMaterial.h"
 #include "coupling/AccountingAdapters.h"
@@ -534,11 +535,21 @@ Vec3 pointOf(const json& st, const char* key, const Vec3& fallback)
     return Vec3((*it)[0].get<double>(), (*it)[1].get<double>(), it->size() > 2 ? (*it)[2].get<double>() : 0.0);
 }
 
-R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, const Values& v, const ModelInfo& mi, JobContext* context)
+// The set-up of a focusing experiment from a functional structure's settings: the structure (an assembly as given, or a rod
+// lens designed here from the stated relations), its materials and the experiment's options. Shared by the analysis and by
+// runStructureFocusing, so the two always run the same experiment.
+struct FocusingSetup {
+    metastructure::Assembly assembly;
+    acoustics::StructureMaterials materials;
+    fdtd::FocusOptions options;
+    json design = nullptr;
+};
+
+Result<FocusingSetup> focusingSetup(const FunctionalStructure& s, const Project& p, const Values& v)
 {
     using namespace metastructure;
+    using SR = Result<FocusingSetup>;
     const json& st = s.analysis.settings;
-    // The structure: an assembly as given, or a rod lens designed here from the stated relations.
     json design = nullptr;
     FunctionalStructure described = s;
     if (st.contains("lens")) {
@@ -548,16 +559,16 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
         const std::string backgroundId = lens.value("background", std::string());
         const Material* bg = acoustics::findStructureMaterial(p.materials, backgroundId);
         if (!bg)
-            return R::failure("lens.background: the material '" + backgroundId + "' is not in the project's library");
+            return SR::failure("lens.background: the material '" + backgroundId + "' is not in the project's library");
         auto bgView = acoustics::acousticStructureMaterial(*bg, 0.0);
         if (!bgView)
-            return R::failure(bgView.message());
+            return SR::failure(bgView.message());
         const std::string kind = lens.value("kind", std::string("graded-index"));
         Result<acoustics::RodLensDesign> d = kind == "phase-gradient"
                                                  ? acoustics::designFlatRodLens(a, rows, columns, rmax, rmin, number(lens, "focalDistance", v, 0.0), bgView.value().soundSpeed)
                                                  : acoustics::designSechRodLens(a, rows, columns, rmax, rmin, bgView.value().soundSpeed);
         if (!d)
-            return R::failure("lens: " + d.message());
+            return SR::failure("lens: " + d.message());
         const std::string rod = lens.value("rodMaterial", std::string());
         Assembly built = d.value().assembly(backgroundId, rod, rod.empty());
         built.origin = pointOf(lens, "origin", Vec3::Zero());
@@ -566,13 +577,13 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
     }
     auto assembly = engineeredStructureOf(described, v);
     if (!assembly)
-        return R::failure(assembly.message());
+        return SR::failure(assembly.message());
     auto resolved = assembly.value().resolve();
     if (!resolved)
-        return R::failure(resolved.message());
+        return SR::failure(resolved.message());
     auto materials = engineeredStructureMaterials(described, p, resolved.value(), v);
     if (!materials)
-        return R::failure(materials.message());
+        return SR::failure(materials.message());
     fdtd::FocusOptions options;
     options.frequencyHz = number(st, "frequencyHz", v, 0.0);
     options.pointsPerWavelength = number(st, "pointsPerWavelength", v, 16.0);
@@ -587,21 +598,35 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
     options.background = backgroundOf(described, p, assembly.value(), materials.value(), v);
     for (auto [key, region] : {std::pair<const char*, acoustics::MeasureRegion*>{"target", &options.target}, {"reference", &options.reference}}) {
         if (!st.contains(key))
-            return R::failure(std::string("the analysis needs a '") + key + "' region (shape, centre, radius or halfSize)");
+            return SR::failure(std::string("the analysis needs a '") + key + "' region (shape, centre, radius or halfSize)");
         auto parsed = acoustics::MeasureRegion::fromJson(st[key]);
         if (!parsed)
-            return R::failure(std::string(key) + ": " + parsed.message());
+            return SR::failure(std::string(key) + ": " + parsed.message());
         *region = parsed.value();
         if (region->label.empty())
             region->label = key;
     }
+    return SR(FocusingSetup{assembly.take(), materials.take(), options, design});
+}
+
+R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, const Values& v, const ModelInfo& mi, JobContext* context)
+{
+    using namespace metastructure;
+    const json& st = s.analysis.settings;
+    auto setup = focusingSetup(s, p, v);
+    if (!setup)
+        return R::failure(setup.message());
+    const Assembly& assemblyValue = setup.value().assembly;
+    const acoustics::StructureMaterials& materialsValue = setup.value().materials;
+    const fdtd::FocusOptions& options = setup.value().options;
+    const json& design = setup.value().design;
     AnalysisOutcome out;
     out.solver = mi.id;
     out.assumptions = mi.assumptions;
     out.modelId = mi.id;
     out.modelName = mi.name;
     out.modelVersion = mi.version;
-    auto result = fdtd::focusingResponse(assembly.value(), materials.value(), options, context);
+    auto result = fdtd::focusingResponse(assemblyValue, materialsValue, options, context);
     if (!result)
         return R::failure(result.message());
     const fdtd::FocusResult& r = result.value();
@@ -624,7 +649,7 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
     x["focus.spotWidthX"] = m.spotWidthX;
     x["focus.spotWidthY"] = m.spotWidthY;
     x["focus.steadiness"] = r.steadiness;
-    x["structure.cells"] = static_cast<double>(assembly.value().cellCount());
+    x["structure.cells"] = static_cast<double>(assemblyValue.cellCount());
     x["structure.rigidCells"] = static_cast<double>(r.grid.rigidCells);
     x["reference.concentrationRatio"] = r.hasReference ? r.referenceMetrics.concentrationRatio : 0.0;
     // How concentrated the field is (section 5.6): the localization measures of its energy-density map.
@@ -652,7 +677,7 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
         (void)slowest;
         if (!f.empty() && f.back() > options.frequencyHz)
             sweepOptions.cellSize = 0.0;
-        auto sweep = fdtd::focusingSweep(assembly.value(), materials.value(), sweepOptions, f, context);
+        auto sweep = fdtd::focusingSweep(assemblyValue, materialsValue, sweepOptions, f, context);
         if (!sweep)
             return R::failure("frequency sweep: " + sweep.message());
         sweepJson = sweep.value().toJson();
@@ -689,6 +714,13 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
             out.curves.push_back(std::move(reference));
         out.curves.push_back(std::move(across));
     }
+    // A designed lens: its design index row by row (the material architecture the rods' radii realize).
+    if (design.is_object() && design.contains("rowHeights") && design.contains("indices")) {
+        Curve index = curve("designIndex", "Design index across the lens (long-wave, from the rods' filling)", "y", "m", "Index", "");
+        index.x = design["rowHeights"].get<std::vector<double>>();
+        index.y = design["indices"].get<std::vector<double>>();
+        out.curves.push_back(std::move(index));
+    }
     out.behaviour = "non-resonant";
     const bool maps = st.value("includeMaps", false);
     out.details = {{"fidelity", std::string(toString(Fidelity::TransientSpatial))},
@@ -698,11 +730,11 @@ R evaluateStructureFocusing(const FunctionalStructure& s, const Project& p, cons
                    {"localization", localizationJson},
                    {"design", design},
                    {"sweep", sweepJson},
-                   {"materials", materials.value().toJson()},
+                   {"materials", materialsValue.toJson()},
                    {"representations",
-                    {{"constituents", materials.value().toJson()["materials"]},
-                     {"unitCell", assembly.value().cell.toJson()},
-                     {"periodic", {{"periodicity", "finite"}, {"counts", assembly.value().counts}, {"gradings", assembly.value().gradings.size()}}},
+                    {{"constituents", materialsValue.toJson()["materials"]},
+                     {"unitCell", assemblyValue.cell.toJson()},
+                     {"periodic", {{"periodicity", "finite"}, {"counts", assemblyValue.counts}, {"gradings", assemblyValue.gradings.size()}}},
                      {"effective", design},
                      {"equivalent", nullptr}}}};
     out.discretization = {{"model", "staggered-grid FDTD, steady field at the operating frequency, with a reference run"}, {"nx", r.nx}, {"ny", r.ny},
@@ -1102,6 +1134,43 @@ Result<AcousticRetrieval> retrieveAcousticSlab(const std::vector<double>& freque
         out.points.push_back(a);
     }
     return out;
+}
+
+Result<StructureFocusingRun> runStructureFocusing(const FunctionalStructure& structure, const Project& project, const Values& overrides,
+                                                  JobContext* context)
+{
+    using RR = Result<StructureFocusingRun>;
+    if (structure.analysis.kind != kStructureFocusingAnalysis)
+        return RR::failure("the functional structure '" + structure.id + "' is not analysed by " + kStructureFocusingAnalysis);
+    try {
+        auto resolvedParameters = resolveParameters(structure, project);
+        if (!resolvedParameters)
+            return RR::failure(resolvedParameters.message());
+        Values values = valuesOf(resolvedParameters.value());
+        for (const auto& [id, value] : overrides) {
+            const Parameter* q = structure.parameter(id);
+            if (!q || q->kind != ParameterKind::Free)
+                return RR::failure("'" + id + "' is not a free parameter of the functional structure '" + structure.id + "'");
+            values[id] = value;
+        }
+        auto setup = focusingSetup(structure, project, values);
+        if (!setup)
+            return RR::failure(setup.message());
+        auto result = fdtd::focusingResponse(setup.value().assembly, setup.value().materials, setup.value().options, context);
+        if (!result)
+            return RR::failure(result.message());
+        StructureFocusingRun run;
+        run.result = std::make_shared<const fdtd::FocusResult>(result.take());
+        run.design = setup.value().design;
+        run.target = setup.value().options.target;
+        run.reference = setup.value().options.reference;
+        run.values = values;
+        if (auto resolved = setup.value().assembly.resolve())
+            run.structureBounds = {resolved.value().boundsMin(), resolved.value().boundsMax()};
+        return run;
+    } catch (const std::exception& error) {
+        return RR::failure(std::string("the focusing experiment's settings: ") + error.what());
+    }
 }
 
 Result<metastructure::Assembly> engineeredStructureOf(const FunctionalStructure& structure, const Values& parameters)
