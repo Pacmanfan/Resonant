@@ -12,6 +12,7 @@
 #include <cmath>
 #include <filesystem>
 #include <fstream>
+#include <limits>
 #include <memory>
 
 using namespace resonant;
@@ -579,4 +580,53 @@ TEST(DemoCamera, AShotGivesTheSameCameraEveryTimeItIsEvaluated)
         EXPECT_EQ(a.at(t).eye(), x.eye()) << "evaluating twice gives the same camera, " << t;
     }
     EXPECT_EQ(a.describe(), b.describe());
+}
+
+// A camera that is not a number (a NaN or an infinity in any of its numbers) is never played: a shot that
+// gives one is refused in every safety mode, `off` included, and a bookmark never keeps one
+// (REQ-CHAT-20261204-001).
+TEST(DemoCamera, AShotWhoseCameraIsNotANumberIsRefusedInEverySafetyMode)
+{
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_TRUE(start().finite());
+    for (int field = 0; field < 6; ++field) {
+        CameraState s = start();
+        if (field == 0)
+            s.target.z() = nan;
+        else if (field == 1)
+            s.distance = nan;
+        else if (field == 2)
+            s.yaw = std::numeric_limits<double>::infinity();
+        else if (field == 3)
+            s.pitch = -std::numeric_limits<double>::infinity();
+        else if (field == 4)
+            s.fov = nan;
+        else
+            s.nearClip = nan;
+        EXPECT_FALSE(s.finite()) << field;
+    }
+    CameraState broken = start();
+    broken.distance = nan;
+    for (const char* mode : {"correct", "check", "off"}) {
+        const CameraSafetyReport r = checkShot(plan({{"op", "orbit"}, {"degrees", 30.0}, {"seconds", 4.0}, {"safety", {{"mode", mode}}}}, broken));
+        EXPECT_FALSE(r.ok) << mode;
+        EXPECT_NE(joined(r.violations).find("the camera is not a number at 0 s"), std::string::npos) << mode << ": " << joined(r.violations);
+    }
+    // From a camera that is a number, the same orbit plays; it gives a number at every time.
+    const CameraShot orbit = plan({{"op", "orbit"}, {"degrees", 30.0}, {"seconds", 4.0}});
+    EXPECT_TRUE(checkShot(orbit).ok) << joined(checkShot(orbit).violations);
+    for (int k = 0; k <= 400; ++k)
+        EXPECT_TRUE(orbit.at(4.0 * k / 400.0).finite()) << k;
+    // A cut to a bookmark gives the camera a number again.
+    const CameraShot cut = plan({{"bookmark", "top"}, {"transition", "cut"}}, broken);
+    EXPECT_TRUE(checkShot(cut).ok) << joined(checkShot(cut).violations);
+    EXPECT_TRUE(cut.end().finite());
+    // A saved camera is a number.
+    CameraBookmark mine;
+    mine.id = "mine";
+    mine.state = broken;
+    EXPECT_FALSE(mine.validate().ok());
+    EXPECT_NE(mine.validate().message().find("not a number"), std::string::npos) << mine.validate().message();
+    mine.state = start();
+    EXPECT_TRUE(mine.validate().ok());
 }

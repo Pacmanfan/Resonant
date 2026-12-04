@@ -39,9 +39,14 @@ public:
     double timeScale() const { return timeScale_; }
     void setTimeScale(double scale) { timeScale_ = scale > 0.0 ? scale : 1.0; }
 
-    // The viewport's camera as a choreography state, and a state applied to it.
+    // The viewport's camera as a choreography state, and a state applied to it. A state that is not
+    // finite (a NaN or an infinity in any of its numbers) is refused: the camera stays as it was and
+    // apply() returns false (REQ-CHAT-20261204-001).
     static resonant::demo::CameraState stateOf(const resonant::render::Camera& camera);
-    static void apply(const resonant::demo::CameraState& state, resonant::render::Camera& camera);
+    static bool apply(const resonant::demo::CameraState& state, resonant::render::Camera& camera);
+    // How many of the current or last shot's cameras were refused because they were not finite (none
+    // when the shot passed checkShot: it samples the shot at least 60 times a second).
+    int refusedCameras() const { return refused_; }
 
 signals:
     void finished();
@@ -58,4 +63,5 @@ private:
     QTimer timer_;
     bool frameLocked_ = false;
     double timeScale_ = 1.0;
+    int refused_ = 0;
 };

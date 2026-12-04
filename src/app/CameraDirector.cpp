@@ -1,11 +1,13 @@
 #include "CameraDirector.h"
 
 #include "ViewportWidget.h"
+#include "foundation/Log.h"
 #include "render/Camera.h"
 
 #include <QtGlobal>
 
 #include <algorithm>
+#include <string>
 
 using resonant::demo::CameraShot;
 using resonant::demo::CameraState;
@@ -33,14 +35,17 @@ CameraState CameraDirector::stateOf(const resonant::render::Camera& camera)
     return s;
 }
 
-void CameraDirector::apply(const CameraState& state, resonant::render::Camera& camera)
+bool CameraDirector::apply(const CameraState& state, resonant::render::Camera& camera)
 {
+    if (!state.finite())
+        return false;  // a camera that is not a number is never applied: the viewport keeps its camera
     camera.target = state.target;
     camera.distance = state.distance;
     camera.yaw = state.yaw;
     camera.pitch = state.pitch;
     camera.verticalFov = state.fov;
     camera.nearClip = state.nearClip;
+    return true;
 }
 
 void CameraDirector::play(CameraShot shot)
@@ -48,6 +53,7 @@ void CameraDirector::play(CameraShot shot)
     stop();
     shot_ = std::move(shot);
     elapsed_ = 0.0;
+    refused_ = 0;
     show(0.0);
     if (!(shot_->seconds > 0.0)) {
         shot_.reset();
@@ -113,6 +119,12 @@ void CameraDirector::show(double t)
 {
     if (!shot_)
         return;
-    apply(shot_->at(t), viewport_.camera());
+    if (!apply(shot_->at(t), viewport_.camera())) {
+        // Not a number at this time (checkShot refuses such shots, so this is a shot that was not
+        // checked): the viewport keeps the last camera it was given.
+        if (refused_++ == 0)
+            resonant::logWarning("demo", "camera: the shot's camera is not a number at " + std::to_string(t) + " s; the viewport keeps its camera");
+        return;
+    }
     viewport_.update();  // only the camera changed: the scene's draw items stay
 }

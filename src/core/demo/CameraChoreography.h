@@ -39,6 +39,9 @@ struct CameraState {
     Vec3 right() const;
     Vec3 up() const;
     double nearPlane() const;
+    // Every number of it is finite. A camera with a NaN or an infinity is never played, applied or
+    // recorded (REQ-CHAT-20261204-001): checkShot refuses a shot that would give one.
+    bool finite() const;
     // The camera at `eye` looking at `target` through `fov` (radians); the pitch is kept within +-89
     // degrees. When the two points coincide, `fallback`'s direction and distance are kept.
     static CameraState looking(const Vec3& eye, const Vec3& target, double fov, const CameraState& fallback);

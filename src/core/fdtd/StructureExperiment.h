@@ -37,6 +37,9 @@ struct PlaneWaveOptions {
     double pointsPerWavelength = 16.0;   // at maxFrequencyHz in the slowest fluid; never lowered
     double cellSize = 0.0;               // m; 0: from pointsPerWavelength
     double duration = 0.0;               // s; 0: automatic (see PlaneWaveSpectrum::durationBasis)
+    double timeStepFraction = 0.9;       // the time step as a fraction of the scheme's stability limit, in (0, 1]: lowered for a
+                                         // time-step refinement study (at a fixed cell size the result converges to the
+                                         // semi-discrete solution; the cell size then sets what is left of the error)
     acoustics::StructureMaterial background;  // the fluid of the duct outside the structure
     int absorbingCells = 20;
     bool coupleResonators = true;        // attach the cells' lumped resonators (structureResonators)
@@ -79,9 +82,17 @@ struct PlaneWaveSpectrum {
     double crossModeCutoffHz = 0.0;                 // c / (2 H); 0 for a one-dimensional structure (no cross modes carried)
     bool mirrorWalls = false;                       // the duct stands for a structure repeated across y
     double residualEnergyFraction = 0.0;            // energy left in the grid at the end over its largest value
+    // Frequency resolution of the record: the largest change of R or T when the spectra are taken from the first three
+    // quarters of the record instead of all of it, and where. A structure that rings longer than the record has
+    // narrow features the spectra smooth; this change bounds that error from above (the shorter record is the worse),
+    // and a change above 0.01 is a warning, not a silent approximation.
+    double recordLengthChange = 0.0;
+    double recordLengthChangeHz = 0.0;
     // The grid and the run.
     int nx = 0, ny = 0;
     double dx = 0.0, dt = 0.0, duration = 0.0;
+    double timeStepFraction = 0.0;  // dt over the scheme's stability limit
+    int absorbingCells = 0;         // thickness of each absorbing end
     long steps = 0;
     int structureFirstCell = 0, structureLastCell = 0;  // along x
     int upstreamPlane = 0, downstreamPlane = 0, sourcePlane = 0;

@@ -143,7 +143,15 @@ Before a shot plays, it is sampled at least 60 times a second (and at least
   turn or zoom faster than the limit (pulling the eye through a solid to its
   far side is such a jump), or an implicit start cut refuses the shot.
 - `check` refuses the shot on any broken rule.
-- `off` checks nothing. It must be asked for.
+- `off` checks none of these rules. It must be asked for.
+
+In every mode, `off` included, a shot that gives a camera that is not a
+number (a NaN or an infinity in its target, distance, yaw, pitch, field of
+view or near plane) at any sample is refused: "the camera is not a number at
+t s". The director never applies such a camera either (the viewport keeps
+the one it had), nor do the presentation controllers' camera eases
+(`render::CameraPose`); a recording never writes one (that frame has no `camera`
+and the recording lists the error), and a bookmark cannot save one.
 
 The limits never pull the camera away from where the shot starts. A refused
 shot fails its step with the reasons. The step's result keeps the safety
