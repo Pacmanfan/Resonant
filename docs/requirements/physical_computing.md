@@ -1,11 +1,11 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..063`
+**Owner of:** `RES-PHC-001..068`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
 **Decisions:** ADR-000259, ADR-000294
-**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`
+**Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 ### RES-PHC-001 — Audit and reuse
@@ -799,3 +799,109 @@ programmed chain. An operation on a frequency-dependent state is refused with th
 transfer relationship is computed instead.
 *Verification:* `ComputingProgrammable.AnOperationOnAProgrammedDeviceReportsItsMaterialStateAndControls`,
 `ComputingProgrammable.AResistiveShuntIsResolvedAtEachFrequencyAndNeverInTime`.
+
+### RES-PHC-064 — Inverse design: a computational objective searched over physical variables
+
+The engineer states a computational objective - an operation of the design's task with its
+digital or analytical reference, a device and a base configuration - and the optimization
+framework (`optimization.md`, RES-OPT-001..026) searches for a configuration of that device that
+performs it, through the adapter `computing.inverse-design` (`coupling/ComputingInverseDesign`),
+registered with the other domain adapters and offered in the Optimization Studio by a template.
+Before any search the operation's feasibility on the device is assessed (RES-PHC-002: the backend
+executes the kind, the device encodes the operation's inputs and has its outputs): an operation the
+device cannot realize, a kind without an accuracy against a reference, or a backend other than the
+lumped networks is refused at binding, with the reason. The variables are physical only, each with
+its group and bounds: the shunt across each programmable cell's electrodes (open, short or a
+capacitance: electrode activation and the material-state distribution, which gives each cell its
+local constitutive response), each cell's shunt capacitance on the capacitor bank the device
+declares (its range and step), the strips' orientation (x or y), the resonators' geometry, masses,
+stiffnesses and damping, the couplings' strengths and dimensions, each physical coupling built or
+left out (topology; to the ground, a boundary condition), a Helmholtz mouth flanged or not (a
+boundary condition), and the input and output channels used. No binding names an output, a
+weight, a transfer function or a programmed parameter, and the adapter's configuration takes no
+output to assign: a problem that binds one is refused, and an evaluation given one is an invalid
+design.
+*Verification:* `ComputingInverseDesign.OnlyPhysicalVariablesAreOfferedAndTheOperationMustBeRealizableFirst`.
+
+### RES-PHC-065 — Every candidate is a physically realizable configuration
+
+A candidate is the base configuration with the point applied (one material-state setting per
+cell), in a design of the device alone, computed through the whole chain: validated against the
+catalog (kinds and ranges), checked against the project's field-programmable materials
+(RES-PHC-055: channel ranges and hard limits, the shunts the mechanism takes, revisions), resolved
+stage by stage into its network (RES-PHC-060, RES-PHC-061) and run by the operation library against
+the operation's reference (RES-PHC-017..020). A candidate whose input does not reach its output
+through built couplings, whose strips would work above half their first longitudinal resonance,
+whose shunt capacitance is negative (an active circuit) or which the material cannot take is an
+invalid design and is never scored. A control outside the material's validated range is counted
+(`material.outsideValidated`), and the constraint that the count be zero is required of every
+problem (RES-OPT-026). A resistive shunt is not offered: its frequency-dependent stiffness has no
+network for an operation (RES-PHC-063). A design is promoted as a configuration of the device (a
+new revision when one of that id exists), derived from the base configuration's key, with its
+material states and no programmed parameter; a changed orientation is a new revision of the
+device.
+*Verification:* `ComputingInverseDesign.TheTopologyBoundaryAndChannelsChosenAreTheOnlyOnesWhosePeakIsTheCentre`,
+`ComputingInverseDesign.APromotedDesignIsAConfigurationOfTheDeviceWhoseStiffnessComesFromItsMaterialState`,
+`ComputingInverseDesign.TheFiguresOfACandidateFollowTheirDefinitions` (a negative capacitance).
+
+### RES-PHC-066 — The objectives, each with its definition
+
+Every candidate reports, each with a definition stated in the adapter's capabilities:
+`accuracy.error` (output accuracy: the operation library's comparison with the operation's
+reference - for a filter the relative RMS difference of the normalized magnitude from the
+second-order band-pass, for a combination or a cancellation max |y - r| / max |r|, for a phase
+shift |arg H - phase| / pi), `filter.centerErrorHz` and `filter.bandwidthErrorHz` (filters),
+`response.gain` (|H| at the operating frequency), `bandwidth.hz` (frequency bandwidth: the width of
+the half-power band around the largest response in f/4 to 4f), `snr.db` (20 log10 of the output's
+RMS for a stated input amplitude over the sensor's noise, white noise and quantization in
+quadrature), `size.mass` or `size.volume` (physical size: a mechanical network's moving mass with
+the strips', or the cavities' volume, as the benchmark's size, RES-PHC-030), `control.energy` and
+`control.switchedCells` (electrical control energy: the stated switch energy per cell switched from
+the base state), `switching.time` (the shunts switch at once, then the network settles,
+ln(1 / tol) / sigma_min), `robustness.sensitivity` (the largest normalized sensitivity of the
+operation's headline to a +1 % change of a network parameter), `repeatability.spread` (the
+headline's relative deviation from the controls' stated setting repeatability, to first order),
+`manufacturing.components`, `.connectedCells`, `.distinctParts` and `.complexity` (manufacturing
+complexity, counts), `readout.channels` (readout complexity: the output channels read) and
+`material.outsideValidated`. Any of them is an objective or a constraint; several objectives are
+compared by the framework's Pareto methods (RES-OPT-005).
+*Verification:* `ComputingInverseDesign.TheFiguresOfACandidateFollowTheirDefinitions` (each against its
+closed form for one tuned resonator), `ComputingInverseDesign.TheShuntCapacitanceFoundCentresTheFilterAsTheStripsClosedFormSays`,
+`ComputingInverseDesign.TheNeckLengthFoundTunesTheHelmholtzResonatorAsItsClosedFormSays`,
+`ComputingInverseDesign.AccuracyAgainstControlEnergyIsAParetoFrontOfTheStatesTheCellsCanTake`.
+
+### RES-PHC-067 — Uncertainty-aware optimization and robustness testing
+
+Robust optimization (RES-OPT-016) applies to inverse design: an uncertain parameter is any binding
+the adapter offers (a mass, a spring, a neck or a capacitor with its tolerance), with its stated
+distribution and source; designs are compared on common samples by the mean, the mean plus k
+standard deviations or the worst case. A single design is tested for robustness by
+`assessRobustness`: the nominal optimum and the robust optimum each scored both ways.
+*Verification:* `ComputingInverseDesign.TheWorstCaseDesignUnderAMassToleranceIsTheClosedFormsAndNotTheNominalOne`
+(the worst case of |f(k, m_s) - f_t| over the engine's own mass samples is least where the lightest
+and the heaviest sample miss the centre equally: solved independently by bisection).
+
+### RES-PHC-068 — What inverse design does not do
+
+Stated in the adapter's limitations and in `docs/computing/INVERSE_DESIGN.md`:
+- electrode voltage is not a variable: no implemented mechanism gives a stiffness from a voltage
+  (induced strain changes strain and prestress), so no programmable element is made of a
+  voltage-driven region and a configuration of a computing device commands none; electrode
+  activation is a cell's shunt connected or open;
+- orientation is the strips' axis (x or y); the implemented mechanisms are transversely isotropic
+  in plane (d31 = d32), so it changes the strips' length and width only; no continuous orientation
+  field of an anisotropic material is modelled;
+- local constitutive properties change only through the cells' material states (computed through
+  the mechanism, never assigned); choosing a region's material is not a variable;
+- a resistive shunt (material damping) is not offered (RES-PHC-063); damping is varied through the
+  network's dampers;
+- the lumped mechanical network has no geometry: its size is its moving mass;
+- the electrical control energy of a passive shunt is the stated switch energy (the switch is not
+  modelled); repeatability propagates a stated setting repeatability to first order;
+- manufacturing and readout complexity are counts with no cost model;
+- only the lumped backends (mechanical and Helmholtz networks) are offered, and only operation kinds
+  with an accuracy against a reference (filters, combinations, cancellation, linear transforms,
+  phase shifts, convolution);
+- an inverse-designed configuration is a prediction of the model, not a validated device.
+*Verification:* `ComputingInverseDesign.OnlyPhysicalVariablesAreOfferedAndTheOperationMustBeRealizableFirst`
+(no voltage, no resistive shunt, no programmed parameter).

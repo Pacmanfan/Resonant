@@ -5,7 +5,9 @@
 #include "FdtdController.h"
 #include "MainWindow.h"
 #include "ViewportWidget.h"
+#include "WaveAnimationController.h"
 
+#include "coupling/EngineeredStructureVisualization.h"
 #include "coupling/VisualizationAdapters.h"
 #include "render/LayerStackRenderer.h"
 #include "visualization/Presets.h"
@@ -128,6 +130,51 @@ std::vector<std::string> VisualizationWorkspace::importResults(MainWindow& windo
         const auto r = window.electromagnetics().results().back();
         add("electromagnetics/E", resonant::coupling::emFieldDataset(r, 'E'));
         add("electromagnetics/H", resonant::coupling::emFieldDataset(r, 'H'));
+    }
+    // The wave experiment's configurations (RES-META-033): each current result's peak pressure, exposure, snapshots and
+    // materials in three dimensions, for volumes and isosurfaces. A stale result is not shown as current.
+    for (const WaveAnimationController::Slot& slot : window.waveAnimation().entries())
+        if (slot.result && !slot.stale) {
+            const std::string base = "wave/" + slot.configuration.id;
+            add(base + "/peak", resonant::coupling::fdtdStatisticDataset(slot.result, "peak"));
+            add(base + "/exposure", resonant::coupling::fdtdStatisticDataset(slot.result, "exposure"));
+            add(base + "/snapshots", resonant::coupling::fdtdSnapshotDataset(slot.result));
+            add(base + "/material", resonant::coupling::fdtdMaterialDataset(slot.result));
+        }
+    push();
+    return ids;
+}
+
+std::vector<std::string> VisualizationWorkspace::registerFocusing(const std::string& prefix, std::shared_ptr<const resonant::fdtd::FocusResult> r,
+                                                                   double flowFromX)
+{
+    namespace c = resonant::coupling;
+    std::vector<std::string> ids;
+    const auto add = [&](const std::string& id, Result<vis::FieldDataset> d) {
+        if (!d)
+            return;
+        registry_.add(prefix + "/" + id, std::shared_ptr<const vis::FieldDataset>(std::make_shared<const vis::FieldDataset>(d.take())));
+        ids.push_back(prefix + "/" + id);
+    };
+    add("pressure", c::focusPressureDataset(r));
+    add("energy", c::focusEnergyDataset(r));
+    add("intensity", c::focusIntensityDataset(r));
+    add("flow", c::focusFlowDataset(r, flowFromX));
+    add("material", c::focusMaterialDataset(r));
+    add("propagation", c::focusPropagationDataset(r));
+    if (r && r->hasReference) {
+        add("gain", c::focusGainDataset(r));
+        add("without/pressure", c::focusPressureDataset(r, true));
+        add("without/energy", c::focusEnergyDataset(r, true));
+        add("without/intensity", c::focusIntensityDataset(r, true));
+    }
+    // Tracers on every sixteenth cell (20 mm apart on 1.25 mm cells): the engine draws each with a radius of a
+    // hundredth of the population's extent, so a denser lattice would hide the field beneath it.
+    c::TracerOptions tracerOptions;
+    tracerOptions.stride = 16;
+    if (auto tracers = c::focusDisplacementTracers(r, tracerOptions)) {
+        registry_.add(prefix + "/tracers", std::shared_ptr<const vis::ParticleDataset>(std::make_shared<const vis::ParticleDataset>(tracers.take())));
+        ids.push_back(prefix + "/tracers");
     }
     push();
     return ids;

@@ -264,6 +264,28 @@
    ],
    "screenshots": [],
    "steps": 33
+  },
+  {
+   "id": "demo-j-energy-focusing-metamaterial",
+   "name": "J. The Energy-Focusing Metamaterial",
+   "status": "available",
+   "project": "examples/metamaterials/f-energy-focusing-lens.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the rods of the graded lens, seen along their length, thickest on the axis",
+    "the axis cell's band structure: the operating frequency below the first gap along the propagation direction",
+    "the design index across the lens and the solver's material map",
+    "a burst crossing the slab in three dimensions, its wavefronts curving and converging into a focal line behind it",
+    "the steady field in the plane: wavefronts, the interference in front of the slab, energy-flow streamlines converging, fluid tracers",
+    "the uniform slab's energy density against the graded lens's, and both three-dimensional runs side by side",
+    "the three-dimensional wavefronts as surfaces of equal pressure; the exposure of both three-dimensional runs side by side; the gain over the empty run in the plane",
+    "the power around the lens balanced, a small part sent back and power drawn in from the sides",
+    "the gain against frequency, largest inside the swept band",
+    "the comparison and the three-dimensional report in the run folder"
+   ],
+   "screenshots": [],
+   "steps": 79
   }
  ]
 }

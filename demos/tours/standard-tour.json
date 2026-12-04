@@ -56,6 +56,11 @@
    "demo": "demo-o-energy-harvester",
    "optional": true,
    "narration": "Then: the resonant energy harvester, from sound to electrical power."
+  },
+  {
+   "demo": "demo-j-energy-focusing-metamaterial",
+   "optional": true,
+   "narration": "Then: an energy-focusing metamaterial, a flat slab of rods that gathers sound by its inner structure."
   }
  ]
 }

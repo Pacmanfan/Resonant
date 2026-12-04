@@ -73,7 +73,9 @@ TEST_F(OptimizationUiTest, TheStudioIsADockWithAMenuAndOffersTemplatesOfEveryDom
     std::set<std::string> domains;
     for (const ProblemTemplate* t : optimization().templates())
         domains.insert(t->adapterId);
-    EXPECT_EQ(domains.size(), 4u);  // acoustic, mechanical, electromagnetic and the energy harvester (REQ-CHAT-20261128-118)
+    // acoustic, mechanical, electromagnetic, the energy harvester (REQ-CHAT-20261128-118) and the inverse design of
+    // physical computation (REQ-CHAT-20261128-167)
+    EXPECT_EQ(domains.size(), 5u);
     // A template that needs something the project lacks says so.
     EXPECT_FALSE(panel().addFromTemplate("acoustic.array-phase-focus"));
     EXPECT_FALSE(panel().statusText().isEmpty());

@@ -26,6 +26,7 @@
 #include <QTimer>
 
 #include <chrono>
+#include <map>
 #include <optional>
 
 class MainWindow;
@@ -236,6 +237,10 @@ private:
     resonant::Status doShow(const nlohmann::json& p);
     resonant::Result<nlohmann::json> runHarvester(const std::string& what, const nlohmann::json& p);
     resonant::Result<nlohmann::json> runLaboratory(const std::string& what, const nlohmann::json& p);  // Demo L (REQ-CHAT-20261128-051)
+    // The engineered structures' steps (REQ-CHAT-20261128-049, Demo J): the Functional Structures panel's analysis and
+    // sweep, a focusing experiment whose datasets go into the visualization workspace, and the comparison of those runs.
+    bool beginStructureStep(const std::string& what, const nlohmann::json& p, QString& error);
+    resonant::Result<nlohmann::json> compareFocusing(const nlohmann::json& p);
     resonant::Status doCapture(const nlohmann::json& p, const resonant::demo::DemoStep& step, nlohmann::json& result);
     resonant::Status doProjectAction(const nlohmann::json& p, nlohmann::json& result);
     resonant::Status doPromote(const nlohmann::json& p, nlohmann::json& result);
@@ -296,6 +301,7 @@ private:
     bool budgetExpired_ = false;
     bool presenterByRun_ = false;  // presenter mode was switched on by a `presenter` step of this run
     QStringList continuedAfter_;   // steps that failed and were allowed to let the run go on
+    std::map<std::string, nlohmann::json> focusRuns_;  // this run's focusing experiments by name (metamaterial.focus)
     void evaluateVerification(QString& status, QString& message);
     void preserveFailure(const QString& message);
     void restoreSafeState();

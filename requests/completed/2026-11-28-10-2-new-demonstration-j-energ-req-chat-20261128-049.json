@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261128-049",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:01-05:00",
+  "created_utc": "2026-11-28T16:36:01+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "## 10.2 New demonstration J \u2014 Energy-Focusing Metamaterial\n\nScientific objective:\n\nDemonstrate geometry-driven wave interaction and energy redistribution.\n\nSequence:\n\n1. Show the structure.\n2. Reveal its internal geometry.\n3. Display the material architecture.\n4. Introduce an incoming wave.\n5. Show propagation through the structure.\n6. Reveal focusing and interference.\n7. Compare against a reference geometry.\n8. Display energy distribution.\n9. Explore parameter changes.\n10. Present optimization or comparison results where supported.\n\nUse:\n\n- Volumetric fields.\n- Isosurfaces.\n- Wavefronts.\n- Particle tracers where appropriate.\n- Streamlines where the underlying vector field supports them.\n- Cross-sections.\n- Density maps.\n- Energy-density visualizations.\n\nDo not describe ordinary geometric focusing as metamaterial behavior unless the structure and physics actually justify that classification.",
+  "file": "requests/inbox/2026-11-28-10-2-new-demonstration-j-energ-req-chat-20261128-049.md",
+  "attachments": [],
+  "context": "Step 17 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Demonstration J - Energy-Focusing Metamaterial. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "60f3e908f2afbedb2126fa904335db6b47e805f3d0eaa757256cc4f9154fa441",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: objective",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Scientific objective:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce an incoming wave."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Present optimization or comparison results where supported."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 1
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 1
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 2
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 5,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000197"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T01:58:01.940976+00:00",
+    "by": "agent-dev-20261203192643-8f08a3",
+    "gates": [
+      {
+        "work": "WORK-000197",
+        "at": "2026-12-04T01:57:57.329163+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "7e3313ca63027782c8a25d7e418b2ac562957ca84bc67addc66fc6b12e6b932c",
+        "test_runs": [
+          "20261203T203949-1786520"
+        ]
+      }
+    ]
+  }
+}

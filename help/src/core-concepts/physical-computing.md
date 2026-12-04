@@ -5,7 +5,7 @@ category: Core Concepts
 order: 41
 status: available
 summary: Physical structures that process information - resonator networks that filter and separate bands, sources whose waves combine and cancel, a bistable element that thresholds and remembers - designed, run on the application's solvers, read through modelled sensors and compared with a digital reference.
-keywords: [physical computing, wave computing, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, threshold, memory, chaos, Lyapunov]
+keywords: [physical computing, wave computing, inverse design, interference, superposition, resonator network, filter, band separation, encoding, decoding, readout, calibration, digital reference, benchmark, threshold, memory, chaos, Lyapunov]
 related: [concepts.adaptive-systems, concepts.sensors, concepts.sources]
 ---
 
@@ -76,8 +76,25 @@ acquisition when no hardware is attached (labelled synthetic), the network as th
 `computing.network-transfer`, calibration and validation on held-out data, and a workflow report
 that labels every dataset and result.
 
+## Inverse design
+
+To find a configuration that performs an operation, open the **Optimization Studio** and start
+from the template *Physical computing: material states for an operation*. The optimizer changes
+only what can be built or commanded - each programmable cell's shunt and its capacitance on the
+device's capacitor bank, the strips' orientation, resonator and coupling parameters, couplings and
+boundary springs built or left out, a mouth flanged or not, the channels used - and every candidate
+is computed from its material state through the network to the operation and its reference. It
+never sets an output or a transfer function. The figures to optimize include the error against the
+reference, the bandwidth, the signal-to-noise ratio, the size, the switching time, the robustness,
+the repeatability and the manufacturing and readout complexity; several at once give a Pareto
+front, and stated tolerances give a robust design. The operation's feasibility on the device is
+checked first.
+
 ## What to keep in mind
 
+- An inverse-designed configuration is a prediction of the model, not a tested device; a voltage
+  is not one of its variables, because no implemented mechanism programs a network element by a
+  voltage.
 - A combination gets the weights the physics gives, not the ones it asks for: the result shows both.
 - A resonance makes the response larger, never the energy: every run reports its energy balance.
 - A correlation of physical outputs is digital analysis of physical measurements, not a physical

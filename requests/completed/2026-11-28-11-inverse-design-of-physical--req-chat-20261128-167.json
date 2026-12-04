@@ -1,0 +1,169 @@
+{
+  "request_id": "REQ-CHAT-20261128-167",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:24-05:00",
+  "created_utc": "2026-11-28T17:44:24+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 11. Inverse Design of Physical Computation\n\nIntegrate the existing optimization and inverse-design infrastructure.\n\nAllow the engineer to specify a computational objective and search for a physical configuration that performs it.\n\nOptimization variables may include:\n\n- Electrode voltage.\n- Electrode activation.\n- Material-state distribution.\n- Local constitutive properties.\n- Orientation fields.\n- Resonator geometry.\n- Coupling strength.\n- Damping.\n- Boundary conditions.\n- Input and output locations.\n- Physical topology.\n\nRespect all actual material and structural constraints.\n\nSupport multiobjective optimization for:\n\n- Output accuracy.\n- Frequency bandwidth.\n- Signal-to-noise ratio.\n- Physical size.\n- Electrical control energy.\n- Switching time.\n- Robustness.\n- Manufacturing complexity.\n- Readout complexity.\n- Repeatability.\n\nThe optimizer must not directly assign desired outputs or transfer functions.\n\nIt must solve for physically realizable configurations.\n\nSupport uncertainty-aware optimization and robustness testing.",
+  "file": "requests/inbox/2026-11-28-11-inverse-design-of-physical--req-chat-20261128-167.md",
+  "attachments": [],
+  "context": "Stage 5 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): Physical network designer and inverse design of physical computation. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "995643806de61b1a16c6119b979303e2ed259132dec0e86c7ba8600bc7342968",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "PERFORMANCE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests PERFORMANCE: performance/resource problem in the request statement: optimization)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PERFORMANCE",
+        "where": "head",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the existing optimization and inverse-design infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integrate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integrate the existing optimization and inverse-design infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the engineer to specify a computational objective and search for a physical configuration that performs it."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow the engineer to specify a computational objective and search for a physical configuration that performs it."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Optimization variables may include:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiobjective optimization for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support multiobjective optimization for:"
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support uncertainty-aware optimization and robustness testing."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support uncertainty-aware optimization and robustness testing."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 1,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 10,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000199"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T01:57:29.997519+00:00",
+    "by": "agent-dev-20261203201212-fcd3ee",
+    "gates": [
+      {
+        "work": "WORK-000199",
+        "at": "2026-12-04T01:57:26.569231+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "fd1abb99ef7e42de2356ee4566d60d554e193f35b12f589be54bc4fdaa9da58b",
+        "test_runs": [
+          "20261203T204351-1814574"
+        ]
+      }
+    ]
+  }
+}

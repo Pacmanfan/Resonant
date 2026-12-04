@@ -9,7 +9,8 @@
 // It knows the application's results only through the adapters (coupling/VisualizationAdapters):
 // importResults() registers the datasets of the results the application holds - the displayed
 // acoustic field, the full-wave run's snapshots, statistics, harmonic field and materials, the
-// electromagnetic fields - wrapping their memory.
+// electromagnetic fields, each wave experiment configuration's three-dimensional statistics,
+// snapshots and materials - wrapping their memory.
 
 #include "foundation/Result.h"
 #include "render/CameraPath.h"
@@ -35,6 +36,9 @@ class ViewportWidget;
 namespace resonant::render {
 class LayerStackRenderer;
 }
+namespace resonant::fdtd {
+struct FocusResult;
+}
 
 class VisualizationWorkspace : public QObject {
     Q_OBJECT
@@ -53,6 +57,11 @@ public:
     // The datasets of the application's current results, registered under stable ids
     // ("acoustics/pressure", "full-wave/snapshots", ...); returns the ids registered.
     std::vector<std::string> importResults(MainWindow& window);
+    // The datasets of a two-dimensional focusing experiment (RES-META-033) under "<prefix>/": pressure, energy,
+    // intensity, material, propagation, gain and tracers, the run without the structure's pressure, energy and
+    // intensity ("<prefix>/without/..."), and the intensity downstream of flowFromX ("<prefix>/flow", for streamlines),
+    // wrapping the result's memory where it can; returns the ids registered.
+    std::vector<std::string> registerFocusing(const std::string& prefix, std::shared_ptr<const resonant::fdtd::FocusResult> result, double flowFromX);
 
     resonant::Result<std::string> addLayer(resonant::visualization::Layer layer);
     resonant::Status updateLayer(const resonant::visualization::Layer& layer);

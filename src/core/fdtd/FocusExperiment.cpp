@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <complex>
 
 namespace resonant::fdtd {
 
@@ -355,6 +356,71 @@ Result<FocusSweep> focusingSweep(const metastructure::Assembly& structure, const
         sweep.rangeAvailable = true;
     }
     return sweep;
+}
+
+nlohmann::json PowerBox::Flow::toJson() const
+{
+    return {{"frontInW", front},   {"rearOutW", rear},         {"lowerSideOutW", lowerSide}, {"upperSideOutW", upperSide},
+            {"outW", out()},       {"residualW", residual()}, {"relativeResidual", relativeResidual()}};
+}
+
+nlohmann::json PowerBox::toJson() const
+{
+    nlohmann::json j = {{"lowerM", {lower.x(), lower.y()}}, {"upperM", {upper.x(), upper.y()}}, {"frequencyHz", frequencyHz},
+                        {"unit", "W per metre of depth (time-averaged)"},
+                        {"intensity", "Im(p_a conj(p_b)) / (2 omega rho dx) across cell faces, conserved by the steady discrete field"},
+                        {"withStructure", with.toJson()}};
+    if (hasWithout)
+        j["withoutStructure"] = without.toJson();
+    return j;
+}
+
+Result<PowerBox> powerBox(const FocusResult& r, const Vec3& lower, const Vec3& upper)
+{
+    using R = Result<PowerBox>;
+    const size_t cells = static_cast<size_t>(r.nx) * static_cast<size_t>(r.ny);
+    if (r.nx < 3 || r.ny < 3 || !(r.dx > 0.0) || !(r.frequencyHz > 0.0) || r.field.size() != cells || r.fluids.density.size() != cells)
+        return R::failure("the focusing experiment holds no steady field on its grid");
+    // Snap the sides to cell faces: face index f lies at origin + f dx, between cells f - 1 and f.
+    const auto face = [&](double at, double origin) { return static_cast<int>(std::lround((at - origin) / r.dx)); };
+    const int i0 = face(lower.x(), r.origin.x()), i1 = face(upper.x(), r.origin.x());
+    const int j0 = face(lower.y(), r.origin.y()), j1 = face(upper.y(), r.origin.y());
+    if (!(i0 >= 1 && i1 <= r.nx - 1 && j0 >= 1 && j1 <= r.ny - 1 && i1 - i0 >= 2 && j1 - j0 >= 2))
+        return R::failure("the rectangle must lie inside the computed region, at least two cells from its edges, and span two cells or more");
+    const double omega = 2.0 * std::acos(-1.0) * r.frequencyHz;
+    const auto at = [&](int i, int j) { return static_cast<size_t>(i) + static_cast<size_t>(r.nx) * static_cast<size_t>(j); };
+    const auto evaluate = [&](const std::vector<std::complex<double>>& p, const acoustics::CellFluids& fluids, PowerBox::Flow& flow) -> Status {
+        // Power across the face between cells a and b, from a to b, per metre of depth (the face is dx long).
+        const auto across = [&](size_t a, size_t b, double& sum) -> bool {
+            const double ra = fluids.density[a], rb = fluids.density[b];
+            if (!(ra > 0.0 && rb > 0.0))
+                return false;
+            sum += std::imag(p[a] * std::conj(p[b])) / (2.0 * omega * 0.5 * (ra + rb));
+            return true;
+        };
+        for (int j = j0; j < j1; ++j)
+            if (!across(at(i0 - 1, j), at(i0, j), flow.front) || !across(at(i1 - 1, j), at(i1, j), flow.rear))
+                return Status::failure("a side of the rectangle crosses a cell that is not fluid");
+        for (int i = i0; i < i1; ++i) {
+            double down = 0.0;
+            if (!across(at(i, j0 - 1), at(i, j0), down) || !across(at(i, j1 - 1), at(i, j1), flow.upperSide))
+                return Status::failure("a side of the rectangle crosses a cell that is not fluid");
+            flow.lowerSide -= down;  // out through the lower side is flow along -y
+        }
+        return Status::success();
+    };
+    PowerBox box;
+    box.lower = Vec3(r.origin.x() + i0 * r.dx, r.origin.y() + j0 * r.dx, 0.0);
+    box.upper = Vec3(r.origin.x() + i1 * r.dx, r.origin.y() + j1 * r.dx, 0.0);
+    box.frequencyHz = r.frequencyHz;
+    if (Status s = evaluate(r.field, r.fluids, box.with); !s)
+        return R::failure(s.message());
+    if (r.hasReference && r.referenceField.size() == cells && r.referenceFluids.density.size() == cells) {
+        if (Status s = evaluate(r.referenceField, r.referenceFluids, box.without); !s)
+            return R::failure("the run without the structure: " + s.message());
+        box.hasWithout = true;
+    }
+    return box;
 }
 
 }  // namespace resonant::fdtd

@@ -97,6 +97,7 @@ development-control system, not the application.
 | [ADR-000277](docs/decisions/ADR-000277-cmake-verified-periodically-on-master.md) | CMake verified periodically on master, not in each ticket's t2; batching small tickets (process change) | ACCEPTED |
 | [ADR-000294](docs/decisions/ADR-000294-programmable-physical-computing.md) | Programmable physical computing (Prompt 37): material states of field-programmable materials program a computing network's elements, by reference at the materials' revisions; calibration makes revisions; the full wave carries a programmed element as a lumped boundary | Prompt 37 |
 | [ADR-000285](docs/decisions/ADR-000285-repository-content-tests-run-on-every-run.md) | The scripts tests that read repository content run in `audits/repository` on every run, never CACHED (process change) | ACCEPTED |
+| [ADR-000298](docs/decisions/ADR-000298-demo-j-energy-focusing-metamaterial.md) | Demonstration J on a resolved graded rod lens and a uniform slab of the same rods, in two and three dimensions, through the existing experiments; the focusing experiment's whole result for the visualization workspace; the energy distribution from the conserved discrete intensity; the wave experiment's 3D results importable for volumes (isosurfaces of its snapshots) (REQ-CHAT-20261128-049) |
 
 ## Deviations from requests
 

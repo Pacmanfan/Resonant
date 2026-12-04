@@ -160,6 +160,48 @@ Result<FieldDataset> focusIntensityDataset(std::shared_ptr<const fdtd::FocusResu
     return checked(std::move(d));
 }
 
+Result<FieldDataset> focusFlowDataset(std::shared_ptr<const fdtd::FocusResult> r, double fromX, bool reference)
+{
+    if (Status s = usable(r, reference); !s.ok())
+        return Result<FieldDataset>::failure(s.message());
+    const int first = std::max(0, static_cast<int>(std::ceil((fromX - r->origin.x()) / r->dx - 0.5 - 1e-9)));
+    const int columns = r->nx - first;
+    if (columns < 2)
+        return Result<FieldDataset>::failure("the flow's part of the region holds fewer than two columns of cells");
+    auto map = acoustics::intensityMap(r->nx, r->ny, r->dx, r->origin, reference ? r->referenceField : r->field,
+                                       reference ? r->referenceFluids : r->fluids, r->frequencyHz);
+    if (!map)
+        return Result<FieldDataset>::failure(map.message());
+    std::vector<double> x, y;
+    x.reserve(static_cast<size_t>(columns) * static_cast<size_t>(r->ny));
+    y.reserve(x.capacity());
+    for (int j = 0; j < r->ny; ++j)
+        for (int i = first; i < r->nx; ++i) {
+            const size_t c = static_cast<size_t>(i) + static_cast<size_t>(r->nx) * static_cast<size_t>(j);
+            x.push_back(map.value().x[c]);
+            y.push_back(map.value().y[c]);
+        }
+    vis::StructuredGrid g = gridOf(*r);
+    g.origin += Vec3(first * r->dx, 0.0, 0.0);
+    g.axisU = Vec3((columns - 1) * r->dx, 0.0, 0.0);
+    g.nu = columns;
+    FieldDataset d;
+    d.id = std::string("focus/") + (reference ? "reference/" : "") + "flow";
+    d.name = std::string("Time-averaged intensity downstream of x = ") + number(fromX) + " m" + (reference ? ", without the structure" : "");
+    d.geometry = std::make_shared<const vis::Geometry>(vis::Geometry::ofGrid(g));
+    d.layout = vis::ComponentLayout::vector();
+    common(d.metadata, *r, reference);
+    d.metadata.quantity = {"acoustic_intensity", "time-averaged acoustic intensity", "W/m^2"};
+    d.metadata.time.kind = vis::TimeKind::Static;
+    d.metadata.resolution = std::to_string(columns) + " x " + std::to_string(r->ny) + " samples, every cell of the region downstream of x = " +
+                            number(fromX) + " m";
+    d.metadata.derivation = {"I = Re(p conj(v)) / 2 with v = -grad p / (j w rho), central differences between fluid cells; zero in cells that "
+                             "are not fluid; only the cells downstream of the given x (the source lies upstream)"};
+    const size_t samples = x.size();
+    d.frames.push_back({0.0, {ValueView::own(std::move(x)), ValueView::own(std::move(y)), ValueView::own(std::vector<double>(samples, 0.0))}});
+    return checked(std::move(d));
+}
+
 Result<FieldDataset> focusMaterialDataset(std::shared_ptr<const fdtd::FocusResult> r)
 {
     if (Status s = usable(r, false); !s.ok())
