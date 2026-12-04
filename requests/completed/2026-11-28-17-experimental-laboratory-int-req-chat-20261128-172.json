@@ -1,0 +1,241 @@
+{
+  "request_id": "REQ-CHAT-20261128-172",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:24-05:00",
+  "created_utc": "2026-11-28T17:44:24+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 17. Experimental Laboratory Integration\n\nExtend the Experimental Laboratory to support physical computing experiments.\n\nSupport:\n\n- Physical network identification.\n- Excitation definition.\n- Sensor configuration.\n- Calibration.\n- Measurement acquisition.\n- Transfer-function estimation.\n- Input/output comparison.\n- Repeatability assessment.\n- Uncertainty estimation.\n- Model calibration.\n- Independent validation.\n\nAllow imported measurement data where physical acquisition hardware is unavailable.\n\nPreserve original data.\n\nCalibration must create new material or network revisions rather than silently modifying original models.\n\nIndependent validation must use measurements not consumed during model fitting.\n\nClearly distinguish:\n\n- Synthetic data.\n- Simulated data.\n- Imported experimental data.\n- Live experimental data.\n- Calibrated model results.\n- Independently validated results.\n\n# 19. Demo Studio Integration\n\nCreate:\n\n**Demo T \u2014 The Programmable Physical Computer**\n\nThe demonstration should show:\n\n1. A computational task.\n2. A physical acoustic network.\n3. Input information.\n4. Wave excitation.\n5. Material-state programming.\n6. Wave propagation and interaction.\n7. Physical computation.\n8. Output measurement.\n9. Decoding.\n10. Digital reference comparison.\n11. A change in physical configuration.\n12. A different resulting operation.\n13. Accuracy, uncertainty, and energy analysis.\n\nUse existing Demo Studio and cinematic presentation infrastructure.\n\nUse synchronized visualizations to show the connection between control input, material state, wave behavior, and computational result.\n\nClearly label numerical simulations and experimental measurements.\n\nDo not imply that PAPN-1 is manufactured hardware unless actual hardware has been constructed and measured.\n\nThe demo must run unattended and produce a complete artifact manifest.\n\n# 22. Testing Requirements\n\nAdd comprehensive tests.\n\n### Architecture\n- Physical computing system creation.\n- Task specification.\n- Configuration serialization.\n- Provenance.\n- Reproducibility.\n- Version compatibility.\n\n### Encoding\n- Amplitude encoding and decoding.\n- Phase encoding and decoding.\n- Frequency encoding and decoding.\n- Temporal encoding and decoding.\n- Material-state encoding.\n- Invalid encoding rejection.\n- Noise tolerance.\n\n### Physical operations\n- Interference.\n- Complex superposition.\n- Resonant filtering.\n- Coupled resonator response.\n- Multi-channel response.\n- Configuration-dependent response.\n\n### Material programming\n- Control-field configuration.\n- Material-state transitions.\n- Constitutive response.\n- Electromechanical coupling.\n- Property-field updates.\n- Operating limits.\n\n### Readout\n- Measurement models.\n- Calibration.\n- Noise.\n- Quantization.\n- Decoding accuracy.\n- Uncertainty propagation.\n\n### Benchmarking\n- Digital reference correctness.\n- Error metrics.\n- Repeatability.\n- Energy-boundary calculations.\n- Robustness analysis.\n\n### Integration\n- Physical Computing Studio.\n- Existing solvers.\n- Visualization.\n- Laboratory.\n- Automation and MCP.\n- Demo Studio.\n- Export and import.\n\n### Regression\n- Existing acoustic and mechanical simulations.\n- Field-programmable materials.\n- Metamaterials.\n- Programmable structures.\n- Energy accounting.\n- Existing demos.\n- Existing automation workflows.\n\nAdd focused GUI and end-to-end tests.\n\nDo not require laboratory hardware for automated testing.\n\n---\n\n# 23. Documentation and Governance\n\nCreate or update:\n\n- Physical Computing architecture.\n- Information encoding documentation.\n- Programmable material integration.\n- Physical network modeling.\n- Operation library.\n- Measurement and decoding.\n- Benchmark methodology.\n- PAPN-1 reference study.\n- Demo T documentation.\n- API and MCP documentation.\n- Fidelity and limitations.\n- Validation procedures.\n- `IMPLEMENTATION_STATUS.md`.\n- `DEMO_CATALOG.md`.\n- Feature coverage reports.\n\nRecord architectural decisions using the established ADR process.\n\nCreate the appropriate WORK and VER records.\n\nDocument precisely which operations are:\n\n- Physically modeled.\n- Experimentally validated.\n- Reduced-order.\n- Digitally computed.\n- Hybrid.\n\nDo not mark unsupported operations complete.\n\n# 25. Completion Criteria\n\nThis milestone is complete only when:\n\n- A reusable physical computing architecture exists.\n- Encoding and decoding are explicit and testable.\n- Physical operations reuse existing simulation infrastructure.\n- Resonator networks can be designed and evaluated as processing systems.\n- Field-programmable material states can alter supported physical processing behavior.\n- At least three defensible operations are demonstrated in PAPN-1.\n- At least one operation demonstrates material-state-dependent behavior.\n- At least two physical configurations can be compared.\n- Digital reference calculations are available.\n- Physical and digital results can be quantitatively compared.\n- Measurement noise and uncertainty are represented.\n- Energy and performance comparisons use explicit system boundaries.\n- Physical Computing Studio is functional.\n- Experimental Laboratory integration is available.\n- Automation and MCP interfaces are documented and tested.\n- Demo T runs unattended and produces its artifact manifest.\n- All new functionality has appropriate tests.\n- Existing functionality remains intact.\n- Scientific limitations are documented honestly.\n- ADR, WORK, VER, status, and coverage records are complete.\n\nRun the full project-mandated T2 completion gate:\n\n- Core tests.\n- GUI tests.\n- CMake build.\n- CTest.\n- Relevant audits.\n- Integration and regression tests.\n- Reference application execution.\n- Demo execution.\n- Packaging or distribution checks required by the current project process.\n\nResolve failures or document genuine external blockers with evidence.\n\nCommit and push completed work according to established repository conventions.\n\nDo not declare completion based on compilation alone.",
+  "file": "requests/inbox/2026-11-28-17-experimental-laboratory-int-req-chat-20261128-172.md",
+  "attachments": [],
+  "context": "Stage 10 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): Experimental and Demo T integration, verification and completion. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "ad27056a6e13cf39606282fdb190b554440ed8b79bfdfe6ad5d9076806282a0a",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Extend, Integration",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Experimental Laboratory Integration"
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the Experimental Laboratory to support physical computing experiments."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Allow imported measurement data where physical acquisition hardware is unavailable."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Calibration must create new material or network revisions rather than silently modifying original models."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Independent validation must use measurements not consumed during model fitting."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "should show",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demonstration should show:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add comprehensive tests."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Programmable material integration."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature coverage reports."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the appropriate WORK and VER records."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone is complete only when:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A reusable physical computing architecture exists."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reuse",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Physical operations reuse existing simulation infrastructure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Experimental Laboratory integration is available."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Integration and regression tests."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 16
+      },
+      "BUG": {
+        "head": 0,
+        "body": 2
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 2
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 8
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 5
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 38,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000210"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T05:17:38.476502+00:00",
+    "by": "agent-dev-20261203222642-0d44cd",
+    "gates": [
+      {
+        "work": "WORK-000210",
+        "at": "2026-12-04T05:17:35.329043+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "4dd4570cb8bb62c3155fc06a7ba2e7066546334a2c397ce8f17954d84ac8833c",
+        "test_runs": [
+          "20261204T000812-3428157"
+        ]
+      }
+    ]
+  }
+}
