@@ -17,8 +17,10 @@
 #include <QApplication>
 #include <QDockWidget>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QTemporaryDir>
 #include <QTest>
 #include <QTreeWidget>
 
@@ -235,4 +237,27 @@ TEST_F(DistributedPanelTest, TheCan1StudyRunsInTheAnalysisSection)
     EXPECT_EQ(panel().analysisTree()->topLevelItemCount(), 4);
     EXPECT_TRUE(panel().showSection("analysis"));
     EXPECT_FALSE(panel().showSection("nowhere"));
+}
+
+// Save and reload (REQ-CHAT-20261128-180, RES-DPS-042): a node added, coupled and connected in the
+// panel is in the project file, and the reopened network is the same document.
+TEST_F(DistributedPanelTest, TheEditedNetworkIsKeptWithTheProjectFile)
+{
+    panel().setNodeForm("E5", "actuator-station", 1.2, 0.0, 0.0, 2e-3);
+    panel().button("addNodeButton")->click();
+    ASSERT_EQ(panel().nodeRows(), 8) << panel().statusText().toStdString();
+    panel().setConnection("E5", "T", "acoustic.freefield.point");
+    panel().button("connectButton")->click();
+    panel().button("channelButton")->click();
+    const json before = system();
+    ASSERT_EQ(before["couplings"].size(), 16u);
+    QTemporaryDir dir;
+    ASSERT_TRUE(dir.isValid());
+    const QString path = QDir(dir.path()).filePath(QStringLiteral("network.resonant"));
+    ASSERT_TRUE(window_->saveProjectToFile(path).ok());
+    ASSERT_TRUE(window_->openProjectFile(QStringLiteral(RESONANT_SOURCE_DIR "/examples/distributed/cooperative-focusing.resonant")).ok());
+    EXPECT_EQ(panel().nodeRows(), 7);
+    ASSERT_TRUE(window_->openProjectFile(path).ok());
+    EXPECT_EQ(system(), before);
+    EXPECT_EQ(panel().nodeRows(), 8);
 }
