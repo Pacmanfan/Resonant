@@ -470,6 +470,28 @@ class Orchestrator(Base):
         self.assertIn(f"evidence/{copy.parent.name}/run-20200101T000000-1.json", self.p.claim_data(name)["files"])
         self.assertEqual(self.p.run("evidence.py", "redact-runs", "--check", env={"HOME": str(home)}).returncode, 0)
 
+    def test_check_paths_finds_machine_paths_in_any_file_git_would_commit_under_evidence(self):
+        # REQ-CHAT-20261202-004 (ADR-000325): the Identity scan skips evidence/, so a machine path in a
+        # run record copy or an evidence note landed unnoticed. check-paths applies the redaction rules
+        # to every file of evidence/ that git would commit, and runs in t0 (audits/evidence_paths).
+        home = self.p.base / "home-of-the-agent"
+        env = {"HOME": str(home)}
+        root = str(self.p.root)
+        self.assertEqual(self.p.run("evidence.py", "check-paths", env=env).returncode, 0)
+        self.p.write("evidence/VER-000777-work-000777-pass.md", f"# VER-000777\n\nRan in {root}/build/debug.\n")
+        self.p.write("evidence/VER-000777/run-20200101T000000-7.json",
+                     json.dumps({"build_dir": f"{home}/elsewhere/build"}, indent=1))
+        self.p.git("add", "evidence/VER-000777-work-000777-pass.md")      # one tracked, one new: both count
+        cp = self.p.run("evidence.py", "check-paths", env=env)
+        self.assertEqual(cp.returncode, 1, cp.stdout + cp.stderr)
+        self.assertIn("MACHINE-PATHS evidence/VER-000777-work-000777-pass.md", cp.stdout)
+        self.assertIn("MACHINE-PATHS evidence/VER-000777/run-20200101T000000-7.json", cp.stdout)
+        # Paths that are not this machine's stay; once portable the check passes.
+        self.p.write("evidence/VER-000777-work-000777-pass.md", f"# VER-000777\n\nRan in build/debug; /opt/tool and {root}-sibling stay.\n")
+        self.p.write("evidence/VER-000777/run-20200101T000000-7.json", json.dumps({"build_dir": "~/elsewhere/build"}, indent=1))
+        cp = self.p.run("evidence.py", "check-paths", env=env)
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+
     def test_absolute_build_and_dump_directories_outside_the_repository(self):
         # B11: an absolute paths.build_dir crashed run_tests at argument parsing.
         outside = self.p.base / "outside"
