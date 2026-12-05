@@ -1,12 +1,13 @@
 # WORK-000255: The singing bowl's wall: a closed bowl of revolution, its modes, support and rim response
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-30-singing-bowl-wall-prompt-40-st-req-chat-20261130-011.md
 **Requirements:** RES-VMF-020, RES-VMF-021, RES-VMF-022, RES-VMF-023, RES-VMF-024
 **Decision:** ADR-000293
-**Evidence:** pending
+**Evidence:** VER-000260
 **Test-Suites:** core
+**Test-Run:** 20261205T042938-2765595 (t2, affected suites, PASS)
 
 ## Scope
 
@@ -58,3 +59,4 @@ REQ-CHAT-20261130-011 -> RES-VMF-020, RES-VMF-021, RES-VMF-022, RES-VMF-023, RES
 ## Transitions
 
 - 2026-12-05T09:25:11.395109+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-05T09:42:13.764133+00:00 active -> completed by agent-dev-20261204224355-fd84e4

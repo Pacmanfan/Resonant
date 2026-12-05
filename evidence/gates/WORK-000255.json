@@ -1,0 +1,34 @@
+{
+ "work": "WORK-000255",
+ "runs": [
+  {
+   "at": "2026-12-05T09:42:09.313006+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000255",
+   "request": "2026-11-30-singing-bowl-wall-prompt-40-st-req-chat-20261130-011.md",
+   "request_id": "REQ-CHAT-20261130-011",
+   "request_fingerprint": "e662595d15554a1966784555eec2ff9cd30e77c9ade1828c58cd3a560e0ca48f",
+   "request_code_paths": [
+    "src/core/coupling/SingingBowl.cpp",
+    "src/core/coupling/SingingBowl.h",
+    "src/core/mechanics/StructuralModel.cpp",
+    "src/core/mechanics/StructuralModel.h",
+    "tests/core/test_singing_bowl.cpp"
+   ],
+   "test_runs": [
+    "20261205T042938-2765595"
+   ],
+   "evidence": [
+    "VER-000260"
+   ],
+   "head": "0d32000162f9e00f976322ed1f5df3c6742bb9f2",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "7 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
