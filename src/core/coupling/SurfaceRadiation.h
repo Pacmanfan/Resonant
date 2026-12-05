@@ -69,6 +69,10 @@
 #include <utility>
 #include <vector>
 
+namespace resonant {
+class JobContext;
+}
+
 namespace resonant::coupling {
 
 // Patches of a vibrating surface, world coordinates.
@@ -115,8 +119,9 @@ struct SurfaceRadiationResult {
 // Refused: no patch, arrays of different lengths, a zero normal, a negative area, a
 // non-finite value, a frequency, density or speed of sound not positive,
 // cellsPerWavelength outside 4 .. 200, a patch behind the rigid plane, the CUDA
-// backend, a grid over 2e8 cells.
+// backend, a grid over 2e8 cells. A job's context, when given, is asked while the body is placed on the
+// grid and at every time step whether to stop (a cancelled run fails with "cancelled", REQ-CHAT-20261204-009).
 Result<SurfaceRadiationResult> radiateSurface(const VibratingSurface& surface, const std::function<bool(const Vec3&)>& insideBody,
-                                              const SurfaceRadiationOptions& options);
+                                              const SurfaceRadiationOptions& options, JobContext* context = nullptr);
 
 }  // namespace resonant::coupling

@@ -8,7 +8,8 @@ states, and its example project.
 **Requests:** REQ-CHAT-20261128-070 (Prompt 30, Part VIII: the demonstration,
 RES-BELLDEMO-001..006), REQ-CHAT-20261128-071 (Part VIII.3: presentation quality,
 RES-BELLDEMO-007), REQ-CHAT-20261128-048 (Demonstration I with the struck hand
-bell, RES-BELLDEMO-008..010). **Decisions:** ADR-000251, ADR-000255.
+bell, RES-BELLDEMO-008..010), REQ-CHAT-20261204-009 (a cancelled calculation stops
+within a fraction of a second, RES-BELLDEMO-010). **Decisions:** ADR-000251, ADR-000255.
 
 **Builds on:** `electric_bell.md` (the bell's definition, chain, ledger and
 fidelity labels, RES-BELL; the struck hand bell of REQ-CHAT-20261129-006), `automation.md` (Demo Studio and the demonstration
@@ -184,6 +185,28 @@ as it was driven (the retuned cantilever: frequency response per pascal, the loa
 sweep, and the comparison of the untuned cantilever fed the same sound). Every
 reading equals the ringing's own record (no second solver), the uncertainty of the
 radiated numbers is the ringing's two-resolution change, and a step that needs a
-part not yet calculated waits for it with the state on screen.
+part not yet calculated waits for it with the state on screen. The ringing starts
+from the preview's modes when the preview is calculated by then, so the bell's modes
+are solved once.
+
+A cancellation (another project opened, the demonstration stopped, the window
+closed) stops both jobs within a fraction of a second (REQ-CHAT-20261204-009): the
+calculation asks its job whether to stop inside every long part - the eigensolve
+(between the rows of its sparse factorization, at every Lanczos step, between the
+modes' post-processing), the strike's time stepping, each partial's full-wave runs
+(while the bell is placed on the grid and at every time step, on both grids), the
+sound's synthesis, the chains' time stepping and between the readings' solves - and a
+cancelled calculation ends at the next check, records nothing and reports the job
+cancelled. Each job's progress names the part it is in. The longest stretches left
+without a check are the bell's stiffness assembly before the eigensolve and the
+cantilever's transient without the resonator (each well under a second).
 *Verification:* `BellDemonstration.TheStruckBellsReadingsAreTheRingingsOwn`,
-`ElectricBellDemo.TheDemonstrationRunsToCompletionAndEveryNarratedNumberAgrees`.
+`ElectricBellDemo.TheDemonstrationRunsToCompletionAndEveryNarratedNumberAgrees`;
+the cancellation: `StruckBellCancellation.EveryPartStopsAtItsNextCheck` (cancelled at
+the middle check of every part, the calculation does nothing more),
+`ElectricBellDemo.CancellingTheBellsModesEndsTheJobsWithinAFractionOfASecond`,
+`ElectricBellDemo.CancellingTheFullWaveRunEndsTheJobWithinAFractionOfASecond`,
+`ElectricBellDemo.ClosingTheWindowDuringTheCalculationDoesNotWaitForIt` (each job's
+end measured on the job's own clock, under a second after the cancellation), and
+`DemoRegressionTest.EveryDemonstrationStopsRestartsAndGivesTheLayoutBack/DemoIElectricBell`
+(Demonstration I stopped, restarted and stopped again).

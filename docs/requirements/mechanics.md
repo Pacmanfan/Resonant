@@ -59,9 +59,15 @@ Lanczos run converges, deflated restarts from fresh start vectors (the same
 factorization, M-orthogonal to every accepted pair) add each eigenvalue below
 the largest accepted one until a restart finds none; the method text states
 the restarts and the members they added, and says so when the restart limit
-may leave a cluster incomplete (REQ-CHAT-20261130-021).
+may leave a cluster incomplete (REQ-CHAT-20261130-021). Run as a job, the solve
+stops within a moment of a cancellation (REQ-CHAT-20261204-009): the one sparse
+factorization (`mechanics::SparseLdlt`, Eigen's simplicial LDL^T written out step for
+step, its factors and solutions bit for bit Eigen's) asks the job between its rows,
+the Lanczos run at every step, the post-processing between modes; a cancelled solve
+fails with "cancelled".
 *Verification:* `MechanicalFrame.BendingFrequencies*`, `MechanicalEigensolver.*`,
-`EigensolverClusters.*`, `MechanicalExamples.A_*`, `MechanicalExamples.B_*`.
+`EigensolverClusters.*`, `MechanicalExamples.A_*`, `MechanicalExamples.B_*`,
+`MechanicalSparseLdlt.*`.
 
 ### RES-MECH-007 — Forced response and damping
 

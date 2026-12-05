@@ -36,7 +36,11 @@ uncertainty - the resonator, the chain it drives and the readings (155 s in the 
 run; the ringing reuses the first part's modes). Both depend on the machine's load. The system and the
 strike are narrated while the second part runs; the step that needs it waits for it
 with the state on screen. A configuration opened again in the same session shows
-the same calculation and says so.
+the same calculation and says so. Opening another project, stopping the
+demonstration or closing the window cancels the calculation: both parts stop within
+a fraction of a second, since every long part of it (the eigensolve, the full-wave
+time stepping, the synthesis, the chains) asks its job whether to stop
+(REQ-CHAT-20261204-009).
 
 ## What it shows
 
