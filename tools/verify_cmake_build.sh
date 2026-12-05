@@ -86,6 +86,13 @@ if command -v python3 >/dev/null 2>&1; then
         echo "CTest profile: $protobuf serves the Python API"
     fi
 fi
+# CTest runs its tests side by side (REQ-CHAT-20261202-006, ADR-000328): the
+# core and application suites are registered as shards and sets, as the qmake
+# run of scripts/run_tests.py groups them, and each test gets a profile of its
+# own under this run's (tests/support/ctest_private_profile.sh), so tests
+# running together never share a home or a cache. RESONANT_CTEST_JOBS: the
+# tests at once (default 6). The case registered RUN_SERIAL runs alone.
+export RESONANT_CTEST_PROFILE="$profile"
 HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
     XDG_CACHE_HOME="$profile/cache" XDG_STATE_HOME="$profile/state" XDG_RUNTIME_DIR="$profile/runtime" \
-    ctest --test-dir "$tree" --output-on-failure
+    ctest --test-dir "$tree" --output-on-failure -j "${RESONANT_CTEST_JOBS:-6}"

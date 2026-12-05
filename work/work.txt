@@ -246,3 +246,4 @@ WORK-000242 | completed | Acoustic radiation force: second derivatives of the fr
 WORK-000247 | completed | Evidence carries no machine paths, checked in the static tier | completed/WORK-000247-evidence-carries-no-machine-paths-checke.md | REQ-DEVOPS-048 | VER-000248
 WORK-000246 | completed | The layering suite reruns on everything its check reads | completed/WORK-000246-the-layering-suite-reruns-on-everything.md | REQ-DEVOPS-046 | VER-000246
 WORK-000248 | completed | Shared manifests are attributed line by line for removed and rewritten lines | completed/WORK-000248-shared-manifests-are-attributed-line-by.md | REQ-DEVOPS-042 | VER-000247
+WORK-000251 | active | The CMake verification runs CTest in parallel shards grouped as the qmake run groups them | active/WORK-000251-the-cmake-verification-runs-ctest-in-par.md | REQ-DEVOPS-046 | pending
