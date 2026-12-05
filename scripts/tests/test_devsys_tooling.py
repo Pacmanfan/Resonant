@@ -492,6 +492,25 @@ class Orchestrator(Base):
         cp = self.p.run("evidence.py", "check-paths", env=env)
         self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
 
+    def test_an_evidence_record_names_the_request_without_a_machine_path(self):
+        # The usual way a machine path got into evidence: the command an agent passes names the request by
+        # its absolute path. create() redacts the command, result and notes (REQ-CHAT-20261202-004).
+        home = self.p.base / "home-of-the-agent"
+        name = self.p.request("Add a kappa option to the demo")
+        path = self.p.claim(name, A)
+        work = self.p.work(name, A)
+        absolute = str((self.p.root / path).resolve()) if not Path(path).is_absolute() else str(Path(path).resolve())
+        self.p.ok("evidence.py", "create", "--work", work, "--status", "pass",
+                  "--command", f"python3 scripts/run_tests.py --tier t2 --request {absolute}",
+                  "--result", f"ok, log in {home}/logs/x.log", "--notes", f"built in {self.p.root}/build/debug",
+                  agent=A, env={"HOME": str(home)})
+        record = next((self.p.root / "evidence").glob("VER-*.md")).read_text()
+        self.assertNotIn(str(self.p.root.resolve()) + "/", record)
+        self.assertNotIn(str(home), record)
+        self.assertIn("--request requests/processing/", record)
+        self.assertIn("~/logs/x.log", record)
+        self.assertEqual(self.p.run("evidence.py", "check-paths", env={"HOME": str(home)}).returncode, 0)
+
     def test_absolute_build_and_dump_directories_outside_the_repository(self):
         # B11: an absolute paths.build_dir crashed run_tests at argument parsing.
         outside = self.p.base / "outside"

@@ -22,6 +22,10 @@ hand with a machine path in it, would land unnoticed.
   (tracked, or new and not ignored). Run record copies are compared as their
   portable copy would be written; any other text file is compared as text.
   It lists each file that carries a path of this machine and exits 1.
+- `evidence.py create` redacts the command, result and notes it writes into
+  a record by the same rules. The usual way a machine path got in was a
+  command naming the request by its absolute path; the check's first run
+  found two such records (VER-000245, VER-000246), which were corrected.
 - The static tier runs it on every run, as the group `audits/evidence_paths`
   of `scripts/test_manifest.json` (t0, no inputs, so never CACHED).
 

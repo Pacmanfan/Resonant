@@ -241,6 +241,11 @@ def _create(root, work_id, agent_id, status, command, result, runs, notes, recor
     import subprocess
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
     run_lines = "".join(f"**Test-Run:** {rid}\n" for rid in runs)
+    # The record is committed: the command, result and notes an agent passes
+    # often name a request by its absolute path. They get the same redaction
+    # as the run record copies (REQ-CHAT-20261202-004, ADR-000325).
+    prefixes = machine_prefixes(root)
+    command, result, notes = (_portable_text(v, prefixes) if v else v for v in (command, result, notes))
     text = TEMPLATE.format(ver_id=ver_id, title=title, status=status.upper(), requirements=requirements,
                            work_id=work_id, command=command, result=result, runs=run_lines, head=head or "-",
                            now=proc.now_iso(), agent=agent_id, notes=notes or "-")
