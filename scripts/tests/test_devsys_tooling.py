@@ -470,6 +470,47 @@ class Orchestrator(Base):
         self.assertIn(f"evidence/{copy.parent.name}/run-20200101T000000-1.json", self.p.claim_data(name)["files"])
         self.assertEqual(self.p.run("evidence.py", "redact-runs", "--check", env={"HOME": str(home)}).returncode, 0)
 
+    def test_check_paths_finds_machine_paths_in_any_file_git_would_commit_under_evidence(self):
+        # REQ-CHAT-20261202-004 (ADR-000325): the Identity scan skips evidence/, so a machine path in a
+        # run record copy or an evidence note landed unnoticed. check-paths applies the redaction rules
+        # to every file of evidence/ that git would commit, and runs in t0 (audits/evidence_paths).
+        home = self.p.base / "home-of-the-agent"
+        env = {"HOME": str(home)}
+        root = str(self.p.root)
+        self.assertEqual(self.p.run("evidence.py", "check-paths", env=env).returncode, 0)
+        self.p.write("evidence/VER-000777-work-000777-pass.md", f"# VER-000777\n\nRan in {root}/build/debug.\n")
+        self.p.write("evidence/VER-000777/run-20200101T000000-7.json",
+                     json.dumps({"build_dir": f"{home}/elsewhere/build"}, indent=1))
+        self.p.git("add", "evidence/VER-000777-work-000777-pass.md")      # one tracked, one new: both count
+        cp = self.p.run("evidence.py", "check-paths", env=env)
+        self.assertEqual(cp.returncode, 1, cp.stdout + cp.stderr)
+        self.assertIn("MACHINE-PATHS evidence/VER-000777-work-000777-pass.md", cp.stdout)
+        self.assertIn("MACHINE-PATHS evidence/VER-000777/run-20200101T000000-7.json", cp.stdout)
+        # Paths that are not this machine's stay; once portable the check passes.
+        self.p.write("evidence/VER-000777-work-000777-pass.md", f"# VER-000777\n\nRan in build/debug; /opt/tool and {root}-sibling stay.\n")
+        self.p.write("evidence/VER-000777/run-20200101T000000-7.json", json.dumps({"build_dir": "~/elsewhere/build"}, indent=1))
+        cp = self.p.run("evidence.py", "check-paths", env=env)
+        self.assertEqual(cp.returncode, 0, cp.stdout + cp.stderr)
+
+    def test_an_evidence_record_names_the_request_without_a_machine_path(self):
+        # The usual way a machine path got into evidence: the command an agent passes names the request by
+        # its absolute path. create() redacts the command, result and notes (REQ-CHAT-20261202-004).
+        home = self.p.base / "home-of-the-agent"
+        name = self.p.request("Add a kappa option to the demo")
+        path = self.p.claim(name, A)
+        work = self.p.work(name, A)
+        absolute = str((self.p.root / path).resolve()) if not Path(path).is_absolute() else str(Path(path).resolve())
+        self.p.ok("evidence.py", "create", "--work", work, "--status", "pass",
+                  "--command", f"python3 scripts/run_tests.py --tier t2 --request {absolute}",
+                  "--result", f"ok, log in {home}/logs/x.log", "--notes", f"built in {self.p.root}/build/debug",
+                  agent=A, env={"HOME": str(home)})
+        record = next((self.p.root / "evidence").glob("VER-*.md")).read_text()
+        self.assertNotIn(str(self.p.root.resolve()) + "/", record)
+        self.assertNotIn(str(home), record)
+        self.assertIn("--request requests/processing/", record)
+        self.assertIn("~/logs/x.log", record)
+        self.assertEqual(self.p.run("evidence.py", "check-paths", env={"HOME": str(home)}).returncode, 0)
+
     def test_absolute_build_and_dump_directories_outside_the_repository(self):
         # B11: an absolute paths.build_dir crashed run_tests at argument parsing.
         outside = self.p.base / "outside"

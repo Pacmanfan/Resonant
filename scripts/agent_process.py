@@ -1781,8 +1781,8 @@ def _delta_content(root: Path, relpath: str, baseline: str, mine: str = "") -> t
 
 def _attributed_content(root: Path, relpath: str, tokens: list[str]) -> tuple[bytes | None, int]:
     """HEAD content of a shared path plus ONLY the changed lines that name one
-    of this request's tokens (line-level, so adjacent lines appended by
-    different requests are separated). Returns (content or None if nothing is
+    of this request's tokens (line-level, so adjacent lines appended, removed
+    or rewritten by different requests are separated). Returns (content or None if nothing is
     attributable, number of unattributed change blocks left out)."""
     import difflib
     base = subprocess.run(["git", "show", f"HEAD:{relpath}"], cwd=str(checkout_root(root)), capture_output=True)
@@ -1803,24 +1803,26 @@ def _attributed_content(root: Path, relpath: str, tokens: list[str]) -> tuple[by
             kept += bool(mine)
             left_out += len(mine) != j2 - j1
         elif tag == "delete":
-            if all(named(l) for l in a[i1:i2]):
-                kept += 1
-            else:
-                out.extend(a[i1:i2])
-                left_out += 1
+            # Line by line, like an insertion: this request removes the lines
+            # that name it; a removed line that does not is another request's
+            # to commit (REQ-CHAT-20261202-002, ADR-000326).
+            theirs = [l for l in a[i1:i2] if not named(l)]
+            out.extend(theirs)
+            kept += len(theirs) != i2 - i1
+            left_out += bool(theirs)
         else:  # replace
-            if all(named(l) for l in a[i1:i2]) and all(named(l) for l in b[j1:j2]):
-                out.extend(b[j1:j2])
-                kept += 1
-            else:
-                # Mixed block (e.g. another request edited an adjacent line
-                # while this one appended): keep the old lines, add only
-                # this request's new lines.
-                mine = [l for l in b[j1:j2] if named(l)]
-                out.extend(a[i1:i2])
-                out.extend(mine)
-                kept += bool(mine)
-                left_out += 1
+            # Line by line as well. Old lines that name this request are the
+            # ones it rewrote or removed; old lines that do not stay as they
+            # are (another request's edit, e.g. of an adjacent line). Of the
+            # new lines only this request's are added. Two requests whose
+            # adjacent manifest rows both changed (active -> completed) each
+            # replace their own row this way, whatever else shares the block.
+            theirs = [l for l in a[i1:i2] if not named(l)]
+            mine = [l for l in b[j1:j2] if named(l)]
+            out.extend(theirs)
+            out.extend(mine)
+            kept += bool(mine) or len(theirs) != i2 - i1
+            left_out += bool(theirs) or len(mine) != j2 - j1
     if not kept:
         return None, left_out
     return "".join(out).encode("utf-8", errors="surrogateescape"), left_out
