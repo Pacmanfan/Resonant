@@ -352,6 +352,14 @@ buoyancy and drag; the time for the arrangement to leave its tolerance (a fall
 in air, Stokes sedimentation in a liquid) is reported. No structural strength
 or function is claimed without a material and mechanical model.
 
+**Implemented** (REQ-CHAT-20261130-016, `docs/physics/FABRICATION_RECORD.md`):
+- the record, `coupling/FabricationRecord`, written as `resonant.fabrication-record` v1;
+- its acoustic adapter, `fabricationRecord` in `coupling/AcousticAssembly`;
+- the stability after removal, `coupling/FieldRemoval`;
+- the process state as a `materialstate` record of kind "process".
+
+Consolidation is "none modelled", and a named mechanism is refused (RES-VMF-046).
+
 ## 7. Visualization, the Matter Fabricator Studio and Demo W (stages 2-8)
 
 - **Data:** every view is a dataset of the visualization model computed by the
@@ -426,6 +434,7 @@ reference tests and its evidence.
 | Acoustic radiation force on small spheres | implemented (stage 4a, REQ-CHAT-20261130-013) |
 | Particle dynamics, trapping | implemented, Level 2: phased arrays and rigid-wall images, programs, traps with stiffness and depth, the force balance, the overdamped limit where it holds, Hertz contact, the energy ledger, the air and liquid regimes (stage 4b, REQ-CHAT-20261130-014, `docs/physics/PARTICLE_DYNAMICS.md`) |
 | Assembly, VMA-1 | implemented, Level 2: targets, field programs with drives designed from the radiation force at every update, metrics from the trajectories, stability after the field's removal, the VMA-1 study with its reductions (stage 5, REQ-CHAT-20261130-015, `docs/physics/ACOUSTIC_ASSEMBLY.md`) |
+| Fabrication record, stability after removal | implemented: the frame's four-part record for an assembly (feedstock, field program, consolidation none modelled, final structure) with evidence origins, its process state in `materialstate`; the decay after removal (a fall in air, sedimentation in a liquid) with the one-dimensional reference; no consolidation mechanism recorded without its model (stage 6, REQ-CHAT-20261130-016, `docs/physics/FABRICATION_RECORD.md`) |
 | Consolidation of an assembled structure | research-only (frame of Prompt 41) |
 | Inverse design of trapping fields | planned (stage 7) |
 | Matter Fabricator Studio, Demo W | planned (stages 8, 9) |

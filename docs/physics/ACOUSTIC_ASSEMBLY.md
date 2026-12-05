@@ -155,7 +155,9 @@ bead from (2, 1, -1) mm to (-1, 0, 1) mm, holds it and switches the field off at
 
 The stability after removal is **calculated**. The run continues with the field off and reports the
 time at which the arrangement leaves its tolerance: a fall in air, sedimentation in a liquid. An
-arrangement held by the field is labelled temporary.
+arrangement held by the field is labelled temporary. The decay is computed by `coupling/FieldRemoval`
+(stage 6, `FABRICATION_RECORD.md` section 3), with each particle's time, the one-dimensional reference
+and the shape's deviation. Each run is also written as a fabrication record (`fabricationRecord`).
 
 The check: the bead of section 4 leaves its tolerance 11.5 ms after the field is switched off. The
 one-dimensional fall from the same height and speed, with the same drag law and added mass, gives
@@ -198,7 +200,7 @@ assembled.
 | control energy | 60 J over the program (peak radiated power 86 W from 512 elements) |
 | dissipation | 5.7e-9 J (drag) |
 | reconfiguration | all eight within 0.5 mm of the turned cube's corners, largest error 0.0079 mm, deviation 0.0056 mm |
-| after the field is off | the cube leaves its tolerance 5 ms after the field is switched off: a fall in air |
+| after the field is off | the cube leaves its tolerance at the first frame after the field is switched off (frames 5 ms apart; the one-dimensional reference 4.44 ms): a fall in air |
 
 **The ten steps** of the request are reported from the run in the study's JSON (`steps`):
 

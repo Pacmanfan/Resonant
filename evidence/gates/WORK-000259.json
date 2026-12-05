@@ -1,0 +1,38 @@
+{
+ "work": "WORK-000259",
+ "runs": [
+  {
+   "at": "2026-12-05T12:09:15.441000+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000259",
+   "request": "2026-11-30-fabrication-record-and-stabili-req-chat-20261130-016.md",
+   "request_id": "REQ-CHAT-20261130-016",
+   "request_fingerprint": "e07bc70031a53548b544dd69a7290735d2acb74f98757ea25d109c3df30fd3ad",
+   "request_code_paths": [
+    "src/core/coupling/AcousticAssembly.cpp",
+    "src/core/coupling/AcousticAssembly.h",
+    "src/core/coupling/FabricationRecord.cpp",
+    "src/core/coupling/FabricationRecord.h",
+    "src/core/coupling/FieldRemoval.cpp",
+    "src/core/coupling/FieldRemoval.h",
+    "tests/core/test_acoustic_assembly.cpp",
+    "tests/core/test_fabrication_record.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261205T065936-3260320"
+   ],
+   "evidence": [
+    "VER-000264"
+   ],
+   "head": "242a1f4b78ff4194ac5359a070a24b9ebf1edd79",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "23 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

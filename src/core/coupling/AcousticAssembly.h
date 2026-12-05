@@ -23,10 +23,17 @@
 // after the field is removed (when the arrangement leaves its tolerance). An arrangement held by the
 // field is labelled temporary: with the field off the particles fall or sediment.
 //
+// Every run is written as the fabrication record of the frame of field-programmable matter engineering
+// (fabricationRecord, coupling/FabricationRecord, REQ-CHAT-20261130-016): its feedstock, its program step by
+// step, no consolidation (none is modelled) and the final structure, temporary when held by the field; the
+// stability after the field is removed comes from coupling/FieldRemoval.
+//
 // VMA-1 assembles a small open lattice - the eight corners of a cube, two node planes of opposed arrays in
 // air - and, when it cannot be assembled under the model, reduces the number of particles (a tetrahedron,
 // a pair, one) and reports each attempt; a failed assembly is reported as failed.
 
+#include "coupling/FabricationRecord.h"
+#include "coupling/FieldRemoval.h"
 #include "coupling/ParticleDynamics.h"
 #include "coupling/TrappingField.h"
 #include "foundation/Result.h"
@@ -72,9 +79,7 @@ AssemblyTarget transformedTarget(const AssemblyTarget& target, const Vec3& axis,
 // The assignment of least total squared distance (Hungarian method): result[i] is the target of from[i].
 std::vector<int> assignTargets(const std::vector<Vec3>& from, const std::vector<Vec3>& to);
 
-// The root-mean-square deviation of `points` from `reference` (same order) after the best rigid motion
-// (rotation and translation, Kabsch), and that motion's rotation angle (rad).
-double alignedDeviation(const std::vector<Vec3>& points, const std::vector<Vec3>& reference, double* rotationAngle = nullptr);
+// alignedDeviation (the deviation of a shape after the best rigid motion) is in coupling/FieldRemoval.
 
 // The acoustic power radiated by omnidirectional point sources in free field, mutual radiation included:
 // W = (2 pi / (rho c)) sum_i sum_j Re(A_i conj(A_j)) sin(k d_ij) / (k d_ij), A in Pa at 1 m (absorption
@@ -180,17 +185,26 @@ struct AssemblyRun {
     long designs = 0;                            // drives designed
     double largestOffset = 0.0;                  // m: the largest |F + W| / k_min of the designed drives
     std::vector<std::pair<std::string, double>> phases;  // name, start time (s)
+    std::vector<double> phaseEnergy;             // J the sources radiate in each phase
     std::shared_ptr<const ParticleRun> run;
     TrapSearch initialTraps;                     // traps near the particles at the start (step 3)
     AssemblyMetrics metrics;
     bool assembled = false;                      // every particle placed at the end of the hold, none lost
     std::string verdict;
     std::string label;                           // "temporary (held by the field)" unless stable after removal
+    RemovalDecay removal;                        // after the field is off (coupling/FieldRemoval)
     std::vector<std::string> assumptions;
     nlohmann::json toJson() const;
 };
 
 Result<AssemblyRun> runAssembly(const AssemblySettings& settings, JobContext* context = nullptr);
+
+// The run as a fabrication record: the feedstock (the particle and the carrier with their acoustic
+// coupling properties, stated), the program's phases as steps (capture and hold: O2 positioning; moves: O1
+// transport; ramp down and off: field removal) with their results, models and energy, consolidation none
+// modelled, and the final structure at the end of the last hold - temporary when the arrangement leaves its
+// tolerance without the field.
+FabricationRecord fabricationRecord(const AssemblyRun& run);
 
 // --- VMA-1 ---------------------------------------------------------------------------------------
 

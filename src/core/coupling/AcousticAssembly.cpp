@@ -220,32 +220,6 @@ std::vector<int> assignTargets(const std::vector<Vec3>& from, const std::vector<
     return result;
 }
 
-double alignedDeviation(const std::vector<Vec3>& points, const std::vector<Vec3>& reference, double* rotationAngle)
-{
-    const size_t n = std::min(points.size(), reference.size());
-    if (n == 0)
-        return 0.0;
-    Vec3 cp = Vec3::Zero(), cr = Vec3::Zero();
-    for (size_t i = 0; i < n; ++i) {
-        cp += points[i];
-        cr += reference[i];
-    }
-    cp /= static_cast<double>(n);
-    cr /= static_cast<double>(n);
-    Eigen::Matrix3d H = Eigen::Matrix3d::Zero();
-    for (size_t i = 0; i < n; ++i)
-        H += (points[i] - cp) * (reference[i] - cr).transpose();
-    Eigen::JacobiSVD<Eigen::Matrix3d> svd(H, Eigen::ComputeFullU | Eigen::ComputeFullV);
-    const double d = (svd.matrixV() * svd.matrixU().transpose()).determinant() < 0.0 ? -1.0 : 1.0;
-    const Eigen::Matrix3d R = svd.matrixV() * Eigen::Vector3d(1.0, 1.0, d).asDiagonal() * svd.matrixU().transpose();
-    double sum = 0.0;
-    for (size_t i = 0; i < n; ++i)
-        sum += (R * (points[i] - cp) - (reference[i] - cr)).squaredNorm();
-    if (rotationAngle)
-        *rotationAngle = std::acos(std::clamp((R.trace() - 1.0) / 2.0, -1.0, 1.0));
-    return std::sqrt(sum / static_cast<double>(n));
-}
-
 double radiatedPower(const std::vector<Vec3>& positions, const std::vector<Complex>& drive, double frequencyHz, const acoustics::Medium& medium)
 {
     const double k = 2.0 * kPi * frequencyHz / medium.soundSpeed;
@@ -380,8 +354,10 @@ json AssemblyRun::toJson() const
     j["largestEquilibriumOffset"] = largestOffset;
     j["placement"] = {{"capture", capture.toJson()}, {"goal", goal.toJson()}, {"reconfigured", reconfiguredPlacement.toJson()}};
     j["phases"] = json::array();
-    for (const auto& [name, start] : phases)
-        j["phases"].push_back({{"phase", name}, {"start", start}});
+    for (size_t p = 0; p < phases.size(); ++p)
+        j["phases"].push_back({{"phase", phases[p].first}, {"start", phases[p].second},
+                               {"energy", p < phaseEnergy.size() ? phaseEnergy[p] : 0.0}});
+    j["removal"] = removal.toJson();
     j["metrics"] = metrics.toJson();
     j["assembled"] = assembled;
     j["verdict"] = verdict;
@@ -722,8 +698,9 @@ Result<AssemblyRun> runAssembly(const AssemblySettings& settings, JobContext* co
     for (size_t f = 0; f <= rampFrame && f < r.radiationForce.size(); ++f)
         for (double F : r.radiationForce[f])
             m.largestRadiationForce = std::max(m.largestRadiationForce, F);
-    // Control energy: the radiated power of each field over the time it acts.
+    // Control energy: the radiated power of each field over the time it acts, and in each phase.
     const auto& sch = schedule;
+    out.phaseEnergy.assign(out.phases.size(), 0.0);
     for (size_t k = 0; k < sch.fields.size(); ++k) {
         const double end = k + 1 < sch.times.size() ? sch.times[k + 1] : clock;
         std::vector<Vec3> positions;
@@ -736,6 +713,11 @@ Result<AssemblyRun> runAssembly(const AssemblySettings& settings, JobContext* co
         const double power = radiatedPower(positions, amplitudes, settings.setup.frequencyHz, settings.setup.medium) * (settings.setup.wall ? 0.5 : 1.0);
         m.peakRadiatedPower = std::max(m.peakRadiatedPower, power);
         m.controlEnergy += power * (end - sch.times[k]);
+        size_t phase = 0;
+        while (phase + 1 < out.phases.size() && out.phases[phase + 1].second <= sch.times[k] + 1e-12)
+            ++phase;
+        if (!out.phases.empty())
+            out.phaseEnergy[phase] += power * (end - sch.times[k]);
     }
     m.dissipation = r.ledger.dragDissipation + r.ledger.contactDissipation;
     // Reconfiguration.
@@ -755,30 +737,18 @@ Result<AssemblyRun> runAssembly(const AssemblySettings& settings, JobContext* co
         }
         m.reconfiguredDeviation = alignedDeviation(at, ref);
     }
-    // After the field is removed: when the arrangement leaves its tolerance.
+    // After the field is removed: when the arrangement leaves its tolerance (coupling/FieldRemoval).
     if (offStart >= 0.0) {
-        for (size_t f = 0; f < r.times.size(); ++f) {
-            if (r.times[f] < offStart - 1e-12)
-                continue;
-            bool outside = false;
-            for (size_t i = 0; i < n; ++i)
-                outside = outside || lostBy(i, f) || (r.positions[f][i] - last[i]).norm() > tol;
-            if (outside) {
-                m.stabilityTime = r.times[f] - offStart;
-                break;
-            }
-        }
-        m.stability = m.stabilityTime >= 0.0
-                          ? "not stable without the field: the arrangement leaves its tolerance " + number(m.stabilityTime * 1e3) +
-                                " ms after the field is switched off (" + (settings.fluid.medium.density < 100.0 ? "a fall in air" : "sedimentation") +
-                                "): it was held by the field"
-                          : "stays within its tolerance for the " + number(settings.offTime * 1e3) + " ms computed after the field is off";
+        out.removal = arrangementDecay(r, offStart, last, tol, std::vector<SmallParticle>(n, settings.particle), settings.fluid, settings.gravity);
+        m.stabilityTime = out.removal.time;
+        m.stability = out.removal.statement;
     } else {
         m.stability = "not computed: the program does not switch the field off";
+        out.removal.label = "temporary (held by the field)";
+        out.removal.statement = m.stability;
     }
     out.assembled = m.placed == m.particles && m.lost == 0;
-    out.label = m.stabilityTime < 0.0 && offStart >= 0.0 ? "stable for the computed time after the field is off"
-                                                          : "temporary (held by the field)";
+    out.label = out.removal.label;
     out.verdict = out.assembled ? "assembled: " + std::to_string(m.placed) + " of " + std::to_string(m.particles) + " particles within " +
                                       number(tol * 1e3) + " mm of their targets after " + number(m.assemblyTime * 1e3) + " ms"
                                 : "not assembled: " + std::to_string(m.placed) + " of " + std::to_string(m.particles) + " particles within " +
@@ -924,8 +894,10 @@ Result<json> runVma1Study(const Vma1Settings& s, JobContext* context)
     json steps = json::array();
     steps.push_back({{"step", 1}, {"name", "initial disordered particle distribution"}, {"positions", vecs(run.initial)}, {"seed", s.seed}});
     steps.push_back({{"step", 2}, {"name", "acoustic field generation"},
-                     {"statement", "one node trap programmed at each particle (phase-only superposition), " +
-                                       std::to_string(setup.elementCount()) + " elements at " + number(setup.frequencyHz / 1e3) + " kHz"}});
+                     {"statement", "a trap at each particle: the phase-only drive designed for the traps' positions at every update "
+                                   "(Gor'kov force balance with the buoyant weight, stiffness in every direction), " +
+                                       std::to_string(setup.elementCount()) + " elements at " + number(setup.frequencyHz / 1e3) + " kHz"},
+                     {"designs", run.designs}, {"largestEquilibriumOffset", run.largestOffset}});
     steps.push_back({{"step", 3}, {"name", "formation of stable trapping locations"}, {"traps", traps}});
     steps.push_back({{"step", 4}, {"name", "particle movement toward the intended positions"}, {"duration", run.settings.moveTime}, {"largestSpeed", fastest}});
     steps.push_back({{"step", 5}, {"name", "progressive assembly"}, {"arrivalTimes", m.arrivalTimes}, {"assemblyOrder", m.assemblyOrder},
@@ -934,16 +906,133 @@ Result<json> runVma1Study(const Vma1Settings& s, JobContext* context)
                      {"placed", m.reconfiguredPlaced}, {"largestError", m.reconfiguredLargestError}});
     steps.push_back({{"step", 7}, {"name", "final assembled geometry"}, {"geometricDeviation", m.reconfiguredDeviation}});
     steps.push_back({{"step", 8}, {"name", "removal of the acoustic field"}, {"rampDown", run.settings.rampDownTime}, {"off", run.settings.offTime}});
-    steps.push_back({{"step", 9}, {"name", "stability assessment"}, {"statement", m.stability}, {"arrangement", run.label}});
-    steps.push_back({{"step", 10}, {"name", "consolidation"},
-                     {"statement", "not performed: no consolidation mechanism has a validated model (research-only in the frame of Prompt 41)"}});
+    const FabricationRecord record = fabricationRecord(run);
+    steps.push_back({{"step", 9}, {"name", "stability assessment"}, {"statement", m.stability}, {"arrangement", run.label},
+                     {"removal", run.removal.toJson()}});
+    steps.push_back({{"step", 10}, {"name", "consolidation"}, {"mechanism", record.consolidation.mechanism},
+                     {"statement", "not performed: " + record.consolidation.statement}});
     study["steps"] = steps;
     study["final"] = {{"positions at the end", vecs(finalPositions)}};
     study["metrics"] = m.toJson();
     study["answer"] = "The beads were assembled into a " + run.settings.target.name + " held by the field: a visually assembled pattern. "
                       "It is not a stable material structure: " + m.stability + ".";
     study["run"] = run.toJson();
+    study["record"] = record.toJson();
     return study;
+}
+
+FabricationRecord fabricationRecord(const AssemblyRun& run)
+{
+    const AssemblySettings& s = run.settings;
+    const ParticleRun& r = *run.run;
+    FabricationRecord record;
+    record.id = "assembly-" + s.target.name;
+    record.name = "acoustic assembly of " + s.target.name;
+    // Feedstock: stated values, the contrast factors derived from them.
+    const SmallParticle& p = s.particle;
+    const ContrastFactors cf = contrastFactors(p, s.fluid);
+    const std::string basis = p.basis.empty() ? "stated (" + p.name + ")" : p.basis;
+    const std::string derived = "derived from the stated density and compressibility (Gor'kov): f1 = 1 - kappa_p / kappa_f, "
+                                "f2 = 2 (rho_p - rho_f) / (2 rho_p + rho_f)";
+    record.feedstock.particleMaterial = p.name;
+    record.feedstock.shape = p.aspectRatio == 1.0 ? "sphere" : "spheroid, aspect ratio " + number(p.aspectRatio);
+    record.feedstock.count = static_cast<int>(run.initial.size());
+    record.feedstock.particle = {
+        {"radius", "m", p.radius, -1.0, EvidenceOrigin::Stated, basis + "; every particle the same (no size distribution)"},
+        {"density", "kg/m^3", p.density, -1.0, EvidenceOrigin::Stated, basis},
+        {"compressibility", "1/Pa", p.compressibility, -1.0, EvidenceOrigin::Stated, basis},
+        {"f1", "1", cf.f1, -1.0, EvidenceOrigin::Stated, derived},
+        {"f2", "1", cf.f2, -1.0, EvidenceOrigin::Stated, derived},
+        {"contrast factor", "1", cf.phi, -1.0, EvidenceOrigin::Stated, "f1 / 3 + f2 / 2"},
+        {"contact restitution", "1", s.material.restitution, -1.0, EvidenceOrigin::Stated, s.material.basis}};
+    record.feedstock.carrier = s.fluid.medium.name.empty() ? "carrier fluid" : s.fluid.medium.name;
+    record.feedstock.carrierValues = {
+        {"carrier density", "kg/m^3", s.fluid.medium.density, -1.0, EvidenceOrigin::Stated, "acoustics::Medium " + record.feedstock.carrier},
+        {"carrier sound speed", "m/s", s.fluid.medium.soundSpeed, -1.0, EvidenceOrigin::Stated, "acoustics::Medium " + record.feedstock.carrier},
+        {"carrier viscosity", "Pa s", s.fluid.dynamicViscosity, -1.0, EvidenceOrigin::Stated, s.fluid.viscosityBasis}};
+    // The field program: one step per phase.
+    record.program.family = "acoustic";
+    record.program.sources = std::to_string(s.setup.elementCount()) + " phased-array elements at " + number(s.setup.frequencyHz / 1e3) +
+                             " kHz, " + (s.designDrives ? "the phase-only drive designed at every update" : "balanced superposed traps") +
+                             ", " + number(s.updateRate) + " Hz updates";
+    record.program.adapter = "coupling::runAssembly";
+    record.program.reference = {{"format", "resonant.assembly-run"}, {"verdict", run.verdict}, {"seed", s.seed},
+                                {"startDraw", run.startDraw}, {"designs", run.designs}};
+    const double end = r.times.empty() ? 0.0 : r.times.back();
+    const auto frameAt = [&](double t) {
+        size_t f = 0;
+        while (f + 1 < r.times.size() && r.times[f + 1] <= t + 1e-12)
+            ++f;
+        return f;
+    };
+    // The positions each phase aims at.
+    std::vector<Vec3> goal(run.initial.size()), second(run.initial.size());
+    for (size_t i = 0; i < run.initial.size(); ++i) {
+        goal[i] = s.target.positions[static_cast<size_t>(run.assignment[i])];
+        if (s.reconfigured && i < run.reassignment.size())
+            second[i] = s.reconfigured->positions[static_cast<size_t>(run.reassignment[i])];
+    }
+    const std::string dynamics = "Gor'kov's radiation force on small spheres (coupling::RadiationForceModel) and the particle dynamics "
+                                 "(coupling::runParticles, " + r.regime + ")";
+    double finalHoldEnd = end;
+    bool afterReconfigure = false;
+    for (size_t k = 0; k < run.phases.size(); ++k) {
+        const auto& [name, start] = run.phases[k];
+        const double stop = k + 1 < run.phases.size() ? run.phases[k + 1].second : end;
+        FieldProgramStep step;
+        step.name = name;
+        step.start = start;
+        step.duration = stop - start;
+        step.energy = k < run.phaseEnergy.size() ? run.phaseEnergy[k] : 0.0;
+        step.validity = r.fidelity;
+        const bool removal = name == "ramp down" || name == "field off";
+        const bool moving = name == "move" || name == "reconfigure";
+        afterReconfigure = afterReconfigure || name == "reconfigure";
+        step.operation = removal ? "field removal" : moving ? "O1 transport" : "O2 positioning and spatial organization";
+        step.model = removal ? "the particle dynamics with the field " + std::string(name == "ramp down" ? "ramped down" : "off") +
+                                   " (buoyant weight, added mass, drag, contacts; coupling::runParticles)"
+                             : dynamics;
+        if (removal && finalHoldEnd == end)
+            finalHoldEnd = start;
+        const std::vector<Vec3>& aim = name == "capture" ? run.initial : afterReconfigure ? second : goal;
+        const size_t f = frameAt(stop);
+        int within = 0;
+        double largest = 0.0, fastest = 0.0;
+        for (size_t i = 0; i < aim.size(); ++i) {
+            const bool lost = r.lostAtFrame[i] >= 0 && static_cast<size_t>(r.lostAtFrame[i]) <= f;
+            const double e = (r.positions[f][i] - aim[i]).norm();
+            largest = std::max(largest, e);
+            within += !lost && e <= s.target.tolerance ? 1 : 0;
+        }
+        for (size_t g = frameAt(start); g <= f && g < r.speed.size(); ++g)
+            for (double v : r.speed[g])
+                fastest = std::max(fastest, v);
+        step.results = {{"particlesWithinTolerance", within}, {"largestError", largest}, {"largestSpeed", fastest}};
+        if (name == "field off")
+            step.results["removal"] = run.removal.toJson();
+        record.program.steps.push_back(step);
+    }
+    // Consolidation: none is modelled.
+    record.consolidation = consolidationFor("none").value();
+    // The final structure: where the particles are at the end of the last hold.
+    const size_t f = frameAt(finalHoldEnd);
+    for (size_t i = 0; i < run.initial.size(); ++i) {
+        record.structure.geometry.push_back(r.positions[f][i]);
+        record.structure.materials.push_back(p.name);
+        record.structure.radii.push_back(r.radii[i]);
+    }
+    record.structure.packingNote = "not computed: the particles are held apart by the field, an open arrangement rather than a packing";
+    record.structure.stability = run.removal;
+    record.structure.label = run.removal.time < 0.0 && run.removal.computedTime > 0.0
+                                 ? "arrangement that stays for the computed time without the field (not bonded: no consolidation is modelled)"
+                                 : "temporary arrangement held by the field";
+    record.structure.origin = EvidenceOrigin::Simulated;
+    record.structure.provenance = "simulated by coupling::runAssembly (seed " + std::to_string(s.seed) + "): " + run.verdict;
+    record.assumptions = run.assumptions;
+    record.assumptions.push_back("The final structure is the particles' positions at the end of the last hold, before the field is reduced.");
+    record.assumptions.push_back("After the field is removed the particles move independently: hydrodynamic interaction between them "
+                                 "(faster sedimentation of a cluster, hindered settling), Brownian motion and convection are not modelled.");
+    return record;
 }
 
 }  // namespace resonant::coupling

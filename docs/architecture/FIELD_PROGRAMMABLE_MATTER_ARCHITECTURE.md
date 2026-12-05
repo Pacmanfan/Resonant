@@ -268,6 +268,17 @@ model of its consolidation (RES-FPM-011), so that no label implies a
 capability; until then the record lives with the milestone that computes its
 field program.
 
+The first implementation is the acoustic assembly of Prompt 40
+(REQ-CHAT-20261130-016, `docs/physics/FABRICATION_RECORD.md`):
+- `coupling/FabricationRecord`: the four parts, every value with its evidence
+  origin, and the process state as a `materialstate` record whose positions are
+  reversible;
+- `coupling/FieldRemoval`: the stability after removal;
+- `fabricationRecord` in `coupling/AcousticAssembly`: the adapter that fills the
+  record.
+
+The consolidation is "none modelled", and every named mechanism is refused.
+
 ## 11. The reference experiments
 
 Both experiments share the process, material, field, evidence and reporting
@@ -349,7 +360,8 @@ the radiation force in a one-dimensional standing wave has a closed form
 | Material state, matter architectures, manufacturing descriptions and records, lineage | implemented (reused) |
 | Coupled engine and energy ledgers | implemented (reused); the force couplings are planned |
 | Electrostatics | partial (piezoelectric bodies only) |
-| Acoustic radiation force and particle dynamics | planned (Prompt 40, REQ-CHAT-20261129-004) |
+| Acoustic radiation force and particle dynamics | implemented, Level 2 (Prompt 40 stages 4a, 4b, 5: `docs/physics/PARTICLE_DYNAMICS.md`, `docs/physics/ACOUSTIC_ASSEMBLY.md`) |
+| The fabrication record, stability after field removal | implemented for acoustic assembly (Prompt 40 stage 6, `docs/physics/FABRICATION_RECORD.md`); consolidation none modelled |
 | Electric and magnetic field synthesis | planned (needs the solvers of section 5) |
 | Dielectrophoresis, electrophoresis, magnetophoresis, magnetic torque | research-only |
 | Optical trapping, photopolymerization, cure depth, two-photon, upconversion | research-only |

@@ -324,6 +324,13 @@ TEST(AcousticAssembly, Vma1AssemblesAnOpenLatticeOrReducesTheCount)
     const auto& m = j["metrics"];
     std::printf("metrics: %s\n", m.dump().c_str());
     std::printf("answer: %s\n", j["answer"].get<std::string>().c_str());
+    // The study's fabrication record (stage 6): reads back, no consolidation, the cube temporary.
+    auto record = FabricationRecord::fromJson(j["record"]);
+    ASSERT_TRUE(record) << record.message();
+    EXPECT_EQ(record.value().consolidation.mechanism, "none modelled");
+    EXPECT_EQ(record.value().structure.label, "temporary arrangement held by the field");
+    EXPECT_EQ(record.value().structure.geometry.size(), static_cast<size_t>(j["metrics"]["particles"].get<int>()));
+    EXPECT_EQ(j["steps"][9]["mechanism"], "none modelled");
     const auto& run = j["run"];
     const auto worst = [](const nlohmann::json& errors) {
         double w = 0.0;

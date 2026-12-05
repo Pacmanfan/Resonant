@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..044`
+**Owner of:** `RES-VMF-001..046`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -403,10 +403,17 @@ dissipation, the final geometric deviation (after the best rigid alignment) and 
 *Verification:* `AcousticAssembly.TheRadiatedPowerIsTheIntensityThroughAFarSphere`, `AcousticAssembly.TheAlignedDeviationRemovesARigidMotionAndKeepsTheRest`, `AcousticAssembly.ABeadIsCarriedToItsTargetAndFallsWhenTheFieldIsOff`.
 
 ### RES-VMF-043 — Assembled is not stable: the field removed
-The stability after the field is removed is calculated, not asserted: the run continues with the field off and
-reports when the arrangement leaves its tolerance (a fall in air, sedimentation in a liquid), which matches the
-one-dimensional fall with the same drag law. An arrangement held by the field is labelled temporary.
-*Verification:* `AcousticAssembly.ABeadIsCarriedToItsTargetAndFallsWhenTheFieldIsOff`, `AcousticAssembly.Vma1AssemblesAnOpenLatticeOrReducesTheCount`.
+The stability after the field is removed is calculated, not asserted: the run continues with the field off, or
+an arrangement is released where the field leaves it (REQ-CHAT-20261130-016), and the particles move under
+their buoyant weight, added mass, drag and contacts - a fall in air, sedimentation in a liquid, a rise when
+lighter than the carrier. Reported: when each particle leaves its tolerance about its target and when the
+arrangement does (the first), the one-dimensional reference with the same forces (Stokes's settling speed and
+the terminal speed with the finite-Reynolds drag where overdamped), and the shape's deviation after the best
+rigid alignment then (a uniform fall keeps the shape while losing the place). An arrangement that leaves is
+labelled temporary (held by the field); one that stays for the computed time (resting on a support, neutrally
+buoyant) is stable for that time only and stated as not bonded. Hydrodynamic interaction between particles,
+Brownian motion and convection are not modelled and are stated so.
+*Verification:* `AcousticAssembly.ABeadIsCarriedToItsTargetAndFallsWhenTheFieldIsOff`, `AcousticAssembly.Vma1AssemblesAnOpenLatticeOrReducesTheCount`, `FieldRemoval.AnArrangementInAirFallsAsTheOneDimensionalFallAndKeepsItsShape`, `FieldRemoval.AnArrangementInWaterSedimentsAtItsSettlingSpeed`, `FieldRemoval.OnAFloorTheArrangementStaysButIsNotBonded`.
 
 ### RES-VMF-044 — The VMA-1 reference study
 VMA-1 assembles a small open lattice of expanded polystyrene beads in air between two opposed 40 kHz arrays of
@@ -419,3 +426,32 @@ movement, the assembly order, the reconfiguration, the final geometry, the field
 assessment, and consolidation stated as not performed (no validated model) - with the metrics of RES-VMF-042,
 and states the difference between the pattern held by the field and a stable material structure.
 *Verification:* `AcousticAssembly.Vma1AssemblesAnOpenLatticeOrReducesTheCount`.
+
+### RES-VMF-045 — The fabrication record (REQ-CHAT-20261130-016)
+An assembly is recorded as the fabrication record of field-programmable matter engineering (RES-FPM-011,
+RES-VMF-007), whose four parts are the stable interface: the feedstock (the particle material, count, shape and
+values - radius, density, compressibility, the acoustic contrast factors, the contact restitution - and the
+carrier's density, sound speed and viscosity); the field program (each phase a step with the frame's operation
+it performs - capture and hold O2 positioning, moves O1 transport, ramp down and off field removal - its
+results at its end, the model that computed them and its validity, and the energy the sources radiate in it,
+the steps summing to the run's control energy); the consolidation; and the final structure (the particles'
+positions at the end of the last hold, their materials and radii, the packing fraction where computed, the
+label, the stability after removal of RES-VMF-043, the provenance). Every value carries its evidence origin -
+stated, simulated or measured (RES-FPM-013) - and its source. The record is written and read as
+`resonant.fabrication-record` version 1, and its process state as a `materialstate` record of kind "process"
+whose positions are reversible and which has nothing to commit. The record's parts are physics-free; the
+acoustic content stays with the adapter that computed it (`coupling::runAssembly`), which the record names. The
+VMA-1 study carries its record.
+*Verification:* `FabricationRecord.AnAssemblyIsRecordedInTheFourPartsAndReadsBack`, `AcousticAssembly.Vma1AssemblesAnOpenLatticeOrReducesTheCount`.
+
+### RES-VMF-046 — No consolidation mechanism without its model
+The consolidation is "none modelled", with the statement that no consolidation mechanism has a validated model
+and the arrangement is not bonded. A named mechanism - photopolymer cure, photopolymerization, thermal cure,
+sintering, binding, gelation, polymerization, crosslinking, drying, welding, electrodeposition, compaction - is
+refused as research-only, and any other name as not modelled. A record is refused, built or read, when it
+claims a consolidation other than none, labels its structure permanent, consolidated, bonded or a stable
+material without a modelled retaining mechanism, labels an arrangement that leaves its tolerance without the
+field as anything but a temporary arrangement held by the field, contains a bonding, sintering, curing or
+consolidation step (O7-O10) or an operation outside the frame's, names no model for a step, or gives an
+evidence origin other than stated, simulated or measured. No process kind is added to `matter/Manufacturing`.
+*Verification:* `FabricationRecord.NoConsolidationMechanismWithoutItsModel`.
