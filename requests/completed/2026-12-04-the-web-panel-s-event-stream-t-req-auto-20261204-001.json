@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-AUTO-20261204-001",
+  "source": "automation",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-04T23:24:12-05:00",
+  "created_utc": "2026-12-05T04:24:12+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The web panel's event-stream test fails under load: scripts.tests.test_agent_coordination.WebPanel.test_the_event_stream_sends_a_snapshot_and_again_when_a_message_arrives failed in scripts/unit of t2 run 20261204T230159-573340 (load average about 40) with AssertionError 'live update' != 'settle' (and OSError: Directory not empty: 'repo' in its cleanup), and passed 3 of 3 times when run alone right after. tools/panel/web_panel.py sends a new snapshot whenever any part of the snapshot changes, not only its messages, so under load a snapshot that still ends with 'live update' can arrive after the 'live update' one and before 'settle' is sent; the test takes the next snapshot as the one that must hold 'settle'. Expected: the test waits for the snapshot that holds the message it sent (reading snapshots until it arrives, within the read timeout), keeps its check that an announced change is pushed within 10 s, and passes under parallel load.",
+  "file": "requests/inbox/2026-12-04-the-web-panel-s-event-stream-t-req-auto-20261204-001.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "75af3a1843ae5f10a22378dbbcd4eb1290bf9ebbbad7e1dc96f572a95c43f823",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: failed, fails",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The web panel's event-stream test fails under load: scripts.tests.test_agent_coordination.WebPanel.test_the_event_stream_sends_a_snapshot_and_again_when_a_message_arrives failed in scripts/unit of t2 "
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "failed",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The web panel's event-stream test fails under load: scripts.tests.test_agent_coordination.WebPanel.test_the_event_stream_sends_a_snapshot_and_again_when_a_message_arrives failed in scripts/unit of t2 "
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 1,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000266"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T16:40:18.455948+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000266",
+        "at": "2026-12-05T16:40:18.252320+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "c463aed3b9bbcfd6db6ad0c825b2f44a5fda24a43c8d06b93c79b94e0f82a408",
+        "test_runs": [
+          "20261205T113346-90045"
+        ]
+      }
+    ]
+  }
+}
