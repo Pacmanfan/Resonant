@@ -564,8 +564,13 @@ Status StructuralModel::validate() const
                 return Status::failure("a 20-node element is inverted or degenerate (non-positive Jacobian at its centre)");
         }
     }
-    if (kind != ElementKind::Frame && (!releases.empty() || !pointMasses.empty() || !springs.empty()))
-        return Status::failure("end releases, point masses and discrete springs belong to frame models");
+    if (kind != ElementKind::Frame && (!releases.empty() || !pointMasses.empty()))
+        return Status::failure("end releases and point masses belong to frame models");
+    // Discrete springs: frames, and solids on their translations (a cushion under a solid body,
+    // REQ-CHAT-20261130-011); a solid's nodes have no rotations to hold.
+    const bool solid = kind == ElementKind::Solid || kind == ElementKind::Solid20;
+    if (!springs.empty() && kind != ElementKind::Frame && !solid)
+        return Status::failure("discrete springs belong to frame and solid models");
     std::vector<bool> released(elements.size(), false);
     for (const FrameRelease& r : releases) {
         if (r.element < 0 || static_cast<size_t>(r.element) >= elements.size())
@@ -584,6 +589,8 @@ Status StructuralModel::validate() const
         if (sp.a < 0 || static_cast<size_t>(sp.a) >= nodes.size() || sp.b < -1 || sp.b >= static_cast<int>(nodes.size()) || sp.a == sp.b
             || !(sp.stiffness >= 0) || !(sp.rotational >= 0) || !sp.direction.allFinite())
             return Status::failure("a spring needs two different nodes (or the ground), stiffnesses that are not negative and a finite direction");
+        else if (solid && sp.rotational != 0.0)
+            return Status::failure("a spring on a solid model acts on the translations only: a solid's nodes have no rotations");
     // An invalid elasticity matrix is refused, never repaired: it must be symmetric
     // and positive definite (a stable material), with a positive density.
     for (size_t i = 0; i < constitutive.size(); ++i) {
@@ -769,7 +776,8 @@ SystemMatrices assemble(const StructuralModel& model)
                     kt.emplace_back(index[i], index[j], local(static_cast<Eigen::Index>(i), static_cast<Eigen::Index>(j)));
         }
     }
-    // Discrete springs and concentrated masses (Frame).
+    // Discrete springs (Frame; Solid and Solid20 on the translations) and concentrated masses (Frame).
+    const int springDofs = std::min(model.dofsPerNode(), 6);
     for (const NodeSpring& spring : model.springs) {
         Eigen::Matrix<double, 6, 6> block = Eigen::Matrix<double, 6, 6>::Zero();
         if (spring.direction.isZero())
@@ -785,8 +793,8 @@ SystemMatrices assemble(const StructuralModel& model)
                 if (ends[static_cast<size_t>(p)] < 0 || ends[static_cast<size_t>(q)] < 0)
                     continue;
                 const double sign = p == q ? 1.0 : -1.0;
-                for (int i = 0; i < 6; ++i)
-                    for (int j = 0; j < 6; ++j) {
+                for (int i = 0; i < springDofs; ++i)
+                    for (int j = 0; j < springDofs; ++j) {
                         if (block(i, j) == 0.0)
                             continue;
                         const int fi = s.map.free[model.dof(static_cast<size_t>(ends[static_cast<size_t>(p)]), i)];
@@ -1190,12 +1198,13 @@ Eigen::VectorXd internalForces(const StructuralModel& model, const Eigen::Vector
             block.topLeftCorner<3, 3>() = sp.stiffness * d * d.transpose();
         }
         block.bottomRightCorner<3, 3>() = sp.rotational * Eigen::Matrix3d::Identity();
-        Eigen::Matrix<double, 6, 1> du;
-        for (int d = 0; d < 6; ++d)
+        const int springDofs = std::min(model.dofsPerNode(), 6);  // a solid's nodes: the translations only
+        Eigen::Matrix<double, 6, 1> du = Eigen::Matrix<double, 6, 1>::Zero();
+        for (int d = 0; d < springDofs; ++d)
             du(d) = u(static_cast<Eigen::Index>(model.dof(static_cast<size_t>(sp.a), d)))
                     - (sp.b >= 0 ? u(static_cast<Eigen::Index>(model.dof(static_cast<size_t>(sp.b), d))) : 0.0);
         const Eigen::Matrix<double, 6, 1> force = block * du;
-        for (int d = 0; d < 6; ++d) {
+        for (int d = 0; d < springDofs; ++d) {
             f(static_cast<Eigen::Index>(model.dof(static_cast<size_t>(sp.a), d))) += force(d);
             if (sp.b >= 0)
                 f(static_cast<Eigen::Index>(model.dof(static_cast<size_t>(sp.b), d))) -= force(d);

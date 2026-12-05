@@ -119,7 +119,8 @@ struct PointMass {
 };
 
 // A discrete spring between two nodes (b = -1: the ground): on the translations along
-// `direction` (the zero vector: all three, isotropic) and on the rotations (isotropic) (Frame).
+// `direction` (the zero vector: all three, isotropic) and on the rotations (isotropic) (Frame;
+// a solid model's springs act on the translations only).
 struct NodeSpring {
     int a = 0, b = -1;
     Vec3 direction = Vec3::Zero();
@@ -142,7 +143,8 @@ public:
     // Plate, PlateTriangle and Membrane: the plane, in world coordinates. Out-of-plane
     // displacement is along `normal`; the rotation dofs are about axis1 and axis2.
     Vec3 axis1 = Vec3::UnitX(), axis2 = Vec3::UnitY(), normal = Vec3::UnitZ();
-    // Frame only: end releases, concentrated masses and discrete springs.
+    // Frame only: end releases and concentrated masses. Discrete springs: frames, and Solid and
+    // Solid20 models on their translations (no rotational stiffness).
     std::vector<FrameRelease> releases;
     std::vector<PointMass> pointMasses;
     std::vector<NodeSpring> springs;

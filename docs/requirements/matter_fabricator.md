@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..019`, `RES-VMF-030..033`
+**Owner of:** `RES-VMF-001..024`, `RES-VMF-030..033`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -181,6 +181,56 @@ one-way coupling error, the ledger closes only within the stated bound, and a re
 The grains are a simulated particle dataset (representation "grain") with their state and local peak
 acceleration, the fidelity label and the model's assumptions; a run that cannot be computed is refused.
 *Verification:* `ChladniPlate.TheGrainsAreAParticleDatasetThatSaysWhatTheyAre`, `ChladniPlate.WhatCannotBeComputedIsRefused`.
+
+### RES-VMF-020 — The singing bowl's wall (REQ-CHAT-20261130-011)
+A bowl of revolution is described by its rim radius, its height, the radius of a flat base joined to a quarter
+ellipse rising to the rim (or a meridian given point by point from the bottom's centre), a wall thickness that
+varies linearly along the meridian from the bottom to the rim, its material and its loss factor. Its bottom is
+closed: the meridian starts on the axis, the elements around the centre collapse into wedges and their nodes
+merge. It is meshed with the layered solid's 20-node elements, two or more through the wall. Anything that
+cannot be such a bowl is refused with the reason (a base wider than the rim, an open bottom, a wall thicker than
+a quarter of the rim radius, one element through the wall, a count around that is not a multiple of 8). A bowl
+is written and read as `resonant.singing-bowl` version 1.
+*Verification:* `SingingBowl.WhatCannotBeABowlIsRefusedAndABowlIsWrittenAndRead`, `SingingBowl.TheBowlsModesAreClassifiedAndItsSingingModesComeInPairs` (the mesh's mass against Pappus's theorem on the wall's section).
+
+### RES-VMF-021 — The closed bottom and the thin-wall limits against independent references
+The revolved wall reproduces references computed independently of the solver: a flat disk revolved from its
+centre and clamped at its rim gives the clamped circular plate's frequencies from the roots of the Bessel
+equation (within 0.3 %); a short ring of square section gives the thin ring's in-plane bending with E I (within
+0.5 %), distinct from the plate value; a free open cylinder gives Love's inextensional shell modes with the plate
+stiffness D (within 0.5 %), distinct from E I. The mesh keeps every element within about five wall thicknesses
+along and around, where the 20-node elements through a thin curved wall stay free of locking
+(REQ-CHAT-20261130-022).
+*Verification:* `SingingBowl.TheClosedRevolvedBottomIsTheClampedCircularPlate`, `SingingBowl.AShortRingIsTheThinRingAndALongCylinderTheShell`.
+
+### RES-VMF-022 — The bowl's modes, classified
+The bowl's modes come from the finite-element eigenproblem, each classified by the motion of its rim: its
+kind (bending, torsional, axial), its nodal diameters n (the dominant circumferential harmonic) and its nodal
+circles m (the sign changes of the wall's normal displacement along the meridian). Modes in which the bowl moves
+as a body (rigid, or on its support) are told apart by their mass-weighted share in the six rigid motions; modes
+with n > 0 are reported as degenerate pairs. The singing modes are the lowest (n, 0) bending mode of each
+n >= 2, rising with n. The default mesh's singing frequencies are within 0.3 % of a mesh half as fine again
+along and around; a mesh whose elements are longer than five wall thicknesses carries a warning.
+*Verification:* `SingingBowl.TheBowlsModesAreClassifiedAndItsSingingModesComeInPairs`, `SingingBowl.TheSingingFrequenciesChangeLittleWithTheMesh`.
+
+### RES-VMF-023 — Free or resting on a cushion
+The bowl is free (six rigid modes at zero frequency) or rests on a cushion: springs along the axis (and a
+stated fraction sideways) under the outer face of the bottom within the cushion's radius, of a stated total
+stiffness spread in proportion to each node's radius. On a soft cushion the body modes rise from zero, one of
+them the bounce at sqrt(k / M), and the singing modes and the rim response are those of the free bowl. The
+structural model carries such grounded springs on Solid and Solid20 models, on the translations only; a
+rotational stiffness on a solid's node is refused.
+*Verification:* `SingingBowl.OnASoftCushionTheBowlBouncesSlowlyAndSingsAsWhenFree`, `SingingBowl.ASolidModelsSpringsActOnItsTranslationsOnly`.
+
+### RES-VMF-024 — The steady response to a force at the rim
+A harmonic force at one point of the rim, radial (a strike) or tangential (along the rim, as a rubbing stick
+drags it), drives the bowl with the wall's loss factor, directly (sparse LU) or by modal superposition. The rim's
+radial displacement is reported at the drive point and 45 and 90 degrees round; the direct solution reports
+the force's mean input power and the damping's dissipation, which agree in the steady state. At the (2, 0)
+frequency the rim shows that mode's shape (a node at 45 degrees, the opposite motion at 90). Striking and
+rubbing are represented as a force of one frequency: their contact and stick-slip are not modelled, and the
+results say so with the fidelity label.
+*Verification:* `SingingBowl.TheRimResponsePeaksAtTheSingingModeAndItsPowerBalances`.
 
 ### RES-VMF-030 — Second derivatives of the acoustic field (REQ-CHAT-20261130-013)
 The acoustics domain gives the complex pressure with its gradient and its matrix of second derivatives at

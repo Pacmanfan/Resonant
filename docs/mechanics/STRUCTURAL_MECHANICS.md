@@ -87,6 +87,12 @@ normal and shear springs. Built by the layered-body builder:
 A structure that can move as a rigid body is refused for statics ("not
 held"); modal analysis handles rigid-body modes.
 
+Discrete springs join two nodes, or a node to the ground, along a direction
+(or isotropically). Frame models carry them on the translations and rotations.
+Solid and Solid20 models carry them on the translations only, for example a
+cushion under a bowl (`../physics/SINGING_BOWL.md`). A rotational stiffness on
+a solid's node is refused. End releases and point masses belong to frame models.
+
 ## Assembly and solution
 
 Sparse matrices (`Eigen::SparseMatrix`) of the free dofs; identical

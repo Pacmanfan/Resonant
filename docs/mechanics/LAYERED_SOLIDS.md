@@ -28,7 +28,10 @@ A layered or coated body in three dimensions:
   surface and `elementsThrough` in every layer. Curvature is resolved to
   second order in each element. Seams (a full sweep) and poles are joined by
   merging coincident nodes within a layer, and the elements are kept
-  right-handed for any parameterization.
+  right-handed for any parameterization. A meridian of revolution that starts
+  on the axis closes the surface there: the elements around it collapse into
+  wedges. The singing bowl's bottom is such a surface, checked against the
+  clamped circular plate (`../physics/SINGING_BOWL.md`).
 - **Interfaces between consecutive layers,** each stating its model (none is
   assumed):
 
