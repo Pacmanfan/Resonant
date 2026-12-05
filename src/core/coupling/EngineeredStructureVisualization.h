@@ -44,6 +44,10 @@ Result<visualization::FieldDataset> focusFlowDataset(std::shared_ptr<const fdtd:
 Result<visualization::FieldDataset> focusMaterialDataset(std::shared_ptr<const fdtd::FocusResult> result);
 Result<visualization::FieldDataset> focusPropagationDataset(std::shared_ptr<const fdtd::FocusResult> result, int frames = 24);
 Result<visualization::FieldDataset> focusGainDataset(std::shared_ptr<const fdtd::FocusResult> result);
+// The energy density of one experiment minus another's, cell by cell, signed (J/m^3): an engineered structure against its
+// reference geometry (REQ-CHAT-20261128-091). Both must share the grid and the frequency.
+Result<visualization::FieldDataset> focusEnergyDifferenceDataset(std::shared_ptr<const fdtd::FocusResult> structure,
+                                                                 std::shared_ptr<const fdtd::FocusResult> reference);
 
 struct TracerOptions {
     int stride = 4;              // a tracer every `stride` cells along each axis, in fluid cells only

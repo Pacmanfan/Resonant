@@ -1,7 +1,7 @@
 {
   "format": "resonant.demo-profile",
   "version": 2,
-  "profileVersion": "1",
+  "profileVersion": "2",
   "id": "demo-j-energy-focusing-metamaterial",
   "name": "J. The Energy-Focusing Metamaterial",
   "description": "Geometry-driven wave interaction and energy redistribution: EFM-1, a flat slab of aluminium rods in air whose radius is graded from the axis to the edges, focuses a sound wave by its inner structure. The structure, its graded rods, its cell's band structure and the solver's material map; a burst crossing it in three dimensions, bending and converging into a focal line; the steady field in the plane with its wavefronts, interference, energy-flow streamlines and fluid tracers; the uniform slab of the same rods as the reference geometry; the wavefronts in three dimensions as surfaces of equal pressure; the energy in three dimensions as the exposure of both runs, and in the plane as the gain over the empty run with a closed power balance; a frequency sweep; the comparison written to the run folder - every number calculated in the run, nothing measured.",
@@ -25,7 +25,8 @@
     "structure.analyze",
     "structure.sweep",
     "metamaterial.focus",
-    "metamaterial.compare"
+    "metamaterial.compare",
+    "metamaterial.difference"
   ],
   "simulation": {
     "analyses": [

@@ -24,9 +24,9 @@ diffraction at a finite opening; say so.
 | 4. Incoming wave | The three-dimensional burst leaving the plane of sources | Flat wavefronts approach the slab. |
 | 5. Propagation | The volume cut open through the slab | Slowest on the axis: the fronts curve. |
 | 6. Focusing and interference | The focal line in three dimensions; the 3D wavefronts as surfaces of equal pressure; in the plane: the steady field, its wavefronts, the streamlines, the tracers, the energy density's lobes | The tracers show the air's motion, magnified; they do not carry energy. |
-| 7. Reference geometry | The uniform slab's energy density against the lens's; both three-dimensional runs side by side | Same rods, same mean index, no gradient: barely any concentration. |
+| 7. Reference geometry | The uniform slab's energy density against the lens's, and the difference of the two; both three-dimensional runs side by side | Same rods, same mean index, no gradient: barely any concentration. |
 | 8. Energy distribution | The exposure of both three-dimensional runs side by side; the gain over the empty run; the power balance | Lossless: what goes in comes out; more on the axis, less beside it. Weaker in three dimensions: the rods end. |
-| 9. Parameter change | The frequency sweep of the gain; the field at a higher frequency | Rises with frequency, falls near the long-wave limit. |
+| 9. Parameter change | The frequency sweep of the gain; the field at a higher frequency; the axis rods made thinner | Rises with frequency, falls near the long-wave limit. A weaker gradient gathers about half as much. |
 | 10. Comparison results | `efm-1-comparison.json`, `efm-1-wave-experiment.json` | The numbers behind every statement. |
 
 The three-dimensional runs start in the background with the second step (tens
