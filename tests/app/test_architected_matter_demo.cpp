@@ -1,5 +1,7 @@
-// Demonstration K, Architected Matter (REQ-CHAT-20261128-050), in the real main window: it runs from a clean
-// state to completion on AP-1, every step done and every numerical criterion met; each matter step is an
+// Demonstration K, Architected Matter (REQ-CHAT-20261128-050, the ten scenes of REQ-CHAT-20261128-112), in the
+// real main window: it runs from a clean state to completion on AP-1, every step done and every numerical
+// criterion met - the unit cell resolved, resolved cells against the homogenized material, the optimization,
+// the witness coupon calibrated and validated on synthetic runs, the conclusion; each matter step is an
 // operation of the Matter panel (the 3D material view with its layer boundaries, interfaces and fields, the
 // lattice registered in the visualization workspace, the Analyze, Explore, Manufacture and Compare tabs);
 // its captions state their provenance; and a step on an architecture, a stack or a tab the project lacks,
@@ -118,7 +120,7 @@ TEST_F(ArchitectedMatterDemo, DemoKRunsFromACleanStateAndShowsEveryScene)
     }
     // Every numerical criterion was checked and met.
     ASSERT_TRUE(r.verification.is_array());
-    EXPECT_GE(r.verification.size(), 8u);
+    EXPECT_GE(r.verification.size(), 12u);
     for (const auto& v : r.verification)
         EXPECT_TRUE(v.value("passed", false)) << v.dump();
 
@@ -131,23 +133,28 @@ TEST_F(ArchitectedMatterDemo, DemoKRunsFromACleanStateAndShowsEveryScene)
     for (const char* id : {"matter/ap-graded/core-lattice/cell/phase", "matter/ap-graded/core-lattice/representative/phase",
                            "matter/ap-graded/core-lattice/component/thermal_conductivity", "matter/ap-fine/core-lattice/cell/thin-features"})
         EXPECT_TRUE(has(id)) << id;
-    // Scene 4: the graded core's density and stiffness as fields of the body.
+    // Scene 2: the graded core's density and stiffness as fields of the body.
     EXPECT_EQ(stepResult("graded")["field"].value("key", std::string()), "property.density");
     // ... and the body's density and stiffness as datasets, drawn on a range that spans the core alone.
     for (const char* id : {"graded-data", "graded-modulus"}) {
         const nlohmann::json datasets = stepResult(id)["datasets"];
         EXPECT_NE(std::find(datasets.begin(), datasets.end(), "matter/ap-graded/st-panel/view"), datasets.end()) << id << ": " << datasets.dump();
     }
-    // Scene 5: the model's assumptions, and the scale separation written out in the Explore tab.
+    // Scene 3: one cell, resolved, with its parameters.
+    EXPECT_GE(stepResult("cell-report")["nominalFeature"].value("voxelsAcross", 0.0), 4.0);
+    // Scene 5: the model's assumptions, the scale separation, and resolved blocks of cells against the
+    // homogenized value, written out in the Explore tab.
     EXPECT_FALSE(stepResult("model")["assumptions"].empty());
-    EXPECT_NE(window_->matterPanel().exploreText().indexOf(QStringLiteral("Cells across the component: marginal")), -1)
+    EXPECT_EQ(stepResult("separation")["criteria"][1].value("status", std::string()), "marginal");
+    EXPECT_EQ(stepResult("finite")["finite"].size(), 2u);
+    EXPECT_NE(window_->matterPanel().exploreText().indexOf(QStringLiteral("Homogenized (periodic cell)")), -1)
         << window_->matterPanel().exploreText().toStdString();
-    // Scenes 6-8: the static and the thermal fields, the joints below the initiation of failure.
+    // Scenes 4 and 6: the static and the thermal fields, the joints below the initiation of failure.
     EXPECT_EQ(stepResult("stress")["field"].value("key", std::string()), "stress.vonMises");
     EXPECT_EQ(stepResult("thermal")["field"].value("key", std::string()), "temperature");
     EXPECT_LT(stepResult("structure-run")["metrics"].value("maxFailureIndex", 2.0), 1.0);
     EXPECT_NEAR(stepResult("thermal-run")["metrics"].value("maxInterfaceJump", 0.0), 1e-4 * stepResult("thermal-run")["metrics"].value("heatFluxIn", 0.0), 1e-6);
-    // Scene 9: AP-1 can be printed, the finer lattice cannot, and its thinnest strut is why.
+    // Scene 7: AP-1 can be printed, the finer lattice cannot, and its thinnest strut is why.
     EXPECT_EQ(stepResult("make").value("status", std::string()), "feasible");
     EXPECT_EQ(stepResult("make-fine").value("status", std::string()), "infeasible");
     bool tooThin = false;
@@ -155,17 +162,27 @@ TEST_F(ArchitectedMatterDemo, DemoKRunsFromACleanStateAndShowsEveryScene)
     for (const auto& f : fine["findings"])
         tooThin = tooThin || (f.value("question", std::string()) == "feature-size" && f.value("status", std::string()) == "violated");
     EXPECT_TRUE(tooThin) << fine.dump().substr(0, 3000);
-    // Scene 10: the three side by side, the same mass, no single score.
+    // Scene 8: a set of candidates trading mass for stiffness, and the three architectures side by side at the
+    // same mass, no single score.
+    EXPECT_FALSE(stepResult("optimize")["candidates"].empty()) << stepResult("optimize").dump().substr(0, 600);
     const nlohmann::json m = stepResult("compare")["metrics"];
     EXPECT_EQ(m["manufacturing.status"].value("ap-fine", std::string()), "infeasible");
     EXPECT_DOUBLE_EQ(m["mass.perArea"].value("ap-graded", 0.0), m["mass.perArea"].value("ap-uniform", 1.0));
     EXPECT_LT(m["layered-solid.maxDisplacement"].value("ap-uniform", 1.0), m["layered-solid.maxDisplacement"].value("ap-graded", 0.0));
-    EXPECT_EQ(window_->matterPanel().currentTabTitle(), QStringLiteral("Compare"));
+    // Scene 9: the coupon's synthetic runs calibrate the lower joint, an independent run validates it, and the
+    // calibration becomes a revision of AP-1.
+    EXPECT_NE(stepResult("lab-apply")["applied"].dump().find("matter-architecture"), std::string::npos) << stepResult("lab-apply").dump().substr(0, 600);
+    // Scene 10: where the work stands; the coupon's validation counts as done.
+    for (const auto& item : stepResult("conclusion-status")["items"])
+        if (item.value("id", std::string()) == "validation")
+            EXPECT_EQ(item.value("status", std::string()), "done");
+    EXPECT_EQ(window_->matterPanel().currentTabTitle(), QStringLiteral("Workspace"));
 
     // The screenshots in the run folder.
     const QDir run(window_->demos().runDirectory());
-    for (const char* shot : {"demo-k-1-material.png", "demo-k-3-interfaces.png", "demo-k-4-graded.png", "demo-k-6-stress.png", "demo-k-7-thermal.png",
-                             "demo-k-9-too-thin.png", "demo-k-10-compare.png"})
+    for (const char* shot : {"demo-k-1-material.png", "demo-k-2-graded.png", "demo-k-3-cell.png", "demo-k-4-stress.png", "demo-k-4-thermal.png",
+                             "demo-k-5-resolved-homogenized.png", "demo-k-6-interfaces.png", "demo-k-7-too-thin.png", "demo-k-8-tradeoff.png",
+                             "demo-k-8-compare.png", "demo-k-9-correlation.png", "demo-k-10-conclusion.png"})
         EXPECT_TRUE(QFile::exists(run.absoluteFilePath(QStringLiteral("screenshots/%1").arg(QString::fromLatin1(shot)))) ||
                     QFile::exists(run.absoluteFilePath(QString::fromLatin1(shot))))
             << shot;

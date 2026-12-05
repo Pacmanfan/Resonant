@@ -24,7 +24,8 @@
 //   matter/layer/<stack>/<index>/coverage    the electrode span's end (segmented pattern)
 //   matter/region/<id>/material              categorical: index into the stated choices
 //   matter/interface/<id>/<model>/<param>    the interface model's parameter (its unit)
-//   matter/field/<id>/exponent               a power-law material field's exponent
+//   matter/field/<id>/exponent               a power-law field's exponent: a material property field's, or the
+//                                            architecture's own field over a region (a graded composition)
 //
 // Architecture as a design variable (REQ-CHAT-20261128-105, RES-FAM-050):
 //   matter/feature/<id>/dimension/<key>      m: a feature's cell size, strut diameter, wall thickness, radius ...

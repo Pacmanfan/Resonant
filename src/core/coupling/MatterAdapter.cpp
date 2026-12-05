@@ -289,14 +289,25 @@ protected:
             if (!found)
                 return fail("the region has no such constituent");
         } else if (parts.size() == 4 && parts[1] == "field" && parts[3] == "exponent") {
+            // A material property field, or the architecture's own field over a region - a graded composition
+            // such as the solid fraction of a lattice core (REQ-CHAT-20261128-112).
             auto it = std::find_if(a->materialFields.begin(), a->materialFields.end(), [&](const auto& f) { return f.id == parts[2]; });
-            if (it == a->materialFields.end())
+            auto own = std::find_if(a->fields.begin(), a->fields.end(), [&](const auto& f) { return f.id == parts[2]; });
+            if (it == a->materialFields.end() && own == a->fields.end())
                 return fail("no such material field");
-            if (it->profile != "power-law" || !(value > 0.0))
-                return fail("a power-law field's exponent must be positive");
-            it->exponent = value;
-            if (Status st = it->validate(); !st)
-                return fail(st.message());
+            if (it != a->materialFields.end()) {
+                if (it->profile != "power-law" || !(value > 0.0))
+                    return fail("a power-law field's exponent must be positive");
+                it->exponent = value;
+                if (Status st = it->validate(); !st)
+                    return fail(st.message());
+            } else {
+                if (own->kind != "power-law" || !(value > 0.0))
+                    return fail("a power-law field's exponent must be positive");
+                own->exponent = value;
+                if (Status st = own->validate(); !st)
+                    return fail(st.message());
+            }
         } else if (parts.size() == 5 && parts[1] == "interface") {
             matter::Interface* in = a->interfaceById(parts[2]);
             if (!in)
@@ -423,6 +434,24 @@ private:
         for (const auto& f : architecture_.materialFields) {
             const bool inStack = s && std::any_of(s->layers.begin(), s->layers.end(), [&](const matter::Layer& l) { return l.region == f.region; });
             if (!inStack || f.profile != "power-law" || !(f.exponent > 0.0))
+                continue;
+            opt::DesignVariable g;
+            g.id = f.id + ".exponent";
+            g.label = "Gradation exponent of " + f.id;
+            g.binding = std::string(kPrefix) + "field/" + f.id + "/exponent";
+            g.unit = "";
+            g.role = opt::VariableRole::MaterialParameter;
+            g.initial = f.exponent;
+            g.lower = std::max(0.1, f.exponent / 4.0);
+            g.upper = f.exponent * 4.0;
+            g.group = "fields";
+            offer(g);
+        }
+        // The exponent of a power-law field of the architecture over a region in the stack: where a graded
+        // composition puts its material (REQ-CHAT-20261128-112).
+        for (const auto& f : architecture_.fields) {
+            const bool inStack = s && std::any_of(s->layers.begin(), s->layers.end(), [&](const matter::Layer& l) { return l.region == f.region; });
+            if (!inStack || f.kind != "power-law" || !(f.exponent > 0.0))
                 continue;
             opt::DesignVariable g;
             g.id = f.id + ".exponent";

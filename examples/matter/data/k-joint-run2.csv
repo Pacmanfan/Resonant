@@ -1,0 +1,9 @@
+# provenance: synthetic
+# note: generated with the Resonant stack model (through-thickness conduction of the witness coupon st-coupon of AP-1) with a contact resistance of 1.7e-4 m^2 K/W at the lower brazed joint and fixed offsets of a few hundredths of a kelvin - not a physical measurement
+# instrument: synthetic heat-flux meter and thermocouples across the coupon (example)
+# role: validation
+heat flux [W/m^2], temperature [K], temperature uncertainty [K]
+7500, 8.8477, 0.05
+12500, 14.8461, 0.05
+17500, 20.6746, 0.05
+22500, 26.6530, 0.05
