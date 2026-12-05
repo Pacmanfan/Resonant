@@ -664,6 +664,23 @@ class ManifestTest(unittest.TestCase):
                      "tools/check_layering.py", "src/app/MainWindow.cpp"):
             self.assertTrue(selection.matches(path, layering["inputs"]), path)
 
+    def test_sharded_display_groups_of_one_runner_search_separate_display_ranges(self):
+        # Every shard of a group that needs a display starts its search at display_base + 10 * shard (and the
+        # load-sensitive job one range further): two groups of one runner must not share a range, or their
+        # parallel xvfb-run starts can race for one display (REQ-CHAT-20261204-004, ADR-000327).
+        for suite in run_tests.load_manifest()["suites"]:
+            taken = {}
+            for name, group in suite["groups"].items():
+                if "{display}" not in (group.get("wrapper") or []):
+                    continue
+                base, shards = int(group.get("display_base", 300)), int(group.get("shards", 1))
+                for display in range(base, base + 10 * (shards + 1), 10):
+                    self.assertNotIn(display, taken, f"{suite['id']}/{name} and {suite['id']}/{taken.get(display)}")
+                    taken[display] = name
+            for name, group in suite["groups"].items():
+                for patterns in group.get("together") or []:
+                    self.assertTrue(patterns and all(isinstance(p, str) for p in patterns), f"{suite['id']}/{name}")
+
     def test_tiers_are_cumulative(self):
         manifest = run_tests.load_manifest()
         self.assertEqual(run_tests.tier_set(manifest, "t2"), {"t0", "t1", "t2"})
