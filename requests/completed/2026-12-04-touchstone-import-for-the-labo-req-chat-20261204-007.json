@@ -1,0 +1,121 @@
+{
+  "request_id": "REQ-CHAT-20261204-007",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-12-04T07:08:59-05:00",
+  "created_utc": "2026-12-04T12:08:59+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Touchstone import for the laboratory and an S11 comparison step for Demo G: the laboratory cannot import Touchstone (.s1p/.s2p) files, the usual format of vector network analyser measurements, so Demo G (experimental correlation, upgraded by REQ-CHAT-20261128-047, commit 2c98d8b) stays partial and has no comparison step for its S11 data even though the importer now stores that data as an s-parameter (REQ-CHAT-20261204-003, 91f2728). Expected: Touchstone 1.x files (frequency units, RI/MA/DB formats, reference impedance) import as s-parameter datasets with their provenance, and Demo G compares its S11 data with the layered-reflection model, consistent within uncertainty for the generating parameters.",
+  "file": "requests/inbox/2026-12-04-touchstone-import-for-the-labo-req-chat-20261204-007.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "18bbb901978fae95d37cd7ce48f99036186bc1f186534f7b00d8d11ae666299c",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "INVESTIGATION",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests INVESTIGATION: request statement is framed as investigation: compares, comparison)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Touchstone import for the laboratory and an S11 comparison step for Demo G: the laboratory cannot import Touchstone (.s1p/.s2p) files, the usual format of vector network analyser measurements, so Demo"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "comparison",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Touchstone import for the laboratory and an S11 comparison step for Demo G: the laboratory cannot import Touchstone (.s1p/.s2p) files, the usual format of vector network analyser measurements, so Demo"
+      },
+      {
+        "category": "INVESTIGATION",
+        "where": "head",
+        "phrase": "compares",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expected: Touchstone 1.x files (frequency units, RI/MA/DB formats, reference impedance) import as s-parameter datasets with their provenance, and Demo G compares its S11 data with the layered-reflecti"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 3,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000265"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T16:27:54.592110+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000265",
+        "at": "2026-12-05T16:27:47.278672+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "a766e29eafbee6e92129e08291013ea909e4e73b8e414165ba0279396b74b646",
+        "test_runs": [
+          "20261205T111539-4183528"
+        ]
+      }
+    ]
+  }
+}
