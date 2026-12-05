@@ -210,17 +210,9 @@ TEST_P(DemoRegressionTest, EveryDemonstrationStopsRestartsAndGivesTheLayoutBack)
     EXPECT_EQ(manifest.value("status", std::string()), "cancelled");
     EXPECT_EQ(manifest.value("profile", std::string()), GetParam());
 
-    // Restarted: from the first step again. Not Demonstration I's: opening its project starts the struck bell's
-    // calculation as background jobs, which a cancellation ends only when their current part ends (about half a
-    // minute to a minute and a half on this kind of machine; REQ-CHAT-20261204-009), so a restart stopped at once would
-    // hold the test that long; the stop above already waited for those jobs.
-    if (window_->bellPresentation().hasSystem()) {
-        window_->setPresenterMode(false);
-        QTest::qWait(20);
-        EXPECT_TRUE(scene->isVisible());
-        EXPECT_TRUE(window_->menuBar()->isVisible());
-        return;
-    }
+    // Restarted: from the first step again, every demonstration, Demonstration I too: opening its project starts the
+    // struck bell's calculation as background jobs, and those now stop within a moment of a cancellation (they used to
+    // run on for half a minute to a minute and a half; REQ-CHAT-20261204-009).
     started.clear();
     ASSERT_TRUE(demos().restart());
     ASSERT_TRUE(waitUntil([&] { return !started.isEmpty(); }, 60000));
@@ -228,6 +220,9 @@ TEST_P(DemoRegressionTest, EveryDemonstrationStopsRestartsAndGivesTheLayoutBack)
     demos().stop();
     ASSERT_TRUE(waitUntil([&] { return finished.count() == 2; }, 120000));
     EXPECT_EQ(finished.back().at(0).toString(), QStringLiteral("cancelled"));
+    // Stopped at once, the run leaves no calculation behind for long: a cancelled bell job ends at its next check.
+    EXPECT_TRUE(waitUntil([&] { return !window_->controller().jobs().hasUnfinishedJobs(); }, 10000))
+        << "a calculation was still running 10 s after the stop";
     // (Opening a project that holds an electric bell starts the bell's own calculation, as when a user opens it;
     // stopped at its first step, the run leaves the application as such an opening would.)
 

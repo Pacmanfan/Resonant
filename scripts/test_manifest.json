@@ -374,7 +374,11 @@
    },
    "inputs": [
     "tools/check_layering.py",
-    "src/**"
+    "src/**",
+    "*.pro",
+    "*.pri",
+    "proto/**",
+    "tests/**"
    ]
   }
  ],
