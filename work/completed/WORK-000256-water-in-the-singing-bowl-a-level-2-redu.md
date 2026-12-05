@@ -1,12 +1,13 @@
 # WORK-000256: Water in the singing bowl: a Level 2 reduced model of the waves, added mass, damping and the onset of nonlinearity
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-30-water-in-the-singing-bowl-prom-req-chat-20261130-012.md
 **Requirements:** RES-VMF-025, RES-VMF-026, RES-VMF-027, RES-VMF-028, RES-VMF-029
 **Decision:** ADR-000293
-**Evidence:** pending
+**Evidence:** VER-000261
 **Test-Suites:** core
+**Test-Run:** 20261205T045019-2852292 (t2, affected suites, PASS)
 
 ## Scope
 
@@ -52,3 +53,4 @@ REQ-CHAT-20261130-012 -> RES-VMF-025, RES-VMF-026, RES-VMF-027, RES-VMF-028, RES
 ## Transitions
 
 - 2026-12-05T09:48:33.386879+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-05T10:03:28.531736+00:00 active -> completed by agent-dev-20261204224355-fd84e4
