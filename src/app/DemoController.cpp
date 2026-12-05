@@ -4252,8 +4252,20 @@ resonant::Result<json> DemoController::runLaboratory(const std::string& what, co
         const QString measured = laboratoryDataset(lab, p, "measured");
         if (measured.isEmpty())
             return R::failure("the study has no dataset to compare: import it first");
-        const bool calibrated = str(p, "model", "nominal") == "calibrated";
-        auto r = lab.compareStudy(qs(str(p, "kind", "transient")), measured, calibrated);
+        // The study's model: nominal, calibrated (the kept estimates) or stated (the step's parameters, such as
+        // those synthetic data were generated with: REQ-CHAT-20261204-007).
+        const std::string model = str(p, "model", "nominal");
+        if (model != "nominal" && model != "calibrated" && model != "stated")
+            return R::failure("the comparison's model is nominal, calibrated or stated, not '" + model + "'");
+        const bool calibrated = model == "calibrated";
+        const json stated = model == "stated" ? p.value("parameters", json::object()) : json();
+        if (model == "stated" && (!stated.is_object() || stated.empty()))
+            return R::failure("a comparison at stated parameters names them: \"parameters\": {\"<parameter id>\": value}");
+        if (model == "stated")
+            for (const auto& [id, v] : stated.items())
+                if (!v.is_number())
+                    return R::failure("the stated parameter '" + id + "' is not a number");
+        auto r = lab.compareStudy(qs(str(p, "kind", "transient")), measured, calibrated, stated);
         if (!r)
             return R::failure("the comparison did not run: " + r.message());
         lab.showTab(QStringLiteral("compare"));
@@ -4261,17 +4273,28 @@ resonant::Result<json> DemoController::runLaboratory(const std::string& what, co
         const std::string verdict = rec.value("verdict", std::string());
         if (p.contains("verdict") && verdict.rfind(str(p, "verdict"), 0) != 0)
             return R::failure("the comparison's verdict is '" + verdict + "', the step expects '" + str(p, "verdict") + "'");
-        const double within = rec.value("result", json::object()).value("fractionWithin", -1.0);
+        // A transient comparison states fractionWithin, a response comparison fractionWithinCombined (and its metrics under base).
+        const json& compared = rec.value("result", json::object());
+        const double within = compared.contains("fractionWithin") ? compared.value("fractionWithin", -1.0) : compared.value("fractionWithinCombined", -1.0);
         if (p.contains("minFractionWithin") && !(within >= p.value("minFractionWithin", 0.0)))
             return R::failure("the fraction of points within the combined uncertainty is " + std::to_string(within) + ", the step expects at least " +
                               std::to_string(p.value("minFractionWithin", 0.0)));
         json out{{"record", rec.value("id", std::string())}, {"name", rec.value("name", std::string())}, {"measured", measured.toStdString()},
-                 {"model", calibrated ? "calibrated (" + lab.keptCalibration().toStdString() + ")" : std::string("nominal")}, {"verdict", verdict},
+                 {"model", calibrated ? "calibrated (" + lab.keptCalibration().toStdString() + ")" : model == "stated" ? rec.value("name", std::string()) : std::string("nominal")},
+                 {"verdict", verdict},
                  {"provenance", kLaboratoryProvenance}};
+        if (model == "stated")
+            out["parameters"] = stated;
         const json result = rec.value("result", json::object());
-        for (const char* key : {"rms", "maxDeviation", "normalizedRms", "fractionWithin", "correlation", "unit", "points"})
+        for (const char* key : {"rms", "maxDeviation", "normalizedRms", "fractionWithin", "correlation", "unit", "points", "spectralSimilarity"})
             if (result.contains(key))
                 out[key] = result[key];
+        if (!out.contains("fractionWithin") && within >= 0.0)
+            out["fractionWithin"] = within;
+        const json base = result.value("base", json::object());
+        for (const char* key : {"points", "rmsMagnitudeErrorDb", "maxMagnitudeErrorDb", "rmsPhaseErrorDeg"})
+            if (base.contains(key) && !out.contains(key))
+                out[key] = base[key];
         return R(out);
     }
     if (what == "laboratory.validate") {

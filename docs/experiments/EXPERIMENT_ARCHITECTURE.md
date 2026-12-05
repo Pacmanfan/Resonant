@@ -23,10 +23,12 @@ src/core/experiments    domain-independent framework (no physics domain included
   ExperimentReport      HTML reports
   ExperimentArchive     export, import, reproduction of processing
   ExperimentProject     the project's experiments (extensions.experiments)
+  Touchstone            Touchstone files, 1 ... N ports, versions 1.1 and 2.0 (read and written; used by
+                        the RF experiments and the laboratory's import, ADR-000334)
 src/core/dsp            Windows, SpectralEstimation, CrossCorrelation, Filters (shared signal processing)
 src/core/acoustics/AcousticExperiments       acoustic interpretation and templates
 src/core/mechanics/MechanicalExperiments     mechanical interpretation and templates
-src/core/electromagnetics/RfExperiments      RF interpretation and templates; Touchstone (N-port)
+src/core/electromagnetics/RfExperiments      RF interpretation and templates; Touchstone measurements (N-port)
 src/hardware            resonant_hardware: ALSA, SoapySDR; registration of the drivers that were built
 src/app                 ExperimentsController, ExperimentsPanel (forms/ExperimentsPanel.ui),
                         OutputAuthorizationDialog (forms/OutputAuthorizationDialog.ui)

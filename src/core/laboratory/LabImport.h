@@ -1,8 +1,9 @@
 #pragma once
 
-// Import of measurement files (REQ-CHAT-20261126-023, RES-LAB-003, -004): CSV, TSV, JSON
-// and WAV into the experiment framework's measurement records, with an import report that
-// lists every issue instead of discarding anything silently.
+// Import of measurement files (REQ-CHAT-20261126-023, RES-LAB-003, -004): CSV, TSV, JSON,
+// WAV and Touchstone (.sNp, REQ-CHAT-20261204-007) into the experiment framework's
+// measurement records, with an import report that lists every issue instead of discarding
+// anything silently.
 //
 //   # quantity: Displacement per Force        metadata lines ("# key: value") before the header
 //   # instrument: ...   # provenance: measured | synthetic   # frame: ...   # uncertainty: 2 %
@@ -14,7 +15,9 @@
 // "quantity, value, unit, uncertainty" table: scalars). Units come from the header and are
 // converted to SI with the conversion recorded in the record's acquisition ("importSteps": a
 // raw record has no processing history); degC is converted to K by adding 273.15, also
-// recorded. An import with an error creates no dataset unless
+// recorded. A Touchstone file gives one s-parameter dataset per S_ij ("! key: value" comments
+// are its metadata), with its version, number format, frequency unit and the ports' reference
+// impedances in the record. An import with an error creates no dataset unless
 // acceptPartial is set, and then the rows or columns left out are recorded. The original
 // bytes' SHA-256 goes into the report and every record.
 
@@ -29,7 +32,7 @@
 namespace resonant::laboratory {
 
 struct ImportOptions {
-    std::string format = "auto";      // auto (from the file name), csv, tsv, json, wav
+    std::string format = "auto";      // auto (from the file name), csv, tsv, json, wav, touchstone (or s1p, s2p, ...)
     std::string fileName;             // the original name (for the report and the format)
     std::string experimentId = "laboratory";
     std::string idPrefix;             // dataset ids: <prefix>-<column>; default from the file name

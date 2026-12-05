@@ -1,7 +1,7 @@
 {
  "format": "resonant.demo-profile",
  "version": 2,
- "profileVersion": "2",
+ "profileVersion": "3",
  "id": "demo-g-experimental-correlation",
  "name": "G. Experimental correlation",
  "description": "A reflection measurement (Touchstone S-parameters, clearly labelled synthetic) is imported and compared with a dipole's simulated reflection.",
@@ -18,9 +18,9 @@
    "source": "generated from the model of Resonant's simulated VNA (a series RLC antenna and a matched line), as its header states"
   },
   {
-   "file": "examples/laboratory/data/d-s11.csv",
+   "file": "examples/laboratory/data/d-s11.s1p",
    "origin": "synthetic",
-   "source": "the layered model: a 5 mm sheet, permittivity 4.2, loss tangent 0.02, on a metal plate, 0.003 noise per component (its header)"
+   "source": "the layered model: a 5 mm sheet, permittivity 4.2, loss tangent 0.02, on a metal plate, 0.003 noise per component (its header); written as a network analyser writes it (Touchstone 1.1, GHz, dB and angle), the values of d-s11.csv"
   },
   {
    "file": "examples/laboratory/data/d-s11-repeat.csv",
@@ -38,6 +38,7 @@
  "capabilities": [
   "experiment-data",
   "laboratory.import",
+  "laboratory.compare",
   "laboratory.calibrate",
   "laboratory.validate"
  ],
@@ -64,6 +65,7 @@
  "expected": [
   "a measurement record of the imported S11",
   "a comparison record with error metrics",
+  "the laboratory's S11, imported from a Touchstone file, inconsistent with the data sheet's values and consistent within uncertainty with the parameters the data were generated with",
   "the sheet's permittivity and loss tangent calibrated on the first run, identified, near the values the data were generated with",
   "the calibration validated on the repeat run within the combined uncertainty"
  ],
@@ -78,6 +80,14 @@
   "budgetSeconds": 600
  },
  "verification": [
+  {
+   "id": "generating-parameters",
+   "description": "the fraction of the Touchstone run's 201 points within twice the combined uncertainty of the layered model at the parameters the synthetic data were generated with (permittivity 4.2, loss tangent 0.02), against the least a valid model reaches: the normal coverage 0.954 less three binomial standard deviations, 0.91",
+   "step": "lab-compare",
+   "pointer": "/fractionWithin",
+   "unit": "1",
+   "min": 0.91
+  },
   {
    "id": "calibrated-permittivity",
    "description": "the sheet's permittivity, calibrated on the first run, against the 4.2 the synthetic data were generated with (stated in the file), within 0.05",
@@ -114,10 +124,10 @@
  ],
  "limitations": [
   "the data are synthetic: they verify the method, not a material or an antenna",
-  "the dipole's Touchstone comparison applies no calibration: the laboratory imports neither Touchstone files nor has an antenna model, so the calibration is shown on the laboratory's dielectric reflection example"
+  "the dipole's Touchstone comparison applies no calibration: the laboratory has no antenna or RLC model, so the calibration is shown on the laboratory's dielectric reflection example"
  ],
  "remaining": [
-  "calibrating the dipole model against the Touchstone file (the laboratory has no Touchstone import and no antenna or RLC model)",
+  "calibrating the dipole model against its Touchstone file (the laboratory has no antenna or RLC model)",
   "a live acquisition: every bundled experiment drives outputs, which a demonstration never authorizes"
  ],
  "story": {

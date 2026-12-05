@@ -7,7 +7,7 @@
 |---|---|---|
 | Experiment | `experiments::Experiment`: devices, sensors, actuators, channels, acquisition, stimulus, synchronization, scan, environment, safety, processing, history | an objective or hypothesis; links to models and their revisions; a specimen; nominal against measured configuration |
 | Records and store | `MeasurementRecord` (kind, category raw / calibrated / processed / simulated, quantity with SI unit, time base, pose, source ids, history, uncertainty, quality), an immutable HDF5 or binary store | instrument identity as metadata only; no content digest |
-| Import | Touchstone (RF), calibration JSON, scan positions, archives; two legacy CSV importers in the GUI | CSV, TSV, JSON and WAV datasets; an import report |
+| Import | Touchstone (RF), calibration JSON, scan positions, archives; two legacy CSV importers in the GUI | CSV, TSV, JSON, WAV and Touchstone datasets (Touchstone through the framework's reader, ADR-000334); an import report |
 | Processing | segment, calibrate, spectrum, PSD, transfer function, impulse response, filter, decimate, resample, correlations, delay, RMS, tone, average, integrate, scale | resonance extraction as an analysis of a record |
 | Calibration | instrument and sensor calibration records with traceability, an append-only library | any calibration of a physical model's parameters; identifiability |
 | Uncertainty | GUM budgets, uncorrelated root-sum-square, coverage factor, propagated through processing | stated correlations; Monte Carlo; propagation through models |

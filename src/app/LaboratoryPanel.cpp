@@ -481,7 +481,7 @@ QString LaboratoryPanel::datasetWithRole(const QString& role) const
     return ids.empty() ? QString() : QString::fromStdString(ids.back());
 }
 
-Result<json> LaboratoryPanel::compareStudy(const QString& kind, const QString& measured, bool calibrated)
+Result<json> LaboratoryPanel::compareStudy(const QString& kind, const QString& measured, bool calibrated, const json& stated)
 {
     const json st = currentStudy();
     const json model = modelSpec();
@@ -501,6 +501,13 @@ Result<json> LaboratoryPanel::compareStudy(const QString& kind, const QString& m
             return Result<json>::failure("keep a calibration first: the calibrated model is the kept calibration's estimates");
         spec["predicted"]["parameters"] = kept.value("estimates", json::object());
         spec["name"] = "the calibrated model (" + calibrationId_.toStdString() + ")";
+    } else if (stated.is_object() && !stated.empty()) {
+        // The model at stated values, such as those synthetic data were generated with (REQ-CHAT-20261204-007).
+        spec["predicted"]["parameters"] = stated;
+        std::string values;
+        for (const auto& [id, v] : stated.items())
+            values += (values.empty() ? "" : ", ") + id + " " + v.dump();
+        spec["name"] = "the model at the stated parameters (" + values + ")";
     }
     return compareWith(spec);
 }

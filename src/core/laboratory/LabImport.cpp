@@ -1,5 +1,6 @@
 #include "laboratory/LabImport.h"
 
+#include "experiments/Touchstone.h"
 #include "foundation/Dimensions.h"
 #include "foundation/Time.h"
 #include "laboratory/Sha256.h"
@@ -298,8 +299,10 @@ public:
         if (format.empty() || format == "auto") {
             const std::string n = lower(o_.fileName);
             const auto ends = [&](const char* e) { return n.size() >= std::strlen(e) && n.compare(n.size() - std::strlen(e), std::strlen(e), e) == 0; };
-            format = ends(".tsv") ? "tsv" : ends(".json") ? "json" : ends(".wav") ? "wav" : "csv";
+            format = ends(".tsv") ? "tsv" : ends(".json") ? "json" : ends(".wav") ? "wav" : ex::portsFromFileName(n) > 0 ? "touchstone" : "csv";
         }
+        if (format == "snp" || (format.size() >= 3 && format.front() == 's' && format.back() == 'p' && ex::portsFromFileName("x." + format) > 0))
+            format = "touchstone";
         r_.report.format = format;
         if (content_.empty())
             issue("error", "empty", "the file is empty");
@@ -309,8 +312,10 @@ public:
             jsonDataset();
         else if (format == "wav")
             wav();
+        else if (format == "touchstone")
+            touchstone();
         else
-            issue("error", "unreadable", "unknown format '" + format + "' (csv, tsv, json, wav)");
+            issue("error", "unreadable", "unknown format '" + format + "' (csv, tsv, json, wav, touchstone)");
         finish();
         return std::move(r_);
     }
@@ -918,6 +923,106 @@ private:
     }
 
     // PCM 8/16/24/32-bit integer or 32-bit float; each channel a time series in digital full scale.
+    // Touchstone (.sNp, versions 1.1 and 2.0, REQ-CHAT-20261204-007): one dataset per S-parameter, an
+    // s-parameter [1] over frequency in Hz, through the experiment framework's reader (ADR-000334).
+    // "! key: value" comments are the metadata (in Touchstone "#" is the option line); what the file
+    // states - version, number format, frequency unit, every port's reference impedance - is kept in
+    // each record's acquisition, and the conversion to hertz and complex numbers in its import steps.
+    void touchstone()
+    {
+        r_.report.kind = "frequency-response";
+        {
+            std::istringstream in{std::string(content_)};
+            std::string line;
+            long row = 0;
+            while (std::getline(in, line)) {
+                ++row;
+                if (!line.empty() && line.back() == '\r')
+                    line.pop_back();
+                const auto bang = line.find('!');
+                if (bang != std::string::npos && !trim(line.substr(bang + 1)).empty())
+                    metadataLine(line.substr(bang), row);
+            }
+        }
+        provenanceFromMetadata();
+        auto parsed = ex::parseTouchstone(std::string(content_), ex::portsFromFileName(o_.fileName));
+        if (!parsed) {
+            issue("error", "unreadable", "not read as Touchstone: " + parsed.message());
+            return;
+        }
+        const ex::NetworkParameters& n = parsed.value();
+        r_.report.rows = n.frequencyHz.size();
+        r_.report.columns = static_cast<size_t>(n.ports * n.ports);
+        if (n.frequencyHz.empty()) {
+            issue("error", "empty", "the file holds no network data");
+            return;
+        }
+        // A Touchstone file holds S-parameters: another declared quantity is not taken.
+        if (const std::string stated = meta("quantity"); !stated.empty()) {
+            auto q = declaredQuantity(stated);
+            if (!q)
+                issue("error", "unknown-quantity", "the file declares 'quantity: " + stated + "', which is not a quantity: " + q.message());
+            else if (q.value().quantity != ex::Quantity::ScatteringParameter || q.value().per)
+                issue("warning", "quantity-mismatch", "the file declares 'quantity: " + stated + "'; a Touchstone file holds S-parameters: taken as s-parameter [1]");
+        }
+        const std::map<std::string, double> units{{"HZ", 1.0}, {"KHZ", 1e3}, {"MHZ", 1e6}, {"GHZ", 1e9}};
+        const auto unit = units.find(n.sourceFrequencyUnit);
+        const double frequencyFactor = unit != units.end() ? unit->second : 1.0;
+        const std::string numbers = n.sourceFormat == "RI"   ? std::string("real and imaginary parts, kept")
+                                    : n.sourceFormat == "MA" ? std::string("magnitude and angle [deg] converted to real and imaginary parts")
+                                                             : std::string("20 log10 of the magnitude [dB] and angle [deg] converted to real and imaginary parts");
+        std::string references;
+        for (size_t p = 0; p < n.referenceImpedance.size(); ++p) {
+            std::ostringstream z;
+            z << n.referenceImpedance[p];
+            references += (p ? ", " : "") + z.str();
+        }
+        const bool sameReference = std::all_of(n.referenceImpedance.begin(), n.referenceImpedance.end(), [&](double z) { return z == n.referenceImpedance.front(); });
+        r_.report.metadata["touchstone"] = {{"version", n.version},     {"ports", n.ports},
+                                            {"format", n.sourceFormat}, {"frequencyUnit", n.sourceFrequencyUnit},
+                                            {"referenceImpedance", n.referenceImpedance}};
+        issue("info", "conversion",
+              "Touchstone " + n.version + ", " + std::to_string(n.ports) + " port(s), " + n.sourceFrequencyUnit + ", " + n.sourceFormat + ", reference impedance " +
+                  references + " ohm" + (sameReference ? std::string() : std::string(" (per port)")) +
+                  ": the S-parameters are normalized to it, and a comparison assumes the same reference");
+        // Ports 1 ... 9 as S11, S21; more as S1_10 (Touchstone 2 networks may have more).
+        const auto nameOf = [&](int i, int j) { return n.ports < 10 ? "S" + std::to_string(i) + std::to_string(j) : "S" + std::to_string(i) + "_" + std::to_string(j); };
+        for (const std::string& want : o_.expectedColumns) {
+            bool found = false;
+            for (int i = 1; i <= n.ports; ++i)
+                for (int j = 1; j <= n.ports; ++j)
+                    found = found || lower(nameOf(i, j)) == lower(want);
+            if (!found)
+                issue("error", "missing-column", "the expected parameter '" + want + "' is not in the file", -1, want);
+        }
+        const ex::QuantitySpec spec{ex::Quantity::ScatteringParameter, std::nullopt, false};
+        for (int i = 1; i <= n.ports; ++i)
+            for (int j = 1; j <= n.ports; ++j) {
+                const std::string name = nameOf(i, j);
+                ImportedDataset d;
+                d.record = record(name, spec, ex::MeasurementKind::Spectrum);
+                d.data.axis = n.frequencyHz;
+                for (size_t f = 0; f < n.frequencyHz.size(); ++f)
+                    d.data.complex.push_back(n.at(f, i, j));
+                d.record.shape = {n.frequencyHz.size()};
+                d.record.acquisition["phaseMeasured"] = true;
+                d.record.acquisition["touchstone"] = {{"version", n.version},
+                                                      {"ports", n.ports},
+                                                      {"parameter", name},
+                                                      {"row", i},
+                                                      {"column", j},
+                                                      {"format", n.sourceFormat},
+                                                      {"frequencyUnit", n.sourceFrequencyUnit},
+                                                      {"referenceImpedance", n.referenceImpedance}};
+                addStep(d.record, "import",
+                        name + " read from " + r_.report.file + " (Touchstone " + n.version + ", reference impedance " + references +
+                            " ohm): the frequency from " + n.sourceFrequencyUnit + " to Hz, " + numbers,
+                        {{"frequencyUnit", n.sourceFrequencyUnit}, {"frequencyFactor", frequencyFactor}, {"format", n.sourceFormat},
+                         {"referenceImpedance", n.referenceImpedance}, {"parameter", name}});
+                r_.datasets.push_back(std::move(d));
+            }
+    }
+
     void wav()
     {
         const auto u16 = [&](size_t p) { return static_cast<uint32_t>(static_cast<unsigned char>(content_[p])) | (uint32_t(static_cast<unsigned char>(content_[p + 1])) << 8); };

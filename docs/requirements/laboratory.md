@@ -1,9 +1,9 @@
 # Experimental Energy–Matter Laboratory and Physics-Based Validation
 
 **Owner of:** `RES-LAB-001..021`
-**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation"); REQ-CHAT-20261128-009 (Prompt 27, Part VII: RES-LAB-019, -020); REQ-CHAT-20261128-051 (Prompt 29, step 19, Demonstration L: RES-LAB-021); REQ-CHAT-20261204-003 (declared quantities recognised by name, an unknown one refused: RES-LAB-003)
+**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation"); REQ-CHAT-20261128-009 (Prompt 27, Part VII: RES-LAB-019, -020); REQ-CHAT-20261128-051 (Prompt 29, step 19, Demonstration L: RES-LAB-021); REQ-CHAT-20261204-003 (declared quantities recognised by name, an unknown one refused: RES-LAB-003); REQ-CHAT-20261204-007 (Touchstone import: RES-LAB-003)
 **Refines:** `experiments.md` RES-EXP-001..027 (the experiment framework it builds on), `accounting.md` RES-ACC-010, `resonance.md` RES-RSN-001, `material_state.md` RES-DMS-005, `metamaterials.md`, `multiscale.md` RES-MSC-003, `optimization.md`
-**Decisions:** ADR-000227 (builds on ADR-000213, ADR-000226); ADR-000238 (measurement domains, sweeps, energy by domain); ADR-000299 (Demonstration L)
+**Decisions:** ADR-000227 (builds on ADR-000213, ADR-000226); ADR-000334 (Touchstone through the experiment framework's reader); ADR-000238 (measurement domains, sweeps, energy by domain); ADR-000299 (Demonstration L)
 **Documents:** `docs/experiments/LABORATORY_AUDIT.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`, `docs/experiments/DATA_IMPORT.md`, `docs/experiments/MODEL_CALIBRATION.md`, `docs/experiments/LABORATORY_VALIDATION.md`, `docs/experiments/MEASUREMENT_DOMAINS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -31,8 +31,8 @@ reported stale.
 
 ### RES-LAB-003 — Import with a report
 
-CSV, TSV, JSON and WAV datasets (and Touchstone through the RF importer) are
-imported into measurement records with units from the header (`name [unit]`),
+CSV, TSV, JSON, WAV and Touchstone datasets are imported into measurement
+records with units from the header (`name [unit]`),
 metadata from comment lines, conversions recorded in the history, and an
 import report listing every issue - missing or unknown units, malformed rows,
 missing values, NaN and infinities, non-monotonic or duplicate timestamps,
@@ -47,7 +47,17 @@ identifier (`ScatteringParameter`), in any letter case, or as `<quantity> per
 quantity is an error that names it and lists the known ones, never a silent
 fallback to the unit's quantity; a declared quantity the unit does not fit is a
 warning that says what was taken instead.
-*Verification:* `LaboratoryImport.*`, `LaboratoryExamples.TheDielectricReflectionIsComparedWithTheLayeredModel` (example d's S11 data against the layered model).
+
+A Touchstone file (`.s1p` ... `.sNp`, versions 1.1 and 2.0, the format of vector
+network analyser measurements) gives one s-parameter [1] dataset per S-parameter
+over frequency in hertz, whatever its frequency unit (Hz, kHz, MHz, GHz) and
+number format (RI, MA, DB). Each record keeps the file's version, number format,
+frequency unit and every port's reference impedance, and its import step states
+the conversion; the report states the reference impedance the S-parameters are
+normalized to. `! key: value` comments are its metadata (provenance, instrument,
+uncertainty). Y, Z, H and G parameters, mixed-mode and noise data are refused
+with the reason, not converted (REQ-CHAT-20261204-007, ADR-000334).
+*Verification:* `LaboratoryImport.*` (among them `LaboratoryImport.TouchstoneFilesInEveryUnitAndNumberFormatGiveTheSameSParameter`, `LaboratoryImport.ATwoPortTouchstoneFileGivesItsFourSParametersInTheFilesOrder`, `LaboratoryImport.AVersionTwoTouchstoneFileWithPortsOfDifferentReferencesIsRead`, `LaboratoryImport.ATouchstoneFileThatCannotBeReadIsReportedAndCreatesNoDataset`), `LaboratoryExamples.TheDielectricReflectionIsComparedWithTheLayeredModel` (example d's S11 data against the layered model), `LaboratoryExamples.TheDielectricReflectionImportedFromTouchstoneAgreesWithTheModelAtItsGeneratingParameters`.
 
 ### RES-LAB-004 — Raw data and provenance
 

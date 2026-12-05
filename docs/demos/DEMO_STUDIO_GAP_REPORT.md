@@ -63,7 +63,9 @@ they are now.
   experiments controller; it does not use the laboratory, and has no
   calibration or independent validation. (047; done: G calibrates the
   laboratory's dielectric sheet on one synthetic run and validates on the
-  repeat run, `DEMOS_A_TO_H_UPGRADE.md`)
+  repeat run, `DEMOS_A_TO_H_UPGRADE.md`; REQ-CHAT-20261204-007: the
+  laboratory imports the first run from Touchstone and compares it with the
+  layered model before the calibration)
 - **`DEMO_CATALOG.md` says it was generated from the profiles; it is
   hand-written** and no generator exists. (054+055)
 

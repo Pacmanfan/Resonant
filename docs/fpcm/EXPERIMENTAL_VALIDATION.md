@@ -24,7 +24,7 @@ models, the synthetic files, the characterizations and the calibrated material c
 | Calibration | the laboratory's calibration of a model's parameters | a calibrated copy of the material, applied on request |
 | Independent validation | the laboratory's validation on other datasets | refused on the calibration's own data |
 | Measurement uncertainty | the file's stated uncertainty, the calibration's standard errors | the laboratory's budgets and propagation |
-| Imported files | CSV, TSV, JSON, WAV | the original bytes kept under their SHA-256, read-only |
+| Imported files | CSV, TSV, JSON, WAV, Touchstone | the original bytes kept under their SHA-256, read-only |
 | Predicted against measured | the laboratory's comparison (`sweep`, `transient`) with an fpcm model | its verdict against the combined uncertainty |
 
 The models' parameters are the material's constants (`material:<id>.d31`, `.d33`, `.youngsModulus`,

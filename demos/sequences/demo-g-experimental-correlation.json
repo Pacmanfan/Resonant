@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-g-experimental-correlation",
- "sequenceVersion": "3",
+ "sequenceVersion": "4",
  "name": "G. Experimental correlation",
  "steps": [
   {
@@ -164,17 +164,64 @@
   {
    "id": "lab-import",
    "action": "run",
-   "description": "Import the first run for the calibration, with its report",
+   "description": "Import the first run for the calibration: the network analyser's Touchstone file, with its report",
    "params": {
     "what": "laboratory.import",
     "study": "st-dielectric",
-    "file": "examples/laboratory/data/d-s11.csv",
+    "file": "examples/laboratory/data/d-s11.s1p",
     "role": "calibration"
    },
    "timeoutSeconds": 120,
-   "narration": "The first run is imported for the calibration, with its report: its units, its uncertainty and its provenance, synthetic.",
+   "narration": "The first run is imported for the calibration as a network analyser writes it: a Touchstone file, in decibels and degrees. The report states its units, its reference impedance, its uncertainty and its provenance, synthetic.",
    "caption": {
     "text": "Synthetic example data generated with the layered model, not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-compare-data-sheet",
+   "action": "run",
+   "description": "Compare the S11 with the layered model at the data sheet's permittivity and loss tangent",
+   "params": {
+    "what": "laboratory.compare",
+    "study": "st-dielectric",
+    "kind": "response",
+    "measured": {
+     "role": "calibration"
+    },
+    "model": "nominal",
+    "verdict": "inconsistent"
+   },
+   "timeoutSeconds": 120,
+   "narration": "First the hypothesis: the layered model with the data sheet's permittivity, 4.0, and loss tangent, 0.01. Its reflection leaves the band of the measurement's uncertainty: the data sheet does not describe this sheet.",
+   "caption": {
+    "text": "The layered model with the data sheet's values against synthetic example data, not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-compare",
+   "action": "run",
+   "description": "Compare the S11 with the layered model at the parameters the synthetic data were generated with",
+   "params": {
+    "what": "laboratory.compare",
+    "study": "st-dielectric",
+    "kind": "response",
+    "measured": {
+     "role": "calibration"
+    },
+    "model": "stated",
+    "parameters": {
+     "sheet.permittivity": 4.2,
+     "sheet.lossTangent": 0.02
+    },
+    "verdict": "consistent",
+    "minFractionWithin": 0.91
+   },
+   "timeoutSeconds": 120,
+   "narration": "The data are synthetic, so the parameters they were generated with are known: permittivity 4.2, loss tangent 0.02. With them the model agrees with the data within the combined uncertainty. That checks the method, not a material.",
+   "caption": {
+    "text": "The layered model at the parameters the synthetic data were generated with (stated in the file), not a measurement",
     "provenance": "synthetic"
    }
   },
@@ -197,7 +244,7 @@
     "keep": true
    },
    "timeoutSeconds": 300,
-   "narration": "Resonant fits the layered model to the first run only: the sheet's permittivity and loss tangent, each with its uncertainty, and both identified.",
+   "narration": "In a real measurement those values are unknown. Resonant fits the layered model to the first run only: the sheet's permittivity and loss tangent, each with its uncertainty, and both identified.",
    "caption": {
     "text": "Calibrated on the first synthetic run only (generated with permittivity 4.2 and loss tangent 0.02), not a measurement",
     "provenance": "synthetic"

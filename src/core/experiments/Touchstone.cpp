@@ -1,13 +1,18 @@
-#include "electromagnetics/Touchstone.h"
+#include "experiments/Touchstone.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
+#include <numbers>
 #include <sstream>
 
-namespace resonant::em {
+namespace resonant::experiments {
+
+namespace {
+constexpr double kTouchstonePi = std::numbers::pi;
+}
 
 std::vector<Complex> OnePortData::impedance() const
 {
@@ -72,8 +77,8 @@ Result<OnePortData> parseTouchstone1(const std::string& text)
         Complex s;
         switch (format) {
         case RI: s = Complex(a, b); break;
-        case MA: s = std::polar(a, b * kPi / 180.0); break;
-        case DB: s = std::polar(std::pow(10.0, a / 20.0), b * kPi / 180.0); break;
+        case MA: s = std::polar(a, b * kTouchstonePi / 180.0); break;
+        case DB: s = std::polar(std::pow(10.0, a / 20.0), b * kTouchstonePi / 180.0); break;
         }
         if (!d.frequencyHz.empty() && f * unit <= d.frequencyHz.back())
             return Failure::failure("line " + std::to_string(number) + ": frequencies must increase");
@@ -147,9 +152,9 @@ Result<NetworkParameters> parseTouchstone(const std::string& text, int ports)
             if (format == "RI")
                 v = Complex(a, b);
             else if (format == "MA")
-                v = std::polar(a, b * kPi / 180.0);
+                v = std::polar(a, b * kTouchstonePi / 180.0);
             else
-                v = std::polar(std::pow(10.0, a / 20.0), b * kPi / 180.0);
+                v = std::polar(std::pow(10.0, a / 20.0), b * kTouchstonePi / 180.0);
             int i = k / ports, j = k % ports;
             // The two-port order of Touchstone 1 (and of 2.0 with 21_12): S11 S21 S12 S22.
             if (ports == 2 && !twoPortOrder12)
@@ -375,4 +380,4 @@ std::string writeTouchstone1(const OnePortData& d)
     return out;
 }
 
-}  // namespace resonant::em
+}  // namespace resonant::experiments

@@ -5,7 +5,7 @@
    "origin": "synthetic"
   },
   {
-   "dataset": "examples/laboratory/data/d-s11.csv",
+   "dataset": "examples/laboratory/data/d-s11.s1p",
    "origin": "synthetic"
   },
   {
@@ -20,28 +20,58 @@
  "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:45:32Z",
+  "finishedUtc": "2026-12-05T16:14:47Z",
   "mode": "unattended",
   "profile": "demo-g-experimental-correlation",
-  "profileVersion": "2",
+  "profileVersion": "3",
   "project": "examples/laboratory/d-dielectric-reflection.resonant",
   "projectSha256": "994eb28b5bfa49bf0a26e7a9570587f2565225579a1c1c99fbc920ec871f8918",
   "sequence": "demo-g-experimental-correlation",
-  "sequenceVersion": "3",
-  "startedUtc": "2026-12-04T12:45:31Z",
+  "sequenceVersion": "4",
+  "startedUtc": "2026-12-05T16:14:45Z",
   "status": "completed"
  },
  "screenshots": [],
  "steps": [
   {
    "action": "run",
+   "id": "lab-compare-data-sheet",
+   "numbers": {
+    "fractionWithin": 0.2835820895522388,
+    "maxMagnitudeErrorDb": 0.3772033995285315,
+    "points": 201,
+    "rmsMagnitudeErrorDb": 0.19583748142011587,
+    "rmsPhaseErrorDeg": 6.261006617207047,
+    "spectralSimilarity": 0.9999165390265043
+   },
+   "outcome": "done",
+   "provenance": "synthetic",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "lab-compare",
+   "numbers": {
+    "fractionWithin": 0.9950248756218906,
+    "maxMagnitudeErrorDb": 0.08186413788423638,
+    "points": 201,
+    "rmsMagnitudeErrorDb": 0.027726156905107317,
+    "rmsPhaseErrorDeg": 0.17597001288540995,
+    "spectralSimilarity": 0.9999949631694247
+   },
+   "outcome": "done",
+   "provenance": "synthetic",
+   "what": ""
+  },
+  {
+   "action": "run",
    "id": "lab-calibrate",
    "numbers": {
-    "conditionNumber": 2.393082141607409,
-    "reducedChiSquare": 0.5371287530535972,
+    "conditionNumber": 2.393082140440659,
+    "reducedChiSquare": 0.5371287375617834,
     "singularValues": [
-     169.27359631710377,
-     70.73455330848125
+     169.27359636329015,
+     70.73455336226793
     ]
    },
    "outcome": "done",
@@ -60,12 +90,20 @@
  ],
  "verification": [
   {
+   "description": "the fraction of the Touchstone run's 201 points within twice the combined uncertainty of the layered model at the parameters the synthetic data were generated with (permittivity 4.2, loss tangent 0.02), against the least a valid model reaches: the normal coverage 0.954 less three binomial standard deviations, 0.91",
+   "id": "generating-parameters",
+   "message": "0.995025 1 within [0.91, +inf] 1",
+   "passed": true,
+   "unit": "1",
+   "value": 0.9950248756218906
+  },
+  {
    "description": "the sheet's permittivity, calibrated on the first run, against the 4.2 the synthetic data were generated with (stated in the file), within 0.05",
    "id": "calibrated-permittivity",
    "message": "4.20909 1 within [4.15, 4.25] 1",
    "passed": true,
    "unit": "1",
-   "value": 4.209093689618529
+   "value": 4.2090937065649765
   },
   {
    "description": "the sheet's loss tangent, calibrated on the first run, against the 0.02 the synthetic data were generated with, within 10 %",
@@ -73,7 +111,7 @@
    "message": "0.0198769 1 within [0.018, 0.022] 1",
    "passed": true,
    "unit": "1",
-   "value": 0.019876894153557385
+   "value": 0.019876894181092685
   },
   {
    "description": "the fraction of the repeat run's 201 points within twice the combined uncertainty, against the least a valid model reaches: the normal coverage 0.954 less three binomial standard deviations, 0.91",

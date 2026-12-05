@@ -346,9 +346,14 @@ objectives (REQ-CHAT-20261128-047; `docs/demos/DEMOS_A_TO_H_UPGRADE.md`):
   `as`), adds the focused field's wavefronts, and compares the two as a wipe.
 - **Demonstration G.** After the Touchstone comparison, G calibrates the
   laboratory's dielectric sheet on its first synthetic run and validates the
-  calibration on the repeat run, never on the calibration's own data. G stays
-  partial: the laboratory imports no Touchstone file and has no antenna model,
-  so the dipole's own data are compared, not calibrated.
+  calibration on the repeat run, never on the calibration's own data. The
+  first run is imported as a network analyser writes it, a Touchstone file;
+  before the calibration its S11 is compared with the layered-reflection
+  model at the data sheet's values (inconsistent) and at the parameters the
+  synthetic data were generated with, which must be consistent within the
+  combined uncertainty (REQ-CHAT-20261204-007, ADR-000334). G stays partial:
+  the laboratory has no antenna model, so the dipole's own data are compared,
+  not calibrated.
 - **Kept.** The steps the tests read keep their ids and results.
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults` (every check of A–H passes in the run); `DemoCatalogUpgrade.*` (`tests/core/test_demo_catalog_upgrade.cpp`); `DemoCatalogUpgradeTest.*` (`tests/app/test_demo_catalog_upgrade.cpp`).
 

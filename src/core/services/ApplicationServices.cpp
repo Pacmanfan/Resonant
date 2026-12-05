@@ -90,7 +90,7 @@ Outcome<std::vector<CapabilityView>> ApplicationService::capabilities(const Call
     // The laboratory: the physical models predictions and calibrations come from.
     for (const auto& m : coupling::laboratoryModels())
         add({"laboratory." + m.id, m.title, m.observable, "laboratory", "experimental", true, {}, {}, {m.assumptions}, m.domain});
-    add({"laboratory.import", "Dataset import", "CSV, TSV, JSON and WAV with an import report", "laboratory", "experimental", true, {}, {},
+    add({"laboratory.import", "Dataset import", "CSV, TSV, JSON, WAV and Touchstone (.sNp) with an import report", "laboratory", "experimental", true, {}, {},
          {"NetCDF, TDMS, external HDF5 and images are not imported"}, "general"});
     // Functionally architected matter: the analyses that consume architectures, with their declarations.
     for (const auto& cap : coupling::matterCapabilities())

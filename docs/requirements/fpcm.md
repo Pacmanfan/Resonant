@@ -554,7 +554,7 @@ first-order step).
 
 ### RES-FPCM-038 — Measurements, synthetic files and characterization
 
-- **Imports** are the laboratory's (CSV, TSV, JSON, WAV): the original bytes kept read-only under their
+- **Imports** are the laboratory's (CSV, TSV, JSON, WAV, Touchstone): the original bytes kept read-only under their
   SHA-256, raw records never changed, processing into new records. A strain or stress sweep over
   voltage or frequency is a sweep file; a switching record a time series.
 - **Synthetic files** (`fpcmSyntheticMeasurement`, the studio's evaluation `synthetic`): without a

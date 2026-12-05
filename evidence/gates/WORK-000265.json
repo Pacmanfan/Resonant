@@ -1,0 +1,50 @@
+{
+ "work": "WORK-000265",
+ "runs": [
+  {
+   "at": "2026-12-05T16:27:47.278672+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000265",
+   "request": "2026-12-04-touchstone-import-for-the-labo-req-chat-20261204-007.md",
+   "request_id": "REQ-CHAT-20261204-007",
+   "request_fingerprint": "a766e29eafbee6e92129e08291013ea909e4e73b8e414165ba0279396b74b646",
+   "request_code_paths": [
+    "demos/assets/demo-g-experimental-correlation/assets.json",
+    "demos/assets/demo-g-experimental-correlation/preview.png",
+    "demos/assets/demo-g-experimental-correlation/results.json",
+    "demos/assets/demo-g-experimental-correlation/thumbnail.png",
+    "demos/profiles/demo-g-experimental-correlation.json",
+    "demos/sequences/demo-g-experimental-correlation.json",
+    "examples/laboratory/data/d-s11.s1p",
+    "src/app/DemoController.cpp",
+    "src/app/LaboratoryPanel.cpp",
+    "src/app/LaboratoryPanel.h",
+    "src/core/electromagnetics/Touchstone.cpp",
+    "src/core/electromagnetics/Touchstone.h",
+    "src/core/experiments/Touchstone.cpp",
+    "src/core/experiments/Touchstone.h",
+    "src/core/laboratory/LabImport.cpp",
+    "src/core/laboratory/LabImport.h",
+    "src/core/services/ApplicationServices.cpp",
+    "tests/app/test_demo_catalog_upgrade.cpp",
+    "tests/core/test_demo_catalog_upgrade.cpp",
+    "tests/core/test_laboratory_examples.cpp",
+    "tests/core/test_laboratory_import.cpp"
+   ],
+   "test_runs": [
+    "20261205T111539-4183528"
+   ],
+   "evidence": [
+    "VER-000271"
+   ],
+   "head": "83a79a14b49ba5355731121e4538c8b289f4e59f",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "48 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

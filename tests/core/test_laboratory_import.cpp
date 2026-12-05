@@ -9,7 +9,12 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <complex>
+#include <cstdio>
 #include <cstring>
+#include <string>
+#include <tuple>
+#include <vector>
 
 using namespace resonant;
 using namespace resonant::laboratory;
@@ -269,4 +274,132 @@ TEST(LaboratoryImport, EveryDeclaredQuantityIsRecognisedByItsNameAndAnUnknownOne
     EXPECT_EQ(r.datasets[0].record.quantity.quantity, ex::Quantity::ScatteringParameter);
     EXPECT_EQ(r.datasets[1].record.quantity.quantity, ex::Quantity::Angle);
     EXPECT_FALSE(has(r.report, "assumed-quantity", "info"));
+}
+
+// Touchstone (REQ-CHAT-20261204-007): the format of vector network analyser measurements. One
+// s-parameter dataset per S_ij over frequency in Hz; the frequency unit, the number format and the
+// reference impedance are what the file states, kept in the record with the conversion.
+TEST(LaboratoryImport, TouchstoneFilesInEveryUnitAndNumberFormatGiveTheSameSParameter)
+{
+    // One S11 of 0.5 at -60 degrees at 1 and 2 GHz, written in RI, MA and DB with Hz, MHz and GHz.
+    const std::complex<double> s = std::polar(0.5, -60.0 * std::acos(-1.0) / 180.0);
+    const std::string header = "! provenance: synthetic\n! instrument: example analyser\n";
+    char ri[256], ma[256], db[256];
+    std::snprintf(ri, sizeof ri, "# HZ S RI R 50\n1e9 %.12g %.12g\n2e9 %.12g %.12g\n", s.real(), s.imag(), s.real(), s.imag());
+    std::snprintf(ma, sizeof ma, "# MHz S MA R 50\n1000 0.5 -60\n2000 0.5 -60\n");
+    std::snprintf(db, sizeof db, "# GHz S DB R 50\n1 %.12g -60\n2 %.12g -60\n", 20.0 * std::log10(0.5), 20.0 * std::log10(0.5));
+    const std::vector<std::tuple<std::string, std::string, std::string>> files = {{ri, "HZ", "RI"}, {ma, "MHZ", "MA"}, {db, "GHZ", "DB"}};
+    for (const auto& [text, unit, format] : files) {
+        ImportOptions o;
+        o.fileName = "sheet.s1p";
+        const ImportResult r = importData(header + text, o);
+        ASSERT_TRUE(r.report.accepted) << format << ": " << r.report.toJson().dump();
+        EXPECT_EQ(r.report.format, "touchstone");
+        EXPECT_EQ(r.report.kind, "frequency-response");
+        EXPECT_EQ(r.report.provenance, "synthetic");
+        ASSERT_EQ(r.datasets.size(), 1u);
+        const ImportedDataset& d = r.datasets[0];
+        EXPECT_EQ(d.record.quantity.quantity, ex::Quantity::ScatteringParameter);
+        EXPECT_EQ(d.record.quantity.unit(), "1");
+        EXPECT_EQ(d.record.id, "sheet-s11");
+        ASSERT_EQ(d.data.axis, (std::vector<double>{1e9, 2e9})) << format;
+        ASSERT_EQ(d.data.complex.size(), 2u);
+        for (const auto& v : d.data.complex)
+            EXPECT_LT(std::abs(v - s), 1e-12) << format;
+        const auto& ts = d.record.acquisition["touchstone"];
+        EXPECT_EQ(ts["frequencyUnit"], unit);
+        EXPECT_EQ(ts["format"], format);
+        EXPECT_EQ(ts["referenceImpedance"], nlohmann::json::array({50.0}));
+        EXPECT_EQ(ts["parameter"], "S11");
+        EXPECT_EQ(d.record.acquisition["source"]["sha256"], r.report.sha256);
+        EXPECT_EQ(d.record.acquisition["provenance"], "synthetic");
+        EXPECT_TRUE(d.record.simulatedDevice);
+        ASSERT_FALSE(d.record.acquisition["importSteps"].empty());
+        EXPECT_EQ(d.record.acquisition["importSteps"][0]["parameters"]["frequencyUnit"], unit);
+        EXPECT_NE(d.record.acquisition["importSteps"][0]["description"].get<std::string>().find(unit + " to Hz"), std::string::npos);
+    }
+}
+
+TEST(LaboratoryImport, ATwoPortTouchstoneFileGivesItsFourSParametersInTheFilesOrder)
+{
+    // Touchstone 1 writes a two-port's data as S11 S21 S12 S22; the reference impedance is 75 ohm.
+    ImportOptions o;
+    o.fileName = "line.S2P";  // the extension in any letter case
+    o.provenance = "measured";
+    const ImportResult r = importData("! instrument: example analyser\n! uncertainty: 0.01\n# GHz S RI R 75\n"
+                                      "1 0.11 0.12 0.21 0.22 0.31 0.32 0.41 0.42\n2 0.13 0.14 0.23 0.24 0.33 0.34 0.43 0.44\n",
+                                      o);
+    ASSERT_TRUE(r.report.accepted) << r.report.toJson().dump();
+    EXPECT_EQ(r.report.provenance, "measured");
+    EXPECT_EQ(r.report.rows, 2u);
+    EXPECT_EQ(r.report.columns, 4u);
+    ASSERT_EQ(r.datasets.size(), 4u);
+    // In the record's order S11, S12, S21, S22 (row by row); in the file's S11, S21, S12, S22.
+    const std::vector<std::pair<std::string, std::complex<double>>> expected = {
+        {"S11", {0.11, 0.12}}, {"S12", {0.31, 0.32}}, {"S21", {0.21, 0.22}}, {"S22", {0.41, 0.42}}};
+    for (size_t k = 0; k < 4; ++k) {
+        const ImportedDataset& d = r.datasets[k];
+        EXPECT_EQ(d.record.acquisition["touchstone"]["parameter"], expected[k].first);
+        EXPECT_EQ(d.record.acquisition["touchstone"]["referenceImpedance"], nlohmann::json::array({75.0, 75.0}));
+        EXPECT_EQ(d.data.complex[0], expected[k].second) << expected[k].first;
+        // The stated uncertainty (an absolute value in the s-parameter's unit, 1) is the record's.
+        EXPECT_NEAR(d.record.uncertainty.combinedStandard(1.0), 0.01, 1e-12);
+    }
+    EXPECT_FALSE(r.datasets[0].record.simulatedDevice);
+    // The reference impedance is stated in the report: the S-parameters are normalized to it.
+    bool stated = false;
+    for (const auto& i : r.report.issues)
+        stated = stated || (i.code == "conversion" && i.message.find("reference impedance 75, 75 ohm") != std::string::npos);
+    EXPECT_TRUE(stated) << r.report.toJson().dump();
+}
+
+TEST(LaboratoryImport, AVersionTwoTouchstoneFileWithPortsOfDifferentReferencesIsRead)
+{
+    ImportOptions o;
+    o.fileName = "network.s2p";
+    o.provenance = "synthetic";
+    const ImportResult r = importData("[Version] 2.0\n# MHz S MA R 50\n[Number of Ports] 2\n[Two-Port Data Order] 12_21\n[Reference] 50 75\n"
+                                      "[Number of Frequencies] 1\n[Network Data]\n100 0.5 0 0.1 90 0.2 -90 0.6 180\n[End]\n",
+                                      o);
+    ASSERT_TRUE(r.report.accepted) << r.report.toJson().dump();
+    ASSERT_EQ(r.datasets.size(), 4u);
+    EXPECT_EQ(r.datasets[0].record.acquisition["touchstone"]["version"], "2.0");
+    EXPECT_EQ(r.datasets[0].record.acquisition["touchstone"]["referenceImpedance"], nlohmann::json::array({50.0, 75.0}));
+    // [Two-Port Data Order] 12_21: the second pair is S12.
+    EXPECT_LT(std::abs(r.datasets[1].data.complex[0] - std::complex<double>(0.0, 0.1)), 1e-12);
+    EXPECT_LT(std::abs(r.datasets[2].data.complex[0] - std::complex<double>(0.0, -0.2)), 1e-12);
+    EXPECT_EQ(r.datasets[0].data.axis[0], 100e6);
+    EXPECT_TRUE(has(r.report, "conversion", "info"));
+}
+
+TEST(LaboratoryImport, ATouchstoneFileThatCannotBeReadIsReportedAndCreatesNoDataset)
+{
+    ImportOptions o;
+    o.fileName = "bad.s1p";
+    o.provenance = "synthetic";
+    // Z parameters are not S-parameters: refused, not converted.
+    ImportResult z = importData("# GHz Z RI R 50\n1 50 0\n", o);
+    EXPECT_FALSE(z.report.accepted);
+    EXPECT_TRUE(z.datasets.empty());
+    EXPECT_TRUE(has(z.report, "unreadable", "error")) << z.report.toJson().dump();
+    // Frequencies must increase; the reason names the line.
+    ImportResult order = importData("# GHz S RI R 50\n2 0.1 0\n1 0.1 0\n", o);
+    EXPECT_FALSE(order.report.accepted);
+    ASSERT_TRUE(has(order.report, "unreadable", "error"));
+    EXPECT_NE(order.report.toJson().dump().find("line 3"), std::string::npos) << order.report.toJson().dump();
+    // No network data at all.
+    ImportResult empty = importData("! provenance: synthetic\n# GHz S RI R 50\n", o);
+    EXPECT_FALSE(empty.report.accepted);
+    // A declared quantity that is not an s-parameter is a warning: a Touchstone file holds S-parameters.
+    ImportResult declared = importData("! quantity: Voltage\n# GHz S RI R 50\n1 0.1 0\n", o);
+    ASSERT_TRUE(declared.report.accepted);
+    EXPECT_TRUE(has(declared.report, "quantity-mismatch", "warning"));
+    EXPECT_EQ(declared.datasets[0].record.quantity.quantity, ex::Quantity::ScatteringParameter);
+    // The format may be named: touchstone or the extension.
+    ImportOptions named = o;
+    named.fileName = "export.txt";
+    named.format = "s1p";
+    EXPECT_TRUE(importData("# GHz S RI R 50\n1 0.1 0\n", named).report.accepted);
+    named.format = "touchstone";
+    EXPECT_TRUE(importData("# GHz S RI R 50\n1 0.1 0\n", named).report.accepted);
 }

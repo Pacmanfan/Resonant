@@ -18,7 +18,7 @@ None of these steps is silently replaced by another. The imports are described i
 | Module | Holds |
 |---|---|
 | `laboratory/Laboratory` | studies: objective, hypothesis, domain, specimen, operator, the experiment run, model links with their revisions, nominal against measured deviations, conditions, datasets with roles (raw, calibration, validation, holdout, reference, environment) and status; the extension `laboratory` (studies, import reports, comparisons, calibrations, validations, raw sources) |
-| `laboratory/LabImport` | CSV, TSV, JSON and WAV into raw measurement records, with an import report |
+| `laboratory/LabImport` | CSV, TSV, JSON, WAV and Touchstone (through `experiments/Touchstone`, ADR-000334) into raw measurement records, with an import report |
 | `laboratory/Validation` | scalar E_n, frequency responses (on the experiment framework's comparison), transients, spatial fields |
 | `laboratory/ErrorBudget` | budgets with distributions, sensitivities, stated correlations, Welch–Satterthwaite, Student t; first-order and Monte Carlo propagation |
 | `laboratory/ParameterEstimation` | weighted Levenberg–Marquardt, bounds, priors, joint fits, covariance, intervals, identifiability |

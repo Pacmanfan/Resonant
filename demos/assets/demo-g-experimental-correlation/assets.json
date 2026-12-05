@@ -3,32 +3,32 @@
  "demonstration": "demo-g-experimental-correlation",
  "files": [
   {
-   "bytes": 206826,
+   "bytes": 206712,
    "file": "preview.png",
    "height": 1019,
    "kind": "preview",
    "provenance": "captured",
-   "sha256": "f944fe9abeb5a196f52e16c23a0a7df73733cb74903f227345b8313a081819dd",
+   "sha256": "a8c7c05dc910f6d0a86a38db1578fca4224ff42d86dc6f86745b28ecaea5aa86",
    "source": "the application's main window after step lab-conclusion of the run, without the narration and the callouts, 1600 x 1698 pixels scaled to 960 wide",
    "width": 960
   },
   {
-   "bytes": 39125,
+   "bytes": 39091,
    "derivedFrom": "preview.png",
    "file": "thumbnail.png",
    "height": 340,
    "kind": "thumbnail",
    "provenance": "derived",
-   "sha256": "e6cd45c6955965f90bb89883e519709672ed605cb70202ee348b2593274ac927",
+   "sha256": "6ec9cce6b6f86c891434be827b6de1e72395ab442b0d05394e81a1b6203b4187",
    "source": "preview.png scaled to 320 pixels wide",
    "width": 320
   },
   {
-   "bytes": 2628,
+   "bytes": 3910,
    "file": "results.json",
    "kind": "result-summary",
    "provenance": "computed",
-   "sha256": "76a6cfc289b8d28fe0e9444657a06dc9795abb93f3b340af2e868373d394e241",
+   "sha256": "499383472e3d920d0612a9a2ccea84aa2482179d74fa1d323cc67154b52b3ddc",
    "source": "the run's manifest: its verification results, the numbers its calculating steps recorded, its exports and screenshots"
   }
  ],
@@ -38,15 +38,15 @@
  },
  "run": {
   "applicationVersion": "0.1.0",
-  "finishedUtc": "2026-12-04T12:45:32Z",
+  "finishedUtc": "2026-12-05T16:14:47Z",
   "mode": "unattended",
   "profile": "demo-g-experimental-correlation",
-  "profileVersion": "2",
+  "profileVersion": "3",
   "project": "examples/laboratory/d-dielectric-reflection.resonant",
   "projectSha256": "994eb28b5bfa49bf0a26e7a9570587f2565225579a1c1c99fbc920ec871f8918",
   "sequence": "demo-g-experimental-correlation",
-  "sequenceVersion": "3",
-  "startedUtc": "2026-12-04T12:45:31Z",
+  "sequenceVersion": "4",
+  "startedUtc": "2026-12-05T16:14:45Z",
   "status": "completed",
   "window": [
    1600,

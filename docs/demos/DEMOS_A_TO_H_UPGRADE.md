@@ -67,31 +67,39 @@ incident waves interfere there.
 
 G's own data (a synthetic Touchstone file of an RLC antenna and a line) are
 compared with the dipole's model in the Experiments panel, as before. The
-laboratory cannot calibrate that model: it imports CSV, TSV, JSON and WAV files
-(not Touchstone), and its model catalogue has no antenna or RLC model. G
-therefore continues in the laboratory's own RF example, a dielectric sheet on a
-metal plate, which has two synthetic runs of the same specimen:
+laboratory cannot calibrate that model: its model catalogue has no antenna or
+RLC model. G therefore continues in the laboratory's own RF example, a
+dielectric sheet on a metal plate, which has two synthetic runs of the same
+specimen:
 
-1. the first run is imported for calibration, with its report;
-2. the sheet's permittivity and loss tangent are calibrated on it, both
-   identified, and the calibration is kept;
-3. the repeat run is imported for validation;
-4. the calibration is validated on the repeat run only (the laboratory refuses
+1. the first run is imported for calibration, with its report, as a network
+   analyser writes it: a Touchstone file in GHz, dB and angle
+   (`data/d-s11.s1p`, REQ-CHAT-20261204-007);
+2. its S11 is compared with the layered-reflection model at the data sheet's
+   permittivity and loss tangent (4.0, 0.01): 28 % of the points lie within the
+   combined uncertainty, inconsistent;
+3. and at the parameters the synthetic data were generated with (4.2, 0.02):
+   99.5 % within, consistent, against the 0.91 a valid model reaches at least
+   (a check of the method, possible because the data are synthetic; the step's
+   `model` is `stated`, ADR-000334);
+4. the sheet's permittivity and loss tangent are calibrated on the first run,
+   both identified, and the calibration is kept;
+5. the repeat run is imported for validation;
+6. the calibration is validated on the repeat run only (the laboratory refuses
    a validation on the calibration's own dataset, and the test checks that the
    two datasets differ).
 
 The data were generated with permittivity 4.2 and loss tangent 0.02 (stated in
-the files); the run's estimates are checked against those values. G stays
-partial: the Touchstone file is compared, not calibrated, and a live
-acquisition is never run by a demonstration.
+the files); the run's estimates are checked against those values, and the
+comparison at those values is checked too. G stays partial: the dipole's
+Touchstone file is compared, not calibrated, and a live acquisition is never run
+by a demonstration.
 
 ## Limitations
 
-- A comparison of the laboratory's complex S-parameter data with a model fails
-  ("cannot compare strain with s-parameter"): the laboratory's import labels the
-  S11 file's quantity wrongly. G's laboratory part therefore uses the
-  calibration and the validation, which compare the values themselves, and no
-  separate comparison step. Reported for a fix in the laboratory.
+- The comparison of the laboratory's S-parameter data with a model, which once
+  failed on a wrongly labelled quantity, works since REQ-CHAT-20261204-003; G's
+  comparison steps use it (REQ-CHAT-20261204-007).
 - Scientific animation (039) is not used yet.
 - The visualization choreography is used by B only; the field views of A, C, F
   and H stay the domain panels' own.

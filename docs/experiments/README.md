@@ -20,7 +20,7 @@ Requirements: `docs/requirements/experiments.md` (RES-EXP-001..027), `docs/requi
 | [EXPERIMENT_VALIDATION.md](EXPERIMENT_VALIDATION.md) | The evidence: automated tests and their tolerances |
 | [LABORATORY_ARCHITECTURE.md](LABORATORY_ARCHITECTURE.md) | The laboratory: studies, models and their revisions, guardrails (REQ-CHAT-20261126-023) |
 | [LABORATORY_AUDIT.md](LABORATORY_AUDIT.md) | What the experiment framework had, and what the laboratory adds |
-| [DATA_IMPORT.md](DATA_IMPORT.md) | CSV, TSV, JSON and WAV imports and their report |
+| [DATA_IMPORT.md](DATA_IMPORT.md) | CSV, TSV, JSON, WAV and Touchstone imports and their report |
 | [MODEL_CALIBRATION.md](MODEL_CALIBRATION.md) | Parameter estimation, identifiability, validation and application |
 | [LABORATORY_VALIDATION.md](LABORATORY_VALIDATION.md) | The benchmarks with known ground truth |
 | [MEASUREMENT_DOMAINS.md](MEASUREMENT_DOMAINS.md) | Quantities by domain, sweeps, the models of each domain, energy balances by domain (REQ-CHAT-20261128-009) |

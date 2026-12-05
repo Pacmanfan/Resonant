@@ -38,7 +38,7 @@ TEST(DemoCatalogUpgrade, TheFirstEightGiveTheirWholeDefinitionWithChecksAgainstI
         const LoadedDemo* d = library.find(id);
         ASSERT_NE(d, nullptr);
         const DemoProfile& p = d->profile;
-        EXPECT_EQ(p.profileVersion, "2");  // upgraded: the demonstration's own revision went up
+        EXPECT_GE(std::stoi(p.profileVersion), 2);  // upgraded: the demonstration's own revision went up (G again for REQ-CHAT-20261204-007)
         EXPECT_FALSE(p.objective.empty());
         EXPECT_GE(p.learningObjectives.size(), 3u);
         EXPECT_FALSE(p.capabilities.empty());  // and every calculation of the sequence is declared (checkDefinition on load)

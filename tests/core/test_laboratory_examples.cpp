@@ -105,6 +105,49 @@ TEST(LaboratoryExamples, TheDielectricReflectionIsComparedWithTheLayeredModel)
     }
 }
 
+// Example d's first run as a network analyser writes it (REQ-CHAT-20261204-007): Touchstone 1.1 in GHz,
+// dB and angle. Imported by the laboratory, it is the CSV's s-parameter, and the layered-reflection
+// model at the parameters the synthetic data were generated with is consistent with it within the
+// stated uncertainty; at the data sheet's values it is not.
+TEST(LaboratoryExamples, TheDielectricReflectionImportedFromTouchstoneAgreesWithTheModelAtItsGeneratingParameters)
+{
+    Fixture f("d-dielectric-reflection.resonant");
+    const json report = f.import("data/d-s11.s1p", "st-dielectric", "calibration");
+    ASSERT_TRUE(report.value("accepted", false)) << report.dump().substr(0, 600);
+    EXPECT_EQ(report["format"], "touchstone");
+    EXPECT_EQ(report["provenance"], "synthetic");
+    const std::string s11 = Fixture::datasetOf(report);
+    auto record = f.s.laboratory.dataset(f.local(), s11, 0);
+    ASSERT_TRUE(record) << record.error().message;
+    EXPECT_EQ(record.value()["record"]["quantity"]["quantity"], "s-parameter");
+    EXPECT_EQ(record.value()["record"]["acquisition"]["touchstone"]["format"], "DB");
+    EXPECT_EQ(record.value()["record"]["acquisition"]["touchstone"]["frequencyUnit"], "GHZ");
+
+    // The same numbers as the CSV run, to the precision the file is written with.
+    const json csv = f.import("data/d-s11.csv", "st-dielectric", "raw");
+    auto fromCsv = f.s.laboratory.compare(f.local(), {{"id", "cmp-formats"}, {"study", "st-dielectric"}, {"kind", "response"},
+                                                       {"measured", s11}, {"predicted", {{"dataset", Fixture::datasetOf(csv)}}}});
+    ASSERT_TRUE(fromCsv) << fromCsv.error().message;
+    const json& same = fromCsv.value().result["result"]["base"];
+    EXPECT_EQ(same["points"], 201);
+    EXPECT_LT(same["maxMagnitudeErrorDb"].get<double>(), 1e-5) << same.dump();
+    EXPECT_LT(same["rmsPhaseErrorDeg"].get<double>(), 1e-4) << same.dump();
+
+    const json model = f.s.laboratory.study(f.local(), "st-dielectric").value()["conditions"]["model"];
+    auto generating = f.s.laboratory.compare(f.local(), {{"id", "cmp-generating"}, {"study", "st-dielectric"}, {"kind", "response"}, {"measured", s11},
+                                                         {"predicted", {{"model", model["id"]}, {"configuration", model["configuration"]},
+                                                                        {"parameters", {{"sheet.permittivity", 4.2}, {"sheet.lossTangent", 0.02}}}}}});
+    ASSERT_TRUE(generating) << generating.error().message;
+    const json& r = generating.value().result;
+    EXPECT_EQ(r["verdict"], "consistent within the combined uncertainty") << r["result"].dump().substr(0, 400);
+    EXPECT_EQ(r["result"]["base"]["points"], 201);
+    EXPECT_GE(r["result"]["fractionWithinCombined"].get<double>(), 0.91);
+    auto sheet = f.s.laboratory.compare(f.local(), {{"id", "cmp-data-sheet"}, {"study", "st-dielectric"}, {"kind", "response"}, {"measured", s11},
+                                                    {"predicted", {{"model", model["id"]}, {"configuration", model["configuration"]}}}});
+    ASSERT_TRUE(sheet) << sheet.error().message;
+    EXPECT_EQ(sheet.value().result["verdict"].get<std::string>().rfind("inconsistent", 0), 0u) << sheet.value().result["verdict"];
+}
+
 // Example h (REQ-CHAT-20261128-009, RES-LAB-019, -020): a thermoelectric module across
 // domains - Seebeck coefficient and resistivity calibrated from a load sweep and validated on
 // a repeat, the temperature profile through its spreader against layered conduction, and its

@@ -42,7 +42,10 @@ public:
     bool selectDatasetId(const QString& id);
     QString datasetWithRole(const QString& role) const;  // the current study's newest dataset of the role; empty: none
     // A comparison of a dataset with the study's model: its nominal parameters, or the kept calibration's estimates.
-    resonant::Result<nlohmann::json> compareStudy(const QString& kind, const QString& measured, bool calibrated);
+    // With the study's model: nominal, with the kept calibration's estimates, or (stated, an object
+    // of parameter ids and values) at stated values (REQ-CHAT-20261204-007).
+    resonant::Result<nlohmann::json> compareStudy(const QString& kind, const QString& measured, bool calibrated,
+                                                  const nlohmann::json& stated = nlohmann::json());
     // Only these parameters ticked, and the calibration started as a job (calibrationReady follows).
     bool calibrateParameters(const QStringList& ids, QString* why = nullptr);
     resonant::Result<nlohmann::json> keepCalibration();

@@ -93,7 +93,7 @@ The Laboratory panel is driven by two actions.
 | `what` | Parameters | Does |
 |---|---|---|
 | `laboratory.import` | `study`, `file` (relative to the resources), `role` | imports one file for the study and shows its report |
-| `laboratory.compare` | `study`, `kind`, `measured` (an id or `{"role"}`), `model` (nominal or calibrated), `verdict` (the verdict's expected start), `minFractionWithin` | compares with the study's model, nominal or with the kept estimates |
+| `laboratory.compare` | `study`, `kind`, `measured` (an id or `{"role"}`), `model` (nominal, calibrated, or stated with `parameters` {id: value}, such as the values synthetic data were generated with), `verdict` (the verdict's expected start), `minFractionWithin` | compares with the study's model, nominal, with the kept estimates or at the stated parameters; the fraction within is a transient's `fractionWithin` or a response's `fractionWithinCombined` |
 | `laboratory.calibrate` | `study`, `parameters` (ids), `status`, `identifiability` (parameter: class), `keep` | runs the calibration job and keeps it on request |
 | `laboratory.validate` | `study`, `status` | validates the kept calibration on the study's validation data |
 | `laboratory.apply` | `study` | applies the kept calibration as a new revision |

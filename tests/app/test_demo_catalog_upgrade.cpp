@@ -88,9 +88,17 @@ TEST_F(DemoCatalogUpgradeTest, DemonstrationGValidatesItsCalibrationOnTheRepeatR
         EXPECT_NE(d, calibrationData[0]) << "the validation used the calibration's dataset";
     EXPECT_EQ(result("lab-calibrate")["status"], "calibrated");
     EXPECT_EQ(result("lab-validate")["status"], "validated within uncertainty");
-    // Its numerical checks ran and passed: the calibrated values against those the synthetic data were made with.
+    // The first run comes from the network analyser's Touchstone file and is compared before the calibration
+    // (REQ-CHAT-20261204-007): the data sheet's values are inconsistent with it, the generating parameters are not.
+    EXPECT_EQ(result("lab-import")["report"]["format"], "touchstone");
+    EXPECT_EQ(result("lab-compare-data-sheet")["verdict"].get<std::string>().rfind("inconsistent", 0), 0u) << result("lab-compare-data-sheet").dump();
+    EXPECT_EQ(result("lab-compare")["verdict"], "consistent within the combined uncertainty") << result("lab-compare").dump();
+    EXPECT_EQ(result("lab-compare")["parameters"]["sheet.permittivity"], 4.2);
+    EXPECT_EQ(result("lab-compare")["points"], 201);
+    // Its numerical checks ran and passed: the comparison at, and the calibrated values against, those the synthetic
+    // data were made with, and the validation.
     const json& checks = demos().lastRun().verification;
-    ASSERT_EQ(checks.size(), 3u);
+    ASSERT_EQ(checks.size(), 4u);
     for (const json& c : checks)
         EXPECT_TRUE(c.value("passed", false)) << c.dump();
 }

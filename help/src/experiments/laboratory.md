@@ -5,7 +5,7 @@ category: Experiments and Hardware
 order: 90
 status: available
 summary: Import measurements with a report of every problem, compare them with a model's prediction weighing their uncertainty, calibrate a model's physical parameters - and find out whether the data can determine them - then test the result on other data.
-keywords: [laboratory, measurement, import, CSV, calibration, parameter estimation, identifiability, validation, uncertainty, error budget, comparison, ring-down, resonance]
+keywords: [laboratory, measurement, import, CSV, Touchstone, S-parameters, calibration, parameter estimation, identifiability, validation, uncertainty, error budget, comparison, ring-down, resonance]
 related: [exp.correlation, exp.calibration, exp.uncertainty, concepts.accounting]
 ---
 
@@ -42,6 +42,13 @@ its row and column, for example:
 - a time that goes backwards.
 
 Nothing is dropped silently. The original file is kept unchanged.
+
+A network analyser's **Touchstone** file (`.s1p`, `.s2p`, ...) is imported
+too, in any frequency unit and number format (RI, MA, DB). Each S-parameter
+becomes a dataset of its own. The report states the file's reference impedance:
+the S-parameters are normalized to it. Put `! provenance: measured` (or
+`synthetic`), `! instrument:` and `! uncertainty:` comment lines at the top of
+the file, because a Touchstone file has no place for them otherwise.
 
 ## Compare, calibrate, validate
 
@@ -100,8 +107,9 @@ Demonstration L walks this whole workflow step by step: see
 
 ## Limits
 
-- **Formats:** CSV, TSV, JSON and WAV (Touchstone through the Experiments
-  workspace). NetCDF, TDMS and images are not imported.
+- **Formats:** CSV, TSV, JSON, WAV and Touchstone. NetCDF, TDMS and images are
+  not imported. Touchstone files with Y, Z or noise parameters are refused, not
+  converted.
 - **Statistics:** fits are weighted least squares with optional Gaussian
   priors. There is no Bayesian sampling.
 - **Instruments:** instruments and acquisition stay in the Experiments
