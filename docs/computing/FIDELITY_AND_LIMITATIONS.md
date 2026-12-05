@@ -1,6 +1,6 @@
 # Physical computing: fidelity and limitations
 
-**Status:** current (REQ-CHAT-20261128-152, ADR-000259; REQ-CHAT-20261128-168, ADR-000302: one label; REQ-CHAT-20261128-166, ADR-000314: adaptive runs are hybrid). What each model of physical computing is,
+**Status:** current (REQ-CHAT-20261128-152, ADR-000259; REQ-CHAT-20261128-168, ADR-000302: one label; REQ-CHAT-20261128-166, ADR-000314: adaptive runs are hybrid; REQ-CHAT-20261128-169, ADR-000318: nonlinear processing). What each model of physical computing is,
 what it leaves out, and how its results are labelled. The catalog (`DescribePhysicalComputing`)
 marks every kind `implemented` or `specified`; a specified kind is refused when run, never
 approximated, and is not reported as done.
@@ -64,7 +64,8 @@ the staircase from the lumped physics); two cell sizes give the grid uncertainty
 | convolution | yes: the network's impulse response | no | yes | the digital convolution with the network's kernel | - |
 | correlation | no physical correlator | no | - | - | yes: digital correlation of physical outputs |
 | feature extraction | yes: the response's peaks and decays | no | yes | the model's eigenvalues as reference | - |
-| threshold, hysteretic memory | yes: polynomial-spring networks | no | yes | the digital threshold and memory | - |
+| threshold, hysteretic memory | yes: polynomial-spring networks, programmed through a material state (REQ-CHAT-20261128-169) | no | yes | the digital threshold and memory | - |
+| amplitude-dependent response, nonlinear transfer (characterized, not operations) | yes: sweeps of polynomial-spring networks | no | yes | the Duffing harmonic balance as reference | - |
 | material-state encoding | yes: the material stage | no | yes (material points) | the decoder inverts the stated law | - |
 | programmed operations (any of the above on a programmed device) | yes: through the material state | no | yes (material points, quasi-static strips) | as the operation | - |
 | adaptive reconfiguration (a controller selecting material states as the drive changes) | the network: yes, through the material states | no | the network | the sensing, tracking and selection | yes: labelled hybrid, its split stated |
@@ -92,7 +93,7 @@ acquisitions exercise the laboratory's methods and say so.
 | automation and MCP documented and tested | the API and Python: met; MCP: every request kind through `run_physical_computing`, the Studio's three methods not yet MCP tools |
 | Demo T runs unattended with its manifest | met, on a two-cavity network, not on PAPN-1 |
 | field-programmable computation and adaptation | met (REQ-CHAT-20261128-166): what the materials can change computed with ranges, the chain to the network response, operations profiled with calculated outcomes and a feasibility verdict, reproducible switching, adaptive runs labelled hybrid (`FIELD_PROGRAMMABLE_NETWORKS.md`, `ADAPTIVE_COMPUTING.md`); anisotropy and orientation changes are not supported by the implemented mechanisms |
-| nonlinear programmable processing | not met: REQ-CHAT-20261128-169 |
+| nonlinear programmable processing | met (REQ-CHAT-20261128-169): nonlinear networks characterized as processing systems on the existing dynamics (sweeps, jumps, hysteresis, the Duffing harmonic balance, transfer and operating range, coupled modes, coexistence, noise, sensitivity, chaos), a register stating which nonlinear operations are implemented, characterized or not supported, and a material state programming a bistable element's threshold (`NONLINEAR_COMPUTING.md`); only threshold and hysteretic memory are operations |
 
 The milestone is therefore not complete; nothing above marks an unsupported operation complete.
 

@@ -32,7 +32,12 @@
 
 #include <chrono>
 #include <map>
+#include <memory>
 #include <optional>
+
+namespace resonant::fdtd {
+struct FocusResult;
+}
 
 class AccountingPanel;
 class CameraDirector;
@@ -412,6 +417,7 @@ private:
     bool presenterByRun_ = false;  // presenter mode was switched on by a `presenter` step of this run
     QStringList continuedAfter_;   // steps that failed and were allowed to let the run go on
     std::map<std::string, nlohmann::json> focusRuns_;  // this run's focusing experiments by name (metamaterial.focus)
+    std::map<std::string, std::shared_ptr<const resonant::fdtd::FocusResult>> focusResults_;  // their fields (metamaterial.difference)
     void evaluateVerification(QString& status, QString& message);
     void preserveFailure(const QString& message);
     void restoreSafeState();

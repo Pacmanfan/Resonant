@@ -716,6 +716,17 @@ def _worktree_key(data: dict, root: Path) -> str:
     return str(Path(data.get("worktree") or main_checkout(root)).resolve())
 
 
+def _note_checkout(root: Path, data: dict) -> None:
+    """Record the checkout an owner operation (claim, --own, heartbeat) runs in: a
+    track's own git worktree holds that request's uncommitted work, and the
+    sweep looks there before it calls a claim safe to requeue
+    (REQ-CHAT-20261202-003, ADR-000323)."""
+    here = str(checkout_root(root).resolve())
+    seen = data.setdefault("checkouts", [])
+    if here not in seen:
+        seen.append(here)
+
+
 def _register_request_files(root: Path, data: dict, *paths: Path) -> None:
     for p in paths:
         for q in (p, p.with_suffix(".json")):
@@ -805,6 +816,7 @@ def claim_request(root: Path, name: str, agent_id: str, owner_pid: int | None = 
             "state": "processing", "worktree": None, "files": {}, "tokens": [], "commits": [], "history": [],
         }
         _touch(data, owner_pid)
+        _note_checkout(root, data)
         create_exclusive_text(lp, json.dumps(data, indent=2) + "\n")
         try:
             _enter_processing(root, data, name, state, path)
@@ -833,6 +845,7 @@ def heartbeat(root: Path, name: str, agent_id: str, owner_pid: int | None = None
     with exclusive(root, "claims"):
         data = require_owner(root, name, agent_id)
         _touch(data, owner_pid)
+        _note_checkout(root, data)
         _save_claim(root, data)
         return data
 
@@ -1005,6 +1018,7 @@ def own_paths(root: Path, name: str, agent_id: str, paths: list[str], shared: bo
               adopt: bool = False, concurrent: bool = False) -> dict:
     with exclusive(root, "claims"):
         data = require_owner(root, name, agent_id)
+        _note_checkout(root, data)
         mine = _worktree_key(data, root)
         others = [c for c in all_claims(root) if c.get("target") != name and _worktree_key(c, root) == mine]
         for raw in paths:
@@ -1219,6 +1233,70 @@ def uncommitted_owned_paths(root: Path, claim: dict, include_request_files: bool
         except ProcessError:
             continue
     return out
+
+
+def repository_worktrees(root: Path) -> list[Path]:
+    """Every work tree of the repository ``root`` belongs to (``git worktree
+    list``): the main checkout and each linked worktree that still exists."""
+    try:
+        listing = git(main_checkout(root), "worktree", "list", "--porcelain", check=False)
+    except OSError:
+        return []
+    trees = [Path(line[len("worktree "):]) for line in listing.splitlines() if line.startswith("worktree ")]
+    return [t.resolve() for t in trees if t.is_dir()]
+
+
+def _git_in(tree: Path, *args: str) -> str:
+    r = subprocess.run(["git", *args], cwd=str(tree), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return r.stdout if r.returncode == 0 else ""
+
+
+def pending_work(root: Path, claim: dict, include_request_files: bool = False) -> list[str]:
+    """Everything of a claim's that would be lost if its request were requeued,
+    in every work tree of the repository (REQ-CHAT-20261202-003, ADR-000323):
+
+    * owned paths uncommitted in the checkout the caller runs in
+      (``uncommitted_owned_paths``);
+    * owned paths uncommitted in any other work tree: the claim's recorded
+      checkouts and worktree, and every tree ``git worktree list`` knows (a
+      claim made before checkouts were recorded). A ``shared`` manifest counts
+      only when its difference there names the request or one of its tokens;
+    * commits of the request (``Request-Id:`` trailer, written by
+      commit_request.py) on a work tree's branch that the main checkout's HEAD
+      does not contain: committed on an unmerged track branch is not safe.
+
+    Each entry says what and where. An empty list means nothing to lose."""
+    here = checkout_root(root).resolve()
+    out = [f"{p} (uncommitted in {here})" for p in uncommitted_owned_paths(root, claim, include_request_files)]
+    files = claim.get("files") or {}
+    owned = sorted(p for p, f in files.items()
+                   if (include_request_files or not f.get("request_file")) and not is_directory_entry(root, p))
+    tokens = [t for t in [claim.get("request_id"), claim.get("target"), *(claim.get("tokens") or [])] if t]
+    trees = set(repository_worktrees(root))
+    for extra in [claim.get("worktree"), *(claim.get("checkouts") or [])]:
+        if extra and Path(extra).is_dir():
+            trees.add(Path(extra).resolve())
+    main_head = _git_in(main_checkout(root), "rev-parse", "HEAD").strip()
+    request_id = claim.get("request_id")
+    for tree in sorted(trees):
+        if tree != here and owned:
+            status = _git_in(tree, "status", "--porcelain=v1", "--untracked-files=all", "--", *owned)
+            for line in status.splitlines():
+                path = line[3:].split(" -> ")[-1].strip().strip('"')
+                if files.get(path, {}).get("mode") == "shared" and tokens:
+                    changed = _git_in(tree, "diff", "-U0", "HEAD", "--", path) if not line.startswith("??") \
+                        else (tree / path).read_text(encoding="utf-8", errors="replace")
+                    added = [ln for ln in changed.splitlines() if ln.startswith("+") or line.startswith("??")]
+                    if not any(t in ln for ln in added for t in tokens):
+                        continue       # another request's rows in that tree's copy of the manifest
+                out.append(f"{path} (uncommitted in {tree})")
+        if request_id and main_head:
+            unmerged = _git_in(tree, "log", "--format=%h", "--fixed-strings", f"--grep=Request-Id: {request_id}",
+                               f"{main_head}..HEAD").split()
+            if unmerged:
+                branch = _git_in(tree, "rev-parse", "--abbrev-ref", "HEAD").strip() or "HEAD"
+                out.append(f"{len(unmerged)} commit(s) of {request_id} on {branch} not in the main checkout ({tree})")
+    return sorted(set(out))
 
 
 # ------------------------------------------------------------ transitions
@@ -1501,7 +1579,11 @@ def sweep(root: Path, apply: bool = False, stale_h: float | None = None) -> dict
                 findings.append(row)
                 continue
             state, path = locs[0]
-            pending = uncommitted_owned_paths(root, c, include_request_files=False)
+            # Every work tree, not only this checkout, and unmerged commits too
+            # (REQ-CHAT-20261202-003, ADR-000323).
+            pending = pending_work(root, c, include_request_files=False)
+            if pending:
+                row["pending"] = pending
             if c.get("state") == "processing" and state in ("inbox", "needs-review") and not c.get("parked"):
                 if verdict in (ACTIVE, ALIVE):
                     row["issue"] = "interrupted claim (request never moved)"
@@ -1514,7 +1596,7 @@ def sweep(root: Path, apply: bool = False, stale_h: float | None = None) -> dict
                     continue
                 row["issue"] = "interrupted claim of a gone owner"
                 if pending:
-                    row["issue"] += f" with {len(pending)} uncommitted owned path(s): recover explicitly"
+                    row["issue"] += f" with {len(pending)} pending item(s) (uncommitted or unmerged, any worktree): recover explicitly"
                     findings.append(row)
                     continue
                 findings.append(row)
@@ -1534,13 +1616,13 @@ def sweep(root: Path, apply: bool = False, stale_h: float | None = None) -> dict
                     actions.append({"action": "synced-claim-state", "target": target, "state": state})
             if state == "processing" and verdict == DEAD:
                 if pending:
-                    row["issue"] = (f"owner DEAD ({why}) with {len(pending)} uncommitted owned path(s): "
+                    row["issue"] = (f"owner DEAD ({why}) with {len(pending)} pending item(s) (uncommitted or unmerged, any worktree): "
                                     "recover it explicitly (--recover-request --reason), then finish the work or return it "
                                     "(--release-request --requeue --abandon REASON)")
                     row["recoverable"] = True
                     findings.append(row)
                 else:
-                    row["issue"] = f"owner DEAD ({why}); nothing uncommitted: safe to requeue"
+                    row["issue"] = f"owner DEAD ({why}); nothing uncommitted or unmerged in any worktree: safe to requeue"
                     findings.append(row)
                     if apply:
                         dst = move_request(root, target, "processing", "inbox")
@@ -1699,8 +1781,8 @@ def _delta_content(root: Path, relpath: str, baseline: str, mine: str = "") -> t
 
 def _attributed_content(root: Path, relpath: str, tokens: list[str]) -> tuple[bytes | None, int]:
     """HEAD content of a shared path plus ONLY the changed lines that name one
-    of this request's tokens (line-level, so adjacent lines appended by
-    different requests are separated). Returns (content or None if nothing is
+    of this request's tokens (line-level, so adjacent lines appended, removed
+    or rewritten by different requests are separated). Returns (content or None if nothing is
     attributable, number of unattributed change blocks left out)."""
     import difflib
     base = subprocess.run(["git", "show", f"HEAD:{relpath}"], cwd=str(checkout_root(root)), capture_output=True)
@@ -1721,24 +1803,26 @@ def _attributed_content(root: Path, relpath: str, tokens: list[str]) -> tuple[by
             kept += bool(mine)
             left_out += len(mine) != j2 - j1
         elif tag == "delete":
-            if all(named(l) for l in a[i1:i2]):
-                kept += 1
-            else:
-                out.extend(a[i1:i2])
-                left_out += 1
+            # Line by line, like an insertion: this request removes the lines
+            # that name it; a removed line that does not is another request's
+            # to commit (REQ-CHAT-20261202-002, ADR-000326).
+            theirs = [l for l in a[i1:i2] if not named(l)]
+            out.extend(theirs)
+            kept += len(theirs) != i2 - i1
+            left_out += bool(theirs)
         else:  # replace
-            if all(named(l) for l in a[i1:i2]) and all(named(l) for l in b[j1:j2]):
-                out.extend(b[j1:j2])
-                kept += 1
-            else:
-                # Mixed block (e.g. another request edited an adjacent line
-                # while this one appended): keep the old lines, add only
-                # this request's new lines.
-                mine = [l for l in b[j1:j2] if named(l)]
-                out.extend(a[i1:i2])
-                out.extend(mine)
-                kept += bool(mine)
-                left_out += 1
+            # Line by line as well. Old lines that name this request are the
+            # ones it rewrote or removed; old lines that do not stay as they
+            # are (another request's edit, e.g. of an adjacent line). Of the
+            # new lines only this request's are added. Two requests whose
+            # adjacent manifest rows both changed (active -> completed) each
+            # replace their own row this way, whatever else shares the block.
+            theirs = [l for l in a[i1:i2] if not named(l)]
+            mine = [l for l in b[j1:j2] if named(l)]
+            out.extend(theirs)
+            out.extend(mine)
+            kept += bool(mine) or len(theirs) != i2 - i1
+            left_out += bool(theirs) or len(mine) != j2 - j1
     if not kept:
         return None, left_out
     return "".join(out).encode("utf-8", errors="surrogateescape"), left_out

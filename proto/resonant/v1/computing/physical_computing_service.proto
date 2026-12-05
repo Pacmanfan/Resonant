@@ -46,8 +46,8 @@ message RunPhysicalComputingRequest {
   RequestHeader header = 1;
   // {"kind": operation | benchmark | integrity | compare | topology | transition | characterize |
   //  field | study | full-wave | program | transfer | encode | material-encoding | reference |
-  //  decode | programmability | operation-profile | switching | adaptive, "design" (inline) or
-  //  "designId" (stored), and the kind's fields (the catalog's
+  //  decode | programmability | operation-profile | switching | adaptive | nonlinear-response,
+  //  "design" (inline) or "designId" (stored), and the kind's fields (the catalog's
   //  "requests"). A design with programmable elements runs with the project's field-programmable
   //  materials.
   google.protobuf.Struct spec = 2;

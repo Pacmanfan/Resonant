@@ -44,6 +44,11 @@
 //                                 "window", "controlPeriod", "hysteresis", "dwell", "requireLock", "switchEnergyPerCell",
 //                                 "settlingTolerance"}  an adaptive run in time, labelled hybrid with a controller
 // "program" also reports the network-response stage (RES-PHC-083).
+// Nonlinear physical processing (REQ-CHAT-20261128-169, RES-PHC-088..093):
+//   {"kind": "nonlinear-response", "configuration", "input", "output", "levels", "from", "to", "points", "transferFrequency",
+//                                 "amplitudes", "linearTolerance", "noiseRms", "noiseTrials", "seed", "sensitivity", "lyapunovPeriods"}
+//                                 a nonlinear configuration characterized as a processing system (on the network its materials
+//                                 resolve when it is programmed), with the register of nonlinear operations
 //
 // A design with a material configuration (programmable elements) runs with the project's
 // field-programmable materials: an operation through runProgrammedOperation, a benchmark and an

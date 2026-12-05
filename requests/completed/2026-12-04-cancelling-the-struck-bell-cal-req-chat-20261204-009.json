@@ -1,0 +1,135 @@
+{
+  "request_id": "REQ-CHAT-20261204-009",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-04T10:33:05-05:00",
+  "created_utc": "2026-12-04T15:33:05+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Cancelling the struck-bell calculation does not stop it promptly: BellPresentationController::cancel() asks its preview and ringing jobs to stop, but each job ends only when its current part ends, measured 28 s and 86 s after cancel(). Opening the bell project starts those jobs, so stopping Demo I early leaves them running, and closing a window meanwhile blocks in the job join for up to that long. Found 2026-12-04 by track p30-demo while testing REQ-CHAT-20261128-056, whose per-demo stop/restart test skips the restart for Demo I because of it. Expected: the bell jobs check for cancellation inside their long parts (time stepping, modal solve, synthesis) and end within a fraction of a second, a window closes without blocking, and the stop/restart test covers Demo I too.",
+  "file": "requests/inbox/2026-12-04-cancelling-the-struck-bell-cal-req-chat-20261204-009.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "a5bd0c2d6e5e12d2d9cd38fac9aad0386599b1bba3ae7ee6df87a4d49c52a0d7",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: does not",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "does not",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Cancelling the struck-bell calculation does not stop it promptly: BellPresentationController::cancel() asks its preview and ringing jobs to stop, but each job ends only when its current part ends, mea"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 1,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000240"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "d7720cff2fac3571bb5675beb0a86130139afe09",
+      "at": "2026-12-05T03:48:21.083087+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/demos/ELECTRIC_BELL_DEMO.md",
+        "docs/requirements/electric_bell_demonstration.md",
+        "docs/requirements/mechanics.md",
+        "docs/requirements/requirements.txt",
+        "src/app/BellPresentationController.cpp",
+        "src/core/coupling/BellDemonstration.cpp",
+        "src/core/coupling/BellDemonstration.h",
+        "src/core/coupling/HandBell.cpp",
+        "src/core/coupling/HandBell.h",
+        "src/core/coupling/SurfaceRadiation.cpp",
+        "src/core/coupling/SurfaceRadiation.h",
+        "src/core/mechanics/Analyses.cpp",
+        "src/core/mechanics/Eigensolver.cpp",
+        "src/core/mechanics/LayeredSolid.cpp",
+        "src/core/mechanics/LayeredSolid.h",
+        "src/core/mechanics/SparseLdlt.cpp",
+        "src/core/mechanics/SparseLdlt.h",
+        "src/core/simulation/JobPart.h",
+        "tests/app/test_electric_bell_demo.cpp",
+        "tests/core/test_bell_cancellation.cpp",
+        "work/active/WORK-000240-the-struck-bell-s-background-jobs-stop-w.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T04:10:09.183431+00:00",
+    "by": "agent-dev-20261204112546-872eb1",
+    "gates": [
+      {
+        "work": "WORK-000240",
+        "at": "2026-12-05T04:10:03.424797+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "e7152a980a9d8d577c805742bc7e1d985cbcc733432122a0a0a494e9561103d5",
+        "test_runs": [
+          "20261204T225646-533496"
+        ]
+      }
+    ]
+  }
+}

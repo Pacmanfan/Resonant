@@ -1,0 +1,137 @@
+{
+  "request_id": "REQ-CHAT-20261202-002",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-02T12:21:47-05:00",
+  "created_utc": "2026-12-02T17:21:47+00:00",
+  "id_date": "2026-12-02",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "commit_request.py leaves stale active rows in work/work.txt when two requests complete together: completing WORK-000170 and WORK-000171 (requests 20261130-009 and -010) committed their new completed rows, but the hunk that removes the two old active rows named both requests, so each request's commit skipped it and the duplicate active rows stayed in the working tree. The track agent had to repair it by hand with claim.py --snapshot --from-head and a one-path commit (e108054). Expected: the completion of each work item removes its own active row in the same commit, whatever other rows share the hunk, so no manual repair of a manifest is needed.",
+  "file": "requests/inbox/2026-12-02-commit-request-py-leaves-stale-req-chat-20261202-002.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "cd8880512022fa6133eea2374353c74305f1694c3dc39142d682ad5690bec211",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: duplicate, repair, stale",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "stale",
+        "strength": "strong",
+        "note": "",
+        "sentence": "commit_request.py leaves stale active rows in work/work.txt when two requests complete together: completing WORK-000170 and WORK-000171 (requests 20261130-009 and -010) committed their new completed r"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "duplicate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "commit_request.py leaves stale active rows in work/work.txt when two requests complete together: completing WORK-000170 and WORK-000171 (requests 20261130-009 and -010) committed their new completed r"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "repair",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The track agent had to repair it by hand with claim.py --snapshot --from-head and a one-path commit (e108054)."
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "repair",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expected: the completion of each work item removes its own active row in the same commit, whatever other rows share the hunk, so no manual repair of a manifest is needed."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 4,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 1,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 4,
+        "body": 0
+      }
+    },
+    "evidence_total": 9,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000248"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "7980bc97c2d626a022a22341b6265828f395063a",
+      "at": "2026-12-05T04:15:40.109611+00:00",
+      "paths": [
+        "scripts/tests/test_process_concurrency.py"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T04:25:56.845891+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000248",
+        "at": "2026-12-05T04:25:55.250447+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "b7628f5b167d6953d593fbf80fea1768660f40b281379d8cad995daea815c539",
+        "test_runs": [
+          "20261204T231758-791686"
+        ]
+      }
+    ]
+  }
+}

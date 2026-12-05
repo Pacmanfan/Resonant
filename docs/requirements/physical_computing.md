@@ -1,10 +1,10 @@
 # Physical Information Processing: Wave-Field Computing
 
-**Owner of:** `RES-PHC-001..087`
+**Owner of:** `RES-PHC-001..093`
 **Source:** REQ-CHAT-20261128-143 (Prompt 36, "Wave-Field Computing and Physical Information Processing"); its stages REQ-CHAT-20261128-144..152 extend this document
 **Extended by (later):** Prompt 37, programmable wave-field computing (REQ-CHAT-20261128-163..172), which extends this architecture, its catalog, its design format and its studio instead of building another
 **Refines:** `resonance.md` RES-RSN-004 (lumped networks), RES-RSN-006 (Helmholtz resonators); `adaptive_systems.md` (nonlinear dynamics, sensors, actuators); `laboratory.md` (datasets, calibration, validation)
-**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304, ADR-000307, ADR-000314
+**Decisions:** ADR-000259, ADR-000294, ADR-000302, ADR-000304, ADR-000307, ADR-000314, ADR-000318
 **Documents:** `docs/architecture/PHYSICAL_COMPUTING_ARCHITECTURE.md` (audit, capability and dependency map, architecture), `docs/computing/INFORMATION_ENCODING.md`, `docs/computing/MEASUREMENT_AND_DECODING.md`, `docs/computing/PHYSICAL_NETWORKS.md`, `docs/computing/OPERATIONS_AND_REFERENCES.md`, `docs/computing/PROGRAMMABLE_TOPOLOGIES.md`, `docs/computing/BENCHMARK_METHODOLOGY.md`, `docs/computing/NONLINEAR_COMPUTING.md`, `docs/computing/PHYSICAL_COMPUTING_STUDIO.md`, `docs/computing/RAPN_1_REFERENCE_STUDY.md`, `docs/computing/EXPERIMENTAL_VALIDATION.md`, `docs/computing/RAPN_1_FULL_WAVE.md`, `docs/computing/DEMO_R.md`, `docs/computing/API_AND_MCP.md`, `docs/computing/FIDELITY_AND_LIMITATIONS.md`, `docs/computing/VALIDATION_PROCEDURES.md`, `docs/architecture/PROGRAMMABLE_PHYSICAL_COMPUTING_ARCHITECTURE.md`, `docs/computing/MATERIAL_STATE_ENCODING.md`, `docs/computing/PROGRAMMED_NETWORKS.md`, `docs/computing/INVERSE_DESIGN.md`, `docs/computing/DEMO_T.md`, `docs/computing/FIELD_PROGRAMMABLE_NETWORKS.md`, `docs/computing/ADAPTIVE_COMPUTING.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -1175,9 +1175,9 @@ CreatePhysicalComputingExperiment) are MCP tools like the others when the MCP ad
 until then they are API and Python methods and every request kind reaches MCP through
 `run_physical_computing` (stated in `docs/computing/API_AND_MCP.md`). Of Prompt 37's completion criteria
 (section 25), `IMPLEMENTATION_STATUS.md` and `docs/computing/FIDELITY_AND_LIMITATIONS.md` state which are
-met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171) and nonlinear
-programmable processing (REQ-CHAT-20261128-169) are not delivered, so the milestone is not complete
-(field-programmable computation and adaptation, REQ-CHAT-20261128-166, is: RES-PHC-082..087); every operation is listed
+met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171) are not delivered, so
+the milestone is not complete (field-programmable computation and adaptation, REQ-CHAT-20261128-166, is:
+RES-PHC-082..087; nonlinear programmable processing, REQ-CHAT-20261128-169, is: RES-PHC-088..093); every operation is listed
 as physically modelled (reduced-order or full-wave), digitally computed or hybrid, and none as
 experimentally validated, because no measurement of a built network exists.
 *Verification:* the documentation audits; `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.
@@ -1291,3 +1291,74 @@ selection) each with its record; without one, nothing adapts and the record is t
 *Verification:* `ComputingAdaptive.AControllerSelectsTheConfigurationNearestTheTrackedToneAndIsLabelledHybrid`,
 `ComputingAdaptive.SettlingSwitchingCostAndStabilityAreAssessedFromTheRun`,
 `ComputingAdaptive.WithoutAControllerNothingAdaptsAndThePhysicalRecordIsNotHybrid`.
+
+## Nonlinear physical processing (REQ-CHAT-20261128-169, ADR-000318)
+
+Prompt 37 section 8. The nonlinear networks of Prompt 36 (RES-PHC-031..035: polynomial springs, threshold
+and hysteretic memory, states, loop, basins, chaos) are extended with the existing nonlinear dynamics
+(`oscillators/NonlinearResponse`, `oscillators/Nonlinear`: stepped-sine sweeps, jumps, hysteresis, the
+Duffing harmonic balance, steady states, Lyapunov exponents), not duplicated
+(`coupling/ComputingNonlinearResponse`; `docs/computing/NONLINEAR_COMPUTING.md`).
+
+### RES-PHC-088 — Nonlinear resonators and the amplitude-dependent frequency response
+
+A configuration of the nonlinear network is characterized over frequency (the request kind
+`nonlinear-response`): from its rest state (the stable equilibrium nearest the origin, its modes
+linearized there), stepped-sine sweeps up and down at stated drive levels (by default the drives whose
+linearized peak is 5 % and 100 % of the elements' scale sqrt(|k1 / k3|)), each point the first harmonic of
+the output, its distortion and whether it settled; the jumps and the hysteresis band; the peak and its
+shift from the linearized mode; the linearized network's response at the level for comparison. For one
+coordinate with a cubic spring (a Duffing resonator) the first harmonic balance is the reference: every
+steady amplitude at each frequency, the band where three exist, the backbone at the peak.
+*Verification:* `ComputingNonlinearResponse.AHardeningResonatorJumpsWhereItsHarmonicBalanceHasThreeAmplitudes`.
+
+### RES-PHC-089 — Nonlinear transfer relationships and the operating range
+
+At one frequency the drive is swept up and down in amplitude: the output's first harmonic per unit drive
+(the gain), its departure from the linearized gain, the distortion, the jumps and the hysteresis. The
+linear operating range is the largest drive of the rising sweep up to which every point's gain lies within
+a stated tolerance of the linearized gain and its distortion within the tolerance.
+*Verification:* `ComputingNonlinearResponse.TheTransferDepartsFromLinearAsItsHarmonicBalanceSays`.
+
+### RES-PHC-090 — Coupled nonlinear oscillators and mode interactions
+
+On two or more coordinates, for each drive level, the response peak nearest each linearized mode, its shift
+and the share of each coordinate in it: the amplitude dependence of the coupled modes. Internal resonances
+and nonlinear normal modes beyond the swept peaks are not analysed, and that is stated.
+*Verification:* `ComputingNonlinearResponse.CoupledHardeningResonatorsMoveTheirPeaksWithTheDrive`.
+
+### RES-PHC-091 — Stability, initial conditions, repeatability, noise, sensitivity and chaos
+
+In the widest hysteresis band the steady responses reached from rest and from a large initial state are
+compared (initial-condition dependence); both are reached by time integration and hold still over the
+convergence window (attracting), the unstable response between them is never reached by integration and,
+for a Duffing resonator, is given by the harmonic balance. The upper response is driven with seeded force
+noise and then without it: how often it is kept (noise tolerance) and the spread of its amplitude
+(repeatability). The steady amplitude at the transfer frequency is differentiated by +1 % of each
+polynomial coefficient (sensitivity). The largest Lyapunov exponent under the top drive tells a
+deterministic response from a chaotic one, which carries its prediction horizon and is not offered as a
+computational resource (RES-PHC-034, -035).
+*Verification:* `ComputingNonlinearResponse.AHardeningResonatorJumpsWhereItsHarmonicBalanceHasThreeAmplitudes`,
+`ComputingNonlinearResponse.TheTransferDepartsFromLinearAsItsHarmonicBalanceSays`.
+
+### RES-PHC-092 — The register of nonlinear operations
+
+Every nonlinear operation is listed with its task, its physical implementation, its reference and its
+validation method, and its status: implemented (threshold, hysteretic memory: executed as operations with
+a digital reference), characterized (the amplitude-dependent frequency response, the nonlinear transfer:
+measured and referenced, not offered as operations), or not supported with the reason (amplitude
+discrimination by a jump: one input has two outputs; frequency mixing and harmonic generation; logic from
+coupled bistable elements; reservoir or chaotic computing; stochastic resonance). The register is part of
+every `nonlinear-response` result and of `NONLINEAR_COMPUTING.md`; nothing is called useful because it is
+complex.
+*Verification:* `ComputingNonlinearResponse.CoupledHardeningResonatorsMoveTheirPeaksWithTheDrive` (every entry states its parts).
+
+### RES-PHC-093 — Nonlinear programmable processing
+
+A nonlinear network may have programmable elements: the axial strips of a field-programmable region set the
+stiffness of a linear spring in parallel with a polynomial element (RES-PHC-060). The material state then
+changes the network's nonlinear behaviour - the wells, the barrier and the switching force of a bistable
+element - computed through the materials (operations through `runProgrammedOperation`, characterizations
+and responses on the resolved network, each reporting its material state); a pulse between the two states'
+thresholds switches the element in one state and not in the other.
+*Verification:* `ComputingNonlinearResponse.AMaterialStateProgramsTheThresholdOfABistableElement`.
