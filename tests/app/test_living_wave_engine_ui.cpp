@@ -635,19 +635,46 @@ TEST_F(LivingWaveEngineUi, ThePlaybackLineStatesTheTrueRateAndARecordingFollowsT
     wave().setSegmentTimeScale(1.0);
 
     // A recording: each frame moves the presentation by the wall-clock time since the previous one,
-    // the time the video holds that frame, so the video plays it at the stated rate.
+    // the time the video holds that frame, so the video plays it at the stated rate. The frames are
+    // taken until the segment reports its own end, however long each one takes (REQ-CHAT-20261202-005:
+    // the test watched for the end after a fixed wait, and missed it when a loaded machine stretched that
+    // wait past the segment). Two clocks bracket the segment's: `outer` starts before it, `inner` after
+    // it, so each frame's playback time lies between their readings around that frame, at any load.
+    QSignalSpy finished(&wave(), &WaveAnimationController::segmentFinished);
     QElapsedTimer outer;
     outer.start();
     wave().playSegment({1.0, 0.0, 0.5 * d, std::nullopt});
-    QTest::qWait(250);
-    wave().advanceToFrame();
-    const double upper = outer.nsecsElapsed() * 1e-9;
-    const double shown = wave().simulationTime() / (0.5 * d);  // playback seconds elapsed, as a fraction of the 1 s segment
-    EXPECT_GE(shown, 0.25 - 1e-6);
-    EXPECT_LE(shown, upper + 1e-6);
-    // However long the capture takes, the segment ends after its own duration of wall-clock time.
-    QSignalSpy finished(&wave(), &WaveAnimationController::segmentFinished);
-    QTest::qWait(static_cast<int>(std::ceil((1.0 - upper) * 1000.0)) + 20);
+    QElapsedTimer inner;
+    inner.start();
+    const double tolerance = 1e-9;  // rounding only: the three clocks read one monotonic clock in nanoseconds
+    double previous = 0.0;
+    int frames = 0;
+    while (finished.isEmpty()) {
+        ASSERT_LT(frames, 1000) << "the segment never ended";
+        // Longer than free play's 0.1 s step: a recording's frame is not capped.
+        QTest::qWait(150);
+        const double lower = inner.nsecsElapsed() * 1e-9;  // at most the segment's time at this frame
+        wave().advanceToFrame();
+        const double upper = outer.nsecsElapsed() * 1e-9;  // at least the segment's time at this frame
+        ++frames;
+        const double shown = wave().simulationTime() / (0.5 * d);  // playback seconds elapsed, as a fraction of the 1 s segment
+        EXPECT_GE(shown, std::min(lower, 1.0) - tolerance) << "frame " << frames;
+        EXPECT_LE(shown, std::min(upper, 1.0) + tolerance) << "frame " << frames;
+        EXPECT_GE(shown, previous) << "frame " << frames;
+        previous = shown;
+        // The segment ends after its own duration of wall-clock time: not before it, and at the first frame after it.
+        EXPECT_EQ(wave().segmentActive(), finished.isEmpty()) << "frame " << frames;
+        if (finished.isEmpty()) {
+            EXPECT_LT(lower, 1.0 + tolerance) << "frame " << frames;
+        } else {
+            EXPECT_GE(upper, 1.0 - tolerance) << "frame " << frames;
+            EXPECT_DOUBLE_EQ(shown, 1.0) << "frame " << frames;
+        }
+    }
+    EXPECT_EQ(finished.count(), 1);
+    EXPECT_FALSE(wave().segmentActive());
+    EXPECT_DOUBLE_EQ(wave().simulationTime(), 0.5 * d);
+    // Frames after the end move nothing and end nothing again.
     wave().advanceToFrame();
     EXPECT_EQ(finished.count(), 1);
     EXPECT_DOUBLE_EQ(wave().simulationTime(), 0.5 * d);

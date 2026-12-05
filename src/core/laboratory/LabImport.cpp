@@ -88,10 +88,15 @@ struct UnitMatch {
     ex::QuantitySpec spec;
     double factor = 1.0, offset = 0.0;  // SI = factor * value + offset
     std::string note;
+    std::string mismatch;  // a declared quantity the unit does not fit (a warning)
 };
 
+// The quantity a column's name names: a quantity's own name or identifier ("s-parameter",
+// "ScatteringParameter", "angle"), or a word in it ("s11", "flux density").
 std::optional<ex::Quantity> byName(const std::string& name)
 {
+    if (auto q = ex::quantityFromName(trim(name)))
+        return q.value();
     const std::string n = lower(name);
     const std::vector<std::pair<const char*, ex::Quantity>> words = {
         // The more specific words first.
@@ -110,6 +115,28 @@ std::optional<ex::Quantity> byName(const std::string& name)
     return std::nullopt;
 }
 
+// A quantity the file declares ("# quantity:", "# axis quantity:", a JSON "quantity") - a
+// quantity's name or identifier in any letter case (ex::quantityFromName), or "<quantity> per
+// <quantity>" - or why it is not one (REQ-CHAT-20261204-003: never a silent fallback).
+Result<ex::QuantitySpec> declaredQuantity(const std::string& text)
+{
+    using R = Result<ex::QuantitySpec>;
+    const std::string t = trim(text);
+    const auto per = lower(t).find(" per ");
+    ex::QuantitySpec spec;
+    auto q = ex::quantityFromName(per == std::string::npos ? t : trim(t.substr(0, per)));
+    if (!q)
+        return R::failure(q.message());
+    spec.quantity = q.value();
+    if (per != std::string::npos) {
+        auto d = ex::quantityFromName(trim(t.substr(per + 5)));
+        if (!d)
+            return R::failure(d.message());
+        spec.per = d.value();
+    }
+    return spec;
+}
+
 UnitMatch matchUnit(const std::string& unit, const std::string& columnName, const std::string& stated)
 {
     UnitMatch m;
@@ -120,12 +147,21 @@ UnitMatch matchUnit(const std::string& unit, const std::string& columnName, cons
         m.note = "converted from degC to K by adding 273.15";
         return m;
     }
+    if (unit == "FS") {  // digital full scale: an uncalibrated reading relative to the instrument's range
+        m.ok = true;
+        m.spec.quantity = ex::Quantity::DigitalFullScale;
+        return m;
+    }
     auto u = parseUnit(unit);
     if (!u)
         return m;
     m.factor = u.value().factor;
     const Dimension d = u.value().dimension;
-    const auto dimOf = [](ex::Quantity q) { return parseUnit(ex::siUnit(q)).value().dimension; };
+    // Full scale (FS) is no SI unit: a declared full-scale reading is dimensionless.
+    const auto dimOf = [](ex::Quantity q) {
+        auto si = parseUnit(ex::siUnit(q));
+        return si ? si.value().dimension : parseUnit("1").value().dimension;
+    };
     const std::vector<ex::Quantity> all = {
         ex::Quantity::Voltage,       ex::Quantity::Pressure,      ex::Quantity::Acceleration, ex::Quantity::Velocity,
         ex::Quantity::Displacement,  ex::Quantity::Force,         ex::Quantity::Strain,       ex::Quantity::Stress,
@@ -134,38 +170,51 @@ UnitMatch matchUnit(const std::string& unit, const std::string& columnName, cons
         ex::Quantity::ScatteringParameter, ex::Quantity::Dimensionless, ex::Quantity::Current, ex::Quantity::Charge, ex::Quantity::Energy,
         ex::Quantity::MagneticFluxDensity, ex::Quantity::TemperatureGradient,
         ex::Quantity::HeatFlux};  // W/m^2 from the unit alone; irradiance only when named (light is not a heat flux)
-    // A quantity stated in the metadata, or named by the column, wins when its dimension agrees.
-    std::optional<ex::Quantity> wanted;
+    // A quantity stated in the metadata wins when its dimension agrees, then one the column's
+    // name names, then the unit's. An unknown stated quantity is refused before (Importer::build).
+    std::optional<ex::QuantitySpec> declared;
     if (!stated.empty())
-        if (auto q = ex::quantityFromString(stated))
-            wanted = q.value();
-    if (!wanted)
-        wanted = byName(columnName);
-    if (wanted && dimOf(*wanted) == d) {
+        if (auto q = declaredQuantity(stated))
+            declared = q.value();
+    const auto dimOfSpec = [&](const ex::QuantitySpec& s) { return s.per ? dimOf(s.quantity) / dimOf(*s.per) : dimOf(s.quantity); };
+    if (declared && dimOfSpec(*declared) == d) {
         m.ok = true;
-        m.spec.quantity = *wanted;
+        m.spec = *declared;
         return m;
     }
-    for (ex::Quantity q : all)
-        if (dimOf(q) == d) {
+    const auto found = [&]() {
+        if (auto named = byName(columnName); named && dimOf(*named) == d) {
             m.ok = true;
-            m.spec.quantity = q;
-            m.note = "the quantity " + std::string(ex::toString(q)) + " was taken from the unit " + unit + " (state it in the metadata to be explicit)";
-            return m;
+            m.spec.quantity = *named;
+            return;
         }
-    // A ratio: response per excitation (preferred pairs first).
-    const std::vector<std::pair<ex::Quantity, ex::Quantity>> ratios = {
-        {ex::Quantity::Displacement, ex::Quantity::Force}, {ex::Quantity::Velocity, ex::Quantity::Force},
-        {ex::Quantity::Acceleration, ex::Quantity::Force}, {ex::Quantity::Pressure, ex::Quantity::Voltage},
-        {ex::Quantity::Voltage, ex::Quantity::Pressure},   {ex::Quantity::Voltage, ex::Quantity::Acceleration},
-        {ex::Quantity::Pressure, ex::Quantity::Force}};
-    for (const auto& [a, b] : ratios)
-        if (dimOf(a) / dimOf(b) == d) {
-            m.ok = true;
-            m.spec.quantity = a;
-            m.spec.per = b;
-            return m;
-        }
+        for (ex::Quantity q : all)
+            if (dimOf(q) == d) {
+                m.ok = true;
+                m.spec.quantity = q;
+                m.note = "the quantity " + std::string(ex::toString(q)) + " was taken from the unit " + unit + " (state it in the metadata to be explicit)";
+                return;
+            }
+        // A ratio: response per excitation (preferred pairs first).
+        const std::vector<std::pair<ex::Quantity, ex::Quantity>> ratios = {
+            {ex::Quantity::Displacement, ex::Quantity::Force}, {ex::Quantity::Velocity, ex::Quantity::Force},
+            {ex::Quantity::Acceleration, ex::Quantity::Force}, {ex::Quantity::Pressure, ex::Quantity::Voltage},
+            {ex::Quantity::Voltage, ex::Quantity::Pressure},   {ex::Quantity::Voltage, ex::Quantity::Acceleration},
+            {ex::Quantity::Pressure, ex::Quantity::Force}};
+        for (const auto& [a, b] : ratios)
+            if (dimOf(a) / dimOf(b) == d) {
+                m.ok = true;
+                m.spec.quantity = a;
+                m.spec.per = b;
+                return;
+            }
+    };
+    found();
+    // A declared quantity the unit does not fit is said, not dropped silently (a ratio of the
+    // declared quantity, such as pressure per volt for "pressure" over Pa/V, fits).
+    if (m.ok && declared && m.spec.quantity != declared->quantity)
+        m.mismatch = "the declared quantity " + declared->describe() + " does not fit the unit " + unit + " of '" + columnName + "': it is read as " +
+                     m.spec.describe() + " from the column's name and unit";
     return m;
 }
 
@@ -441,6 +490,7 @@ private:
         for (size_t c = 0; c < cols.size(); ++c)
             if (!cols[c].hasUnit)
                 issue("error", "missing-unit", "the column '" + cols[c].name + "' has no unit (write it as name [unit])", -1, cols[c].name);
+        declaredQuantities();
         if (r_.report.count("error") > 0 && !o_.acceptPartial)
             return;
         const auto axisUnit = parseUnit(cols[0].unit);
@@ -478,7 +528,24 @@ private:
         }
         if (!m.note.empty())
             issue("info", m.offset != 0.0 ? "conversion" : "assumed-quantity", m.note, -1, c.name);
+        if (!m.mismatch.empty())
+            issue("warning", "quantity-mismatch", m.mismatch, -1, c.name);
         return true;
+    }
+
+    // The quantities the file declares must be quantities (REQ-CHAT-20261204-003): an unknown
+    // one is an error with the reason, never a silent fallback to the unit's quantity.
+    void declaredQuantities()
+    {
+        for (const char* key : {"quantity", "axis quantity"}) {
+            const std::string stated = meta(key);
+            if (stated.empty())
+                continue;
+            if (auto q = declaredQuantity(stated); !q)
+                issue("error", "unknown-quantity",
+                      "the file declares '" + std::string(key) + ": " + stated + "', which is not a quantity: " + q.message() +
+                          ". A ratio is written '<quantity> per <quantity>'; without the line, the quantity follows from the column's name and unit");
+        }
     }
 
     void timeSeries(const std::vector<Column>& cols, const std::vector<std::vector<double>>& values, const std::vector<long>& rows, double tf)
@@ -568,6 +635,8 @@ private:
         }
         if (!am.note.empty())
             issue("info", am.offset != 0.0 ? "conversion" : "assumed-quantity", am.note, -1, cols[0].name);
+        if (!am.mismatch.empty())
+            issue("warning", "quantity-mismatch", am.mismatch, -1, cols[0].name);
         std::vector<double> x;
         for (double v : values[0])
             x.push_back(v * am.factor + am.offset);
@@ -768,11 +837,19 @@ private:
                     issue("error", "missing-unit", "the scalar '" + name + "' has no unit", -1, name);
                     continue;
                 }
-                UnitMatch m = matchUnit(s.value("unit", std::string()), name, s.value("quantity", std::string()));
+                const std::string stated = s.contains("quantity") && s["quantity"].is_string() ? s["quantity"].get<std::string>() : std::string();
+                if (auto q = declaredQuantity(stated); !stated.empty() && !q) {
+                    issue("error", "unknown-quantity", "the scalar '" + name + "' declares the quantity '" + stated + "', which is not a quantity: " + q.message(), -1,
+                          name);
+                    continue;
+                }
+                UnitMatch m = matchUnit(s.value("unit", std::string()), name, stated);
                 if (!m.ok) {
                     issue("error", "unknown-unit", "the unit '" + s.value("unit", std::string()) + "' is not a unit of a measured quantity", -1, name);
                     continue;
                 }
+                if (!m.mismatch.empty())
+                    issue("warning", "quantity-mismatch", m.mismatch, -1, name);
                 const double v = s.value("value", kNaN);
                 if (!std::isfinite(v))
                     issue("warning", "not-finite", "the value is not finite", -1, name);

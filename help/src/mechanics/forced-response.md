@@ -13,6 +13,8 @@ A forced-response (harmonic) analysis calculates the steady vibration of a
 structure driven by its active actuators at each frequency of a sweep. Use
 it to find resonance peaks, response levels and the effect of damping.
 
+![The Frequency Response tab: a cantilever driven at its tip, with peaks at its natural frequencies](../images/screenshots/mechanical-forced-response.png)
+
 ## The problem solved
 
 With the time convention e^{+jωt} and peak amplitudes:

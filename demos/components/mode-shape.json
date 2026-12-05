@@ -1,0 +1,20 @@
+{
+ "format": "resonant.demo-component",
+ "version": 1,
+ "id": "mode-shape",
+ "kind": "visualization-preset",
+ "name": "Animated mode shape",
+ "description": "A structure's computed motion, animated: the displacement of a mode or a driven response.",
+ "parameters": {
+  "quantity": {
+   "description": "displacement, normal, x, y, z, velocity, acceleration or von-mises",
+   "default": "displacement"
+  }
+ },
+ "action": "visualization",
+ "params": {
+  "domain": "mechanics",
+  "quantity": "${quantity}",
+  "animate": true
+ }
+}

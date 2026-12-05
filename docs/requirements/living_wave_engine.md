@@ -114,9 +114,15 @@ only the camera moves. A recording advances the presentation by the time
 between its captured frames, which is the time the video holds each frame, so
 one second of the video is one second of playback and the stated rate is the
 video's rate however fast frames are captured; a slow capture gives fewer
-distinct frames, not a slower wave (REQ-CHAT-20261129-001, ADR-000250).
+distinct frames, not a slower wave (REQ-CHAT-20261129-001, ADR-000250). Each
+frame is measured from the previous frame's reading of one running clock, so
+the frames' times add up to exactly the wall-clock time since the segment or
+playback began, and a segment ends at the first frame after its duration
+(REQ-CHAT-20261202-005).
 *Verification:* the same test; `LivingWaveEngineUi.ASegmentMovesTheCameraTheSameWayEveryTimeAndCanBeSwitchedOff`;
-`LivingWaveEngineUi.ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock`.
+`LivingWaveEngineUi.ThePlaybackLineStatesTheTrueRateAndARecordingFollowsTheVideoClock`, which takes
+frames until the segment reports its end and bounds every frame's playback time by clocks started
+before and after the segment, so it holds at any machine load (REQ-CHAT-20261202-005).
 
 ### RES-LWE-008 — Material, inside and comparison
 

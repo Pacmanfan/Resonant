@@ -1,6 +1,7 @@
 {
  "format": "resonant.demo-profile",
- "version": 1,
+ "version": 2,
+ "profileVersion": "2",
  "id": "demo-h-python-automation",
  "name": "H. Python automation",
  "description": "The Python console changes the open project, runs a simulation with the API, exports the result and applies the change as one undoable step.",
@@ -12,7 +13,35 @@
  "requires": [
   "python"
  ],
- "data": [],
+ "datasets": [],
+ "objective": "Show that a Python script drives the same models as the application and that its change is one undoable step.",
+ "learningObjectives": [
+  "the console's project and the resonant module",
+  "a simulation run and exported from Python",
+  "why a script's change is applied as one step"
+ ],
+ "capabilities": [
+  "python",
+  "acoustics.field"
+ ],
+ "simulation": {
+  "analyses": [
+   "in Python: the focusing phases and the field on the plane",
+   "in the application: the same field after the change"
+  ],
+  "model": "free-field analytical superposition of point sources (acoustic.freefield.analytical)",
+  "frequencyHz": 40000,
+  "projects": [
+   "examples/acoustics/b-linear-array.resonant"
+  ]
+ },
+ "geometry": [
+  "a linear array of 16 point transducers at 40 kHz",
+  "a target the script adds 5 cm in front of the array"
+ ],
+ "materials": [
+  "air at 20 degrees C (ideal gas): sound speed 343 m/s, density 1.20 kg/m3"
+ ],
  "sequence": "demos/sequences/demo-h-python-automation.json",
  "expected": [
   "the console prints the peak pressure and exports python-field.csv",
@@ -25,6 +54,24 @@
  ],
  "notes": "demos/presenter_notes/demo-h-python-automation.md",
  "durationMinutes": 5,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "script-focus",
+   "description": "the pressure at the target the script focused on against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 299.1 Pa (from the array's geometry), within 1 %",
+   "step": "field",
+   "pointer": "/pointsPa/demo-h-focus",
+   "unit": "Pa",
+   "min": 296.12,
+   "max": 302.11
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
  "completion": [
   "every step done"
  ],

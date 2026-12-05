@@ -1,0 +1,14 @@
+{
+ "format": "resonant.camera-bookmarks",
+ "version": 1,
+ "note": "Camera bookmarks every demonstration can use (RES-DEMO-024). Each frames a subject from a direction, so it works in any project: yaw and pitch in degrees (world Z up), fill the fraction of the view's height the subject's bounding sphere fills. A camera step names one with {\"bookmark\": id}; {\"bookmark\": \"close-up\", \"object\": name} frames another subject from the same direction. A sequence may add its own (\"bookmarks\"); Demo Studio saves the user's.",
+ "bookmarks": [
+  {"id": "overview", "name": "Initial overview", "description": "the whole scene from the front left, above it", "subject": "scene", "yaw": -60, "pitch": 25, "fill": 0.9},
+  {"id": "front", "name": "Front", "description": "the whole scene from the -Y side, level", "subject": "scene", "yaw": -90, "pitch": 0, "fill": 0.9},
+  {"id": "side", "name": "Side", "description": "the whole scene from the +X side, level", "subject": "scene", "yaw": 0, "pitch": 0, "fill": 0.9},
+  {"id": "top", "name": "Top", "description": "the whole scene from above", "subject": "scene", "yaw": -90, "pitch": 89, "fill": 0.9},
+  {"id": "isometric", "name": "Isometric", "description": "the whole scene along the diagonal of the axes", "subject": "scene", "yaw": -45, "pitch": 35.264, "fill": 0.9},
+  {"id": "close-up", "name": "Close-up", "description": "the selected objects filling the view", "subject": "selection", "yaw": -60, "pitch": 25, "fill": 1.3},
+  {"id": "field", "name": "Field-focused", "description": "where the field shown is above half its peak, from the front and above", "subject": "field", "yaw": -90, "pitch": 30, "fill": 0.9}
+ ]
+}

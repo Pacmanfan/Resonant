@@ -353,6 +353,7 @@ EnergyStatement runEnergyStatement(const CoordinationRecord& r, const std::set<s
     st.entering = r.controlEnergy;
     for (const auto& [port, energy] : r.absorbedEnergy)
         (useful.count(port) ? st.usefulGross : st.losses) += energy;
+    st.losses += r.ductLossEnergy;  // the ducts' walls (RES-DPS-042: left out before, so a run with ducts never balanced)
     st.radiatedOut = r.radiatedEnergy;
     st.controlOverhead = r.communicationEnergy;
     st.netUseful = st.usefulGross - st.controlOverhead;

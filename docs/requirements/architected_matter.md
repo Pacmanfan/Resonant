@@ -1,10 +1,10 @@
 # Functionally Architected Matter
 
-**Owner of:** `RES-FAM-001..027`
+**Owner of:** `RES-FAM-001..055`
 **Source:** REQ-CHAT-20261127-001 (the foundational architecture prompt "Functionally Architected Matter and Emergent Physical Systems")
 **Refines:** `multiscale.md` RES-MSC-001..014 (lineage, homogenization), `metamaterials.md` RES-META-001..012 (effective properties), `coupled_engine.md` RES-CEME-001..016 (physical systems), `material_state.md` RES-DMS-001..014, `optimization.md` RES-OPT-001..025, `laboratory.md` RES-LAB-001..018, `accounting.md` RES-ACC-001..016
-**Decisions:** ADR-000228 (builds on ADR-000220, ADR-000224, ADR-000225, ADR-000226, ADR-000227)
-**Documents:** `docs/materials/ARCHITECTED_MATTER.md`, `docs/materials/ARCHITECTED_MATTER_AUDIT.md`, `docs/materials/INTERFACE_ENGINEERING.md`, `docs/materials/ARCHITECTED_MATTER_INTEGRATION.md`, `docs/materials/MANUFACTURING_AWARENESS.md`, `docs/materials/SOLVER_CAPABILITY_MATRIX.md`, `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`, `docs/materials/ARCHITECTED_MATTER_ROADMAP.md`
+**Decisions:** ADR-000228 (builds on ADR-000220, ADR-000224, ADR-000225, ADR-000226, ADR-000227); ADR-000243 (architected-material engineering); ADR-000315 (the internal architecture through the visualization engine)
+**Documents:** `docs/materials/ARCHITECTED_MATTER.md`, `docs/materials/ARCHITECTED_MATTER_AUDIT.md`, `docs/materials/INTERFACE_ENGINEERING.md`, `docs/materials/ARCHITECTED_MATTER_INTEGRATION.md`, `docs/materials/MANUFACTURING_AWARENESS.md`, `docs/materials/SOLVER_CAPABILITY_MATRIX.md`, `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`, `docs/materials/ARCHITECTED_MATTER_ROADMAP.md`, `docs/materials/ARCHITECTED_MATTER_WORKSPACE.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
 The organization of matter is a design variable. An architecture says how the
@@ -329,7 +329,25 @@ The benchmarks are:
   - the in-plane orientation of an anisotropic film;
 - an optimization variable that moves a result in the expected direction,
   competing objectives kept apart, and an infeasible architecture identified.
-*Verification:* `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`.
+
+**Scientific validation (Part XV, REQ-CHAT-20261128-113).** Every item of the
+geometry, material, multiscale, interface, manufacturing, experimental and
+visualization validation is mapped to its test and to the independent
+reference its expectation is computed from; a round trip or a comparison of
+the code with itself is called structural, and a check weaker than a
+benchmark is stated as such. Added benchmarks: the 6 x 6 stiffness rotation
+against the fourth-order transformation, its invariants and the closed-form
+off-axis modulus; an off-axis ply's transformed reduced stiffness; the
+two-phase Hashin-Shtrikman bulk and shear bounds; Levin's exact relation for
+the thermal expansion of two phases (Turner's estimate is its uniform-strain
+end, and the estimate's bounds are that range); Hashin's composite cylinders
+for the lamina's shear modulus; the exact Bloch wave of a layered cell
+against the quasi-static homogenized one, the error growing as (a/lambda)^2,
+measured at the scale-separation thresholds; contact resistances in series
+through a stack; the calibration's least-squares estimate and validation
+residuals in closed form. An interface model without a parameter it declares is
+refused by every analysis with the parameter named.
+*Verification:* `docs/materials/ARCHITECTED_MATTER_VALIDATION.md`; `MatterValidation.*` (`tests/core/test_matter_validation.cpp`).
 
 ### RES-FAM-021 — Tensor-valued material fields
 
@@ -1088,3 +1106,106 @@ uncertainty of the mean. Fewer than two values give none.
 The `characterization` evaluation previews what applying a kept calibration
 would revise and gives the repeatability of stated values.
 *Verification:* `MatterCalibration.RepeatabilityIsTheSampleStatisticOfRepeatedMeasurements`, `-ParametersTheDataDoNotDetermineAreReportedAndNotApplied`, `-AnAcceptedCalibrationBecomesARevisionAndTheSourceStays` (import, calibrate, refuse the same data as validation, validate on a second run, preview, apply, history, undo; synthetic data labelled synthetic).
+
+### RES-FAM-054 — The internal architecture and its fields in the visualization engine
+
+Request REQ-CHAT-20261128-110 (Prompt 32 step 17, section XII); decision ADR-000315.
+The internal architecture of a feature or region and what it does are shown
+through the visualization engine of Prompt 28 (`visualization.md`), as its
+datasets, built from the models that compute them
+(`coupling/ArchitectureVisualization`); there is no second display system.
+- **Architecture.** The voxel model of a feature (the cell of its family:
+  lattices, cellular structures, inclusions, voids) or of a region's
+  microstructure (composite regions, grains): the phase of every voxel with
+  its role (host, the feature's kind, void), the voxels at an interface
+  between phases, the c-axis of each grain (material orientation), and the
+  periodic cell repeated (the representative architecture). One value per
+  voxel, never smoothed. Layer stacks, graded layers and the stack's
+  interfaces and directions are the stack view of RES-FAM-025; the view with
+  one of its fields is available as a dataset of the engine as well (a view
+  without a field is geometry, and is refused as a dataset with the reason).
+- **Fields.** The local fields of steady conduction (temperature gradient,
+  heat flux) and of electrostatics (electric field, electric displacement,
+  electric energy density) through the voxel model, per voxel, over the cell
+  and over a local region around the largest flux. Stress, strain,
+  displacement, temperature and the piezoelectric field of a stack are those
+  of the stack view and of the layered solid's adapters (RES-VIS-049).
+- **Tensors.** The homogenized conductivity of the cell as a tensor dataset
+  in the architecture's frame (principal directions, glyphs and ellipsoids
+  are the engine's), and its directional values as a surface whose distance
+  from its centre in each direction is the property in that direction.
+- **Levels.** Component (the host region with the cell's effective tensor),
+  representative architecture, cell and local region, each dataset labelled
+  `resolved` or `homogenized` with its scale (RES-VIS-003), the levels listed
+  with how the cell contributes to the component: the homogenization, its
+  reliability and its scale-separation assessment (RES-FAM-045).
+- **Manufacturing.** On the voxel model, against what the host region's
+  process states (RES-FAM-047): the solid voxels whose local thickness (the
+  largest inscribed ball, known to a voxel) is below the minimum feature size,
+  with a class for those within one voxel of it; the overhangs with no solid
+  in the layer below within the self-supporting angle along an axis-aligned
+  build direction, the part's lowest layer on the plate; the build direction
+  as a direction feature. A limit the process does not state, a minimum
+  below four voxels or a build direction off the axes is reported not
+  assessed with the reason. Process-induced effects are not shown as fields:
+  no process simulation computes one.
+- **Comparison with measurements.** A laboratory field comparison as four
+  datasets on the measured points, one geometry so a probe or a selection
+  reads the same point in each: the measured values (measured, nothing
+  between the points), the prediction at those points (computed), the
+  residual and the combined standard uncertainty (derived). Values
+  reconstructed or interpolated between measurements are derived data and
+  say so; they are never shown as measured.
+The `visualization` evaluation of the architecture service lists the
+datasets, the levels and the manufacturing checks and hands the datasets out
+on request; the Matter panel's 3D View tab registers them in the
+visualization workspace under `matter/`.
+*Verification:* `ArchitectureVisualization.*` (`tests/core/test_architecture_visualization.cpp`: the laminate's local fields against the series and parallel closed forms, the effective tensor's principal and directional values, thin walls and overhangs counted by hand); `MatterPanelTest.TheLatticeCoreGoesToTheVisualizationWorkspaceWithEachLevelLabelled`.
+
+### RES-FAM-055 — The Architected Matter workspace and its guided workflow
+
+Request REQ-CHAT-20261128-111 (Prompt 32 step 18, section XIII). The work on
+an architecture is one workspace in the existing application - the Matter
+panel and its editor, the Laboratory, the Optimization Studio, the Material
+Scales panel and the visualization workspace - with no second data model:
+`coupling::architectureWorkspace` reads, for one architecture, the fifteen
+parts of the work (architecture, geometry hierarchy, constituents,
+interfaces, grading and orientation fields, physical properties, process,
+solver selection, multiscale analysis, optimization, experimental data,
+calibration, validation, visualization, revision history) and the fourteen
+steps of the guided workflow (family, geometry, constituents, interfaces,
+spatial fields, process, manufacturability, analyses, multiscale
+calculations, optimization, measurements, calibration, validation against
+independent measurements, a new revision) from the project itself: the
+architecture, its manufacturability report, its transfers and their
+staleness, the optimization problems bound to it, and the laboratory's
+studies, kept calibrations and validations that name it. Each is `done`,
+`attention` (done, with a finding: a missing material, a violated
+manufacturability question, a stale transfer, a failed validation), `open`
+or `not-applicable` (with the reason), with its evidence and where it is
+done (a tab of the Matter panel or a dock, and the service call); the next
+step not done is named. Reading it changes nothing and runs no analysis that
+writes to the project.
+The comparison of architectures (`MatterService.CompareArchitectures`, the
+Compare tab) adds to the analyses' metrics the geometry (regions, features
+by kind, families, layers, thickness, stated fractions), each region's
+constituent and effective density, Young's modulus and thermal conductivity,
+the mass per area of the first stack (density times thickness, summed), the
+uncertainty of the stated values (with and without one, the largest
+relative) and the laboratory's agreement (studies, calibrations,
+validations and how they ended); a value that cannot be formed is named,
+not guessed, and no single score is formed.
+The Matter panel shows the guide in its Workspace tab, opening the tab or
+dock of a selected step, and the revision records with the revisions
+derived from the architecture in its History tab; the evaluation
+`workspace` of the architecture service gives the same to the API. The
+workflow engine gains the actions `matter.workspace`,
+`matter.manufacturability`, `matter.homogenize` and `matter.revise` (a
+derived revision under the service's rules, one undoable change) and the
+built-in guided review `matter.architecture-review`, which reads where the
+steps stand, checks the manufacturability, homogenizes a feature's cell and
+writes a report, failing with the reason where the architecture has a
+structural error or the cell is not resolved. The laboratory steps (11-13)
+are done in the Laboratory: their measurement files live in the store next
+to a saved project, which a workflow does not hold.
+*Verification:* `ArchitectureWorkspace.*` (`tests/core/test_architecture_workspace.cpp`: the steps read from the example and after a lattice and a derived revision; the mass per area against the hand sum; the comparison through the service; the guided review through the workflow engine, its homogenized value equal to the homogenization's); `MatterPanelTest.TheWorkspaceGuidesTheFourteenStepsAndKeepsTheHistory`.

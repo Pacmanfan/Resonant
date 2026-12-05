@@ -24,12 +24,20 @@
 //                   incomplete and says so), physical size, hardware complexity, calibration burden,
 //                   readout overhead, reconfiguration overhead
 //   digital         the digital system's latency and energy only when the benchmark states them with
-//                   their source; otherwise no speed or energy comparison is made
+//                   their source and the components they cover, and the physical boundary covers the same
+//                   ones (equivalent boundaries); a passive network alone is never compared; otherwise no
+//                   speed or energy comparison is made, and the reason is given
+//   provenance      for each of the four references, what computes or holds it, with its label
+//   integrity       on request, each configuration's numerical integrity (coupling/ComputingIntegrity)
 //
 // Nothing here claims that a physical computation is faster, cheaper or more accurate: every
 // figure is computed from the models or taken from a stated source, and is labelled so.
 
 #include "coupling/ComputingOperations.h"
+
+namespace resonant::fpcm {
+struct Workspace;
+}
 
 #include <nlohmann/json.hpp>
 
@@ -48,9 +56,16 @@ struct BenchmarkRequest {
     int monteCarloSamples = 0;                           // 0: the uncertainty model's own count
     double targetErrorProbability = 1e-3;                // for the distinguishable levels
     ModelOptions model;
+    bool integrity = false;                              // add each configuration's numerical integrity (coupling/ComputingIntegrity)
 };
 
 Result<nlohmann::json> runBenchmark(const computing::PhysicalComputingDesign& design, const BenchmarkRequest& request, JobContext* context = nullptr);
+// A benchmark of a design with programmed devices (Prompt 37, REQ-CHAT-20261128-168): the material
+// configuration is resolved through the materials' workspace first (a frequency-dependent state at the
+// benchmark's condition "frequencyHz" only), each row gains its configuration's material state, and a
+// configuration whose state has no network there is reported as not run, with the reason.
+Result<nlohmann::json> runBenchmark(const computing::PhysicalComputingDesign& design, const fpcm::Workspace& workspace, const BenchmarkRequest& request,
+                                    JobContext* context = nullptr);
 
 // The number of levels L that a value spread over `range` can take when its readings have a
 // standard deviation `sigma` and each is decided by the nearest level: adjacent levels are

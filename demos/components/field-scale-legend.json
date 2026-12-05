@@ -1,0 +1,45 @@
+{
+ "format": "resonant.demo-component",
+ "version": 1,
+ "id": "field-scale-legend",
+ "kind": "annotation-set",
+ "name": "Field scale legend",
+ "description": "A legend of a diverging field scale with its title, in the upper right corner.",
+ "parameters": {
+  "title": {
+   "description": "what the colours show",
+   "default": "pressure"
+  },
+  "low": {
+   "description": "the meaning of blue",
+   "default": "negative"
+  },
+  "high": {
+   "description": "the meaning of red",
+   "default": "positive"
+  }
+ },
+ "annotations": [
+  {
+   "kind": "legend",
+   "text": "${title}",
+   "legend": [
+    [
+     "#3b4cc0",
+     "${low}"
+    ],
+    [
+     "#dddddd",
+     "zero"
+    ],
+    [
+     "#b40426",
+     "${high}"
+    ]
+   ],
+   "anchor": "window",
+   "x": 0.86,
+   "y": 0.14
+  }
+ ]
+}

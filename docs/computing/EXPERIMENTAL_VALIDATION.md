@@ -1,6 +1,7 @@
 # Physical computing experiments in the laboratory
 
-**Status:** current (REQ-CHAT-20261128-151, RES-PHC-043..047, ADR-000259). Prompt 36, section 17.
+**Status:** current (REQ-CHAT-20261128-151, RES-PHC-043..047, ADR-000259; programmed networks REQ-CHAT-20261128-172,
+RES-PHC-078, -079, ADR-000307). Prompt 36, section 17; Prompt 37, section 17.
 Code: `src/core/coupling/ComputingExperiment.h`; the laboratory's own code in
 `src/core/laboratory`, `src/core/coupling/LaboratoryStudies.h`, `src/core/experiments/Processing.h`.
 
@@ -81,6 +82,44 @@ configuration's effective value and the catalog's SI unit. The calibration varie
 The import keeps the file's bytes and checksum; processing makes new datasets and never changes
 one; a calibration is its own record, applied only on request as a new revision; a validation on
 data the calibration consumed is refused.
+
+## Programmed networks (Prompt 37)
+
+A design with programmable elements is measured, predicted and identified through the project's
+field-programmable materials (RES-PHC-078):
+
+- the laboratory model predicts through `programmedTransfer` (a resistive shunt resolved at each
+  frequency); its parameters are the network parameters no material state determines and the
+  material parameters of the mechanism that programs it - `material:<material>.youngsModulus`,
+  `.d31`, `.eps33T` (relative), within half and one and a half times their values. The stiffness a
+  material state determines is never a laboratory parameter: a value given for one is refused;
+- a synthetic acquisition is generated from the network the configuration's material state programs,
+  with the "built" device's network or material parameters as its `truth`; its record names the
+  materials' revisions; a frequency-dependent state (a resistive shunt) is not acquired;
+- the workflow identifies the measured resonances against the modes of the programmed network and
+  reports its material state.
+
+**Calibration makes new revisions (RES-PHC-079).** Applying a calibration of
+`computing.network-transfer` changes nothing original: network estimates become a configuration
+`<configuration>-cal-<id>` of the same device; material estimates become a calibrated copy of each
+material (`<material>-cal-<id>`: the estimates as its parameters, provenance fitted, the standard
+errors as uncertainties, the calibration as the source), a region of it, a device made of those
+regions and a configuration of that device with the measured material states. The design becomes a
+new revision chained to the previous key. Validation is made only on data the calibration did not
+consume, and only a passed validation labels a result independently validated.
+
+**Data.** Without acquisition hardware, measurements are synthetic acquisitions (labelled synthetic)
+or imported files (labelled imported experimental, their bytes kept with their checksum). The
+repository holds no measurement of a programmed network, so none is imported and no programmed
+operation is experimentally validated.
+
+`ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`: the
+tunable resonator of `examples/computing/programmable-resonator.resonant` in configuration `t-c1`
+(a 4 nF shunt), "built" with a layer 8 % softer than its material says; two synthetic runs of its
+identification noise; the modulus estimated on one run through the material state within 1 %; the
+validation refused on that run and passed on the other; the calibration applied as a calibrated
+material, region, device and configuration whose stiffness is the built device's, the original
+material and configuration unchanged.
 
 ## Example
 

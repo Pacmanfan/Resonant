@@ -59,8 +59,13 @@ needs scene animation from a transient (Prompts 28 and 29).
 | The field and its focus | yes: FDTD planes and probes | 3D views (REQ-CHAT-20261128-008) |
 | Energy redistribution | no ledger for full-wave fields | an accounting adapter for the full-wave solvers (REQ-CHAT-20261128-005) |
 
-**Partly ready.** A 2D full-wave focusing scenario can be built honestly today,
-labelled 2D. The energy redistribution needs a full-wave ledger.
+**Partly ready** when this audit was written. **Ready since Demonstration J**
+(REQ-CHAT-20261128-049, `docs/demos/ENERGY_FOCUSING_METAMATERIAL_DEMO.md`): a
+graded rod lens resolved cell by cell in the full-wave solver, in two
+dimensions (steady fields with and without it) and three (a burst through the
+lens and through a uniform slab of the same rods); the energy redistribution
+from the time-averaged power through a box around the structure, which
+balances (RES-META-033).
 
 ### 3. Resonant pendulum
 
@@ -71,10 +76,12 @@ labelled 2D. The energy redistribution needs a full-wave ledger.
 | Coupled oscillators with transient integration and element energy flows | yes: lumped networks (REQ-CHAT-20261126-018, -022), coupled resonators and torsional flywheel examples | - (the pendulum element with its full gravity torque exists since REQ-CHAT-20261128-123: `AdaptiveSystemsService.RunAdaptiveStudy`, model `pendulum` or a network with `pendulum` elements) |
 | Resonance and energy transfer | yes: driven response, beating between coupled modes, ledgers with element flows | - |
 | Dissipation | yes: dampers in the ledger | - |
-| Synchronized motion and plots | no | animation of the scene objects from a transient, and a timeline (REQ-CHAT-20261128-008, -011) |
+| Synchronized motion and plots | yes: Demonstration N plays the calculated motion of two pendulums on a torsion rod in the viewport with its plots (REQ-CHAT-20261128-053) | - |
 
-**Nearest to ready.** The physics exists, the pendulum's nonlinear gravity
-torque included. The visualization of the motion is missing.
+**Ready.** Demonstration N (`demo-n-resonant-pendulum`,
+`docs/demos/RESONANT_PENDULUM_DEMO.md`) shows the chain with the pendulum's
+nonlinear gravity torque, the rod's twist as the only coupling, and every
+motion's ledger.
 
 ## Rules the scenarios keep
 

@@ -15,12 +15,20 @@
 //   "materialFrequencyHz"  the frequency at which frequency-dependent material values are read (0: nominal)
 //   "materialOverrides"    { "<material reference>": { "density" | "soundSpeed" | "attenuation": <number> } }: values used
 //                          instead of the library's, for what-if and tolerance studies; said in the result
+// acoustic.periodic-bands also takes "defect": {"kind": "point", "cells", "harmonics"} (the states of the crystal with its
+// middle cell emptied) or {"kind": "line", "rows", "channel", "harmonics", "points"} (the guided bands of emptied rows),
+// from acoustics/Localization.h and acoustics/Waveguides.h (REQ-CHAT-20261128-090).
 // Registered with the other functional analyses (coupling/FunctionalAnalyses.cpp).
 #include "acoustics/StructureMaterials.h"
 #include "foundation/Types.h"
 #include <cstdint>
 #include "functional/Analysis.h"
 #include "metastructure/CellAssembly.h"
+#include "fdtd/FocusExperiment.h"
+#include "functional/Parameters.h"
+
+#include <array>
+#include <memory>
 
 namespace resonant::coupling {
 
@@ -84,6 +92,21 @@ Result<nlohmann::json> engineeredToleranceStudy(const functional::FunctionalStru
                                                 const std::vector<StructureTolerance>& tolerances, int samples, std::uint64_t seed,
                                                 const std::vector<std::string>& metrics = {}, const std::string& modelId = {},
                                                 JobContext* context = nullptr);
+
+// The focusing experiment of a functional structure analysed by acoustic.structure-focusing, run once with its whole result
+// kept (RES-META-033): the same set-up as the analysis (the structure or the designed lens, its materials, the source, the
+// regions), the steady fields with and without the structure, the material map. For the visualization engine
+// (coupling/EngineeredStructureVisualization.h) and the energy distribution (fdtd::powerBox); the analysis's metrics are the
+// analysis's. `overrides`: values of free parameters used instead of the stored ones.
+struct StructureFocusingRun {
+    std::shared_ptr<const fdtd::FocusResult> result;
+    nlohmann::json design = nullptr;            // the lens design, when the structure is a designed lens
+    acoustics::MeasureRegion target, reference;  // as run
+    functional::Values values;                   // the parameter values it ran with
+    std::array<Vec3, 2> structureBounds{Vec3::Zero(), Vec3::Zero()};  // the structure's lower and upper corners (x, y)
+};
+Result<StructureFocusingRun> runStructureFocusing(const functional::FunctionalStructure& structure, const Project& project,
+                                                  const functional::Values& overrides = {}, JobContext* context = nullptr);
 
 void registerEngineeredStructureAnalyses(functional::AnalysisRegistry& registry);
 

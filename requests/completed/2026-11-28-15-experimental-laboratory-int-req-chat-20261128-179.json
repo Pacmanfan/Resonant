@@ -1,0 +1,338 @@
+{
+  "request_id": "REQ-CHAT-20261128-179",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:53-05:00",
+  "created_utc": "2026-11-28T17:47:53+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 15. Experimental Laboratory integration\n\nDistributed physical systems must be testable against real measurements.\n\nExtend the Experimental Laboratory so users can:\n\n- Import measurements from multiple physical nodes.\n- Associate measurements with network nodes and interfaces.\n- Align timestamps.\n- Estimate synchronization offsets.\n- Compare local measurements with predicted states.\n- Compare network-level field predictions with measured results.\n- Calibrate node-specific parameters.\n- Evaluate communication-channel models.\n- Assess coupling-model accuracy.\n- Identify discrepancies between isolated and coupled models.\n\nSupport measurement uncertainty, calibration history, provenance, and independent validation.\n\nWhere multiple physical nodes have been measured, preserve the identity and timing of each measurement source.\n\nDo not merge asynchronous measurements into a fictional synchronized dataset without recording the alignment method and uncertainty.\n\nCreate explicit validation reports for:\n- Individual node behavior.\n- Physical coupling.\n- Communication behavior.\n- Cooperative system performance.\n\n# 16. Reference application \u2014 Cooperative Acoustic Network CAN-1\n\nImplement a substantial reference application:\n\n**CAN-1 \u2014 Cooperative Acoustic Network**\n\nThe purpose is to demonstrate multiple spatially separated acoustic nodes cooperating to achieve a shared acoustic field objective.\n\nThis must be a reusable, parameterized study, not a hardcoded presentation.\n\n## 16.1 Physical configuration\n\nCreate a network of at least four independently identifiable acoustic nodes.\n\nEach node should contain a configurable combination of:\n- Acoustic interface.\n- Resonant structure.\n- Field-programmable material region, where supported.\n- Local sensor.\n- Local actuator or controllable boundary.\n- Local control policy.\n- Communication interface.\n\nArrange the nodes in a spatial environment with an explicitly defined target region.\n\nThe environment must support meaningful acoustic propagation between nodes.\n\n## 16.2 Required experiments\n\nImplement at least these experiments.\n\n**Experiment A \u2014 Independent operation**\n\nEach node operates independently.\n\nMeasure:\n- Local performance.\n- Network-wide field distribution.\n- Energy delivered to the target.\n- Unwanted field regions.\n- Total energy losses.\n\nThis establishes the baseline.\n\n**Experiment B \u2014 Centralized coordination**\n\nA central controller coordinates the nodes to improve the shared objective.\n\nCompare the resulting field against independent operation.\n\n**Experiment C \u2014 Decentralized cooperation**\n\nNodes coordinate using local information and permitted communication with neighboring nodes.\n\nMeasure:\n- Objective performance.\n- Convergence.\n- Communication overhead.\n- Sensitivity to latency.\n- Sensitivity to information loss.\n\n**Experiment D \u2014 Material-state cooperation**\n\nWhere the available FPCM models support it, allow nodes to change local constitutive states to alter the network's collective response.\n\nDemonstrate the actual chain from control input to material state to physical response.\n\nCompare against an equivalent system with fixed material states.\n\n**Experiment E \u2014 Fault and recovery**\n\nDisable one node or introduce a communication failure.\n\nMeasure:\n- Degradation.\n- Recovery behavior.\n- Reconfiguration.\n- Additional control effort.\n- Final objective performance.\n\n**Experiment F \u2014 Synchronization sensitivity**\n\nIntroduce clock offset, drift, and communication delay.\n\nMeasure how synchronization errors affect cooperative field behavior.\n\n## 16.3 Quantitative results\n\nEvery experiment must report measurable outcomes.\n\nInclude:\n- Target-region pressure or intensity.\n- Focal-region dimensions where applicable.\n- Field uniformity or concentration.\n- Sidelobe levels.\n- Unwanted-region exposure.\n- Frequency response.\n- Energy delivered to the target.\n- Energy dissipated.\n- Control overhead.\n- Network-level conservation residual.\n- Communication latency.\n- Synchronization error.\n- Optimization convergence.\n- Fault-recovery performance.\n\nUse actual solver outputs.\n\nDo not hardcode desired outcomes into the reference application.\n\nIf a particular experiment cannot yet be supported by a validated physical model, mark it as deferred rather than substituting an invented result.\n\n# 17. Demo Studio \u2014 Demo U: A Cooperative Physical Network\n\nCreate a flagship Demo Studio presentation:\n\n**Demo U \u2014 A Cooperative Physical Network**\n\nThe presentation should demonstrate the transition from isolated physical nodes to coordinated distributed behavior.\n\nSuggested sequence:\n\n1. Introduce the four-node acoustic network.\n2. Inspect each node's physical construction and local capabilities.\n3. Run independent operation.\n4. Display the resulting field.\n5. Introduce centralized coordination.\n6. Show the improvement or tradeoff in network-level performance.\n7. Switch to decentralized coordination.\n8. Show the local information available to each node.\n9. Introduce communication latency.\n10. Demonstrate the effect of imperfect synchronization.\n11. Enable field-programmable material behavior where supported.\n12. Show the actual material-state changes and their effect on propagation.\n13. Disable one node.\n14. Demonstrate fault detection and recovery.\n15. Compare energy accounting across operating strategies.\n16. Present the final network-level analysis.\n\nThe demo must use the actual CAN-1 reference application and its real simulation results.\n\nUse the existing Demo Studio's presentation timeline, camera system, scientific visualization, annotations, and video-production infrastructure.\n\nDo not build a separate demonstration engine.\n\nThe presentation should make the central idea clear:\n\n**The network's collective physical behavior is more capable than the isolated behavior of its individual components.**\n\nBut only claim improvements demonstrated by the actual results.",
+  "file": "requests/inbox/2026-11-28-15-experimental-laboratory-int-req-chat-20261128-179.md",
+  "attachments": [],
+  "context": "Stage 7 of 8 of Prompt 38 (REQ-CHAT-20261128-173, distributed physical intelligence and cooperative wave systems): CAN-1 cooperative acoustic network, laboratory integration and Demo U. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "ae6fa0d2cfb4c636101143a9289ae130a7fdd6f6b5c863d515584ddffc1cbb32",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: integration",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "integration",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Experimental Laboratory integration"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Extend",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the Experimental Laboratory so users can:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "users can",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Extend the Experimental Laboratory so users can:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support measurement uncertainty, calibration history, provenance, and independent validation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create explicit validation reports for:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement a substantial reference application:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The purpose is to demonstrate multiple spatially separated acoustic nodes cooperating to achieve a shared acoustic field objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This must be a reusable, parameterized study, not a hardcoded presentation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a network of at least four independently identifiable acoustic nodes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Each node should contain a configurable combination of:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The environment must support meaningful acoustic propagation between nodes."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement at least these experiments."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "A central controller coordinates the nodes to improve the shared objective."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Objective performance."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Sensitivity to latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "allow",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Where the available FPCM models support it, allow nodes to change local constitutive states to alter the network's collective response."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Disable one node or introduce a communication failure."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Final objective performance."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce clock offset, drift, and communication delay."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Communication latency."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "Optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Optimization convergence."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create a flagship Demo Studio presentation:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce the four-node acoustic network."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Inspect each node's physical construction and local capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce centralized coordination."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Introduce communication latency."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Enable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Enable field-programmable material behavior where supported."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "must use",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The demo must use the actual CAN-1 reference application and its real simulation results."
+      },
+      {
+        "category": "BUILD",
+        "where": "body",
+        "phrase": "Do not build",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not build a separate demonstration engine."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "build a ",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not build a separate demonstration engine."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 25
+      },
+      "BUG": {
+        "head": 0,
+        "body": 1
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 3
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 1
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 5
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 8
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 45,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000232"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T12:20:12.437054+00:00",
+    "by": "agent-dev-20261204032950-359f9e",
+    "gates": [
+      {
+        "work": "WORK-000232",
+        "at": "2026-12-04T12:20:07.039655+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "60bd044bb6491ee06bc3c5e9ba00a48eee498ead7afca561d632b3c1fccb8c0f",
+        "test_runs": [
+          "20261204T065900-1636488",
+          "20261204T071955-1770254"
+        ]
+      }
+    ]
+  }
+}

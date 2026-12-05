@@ -53,6 +53,10 @@ coupling's largest share, and `localized` when the transfer stays below one half
 | Two coupled Duffing resonators | the self-trapping threshold of the dimer (below) | complete transfer at 0.6 A_c and 0.93 A_c, localized at 1.1 A_c |
 | Two pendulums on a torsional spring | ω = sqrt(g/L) and sqrt(g/L + 2κ/(mL²)) | 1e-9 |
 
+Demonstration N (`docs/demos/RESONANT_PENDULUM_DEMO.md`) shows this pair as an
+apparatus: two steel pendulums on a steel torsion rod, its release, beat,
+resonance and damping animated from these networks with their ledgers.
+
 **Self-trapping.** With `x_j = Re(a_j e^{iωt})` and slowly varying amplitudes (weak
 coupling, weak nonlinearity), two identical unit-mass Duffing resonators obey
 

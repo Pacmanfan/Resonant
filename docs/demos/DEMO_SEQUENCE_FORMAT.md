@@ -62,7 +62,21 @@ focus", "anchor": "viewport"}]`. `x` and `y` are fractions of the anchor
 (`window`, the default, or `viewport`); each callout is a numbered marker with
 its label. They go when the next step begins. (A `capture` step's
 `params.annotations` are drawn into the annotated copy of its screenshot
-instead.)
+instead.) Presentation annotations (RES-DEMO-025, `PRESENTATION_SEQUENCES.md`)
+add a `kind` (label, arrow, leader, highlight, box, marker, value, quantity,
+equation, legend), the `world` anchor (`point` or `object`), `to`, `width`,
+`height`, `value` {`step`, `pointer`} with `unit` and `digits`, `legend`,
+`color`, and the time within the step: `at`, `seconds`, `fadeIn`, `fadeOut`.
+An annotation of kind `set` (`{"kind": "set", "set": "<id>", "with": {...}}`)
+is an annotation set of the reusable components, replaced by its annotations
+(RES-DEMO-029, `REUSABLE_COMPONENTS.md`).
+
+**Pace and scene transition** (RES-DEMO-025, `PRESENTATION_SEQUENCES.md`):
+`"pace"` is `auto` (the default), `{"mode": "fixed", "seconds": 5}`,
+`presenter`, `{"mode": "condition", "until": {...checks of expect...}}` or
+`calculation`; `"transition": {"kind": "dissolve" | "fade", "seconds": 1.5,
+"easing": "smooth", "color": "#000000"}` blends the picture (never the data)
+into the step's.
 
 **Notes** are for the presenter. They are a text, or parts:
 `"notes": {"text": "...", "talkingPoints": [...], "explanation": "...",
@@ -86,6 +100,13 @@ A caption without a provenance is refused. The caption shows in the status
 bar during the step, so it appears in screenshots and frames. It is recorded
 with the step in the run manifest.
 
+## Camera bookmarks
+
+A sequence may define its own camera bookmarks in `bookmarks`: a list with the
+fields of `demos/cameras/bookmarks.json` (RES-DEMO-024,
+`CAMERA_CHOREOGRAPHY.md`). A `camera` step names one with `bookmark`. A
+sequence's own bookmark replaces a bundled or user bookmark of the same id.
+
 ## Actions
 
 | Action | Parameters | Does |
@@ -93,7 +114,7 @@ with the step in the run manifest.
 | `open-project` | `path`, `copyToRunDirectory` | opens a project (a copy in the run folder when asked) and records its SHA-256 and solver settings |
 | `workspace` | `panel`, `tab`, `docks` (only these shown), `windowSize`, `dockHeights`, `dockWidths` | arranges the window |
 | `select` | `object` (id or name) | selects it |
-| `camera` | `preset` (front, top, right, iso, reset, frame-all, frame-selection), `yaw`, `pitch` (degrees), `distance`, `zoom`, `target`, `grid`, `axes` | sets the view |
+| `camera` | `preset` (front, top, right, iso, reset, frame-all, frame-selection), `yaw`, `pitch` (degrees), `distance`, `zoom`, `target`, `grid`, `axes`; or a shot (RES-DEMO-024): `op` (move, orbit, pan, zoom, dolly, focus, bookmark, keyframes, path, fly, track), `seconds`, `transition`, `easing`, `bookmark`, `object`/`region`/`feature`, `fov`, `position`, `near`, `keys`, `path`, `through`, `targets`, `lead`, `safety` (`CAMERA_CHOREOGRAPHY.md`) | sets the view at once; a shot is checked for safety, plays (frame by frame on the frame clock) and ends the step when it has played; an unsafe shot fails the step |
 | `visualization` | `domain` (acoustics, mechanics, em), `quantity`, `animate` | sets what is drawn |
 | `run` | `what`: `acoustics.field` (region), `acoustics.focus` (array, target), `full-wave` (region), `mechanics.modal / harmonic / transient / static` (structure), `em.analyse / em.pattern` (object, show3d), `em.array` (object), `optimization` (problem), `experiment` (experiment; never authorized) | runs through the panel and waits |
 | `show` | `panel`, `tab`, `domain`, `result`, `item`, `pattern3d` | shows a panel, tab or result (a mode shape) |
@@ -101,6 +122,7 @@ with the step in the run manifest.
 | `workflow` | `id`, `parameters` | runs a workflow template, applies its result |
 | `experiment-data` | `op` (`import-touchstone` with `file`, `compare`), `experiment` | imports labelled data, compares with the simulation |
 | `promote` | `candidate` (`best` or an id) | promotes an optimization candidate |
+| `pendulum` | `op`: `prepare` (waits for the project's Resonant Pendulum calculation; its result holds every quantity), `show` (`scene`, `run`, `time`, `trail`, `camera`), `play` (`scene`, `run`, `from`, `to` in simulated s, or `sweep` with `from`, `to` in Hz; `seconds` of playback, `trail`, `camera`; waits), `export` (`file`: the report in the run folder), `close` | Demonstration N's presentation in the viewport (`RESONANT_PENDULUM_DEMO.md`, REQ-CHAT-20261128-053) |
 | `python` | `code` (`${runDirectory}` is replaced), `label`, `sendProject` | runs code in the console's worker |
 | `help` | `topic` | opens a help topic |
 | `capture` | `name`, `target`, `size`, `open`, `annotations`, `directory`, `page` | writes a screenshot (and an annotated copy) |
@@ -110,9 +132,10 @@ with the step in the run manifest.
 | `marker` | `name`, `description` | records a recording marker: the step, the run's time and, when frames are taken, the frame (manifest `markers`) |
 | `wait` | `until`: `idle` | waits until every calculation running has finished (event-based; bounded by the step's time limit); the result says how many it waited for |
 | `verify` | a numerical verification criterion: `step` (an earlier step) or `file` (a JSON file an `export` step wrote), `pointer`, `min` and/or `max`, `unit`, `description` (`DEMO_PROFILE_FORMAT.md`) | checks one number the run computed; outside its range the step fails, with the value and the range |
+| `use` | `component` (a reusable component's id: a camera sequence, visualization preset, presentation sequence or data display), `with` (its parameters) | replaced by the component's steps (ids `<use>.<step>`) before the sequence is checked, laid out or run (RES-DEMO-029, `REUSABLE_COMPONENTS.md`) |
 | `export` | `method` (a read-only method of the automation contract, `Service/Method`), `request` (its JSON), `file` (a plain name in the run folder) | writes the response as JSON into the run folder; the manifest lists the file with its SHA-256. A method that changes the project is refused |
 | `animate` | `op` and its parameters, for the project's wave experiment (`docs/demos/LIVING_WAVE_ENGINE.md`): `prepare` (`backend`: project, cpu, cuda or fastest; `frequencyScale`; `wait`: false starts the calculations in the background and ends the step; `cache`: false refuses the session's cache) calculates every configuration without a current result, the one shown first ahead of the others, taking a result of exactly the same configuration from the session's cache; `await` (`configurations`: ids or roles, all by default) waits until those have current results and records where each came from; `move` (`seconds`, `camera`) eases the camera without needing a result; `present` (`mode`: cinematic, engineering, analytical; `quantity`: pressure, peak, exposure; `layout`: single, side-by-side; `configuration`; `materialOpacity`; `field`; `cutAway`; `crossSection`; `choreography`; `timeMs`, `timeFraction` or `timeEvent`; `camera` with `yaw`, `pitch`, `distance`, `target`) sets what is shown; `play` (`seconds` of playback; `fromMs`/`toMs`, `fromFraction`/`toFraction` or `fromEvent`/`toEvent`; `camera`; `backwards`: true to allow a span that runs back in time) plays a piece of simulated time while the camera eases to the pose, and waits for it; `export` (`file`) writes the experiment's report into the run folder; `expect` (`maxEnergyResidual`) checks that both runs are current, comparable and passive; `close` leaves the presentation | events are what the run recorded: `start`, `end`, `target-peak`, `arrival:<probe object id>`. While frames are captured, each frame advances the presentation by the time since the previous frame (the time the video holds it), so a recording plays at the rate the overlay states. An exported report is listed in the manifest with its SHA-256 |
-| `layers` | `op` of the visualization workspace (`docs/visualization/DEMOS.md`): `import` (the application's results as datasets), `add` (`layer`: a layer of `resonant.vis-layers`), `update` (`layer`, `set`: fields of the layer), `technique` (`layer`, `technique`), `visible` (`layer`, `visible`), `move` (`layer`, `index`), `remove` (`layer`), `clear`, `preset` (`preset`, `datasets`), `time` (`seconds`), `probe` (`at`: [x, y, z] m), `save-state` and `restore-state` (`name`), `transition` (`name`, `seconds`), `screenshot` | the step's result holds the datasets imported, the layer added, the probe's readings (values, units, sources) or the screenshot's SHA-256 digest |
+| `layers` | `op` of the visualization workspace (`docs/visualization/DEMOS.md`): `import` (the application's results as datasets), `add` (`layer`: a layer of `resonant.vis-layers`), `update` (`layer`, `set`: fields of the layer), `technique` (`layer`, `technique`), `visible` (`layer`, `visible`), `move` (`layer`, `index`), `remove` (`layer`), `clear`, `preset` (`preset`, `datasets`), `time` (`seconds`), `probe` (`at`: [x, y, z] m), `save-state` and `restore-state` (`name`), `transition` (`name`, `seconds`), `screenshot`; and the visualization choreography (RES-DEMO-026, `VISUALIZATION_CHOREOGRAPHY.md`): `animate` (`layer`, `set`, `seconds`, `easing`), `ensemble` (`layers`, `replace`), `sync` (`time`, `source`, `allShared`, `readouts`), `spotlight` (`layers`, `dim`, `seconds`, or `off`), `compare` (`from`, `to`, `mode`, `seconds`, `labels`) | the step's result holds the datasets imported, the layer added, the probe's readings (values, units, sources) or the screenshot's SHA-256 digest |
 
 ## Checks (`expect`)
 
@@ -156,10 +179,10 @@ did: its primary kind first, then the others it has.
 
 | Kind | Steps |
 |---|---|
-| scientific | `run`, `workflow`, `python`, `project-action`, `promote`, `experiment-data`; `animate` and `bell` `prepare`, `await`; `bell` `sound`; any action not listed here |
-| visualization | `visualization`, `show`, `workspace`, `presenter`, `help`, `layers`; the other `animate` and `bell` operations |
+| scientific | `run`, `workflow`, `python`, `project-action`, `promote`, `experiment-data`; `animate` and `bell` `prepare`, `await`; `bell` `sound`; `pendulum` `prepare`; any action not listed here |
+| visualization | `visualization`, `show`, `workspace`, `presenter`, `help`, `layers`; the other `animate`, `bell` and `pendulum` operations |
 | camera | `camera` |
-| data | `open-project`, `select`, `export`; `animate` and `bell` `export` |
+| data | `open-project`, `select`, `export`; `animate`, `bell` and `pendulum` `export` |
 | verification | `expect`, `verify`; `animate` and `bell` `expect`; any step with `expect` checks |
 | screenshot | `capture`; any step with a `screenshot` |
 | marker | `marker` |
@@ -180,6 +203,21 @@ did: its primary kind first, then the others it has.
 `onFailure: continue` lets a view, camera, screenshot, data or marker step
 fail without stopping the run. The run's message then names those steps. A
 sequence that sets `continue` on a calculation or a check is refused.
+
+**Checked before a run** (RES-DEMO-028, `DEMONSTRATION_AUTHORING.md`): beyond
+the file's own checks, a demonstration is checked against the installation:
+the engines of its calculations (the `run` kinds are `acoustics.field`,
+`acoustics.focus`, `full-wave`, `mechanics.modal|harmonic|transient|static`,
+`em.analyse|pattern|array`, `optimization`, `experiment`, `computing.request`,
+`adaptive.study`, `programmable.study`,
+`harvester.scene|analysis|study|compare|check`,
+`laboratory.import|calibrate|validate|apply|compare|report|preserve`,
+`accounting.run|scene|flow`, `structure.analyze|sweep`,
+`metamaterial.focus|compare`), its data files, projects and scene objects,
+visualization references, the order of what its steps read, its camera
+bookmarks and objects, the recording and the output folder. A demonstration
+of the library with an error is not started; every run's manifest records the
+report (`validation`).
 
 ## Tours (resonant.demo-tour, version 1)
 

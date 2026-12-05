@@ -1,0 +1,56 @@
+==ERROR: AddressSanitizer: heap-use-after-free on address 0x51a00000d5c8 at pc 0x5a41ea9a8981 bp 0x7ffc9adec290 sp 0x7ffc9adec280
+READ of size 8 at 0x51a00000d5c8 thread T0
+    #0 0x5a41ea9a8980 in __gnu_cxx::__normal_iterator<resonant::materialstate::StateVariable const*, std::vector<resonant::materialstate::StateVariable, std::allocator<resonant::materialstate::StateVariable> > >::__normal_iterator(resonant:
+    #1 0x5a41ea9a8980 in std::vector<resonant::materialstate::StateVariable, std::allocator<resonant::materialstate::StateVariable> >::begin() const /usr/include/c++/13/bits/stl_vector.h:884
+    #2 0x5a41ea9a8980 in resonant::fpcm::FieldResponsiveMaterial::toJson[abi:cxx11]() const src/core/fpcm/FieldProgrammableMaterial.cpp:273
+    #3 0x5a41ea9ab365 in resonant::fpcm::FieldResponsiveMaterial::revision[abi:cxx11]() const src/core/fpcm/FieldProgrammableMaterial.cpp:293
+    #4 0x5a41e808159e in resonant::coupling::calibratedFpcmRevision(...) src/core/coupling/FpcmLaboratory.cpp:698
+    #5 0x5a41ed23f0cf in operator() src/core/services/LaboratoryServices.cpp:924
+    #6 0x5a41ed24afc2 in __invoke_impl<resonant::services::Outcome<bool>, resonant::services::LaboratoryService::applyCalibration(const resonant::services::CallContext&, const std::string&, const nlohmann::json_abi_v3_11_3::json&)::<lambda(
+    #7 0x5a41ed24afc2 in __invoke_r<resonant::services::Outcome<bool>, resonant::services::LaboratoryService::applyCalibration(const resonant::services::CallContext&, const std::string&, const nlohmann::json_abi_v3_11_3::json&)::<lambda(res
+    #9 0x5a41ed1f38e0 in std::function<resonant::services::Outcome<bool> (resonant::Project&)>::operator()(resonant::Project&) const /usr/include/c++/13/bits/std_function.h:591
+    #10 0x5a41ed1f38e0 in resonant::services::LaboratoryService::change(resonant::services::CallContext const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::ch
+    #11 0x5a41ed203bf1 in resonant::services::LaboratoryService::applyCalibration(resonant::services::CallContext const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, json const&) src/core/services
+    #12 0x5a41e2394aa2 in FpcmLaboratory_AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData_Test::TestBody() tests/core/test_fpcm_laboratory.cpp:178
+    #26 0x5a41df51beb4 in _start (tests/core/resonant_core_tests+0x5a22feb4) (BuildId: a0da859bc7c609b6489df6749eec0b8726b49545)
+
+0x51a00000d5c8 is located 840 bytes inside of 1296-byte region [0x51a00000d280,0x51a00000d790)
+freed by thread T0 here:
+    #0 0x76849ceff5e8 in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:164
+    #1 0x5a41e23bb608 in std::__new_allocator<resonant::fpcm::FieldResponsiveMaterial>::deallocate(resonant::fpcm::FieldResponsiveMaterial*, unsigned long) /usr/include/c++/13/bits/new_allocator.h:172
+    #2 0x5a41e23bb608 in std::allocator<resonant::fpcm::FieldResponsiveMaterial>::deallocate(resonant::fpcm::FieldResponsiveMaterial*, unsigned long) /usr/include/c++/13/bits/allocator.h:210
+    #3 0x5a41e23bb608 in std::allocator_traits<std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::deallocate(std::allocator<resonant::fpcm::FieldResponsiveMaterial>&, resonant::fpcm::FieldResponsiveMaterial*, unsigned long) /usr/inc
+    #4 0x5a41e23bb608 in std::_Vector_base<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::_M_deallocate(resonant::fpcm::FieldResponsiveMaterial*, unsigned long) /usr/include/c++/13/bits/s
+    #5 0x5a41e23bb608 in void std::vector<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::_M_realloc_insert<resonant::fpcm::FieldResponsiveMaterial const&>(__gnu_cxx::__normal_iterator<res
+    #6 0x5a41e80809ae in std::vector<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::push_back(resonant::fpcm::FieldResponsiveMaterial const&) /usr/include/c++/13/bits/stl_vector.h:1292
+    #7 0x5a41e80809ae in resonant::coupling::calibratedFpcmRevision(...) src/core/coupling/FpcmLaboratory.cpp:696
+    #8 0x5a41ed23f0cf in operator() src/core/services/LaboratoryServices.cpp:924
+    #9 0x5a41ed24afc2 in __invoke_impl<resonant::services::Outcome<bool>, resonant::services::LaboratoryService::applyCalibration(const resonant::services::CallContext&, const std::string&, const nlohmann::json_abi_v3_11_3::json&)::<lambda(
+    #10 0x5a41ed24afc2 in __invoke_r<resonant::services::Outcome<bool>, resonant::services::LaboratoryService::applyCalibration(const resonant::services::CallContext&, const std::string&, const nlohmann::json_abi_v3_11_3::json&)::<lambda(re
+    #12 0x5a41ed1f38e0 in std::function<resonant::services::Outcome<bool> (resonant::Project&)>::operator()(resonant::Project&) const /usr/include/c++/13/bits/std_function.h:591
+    #13 0x5a41ed1f38e0 in resonant::services::LaboratoryService::change(resonant::services::CallContext const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::ch
+    #14 0x5a41ed203bf1 in resonant::services::LaboratoryService::applyCalibration(resonant::services::CallContext const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, json const&) src/core/services
+    #15 0x5a41e2394aa2 in FpcmLaboratory_AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData_Test::TestBody() tests/core/test_fpcm_laboratory.cpp:178
+    #29 0x5a41df51beb4 in _start (tests/core/resonant_core_tests+0x5a22feb4) (BuildId: a0da859bc7c609b6489df6749eec0b8726b49545)
+
+previously allocated by thread T0 here:
+    #0 0x76849cefe548 in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:95
+    #1 0x5a41e0944319 in std::__new_allocator<resonant::fpcm::FieldResponsiveMaterial>::allocate(unsigned long, void const*) /usr/include/c++/13/bits/new_allocator.h:151
+    #2 0x5a41e0944319 in std::allocator<resonant::fpcm::FieldResponsiveMaterial>::allocate(unsigned long) /usr/include/c++/13/bits/allocator.h:198
+    #3 0x5a41e0944319 in std::allocator_traits<std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::allocate(std::allocator<resonant::fpcm::FieldResponsiveMaterial>&, unsigned long) /usr/include/c++/13/bits/alloc_traits.h:482
+    #4 0x5a41e0944319 in std::_Vector_base<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::_M_allocate(unsigned long) /usr/include/c++/13/bits/stl_vector.h:381
+    #5 0x5a41e0944319 in std::_Vector_base<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::_M_create_storage(unsigned long) /usr/include/c++/13/bits/stl_vector.h:398
+    #6 0x5a41e0944319 in std::_Vector_base<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::_Vector_base(unsigned long, std::allocator<resonant::fpcm::FieldResponsiveMaterial> const&) /usr/
+    #7 0x5a41e0944319 in std::vector<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldResponsiveMaterial> >::vector(std::vector<resonant::fpcm::FieldResponsiveMaterial, std::allocator<resonant::fpcm::FieldRespons
+    #8 0x5a41e807b4c1 in resonant::fpcm::Workspace::Workspace(resonant::fpcm::Workspace const&) src/core/fpcm/FieldProgrammableMaterial.h:213
+    #9 0x5a41e807b4c1 in resonant::coupling::calibratedFpcmRevision(...) src/core/coupling/FpcmLaboratory.cpp:628
+    #10 0x5a41ed23f0cf in operator() src/core/services/LaboratoryServices.cpp:924
+    #11 0x5a41ed24afc2 in __invoke_impl<resonant::services::Outcome<bool>, resonant::services::LaboratoryService::applyCalibration(const resonant::services::CallContext&, const std::string&, const nlohmann::json_abi_v3_11_3::json&)::<lambda
+    #12 0x5a41ed24afc2 in __invoke_r<resonant::services::Outcome<bool>, resonant::services::LaboratoryService::applyCalibration(const resonant::services::CallContext&, const std::string&, const nlohmann::json_abi_v3_11_3::json&)::<lambda(re
+    #14 0x5a41ed1f38e0 in std::function<resonant::services::Outcome<bool> (resonant::Project&)>::operator()(resonant::Project&) const /usr/include/c++/13/bits/std_function.h:591
+    #15 0x5a41ed1f38e0 in resonant::services::LaboratoryService::change(resonant::services::CallContext const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::__cxx11::basic_string<char, std::ch
+    #16 0x5a41ed203bf1 in resonant::services::LaboratoryService::applyCalibration(resonant::services::CallContext const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, json const&) src/core/services
+    #17 0x5a41e2394aa2 in FpcmLaboratory_AMaterialIsCalibratedIntoACopyAndValidatedOnHeldOutSyntheticData_Test::TestBody() tests/core/test_fpcm_laboratory.cpp:178
+    #31 0x5a41df51beb4 in _start (tests/core/resonant_core_tests+0x5a22feb4) (BuildId: a0da859bc7c609b6489df6749eec0b8726b49545)
+
+SUMMARY: AddressSanitizer: heap-use-after-free /usr/include/c++/13/bits/stl_iterator.h:1077 in __gnu_cxx::__normal_iterator<resonant::materialstate::StateVariable const*, std::vector<resonant::materialstate::StateVariable, std::allocator<resonant::materialstate::StateVariable> > >::__normal_iterator(resonant::materialstate::StateVariable const* const&)

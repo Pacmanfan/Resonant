@@ -26,7 +26,9 @@ that analysis refuse the stack.
 An interface may carry several models, one per physics. `modelFor(physics)`
 returns the model of that physics, or `perfect`, or nothing. Adhesion energy,
 residual stress, defects, chemical compatibility and preparation are recorded
-too. Every parameter has a unit, a provenance and an uncertainty.
+too. Every parameter has a unit, a provenance and an uncertainty. A model
+without a parameter it declares is refused by every analysis, with the
+parameter named, never read (REQ-CHAT-20261128-113).
 
 ## Derived quantities
 

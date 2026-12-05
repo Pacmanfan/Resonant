@@ -388,6 +388,22 @@ the plane-wave order. The remainder is not called absorption:
 A stop band of a lossless periodic structure shows as `T` near zero with `R`
 near one: reflection, not loss. Its depth grows with the number of cells.
 
+A spectrum is only as fine as its record. The band edges of a long periodic
+stack and lightly damped resonators ring long after the pulse; the
+experiment bounds what its record misses from the decay of the record's last
+two quarters (`recordLengthChange`, the geometric tail of a ring-down, in
+power fractions), doubles an automatic duration (twice at most, said in
+`durationBasis`) while the bound exceeds 0.01, and warns when a duration
+that was set falls short. The time step is a fraction of the stability limit
+(`timeStepFraction`, 0.9 by default) and the absorbing ends have a thickness
+(`absorbingCells`, 20): with the cell size, they are what a convergence
+study refines. The analysis `acoustic.structure-transmission` runs such a
+study when its settings hold `"convergence": {"refine": "cellSize" |
+"timeStep", "levels", "tolerance"}` and reports the change of every `R` and
+`T` between the two finest levels, the observed order (two, for the cell and
+for the time step) and whether the spectra converged, with a warning when
+they did not (`docs/physics/ENGINEERED_WAVE_STRUCTURE_VALIDATION.md`).
+
 Limits: two dimensions; lattices whose translations lie along x and y; the
 cells per wavelength asked for are never lowered (the run is refused
 instead); the fastest material sets the time step, so a stiff solid makes a

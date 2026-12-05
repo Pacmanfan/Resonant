@@ -1,0 +1,59 @@
+{
+ "datasets": [],
+ "demonstration": "demo-c-passive-focusing",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "C. Passive acoustic focusing",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:44:47Z",
+  "mode": "unattended",
+  "profile": "demo-c-passive-focusing",
+  "profileVersion": "2",
+  "project": "examples/manipulators/a-parabolic-reflector.resonant",
+  "projectSha256": "4f2a44054edc311784d6cbdca0c0be46236db5735f8eceb308cc47b53209ec63",
+  "sequence": "demo-c-passive-focusing",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:44:39Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "field",
+   "numbers": {
+    "farPeakPa": 49.90434265136719,
+    "farPeakPointM": [
+     0.0,
+     0.0,
+     0.055999999999999994
+    ],
+    "frequencyHz": 40000.0,
+    "gridSpacingM": 0.0005,
+    "maxPointM": [
+     0.0,
+     0.0,
+     0.055999999999999994
+    ],
+    "maxPressurePa": 49.90434265136719,
+    "nearFieldM": 0.008580799441922646
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the field maximum across the axis against the paraboloid's axis, where its symmetry puts the focus: within half a wavelength (4.3 mm at 40 kHz) of 0 mm (the maximum beyond one wavelength from every source)",
+   "id": "focus-on-axis",
+   "message": "0 m within [-0.00429, 0.00429] m",
+   "passed": true,
+   "unit": "m",
+   "value": 0.0
+  }
+ ],
+ "version": 1
+}

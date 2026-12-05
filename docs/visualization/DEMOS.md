@@ -23,6 +23,11 @@ edits - so a demonstration can do everything a user can:
 | `save-state`, `restore-state` | `name` | presentation states: layers, camera, time and probes |
 | `transition` | `name`, `seconds` | the target state's layers at once, the camera along an eased path (the Living Wave Engine's camera paths) |
 | `screenshot` | - | the viewport's frame and the SHA-256 of its pixels: the same state gives the same digest |
+| `animate` | `layer`, `set`, `seconds`, `easing` | a layer's display over time: continuous settings eased, discrete ones switched at the end, never its data (RES-DEMO-026, `docs/demos/VISUALIZATION_CHOREOGRAPHY.md`) |
+| `ensemble` | `layers`, `replace` | several layers checked and added together, or none |
+| `sync` | `time`, `source`, `allShared`, `readouts` | one simulation time for every view, checked: each layer's frame and data source; probes recorded |
+| `spotlight` | `layers`, `dim`, `seconds` (or `off`) | the phenomenon's layers kept, the others dimmed or faded out; switched off, restored |
+| `compare` | `from`, `to`, `mode` (dissolve, wipe, cut), `seconds`, `labels` | from one saved state to another, the pictures blended with their names |
 
 Fields are animated through `time` (series) or by the existing `animate` action (the
 wave experiment); camera movements use the existing `camera` action or `transition`;
@@ -48,7 +53,10 @@ the demonstration already calculates:
 | H, Python automation | the console changing the project, a simulation by the API, an export | the visualization driven from the same automation: a layer added and a deterministic screenshot digest checked | the `layers` action (RES-VIS-084) |
 
 None of these changes is made to the existing sequences by this request: their
-narration and checks stay as they were recorded.
+narration and checks stay as they were recorded. Since REQ-CHAT-20261128-047,
+B shows its wavefronts and compares its two fields as layers
+(`docs/demos/DEMOS_A_TO_H_UPGRADE.md`); the others keep their domain panels'
+own field views.
 
 ## Foundations for the new demonstrations
 
@@ -58,7 +66,7 @@ is drawn as if it were there.
 | Demonstration | The visualization has | Missing physics or results (not fabricated) |
 |---|---|---|
 | Electric Bell | the bell's chain as one energy pathway from its accounting (RES-VIS-063); every domain of the electric bell and of the struck hand bell as data-model datasets in the world frame (`coupling/ElectricBellVisualization`: `bellScene`, `handBellScene` - the shell's mesh, ringing, partials, the sound around it, the resonator, the chain), ready for the layer stack: deformation, phase and magnitude, volumes and isosurfaces of the radiated field, glyphs | registering those scenes in the workspace from the bell's presentation (the bell track's) |
-| Energy-Focusing Metamaterial | full-wave snapshots, peak and harmonic fields and materials as datasets; volumes with transfer functions; isosurfaces of energy density; intensity streamlines | an energy-focusing metamaterial scenario of its own (the Living Wave Engine's scenario is the nearest) |
+| Energy-Focusing Metamaterial | built as Demonstration J (REQ-CHAT-20261128-049): the wave experiment's 3D peak pressure, exposure, snapshots and materials imported per configuration (`wave/<configuration>/...`) for volumes, and isosurfaces of the snapshots (the per-cell statistics are not interpolated, so not level sets); a focusing experiment's datasets registered under `metamaterial/<name>/...` (pressure, energy density, intensity and its flow downstream of the source for streamlines, materials, propagation frames for wavefronts, gain, tracers) | - |
 | Architected Matter | region maps with kinds, interfaces with their states, the matter view's fields and features, tensor glyphs and directional stiffness surfaces | a three-dimensional field of a solved architected part beyond the matter view's surface fields |
 | Experimental Calibration and Validation | uncertainty by source, bands, residuals, sensitivities and influence rankings | the calibration studies' results are not yet mapped to datasets (an adapter is needed) |
 | Energy Accounting | pathways with stages, roles, stored and dissipated energy, residual and status from any accounting report | - |

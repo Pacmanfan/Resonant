@@ -274,6 +274,7 @@ std::string_view toString(Termination t)
     case Termination::MaximumSteps: return "maximum number of steps";
     case Termination::MaximumTime: return "end of the time interval";
     case Termination::StepTooSmall: return "step too small for the tolerance";
+    case Termination::PointBudget: return "the line's share of the point budget";
     }
     return "none";
 }
@@ -293,6 +294,50 @@ std::vector<Vec3> seedGrid(const StructuredGrid& grid)
     for (std::size_t i = 0; i < g.pointCount(); ++i)
         seeds.push_back(g.position(i));
     return seeds;
+}
+
+std::size_t FlowLineSet::pointCount() const
+{
+    std::size_t n = 0;
+    for (const FlowLine& l : lines)
+        n += l.points.size();
+    return n;
+}
+
+Seeding seedsAcross(const Geometry& g, int stride, std::size_t maximum)
+{
+    Seeding s;
+    s.stride = std::max(stride, 1);
+    const auto along = [](int n, int step) { return static_cast<std::size_t>((std::max(n, 1) + step - 1) / step); };
+    const auto count = [&](int step) {
+        if (g.kind == GeometryKind::Grid)
+            return along(g.grid.nu, step) * along(g.grid.nv, step) * along(g.grid.nw, step);
+        return (g.pointCount() + static_cast<std::size_t>(step) - 1) / static_cast<std::size_t>(step);
+    };
+    s.requested = count(s.stride);
+    if (maximum > 0 && s.requested > maximum) {
+        if (g.kind == GeometryKind::Grid) {
+            const int longest = std::max({g.grid.nu, g.grid.nv, g.grid.nw, 1});
+            while (count(s.stride) > maximum && s.stride < longest)
+                ++s.stride;
+        } else {
+            s.stride = static_cast<int>(std::min<std::size_t>((g.pointCount() + maximum - 1) / maximum, std::numeric_limits<int>::max()));
+        }
+        s.notice = "seeds every " + std::to_string(s.stride) + (g.kind == GeometryKind::Grid ? " samples along each axis" : " points") + ": " +
+                   std::to_string(count(s.stride)) + " lines instead of " + std::to_string(s.requested) + " (the line budget is " +
+                   std::to_string(maximum) + ")";
+    }
+    if (g.kind == GeometryKind::Grid) {
+        const StructuredGrid& grid = g.grid;
+        for (int w = 0; w < grid.nw; w += s.stride)
+            for (int v = 0; v < grid.nv; v += s.stride)
+                for (int u = 0; u < grid.nu; u += s.stride)
+                    s.seeds.push_back(grid.point(u, v, w));
+    } else {
+        for (std::size_t i = 0; i < g.pointCount(); i += static_cast<std::size_t>(s.stride))
+            s.seeds.push_back(g.position(i));
+    }
+    return s;
 }
 
 Result<std::vector<Vec3>> seedRegion(const Geometry& g, int region, int stride)
@@ -351,15 +396,38 @@ Result<FlowLineSet> streamlines(const FieldDataset& d, std::size_t frame, const 
     FlowLineSet set;
     set.kind = "streamline";
     set.unit = d.metadata.quantity.unit;
+    set.seeds = seeds.size();
     const double inf = std::numeric_limits<double>::infinity();
-    for (const Vec3& seed : seeds) {
+    // The point budget (REQ-CHAT-20261203-003): every n-th seed when the seeds are more than the budget
+    // gives lines of kMinimumPointsPerLine, and each line its even share of the budget - a line of
+    // both directions has at most 2 * steps + 1 points. The work is then bounded by the budget.
+    const bool both = o.direction == FlowDirection::Both;
+    std::size_t seedStride = 1, stepsPerDirection = static_cast<std::size_t>(std::max(o.maximumSteps, 0));
+    if (o.maximumPoints > 0 && !seeds.empty()) {
+        const std::size_t lines = std::max<std::size_t>(o.maximumPoints / kMinimumPointsPerLine, 1);
+        seedStride = (seeds.size() + lines - 1) / lines;
+        const std::size_t traced = (seeds.size() + seedStride - 1) / seedStride;
+        const std::size_t share = o.maximumPoints / traced;
+        stepsPerDirection = std::min(stepsPerDirection, share > 1 ? (both ? (share - 1) / 2 : share - 1) : std::size_t{0});
+    }
+    const bool budgeted = stepsPerDirection < static_cast<std::size_t>(std::max(o.maximumSteps, 0));
+    const int steps = static_cast<int>(std::min<std::size_t>(stepsPerDirection, static_cast<std::size_t>(std::numeric_limits<int>::max())));
+    const auto ended = [&](Termination end) { return budgeted && end == Termination::MaximumSteps ? Termination::PointBudget : end; };
+    for (std::size_t s = 0; s < seeds.size(); s += seedStride) {
+        const Vec3& seed = seeds[s];
+        ++set.traced;
         FlowLine line;
         line.seed = seed;
         Track forward, backward;
-        if (o.direction != FlowDirection::Backward)
-            forward = integrate(unit, speed, 0.0, seed, h, inf, lengthLimit, o.maximumSteps, o.integrator, o.tolerance * spacing, spacing, true);
-        if (o.direction != FlowDirection::Forward)
-            backward = integrate(unit, speed, 0.0, seed, -h, -inf, lengthLimit, o.maximumSteps, o.integrator, o.tolerance * spacing, spacing, true);
+        if (o.direction != FlowDirection::Backward) {
+            forward = integrate(unit, speed, 0.0, seed, h, inf, lengthLimit, steps, o.integrator, o.tolerance * spacing, spacing, true);
+            forward.end = ended(forward.end);
+        }
+        if (o.direction != FlowDirection::Forward) {
+            backward = integrate(unit, speed, 0.0, seed, -h, -inf, lengthLimit, steps, o.integrator, o.tolerance * spacing, spacing, true);
+            backward.end = ended(backward.end);
+        }
+        set.cut += forward.end == Termination::PointBudget || backward.end == Termination::PointBudget ? 1 : 0;
         // Points from the backward end through the seed to the forward end; arc length negative backward.
         for (std::size_t i = backward.points.size(); i-- > 1;) {
             line.points.push_back(backward.points[i]);
@@ -397,6 +465,18 @@ Result<FlowLineSet> streamlines(const FieldDataset& d, std::size_t frame, const 
     set.notes.push_back(isVelocity(d.metadata.quantity.unit) && d.frames.size() == 1
                             ? "the time of flight is the time a massless tracer needs in this (steady) field"
                             : "the time of flight is a parameter (integral of ds / |v|), not a time: the field is not a steady velocity");
+    if (set.truncated()) {
+        std::string notice = "point budget " + std::to_string(o.maximumPoints) + ":";
+        if (set.traced < set.seeds)
+            notice += " every " + std::to_string(seedStride) + (seedStride == 2 ? "nd" : seedStride == 3 ? "rd" : "th") + " seed traced (" +
+                      std::to_string(set.traced) + " lines of " + std::to_string(set.seeds) + " seeds)" + (set.cut > 0 ? ";" : "");
+        if (set.cut > 0)
+            notice += " " + std::to_string(set.cut) + " of " + std::to_string(set.traced) + " lines end at their share of " +
+                      std::to_string(both ? 2 * stepsPerDirection + 1 : stepsPerDirection + 1) +
+                      " points (the flow goes on beyond them)";
+        set.budgetNotice = notice;
+        set.notes.push_back(notice);
+    }
     return set;
 }
 

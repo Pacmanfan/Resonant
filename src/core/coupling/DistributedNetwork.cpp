@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <set>
 #include <sstream>
 
@@ -652,6 +653,9 @@ Result<NetworkSolution> solve(const System& system, double frequencyHz, const st
         if (!lu.isInvertible())
             return R::failure("the acoustic network is singular at " + fmt(frequencyHz) + " Hz (a lossless closed cavity at resonance?)");
         T = lu.solve(B);
+        s.reciprocalCondition = lu.rcond();
+        const double bNorm = B.norm();
+        s.solveResidual = bNorm > 0.0 ? (L.A * T - B).norm() / bNorm : 0.0;
         const Eigen::MatrixXcd A0 = L.A - L.A1;
         Eigen::FullPivLU<Eigen::MatrixXcd> lu0(A0);
         if (lu0.isInvertible()) {
@@ -1260,6 +1264,7 @@ json NetworkSolution::toJson() const
     j["singleScatteringError"] = singleScatteringError;
     j["reciprocal"] = reciprocal;
     j["complete"] = complete;
+    j["linearSolve"] = {{"relativeResidual", solveResidual}, {"reciprocalCondition", reciprocalCondition}};
     j["fidelity"] = fidelity;
     j["assumptions"] = assumptions;
     j["warnings"] = warnings;
@@ -1274,6 +1279,66 @@ json RegionAnalysis::toJson() const
             {"incoherentMeanSquare", incoherentMeanSquare}, {"interferenceGain", interferenceGain}, {"directShare", directShare},
             {"singleShare", singleShare}, {"multipleShare", multipleShare}, {"injected", injected},
             {"injectedIncoherent", injectedIncoherent}, {"powerGain", powerGain}, {"concentration", concentration}};
+}
+
+std::vector<PortDecay> portDecayTimes(const distributed::System& system, double frequencyHz, const NetworkSolution* solved)
+{
+    std::vector<PortDecay> out;
+    auto medium = networkMedium(system);
+    if (!medium || !(frequencyHz > 0.0))
+        return out;
+    const acoustics::Medium m = medium.value();
+    double viscosity = 1.81e-5;
+    if (const auto v = system.environment.properties.find("viscosity"); v != system.environment.properties.end())
+        viscosity = siOf(v->second);
+    const double k = 2.0 * kPi * frequencyHz / m.soundSpeed;
+    const double radiation = m.density * m.soundSpeed * k * k / (4.0 * kPi);  // Pa s/m^3: a free monopole
+    const double never = std::numeric_limits<double>::infinity();
+    const double w = 2.0 * kPi * frequencyHz;
+    // The shunt's loss of a material port, from the solved layer: Im(k) / w.
+    auto shuntDamping = [&](const std::string& id) {
+        if (!solved)
+            return 0.0;
+        for (const auto& p : solved->ports)
+            if (p.id == id && !p.material.empty())
+                return std::max(p.lossFactor * p.layerStiffness / w, 0.0);
+        return 0.0;
+    };
+    const std::string shuntBasis = solved ? ", the shunt's loss from the solved layer" : ", the shunt's loss left out";
+    for (const auto& node : system.nodes) {
+        for (const auto& i : node.interfaces) {
+            if (!i.port)
+                continue;
+            const std::string id = portKey(node.identity.id, i.id);
+            const std::string& model = i.port->model;
+            if (model == "acoustic.helmholtz") {
+                manipulators::HelmholtzSpec spec;
+                spec.cavityRadius = parameter(*i.port, "cavity-radius");
+                spec.cavityLength = parameter(*i.port, "cavity-length");
+                spec.neckRadius = parameter(*i.port, "neck-radius");
+                spec.neckLength = parameter(*i.port, "neck-length");
+                spec.flanged = false;
+                spec.radiationLoss = false;
+                spec.viscousLoss = true;
+                spec.density = m.density;
+                spec.soundSpeed = m.soundSpeed;
+                spec.viscosity = viscosity;
+                if (!spec.validate().ok())
+                    continue;
+                const double mass = m.density * manipulators::helmholtzEffectiveLength(spec) / spec.neckArea();
+                const double r = manipulators::helmholtzViscousResistance(spec, frequencyHz) + radiation;
+                out.push_back({id, model, r > 0.0 ? 2.0 * mass / r : never, "2 M / (R_viscous + R_radiation), M = rho l_eff / S_neck"});
+            } else if (model == "acoustic.piezo-membrane") {
+                const double mass = parameter(*i.port, "mass"), c = parameter(*i.port, "damping"), area = parameter(*i.port, "area");
+                const double r = c + shuntDamping(id) + radiation * area * area;
+                out.push_back({id, model, r > 0.0 ? 2.0 * mass / r : never, "2 m / (c + c_shunt + R_radiation S^2)" + shuntBasis});
+            } else if (model == "mechanical.lumped" || model == "mechanical.piezo-shunted") {
+                const double mass = parameter(*i.port, "mass"), c = parameter(*i.port, "damping") + shuntDamping(id);
+                out.push_back({id, model, c > 0.0 ? 2.0 * mass / c : never, "2 m / (c + c_shunt) with its own damper; coupling dampers left out" + (model == "mechanical.piezo-shunted" ? shuntBasis : std::string())});
+            }
+        }
+    }
+    return out;
 }
 
 }  // namespace resonant::coupling

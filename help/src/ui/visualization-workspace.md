@@ -5,7 +5,7 @@ category: User Interface Reference
 order: 75
 status: available
 summary: Layers of visualization techniques over the calculated results - colour maps, contours, volumes, isosurfaces, glyphs, streamlines, particles, tensor glyphs - with colour maps, transfer functions, probes, time, slices, comparison and presets, in one dock.
-keywords: [visualization, layers, colour map, transfer function, volume, isosurface, glyphs, streamlines, probe, timeline, slice, compare, preset, state]
+keywords: [visualization, layers, colour map, transfer function, volume, isosurface, glyphs, streamlines, probe, timeline, slice, compare, preset, state, choreography, spotlight, fade, wipe]
 related: [ui.visualization, ui.viewport, ui.demo-studio, sim.comparison]
 ---
 
@@ -43,7 +43,9 @@ The selected layer's **technique** and **quantity** (the dataset itself, its
 magnitude, a part, its phase, a component, the von Mises stress, a principal
 value, a level in dB). A technique that does not fit the data is not applied,
 and the reason is shown below the controls (a volume needs a three-dimensional
-grid, glyphs a vector field).
+grid, glyphs a vector field, an isosurface values read linearly between the
+samples: a peak pressure or an exposure, which is kept per cell, is shown as a
+volume instead).
 
 The colour map: the map (each one says what it is for in its tooltip), the
 scaling (linear, logarithmic, symmetric about zero), an automatic or fixed
@@ -94,7 +96,26 @@ dataset that is another run of the same simulation is shown and the panel says
 so; one that is missing, or comes from another solver, refuses the restore with
 the list. The Demo Studio uses the same states (its `layers` action).
 
+## In a demonstration
+
+A demonstration can change what this workspace shows while it runs. It can:
+
+- fade a layer in or out, or move its opacity, colour range, thresholds,
+  density or levels smoothly to new values;
+- add several layers together as one scene;
+- set one simulation time and check that every view shows that time from
+  the same run, with readings at chosen points;
+- put a spotlight on one field and dim the others, then bring them back;
+- wipe or dissolve from one saved state to another (before and after,
+  uniform and optimized, simulation and measurement), with their names.
+
+Only how the data are shown changes; a colour map or a technique switches,
+it is never blended into colours that belong to neither.
+
 ## Diagnostics
 
 The number of datasets and layers, how many are drawn, the last frame's GPU
-time, and why any layer is not drawn.
+time, why any layer is not drawn, and what a layer leaves out to stay within
+the view's budget: streamlines over a large field are seeded more sparsely
+(at most 1 000 lines) and cut at their share of 200 000 points, so the view
+stays responsive whatever the field's size, and the diagnostics say so.

@@ -1,0 +1,172 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-n-resonant-pendulum",
+ "name": "N. The Resonant Pendulum",
+ "description": "Two steel pendulums clamped on one thin steel rod whose twist couples them: the apparatus, the release, the motion with the bobs' trajectories, the two modes and the beat, the energy passing through the rod, resonance under a drive, phase-space trajectories, damping and the dissipation ledger - animated in the viewport from the calculated motion, every number computed in the run, nothing measured.",
+ "audience": "students, teachers and engineers: coupled oscillators, resonance and energy accounting",
+ "domain": "mechanical",
+ "status": "available",
+ "project": "examples/mechanics/i-resonant-pendulum.resonant",
+ "workspace": "viewport",
+ "requires": [],
+ "datasets": [],
+ "objective": "Show coupled dynamics on a system everyone has seen: two pendulums joined by a twisting rod exchange their energy, resonate at two frequencies under a drive, and lose their energy to damping - and show only the coupling the model represents.",
+ "learningObjectives": [
+  "what the two modes of a coupled pair are, and why the release of one pendulum is both at once",
+  "how a beat carries the energy from one pendulum to the other through the coupling",
+  "why a driven pair resonates at its two mode frequencies",
+  "what a phase-space trajectory shows, with and without losses",
+  "how an energy ledger accounts for supplied, stored and dissipated energy"
+ ],
+ "capabilities": [
+  "resonant-pendulum"
+ ],
+ "simulation": {
+  "model": "a nonlinear lumped network with two angle coordinates: point-mass pendulums with their full gravity torque, a linear torsion spring (the rod's twist), viscous pivot dampers and quadratic air drag in the damped and driven runs, a harmonic torque on pendulum 1 in the driven runs",
+  "analyses": [
+   "the modes of the network linearized about rest",
+   "transients by fourth-order Runge-Kutta with the energy ledger integrated on the same stages",
+   "a stepped-sine sweep of steady states",
+   "the steady states at the two resonance peaks"
+  ],
+  "projects": [
+   "examples/mechanics/i-resonant-pendulum.resonant"
+  ]
+ },
+ "geometry": [
+  "two 50 mm steel spheres on 0.5 m arms, clamped 0.3 m apart on a 1.8 mm steel rod running between two bearings 0.7 m above the base"
+ ],
+ "materials": [
+  "steel (the spheres and the rod) and air from the project's library: illustrative values"
+ ],
+ "sequence": "demos/sequences/demo-n-resonant-pendulum.json",
+ "expected": [
+  "the two modes of the pair, equal to their closed forms",
+  "the release of one pendulum passing almost all its energy to the other in about half a beat period, and back",
+  "two resonance peaks of the driven pair near the two mode frequencies, the drive's power equal to the dissipated power in the steady swing",
+  "phase-space trajectories that breathe without losses and spiral inward with them",
+  "the damped release's ledger: the energy still stored plus the energy taken by the dampers and by the air equals the energy of the release"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-n-resonant-pendulum.md",
+ "durationMinutes": 4.0,
+ "timing": {
+  "budgetSeconds": 900
+ },
+ "verification": [
+  {
+   "id": "in-phase-mode",
+   "description": "the in-phase mode against the closed form sqrt(g/L)/2 pi = 0.70485 Hz, within 1e-4 Hz",
+   "step": "prepare",
+   "pointer": "/quantities/mode.in-phase.frequency",
+   "unit": "Hz",
+   "min": 0.704748,
+   "max": 0.704948
+  },
+  {
+   "id": "anti-phase-mode",
+   "description": "the anti-phase mode above the in-phase one by the rod's stiffness: sqrt(g/L + 2 kappa/(m L^2))/2 pi with kappa from the library's steel (about 0.776 Hz)",
+   "step": "prepare",
+   "pointer": "/quantities/mode.anti-phase.frequency",
+   "unit": "Hz",
+   "min": 0.77,
+   "max": 0.78
+  },
+  {
+   "id": "transfer",
+   "description": "identical pendulums exchange their energy almost completely: at least 95 % reaches pendulum 2",
+   "step": "prepare",
+   "pointer": "/quantities/free.transfer.fraction",
+   "unit": "",
+   "min": 0.95,
+   "max": 1.0
+  },
+  {
+   "id": "transfer-time",
+   "description": "the first transfer within 10 % of half the beat period 1/(f2 - f1) (about 7.05 s)",
+   "step": "prepare",
+   "pointer": "/quantities/free.transfer.time",
+   "unit": "s",
+   "min": 6.3,
+   "max": 7.8
+  },
+  {
+   "id": "rod-in-phase",
+   "description": "in the in-phase mode the rod is never twisted (no coupling energy)",
+   "step": "prepare",
+   "pointer": "/quantities/in-phase.rod.maximum",
+   "unit": "J",
+   "max": 1e-12
+  },
+  {
+   "id": "resonance-low",
+   "description": "the lower resonance peak near the in-phase mode",
+   "step": "prepare",
+   "pointer": "/quantities/resonance.low.frequency",
+   "unit": "Hz",
+   "min": 0.69,
+   "max": 0.71
+  },
+  {
+   "id": "resonance-high",
+   "description": "the upper resonance peak near the anti-phase mode",
+   "step": "prepare",
+   "pointer": "/quantities/resonance.high.frequency",
+   "unit": "Hz",
+   "min": 0.765,
+   "max": 0.785
+  },
+  {
+   "id": "steady-balance-low",
+   "description": "in the steady swing at the lower peak the drive's mean power equals the dissipated power, within 0.1 %",
+   "step": "prepare",
+   "pointer": "/quantities/resonance.low.balance",
+   "unit": "",
+   "max": 0.001
+  },
+  {
+   "id": "steady-balance-high",
+   "description": "the same at the upper peak",
+   "step": "prepare",
+   "pointer": "/quantities/resonance.high.balance",
+   "unit": "",
+   "max": 0.001
+  },
+  {
+   "id": "ledgers",
+   "description": "every motion's energy ledger (supplied = change of stored + dissipated) closes within 1e-6 of its energy scale",
+   "step": "prepare",
+   "pointer": "/quantities/residual.largest",
+   "unit": "",
+   "max": 1e-06
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
+ "completion": [
+  "every step done",
+  "every verification criterion met",
+  "the report in the run folder with its SHA-256 in the manifest"
+ ],
+ "limitations": [
+  "an illustrative apparatus with library constants; the demonstration is simulation-based and nothing is measured",
+  "point-mass bobs on rigid massless arms; the rod's inertia neglected; the pivot dampers viscous; a constant drag coefficient; the rods' drag neglected",
+  "the drive is a prescribed torque; the modes are those of the network linearized about rest"
+ ],
+ "remaining": [],
+ "story": {
+  "problem": "Show what coupling does to two oscillators - how they move, exchange energy, resonate and lose energy - without claiming more than the model represents.",
+  "configure": "Two identical pendulums (steel spheres on light arms) clamped on one thin steel rod between two bearings; the rod's twist is the only coupling. Dampers at the pivots and a motor torque on the first pivot are switched on for the damped and driven scenes.",
+  "calculate": "The modes of the pair and their closed forms; the lossless release and each mode on its own; a damped release; a stepped-sine resonance sweep with the steady states at its peaks; the build-up of the swing at each peak - with every motion's energy ledger.",
+  "meaning": "Coupled oscillators share their energy through the coupling at the beat of their two modes, resonate at those modes, and a ledger accounts for every joule of it.",
+  "inspect": "The swing and the bobs' paths in the viewport, the angles against time, the phase portraits, the energy curves, the resonance curve and the ledger tables, and the report in the run folder.",
+  "value": "The same lumped networks and ledgers apply to any coupled resonators a user defines: the demonstration is an ordinary project.",
+  "assumptions": "Point-mass pendulums with their full gravity torque, an elastic rod, viscous dampers, quadratic drag, library constants; simulation-based, nothing measured."
+ }
+}

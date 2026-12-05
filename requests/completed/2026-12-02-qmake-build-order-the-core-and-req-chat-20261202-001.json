@@ -1,0 +1,113 @@
+{
+  "request_id": "REQ-CHAT-20261202-001",
+  "source": "chat",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "created": "2026-12-02T12:11:55-05:00",
+  "created_utc": "2026-12-02T17:11:55+00:00",
+  "id_date": "2026-12-02",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "qmake build order: the core and app test binaries can link against a stale automation library. In project.pro the automation block adds automation_api to app.depends, main.depends, core_tests.depends and app_tests.depends with +=, but lines 45-48 later reassign those four with plain =, which discards the automation_api dependency. A parallel build (t2 --build after a merge that changes src/automation_api) can then link resonant_core_tests before libresonant_automation_api.a is rewritten. Observed 2026-12-02 in t2 run 20261202T115346-3791916 (p28-viz): AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods failed only because the test binary was linked 3 s before the library was rewritten; a program linked against the finished libraries finds dispatcher == contract (222 methods). Reported earlier by Rowan as a build-order race. Expected: every target that links the automation library depends on it in the qmake build (use += in lines 45-48 or move the automation block after them), with a structural test that would catch the reassignment; CMake already orders these targets.",
+  "file": "requests/inbox/2026-12-02-qmake-build-order-the-core-and-req-chat-20261202-001.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "0cd81ff05aa978c36366a0bebb3e9f5903ccea8825a51b8f41de2dcd08d8d599",
+  "classification": {
+    "proposed_type": "BUG",
+    "proposed_source": "override",
+    "normalized_type": "BUG",
+    "heuristic_type": "BUG",
+    "final_type": "BUG",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as bug: failed, stale",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "stale",
+        "strength": "strong",
+        "note": "",
+        "sentence": "qmake build order: the core and app test binaries can link against a stale automation library."
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "failed",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Observed 2026-12-02 in t2 run 20261202T115346-3791916 (p28-viz): AutomationApi.TheDispatcherImplementsExactlyTheContractsMethods failed only because the test binary was linked 3 s before the library w"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 2,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 3,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000194"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T01:10:04.264697+00:00",
+    "by": "agent-dev-20261203192635-3bb552",
+    "gates": [
+      {
+        "work": "WORK-000194",
+        "at": "2026-12-04T01:10:00.144306+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "3fee4041af00d0f764c8ff75da20efa087e0316e527e1208e287f373b2c26f60",
+        "test_runs": [
+          "20261203T195547-1483056"
+        ]
+      }
+    ]
+  }
+}

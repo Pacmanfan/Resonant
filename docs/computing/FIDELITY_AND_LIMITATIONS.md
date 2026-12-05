@@ -1,6 +1,6 @@
 # Physical computing: fidelity and limitations
 
-**Status:** current (REQ-CHAT-20261128-152, ADR-000259). What each model of physical computing is,
+**Status:** current (REQ-CHAT-20261128-152, ADR-000259; REQ-CHAT-20261128-168, ADR-000302: one label; REQ-CHAT-20261128-166, ADR-000314: adaptive runs are hybrid). What each model of physical computing is,
 what it leaves out, and how its results are labelled. The catalog (`DescribePhysicalComputing`)
 marks every kind `implemented` or `specified`; a specified kind is refused when run, never
 approximated, and is not reported as done.
@@ -13,6 +13,27 @@ states what it omits), digital (a reference implementation) or hybrid (states it
 data label: synthetic, simulated, imported experimental, live experimental, calibrated model,
 independently validated, reference. No physical computation in this application has been measured
 on hardware; RAPN-1 is a design.
+
+## One label (REQ-CHAT-20261128-168, RES-PHC-071)
+
+`coupling::fidelityLabel(record)` writes the same label for a computation record in every report,
+request result, view and the Studio: the class, the data label and, where a model computed it, the
+model's fidelity - "reduced-order computation; simulated data; model fidelity ReducedOrder". Other
+modules keep their own fidelity words for their own work; where their results enter physical
+computing they read as follows (`NUMERICAL_INTEGRITY.md` checks the models themselves):
+
+| Module's word | Computing class | Data label |
+|---|---|---|
+| `metastructure::Fidelity` ReducedOrder, AnalyticalUnitCell | reduced-order | simulated |
+| `metastructure::Fidelity` Modal | reduced-order (a few modes superposed) or simulated (a solver's eigenproblem), as the result's record states | simulated |
+| `metastructure::Fidelity` FrequencyDomainSpatial, TransientSpatial, FullyCoupledMultiphysics | simulated | simulated |
+| `optimization::Fidelity` Analytical, Reduced | reduced-order | simulated |
+| `optimization::Fidelity` HighFidelity | simulated | simulated |
+| `optimization::Fidelity` Experimental | physical (names its measurements) | imported or live experimental |
+| `distributed::Fidelity` Analytical, ReducedOrder, Lumped | reduced-order | simulated |
+| `distributed::Fidelity` FullWave | simulated | simulated |
+| `distributed::Fidelity` Measured | physical (names its measurements) | imported or live experimental |
+| `distributed::Fidelity` Descriptive | none: nothing is computed, and nothing is reported as computed | - |
 
 ## The models
 
@@ -33,7 +54,54 @@ The lumped network and the full-wave model of the same geometry are compared at 
 against the lumped network of the grid's own neck sections and cavity volumes (which separates
 the staircase from the lumped physics); two cell sizes give the grid uncertainty.
 
+## Operations by kind of computation (Prompt 37, section 23; REQ-CHAT-20261128-172)
+
+| Operation | Physically modelled | Experimentally validated | Reduced-order | Digitally computed | Hybrid |
+|---|---|---|---|---|---|
+| weighted combination, cancellation, interference | yes: lumped networks, free field, FDTD check | no | lumped networks (free field: frequency-domain spatial) | the reference sum w_i v_i | - |
+| frequency-selective filter, band separation | yes: lumped mechanical and Helmholtz networks, programmed networks | no | yes | the second-order band-pass reference | - |
+| linear transform, phase shift, delay | yes | no | yes | the matrix applied numerically; the stated phase or delay | - |
+| convolution | yes: the network's impulse response | no | yes | the digital convolution with the network's kernel | - |
+| correlation | no physical correlator | no | - | - | yes: digital correlation of physical outputs |
+| feature extraction | yes: the response's peaks and decays | no | yes | the model's eigenvalues as reference | - |
+| threshold, hysteretic memory | yes: polynomial-spring networks | no | yes | the digital threshold and memory | - |
+| material-state encoding | yes: the material stage | no | yes (material points) | the decoder inverts the stated law | - |
+| programmed operations (any of the above on a programmed device) | yes: through the material state | no | yes (material points, quasi-static strips) | as the operation | - |
+| adaptive reconfiguration (a controller selecting material states as the drive changes) | the network: yes, through the material states | no | the network | the sensing, tracking and selection | yes: labelled hybrid, its split stated |
+
+No operation is experimentally validated: no measurement of a built network exists. Synthetic
+acquisitions exercise the laboratory's methods and say so.
+
+## The status of Prompt 37's completion criteria
+
+| Criterion (section 25) | Status |
+|---|---|
+| a reusable physical computing architecture | met (Prompt 36 and the material layer) |
+| encoding and decoding explicit and testable | met (including material-state encoding) |
+| physical operations reuse existing simulation | met |
+| resonator networks designed and evaluated as processing systems | met (lumped networks, the piston path) |
+| field-programmable states alter supported behaviour | met (shunted strips: `examples/computing/programmable-*.resonant`, Demo T) |
+| at least three operations demonstrated in PAPN-1 | not met: PAPN-1 is REQ-CHAT-20261128-171 and does not exist |
+| at least one material-state-dependent operation | met (Demo T's filter) |
+| two physical configurations compared | met |
+| digital references available, quantitatively compared | met |
+| measurement noise and uncertainty represented | met (readouts, benchmarks, round trips) |
+| energy and performance inside explicit boundaries | met (benchmarks) |
+| Physical Computing Studio functional | met (REQ-CHAT-20261128-170) |
+| Experimental Laboratory integration | met for programmed networks (synthetic and imported data; no hardware) |
+| automation and MCP documented and tested | the API and Python: met; MCP: every request kind through `run_physical_computing`, the Studio's three methods not yet MCP tools |
+| Demo T runs unattended with its manifest | met, on a two-cavity network, not on PAPN-1 |
+| field-programmable computation and adaptation | met (REQ-CHAT-20261128-166): what the materials can change computed with ranges, the chain to the network response, operations profiled with calculated outcomes and a feasibility verdict, reproducible switching, adaptive runs labelled hybrid (`FIELD_PROGRAMMABLE_NETWORKS.md`, `ADAPTIVE_COMPUTING.md`); anisotropy and orientation changes are not supported by the implemented mechanisms |
+| nonlinear programmable processing | not met: REQ-CHAT-20261128-169 |
+
+The milestone is therefore not complete; nothing above marks an unsupported operation complete.
+
 ## What is not claimed
+
+- A computed transfer function or output is labelled computed and never presented as a measured
+  one; a linear model is not the validation of a nonlinear operation; a reduced-order model lists
+  what it omits; a material configuration the materials cannot produce is refused, not shown as
+  realizable (`NUMERICAL_INTEGRITY.md`, the claims of a configuration's integrity).
 
 - No result is a measurement of a built physical computer. Imported data are the file's
   statement; synthetic data verify methods.

@@ -14,6 +14,8 @@ A simulation is a prediction, and a measurement is an observation. The
 side. Open a project in `examples/laboratory` and save it first: imported data is
 kept next to the project file.
 
+![The Laboratory panel after a calibration of a heated sheet's conductivity on a synthetic heating run: the estimate, its interval and its identifiability](../images/screenshots/laboratory-calibration.png)
+
 ## A study
 
 A **study** is a short record of the experiment. It names:
@@ -25,10 +27,16 @@ A **study** is a short record of the experiment. It names:
   material batch);
 - its datasets, each with a role: calibration, validation and so on.
 
-**Import study files** reads the study's files. Every problem is listed with its
-row and column, for example:
+**Import study files** reads the study's files. The Data tab shows the latest
+import report: the file and its SHA-256, the rows and columns read, the
+provenance, the metadata, the conversion of each column to SI units and the
+number of issues. A dataset with stated uncertainties is plotted with grey
+lines twice its standard uncertainty either side. Every problem is listed with
+its row and column, for example:
 
 - a missing unit;
+- a declared quantity that is not a quantity (write `s-parameter` or
+  `ScatteringParameter`, for example, in any letter case);
 - a malformed row;
 - a NaN value;
 - a time that goes backwards.
@@ -78,6 +86,17 @@ synthetic data are listed first.
 **Explain the latest record** lists what the records establish, possible causes
 (clearly marked as hypotheses), what is missing and what to measure next. It
 changes nothing.
+
+**Check the original record** checks, without changing anything, that the
+study's original record is intact:
+- each kept original file still holds the bytes its import report names, and is
+  read-only;
+- each stored dataset equals a fresh reading of those bytes;
+- each calibration's starting values are still the project's;
+- each applied calibration made a new revision that names it.
+
+Demonstration L walks this whole workflow step by step: see
+[Demonstration L: From Experiment to Model](../ui/experiment-to-model-demo.md).
 
 ## Limits
 

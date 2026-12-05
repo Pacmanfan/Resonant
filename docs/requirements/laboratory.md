@@ -1,9 +1,9 @@
 # Experimental Energy–Matter Laboratory and Physics-Based Validation
 
-**Owner of:** `RES-LAB-001..020`
-**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation"); REQ-CHAT-20261128-009 (Prompt 27, Part VII: RES-LAB-019, -020)
+**Owner of:** `RES-LAB-001..021`
+**Source:** REQ-CHAT-20261126-023 (Prompt 26, "Experimental Energy–Matter Laboratory and Physics-Based Validation"); REQ-CHAT-20261128-009 (Prompt 27, Part VII: RES-LAB-019, -020); REQ-CHAT-20261128-051 (Prompt 29, step 19, Demonstration L: RES-LAB-021); REQ-CHAT-20261204-003 (declared quantities recognised by name, an unknown one refused: RES-LAB-003)
 **Refines:** `experiments.md` RES-EXP-001..027 (the experiment framework it builds on), `accounting.md` RES-ACC-010, `resonance.md` RES-RSN-001, `material_state.md` RES-DMS-005, `metamaterials.md`, `multiscale.md` RES-MSC-003, `optimization.md`
-**Decisions:** ADR-000227 (builds on ADR-000213, ADR-000226); ADR-000238 (measurement domains, sweeps, energy by domain)
+**Decisions:** ADR-000227 (builds on ADR-000213, ADR-000226); ADR-000238 (measurement domains, sweeps, energy by domain); ADR-000299 (Demonstration L)
 **Documents:** `docs/experiments/LABORATORY_AUDIT.md`, `docs/experiments/LABORATORY_ARCHITECTURE.md`, `docs/experiments/DATA_IMPORT.md`, `docs/experiments/MODEL_CALIBRATION.md`, `docs/experiments/LABORATORY_VALIDATION.md`, `docs/experiments/MEASUREMENT_DOMAINS.md`
 **Status:** normative; implementation status in `IMPLEMENTATION_STATUS.md`.
 
@@ -39,8 +39,15 @@ missing values, NaN and infinities, non-monotonic or duplicate timestamps,
 inconsistent sampling, missing channels, missing frames or instrument
 metadata - with its row and column; nothing is discarded silently and an
 import with errors creates no dataset unless partial acceptance is asked
-for, which records what was left out.
-*Verification:* `LaboratoryImport.*`.
+for, which records what was left out. A quantity the file declares (the
+`quantity` and `axis quantity` metadata, a JSON scalar's `quantity`) is
+recognised for every quantity by its canonical name (`s-parameter`) or its
+identifier (`ScatteringParameter`), in any letter case, or as `<quantity> per
+<quantity>`; it wins when the column's unit fits it. An unknown declared
+quantity is an error that names it and lists the known ones, never a silent
+fallback to the unit's quantity; a declared quantity the unit does not fit is a
+warning that says what was taken instead.
+*Verification:* `LaboratoryImport.*`, `LaboratoryExamples.TheDielectricReflectionIsComparedWithTheLayeredModel` (example d's S11 data against the layered model).
 
 ### RES-LAB-004 — Raw data and provenance
 
@@ -236,3 +243,49 @@ result carries a cross-domain report:
 The report is returned as data and as Markdown.
 *Verification:* `LaboratoryDomains.TheCrossDomainReportGroupsTermsByDomain`, `LaboratoryExamples.ThermoelectricBenchAcrossDomains`,
 `python/tests/test_laboratory_api.py`.
+
+### RES-LAB-021 — Demonstration L: From Experiment to Model
+
+Demo Studio's demonstration `demo-l-experiment-to-model` walks the laboratory
+workflow on the example `examples/laboratory/c-thermal-slab.resonant`, with
+the laboratory's own operations through the Laboratory panel, in ten steps:
+
+1. **Import a measurement file.** One file of the study, for one role, by the
+   panel; the file and its SHA-256 are recorded in the run manifest.
+2. **Its import report.** The file, format, kind, rows, columns, provenance,
+   metadata, unit conversions, digest and every issue with its row and column.
+3. **The measured data.** The dataset plotted with its stated standard
+   uncertainty (a band of twice it) and its metadata.
+4. **A physical model.** The measurement against the study's model with its
+   nominal parameters: overlay, residual and verdict.
+5. **Calibration.** The physical parameters the model supports, estimated as a
+   job; the estimate kept as a calibration record.
+6. **Identifiability.** For each estimate its relative standard error,
+   interval and class, the singular values, condition number and correlations;
+   and a calibration that frees parameters the data cannot separate, which
+   names the combination the data determine and is not kept.
+7. **Independent validation.** A second file imported in the role validation
+   and the kept calibration validated on it (never on its own data).
+8. **Residuals.** The independent data against the calibrated model, with the
+   residual and its band of twice the measurement's standard uncertainty.
+9. **A new material revision.** The kept calibration applied: a new material
+   with fitted properties naming the calibration, beside the original.
+10. **The original record.** Checked, never changed: the kept original files
+    still hold the bytes their import reports name and are read-only, the
+    stored datasets equal a fresh reading of those bytes, the original material
+    keeps its values, and the study's report lists every record and the
+    revision. The report goes into the run folder with its SHA-256.
+
+Rules:
+- Every dataset of the example is synthetic (generated with stated parameters
+  and noise); every caption of a step that uses it says so and that it is not
+  a measurement; the narration states no number.
+- A step fails when its operation fails: an import that is not accepted, a
+  comparison or calibration that does not run, a validation of no independent
+  data, an application refused, or a check of the original record that fails.
+- The demonstration's operations are `run` steps with `what: laboratory.*`;
+  `show` with `panel: laboratory` chooses the tab and dataset (calculating
+  nothing).
+*Verification:* `ExperimentToModelDemo.*`, `LaboratoryIntegration.TheOriginalRecordIsCheckedWithoutChangingIt`,
+`LaboratoryPanelTest.*`, `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
+`DemoNarration.EveryBundledDemonstrationIsNarratedHonestly`; `docs/demos/EXPERIMENT_TO_MODEL_DEMO.md`.

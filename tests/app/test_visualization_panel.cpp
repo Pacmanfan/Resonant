@@ -16,6 +16,7 @@
 #include <QListWidget>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSignalSpy>
 #include <QSlider>
 #include <QTableWidget>
 #include <QTemporaryDir>
@@ -202,4 +203,53 @@ TEST_F(VisualizationPanelTest, ADemonstrationsLayersAppearInTheDock)
     auto* list = child<QListWidget>(window_->visualizationPanel(), "visualizationLayers");
     ASSERT_EQ(list->count(), 1);
     EXPECT_EQ(list->item(0)->data(Qt::UserRole).toString(), QStringLiteral("shown"));
+}
+
+// REQ-CHAT-20261203-003: a streamline layer over a whole field keeps within the view's line and point
+// budgets, and what it leaves out is reported - in the dock's diagnostics once the layer is built for a
+// frame, and in the Demo Studio's screenshot result.
+TEST_F(VisualizationPanelTest, AStreamlineLayerThatLeavesLinesOutSaysSoInTheDiagnosticsAndTheScreenshot)
+{
+    QDockWidget* dock = window_->findChild<QDockWidget*>(QStringLiteral("visualizationDock"));
+    ASSERT_NE(dock, nullptr);
+    dock->show();
+    VisualizationPanel& panel = window_->visualizationPanel();
+    VisualizationWorkspace& w = window_->visualization();
+    // A circulating flow on 401 x 401 samples: every 4th sample would seed 101 x 101 closed lines.
+    vis::StructuredGrid g;
+    g.origin = Vec3(-1, -1, 0);
+    g.axisU = Vec3(2, 0, 0);
+    g.axisV = Vec3(0, 2, 0);
+    g.nu = g.nv = 401;
+    auto flow = std::make_shared<vis::FieldDataset>();
+    flow->name = "intensity";
+    flow->metadata = metadata("intensity", "W/m^2");
+    flow->geometry = std::make_shared<const vis::Geometry>(vis::Geometry::ofGrid(g));
+    flow->layout = vis::ComponentLayout::vector();
+    std::vector<double> x, y, z;
+    for (std::size_t i = 0; i < flow->geometry->pointCount(); ++i) {
+        const Vec3 p = flow->geometry->position(i);
+        x.push_back(-p.y());
+        y.push_back(p.x());
+        z.push_back(0.0);
+    }
+    flow->frames.push_back({0.0, {vis::ValueView::own(x), vis::ValueView::own(y), vis::ValueView::own(z)}});
+    w.registerField("intensity", flow);
+    QSignalSpy built(&w, &VisualizationWorkspace::layersBuilt);
+    nlohmann::json out;
+    ASSERT_TRUE(w.demoAction({{"op", "add"}, {"layer", {{"id", "flow"}, {"technique", "streamlines"}, {"dataset", "intensity"}}}}, out, *window_));
+    // The screenshot draws the frame now: the layer is built within the budget and the result says what it left out.
+    nlohmann::json shot;
+    ASSERT_TRUE(w.demoAction({{"op", "screenshot"}}, shot, *window_));
+    ASSERT_TRUE(shot.contains("notices")) << shot.dump();
+    const auto notices = shot["notices"].value("flow", std::vector<std::string>{});
+    ASSERT_EQ(notices.size(), 2u) << shot.dump();
+    EXPECT_NE(notices[0].find("line budget"), std::string::npos) << notices[0];
+    EXPECT_NE(notices[1].find("point budget"), std::string::npos) << notices[1];
+    EXPECT_EQ(w.drawnLayers(), std::vector<std::string>{"flow"});
+    // The dock's diagnostics say it once the frame is done (the workspace's layersBuilt, queued after it).
+    ASSERT_TRUE(built.count() > 0 || built.wait(30000));
+    const QString diagnostics = child<QLabel>(panel, "visualizationDiagnostics")->text();
+    EXPECT_TRUE(diagnostics.contains(QStringLiteral("flow within the budget: streamlines: seeds every"))) << diagnostics.toStdString();
+    EXPECT_TRUE(diagnostics.contains(QStringLiteral("point budget"))) << diagnostics.toStdString();
 }

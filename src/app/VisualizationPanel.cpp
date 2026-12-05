@@ -289,8 +289,14 @@ void VisualizationPanel::setWorkspace(VisualizationWorkspace* workspace)
     if (workspace_)
         disconnect(workspace_, nullptr, this, nullptr);
     workspace_ = workspace;
-    if (workspace_)
+    if (workspace_) {
         connect(workspace_, &VisualizationWorkspace::changed, this, [this] { refresh(); });
+        // Built for a frame: why a layer is not drawn and what it leaves out are now known.
+        connect(workspace_, &VisualizationWorkspace::layersBuilt, this, [this] {
+            if (!updating_)
+                updateDiagnostics();
+        });
+    }
     refresh();
 }
 
@@ -715,5 +721,9 @@ void VisualizationPanel::updateDiagnostics()
         lines << tr("last frame %1 ms on the GPU (%2 frames drawn)").arg(v->lastFrameMilliseconds(), 0, 'f', 2).arg(v->frameCount());
     for (const auto& [id, problem] : workspace_->problems())
         lines << tr("%1 not drawn: %2").arg(QString::fromStdString(id), QString::fromStdString(problem));
+    // What a drawn layer leaves out to keep within the budget (REQ-CHAT-20261203-003).
+    for (const auto& [id, notices] : workspace_->notices())
+        for (const std::string& notice : notices)
+            lines << tr("%1 within the budget: %2").arg(QString::fromStdString(id), QString::fromStdString(notice));
     diagnostics_->setText(lines.join(QStringLiteral("\n")));
 }

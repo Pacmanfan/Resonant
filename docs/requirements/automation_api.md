@@ -183,7 +183,19 @@ The C++ code and a descriptor set (with comments) are generated from
 `proto/` by protoc in both builds (qmake `protobuf.pri`, CMake
 `RESONANT_WITH_AUTOMATION_API`); nothing generated is committed. Without
 protoc and libprotobuf the application builds and runs without the API.
-*Verification:* the build (qmake and CMake suites).
+
+Every target that links the adapter library or compiles against its
+generated headers (the application library and executable, the headless
+host, the Python module, both test programs) is built after the adapter in
+both builds, so a parallel build never links a program against an adapter
+library that is still being written (amended by REQ-CHAT-20261202-001). In
+qmake each such sub-project names `automation_api` in its `depends`
+(`project.pro`: the base lists are set before the optional blocks extend
+them with `+=`); CMake orders them through `target_link_libraries`.
+*Verification:* the build (qmake and CMake suites); suite `layering`
+(`tools/check_layering.py`: every qmake sub-project depends, directly or
+through another, on each sub-project whose library or generated headers it
+uses).
 
 ### RES-API-PB-003 — One adapter, exactly the contract
 

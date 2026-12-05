@@ -1,0 +1,110 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 2,
+ "profileVersion": "1",
+ "id": "demo-l-experiment-to-model",
+ "name": "L. From Experiment to Model",
+ "description": "The experimental laboratory's workflow in ten steps on a heated polymer sheet: a measurement file imported with its report, the data with their uncertainty, a comparison with the coupled thermal model, a calibration of the material's conductivity, its identifiability, validation on an independent run, the residuals, the calibration applied as a new material revision, and the original record checked. The data files are synthetic examples, and every step says so.",
+ "audience": "test engineers, material scientists and modellers: how a measurement becomes a calibrated, validated model",
+ "domain": "experimental",
+ "status": "available",
+ "project": "examples/laboratory/c-thermal-slab.resonant",
+ "workspace": "laboratory",
+ "requires": [],
+ "datasets": [
+  {
+   "file": "examples/laboratory/data/c-thermal-run1.csv",
+   "origin": "synthetic"
+  },
+  {
+   "file": "examples/laboratory/data/c-thermal-run2.csv",
+   "origin": "synthetic"
+  }
+ ],
+ "objective": "Show how the experimental laboratory turns a measurement into a calibrated and validated model without losing the original record: import, report, view, compare, calibrate, judge identifiability, validate on independent data, read the residuals, apply as a new revision and check the original.",
+ "learningObjectives": [
+  "what an import report records and why nothing is dropped silently",
+  "how a measurement is compared with a physical model within both uncertainties",
+  "why a calibration estimates physical parameters only, and what identifiability says about them",
+  "why validation needs data the calibration never saw",
+  "how a calibration becomes a new revision while the original data and material stay as they were"
+ ],
+ "simulation": {
+  "model": "thermal.evolution-probe: the coupled engine's time-stepped conduction through the sheet (finite volumes, forty cells) with convection on both faces, the temperature at the mid-plane",
+  "calibration": "weighted nonlinear least squares (Levenberg-Marquardt) of the material's thermal properties, with identifiability from the scaled sensitivities",
+  "validation": "the kept calibration on a second run, never on its own data",
+  "projects": [
+   "examples/laboratory/c-thermal-slab.resonant"
+  ]
+ },
+ "geometry": [
+  "a polymer sheet 40 mm thick with internal heating, cooled by forced convection on both faces"
+ ],
+ "materials": [
+  "the polymer sheet (example): a handbook conductivity, illustrative density and specific heat; the data were generated with a different conductivity"
+ ],
+ "sequence": "demos/sequences/demo-l-experiment-to-model.json",
+ "expected": [
+  "the import report of each file, with its SHA-256, its rows, columns, provenance and unit conversions",
+  "the temperature history with twice its stated uncertainty either side",
+  "the nominal model inconsistent with the calibration run",
+  "the conductivity estimated and identified; with density and specific heat freed too, those two not identifiable",
+  "the kept calibration validated within uncertainty on the independent run, its residuals all but a few inside the band",
+  "a new material revision with the fitted conductivity beside the unchanged original",
+  "the original record preserved, and the study's report in the run folder"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-l-experiment-to-model.md",
+ "durationMinutes": 5,
+ "timing": {
+  "budgetSeconds": 600
+ },
+ "verification": [
+  {
+   "id": "conductivity-recovered",
+   "description": "the conductivity estimated from the synthetic calibration run against the 0.50 W/(m K) its generator used, within 3 %",
+   "step": "calibrate",
+   "pointer": "/parameters/0/estimate",
+   "unit": "W/(m K)",
+   "min": 0.485,
+   "max": 0.515
+  },
+  {
+   "id": "conductivity-precise",
+   "description": "the conductivity's relative standard error below 5 % (identified)",
+   "step": "calibrate",
+   "pointer": "/parameters/0/relativeError",
+   "unit": "1",
+   "min": 0.0,
+   "max": 0.05
+  }
+ ],
+ "export": {
+  "recordingProfile": "standard",
+  "package": false
+ },
+ "completion": [
+  "every step done",
+  "the nominal model inconsistent, the calibrated model consistent with the independent run",
+  "the validation within uncertainty",
+  "the original record preserved",
+  "the study's report in the run folder with its SHA-256 in the manifest"
+ ],
+ "limitations": [
+  "the data files are synthetic: generated with the same thermal model and stated noise, so they verify the method, not the material",
+  "no physical measurement is in the repository; a measured file takes the same steps",
+  "the new material revision is not assigned to the scene's sheet: that is a separate, explicit change"
+ ],
+ "remaining": [],
+ "story": {
+  "problem": "A model is only as good as its parameters: how does a measurement correct them without losing what was measured?",
+  "configure": "A heated polymer sheet, its laboratory study (objective, hypothesis, models) and two synthetic heating runs: one for calibration, one for validation.",
+  "calculate": "The import reports, the coupled engine's temperature history, the comparisons with their residuals, the calibration and its identifiability, the validation, the new material revision and the check of the original record.",
+  "meaning": "The handbook conductivity does not explain the run; the calibrated one does, also on data it never saw; the record shows how each value came about.",
+  "inspect": "The Laboratory panel's tabs: the study, the data with the import report, the comparison, the calibration with its identifiability, and the report.",
+  "value": "Measured data, models and their revisions stay in one project, traceable from the original bytes to the calibrated material.",
+  "assumptions": "The data files are SYNTHETIC examples generated with the coupled thermal model and noise, not measurements; one-dimensional conduction with convective faces; the material's properties are the only calibrated parameters."
+ }
+}

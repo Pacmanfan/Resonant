@@ -1,0 +1,81 @@
+{
+ "datasets": [],
+ "demonstration": "demo-f-inverse-design",
+ "exports": [],
+ "format": "resonant.demo-results",
+ "name": "F. Inverse design",
+ "provenance": "computed by Resonant in the run named above; every number below is what that run recorded, not a measurement",
+ "run": {
+  "applicationVersion": "0.1.0",
+  "finishedUtc": "2026-12-04T12:45:29Z",
+  "mode": "unattended",
+  "profile": "demo-f-inverse-design",
+  "profileVersion": "2",
+  "project": "examples/optimization/a-acoustic-focal-array.resonant",
+  "projectSha256": "cb05f442f7f450f93b269fbc08d5da5cf1fc12897159673f8ba641997a874fc2",
+  "sequence": "demo-f-inverse-design",
+  "sequenceVersion": "3",
+  "startedUtc": "2026-12-04T12:45:10Z",
+  "status": "completed"
+ },
+ "screenshots": [],
+ "steps": [
+  {
+   "action": "run",
+   "id": "run",
+   "numbers": {
+    "bestObjective": [
+     96.45239249756743
+    ],
+    "candidates": 433
+   },
+   "outcome": "done",
+   "provenance": "computed",
+   "text": "OPT-20261204T124511-406c: 433 candidates, projected gradient below the tolerance",
+   "what": ""
+  },
+  {
+   "action": "run",
+   "id": "field",
+   "numbers": {
+    "farPeakPa": 295.62518310546875,
+    "farPeakPointM": [
+     0.010500000000000002,
+     0.0,
+     0.009999999999999995
+    ],
+    "frequencyHz": 40000.0,
+    "gridSpacingM": 0.0025,
+    "maxPointM": [
+     0.013999999999999999,
+     0.0,
+     -3.469446951953614e-18
+    ],
+    "maxPressurePa": 1026.8868408203125,
+    "nearFieldM": 0.008580799441922646
+   },
+   "outcome": "done",
+   "provenance": "idealized",
+   "what": ""
+  }
+ ],
+ "verification": [
+  {
+   "description": "the best focal pressure against the analytical optimum, every element at full amplitude and in phase at the focus: the coherent sum of A_i / r_i = 96.45 Pa, within 1 %",
+   "id": "best-focus",
+   "message": "96.4524 Pa within [95.49, 97.42] Pa",
+   "passed": true,
+   "unit": "Pa",
+   "value": 96.45239249756743
+  },
+  {
+   "description": "the promoted design's pressure at the focus against the coherent sum of the elements' pressures, every element's 1 Pa at 1 m arriving in phase: the sum of A_i / r_i = 96.5 Pa (from the array's geometry), within 1 %",
+   "id": "promoted-focus",
+   "message": "96.4524 Pa within [95.49, 97.42] Pa",
+   "passed": true,
+   "unit": "Pa",
+   "value": 96.45239249756743
+  }
+ ],
+ "version": 1
+}

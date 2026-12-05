@@ -65,7 +65,7 @@
    "screenshots": [
     "mechanical-modal-analysis.png"
    ],
-   "steps": 13
+   "steps": 14
   },
   {
    "id": "demo-e-rf-antennas",
@@ -117,6 +117,47 @@
     "experiment-workspace.png"
    ],
    "steps": 7
+  },
+  {
+   "id": "demo-l-experiment-to-model",
+   "name": "L. From Experiment to Model",
+   "status": "available",
+   "project": "examples/laboratory/c-thermal-slab.resonant",
+   "requires": [],
+   "data": [
+    "examples/laboratory/data/c-thermal-run1.csv (SYNTHETIC)",
+    "examples/laboratory/data/c-thermal-run2.csv (SYNTHETIC)"
+   ],
+   "expected": [
+    "the import report of each file, with its SHA-256, its rows, columns, provenance and unit conversions",
+    "the temperature history with twice its stated uncertainty either side",
+    "the nominal model inconsistent with the calibration run",
+    "the conductivity estimated and identified; with density and specific heat freed too, those two not identifiable",
+    "the kept calibration validated within uncertainty on the independent run, its residuals all but a few inside the band",
+    "a new material revision with the fitted conductivity beside the unchanged original",
+    "the original record preserved, and the study's report in the run folder"
+   ],
+   "screenshots": [],
+   "steps": 29
+  },
+  {
+   "id": "demo-m-energy-ledger",
+   "name": "M. The Energy Ledger",
+   "status": "available",
+   "project": "examples/accounting/e-microwave-absorption.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the heating's ledger over five minutes with the incident wave its only input",
+    "the electromagnetic energy density in space, much lower behind the food",
+    "the stored heat growing over the heating",
+    "the Poynting vector as arrows and tracers at the energy velocity, slower inside the food, the speed of light behind it",
+    "the converted power density in the food",
+    "the temperature and the heat flux towards both faces",
+    "the flow diagram, input against output plus storage, every check verified and every junction within its tolerance"
+   ],
+   "screenshots": [],
+   "steps": 26
   },
   {
    "id": "demo-h-python-automation",
@@ -208,6 +249,23 @@
    "steps": 34
   },
   {
+   "id": "demo-t-programmable-physical-computer",
+   "name": "T. The Programmable Physical Computer",
+   "status": "available",
+   "project": "examples/computing/programmable-cavities.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the material state, constitutive response and suspension stiffness of each strip, open and short-circuited",
+    "the narrow band the piston passes into the closed cavity, and the realized filter against the requested band-pass",
+    "test tones read from the closed cavity's pressure against the phasor prediction and the digital band-pass",
+    "the band moving down when the strips are short-circuited, and its error against the requested band",
+    "the comparison of three material states and the benchmark with tolerances, energy and integrity written to the run folder"
+   ],
+   "screenshots": [],
+   "steps": 34
+  },
+  {
    "id": "demo-q-matter-that-reconfigures",
    "name": "Q. Matter That Reconfigures",
    "status": "available",
@@ -242,6 +300,80 @@
    ],
    "screenshots": [],
    "steps": 33
+  },
+  {
+   "id": "demo-j-energy-focusing-metamaterial",
+   "name": "J. The Energy-Focusing Metamaterial",
+   "status": "available",
+   "project": "examples/metamaterials/f-energy-focusing-lens.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the rods of the graded lens, seen along their length, thickest on the axis",
+    "the axis cell's band structure: the operating frequency below the first gap along the propagation direction",
+    "the design index across the lens and the solver's material map",
+    "a burst crossing the slab in three dimensions, its wavefronts curving and converging into a focal line behind it",
+    "the steady field in the plane: wavefronts, the interference in front of the slab, energy-flow streamlines converging, fluid tracers",
+    "the uniform slab's energy density against the graded lens's, and both three-dimensional runs side by side",
+    "the three-dimensional wavefronts as surfaces of equal pressure; the exposure of both three-dimensional runs side by side; the gain over the empty run in the plane",
+    "the power around the lens balanced, a small part sent back and power drawn in from the sides",
+    "the gain against frequency, largest inside the swept band",
+    "the comparison and the three-dimensional report in the run folder"
+   ],
+   "screenshots": [],
+   "steps": 79
+  },
+  {
+   "id": "demo-n-resonant-pendulum",
+   "name": "N. The Resonant Pendulum",
+   "status": "available",
+   "project": "examples/mechanics/i-resonant-pendulum.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the two modes of the pair, equal to their closed forms",
+    "the release of one pendulum passing almost all its energy to the other in about half a beat period, and back",
+    "two resonance peaks of the driven pair near the two mode frequencies, the drive's power equal to the dissipated power in the steady swing",
+    "phase-space trajectories that breathe without losses and spiral inward with them",
+    "the damped release's ledger: the energy still stored plus the energy taken by the dampers and by the air equals the energy of the release"
+   ],
+   "screenshots": [],
+   "steps": 22
+  },
+  {
+   "id": "demo-s-material-that-changes-its-mind",
+   "name": "S. A Material That Changes Its Mind",
+   "status": "available",
+   "project": "examples/fpcm/epewl-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the plate's flexural wave through short-circuited patches (a fixed-property material)",
+    "the shunt mechanism, its relation and its kind of change; one addressable cell's electrodes, solved potential and field",
+    "the lens configuration as a commanded state, its cell-by-cell capacitance and shunted modulus maps",
+    "the programmed plate's wave field, energy density and scattered field against the baseline",
+    "EPEWL-1's baseline, two electrical configurations, their foci, the focal shift and the control energy, written to the run folder",
+    "the second configuration's state and energy distribution; the driven cell's energy and envelope classes; the validation status"
+   ],
+   "screenshots": [],
+   "steps": 28
+  },
+  {
+   "id": "demo-u-cooperative-physical-network",
+   "name": "U. A Cooperative Physical Network",
+   "status": "available",
+   "project": "examples/distributed/can-1.resonant",
+   "requires": [],
+   "data": [],
+   "expected": [
+    "the four-node network on its map and one node inspected in its context",
+    "the field of independent operation and of coordinated operation",
+    "CAN-1's experiments A-F with their table, conclusions and limitations",
+    "the membranes' layer stiffness as a material state and the network's energy statement",
+    "CAN-1's study written to the run folder"
+   ],
+   "screenshots": [],
+   "steps": 20
   }
  ]
 }

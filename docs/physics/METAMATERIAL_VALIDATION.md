@@ -26,7 +26,12 @@ Each check runs in the core test suite; the numbers are the examples' results.
 | effective material in the coupled engine | ten explicit layers in a steady thermal system | heat flow equal to 1e-9 | `MetamaterialServices.AHomogenizedRegionReproducesTheExplicitLaminateInTheCoupledEngine` |
 | services, Python, GUI | saving, undo, stale refusal, components | — | `MetamaterialServices.*`, `python/tests/test_metamaterial_api.py`, `FunctionalPanelTest.SavesAnEffectiveMaterialIntoTheLibraryUndoably` |
 
+The engineered wave structures of Prompt 31 (two-dimensional lattices,
+finite structures in the full-wave solver, focusing, numerical convergence
+and the milestone's acceptance) are validated in
+`ENGINEERED_WAVE_STRUCTURE_VALIDATION.md`.
+
 ## Not validated
 
-The split ring against a full-wave calculation or a measurement; 2D/3D
-lattices; nonlinear or time-varying metamaterials.
+The split ring against a full-wave calculation or a measurement; 3D
+lattices beyond the empty lattice; nonlinear or time-varying metamaterials.

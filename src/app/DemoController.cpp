@@ -8,6 +8,8 @@
 #include "AcousticsPanel.h"
 #include "AdaptivePanel.h"
 #include "ProgrammablePanel.h"
+#include "FpcmPanel.h"
+#include "DistributedPanel.h"
 #include "PhysicalComputingPanel.h"
 #include "DocumentController.h"
 #include "EmController.h"
@@ -19,30 +21,50 @@
 #include "FdtdController.h"
 #include "FdtdPanel.h"
 #include "FieldAnalysisPanel.h"
+#include "FunctionalController.h"
+#include "FunctionalPanel.h"
 #include "HelpWindow.h"
+#include "AccountingController.h"
+#include "AccountingPanel.h"
+#include "EnergyFlowPresenter.h"
+#include "LaboratoryController.h"
+#include "LaboratoryPanel.h"
 #include "PluginsDialog.h"
 #include "ScriptEditor.h"
 #include "WorkflowsDialog.h"
 #include "MainWindow.h"
 #include "VisualizationWorkspace.h"
+#include "visualization/Exploration.h"
 #include "MechanicsController.h"
 #include "MechanicsPanel.h"
 #include "AnnotationOverlay.h"
+#include "CameraDirector.h"
+#include "LayerAnimator.h"
+#include "TransitionOverlay.h"
 #include "NarrationOverlay.h"
 #include "NarrationVoice.h"
 #include "OptimizationController.h"
 #include "OptimizationPanel.h"
 #include "PythonConsole.h"
 #include "PythonSession.h"
+#include "PythonEnvironment.h"
 #include "ResourcePaths.h"
 #include "ViewportWidget.h"
 #include "WaveAnimationController.h"
 #include "render/Renderer.h"
 #include "BellPresentationController.h"
+#include "PendulumPresentationController.h"
 #include "automation/WorkflowEngine.h"
 #include "demo/Recording.h"
+#include "demo/DemoValidation.h"
+#include "coupling/EngineeredStructureAnalyses.h"
+#include "coupling/EnergyLedgerScene.h"
 #include "coupling/WorkflowActions.h"
+#include "fdtd/FocusExperiment.h"
+#include "functional/FunctionalStudy.h"
 #include "foundation/Log.h"
+#include "foundation/Transform.h"
+#include "scene/Scene.h"
 #include "foundation/Time.h"
 #include "foundation/Version.h"
 #include "optimization/Engine.h"
@@ -56,8 +78,10 @@
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <QDir>
+#include <QTabWidget>
 #include <QDockWidget>
 #include <QFile>
 #include <QPushButton>
@@ -67,6 +91,7 @@
 #include <QProcess>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStorageInfo>
 
 using namespace resonant;
 using namespace resonant::demo;
@@ -98,8 +123,11 @@ const QHash<QString, QString>& dockNames()
         {QStringLiteral("experiments"), QStringLiteral("experimentsDock")}, {QStringLiteral("optimization"), QStringLiteral("optimizationDock")},
         {QStringLiteral("full-wave"), QStringLiteral("solverDock")},      {QStringLiteral("python"), QStringLiteral("pythonConsoleDock")},
         {QStringLiteral("programmable"), QStringLiteral("programmableDock")},
+        {QStringLiteral("laboratory"), QStringLiteral("laboratoryDock")}, {QStringLiteral("accounting"), QStringLiteral("accountingDock")},
         {QStringLiteral("adaptive"), QStringLiteral("adaptiveDock")},     {QStringLiteral("computing"), QStringLiteral("physicalComputingDock")},
         {QStringLiteral("energy-harvester"), QStringLiteral("energyHarvesterDock")},
+        {QStringLiteral("functional"), QStringLiteral("functionalDock")}, {QStringLiteral("visualization"), QStringLiteral("visualizationDock")},
+        {QStringLiteral("fpcm"), QStringLiteral("fpcmDock")},           {QStringLiteral("distributed"), QStringLiteral("distributedDock")},
         {QStringLiteral("demo"), QStringLiteral("demoStudioDock")},       {QStringLiteral("presenter"), QStringLiteral("presenterDock")},
     };
     return names;
@@ -109,6 +137,44 @@ QDockWidget* dockFor(MainWindow& w, const QString& name)
 {
     const QString objectName = dockNames().value(name, name);
     return w.findChild<QDockWidget*>(objectName);
+}
+
+// A laboratory step's dataset (REQ-CHAT-20261128-051): an id, or {"role": "<role>"} for the current study's newest
+// dataset of that role.
+QString laboratoryDataset(LaboratoryPanel& panel, const json& p, const char* key)
+{
+    if (!p.contains(key))
+        return {};
+    const json& d = p[key];
+    if (d.is_string())
+        return QString::fromStdString(d.get<std::string>());
+    if (d.is_object() && d.contains("role") && d["role"].is_string())
+        return panel.datasetWithRole(QString::fromStdString(d["role"].get<std::string>()));
+    return {};
+}
+
+// What every laboratory step of Demo L computes from: the example's data files, which are synthetic.
+constexpr const char* kLaboratoryProvenance =
+    "the laboratory's operations on the example's data files, which are synthetic (generated with stated parameters and noise, not measured)";
+
+// What an accounting step expects of a number (REQ-CHAT-20261128-052): {"pointer", "min", "max"} into the step's result.
+QString expectationProblem(const json& expectations, const json& result)
+{
+    for (const json& e : expectations.is_array() ? expectations : json::array()) {
+        const std::string pointer = e.value("pointer", std::string());
+        json::json_pointer at;
+        try {
+            at = json::json_pointer(pointer);
+        } catch (const std::exception&) {
+            return qs("'" + pointer + "' is not a JSON pointer");
+        }
+        if (!result.contains(at) || !result.at(at).is_number())
+            return qs("the result has no number at " + pointer);
+        const double v = result.at(at).get<double>();
+        if ((e.contains("min") && v < e["min"].get<double>()) || (e.contains("max") && v > e["max"].get<double>()))
+            return qs(pointer + " is " + std::to_string(v) + ", outside the range the step states");
+    }
+    return {};
 }
 
 std::optional<Id> objectId(const Project& project, const std::string& reference)
@@ -148,10 +214,85 @@ std::vector<SolverUse> solverUses(MainWindow& w)
             add(*slot.result, "wave experiment", slot.result->output.backend);
     return out;
 }
+
+// Brings the Functional Structures panel's plot (its "Curves and sweep" tab) to the front, so a curve or a sweep it draws is seen.
+void showFunctionalPlot(FunctionalPanel& panel)
+{
+    if (auto* tabs = panel.findChild<QTabWidget*>(QStringLiteral("resultTabs")))
+        if (auto* plot = panel.findChild<QWidget*>(QStringLiteral("plotTab")))
+            tabs->setCurrentWidget(plot);
+}
+
+// A focusing experiment of a functional structure (REQ-CHAT-20261128-049), run on the worker thread on a copy of the project;
+// the user interface thread takes the finished result over.
+class FocusingRunJob final : public Job {
+public:
+    FocusingRunJob(std::shared_ptr<const Project> project, functional::FunctionalStructure structure, functional::Values overrides)
+        : project_(std::move(project)), structure_(std::move(structure)), overrides_(std::move(overrides))
+    {
+    }
+    std::string name() const override { return "Focusing experiment: " + structure_.name; }
+    JobEnd run(JobContext& context) override
+    {
+        auto r = coupling::runStructureFocusing(structure_, *project_, overrides_, &context);
+        if (!r)
+            return context.cancelRequested() ? JobEnd::cancelled() : JobEnd::failed(r.message());
+        result = r.take();
+        return JobEnd::completed();
+    }
+    std::optional<coupling::StructureFocusingRun> result;
+
+private:
+    std::shared_ptr<const Project> project_;
+    functional::FunctionalStructure structure_;
+    functional::Values overrides_;
+};
+
+// The step's summary of a focusing experiment: its measures, its power balance and where its numbers come from.
+json focusSummary(const coupling::StructureFocusingRun& run, const fdtd::PowerBox& box)
+{
+    const fdtd::FocusResult& r = *run.result;
+    const acoustics::FocusMetrics& m = r.metrics;
+    json out = {{"frequencyHz", r.frequencyHz},
+                {"values", run.values},
+                {"gain", r.gain},
+                {"peakGain", r.peakGain},
+                {"concentrationRatio", m.concentrationRatio},
+                {"withoutConcentrationRatio", r.hasReference ? r.referenceMetrics.concentrationRatio : 0.0},
+                {"peakPositionM", {m.peakPosition.x(), m.peakPosition.y()}},
+                {"spotWidthM", {m.spotWidthX, m.spotWidthY}},
+                {"steadiness", r.steadiness},
+                {"grid", {{"nx", r.nx}, {"ny", r.ny}, {"cellM", r.dx}, {"steps", r.steps}}},
+                {"power", box.toJson()}};
+    // Where the power goes (RES-META-033): what the structure sends back, what it draws in from beside it, and how well the
+    // balance around it closes.
+    if (box.hasWithout && box.without.front > 0.0)
+        out["reflectedShare"] = 1.0 - box.with.front / box.without.front;
+    if (box.with.front > 0.0) {
+        out["drawnInFromTheSidesShare"] = -(box.with.lowerSide + box.with.upperSide) / box.with.front;
+        out["rearShare"] = box.with.rear / box.with.front;
+    }
+    out["balanceResidual"] = std::max(std::abs(box.with.relativeResidual()), box.hasWithout ? std::abs(box.without.relativeResidual()) : 0.0);
+    if (run.design.is_object()) {
+        const double a = run.design.value("latticeConstant", 0.0);
+        out["design"] = {{"kind", run.design.value("kind", std::string())},
+                         {"centreIndex", run.design.value("centreIndex", 0.0)},
+                         {"edgeIndex", run.design.value("edgeIndex", 0.0)},
+                         {"longWaveLimitHz", run.design.value("longWaveLimitHz", 0.0)},
+                         {"rayFocalDistanceM", run.design.value("designFocalDistance", 0.0)},
+                         {"latticeConstantM", a}};
+        // The cell against the wavelength in the surrounding fluid (a corner cell of the run without the structure).
+        const acoustics::CellFluids& fluid = r.hasReference ? r.referenceFluids : r.fluids;
+        if (r.frequencyHz > 0.0 && a > 0.0 && !fluid.density.empty() && fluid.density[0] > 0.0 && fluid.bulkModulus[0] > 0.0)
+            out["design"]["latticeOverWavelength"] = a * r.frequencyHz / std::sqrt(fluid.bulkModulus[0] / fluid.density[0]);
+    }
+    return out;
+}
 }  // namespace
 
 DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(parent), window_(window)
 {
+    userComponentFolder_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/components");
     timeout_.setSingleShot(true);
     // An unattended run's time budget (RES-DEMO-022): its expiry stops the run, which is then recorded as failed.
     budget_.setSingleShot(true);
@@ -172,8 +313,21 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
         if (wait_ == Wait::Animation) {
             window_.waveAnimation().cancel();
             window_.bellPresentation().cancel();
+            window_.pendulumPresentation().cancel();
+            camera_->stop();
+            if (layers_)
+                layers_->stop();
         }
         const DemoStep& s = sequence_.steps[static_cast<size_t>(index_)];
+        if (wait_ == Wait::Condition) {
+            // The step's action is done; what it waited for did not come within its limit.
+            conditionPoll_.stop();
+            wait_ = Wait::None;
+            pending_.reset();
+            clearWait();
+            completeStep(false, QStringLiteral("waited %1 s (the step's limit) for %2").arg(s.timeoutSeconds).arg(conditionText_), json::object());
+            return;
+        }
         finishStep(false, QStringLiteral("timed out after %1 s (the step's limit); what it started was cancelled").arg(s.timeoutSeconds));
     });
     connect(&frameTimer_, &QTimer::timeout, this, [this] { captureFrame(); });
@@ -185,6 +339,27 @@ DemoController::DemoController(MainWindow& window, QObject* parent) : QObject(pa
     connect(&holdTimer_, &QTimer::timeout, this, [this] { endHold(); });
     connect(this, &DemoController::stateChanged, this, [this] { updateOverlay(); });
     outputDirectory_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demo-runs");
+    // Imported demonstration packages (RES-DEMO-030) live with the user's data, never in the resources.
+    userDemonstrations_ = defaultUserDemonstrationsDirectory();
+    // The camera choreography (RES-DEMO-024): shots played in the viewport, and the user's own bookmarks.
+    camera_ = new CameraDirector(window_.viewport(), this);
+    // Presentation sequences (RES-DEMO-025): scene transitions over the window, conditions re-checked as the
+    // application changes, timed annotations on the wall clock.
+    transition_ = new TransitionOverlay(&window_);
+    conditionPoll_.setInterval(200);
+    connect(&conditionPoll_, &QTimer::timeout, this, [this] {
+        if (running_ && wait_ == Wait::Condition && condition_ && condition_())
+            advancePace();
+    });
+    annotationClock_.setInterval(33);
+    connect(&annotationClock_, &QTimer::timeout, this, [this] {
+        if (running_ && index_ >= 0)
+            window_.annotationOverlay().setTime(runSeconds() - stepStartSeconds_);
+        else
+            annotationClock_.stop();
+    });
+    userBookmarkFile_ = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/camera-bookmarks.json");
+    loadUserBookmarks();
     // Lines a voice engine has spoken are kept with the user's cached data, never with the project.
     const QByteArray cache = qgetenv("RESONANT_NARRATION_CACHE");
     narrationCache_ = cache.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/narration") : QString::fromLocal8Bit(cache);
@@ -209,16 +384,81 @@ void DemoController::setResourceRoot(const QString& root)
 
 void DemoController::reloadLibrary()
 {
-    library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}} : loadDemoLibrary(root_.toStdString());
+    library_ = root_.isEmpty() ? DemoLibrary{{}, {}, {"no resource root: the demonstrations were not found"}, {}} : loadDemoLibrary(root_.toStdString());
+    // The demonstrations the user imported as packages, after the application's own (RES-DEMO-030).
+    if (!userDemonstrations_.isEmpty())
+        addImportedDemonstrations(library_, userDemonstrations_.toStdString());
     for (const std::string& e : library_.errors)
         logWarning("demo", e);
+    loadComponentLibrary();
     emit libraryReloaded();
     publishState();
 }
 
+// --- Demonstration packages (RES-DEMO-030, REQ-CHAT-20261128-046) ------------------------------
+
+QString DemoController::defaultUserDemonstrationsDirectory()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/demonstrations");
+}
+
+void DemoController::setUserDemonstrationsDirectory(const QString& folder)
+{
+    userDemonstrations_ = folder;
+    reloadLibrary();
+}
+
+Result<PackagePlan> DemoController::planPackage(const QString& id, bool includePrivate, const QString& authorization) const
+{
+    const LoadedDemo* d = library_.find(id.toStdString());
+    if (!d)
+        return Result<PackagePlan>::failure("no demonstration '" + id.toStdString() + "'");
+    PackageOptions options;
+    options.includePrivate = includePrivate;
+    options.authorization = authorization.toStdString();
+    options.applicationVersion = kApplicationVersion;
+    options.componentFolders = {userComponentFolder_.toStdString()};
+    return resonant::demo::planPackage(*d, root_.toStdString(), library_.bookmarks, options);
+}
+
+Result<json> DemoController::exportPackage(const QString& id, const QString& folder, bool includePrivate, const QString& authorization)
+{
+    auto plan = planPackage(id, includePrivate, authorization);
+    if (!plan)
+        return Result<json>::failure(plan.message());
+    auto manifest = resonant::demo::writePackage(plan.value(), folder.toStdString());
+    if (manifest)
+        logInfo("demo", "demonstration package of " + id.toStdString() + " written: " + std::to_string(manifest.value()["assets"].size()) +
+                            " files, " + std::to_string(manifest.value()["excluded"].size()) + " left out");
+    return manifest;
+}
+
+Result<QString> DemoController::importPackage(const QString& folder, bool replace)
+{
+    // The application's own demonstrations keep their ids; an imported one never replaces one of them.
+    const DemoLibrary own = root_.isEmpty() ? DemoLibrary{} : loadDemoLibrary(root_.toStdString());
+    std::vector<std::string> taken;
+    for (const LoadedDemo& d : own.demos)
+        taken.push_back(d.profile.id);
+    QDir().mkpath(userDemonstrations_);
+    auto imported = resonant::demo::importPackage(folder.toStdString(), userDemonstrations_.toStdString(), taken, replace);
+    if (!imported)
+        return Result<QString>::failure(imported.message());
+    reloadLibrary();
+    const QString id = QFileInfo(QString::fromStdString(imported.value().string())).fileName();
+    logInfo("demo", "demonstration package imported: " + id.toStdString());
+    return id;
+}
+
 QString DemoController::resolve(const QString& path) const
 {
-    return QFileInfo(path).isAbsolute() ? path : QDir(root_).absoluteFilePath(path);
+    if (QFileInfo(path).isAbsolute())
+        return path;
+    // An imported demonstration's own files first, then the application's resources (RES-DEMO-030).
+    if (!demoRoot_.isEmpty())
+        if (const QString own = QDir(demoRoot_).absoluteFilePath(path); QFileInfo::exists(own))
+            return own;
+    return QDir(root_).absoluteFilePath(path);
 }
 
 bool DemoController::startProfile(const QString& id, bool attended)
@@ -232,13 +472,43 @@ bool DemoController::startProfile(const QString& id, bool attended)
         logError("demo", "the demonstration '" + id.toStdString() + "' is planned, not implemented");
         return false;
     }
+    if (running_)
+        return false;
+    // Checked before it runs (RES-DEMO-028): a demonstration that would fail, or could not record or write,
+    // is not started, and each problem is named.
+    validation_ = validate(d->sequence, &d->profile);
+    if (!validation_.ok()) {
+        logError("demo", "the demonstration '" + id.toStdString() + "' is not ready to run: " + validation_.summary());
+        for (const ValidationIssue& i : validation_.issues)
+            if (i.severity == "error")
+                logError("demo", "before the run: " + i.text());
+        return false;
+    }
+    validated_ = true;
+    nextDemoRoot_ = d->origin == "imported" ? QString::fromStdString(d->root.string()) : QString();
     return start(d->sequence, &d->profile, attended);
 }
 
-bool DemoController::start(const DemoSequence& sequence, const DemoProfile* profile, bool attended)
+bool DemoController::start(const DemoSequence& written, const DemoProfile* profile, bool attended)
 {
+    // Where the demonstration's files are, when it is an imported one (set by startProfile and tours).
+    const QString demoRoot = std::exchange(nextDemoRoot_, QString());
     if (running_)
         return false;
+    // A sequence that uses reusable components runs as the steps they become (RES-DEMO-029).
+    std::vector<ComponentUse> uses;
+    DemoSequence expansion;
+    const bool composed = usesComponents(written);
+    if (composed) {
+        auto expanded = expandComponents(written, componentsOf(profile ? profile->id : std::string()), &uses);
+        if (!expanded) {
+            logError("demo", expanded.message());
+            validated_ = false;
+            return false;
+        }
+        expansion = expanded.take();
+    }
+    const DemoSequence& sequence = composed ? expansion : written;
     if (Status s = sequence.validate(); !s) {
         logError("demo", s.message());
         return false;
@@ -248,8 +518,15 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
         logError("demo", s.message());
         return false;
     }
+    // The demonstration checked before it runs (RES-DEMO-028): recorded with the run; refusing is the caller's choice.
+    if (!validated_)
+        validation_ = validate(sequence, profile);
+    validated_ = false;
+    for (const ValidationIssue& i : validation_.issues)
+        logWarning("demo", "before the run: " + i.severity + " - " + i.text());
     sequence_ = sequence;
     profile_ = profile ? std::optional<DemoProfile>(*profile) : std::nullopt;
+    demoRoot_ = demoRoot;
     attended_ = attended;
     stopRequested_ = false;
     paused_ = false;
@@ -258,9 +535,14 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     running_ = true;
     index_ = -1;
     run_ = DemoRun{};
+    run_.validation = validation_.toJson();
+    componentUses_ = json::array();
+    for (const ComponentUse& u : uses)
+        componentUses_.push_back(u.toJson());
     runStartedWall_ = std::chrono::system_clock::now();
     initialViewApplied_ = false;
     continuedAfter_.clear();
+    focusRuns_.clear();
     budgetExpired_ = false;
     presenterByRun_ = false;
     budget_.stop();
@@ -293,6 +575,13 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             d["budgetSeconds"] = profile->budgetSeconds;
         if (!profile->verification.empty())
             d["verificationCriteria"] = static_cast<int>(profile->verification.size());
+        // Which revision of the demonstration ran, the format its profile was written in, what reading it
+        // through the migrations changed, and where it comes from (RES-DEMO-030).
+        d["profileVersion"] = profile->profileVersion;
+        d["profileFormat"] = {{"current", currentSchemaVersion(kProfileFormat)}, {"written", profile->migration.from}};
+        if (profile->migration.migrated())
+            d["migration"] = toJson(profile->migration);
+        d["origin"] = demoRoot_.isEmpty() ? "bundled" : "imported";
     }
     pending_.reset();
     replayWait_ = false;
@@ -349,6 +638,8 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
     keyframes_ = json::array();
     visualization_ = json::array();
     datasets_ = json::array();
+    shotEnds_.clear();
+    spotlightSaved_.clear();
     resultsBefore_.clear();
     for (const SolverUse& use : solverUses(window_))
         resultsBefore_.insert(use.result);
@@ -363,6 +654,10 @@ bool DemoController::start(const DemoSequence& sequence, const DemoProfile* prof
             window_.mechanics().setFrameLocked(true);
             window_.waveAnimation().setFrameLocked(true);
             window_.bellPresentation().setFrameLocked(true);
+            window_.pendulumPresentation().setFrameLocked(true);
+            camera_->setFrameLocked(true);
+            transition_->setFrameLocked(true);
+            layerAnimator().setFrameLocked(true);
             status_.recording = true;
             status_.targetFrames = estimateFrames();
             captureFrame();  // frame 0, at 0 s
@@ -441,7 +736,19 @@ Status DemoController::applyInitialView()
         return Status::success();
     json applied = json::object();
     if (!profile_->camera.empty()) {
-        if (Status s = doCamera(profile_->camera); !s)
+        if (isCameraShot(profile_->camera)) {
+            // A bookmark or another shot as the initial view: where it ends, at once (RES-DEMO-024).
+            auto shot = planShot(profile_->camera);
+            if (!shot)
+                return Status::failure(shot.message());
+            if (!CameraDirector::apply(shot.value().end(), window_.viewport().camera()))
+                return Status::failure("the initial view's camera is not a number");
+            if (profile_->camera.contains("grid"))
+                window_.viewport().setGridVisible(profile_->camera["grid"].get<bool>());
+            if (profile_->camera.contains("axes"))
+                window_.viewport().setAxesVisible(profile_->camera["axes"].get<bool>());
+            window_.viewport().refresh();
+        } else if (Status s = doCamera(profile_->camera); !s)
             return s;
         applied["camera"] = profile_->camera;
     }
@@ -596,6 +903,11 @@ void DemoController::restoreSafeState()
     json restored = json::array();
     window_.waveAnimation().cancel();
     window_.bellPresentation().cancel();
+    window_.pendulumPresentation().cancel();
+    camera_->stop();
+    transition_->stop();
+    if (layers_)
+        layers_->stop();
     if (window_.acoustics().isAnimating()) {
         window_.acoustics().setAnimating(false);
         restored.push_back("acoustic field animation stopped");
@@ -656,6 +968,10 @@ void DemoController::runStep()
         return;
     }
     const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    // The picture as it was, for the step's scene transition (RES-DEMO-025): taken before anything changes.
+    transition_->stop();
+    transitionBefore_ = step.transition.empty() ? QImage() : window_.grab().toImage();
+    paceStage_ = 0;
     stepStart_ = std::chrono::steady_clock::now();
     stepStartSeconds_ = clockAt(stepStart_);
     stepFirstFrame_ = frameClock_.frames();
@@ -743,12 +1059,20 @@ void DemoController::runStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
-    showAnnotations(index_);
+    const QString annotationProblem = showAnnotations(index_);
+    if (!step.transition.empty() && !transitionBefore_.isNull())
+        transition_->start(transitionBefore_, qs(step.transition.kind), step.transition.seconds, easingFromName(step.transition.easing).value_or(Easing::Smooth),
+                           QColor(qs(step.transition.color)));
+    transitionBefore_ = QImage();
     playComputedSounds(run_.steps.back().sounds);
     emit stepStarted(index_);
     publishState();
     if (!missingSound.isEmpty()) {
         finishStep(false, missingSound);
+        return;
+    }
+    if (!annotationProblem.isEmpty()) {
+        finishStep(false, annotationProblem);
         return;
     }
     const json& p = step.params;
@@ -769,9 +1093,15 @@ void DemoController::runStep()
         status = doWorkspace(p);
     else if (a == "select")
         status = doSelect(p);
-    else if (a == "camera")
+    else if (a == "camera") {
+        if (isCameraShot(p)) {
+            // A shot of the camera choreography (RES-DEMO-024): it ends the step when it has played.
+            if (!beginCamera(p, step, error))
+                finishStep(false, error);
+            return;
+        }
         status = doCamera(p);
-    else if (a == "visualization")
+    } else if (a == "visualization")
         status = doVisualization(p);
     else if (a == "show")
         status = doShow(p);
@@ -841,7 +1171,17 @@ void DemoController::runStep()
         if (!beginBell(p, step, error))
             finishStep(false, error);
         return;
+    } else if (a == "pendulum") {
+        if (!beginPendulum(p, step, error))
+            finishStep(false, error);
+        return;
     } else if (a == "layers") {
+        if (isChoreography(str(p, "op"))) {
+            // The visualization choreography (RES-DEMO-026): it ends the step when it has played.
+            if (!beginLayers(p, step, error))
+                finishStep(false, error);
+            return;
+        }
         status = window_.visualization().demoAction(p, result, window_);
     }
     finishStep(status.ok(), status.ok() ? QString() : qs(status.message()), result);
@@ -870,28 +1210,122 @@ void DemoController::finishStep(bool ok, const QString& message, json result)
     // The caption is on show again once the action is done (a calculation writes its own status meanwhile).
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
-    // The narration sets the pace of a narrated step whose action is done (RES-DEMO-013).
-    if (ok && !stopRequested_ && hasNarration(index_)) {
-        if (pacing_ == Pacing::WaitForNext && attended_ && step.action != "pause") {
-            pending_ = Pending{text, std::move(result)};
-            wait_ = Wait::Presenter;
-            emit waitingForPresenter(index_, narration_);
-            publishState();
-            return;  // next() completes it
-        }
-        if (pacing_ == Pacing::FollowNarration) {
-            const double elapsed = runSeconds() - stepStartSeconds_;  // on the run's clock
-            const double remaining = holdSeconds(index_) - elapsed;
-            if (remaining > 0.01) {
-                pending_ = Pending{text, std::move(result)};
-                wait_ = Wait::Narration;
-                startHold(remaining);
-                publishState();
-                return;  // the end of the narration completes it
+    // The step's own pace and the narration's (RES-DEMO-013, RES-DEMO-025) decide when it is complete.
+    if (ok && !stopRequested_) {
+        pending_ = Pending{text, std::move(result)};
+        paceStage_ = 0;
+        advancePace();
+        return;
+    }
+    completeStep(ok, text, std::move(result));
+}
+
+double DemoController::leastSeconds(int index) const
+{
+    // How long a step is shown at least, on the run's clock: its fixed pace, its scene transition and its
+    // annotations shown for a time.
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index)];
+    double least = step.pace.mode == "fixed" ? step.pace.seconds : 0.0;
+    if (!step.transition.empty())
+        least = std::max(least, step.transition.seconds / transition_->timeScale());
+    for (const StepAnnotation& a : step.annotations)
+        if (a.seconds > 0.0)
+            least = std::max(least, a.at + a.seconds);
+    return least;
+}
+
+void DemoController::waitFor(std::function<bool()> holds, const QString& what)
+{
+    // Event-based: checked whenever a calculation or the project changes, and every 200 ms for what has no
+    // event of its own (the console); bounded by what is left of the step's time limit.
+    condition_ = std::move(holds);
+    conditionText_ = what;
+    wait_ = Wait::Condition;
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    const double used = std::chrono::duration<double>(std::chrono::steady_clock::now() - stepStart_).count();
+    timeout_.start(static_cast<int>(std::max(1.0, (step.timeoutSeconds - used) * 1000.0)));
+    const auto check = [this] {
+        if (running_ && wait_ == Wait::Condition && condition_ && condition_())
+            QTimer::singleShot(0, this, [this] {
+                if (running_ && wait_ == Wait::Condition)
+                    advancePace();
+            });
+    };
+    connections_.append(connect(&window_.controller(), &DocumentController::jobChanged, this, [check](const JobInfo&) { check(); }));
+    connections_.append(connect(&window_.controller(), &DocumentController::sceneChanged, this, [check](const resonant::SceneEvent&) { check(); }));
+    connections_.append(connect(&window_.controller(), &DocumentController::documentStateChanged, this, check));
+    connections_.append(connect(&window_.controller(), &DocumentController::projectReplaced, this, check));
+    conditionPoll_.start();
+    publishState();
+}
+
+void DemoController::advancePace()
+{
+    if (!running_ || !pending_ || index_ < 0 || index_ >= stepCount())
+        return;
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index_)];
+    if (wait_ == Wait::Condition) {
+        // What it waited for holds: the wait ends (its connections and its limit with it).
+        for (const auto& c : connections_)
+            disconnect(c);
+        connections_.clear();
+        timeout_.stop();
+        conditionPoll_.stop();
+        condition_ = nullptr;
+        wait_ = Wait::None;
+    }
+    if (paceStage_ == 0) {
+        paceStage_ = 1;
+        if (step.pace.mode == "condition") {
+            const json until = step.pace.until;
+            const auto holds = [this, until] {
+                json ignored;
+                return checkExpect(until, ignored).ok();
+            };
+            if (!holds()) {
+                waitFor(holds, QStringLiteral("the condition %1").arg(qs(until.dump())));
+                return;
+            }
+        } else if (step.pace.mode == "calculation") {
+            // A demonstration never goes on before a calculation it needs has finished.
+            const auto idle = [this] {
+                for (const JobInfo& job : window_.controller().jobs().jobs())
+                    if (!isFinished(job.state))
+                        return false;
+                return true;
+            };
+            if (!idle()) {
+                waitFor(idle, QStringLiteral("every running calculation to finish"));
+                return;
             }
         }
     }
-    completeStep(ok, text, std::move(result));
+    if (paceStage_ == 1) {
+        paceStage_ = 2;
+        double least = leastSeconds(index_);
+        if (hasNarration(index_) && pacing_ == Pacing::FollowNarration)
+            least = std::max(least, holdSeconds(index_));
+        const double remaining = least - (runSeconds() - stepStartSeconds_);  // on the run's clock
+        if (remaining > 0.01) {
+            wait_ = Wait::Narration;
+            startHold(remaining);
+            publishState();
+            return;  // the end of the hold goes on
+        }
+    }
+    if (paceStage_ == 2) {
+        paceStage_ = 3;
+        const bool narrated = hasNarration(index_) && pacing_ == Pacing::WaitForNext && attended_ && step.action != "pause";
+        if (narrated || (step.pace.mode == "presenter" && attended_)) {
+            wait_ = Wait::Presenter;
+            emit waitingForPresenter(index_, narrated ? narration_ : qs(step.description.empty() ? step.id : step.description));
+            publishState();
+            return;  // next() completes it
+        }
+    }
+    Pending p = std::move(*pending_);
+    pending_.reset();
+    completeStep(true, p.text, std::move(p.result));
 }
 
 void DemoController::recordStep(bool ok, const QString& text, json result)
@@ -948,6 +1382,8 @@ void DemoController::finishRun(const QString& requestedStatus, const QString& re
     replayWait_ = false;
     paused_ = false;
     hideNarration();
+    annotationClock_.stop();
+    transition_->stop();
     window_.annotationOverlay().setCallouts({});
     // Steps never reached are recorded as skipped (a failed run shows where it stopped).
     for (int k = static_cast<int>(run_.steps.size()); k < stepCount(); ++k) {
@@ -1003,6 +1439,11 @@ void DemoController::concludeRun()
     window_.acoustics().setFrameLocked(false);
     window_.mechanics().setFrameLocked(false);
     window_.bellPresentation().setFrameLocked(false);
+    window_.pendulumPresentation().setFrameLocked(false);
+    camera_->setFrameLocked(false);
+    transition_->setFrameLocked(false);
+    if (layers_)
+        layers_->setFrameLocked(false);
     const QString status = qs(run_.status), message = qs(run_.message);
     writeCaptions();
     manifestPath_ = QDir(runDirectory_).absoluteFilePath(QStringLiteral("run-manifest.json"));
@@ -1012,6 +1453,13 @@ void DemoController::concludeRun()
     logInfo("demo", "finished " + run_.sequenceId + ": " + run_.status + (message.isEmpty() ? "" : " - " + message.toStdString()));
     emit runFinished(status, message);
     publishState();
+    if (looping_ && status == QLatin1String("completed") && !tourActive_) {
+        // Looping (RES-DEMO-025): again from the beginning, until Stop or looping is switched off.
+        QTimer::singleShot(0, this, [this] {
+            if (looping_ && !running_)
+                restart();
+        });
+    }
     if (!tourActive_ || tourAt_ < 0 || tourAt_ >= static_cast<int>(tourStops_.size()))
         return;
     // A stop of a tour: recorded, then the next one (a stop that did not complete ends the tour).
@@ -1084,9 +1532,7 @@ void DemoController::endHold()
         replayWait_ = false;
         scheduleStep();
     } else if (pending_) {
-        Pending p = std::move(*pending_);
-        pending_.reset();
-        completeStep(true, p.text, std::move(p.result));
+        advancePace();  // the hold is over: the presenter may still be awaited (RES-DEMO-025)
     }
 }
 
@@ -1154,6 +1600,11 @@ void DemoController::stop()
     if (wait_ == Wait::Animation) {
         window_.waveAnimation().cancel();  // a calculation ends the step itself, as cancelled
         window_.bellPresentation().cancel();
+        window_.pendulumPresentation().cancel();
+        camera_->stop();
+        transition_->stop();
+        if (layers_)
+            layers_->stop();
         const std::string op = str(sequence_.steps[static_cast<size_t>(index_)].params, "op");
         if (!window_.waveAnimation().isPreparing() || (op != "prepare" && op != "await")) {
             wait_ = Wait::None;
@@ -1176,6 +1627,7 @@ bool DemoController::restart()
         return false;
     const DemoSequence s = sequence_;
     const std::optional<DemoProfile> p = profile_;
+    nextDemoRoot_ = demoRoot_;  // an imported demonstration runs again from its own folder (RES-DEMO-030)
     return start(s, p ? &*p : nullptr, attended_);
 }
 
@@ -1192,6 +1644,8 @@ void DemoController::clearWait()
     collect_ = nullptr;
     failureText_ = nullptr;
     pythonRequest_ = 0;
+    conditionPoll_.stop();
+    condition_ = nullptr;
     if (wait_ != Wait::Presenter && wait_ != Wait::Narration && wait_ != Wait::Video)
         wait_ = Wait::None;
 }
@@ -1285,7 +1739,13 @@ Status DemoController::doShow(const json& p)
             window_.emPanel().showTab(tab);
         else if (panel == QLatin1String("optimization"))
             window_.optimizationPanel().showTab(tab);
-        else
+        else if (panel == QLatin1String("accounting")) {
+            if (!window_.accountingPanel().showTab(tab))
+                return Status::failure("the Accounting panel has no tab '" + tab.toStdString() + "' (flows, checks, breakdown, forces, history, junctions)");
+        } else if (panel == QLatin1String("laboratory")) {
+            if (!window_.laboratoryPanel().showTab(tab))
+                return Status::failure("the Laboratory panel has no tab '" + tab.toStdString() + "' (study, data, compare, calibrate, report)");
+        } else
             return Status::failure("the panel '" + panel.toStdString() + "' has no tabs to show");
     }
     if (p.contains("result")) {
@@ -1334,6 +1794,30 @@ Status DemoController::doShow(const json& p)
         if (p.contains("play"))
             studio.playField(p["play"].get<bool>());
     }
+    // The Field-Programmable Materials Studio (REQ-CHAT-20261128-162, Demo S): a section, a computed dataset in the viewport.
+    if (panel == QLatin1String("fpcm")) {
+        FpcmPanel& studio = window_.fpcmPanel();
+        if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
+            return Status::failure("the field-programmable materials studio has no section '" + str(p, "section") + "'");
+        if (p.contains("dataset")) {
+            QString why;
+            if (!studio.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
+        }
+    }
+    // The Distributed Physical Systems Studio (REQ-CHAT-20261128-179, Demo U): a section, a node in the inspector.
+    if (panel == QLatin1String("distributed")) {
+        DistributedPanel& studio = window_.distributedPanel();
+        if (p.contains("section") && !studio.showSection(qs(str(p, "section"))))
+            return Status::failure("the distributed systems studio has no section '" + str(p, "section") + "'");
+        if (p.contains("node"))
+            studio.selectNode(qs(str(p, "node")));
+        if (p.contains("dataset")) {
+            QString why;
+            if (!studio.showDataset(qs(str(p, "dataset")), &why))
+                return Status::failure("the dataset '" + str(p, "dataset") + "' was not shown: " + why.toStdString());
+        }
+    }
     // The Programmable Structures panel (REQ-CHAT-20261128-141): a view by name, computed when shown.
     if (panel == QLatin1String("programmable") && p.contains("view")) {
         QString why;
@@ -1364,6 +1848,43 @@ Status DemoController::doShow(const json& p)
             h.templateButton()->click();
             if (window_.optimization().workspace().problems.size() != before + 1)
                 return Status::failure("the optimization problem was not added: " + window_.optimizationPanel().statusText().toStdString());
+        }
+    }
+    // The Accounting panel (REQ-CHAT-20261128-052): a study, a series by name, a family.
+    if (panel == QLatin1String("accounting")) {
+        AccountingPanel& acc = window_.accountingPanel();
+        if (p.contains("study"))
+            acc.selectStudy(qs(str(p, "study")));
+        if (p.contains("family"))
+            acc.selectFamily(qs(str(p, "family")));
+        if (p.contains("series") && !acc.selectSeries(qs(str(p, "series"))))
+            return Status::failure("the accounting result has no series '" + str(p, "series") + "'");
+    }
+    // The Laboratory panel (REQ-CHAT-20261128-051): a study and a dataset (an id or {"role"}), shown as they are.
+    if (panel == QLatin1String("laboratory")) {
+        LaboratoryPanel& lab = window_.laboratoryPanel();
+        if (p.contains("study"))
+            lab.selectStudy(qs(str(p, "study")));
+        if (p.contains("dataset")) {
+            const QString id = laboratoryDataset(lab, p, "dataset");
+            if (id.isEmpty() || !lab.selectDatasetId(id))
+                return Status::failure("the study has no dataset " + p["dataset"].dump());
+        }
+    }
+    // The Functional Structures panel (REQ-CHAT-20261128-049): a structure, and one of its last result's curves by id.
+    if (panel == QLatin1String("functional")) {
+        FunctionalPanel& f = window_.functionalPanel();
+        if (p.contains("structure")) {
+            f.selectStructure(qs(str(p, "structure")));
+            if (f.currentStructure() != qs(str(p, "structure")))
+                return Status::failure("the project has no functional structure '" + str(p, "structure") + "'");
+        }
+        if (p.contains("curve")) {
+            const int index = static_cast<int>(f.curveChoices().indexOf(qs(str(p, "curve"))));
+            if (index < 0)
+                return Status::failure("the structure's result has no curve '" + str(p, "curve") + "' (analyse it first)");
+            f.showCurve(index);
+            showFunctionalPlot(f);
         }
     }
     if (p.contains("pattern3d") && p["pattern3d"].get<bool>()) {
@@ -1417,6 +1938,467 @@ Status DemoController::doCamera(const json& p)
         v.setAxesVisible(p["axes"].get<bool>());
     v.refresh();
     return Status::success();
+}
+
+// --- the camera choreography (RES-DEMO-024, ADR-000305) -------------------------------------------
+
+std::shared_ptr<const CameraScene> DemoController::cameraScene() const
+{
+    auto scene = std::make_shared<CameraScene>();
+    ViewportWidget& v = window_.viewport();
+    scene->bounds = v.sceneBounds();  // rebuilds the drawn frame (and its pickables) when it is stale
+    scene->aspect = v.height() > 0 ? static_cast<double>(v.width()) / v.height() : 16.0 / 9.0;
+    const auto& pickables = v.bridge().pickables();
+    const Scene& sc = window_.controller().scene();
+    const QList<Id>& selection = window_.controller().selection();
+    sc.forEach([&](const SceneObject& o) {
+        if (sc.isRoot(o) || !sc.isEffectivelyVisible(o))
+            return;
+        CameraSceneObject object;
+        object.name = o.state.name;
+        object.id = o.id().str();
+        object.type = o.type();
+        // What is drawn for it: its own surface first (the bridge draws it before any decoration).
+        for (const SceneRenderBridge::Pickable& pick : pickables) {
+            if (!(pick.id == o.id()) || !pick.mesh)
+                continue;
+            if (!object.mesh) {
+                object.mesh = pick.mesh;
+                object.model = pick.model;
+            }
+            const Aabb local = pick.mesh->bounds();
+            for (int corner = 0; corner < 8 && local.isValid(); ++corner)
+                object.box.extend(transformPoint(pick.model, Vec3((corner & 1) ? local.max.x() : local.min.x(), (corner & 2) ? local.max.y() : local.min.y(),
+                                                                 (corner & 4) ? local.max.z() : local.min.z())));
+        }
+        if (!object.box.isValid() && o.state.geometry) {
+            // Not drawn with its own surface just now (a domain shows something in its place, such as a
+            // mode shape): its engineering geometry, placed in the world.
+            object.mesh = std::make_shared<TriangleMesh>(o.state.geometry->tessellate());
+            object.model = sc.worldMatrix(o);
+            const Aabb local = object.mesh->bounds();
+            for (int corner = 0; corner < 8 && local.isValid(); ++corner)
+                object.box.extend(transformPoint(object.model, Vec3((corner & 1) ? local.max.x() : local.min.x(), (corner & 2) ? local.max.y() : local.min.y(),
+                                                                   (corner & 4) ? local.max.z() : local.min.z())));
+        }
+        if (!object.box.isValid())
+            return;
+        // A solid is a shape of its own; regions (domains of a calculation) and markers are not.
+        const std::string& type = o.type();
+        object.solid = o.state.geometry.has_value() && !(type.size() >= 7 && type.compare(type.size() - 7, 7, ".region") == 0);
+        bool selected = false;
+        for (const SceneObject* node = &o; node && !sc.isRoot(*node); node = node->parent())
+            selected = selected || selection.contains(node->id());
+        if (selected) {
+            scene->selection.extend(object.box.min);
+            scene->selection.extend(object.box.max);
+        }
+        scene->objects.push_back(std::move(object));
+    });
+    // The field shown, by magnitude (at most about 200 000 samples: a coarser stride for larger grids).
+    const render::ComplexFieldGrid& grid = v.shownField();
+    if (!grid.empty()) {
+        const long long total = static_cast<long long>(grid.nu) * grid.nv * std::max(grid.nw, 1);
+        const int stride = static_cast<int>(std::max(1.0, std::ceil(std::cbrt(static_cast<double>(total) / 200000.0))));
+        const int nw = std::max(grid.nw, 1);
+        for (int k = 0; k < nw; k += stride)
+            for (int j = 0; j < grid.nv; j += stride)
+                for (int i = 0; i < grid.nu; i += stride) {
+                    const size_t index = static_cast<size_t>(i) + static_cast<size_t>(grid.nu) * (static_cast<size_t>(j) + static_cast<size_t>(grid.nv) * static_cast<size_t>(k));
+                    const Vec3 position = grid.origin + (grid.nu > 1 ? static_cast<double>(i) / (grid.nu - 1) : 0.0) * grid.axisU +
+                                          (grid.nv > 1 ? static_cast<double>(j) / (grid.nv - 1) : 0.0) * grid.axisV +
+                                          (nw > 1 ? static_cast<double>(k) / (nw - 1) : 0.0) * grid.axisW;
+                    scene->field.push_back({position, static_cast<double>(std::abs(grid.samples[index]))});
+                }
+        scene->fieldName = "the field shown";
+    }
+    return scene;
+}
+
+std::vector<CameraBookmark> DemoController::cameraBookmarks() const
+{
+    std::vector<CameraBookmark> all = library_.bookmarks;
+    all.insert(all.end(), userBookmarks_.begin(), userBookmarks_.end());
+    all.insert(all.end(), sequence_.bookmarks.begin(), sequence_.bookmarks.end());
+    return all;
+}
+
+void DemoController::setUserBookmarkFile(const QString& file)
+{
+    userBookmarkFile_ = file;
+    loadUserBookmarks();
+}
+
+void DemoController::loadUserBookmarks()
+{
+    userBookmarks_.clear();
+    QFile file(userBookmarkFile_);
+    if (userBookmarkFile_.isEmpty() || !file.exists())
+        return;
+    if (!file.open(QIODevice::ReadOnly)) {
+        logWarning("demo", "the camera bookmarks " + QFileInfo(userBookmarkFile_).fileName().toStdString() + " could not be read");
+        return;
+    }
+    const json doc = json::parse(file.readAll().toStdString(), nullptr, false);
+    auto bookmarks = bookmarkLibraryFromJson(doc);
+    if (!bookmarks) {
+        logWarning("demo", "the user's camera bookmarks: " + bookmarks.message());
+        return;
+    }
+    userBookmarks_ = bookmarks.take();
+    for (CameraBookmark& b : userBookmarks_)
+        b.origin = "user";
+}
+
+bool DemoController::saveCameraBookmark(const QString& id, const QString& name, QString* error)
+{
+    CameraBookmark b;
+    b.id = id.trimmed().toStdString();
+    b.name = name.trimmed().toStdString();
+    b.state = CameraDirector::stateOf(window_.viewport().camera());
+    b.origin = "user";
+    if (Status s = b.validate(); !s) {
+        if (error)
+            *error = qs(s.message());
+        return false;
+    }
+    std::vector<CameraBookmark> saved = userBookmarks_;
+    std::erase_if(saved, [&](const CameraBookmark& other) { return other.id == b.id; });
+    saved.push_back(b);
+    QDir().mkpath(QFileInfo(userBookmarkFile_).absolutePath());
+    QFile file(userBookmarkFile_);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(QByteArray::fromStdString(bookmarkLibraryToJson(saved).dump(1))) < 0) {
+        if (error)
+            *error = tr("the bookmarks file could not be written");
+        return false;
+    }
+    userBookmarks_ = std::move(saved);
+    return true;
+}
+
+bool DemoController::goToBookmark(const QString& id, double seconds, QString* error)
+{
+    const auto fail = [&](const QString& why) {
+        if (error)
+            *error = why;
+        return false;
+    };
+    if (running_)
+        return fail(tr("a demonstration is running: its own steps move the camera"));
+    json p = {{"bookmark", id.toStdString()}};
+    if (seconds > 0.0)
+        p["seconds"] = seconds;
+    else
+        p["transition"] = "cut";
+    auto shot = planShot(p);
+    if (!shot)
+        return fail(qs(shot.message()));
+    const CameraSafetyReport report = checkShot(shot.value());
+    if (!report.ok)
+        return fail(tr("the move is not safe: %1").arg(qs(report.violations.front())));
+    camera_->play(shot.take());
+    return true;
+}
+
+Result<CameraShot> DemoController::planShot(const json& p) const
+{
+    CameraPlanContext context;
+    context.current = CameraDirector::stateOf(window_.viewport().camera());
+    context.scene = cameraScene();
+    context.bookmarks = cameraBookmarks();
+    return planCameraShot(p, context);
+}
+
+bool DemoController::beginCamera(const json& p, const DemoStep& step, QString& error)
+{
+    auto planned = planShot(p);
+    if (!planned) {
+        error = QStringLiteral("camera: %1").arg(qs(planned.message()));
+        return false;
+    }
+    CameraShot shot = planned.take();
+    const CameraSafetyReport report = checkShot(shot);
+    json result = {{"shot", shot.describe()}, {"safety", report.toJson()}};
+    if (!report.ok) {
+        // A shot that is not safe never plays: the step fails and says why (RES-DEMO-024).
+        std::string why;
+        for (const std::string& v : report.violations)
+            why += (why.empty() ? "" : "; ") + v;
+        finishStep(false, QStringLiteral("the camera shot is not safe: %1").arg(qs(why)), result);
+        return true;
+    }
+    ViewportWidget& v = window_.viewport();
+    if (p.contains("grid"))
+        v.setGridVisible(p["grid"].get<bool>());
+    if (p.contains("axes"))
+        v.setAxesVisible(p["axes"].get<bool>());
+    shotEnds_[index_] = shot.end();
+    if (!(shot.seconds > 0.0)) {
+        camera_->play(std::move(shot));  // a cut: applied at once
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    connections_.append(connect(camera_, &CameraDirector::finished, this, [this, result] {
+        // From the event loop, so the shot's last camera is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, result] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            finishStep(true, QString(), result);
+        });
+    }));
+    camera_->play(std::move(shot));
+    publishState();
+    return true;
+}
+
+// --- the visualization choreography (RES-DEMO-026, ADR-000307) ----------------------------------------
+
+LayerAnimator& DemoController::layerAnimator()
+{
+    if (!layers_) {
+        layers_ = new LayerAnimator(window_.visualization(), this);
+        layers_->setFrameLocked(running_ && frameClocked());
+    }
+    return *layers_;
+}
+
+bool DemoController::beginLayers(const json& p, const DemoStep& step, QString& error)
+{
+    namespace vis = resonant::visualization;
+    VisualizationWorkspace& workspace = window_.visualization();
+    const std::string op = str(p, "op");
+    const double seconds = p.value("seconds", 0.0);
+    const Easing easing = easingFromName(p.value("easing", std::string("smooth"))).value_or(Easing::Smooth);
+    json result = {{"op", op}};
+    // Plays transitions and ends the step when they have played (at once when they take no time).
+    const auto play = [&](std::vector<LayerTween> tweens) {
+        json described = json::array();
+        for (const LayerTween& t : tweens)
+            described.push_back(t.describe());
+        result["transitions"] = described;
+        LayerAnimator& animator = layerAnimator();
+        if (!(seconds > 0.0)) {
+            animator.play(std::move(tweens));
+            if (!animator.problem().isEmpty()) {
+                error = animator.problem();
+                return false;
+            }
+            finishStep(true, QString(), result);
+            return true;
+        }
+        wait_ = Wait::Animation;
+        timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+        connections_.append(connect(&animator, &LayerAnimator::finished, this, [this, result] {
+            QTimer::singleShot(0, this, [this, result] {
+                if (!running_ || wait_ != Wait::Animation)
+                    return;
+                wait_ = Wait::None;
+                const QString problem = layers_ ? layers_->problem() : QString();
+                finishStep(problem.isEmpty(), problem, result);
+            });
+        }));
+        animator.play(std::move(tweens));
+        publishState();
+        return true;
+    };
+    if (op == "animate") {
+        const vis::Layer* layer = workspace.stack().find(str(p, "layer"));
+        if (!layer) {
+            error = QStringLiteral("the visualization has no layer '%1'").arg(qs(str(p, "layer")));
+            return false;
+        }
+        json merged = vis::toJson(*layer);
+        const json set = p.value("set", json::object());  // named: items() of a temporary would dangle
+        for (const auto& [key, value] : set.items()) {
+            if (value.is_object() && merged.contains(key) && merged[key].is_object())
+                merged[key].update(value);  // a nested setting (the scale) keeps what it does not name
+            else
+                merged[key] = value;
+        }
+        auto target = vis::layerFromJson(merged);
+        if (!target) {
+            error = qs(target.message());
+            return false;
+        }
+        if (Status s = workspace.stack().check(target.value(), workspace.registry()); !s) {
+            error = qs(s.message());
+            return false;
+        }
+        auto tween = planLayerTween(*layer, target.value(), seconds, easing);
+        if (!tween) {
+            error = qs(tween.message());
+            return false;
+        }
+        return play({tween.take()});
+    }
+    if (op == "spotlight") {
+        std::vector<LayerTween> tweens;
+        if (p.value("off", false)) {
+            // Back to what the spotlight dimmed: each layer that is still there, as it was.
+            if (spotlightSaved_.empty()) {
+                error = QStringLiteral("no spotlight is on");
+                return false;
+            }
+            for (const vis::Layer& saved : spotlightSaved_)
+                if (const vis::Layer* now = workspace.stack().find(saved.id))
+                    if (auto t = planLayerTween(*now, saved, seconds, easing))
+                        tweens.push_back(t.take());
+            result["restored"] = static_cast<int>(tweens.size());
+            spotlightSaved_.clear();
+            return play(std::move(tweens));
+        }
+        const std::vector<std::string> keep = p.value("layers", std::vector<std::string>{});
+        auto targets = spotlightTargets(workspace.stack().layers(), keep, p.value("dim", 0.15));
+        if (!targets) {
+            error = qs(targets.message());
+            return false;
+        }
+        if (spotlightSaved_.empty())
+            spotlightSaved_ = workspace.stack().layers();  // what the first spotlight found, restored when it is switched off
+        const auto& layers = workspace.stack().layers();
+        for (size_t k = 0; k < layers.size(); ++k)
+            if (vis::toJson(layers[k]) != vis::toJson(targets.value()[k]))
+                if (auto t = planLayerTween(layers[k], targets.value()[k], seconds, easing))
+                    tweens.push_back(t.take());
+        result["kept"] = keep;
+        result["dimmed"] = static_cast<int>(tweens.size());
+        return play(std::move(tweens));
+    }
+    if (op == "sync") {
+        // One simulation time for every view, checked: each visible layer's frame and data source.
+        const double time = p.value("time", 0.0);
+        workspace.setTime(time);
+        const SyncReport report = synchronize(workspace.stack(), workspace.registry(), time, str(p, "source"), p.value("allShared", false));
+        result["sync"] = report.toJson();
+        json readouts = json::array();
+        const json points = p.value("readouts", json::array());
+        for (const json& at : points) {
+            const vis::Probe probed = workspace.probe(Vec3(at[0].get<double>(), at[1].get<double>(), at[2].get<double>()));
+            json readings = json::array();
+            for (const vis::ProbeReading& r : probed.readings)
+            {
+                json values = json::array();
+                for (std::size_t i = 0; i < r.values.size(); ++i)
+                    values.push_back({{"label", i < r.labels.size() ? r.labels[i] : std::string()}, {"re", r.values[i].real()}, {"im", r.values[i].imag()}});
+                readings.push_back({{"dataset", r.dataset}, {"quantity", r.quantity}, {"unit", r.unit}, {"source", r.source}, {"valid", r.valid},
+                                    {"time", r.time}, {"values", values}});
+            }
+            readouts.push_back({{"at", at}, {"readings", readings}});
+        }
+        if (!points.empty())
+            result["readouts"] = readouts;
+        std::string problems;
+        for (const std::string& problem : report.problems)
+            problems += (problems.empty() ? "" : "; ") + problem;
+        finishStep(report.ok(), report.ok() ? QString() : QStringLiteral("the views do not agree: %1").arg(qs(problems)), result);
+        return true;
+    }
+    if (op == "compare") {
+        // From one saved state to another: the first state's picture taken, the second shown, and the
+        // picture (never the data) carried from one to the other with their names.
+        const std::string from = str(p, "from"), to = str(p, "to");
+        if (!workspace.state(from) || !workspace.state(to)) {
+            error = QStringLiteral("the visualization has no saved state '%1'").arg(qs(workspace.state(from) ? to : from));
+            return false;
+        }
+        if (Status s = workspace.restoreState(from); !s) {
+            error = qs(s.message());
+            return false;
+        }
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+        const QImage before = window_.grab().toImage();
+        if (Status s = workspace.restoreState(to); !s) {
+            error = qs(s.message());
+            return false;
+        }
+        const std::string mode = p.value("mode", std::string("dissolve"));
+        QStringList labels;
+        const json names = p.value("labels", json::array());
+        for (const json& n : names)
+            labels.append(qs(n.get<std::string>()));
+        result.update({{"from", from}, {"to", to}, {"mode", mode}, {"seconds", seconds}});
+        if (mode == "cut" || !(seconds > 0.0)) {
+            finishStep(true, QString(), result);
+            return true;
+        }
+        wait_ = Wait::Animation;
+        timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+        connections_.append(connect(transition_, &TransitionOverlay::finished, this, [this, result] {
+            QTimer::singleShot(0, this, [this, result] {
+                if (!running_ || wait_ != Wait::Animation)
+                    return;
+                wait_ = Wait::None;
+                finishStep(true, QString(), result);
+            });
+        }));
+        transition_->start(before, qs(mode), seconds, easing, QColor(Qt::black), labels);
+        publishState();
+        return true;
+    }
+    // ensemble: a coordinated combination of layers, added together or not at all
+    std::vector<vis::Layer> layers;
+    const json specs = p.value("layers", json::array());
+    for (const json& spec : specs) {
+        auto layer = vis::layerFromJson(spec);
+        if (!layer) {
+            error = qs(layer.message());
+            return false;
+        }
+        if (Status s = workspace.stack().check(layer.value(), workspace.registry()); !s) {
+            error = QStringLiteral("the ensemble's layer '%1': %2").arg(qs(layer.value().id), qs(s.message()));
+            return false;
+        }
+        layers.push_back(layer.take());
+    }
+    if (p.value("replace", false))
+        workspace.clearLayers();
+    json added = json::array(), techniques = json::array();
+    for (vis::Layer& layer : layers) {
+        const std::string technique(vis::toString(layer.technique));
+        auto id = workspace.addLayer(std::move(layer));
+        if (!id) {
+            // Not all of it: none of it.
+            for (const json& done : added)
+                (void)workspace.removeLayer(done.get<std::string>());
+            error = qs(id.message());
+            return false;
+        }
+        added.push_back(id.value());
+        techniques.push_back(technique);
+    }
+    result["layers"] = added;
+    result["techniques"] = techniques;
+    finishStep(true, QString(), result);
+    return true;
+}
+
+void DemoController::showLayersAgain(const json& p)
+{
+    namespace vis = resonant::visualization;
+    VisualizationWorkspace& workspace = window_.visualization();
+    const std::string op = str(p, "op");
+    if (op == "sync")
+        workspace.setTime(p.value("time", 0.0));
+    else if (op == "compare")
+        (void)workspace.restoreState(str(p, "to"));
+    else if (op == "animate") {
+        if (const vis::Layer* layer = workspace.stack().find(str(p, "layer"))) {
+            json merged = vis::toJson(*layer);
+            const json set = p.value("set", json::object());
+            for (const auto& [key, value] : set.items()) {
+                if (value.is_object() && merged.contains(key) && merged[key].is_object())
+                    merged[key].update(value);
+                else
+                    merged[key] = value;
+            }
+            if (auto target = vis::layerFromJson(merged))
+                (void)workspace.updateLayer(target.value());
+        }
+    }
+    // A spotlight and an ensemble changed the stack when they ran; shown again, the stack is as it is.
 }
 
 Status DemoController::doVisualization(const json& p)
@@ -1629,8 +2611,12 @@ void DemoController::captureFrame(bool final)
     if (const int callouts = window_.annotationOverlay().isVisible() ? window_.annotationOverlay().calloutCount() : 0; callouts > 0)
         frame["annotations"] = callouts;
     // From where the scene was seen; on the frame clock also the picture's fingerprint and the
-    // simulated time shown, so two recordings can be compared frame by frame (RES-DEMO-019).
-    frame["camera"] = cameraPose();
+    // simulated time shown, so two recordings can be compared frame by frame (RES-DEMO-019). A camera
+    // that is not a number is not recorded: the frame has no pose and the recording says so.
+    if (json pose = cameraPose(); !pose.is_null())
+        frame["camera"] = std::move(pose);
+    else
+        noteRecordingError(QStringLiteral("frame %1: the camera is not a number, so no pose is recorded for it").arg(index));
     if (clocked) {
         const QImage pixels = image.convertToFormat(QImage::Format_RGB32);
         QCryptographicHash hash(QCryptographicHash::Sha256);
@@ -1663,7 +2649,12 @@ void DemoController::finishFrames()
     QFile f(index);
     if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         f.write(QByteArray::fromStdString(json{{"fps", frameRate_}, {"frames", frameIndex_}}.dump(1)));
+    // Every frame once, in order, at its time (REQ-CHAT-20261128-056).
+    const FrameIndexCheck frameCheck = checkFrameIndex(json{{"fps", frameRate_}, {"frames", frameIndex_}}, frameClocked());
+    for (const std::string& problem : frameCheck.problems)
+        noteRecordingError(QStringLiteral("the frames were checked and ") + qs(problem));
     run_.frames = {{"fps", frameRate_}, {"count", frameIndex_.size()}, {"folder", "frames"}, {"index", "frames/frames.json"},
+                   {"check", frameCheck.toJson()},
                    {"size", json::array({frameSize_.width(), frameSize_.height()})},
                    {"composition", composition_ == Composition::Presentation ? "presentation: the clean layout (viewport, narration, callouts and the panels a step shows)"
                                                                             : "workspace: the whole window"},
@@ -1721,7 +2712,10 @@ void DemoController::frameTick()
         return;
     }
     BellPresentationController& bell = window_.bellPresentation();
-    const bool playing = wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive());
+    PendulumPresentationController& pendulum = window_.pendulumPresentation();
+    const bool playing = (wait_ == Wait::Animation && (animation.segmentActive() || bell.segmentActive() || pendulum.segmentActive() || camera_->active() ||
+                                                        (layers_ && layers_->active()))) ||
+                         transition_->active();
     if (!holding && !playing && !owesFrame_) {
         frameTick_.start(10);  // the clock stands still: look again soon
         return;
@@ -1734,10 +2728,20 @@ void DemoController::frameTick()
         animation.advance(frame);
     if (playing && bell.segmentActive())
         bell.advance(frame);
+    if (playing && pendulum.segmentActive())
+        pendulum.advance(frame);
+    if (playing && camera_->active())
+        camera_->advance(frame);
+    if (transition_->active())
+        transition_->advance(frame);
+    if (playing && layers_ && layers_->active())
+        layers_->advance(frame);
     window_.acoustics().advanceAnimation(frame);
     window_.mechanics().advanceAnimation(frame);
     // Laid out as it is now (a step may just have shown or hidden a panel).
     QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    if (index_ >= 0 && window_.annotationOverlay().timed())
+        window_.annotationOverlay().setTime(frameClock_.now() + frame - stepStartSeconds_);  // the time of the frame taken now
     captureFrame();
     if (limitLeft >= 0 && timeout_.isActive())
         timeout_.start(limitLeft);
@@ -1751,9 +2755,13 @@ void DemoController::frameTick()
 
 json DemoController::cameraPose() const
 {
+    // Null for a camera that is not a number (a NaN or an infinity in any of its numbers): such a
+    // pose is never recorded (REQ-CHAT-20261204-001).
+    if (!CameraDirector::stateOf(window_.viewport().camera()).finite())
+        return nullptr;
     const render::CameraPose pose = render::CameraPose::of(window_.viewport().camera());
     return {{"yaw", pose.yaw * 180.0 / kPi}, {"pitch", pose.pitch * 180.0 / kPi}, {"distance", pose.distance},
-            {"target", json::array({pose.target.x(), pose.target.y(), pose.target.z()})}};
+            {"target", json::array({pose.target.x(), pose.target.y(), pose.target.z()})}, {"fov", window_.viewport().camera().verticalFov * 180.0 / kPi}};
 }
 
 void DemoController::noteKeyframes(const DemoStep& step)
@@ -1761,7 +2769,7 @@ void DemoController::noteKeyframes(const DemoStep& step)
     // The camera after each step that moved it, the visualization settings a step made, and the
     // files the run read: what a reproduction depends on besides the sequence.
     const json pose = cameraPose();
-    if (keyframes_.empty() || keyframes_.back()["camera"] != pose)
+    if (!pose.is_null() && (keyframes_.empty() || keyframes_.back()["camera"] != pose))
         keyframes_.push_back({{"step", step.id}, {"camera", pose}});
     if (step.action == "visualization" || step.action == "animate") {
         json settings = step.params;
@@ -1775,6 +2783,11 @@ void DemoController::noteKeyframes(const DemoStep& step)
     if (step.action == "experiment-data" && step.params.contains("file")) {
         const std::string file = str(step.params, "file");
         datasets_.push_back({{"role", "experiment data"}, {"file", file}, {"sha256", sha256OfFile(resolve(qs(file)).toStdString())}});
+    }
+    if (step.action == "run" && str(step.params, "what") == "laboratory.import" && step.params.contains("file")) {
+        const std::string file = str(step.params, "file");  // a laboratory import (REQ-CHAT-20261128-051)
+        datasets_.push_back({{"role", "laboratory data (" + str(step.params, "role", "raw") + ")"}, {"file", file},
+                             {"sha256", sha256OfFile(resolve(qs(file)).toStdString())}});
     }
     if (!step.narration.audio.empty())
         datasets_.push_back({{"role", "recorded narration (supplied)"}, {"file", step.narration.audio},
@@ -1850,8 +2863,13 @@ int DemoController::estimateFrames() const
     for (int k = 0; k < stepCount(); ++k) {
         const DemoStep& s = sequence_.steps[static_cast<size_t>(k)];
         long long step = 1;
-        if (s.action == "animate" && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
+        if ((s.action == "animate" || s.action == "pendulum") && str(s.params, "op") == "play" && s.params.contains("seconds") && s.params["seconds"].is_number())
             step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / scale));
+        if (s.action == "camera")
+            step = std::max(step, clock.framesFor(plannedSeconds(s.params) / camera_->timeScale()));
+        step = std::max(step, clock.framesFor(leastSeconds(k)));
+        if (s.action == "layers" && isChoreography(str(s.params, "op")) && s.params.contains("seconds") && s.params["seconds"].is_number())
+            step = std::max(step, clock.framesFor(s.params["seconds"].get<double>() / (layers_ ? layers_->timeScale() : 1.0)));
         if (pacing_ == Pacing::FollowNarration && hasNarration(k))
             step = std::max(step, clock.framesFor(holdSeconds(k)));
         frames += step;
@@ -1927,7 +2945,7 @@ void DemoController::validateVideo(const QString& file)
     }
     QProcess p;
     p.start(probe, {QStringLiteral("-v"), QStringLiteral("error"), QStringLiteral("-show_entries"),
-                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt:format=duration"), QStringLiteral("-of"),
+                    QStringLiteral("stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,nb_frames,duration:format=duration"), QStringLiteral("-of"),
                     QStringLiteral("json"), file});
     if (!p.waitForFinished(30000)) {
         p.kill();
@@ -1963,6 +2981,18 @@ void DemoController::validateVideo(const QString& file)
         problems.push_back("it lasts " + std::to_string(seconds) + " s, not " + std::to_string(plannedSeconds) + " s");
     if (videoPlan_.value("audio", false) != audio.is_object())
         problems.push_back(audio.is_object() ? "it has a sound track that was not asked for" : "its sound track is missing");
+    // Every planned frame once (REQ-CHAT-20261128-056): the container's frame count against the plan's,
+    // and the sound as long as the picture, within a frame (a sound that drifts ends early or late).
+    const long long plannedFrames = videoPlan_.value("frames", 0LL);
+    const long long frameCount = video.is_object() ? std::atoll(video.value("nb_frames", std::string("0")).c_str()) : 0;
+    if (plannedFrames > 0 && frameCount > 0 && std::llabs(frameCount - plannedFrames) > 1)
+        problems.push_back("it holds " + std::to_string(frameCount) + " frames, not the " + std::to_string(plannedFrames) + " planned (frames missing or repeated)");
+    const double pictureSeconds = video.is_object() ? std::atof(video.value("duration", std::string("0")).c_str()) : 0.0;
+    const double soundSeconds = audio.is_object() ? std::atof(audio.value("duration", std::string("0")).c_str()) : 0.0;
+    if (audio.is_object() && pictureSeconds > 0.0 && soundSeconds > 0.0 && plannedFps > 0.0 &&
+        std::abs(soundSeconds - pictureSeconds) > 1.0 / plannedFps + 0.1)
+        problems.push_back("its sound lasts " + std::to_string(soundSeconds) + " s and its picture " + std::to_string(pictureSeconds) +
+                           " s: they are not synchronized");
     v = {{"ok", problems.empty()},
          {"by", "ffprobe"},
          {"codec", video.is_object() ? video.value("codec_name", std::string()) : std::string()},
@@ -1970,6 +3000,9 @@ void DemoController::validateVideo(const QString& file)
          {"fps", fps},
          {"seconds", seconds},
          {"audio", audio.is_object() ? audio.value("codec_name", std::string()) : std::string("none")},
+         {"frames", frameCount},
+         {"pictureSeconds", pictureSeconds},
+         {"soundSeconds", soundSeconds},
          {"problems", problems}};
     run_.video["validated"] = v;
     for (const json& problem : problems)
@@ -2108,6 +3141,9 @@ void DemoController::writeReproduction()
     if (!run_.tour.empty())
         configuration["tour"] = run_.tour;
     r["configuration"] = configuration;
+    // The reusable components the sequence used (RES-DEMO-029): which, from where, their SHA-256 and what they became.
+    if (!componentUses_.empty())
+        r["components"] = componentUses_;
     // The application as built: a bundle's build record when there is one.
     json application = {{"name", kApplicationName}, {"version", kApplicationVersion}, {"qt", qVersion()},
 #ifdef __VERSION__
@@ -2141,8 +3177,8 @@ void DemoController::writeReproduction()
     r["solvers"] = solverList;
     json datasets = datasets_;
     if (profile_)
-        for (const std::string& d : profile_->data)
-            datasets.push_back({{"role", "named by the profile"}, {"name", d}});
+        for (const DatasetReference& d : profile_->datasets)
+            datasets.push_back({{"role", "named by the profile"}, {"name", d.file.empty() ? d.description : d.file}, {"origin", d.origin}});
     r["datasets"] = datasets;
     // Every random choice of a solver derives from a seed in the project: the seeds as they were.
     json seeds = json::array();
@@ -2421,12 +3457,55 @@ bool DemoController::beginRun(const json& p, QString& error)
         started = window_.acousticsPanel().runSimulation();
         if (!started)
             error = QStringLiteral("the field could not be calculated: ") + window_.acousticsPanel().estimateText();
-        collect = [this] { return json{{"summary", [this] {
-                                           json s = json::array();
-                                           for (const QString& item : window_.fieldAnalysis().summaryItems())
-                                               s.push_back(item.toStdString());
-                                           return s;
-                                       }()}}; };
+        collect = [this] {
+            json out{{"summary", [this] {
+                          json s = json::array();
+                          for (const QString& item : window_.fieldAnalysis().summaryItems())
+                              s.push_back(item.toStdString());
+                          return s;
+                      }()}};
+            // The field's maximum and where it lies, as numbers a profile's checks and a step's callouts read
+            // (REQ-CHAT-20261128-047): over the samples that are not inside a source, as the field's statistics state it.
+            if (const auto field = window_.acoustics().displayedResult()) {
+                const auto& s = field->statistics;
+                out["maxPressurePa"] = s.maxMagnitude;
+                out["maxPointM"] = {s.maxPoint.x(), s.maxPoint.y(), s.maxPoint.z()};
+                out["gridSpacingM"] = field->frame.maxSpacing();
+                out["frequencyHz"] = field->frequencyHz;
+                // The maximum outside the sources' near field, beyond one wavelength from every source: an array's
+                // focus rather than the pressure right next to one of its elements.
+                const double wavelength = field->frequencyHz > 0.0 ? field->medium.soundSpeed / field->frequencyHz : 0.0;
+                const auto& f = field->frame;
+                double peak = -1.0;
+                Vec3 at = Vec3::Zero();
+                for (int iw = 0; iw < f.nw; ++iw)
+                    for (int iv = 0; iv < f.nv; ++iv)
+                        for (int iu = 0; iu < f.nu; ++iu) {
+                            const size_t k = f.index(iu, iv, iw);
+                            if (k >= field->pressure.size() || !(std::abs(field->pressure[k]) > peak))
+                                continue;
+                            const Vec3 point = f.point(iu, iv, iw);
+                            const bool near = std::any_of(field->sources.begin(), field->sources.end(),
+                                                          [&](const auto& source) { return (point - source.position).norm() < wavelength; });
+                            if (!near) {
+                                peak = std::abs(field->pressure[k]);
+                                at = point;
+                            }
+                        }
+                if (peak >= 0.0) {
+                    out["farPeakPa"] = peak;
+                    out["farPeakPointM"] = {at.x(), at.y(), at.z()};
+                    out["nearFieldM"] = wavelength;
+                }
+                // The pressure amplitude at every probe and target of the scene, by object id.
+                json points = json::object();
+                for (const auto& report : window_.acoustics().pointReports(true))
+                    points[report.objectId.str()] = std::abs(report.pressure);
+                if (!points.empty())
+                    out["pointsPa"] = points;
+            }
+            return out;
+        };
         failed = [this, results] {
             return window_.acoustics().results().size() > results || !window_.acoustics().results().empty()
                        ? QString()
@@ -2482,7 +3561,20 @@ bool DemoController::beginRun(const json& p, QString& error)
         if (what == "em.analyse") {
             e.showTab(QStringLiteral("impedanceTab"));
             started = e.analyse();
-            collect = [this] { return json{{"report", window_.emPanel().reportText().toStdString()}}; };
+            const std::optional<Id> antenna = idOf("object");
+            collect = [this, antenna] {
+                json out{{"report", window_.emPanel().reportText().toStdString()}};
+                // The numbers of the report (REQ-CHAT-20261128-047): the input impedance and the directivity of the analytical model.
+                if (antenna) {
+                    const auto r = window_.electromagnetics().antennaReport(*antenna);
+                    if (r.impedance)
+                        out["inputOhm"] = {r.impedance->input.real(), r.impedance->input.imag()};
+                    if (r.directivity > 0.0)
+                        out["directivity"] = r.directivity;
+                    out["frequencyHz"] = r.frequencyHz;
+                }
+                return out;
+            };
         } else {
             e.showTab(QStringLiteral("patternTab"));
             started = e.calculatePattern();
@@ -2578,6 +3670,44 @@ bool DemoController::beginRun(const json& p, QString& error)
             return json{{"kind", panel.result().value("kind", std::string())}, {"views", views}, {"status", panel.statusText().toStdString()},
                         {"provenance", "computed (a simulation of lumped models; no measurement)"}};
         };
+    } else if (what == "distributed.evaluate") {
+        // An evaluation of the Distributed Physical Systems Studio, run within this call (REQ-CHAT-20261128-179, Demo U).
+        DistributedPanel& studio = window_.distributedPanel();
+        QString why;
+        started = studio.runRequest(p.value("request", json::object()), &why);
+        if (!started)
+            error = QStringLiteral("the distributed systems request did not run: ") + why;
+        collect = [this] {
+            const json& r = window_.distributedPanel().lastAnalysis();
+            json out = {{"status", window_.distributedPanel().statusText().toStdString()},
+                        {"provenance", "computed (a simulation of the distributed models; nothing measured)"}};
+            for (const char* k : {"conclusions", "table", "format", "sections", "statement", "offsets"})
+                if (r.is_object() && r.contains(k))
+                    out[k] = r[k];
+            return out;
+        };
+    } else if (what == "fpcm.evaluate") {
+        // An evaluation or edit of the Field-Programmable Materials Studio, run within this call (REQ-CHAT-20261128-162, Demo S).
+        FpcmPanel& studio = window_.fpcmPanel();
+        QString why;
+        started = studio.runRequest(p.value("request", json::object()), &why);
+        if (!started)
+            error = QStringLiteral("the field-programmable materials request did not run: ") + why;
+        collect = [this, op = p.value("request", json::object()).value("operation", std::string())] {
+            const FpcmPanel& panel = window_.fpcmPanel();
+            const json& r = panel.lastResult();
+            json out = {{"status", panel.statusText().toStdString()}, {"operation", op}, {"provenance", "computed (a simulation of the stated models; nothing measured)"}};
+            if (op == "scene") {
+                json ids = json::array();
+                for (const auto& item : panel.lastScene().value("items", json::array()))
+                    ids.push_back(item.value("id", std::string()));
+                out["datasets"] = ids;
+            }
+            for (const char* k : {"conclusions", "between", "energy", "channelEnvelope", "fieldEnvelope", "validationStatus", "maxField"})
+                if (r.is_object() && r.contains(k))
+                    out[k] = r[k];
+            return out;
+        };
     } else if (what == "programmable.study") {
         // PWS-1's reference study, run by the Programmable Structures panel within this call (REQ-CHAT-20261128-141).
         ProgrammablePanel& programmable = window_.programmablePanel();
@@ -2594,6 +3724,135 @@ bool DemoController::beginRun(const json& p, QString& error)
                         {"transitions", study.value("transitions", json::array()).size()},
                         {"provenance", "computed (a simulation of the structure's models; no measurement)"}};
         };
+    } else if (what == "accounting.run") {
+        // An accounting study run as a job by the Accounting panel (REQ-CHAT-20261128-052, Demo M), awaited with the
+        // controller's own signal. The energy check's status, the inputs and the junctions the step names are checked.
+        AccountingPanel& acc = window_.accountingPanel();
+        if (auto* dock = dockFor(window_, QStringLiteral("accounting"))) {
+            dock->show();
+            dock->raise();
+        }
+        if (p.contains("study"))
+            acc.selectStudy(qs(str(p, "study")));
+        auto problem = std::make_shared<QString>();
+        if (p.contains("study") && acc.currentStudy() != qs(str(p, "study"))) {
+            error = QStringLiteral("the project has no accounting study '%1'").arg(qs(str(p, "study")));
+            return false;
+        }
+        awaitSignal(connect(&window_.accounting(), &AccountingController::resultReady, this, seen));
+        connections_.append(connect(&window_.accounting(), &AccountingController::runFailed, this, [problem, seen](const QString& message) {
+            *problem = QStringLiteral("the accounting failed: ") + message;
+            seen();
+        }));
+        QString why;
+        started = acc.runStudy(&why);
+        if (!started)
+            error = QStringLiteral("the accounting did not start: ") + why;
+        collect = [this, p, problem] {
+            AccountingPanel& panel = window_.accountingPanel();
+            if (p.contains("tab"))
+                panel.showTab(qs(str(p, "tab")));
+            return accountingOutcome(panel, p, *problem);
+        };
+        failed = [problem] { return *problem; };
+    } else if (what.rfind("accounting.", 0) == 0) {
+        // The energy in space and its playback (REQ-CHAT-20261128-052, Demo M), each within this call.
+        auto outcome = runAccounting(what, p);
+        if (!outcome) {
+            error = qs(outcome.message());
+            return false;
+        }
+        const json r = outcome.take();
+        collect = [r] { return r; };
+        started = true;
+    } else if (what == "laboratory.calibrate") {
+        // A calibration job of the Laboratory panel (REQ-CHAT-20261128-051, Demo L), awaited with the controller's own
+        // signal. The step names the parameters; a status or an identifiability other than the step names fails it,
+        // and the result is kept as a calibration record only when the step says so.
+        LaboratoryPanel& lab = window_.laboratoryPanel();
+        if (auto* dock = dockFor(window_, QStringLiteral("laboratory"))) {
+            dock->show();
+            dock->raise();
+        }
+        if (p.contains("study"))
+            lab.selectStudy(qs(str(p, "study")));
+        lab.showTab(QStringLiteral("calibrate"));
+        QStringList ids;
+        for (const json& id : p.value("parameters", json::array()))
+            if (id.is_string())
+                ids << qs(id.get<std::string>());
+        auto problem = std::make_shared<QString>();
+        awaitSignal(connect(&window_.laboratory(), &LaboratoryController::calibrationReady, this, seen));
+        connections_.append(connect(&window_.laboratory(), &LaboratoryController::calibrationFailed, this, [problem, seen](const QString& message) {
+            *problem = QStringLiteral("the calibration failed: ") + message;
+            seen();
+        }));
+        QString why;
+        started = lab.calibrateParameters(ids, &why);
+        if (!started)
+            error = QStringLiteral("the calibration did not start: ") + why;
+        collect = [this, p, problem] {
+            LaboratoryPanel& panel = window_.laboratoryPanel();
+            const json r = panel.lastCalibration();
+            const json result = r.value("result", json::object());
+            json params = json::array();
+            for (const json& q : result.value("parameters", json::array())) {
+                json entry = json::object();
+                for (const char* key : {"id", "estimate", "standardError", "lower", "upper", "relativeError", "identifiability", "unit"})
+                    if (q.contains(key))
+                        entry[key] = q[key];
+                params.push_back(entry);
+            }
+            json out{{"calibration", r.value("id", std::string())}, {"status", r.value("status", std::string())}, {"identified", result.value("identified", false)},
+                     {"parameters", params}, {"singularValues", result.value("singularValues", json::array())},
+                     {"conditionNumber", result.value("conditionNumber", 0.0)}, {"reducedChiSquare", result.value("reducedChiSquare", 0.0)},
+                     {"notes", r.value("notes", json::array())}, {"provenance", kLaboratoryProvenance}};
+            if (!problem->isEmpty())
+                return out;
+            const std::string status = out["status"];
+            if (p.contains("status") && status != str(p, "status")) {
+                *problem = qs("the calibration's status is '" + status + "', the step expects '" + str(p, "status") + "'");
+                return out;
+            }
+            const json expected = p.value("identifiability", json::object());  // named first: items() of a temporary dangles
+            for (const auto& [name, cls] : expected.items()) {
+                bool found = false;
+                for (const json& q : params) {
+                    const std::string id = q.value("id", std::string());
+                    if (id == name || (id.size() > name.size() && id.compare(id.size() - name.size() - 1, std::string::npos, "." + name) == 0)) {
+                        found = true;
+                        if (cls.is_string() && q.value("identifiability", std::string()) != cls.get<std::string>())
+                            *problem = qs("'" + name + "' is " + q.value("identifiability", std::string()) + ", the step expects " + cls.get<std::string>());
+                    }
+                }
+                if (!found)
+                    *problem = qs("the calibration has no parameter '" + name + "'");
+                if (!problem->isEmpty())
+                    return out;
+            }
+            if (p.value("keep", false)) {
+                auto kept = panel.keepCalibration();
+                if (!kept)
+                    *problem = qs("the calibration was not kept: " + kept.message());
+                else
+                    out["kept"] = kept.value().value("id", std::string());
+            }
+            return out;
+        };
+        failed = [problem] { return *problem; };
+    } else if (what.rfind("laboratory.", 0) == 0) {
+        // The other operations of the Laboratory panel (REQ-CHAT-20261128-051, Demo L), each within this call.
+        auto outcome = runLaboratory(what, p);
+        if (!outcome) {
+            error = qs(outcome.message());
+            return false;
+        }
+        const json r = outcome.take();
+        collect = [r] { return r; };
+        started = true;
+    } else if (what.rfind("structure.", 0) == 0 || what.rfind("metamaterial.", 0) == 0) {
+        // Engineered structures (REQ-CHAT-20261128-049): their own waits (a panel's study, a focusing experiment's job).
+        return beginStructureStep(what, p, error);
     } else if (what.rfind("harvester.", 0) == 0) {
         // The Energy Harvester workspace (REQ-CHAT-20261128-121): each operation runs within this call through the panel, and a
         // result that is not verified fails the step.
@@ -2725,6 +3984,499 @@ resonant::Result<json> DemoController::runHarvester(const std::string& what, con
                       {"provenance", provenance}});
     }
     return R::failure("unknown energy-harvester step '" + what + "'");
+}
+
+// The laboratory steps of a demonstration (REQ-CHAT-20261128-051, Demo L) other than the calibration job: each one an
+// operation of the Laboratory panel, so what the viewer sees is what the panel did; a refused or failed operation, or a
+// verdict or status other than the step names, fails the step.
+resonant::Result<json> DemoController::runLaboratory(const std::string& what, const json& p)
+{
+    using R = resonant::Result<json>;
+    LaboratoryPanel& lab = window_.laboratoryPanel();
+    if (auto* dock = dockFor(window_, QStringLiteral("laboratory"))) {
+        dock->show();
+        dock->raise();
+    }
+    if (p.contains("study"))
+        lab.selectStudy(qs(str(p, "study")));
+    if (what == "laboratory.import") {
+        const std::string file = str(p, "file");
+        if (file.empty())
+            return R::failure("an import names its file");
+        auto r = lab.importFile(resolve(qs(file)), qs(str(p, "role", "raw")));
+        if (!r)
+            return R::failure("the file was not imported: " + r.message());
+        const json& report = r.value();
+        if (!report.value("accepted", false))
+            return R::failure("the import report does not accept " + file + ": " + std::to_string(report.value("errors", 0)) + " errors");
+        lab.showTab(QStringLiteral("data"));
+        json summary = json::object();
+        for (const char* key : {"id", "file", "format", "sha256", "bytes", "rows", "columns", "kind", "provenance", "errors", "warnings", "datasets"})
+            if (report.contains(key))
+                summary[key] = report[key];
+        return R(json{{"file", file}, {"role", str(p, "role", "raw")}, {"report", summary}, {"provenance", kLaboratoryProvenance}});
+    }
+    if (what == "laboratory.compare") {
+        const QString measured = laboratoryDataset(lab, p, "measured");
+        if (measured.isEmpty())
+            return R::failure("the study has no dataset to compare: import it first");
+        const bool calibrated = str(p, "model", "nominal") == "calibrated";
+        auto r = lab.compareStudy(qs(str(p, "kind", "transient")), measured, calibrated);
+        if (!r)
+            return R::failure("the comparison did not run: " + r.message());
+        lab.showTab(QStringLiteral("compare"));
+        const json& rec = r.value();
+        const std::string verdict = rec.value("verdict", std::string());
+        if (p.contains("verdict") && verdict.rfind(str(p, "verdict"), 0) != 0)
+            return R::failure("the comparison's verdict is '" + verdict + "', the step expects '" + str(p, "verdict") + "'");
+        const double within = rec.value("result", json::object()).value("fractionWithin", -1.0);
+        if (p.contains("minFractionWithin") && !(within >= p.value("minFractionWithin", 0.0)))
+            return R::failure("the fraction of points within the combined uncertainty is " + std::to_string(within) + ", the step expects at least " +
+                              std::to_string(p.value("minFractionWithin", 0.0)));
+        json out{{"record", rec.value("id", std::string())}, {"name", rec.value("name", std::string())}, {"measured", measured.toStdString()},
+                 {"model", calibrated ? "calibrated (" + lab.keptCalibration().toStdString() + ")" : std::string("nominal")}, {"verdict", verdict},
+                 {"provenance", kLaboratoryProvenance}};
+        const json result = rec.value("result", json::object());
+        for (const char* key : {"rms", "maxDeviation", "normalizedRms", "fractionWithin", "correlation", "unit", "points"})
+            if (result.contains(key))
+                out[key] = result[key];
+        return R(out);
+    }
+    if (what == "laboratory.validate") {
+        if (lab.keptCalibration().isEmpty())
+            return R::failure("there is no kept calibration to validate");
+        auto r = lab.validateKept();
+        if (!r)
+            return R::failure("the validation did not run: " + r.message());
+        lab.showTab(QStringLiteral("calibrate"));
+        const std::string status = r.value().value("status", std::string());
+        if (p.contains("status") && status != str(p, "status"))
+            return R::failure("the validation's status is '" + status + "', the step expects '" + str(p, "status") + "'");
+        return R(json{{"validation", r.value().value("id", std::string())}, {"calibration", lab.keptCalibration().toStdString()}, {"status", status},
+                      {"datasets", r.value().value("datasets", json::array())}, {"performance", r.value().value("validationPerformance", json::array())},
+                      {"provenance", kLaboratoryProvenance}});
+    }
+    if (what == "laboratory.apply") {
+        if (lab.keptCalibration().isEmpty())
+            return R::failure("there is no kept calibration to apply");
+        auto r = lab.applyKept();
+        if (!r)
+            return R::failure("the calibration was not applied: " + r.message());
+        lab.showTab(QStringLiteral("calibrate"));
+        return R(json{{"calibration", lab.keptCalibration().toStdString()}, {"applied", r.value()}, {"provenance", kLaboratoryProvenance}});
+    }
+    if (what == "laboratory.preserve") {
+        auto r = lab.checkOriginalRecord();
+        if (!r)
+            return R::failure("the original record could not be checked: " + r.message());
+        lab.showTab(QStringLiteral("report"));
+        const json& v = r.value();
+        if (!v.value("preserved", false)) {
+            for (const json& c : v.value("checks", json::array()))
+                if (c.value("status", std::string()) != "preserved")
+                    return R::failure("the original record is not preserved: " + c.value("check", std::string()) + " " + c.value("subject", std::string()) + " - " +
+                                      c.value("detail", std::string()));
+            return R::failure("the original record is not preserved");
+        }
+        json statuses = json::array();
+        for (const json& c : v.value("checks", json::array()))
+            statuses.push_back({{"check", c.value("check", std::string())}, {"subject", c.value("subject", std::string())}, {"status", c.value("status", std::string())}});
+        return R(json{{"preserved", true}, {"checks", statuses}, {"records", v.value("records", json::object())}, {"provenance", "computed: checked, nothing changed"}});
+    }
+    if (what == "laboratory.report") {
+        auto r = lab.generateReport();
+        if (!r)
+            return R::failure("the study's report could not be made: " + r.message());
+        lab.showTab(QStringLiteral("report"));
+        const std::string name = str(p, "file", "laboratory-report.md");
+        if (name.empty() || name.find('/') != std::string::npos || name.find("..") != std::string::npos)
+            return R::failure("the report's file is a plain name in the run folder");
+        const QString path = QDir(runDirectory_).absoluteFilePath(qs(name));
+        QFile f(path);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            return R::failure("the report " + name + " could not be written");
+        const QByteArray bytes = r.value().toUtf8();
+        f.write(bytes);
+        f.close();
+        RunExport e;
+        e.step = sequence_.steps[static_cast<size_t>(index_)].id;
+        e.file = name;
+        e.method = "LaboratoryService.Report (markdown)";
+        e.sha256 = sha256OfFile(path.toStdString());
+        e.bytes = static_cast<std::uint64_t>(bytes.size());
+        run_.exports.push_back(e);
+        return R(json{{"file", name}, {"sha256", e.sha256}, {"bytes", e.bytes}, {"provenance", kLaboratoryProvenance}});
+    }
+    return R::failure("unknown laboratory step '" + what + "'");
+}
+
+// The outcome of an accounting run (REQ-CHAT-20261128-052, Demo M): the energy check of the whole system, the energy's
+// breakdown, the junctions; what the step names (status, inputs, junctions within) is checked.
+json DemoController::accountingOutcome(AccountingPanel& panel, const json& p, QString& problem)
+{
+    const json& report = panel.report();
+    json energy = json::object(), breakdown = json::object(), inputs = json::array();
+    for (const json& c : report.value("checks", json::array()))
+        if (c.value("model", std::string()) == "energy.total")
+            for (const char* key : {"status", "residual", "numericalError", "tolerance", "attribution", "unit"})
+                if (c.contains(key))
+                    energy[key] = c[key];
+    for (const json& b : report.value("breakdown", json::array()))
+        if (b.value("family", std::string()) == "energy") {
+            for (const char* key : {"input", "output", "dissipated", "stored", "residual", "unit", "status"})
+                if (b.contains(key))
+                    breakdown[key] = b[key];
+            for (const json& x : b.value("contributions", json::array()))
+                if (x.value("role", std::string()) == "input")
+                    inputs.push_back(x.value("mechanism", std::string()));
+        }
+    json junctions = json::array();
+    bool closed = true;
+    for (const json& j : resonant::coupling::accountingJunctions(panel.result())) {
+        junctions.push_back({{"junction", j.value("junction", std::string())}, {"status", j.value("status", std::string())},
+                             {"difference", j.value("difference", 0.0)}, {"tolerance", j.value("tolerance", 0.0)}});
+        closed = closed && j.value("status", std::string()) == "within";
+    }
+    const json out{{"study", panel.result().value("study", json())}, {"energy", energy}, {"breakdown", breakdown}, {"inputs", inputs},
+                   {"junctions", junctions}, {"provenance", "computed (the coupled engine and the accounting of this run; nothing measured)"}};
+    if (!problem.isEmpty())
+        return out;
+    if (p.contains("status") && energy.value("status", std::string()) != str(p, "status"))
+        problem = qs("the energy check is '" + energy.value("status", std::string()) + "', the step expects '" + str(p, "status") + "'");
+    else if (p.contains("inputs") && inputs != p["inputs"])
+        problem = qs("the inputs are " + inputs.dump() + ", the step expects " + p["inputs"].dump());
+    else if (str(p, "junctions") == "within" && (!closed || junctions.empty()))
+        problem = QStringLiteral("a junction of the ledger is not within its tolerance");
+    return out;
+}
+
+resonant::Result<json> DemoController::runAccounting(const std::string& what, const json& p)
+{
+    using R = resonant::Result<json>;
+    AccountingPanel& acc = window_.accountingPanel();
+    if (auto* dock = dockFor(window_, QStringLiteral("accounting"))) {
+        dock->show();
+        dock->raise();
+    }
+    EnergyFlowPresenter& flow = window_.energyFlow();
+    if (what == "accounting.scene") {
+        if (p.contains("study"))
+            acc.selectStudy(qs(str(p, "study")));
+        json view = {{"map", str(p, "map", "em-density")}, {"vectors", str(p, "vectors", "poynting")}, {"tracers", p.value("tracers", false)}};
+        auto shown = window_.showEnergyScene(acc.currentStudy(), view);
+        if (!shown)
+            return R::failure("the energy scene could not be shown: " + shown.message());
+        json r = shown.take();
+        if (!r.value("closed", false))
+            return R::failure("a junction of the energy scene is not within its tolerance");
+        const std::string frame = p.contains("frame") ? (p["frame"].is_boolean() ? (p["frame"].get<bool>() ? "plane" : "") : str(p, "frame")) : std::string();
+        if (!frame.empty() && frame != "plane" && frame != "slab")
+            return R::failure("an energy scene is framed as 'plane' or 'slab', not '" + frame + "'");
+        if (!frame.empty()) {
+            // Face on, the whole plane (or the slab with half its thickness either side) in view; a narrow viewport is
+            // filled by its height or its width, whichever needs more.
+            const json placement = r.value("placement", json::object());
+            const json lo = placement.value("min", json::array()), hi = placement.value("max", json::array());
+            if (lo.size() == 3 && hi.size() == 3) {
+                Aabb box;
+                const double margin = 0.5 * (placement.value("exitFace", 0.0) - placement.value("incidentFace", 0.0));
+                const double z0 = frame == "slab" ? placement.value("incidentFace", 0.0) - margin : lo[2].get<double>();
+                const double z1 = frame == "slab" ? placement.value("exitFace", 0.0) + margin : hi[2].get<double>();
+                box.extend(Vec3(lo[0].get<double>(), lo[1].get<double>(), z0));
+                box.extend(Vec3(hi[0].get<double>(), hi[1].get<double>(), z1));
+                ViewportWidget& v = window_.viewport();
+                v.viewFront();
+                v.frameBox(box);
+                auto& cam = v.camera();
+                const double aspect = v.width() > 0 && v.height() > 0 ? static_cast<double>(v.width()) / v.height() : 1.0;
+                const double t = std::tan(0.5 * cam.verticalFov);
+                cam.distance = std::max(cam.distance, 1.15 * std::max(0.5 * box.size().z() / t, 0.5 * box.size().x() / (aspect * t)));
+                v.refresh();
+            }
+        }
+        if (const QString why = expectationProblem(p.value("expect", json::array()), r); !why.isEmpty())
+            return R::failure(why.toStdString());
+        r["provenance"] = "computed (the exact layered solution and the coupled engine of this run; nothing measured)";
+        return R(r);
+    }
+    if (what == "accounting.flow") {
+        if (p.value("stop", false)) {
+            flow.stop();
+            return R(json{{"playing", false}});
+        }
+        const double seconds = p.value("loopSeconds", 6.0);
+        // A recording follows its own clock frame by frame; otherwise the tracers follow the wall clock.
+        if (Status s = flow.play(seconds, frameRate_ <= 0.0); !s)
+            return R::failure(s.message());
+        if (frameRate_ > 0.0)
+            flow.followFrames(*this, frameRate_);
+        if (p.contains("minSlowdown") && flow.slowdown() < p.value("minSlowdown", 0.0))
+            return R::failure("the tracers are slowed down " + std::to_string(flow.slowdown()) + " times, less than the step states");
+        return R(json{{"playing", true}, {"loopSeconds", seconds}, {"energyLoopSeconds", flow.scene() ? flow.scene()->loopSeconds : 0.0},
+                      {"slowdown", flow.slowdown()}, {"provenance", "computed (the energy's transport velocity; shown slowed down by the stated factor)"}});
+    }
+    return R::failure("unknown accounting step '" + what + "'");
+}
+
+// The engineered structures' steps of a demonstration (REQ-CHAT-20261128-049, Demo J). structure.analyze and structure.sweep
+// operate the Functional Structures panel and wait for its study; metamaterial.focus runs a focusing experiment as a job and
+// registers its datasets in the visualization workspace under "metamaterial/<as>"; metamaterial.compare sets two of this
+// run's focusing experiments (and the wave experiment's two configurations, when they are current) against each other and
+// writes the comparison into the run folder.
+bool DemoController::beginStructureStep(const std::string& what, const json& p, QString& error)
+{
+    const size_t before = window_.controller().jobs().jobs().size();
+    const auto showPanel = [this] {
+        if (QDockWidget* dock = dockFor(window_, QStringLiteral("functional"))) {
+            dock->show();
+            dock->raise();
+        }
+    };
+    if (what == "structure.analyze" || what == "structure.sweep") {
+        FunctionalPanel& panel = window_.functionalPanel();
+        const QString id = qs(str(p, "structure"));
+        showPanel();
+        panel.selectStructure(id);
+        if (id.isEmpty() || panel.currentStructure() != id) {
+            error = QStringLiteral("the project has no functional structure '%1'").arg(id);
+            return false;
+        }
+        auto resultId = std::make_shared<QString>();
+        auto failure = std::make_shared<QString>();
+        needSignal_ = true;
+        signalSeen_ = false;
+        connections_.append(connect(&window_.functional(), &FunctionalController::resultReady, this, [this, resultId](const QString& rid, const QString&) {
+            *resultId = rid;
+            signalSeen_ = true;
+            QTimer::singleShot(0, this, &DemoController::checkJobs);
+        }));
+        connections_.append(connect(&window_.functional(), &FunctionalController::studyFailed, this, [this, failure](const QString& message) {
+            *failure = message;
+            signalSeen_ = true;
+            QTimer::singleShot(0, this, &DemoController::checkJobs);
+        }));
+        if (what == "structure.analyze")
+            panel.analyzeButton()->click();
+        else
+            panel.startSweep(qs(str(p, "parameter")), p.value("from", 0.0), p.value("to", 0.0), p.value("points", 5), qs(str(p, "metric")));
+        if (window_.controller().jobs().jobs().size() == before) {
+            clearWait();
+            error = QStringLiteral("the study did not start: ") + panel.statusText();
+            return false;
+        }
+        const std::string curve = str(p, "curve");
+        const std::string metric = str(p, "metric");
+        startJobWait(
+            before,
+            [this, resultId, what, curve, metric] {
+                const json r = window_.functional().result(*resultId);
+                json out = {{"structure", r.value("structure", json::object()).value("id", std::string())},
+                            {"analysis", r.value("analysis", json::object()).value("kind", std::string())},
+                            {"provenance", "computed (the structure's analysis in this run; no measurement)"}};
+                if (what == "structure.analyze") {
+                    json metrics = json::object();
+                    for (const json& m : r.value("metrics", json::array()))
+                        if (m.contains("key") && m.contains("value"))
+                            metrics[m["key"].get<std::string>()] = m["value"];
+                    out["metrics"] = metrics;
+                    json curves = json::array();
+                    for (const json& c : r.value("curves", json::array()))
+                        curves.push_back(c.value("id", std::string()));
+                    out["curves"] = curves;
+                    out["warnings"] = r.value("warnings", json::array());
+                    out["model"] = r.value("model", json::object()).value("id", std::string());
+                    if (!curve.empty()) {
+                        FunctionalPanel& panel = window_.functionalPanel();
+                        const int index = static_cast<int>(panel.curveChoices().indexOf(qs(curve)));
+                        if (index >= 0) {
+                            panel.showCurve(index);
+                            showFunctionalPlot(panel);
+                        }
+                        out["curveShown"] = index >= 0 ? json(curve) : json(nullptr);
+                    }
+                } else {
+                    // The sweep's points as (parameter value, metric) pairs, and the best of them by the metric.
+                    const json axes = r.value("axes", json::array());
+                    const std::string parameter = axes.empty() ? std::string() : axes[0].value("parameter", std::string());
+                    json points = json::array();
+                    double bestValue = 0.0, bestMetric = -std::numeric_limits<double>::infinity();
+                    for (const json& point : r.value("points", json::array())) {
+                        if (point.value("status", std::string()) != "ok")
+                            continue;
+                        const json values = point.value("values", json::object());
+                        const json metrics = point.value("metrics", json::object());
+                        if (!values.contains(parameter) || !metrics.contains(metric) || !metrics[metric].is_number())
+                            continue;
+                        const double x = values[parameter].get<double>(), y = metrics[metric].get<double>();
+                        points.push_back({x, y});
+                        if (y > bestMetric) {
+                            bestMetric = y;
+                            bestValue = x;
+                        }
+                    }
+                    showFunctionalPlot(window_.functionalPanel());
+                    out["parameter"] = parameter;
+                    out["metric"] = metric;
+                    out["points"] = points;
+                    if (!points.empty())
+                        out["best"] = {{"value", bestValue}, {"metric", bestMetric}};
+                }
+                return out;
+            },
+            [resultId, failure, what] {
+                if (!failure->isEmpty())
+                    return QStringLiteral("the study failed: ") + *failure;
+                return resultId->isEmpty() ? QStringLiteral("the study returned no result") : QString();
+            });
+        return true;
+    }
+    if (what == "metamaterial.focus") {
+        const std::string id = str(p, "structure");
+        auto all = functional::structuresOf(window_.controller().project());
+        if (!all) {
+            error = qs(all.message());
+            return false;
+        }
+        const auto found = std::find_if(all.value().begin(), all.value().end(), [&](const functional::FunctionalStructure& f) { return f.id == id; });
+        if (found == all.value().end()) {
+            error = QStringLiteral("the project has no functional structure '%1'").arg(qs(id));
+            return false;
+        }
+        functional::Values overrides;
+        const json set = p.value("set", json::object());  // named: items() of a temporary would dangle
+        for (const auto& [key, value] : set.items()) {
+            if (!value.is_number()) {
+                error = QStringLiteral("set: '%1' needs a number").arg(qs(key));
+                return false;
+            }
+            overrides[key] = value.get<double>();
+        }
+        auto copy = deserializeProject(serializeProject(window_.controller().project()));
+        if (!copy) {
+            error = qs(copy.message());
+            return false;
+        }
+        const std::shared_ptr<const Project> project(std::move(copy.value().project));
+        auto job = std::make_shared<FocusingRunJob>(project, *found, overrides);
+        window_.controller().submitJob(job);
+        needSignal_ = false;
+        const std::string name = str(p, "as", id);
+        const json box = p.value("box", json::array());
+        auto problem = std::make_shared<QString>();
+        startJobWait(
+            before,
+            [this, job, id, name, box, problem] {
+                if (!job->result)
+                    return json::object();
+                const coupling::StructureFocusingRun& run = *job->result;
+                // The power is taken around the structure: the rectangle given, or the structure's own box widened by a cell
+                // of the lattice along the wave and one and a half across it, which keeps its sides in the air.
+                Vec3 lower = run.structureBounds[0] - Vec3(0.01, 0.015, 0.0), upper = run.structureBounds[1] + Vec3(0.01, 0.015, 0.0);
+                if (box.is_array() && box.size() == 2 && box[0].size() == 2 && box[1].size() == 2) {
+                    lower = Vec3(box[0][0].get<double>(), box[0][1].get<double>(), 0.0);
+                    upper = Vec3(box[1][0].get<double>(), box[1][1].get<double>(), 0.0);
+                }
+                auto power = fdtd::powerBox(*run.result, lower, upper);
+                if (!power) {
+                    *problem = QStringLiteral("the power around the structure: ") + qs(power.message());
+                    return json::object();
+                }
+                json out = focusSummary(run, power.value());
+                out["structure"] = id;
+                out["as"] = name;
+                // The flow's streamlines start at the box's front side, downstream of the source.
+                out["datasets"] = window_.visualization().registerFocusing("metamaterial/" + name, run.result, lower.x());
+                out["provenance"] = "computed (a two-dimensional steady full-wave field of this run, with and without the structure; no measurement)";
+                focusRuns_[name] = out;
+                return out;
+            },
+            [job, problem] {
+                if (!problem->isEmpty())
+                    return *problem;
+                return job->result ? QString() : QStringLiteral("the focusing experiment produced no result");
+            });
+        return true;
+    }
+    if (what == "metamaterial.compare") {
+        auto compared = compareFocusing(p);
+        if (!compared) {
+            error = qs(compared.message());
+            return false;
+        }
+        const json out = compared.take();
+        needSignal_ = false;
+        startJobWait(before, [out] { return out; }, {});
+        return true;
+    }
+    error = QStringLiteral("unknown run '%1'").arg(qs(what));
+    return false;
+}
+
+// Two focusing experiments of this run set against each other (REQ-CHAT-20261128-049): the ratios of their measures, the
+// wave experiment's two configurations when both are current, and the whole of it written into the run folder.
+resonant::Result<json> DemoController::compareFocusing(const json& p)
+{
+    using R = resonant::Result<json>;
+    const std::string engineered = str(p, "engineered"), reference = str(p, "reference");
+    const auto e = focusRuns_.find(engineered), r = focusRuns_.find(reference);
+    if (e == focusRuns_.end() || r == focusRuns_.end())
+        return R::failure("the comparison needs two focusing experiments of this run ('" + engineered + "' and '" + reference + "')");
+    const auto ratio = [](const json& a, const json& b, const char* key) {
+        const double x = a.value(key, 0.0), y = b.value(key, 0.0);
+        return y > 0.0 ? x / y : 0.0;
+    };
+    json out = {{"engineered", engineered},
+                {"reference", reference},
+                {"gainRatio", ratio(e->second, r->second, "gain")},
+                {"concentrationRatio", ratio(e->second, r->second, "concentrationRatio")},
+                {"engineeredGain", e->second.value("gain", 0.0)},
+                {"referenceGain", r->second.value("gain", 0.0)},
+                {"engineeredReflectedShare", e->second.value("reflectedShare", 0.0)},
+                {"referenceReflectedShare", r->second.value("reflectedShare", 0.0)},
+                {"balanceResidual", std::max(e->second.value("balanceResidual", 0.0), r->second.value("balanceResidual", 0.0))},
+                {"threeDimensional", nullptr}};
+    // The wave experiment's configurations, in three dimensions, when both are current.
+    const WaveAnimationController& wave = window_.waveAnimation();
+    const int a = wave.slotOf("reference"), b = wave.slotOf("engineered");
+    if (a >= 0 && b >= 0) {
+        const WaveAnimationController::Slot& ref = wave.entries()[static_cast<size_t>(a)];
+        const WaveAnimationController::Slot& eng = wave.entries()[static_cast<size_t>(b)];
+        if (ref.result && eng.result && !ref.stale && !eng.stale && ref.metrics.valid && eng.metrics.valid) {
+            json three = fdtd::compareMetrics(ref.metrics, eng.metrics);
+            three["frequencyScale"] = eng.frequencyScale;
+            out["threeDimensional"] = three;
+        }
+    }
+    json runs = json::object();
+    for (const auto& [name, summary] : focusRuns_)
+        runs[name] = summary;
+    const json report = {{"format", "resonant.focusing-comparison"},
+                         {"version", 1},
+                         {"comparison", out},
+                         {"runs", runs},
+                         {"provenance", "computed in this run by the full-wave solver (two-dimensional steady fields; the three-dimensional wave "
+                                        "experiment where present); nothing measured"}};
+    const std::string file = str(p, "file", "focusing-comparison.json");
+    if (file.find('/') != std::string::npos || file.find('\\') != std::string::npos)
+        return R::failure("the comparison's file is a plain file name in the run folder");
+    const QString path = QDir(runDirectory_).absoluteFilePath(qs(file));
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return R::failure("the comparison could not be written to the run folder");
+    const QByteArray bytes = QByteArray::fromStdString(report.dump(2) + "\n");
+    f.write(bytes);
+    f.close();
+    RunExport x;
+    x.step = sequence_.steps[static_cast<size_t>(index_)].id;
+    x.file = file;
+    x.method = "Demo Studio metamaterial.compare (this run's focusing experiments)";
+    x.sha256 = sha256OfFile(path.toStdString());
+    x.bytes = static_cast<std::uint64_t>(bytes.size());
+    run_.exports.push_back(x);
+    out["file"] = file;
+    out["sha256"] = x.sha256;
+    out["provenance"] = "computed (ratios of this run's calculations; no measurement)";
+    return R(out);
 }
 
 bool DemoController::beginWorkflow(const json& p, QString& error)
@@ -2887,7 +4639,7 @@ void DemoController::prepareNarration()
         v.text = qs(narrationText(step));
         if (v.text.isEmpty())
             continue;
-        Planned p{k, planVoice(step, root_.toStdString(), tools, voice_), {}, {}};
+        Planned p{k, planVoice(step, (demoRoot_.isEmpty() ? root_ : demoRoot_).toStdString(), tools, voice_), {}, {}};
         v.source = p.plan.source;
         v.reason = qs(p.plan.reason);
         v.engine = qs(p.plan.engine);
@@ -3055,15 +4807,75 @@ void DemoController::playComputedSounds(const json& sounds)
     }
 }
 
-void DemoController::showAnnotations(int index)
+QString DemoController::showAnnotations(int index)
 {
-    // A step's callouts are shown with the step and go when the next step begins.
-    QVector<AnnotationOverlay::Callout> callouts;
-    for (const StepAnnotation& a : sequence_.steps[static_cast<size_t>(index)].annotations)
-        callouts.append({a.x, a.y, qs(a.text), a.anchor == "viewport"});
-    window_.annotationOverlay().setCallouts(callouts);
-    if (!callouts.isEmpty() && window_.narrationOverlay().isVisible())
+    // A step's annotations are shown with the step and go when the next step begins (RES-DEMO-018,
+    // RES-DEMO-025). What each needs is resolved now: a scientific object's place and bounds in the scene,
+    // and a number from the result an earlier step of this run recorded - never typed in.
+    const DemoStep& step = sequence_.steps[static_cast<size_t>(index)];
+    std::vector<AnnotationOverlay::Item> items;
+    std::shared_ptr<const CameraScene> scene;
+    const auto objectOf = [&](const std::string& name) -> const CameraSceneObject* {
+        if (!scene)
+            scene = cameraScene();
+        return scene->find(name);
+    };
+    for (const StepAnnotation& a : step.annotations) {
+        AnnotationOverlay::Item item;
+        item.annotation = a;
+        item.text = qs(a.text);
+        if (a.point)
+            item.point = *a.point;
+        if (!a.object.empty()) {
+            const CameraSceneObject* o = objectOf(a.object);
+            if (!o)
+                return QStringLiteral("the annotation names the object '%1', which the scene does not show").arg(qs(a.object));
+            item.point = o->box.center();
+            if (a.kind == "box") {
+                for (int c = 0; c < 8; ++c)
+                    item.corners.push_back(Vec3((c & 1) ? o->box.max.x() : o->box.min.x(), (c & 2) ? o->box.max.y() : o->box.min.y(),
+                                                (c & 4) ? o->box.max.z() : o->box.min.z()));
+                if (item.text.isEmpty())
+                    item.text = qs(o->name.empty() ? o->id : o->name);
+            }
+        }
+        if (a.to.is_string()) {
+            const CameraSceneObject* o = objectOf(a.to.get<std::string>());
+            if (!o)
+                return QStringLiteral("the annotation points at the object '%1', which the scene does not show").arg(qs(a.to.get<std::string>()));
+            item.toPoint = o->box.center();
+        } else if (a.to.is_array() && a.to.size() == 3) {
+            item.toPoint = Vec3(a.to[0].get<double>(), a.to[1].get<double>(), a.to[2].get<double>());
+        }
+        if (!a.value.is_null()) {
+            // The number the run computed, as the step recorded it.
+            const std::string source = a.value["step"].get<std::string>(), pointer = a.value["pointer"].get<std::string>();
+            const StepRun* from = nullptr;
+            for (const StepRun& s : run_.steps)
+                if (s.id == source && s.outcome == StepOutcome::Done)
+                    from = &s;
+            if (!from)
+                return QStringLiteral("the annotation shows a number of the step '%1', which has not completed in this run").arg(qs(source));
+            const json::json_pointer at(pointer);
+            if (!from->result.contains(at) || !from->result[at].is_number())
+                return QStringLiteral("the step '%1' recorded no number at %2").arg(qs(source), qs(pointer));
+            const QString number = QString::number(from->result[at].get<double>(), 'g', a.digits) + QStringLiteral(" ") + qs(a.unit);
+            item.text = a.text.empty() ? number : qs(a.text) + QStringLiteral(" = ") + number;
+        } else if (a.kind == "quantity") {
+            item.text = qs(a.text) + QStringLiteral(" (") + qs(a.unit) + QStringLiteral(")");
+        }
+        items.push_back(std::move(item));
+    }
+    AnnotationOverlay& overlay = window_.annotationOverlay();
+    overlay.setItems(std::move(items));
+    overlay.setTime(0.0);
+    if (overlay.timed() && !frameClocked())
+        annotationClock_.start();
+    else
+        annotationClock_.stop();
+    if (!step.annotations.empty() && window_.narrationOverlay().isVisible())
         window_.narrationOverlay().raise();  // the narration stays readable above them
+    return {};
 }
 
 double DemoController::holdSeconds(int index) const
@@ -3129,21 +4941,41 @@ void DemoController::updateOverlay()
 
 bool DemoController::canGoBack() const
 {
-    if (!running_ || wait_ == Wait::Jobs || wait_ == Wait::Python || wait_ == Wait::Video)
+    if (!running_ || wait_ == Wait::Jobs || wait_ == Wait::Python || wait_ == Wait::Video || wait_ == Wait::Condition)
         return false;
     if (wait_ == Wait::None && !paused_)
         return false;  // a step is about to run
     return previousNarrated(index_) >= 0;
 }
 
+bool DemoController::seekStep(int index)
+{
+    if (!running_ || index < 0 || index >= index_ || wait_ == Wait::Jobs || wait_ == Wait::Python || wait_ == Wait::Video || wait_ == Wait::Condition)
+        return false;
+    if (wait_ == Wait::None && !paused_)
+        return false;  // a step is about to run
+    return goBackTo(index, "seek");
+}
+
+double DemoController::stepElapsedSeconds() const
+{
+    return running_ && index_ >= 0 ? runSeconds() - stepStartSeconds_ : 0.0;
+}
+
 void DemoController::back()
 {
     if (!canGoBack())
         return;
-    const int target = previousNarrated(index_);
+    goBackTo(previousNarrated(index_), "back");
+}
+
+bool DemoController::goBackTo(int target, const char* action)
+{
     const std::string from = index_ >= 0 && index_ < stepCount() ? sequence_.steps[static_cast<size_t>(index_)].id : std::string();
     stopHold();
     voicePlayer_->stop();
+    camera_->stop();
+    transition_->stop();
     if (wait_ != Wait::None) {
         const bool presenter = wait_ == Wait::Presenter;
         wait_ = Wait::None;
@@ -3157,7 +4989,7 @@ void DemoController::back()
             recordStep(true, QString(), json{{"presenter", "went back"}});
     }
     replayUntil_ = std::max(replayUntil_, index_);
-    run_.navigation.push_back({{"action", "back"},
+    run_.navigation.push_back({{"action", action},
                                {"from", from},
                                {"to", sequence_.steps[static_cast<size_t>(target)].id},
                                {"seconds", runSeconds()},
@@ -3166,6 +4998,7 @@ void DemoController::back()
     index_ = target - 1;
     publishState();
     scheduleStep();
+    return true;
 }
 
 void DemoController::replayStep()
@@ -3178,7 +5011,9 @@ void DemoController::replayStep()
     if (!caption_.isEmpty())
         window_.statusBar()->showMessage(caption_);
     showNarration(index_);
-    showAnnotations(index_);
+    if (const QString problem = showAnnotations(index_); !problem.isEmpty())
+        logWarning("demo", step.id + " (shown again): " + problem.toStdString());
+    paceStage_ = 0;
     emit stepStarted(index_);
     // What only changes the view is done again; what calculates or changes the project is not.
     const std::string& a = step.action;
@@ -3187,9 +5022,17 @@ void DemoController::replayStep()
         status = doWorkspace(step.params);
     else if (a == "select")
         status = doSelect(step.params);
-    else if (a == "camera")
-        status = doCamera(step.params);
-    else if (a == "visualization")
+    else if (a == "camera") {
+        if (!isCameraShot(step.params))
+            status = doCamera(step.params);
+        else if (const auto end = shotEnds_.find(index_); end != shotEnds_.end()) {
+            // A shot shown again: where it ended, at once (Back repeats no movement).
+            if (CameraDirector::apply(end->second, window_.viewport().camera()))
+                window_.viewport().update();
+            else
+                status = Status::failure("the shot's end camera is not a number");
+        }
+    } else if (a == "visualization")
         status = doVisualization(step.params);
     else if (a == "show")
         status = doShow(step.params);
@@ -3198,12 +5041,20 @@ void DemoController::replayStep()
     else if (a == "presenter")
         window_.setPresenterMode(step.params.value("on", true));
     else if (a == "layers") {
-        json shown;
-        status = window_.visualization().demoAction(step.params, shown, window_);
+        if (isChoreography(str(step.params, "op")))
+            showLayersAgain(step.params);
+        else {
+            json shown;
+            status = window_.visualization().demoAction(step.params, shown, window_);
+        }
     } else if (a == "bell" && str(step.params, "op") == "show") {
         json shown;
         bool waits = false;
         status = window_.bellPresentation().demoStep(step.params, runDirectory_, shown, waits);
+    } else if (a == "pendulum" && str(step.params, "op") == "show") {
+        json shown;
+        bool waits = false;
+        status = window_.pendulumPresentation().demoStep(step.params, runDirectory_, shown, waits);
     }
     if (!status)
         logWarning("demo", step.id + " (shown again): " + status.message());
@@ -3415,9 +5266,22 @@ void DemoController::advanceTour()
         }
         const LoadedDemo* demo = library_.find(stop.entry.demo);
         tourInfo_ = {{"id", tour_.id}, {"stop", tourAt_ + 1}, {"stops", count}};
-        if (!demo || !start(withTourIntroduction(*demo, stop.entry), &demo->profile, tourAttended_)) {
+        // A stop is checked before it runs, like a demonstration started on its own (RES-DEMO-028).
+        const DemoSequence introduced = demo ? withTourIntroduction(*demo, stop.entry) : DemoSequence{};
+        std::string why = "the demonstration could not start";
+        if (demo) {
+            validation_ = validate(introduced, &demo->profile);
+            validated_ = validation_.ok();
+            if (!validated_)
+                why = "not ready to run: " + validation_.summary();
+        }
+        if (demo)
+            nextDemoRoot_ = demo->origin == "imported" ? QString::fromStdString(demo->root.string()) : QString();
+        if (!demo || !validated_ || !start(introduced, &demo->profile, tourAttended_)) {
+            validated_ = false;
             tourInfo_ = json::object();
-            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "failed"}, {"message", "the demonstration could not start"}});
+            logError("demo", "tour " + tour_.id + ": '" + stop.entry.demo + "' " + why);
+            tourRecord_["stops"].push_back({{"demo", stop.entry.demo}, {"status", "failed"}, {"message", why}});
             finishTour(QStringLiteral("failed"), QStringLiteral("'%1' could not start").arg(qs(stop.entry.demo)));
         }
         return;
@@ -3613,5 +5477,213 @@ bool DemoController::beginBell(const json& p, const DemoStep& step, QString& err
         }));
     else
         connections_.append(connect(&bell, &BellPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- the Resonant Pendulum's presentation (Demonstration N, REQ-CHAT-20261128-053: see PendulumPresentationController) ---
+
+bool DemoController::beginPendulum(const json& p, const DemoStep& step, QString& error)
+{
+    PendulumPresentationController& pendulum = window_.pendulumPresentation();
+    json result = json::object();
+    bool waits = false;
+    if (Status s = pendulum.demoStep(p, runDirectory_, result, waits); !s) {
+        error = qs(s.message());
+        return false;
+    }
+    if (result.value("exported", false)) {
+        RunExport e;
+        e.step = step.id;
+        e.file = result.value("file", std::string());
+        e.method = result.value("method", std::string());
+        e.sha256 = result.value("sha256", std::string());
+        e.bytes = result.value("bytes", std::uint64_t{0});
+        run_.exports.push_back(e);
+    }
+    if (!waits) {
+        finishStep(true, QString(), result);
+        return true;
+    }
+    wait_ = Wait::Animation;
+    timeout_.start(static_cast<int>(step.timeoutSeconds * 1000.0));
+    const bool preparing = str(p, "op") == "prepare";
+    const auto finish = [this, result, preparing](bool ok, const QString& message) {
+        // From the event loop, so the last frame is on screen before the next step starts.
+        QTimer::singleShot(0, this, [this, ok, message, result, preparing] {
+            if (!running_ || wait_ != Wait::Animation)
+                return;
+            wait_ = Wait::None;
+            json r = result;
+            PendulumPresentationController& shown = window_.pendulumPresentation();
+            r["status"] = shown.statusText().toStdString();
+            if (preparing && ok) {
+                // The numbers the run computed, for the profile's verification criteria and the manifest.
+                json quantities = json::object();
+                for (const std::string& key : resonant::coupling::pendulumQuantityKeys())
+                    if (auto v = shown.quantity(key))
+                        quantities[key] = *v;
+                r["quantities"] = quantities;
+                r["provenance"] = "computed in this run (a lumped model of the apparatus; nothing measured)";
+            }
+            finishStep(ok, message, r);
+        });
+    };
+    if (preparing)
+        connections_.append(connect(&pendulum, &PendulumPresentationController::preparationFinished, this, [this, finish](bool ok) {
+            finish(ok, ok ? QString() : window_.pendulumPresentation().statusText());
+        }));
+    else
+        connections_.append(connect(&pendulum, &PendulumPresentationController::segmentFinished, this, [finish] { finish(true, QString()); }));
+    return true;
+}
+
+// --- Demonstration authoring and validation (RES-DEMO-028, REQ-CHAT-20261128-044) -------------------
+
+ValidationEnvironment DemoController::validationEnvironment(const QString& demoRoot) const
+{
+    ValidationEnvironment env;
+    env.resources = (demoRoot.isEmpty() ? root_ : demoRoot).toStdString();
+    const PythonLaunch python = pythonLaunch(ResourcePaths::locate());
+    for (const std::string& engine : physicsEngines())
+        if (engine != "python" || python.usable())
+            env.engines.push_back(engine);
+    if (!python.usable())
+        env.pythonProblem = python.error.isEmpty() ? std::string("no Python interpreter was found") : python.error.toStdString();
+    for (const automation::Workflow& w : automation::WorkflowLibrary::instance().workflows())
+        env.workflows.push_back(w.id);
+    const auto objectsOf = [](const Project& project) {
+        std::vector<std::string> out;
+        project.scene.forEach([&out](const SceneObject& o) {
+            out.push_back(o.state.name);
+            out.push_back(o.id().str());
+        });
+        return out;
+    };
+    const QString root = demoRoot.isEmpty() ? root_ : demoRoot;
+    env.projectObjects = [root, objectsOf](const std::string& path, std::string& why) -> std::optional<std::vector<std::string>> {
+        auto loaded = loadProjectFile((QDir(root).absoluteFilePath(qs(path))).toStdString());
+        if (!loaded) {
+            why = loaded.message();
+            return std::nullopt;
+        }
+        return objectsOf(*loaded.value().project);
+    };
+    env.openObjects = objectsOf(window_.controller().project());
+    env.openProjectKnown = true;
+    env.bookmarks = cameraBookmarks();
+    env.components = &components_;
+    env.frames = frameRate_ > 0.0;
+    env.video = video_;
+    env.voice = voice_;
+    env.package = package_;
+    env.frameRate = frameRate_;
+    env.recordingProfile = recordingProfile_ ? recordingProfile_->id : std::string();
+    const VoiceTools tools = voiceTools();
+    env.encoderAvailable = !tools.encoder.empty();
+    env.synthesizerAvailable = !tools.synthesizer.empty() || !tools.voiceCommand.empty();
+    env.output = outputDirectory_.toStdString();
+    // The free space of the nearest folder that exists (the run's folder is created inside it).
+    QString existing = outputDirectory_;
+    while (!existing.isEmpty() && !QFileInfo::exists(existing) && QFileInfo(existing).absolutePath() != existing)
+        existing = QFileInfo(existing).absolutePath();
+    if (!existing.isEmpty() && QFileInfo::exists(existing))
+        env.freeBytes = static_cast<double>(QStorageInfo(existing).bytesAvailable());
+    return env;
+}
+
+ValidationReport DemoController::validate(const DemoSequence& sequence, const DemoProfile* profile) const
+{
+    // An imported demonstration is checked against its own folder, where its files are (RES-DEMO-030).
+    QString demoRoot;
+    if (profile)
+        if (const LoadedDemo* d = library_.find(profile->id); d && d->origin == "imported")
+            demoRoot = QString::fromStdString(d->root.string());
+    ValidationEnvironment env = validationEnvironment(demoRoot);
+    if (profile)
+        env.components = &componentsOf(profile->id);  // an imported demonstration's own components with the others
+    return validateDemonstration(sequence, profile, env);
+}
+
+CameraState DemoController::viewportCamera() const
+{
+    return CameraDirector::stateOf(window_.viewport().camera());
+}
+
+void DemoController::showCamera(const CameraState& camera)
+{
+    if (camera_->active())
+        camera_->stop();
+    CameraDirector::apply(camera, window_.viewport().camera());
+    window_.viewport().update();
+}
+
+json DemoController::workspaceLayers() const
+{
+    json layers = json::array();
+    for (const resonant::visualization::Layer& l : window_.visualization().stack().layers())
+        layers.push_back(resonant::visualization::toJson(l));
+    return layers;
+}
+
+// --- Reusable components (RES-DEMO-029, REQ-CHAT-20261128-045) ------------------------------------
+
+void DemoController::loadComponentLibrary()
+{
+    components_ = ComponentLibrary{};
+    if (!root_.isEmpty())
+        loadComponents(components_, std::filesystem::path(root_.toStdString()) / "demos" / "components", "bundled");
+    if (!userComponentFolder_.isEmpty())
+        loadComponents(components_, std::filesystem::path(userComponentFolder_.toStdString()), "user");
+    for (const std::string& e : components_.errors)
+        logWarning("demo", "component " + e);
+    // An imported demonstration's own components (<package>/demos/components) are loaded with it, after these,
+    // and its uses resolve to them: for that demonstration only (REQ-CHAT-20261204-005).
+    packageComponents_.clear();
+    for (const LoadedDemo& d : library_.demos)
+        if (d.origin == "imported") {
+            ComponentLibrary own = componentLibraryFor(d, components_);
+            for (size_t i = components_.errors.size(); i < own.errors.size(); ++i)
+                logWarning("demo", "component " + own.errors[i]);
+            packageComponents_.insert_or_assign(d.profile.id, std::move(own));
+        }
+    // Their recording profiles are offered after the built-in ones (a package's own are not: see REUSABLE_COMPONENTS.md).
+    std::vector<RecordingProfile> profiles;
+    for (const DemoComponent& c : components_.components)
+        if (c.kind == "recording-profile")
+            if (auto r = recordingProfileOf(c))
+                profiles.push_back(r.take());
+    addRecordingProfiles(profiles);
+}
+
+const ComponentLibrary& DemoController::componentsOf(const std::string& demoId) const
+{
+    const auto it = packageComponents_.find(demoId);
+    return it == packageComponents_.end() ? components_ : it->second;
+}
+
+void DemoController::setUserComponentFolder(const QString& folder)
+{
+    userComponentFolder_ = folder;
+    loadComponentLibrary();
+    emit libraryReloaded();
+}
+
+bool DemoController::saveComponent(const DemoComponent& component, QString* error)
+{
+    const auto fail = [&](const QString& why) {
+        if (error)
+            *error = why;
+        return false;
+    };
+    if (Status s = component.validate(); !s)
+        return fail(qs(s.message()));
+    if (userComponentFolder_.isEmpty() || !QDir().mkpath(userComponentFolder_))
+        return fail(tr("the folder of your components cannot be made"));
+    QFile file(QDir(userComponentFolder_).filePath(qs(component.id) + QStringLiteral(".json")));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(QByteArray::fromStdString(toJson(component).dump(1) + "\n")) < 0)
+        return fail(tr("the component could not be written"));
+    file.close();
+    loadComponentLibrary();
+    emit libraryReloaded();
     return true;
 }

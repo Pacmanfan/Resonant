@@ -89,3 +89,13 @@ the argon material, the layered effective-medium analysis uses the porous
 dielectric (a chain pores → layer → uniaxial metamaterial), and the coupled
 engine runs the pad with its iterated conductivity. Existing projects are
 unchanged; property values without lineage serialize as before.
+
+## Validation (Part XV, REQ-CHAT-20261128-113)
+
+Detailed and homogenized calculations are compared item by item in
+`ARCHITECTED_MATTER_VALIDATION.md` (15.3): stiffness (Backus, Voigt and Reuss),
+conductivity (the exact means of layers, Maxwell Garnett, Hashin-Shtrikman),
+steady thermal behaviour (the series model), acoustic waves (the exact Bloch wave
+of a layered cell against the quasi-static medium: 1.2 % at lambda / a = 10, 10 %
+at 4 for steel and epoxy), convergence and the validity thresholds. Transient
+homogenized conduction is not compared and is stated so.

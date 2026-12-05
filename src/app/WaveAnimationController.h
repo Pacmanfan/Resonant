@@ -260,6 +260,7 @@ private:
     std::vector<int> awaitedSlots(const nlohmann::json& configurations, std::string& unknown) const;
     nlohmann::json originJson(int slot) const;
     void tick();
+    void restartClock();  // the playback clock from now, the previous recorded frame now too
     void applyFrame();
     void applyPresentation();
     void updateScale();
@@ -321,6 +322,9 @@ private:
     resonant::render::CameraPose segmentStart_;
     QTimer timer_;
     QElapsedTimer clock_;
+    // When the previous recorded frame read clock_ (nanoseconds since its restart). Each frame is measured from
+    // it, so the frames' times add up to the recording's wall-clock time with nothing lost between frames.
+    qint64 frameMark_ = 0;
     QTimer staleTimer_;
     // Playback statistics (frames drawn while playing, for the report).
     quint64 playFrames_ = 0;

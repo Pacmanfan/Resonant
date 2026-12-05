@@ -1,0 +1,426 @@
+{
+ "format": "resonant.demo-sequence",
+ "version": 1,
+ "id": "demo-l-experiment-to-model",
+ "sequenceVersion": "1",
+ "name": "L. From Experiment to Model",
+ "steps": [
+  {
+   "id": "open",
+   "action": "open-project",
+   "description": "Open the heated polymer sheet's laboratory example (a copy in the run folder)",
+   "params": {
+    "path": "examples/laboratory/c-thermal-slab.resonant",
+    "copyToRunDirectory": true
+   },
+   "timeoutSeconds": 60,
+   "narration": "From experiment to model. A heated polymer sheet was measured, and the laboratory turns that record into a better model. The data files here are synthetic examples, not measurements.",
+   "caption": {
+    "text": "The heated sheet and its laboratory study, defined in the example project. The data files used are synthetic examples, not measurements.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "layout",
+   "action": "workspace",
+   "description": "The Laboratory panel beside the scene",
+   "params": {
+    "panel": "laboratory",
+    "docks": [
+     "laboratory",
+     "scene"
+    ],
+    "tab": "study"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "specimen",
+   "action": "select",
+   "description": "The specimen: the polymer sheet",
+   "params": {
+    "object": "ex-lab-sheet"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "specimen-view",
+   "action": "camera",
+   "description": "Frame the sheet",
+   "params": {
+    "preset": "frame-all",
+    "yaw": -50,
+    "pitch": 28,
+    "zoom": 2.4
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "study",
+   "action": "show",
+   "description": "The study: objective, hypothesis, specimen and models",
+   "params": {
+    "panel": "laboratory",
+    "tab": "study",
+    "study": "st-thermal"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The specimen is a polymer sheet with a heater inside, cooled on both faces. The study asks whether the handbook's thermal conductivity describes this batch.",
+   "caption": {
+    "text": "The study's objective, hypothesis, specimen and the models it is compared with, as stored in the project.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "import",
+   "action": "run",
+   "description": "Step 1: import the heating run's temperature file for calibration",
+   "params": {
+    "what": "laboratory.import",
+    "study": "st-thermal",
+    "file": "examples/laboratory/data/c-thermal-run1.csv",
+    "role": "calibration"
+   },
+   "timeoutSeconds": 60,
+   "narration": "First, a measurement file is imported: the temperature at the middle of the sheet during a heating run. This file is a synthetic example, and its header says so.",
+   "caption": {
+    "text": "A synthetic example file imported by the laboratory: generated with the thermal model and stated noise, not a measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "import-shot",
+   "action": "capture",
+   "description": "The imported file",
+   "params": {
+    "name": "demo-l-1-import.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "report",
+   "action": "show",
+   "description": "Step 2: the import report",
+   "params": {
+    "panel": "laboratory",
+    "tab": "data"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The import report lists what was read: the file and its digest, the rows and columns, the provenance, the unit conversions and every issue with its row. Nothing is dropped silently.",
+   "caption": {
+    "text": "The import report of a synthetic example file: its digest, what was read and converted, and its issues. The file is not a measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "report-shot",
+   "action": "capture",
+   "description": "The import report",
+   "params": {
+    "name": "demo-l-2-import-report.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "data",
+   "action": "show",
+   "description": "Step 3: the temperature history with its uncertainty band",
+   "params": {
+    "panel": "laboratory",
+    "tab": "data",
+    "dataset": {
+     "role": "calibration"
+    }
+   },
+   "timeoutSeconds": 60,
+   "narration": "The recorded temperature rises as the heater works against the cooling. The grey lines lie twice the stated uncertainty of each reading either side of it.",
+   "caption": {
+    "text": "The imported temperature history with twice its stated standard uncertainty either side. Synthetic example data, not a measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "data-shot",
+   "action": "capture",
+   "description": "The data",
+   "params": {
+    "name": "demo-l-3-data.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "compare",
+   "action": "run",
+   "description": "Step 4: the data against the coupled thermal model with the handbook conductivity",
+   "params": {
+    "what": "laboratory.compare",
+    "study": "st-thermal",
+    "kind": "transient",
+    "measured": {
+     "role": "calibration"
+    },
+    "model": "nominal",
+    "verdict": "inconsistent"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The coupled thermal engine predicts the same history from the handbook's conductivity. The prediction is inconsistent with the data: the residual leaves the band of the combined uncertainty.",
+   "caption": {
+    "text": "The coupled engine's prediction with the nominal material against synthetic example data, not a measurement: the overlay, the residual and the verdict.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "compare-shot",
+   "action": "capture",
+   "description": "The comparison",
+   "params": {
+    "name": "demo-l-4-comparison.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "parameters",
+   "action": "show",
+   "description": "Step 5: the parameters the model supports",
+   "params": {
+    "panel": "laboratory",
+    "tab": "calibrate"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The model's parameters are physical properties of the sheet's material: its conductivity, its density and its specific heat. No correction factor is offered.",
+   "caption": {
+    "text": "The physical parameters the thermal model supports, read from the project's material with their bounds.",
+    "provenance": "explanatory"
+   }
+  },
+  {
+   "id": "calibrate",
+   "action": "run",
+   "description": "Calibrate the conductivity on the calibration run and keep it",
+   "params": {
+    "what": "laboratory.calibrate",
+    "study": "st-thermal",
+    "parameters": [
+     "mat-ex-lab-polymer.thermal.thermalConductivity"
+    ],
+    "status": "calibrated",
+    "identifiability": {
+     "thermalConductivity": "identified"
+    },
+    "keep": true
+   },
+   "timeoutSeconds": 300,
+   "narration": "A weighted least-squares fit estimates the conductivity from the calibration run. The estimate and its interval are kept in the project as a calibration record.",
+   "caption": {
+    "text": "The conductivity estimated by weighted nonlinear least squares, with its interval, from synthetic example data, not a measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "calibrate-shot",
+   "action": "capture",
+   "description": "The calibration",
+   "params": {
+    "name": "demo-l-5-calibration.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "identifiability",
+   "action": "run",
+   "description": "Step 6: free the density and the specific heat as well, and see what the data determine",
+   "params": {
+    "what": "laboratory.calibrate",
+    "study": "st-thermal",
+    "parameters": [
+     "mat-ex-lab-polymer.thermal.thermalConductivity",
+     "mat-ex-lab-polymer.thermal.density",
+     "mat-ex-lab-polymer.thermal.specificHeat"
+    ],
+    "status": "not identifiable",
+    "identifiability": {
+     "thermalConductivity": "identified",
+     "density": "not identifiable",
+     "specificHeat": "not identifiable"
+    },
+    "keep": false
+   },
+   "timeoutSeconds": 300,
+   "narration": "Identifiability asks whether the data determine each value. Freeing the density and specific heat as well asks too much: a heating run fixes only their product, and the correlations show it.",
+   "caption": {
+    "text": "The same fit with three parameters on synthetic example data, not a measurement: errors, singular values and correlations show what the data determine. Not kept.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "identifiability-shot",
+   "action": "capture",
+   "description": "Identifiability",
+   "params": {
+    "name": "demo-l-6-identifiability.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "import-validation",
+   "action": "run",
+   "description": "Step 7: import a second heating run for validation",
+   "params": {
+    "what": "laboratory.import",
+    "study": "st-thermal",
+    "file": "examples/laboratory/data/c-thermal-run2.csv",
+    "role": "validation"
+   },
+   "timeoutSeconds": 60,
+   "narration": "A second heating run of the same sheet is imported for validation. The calibration never saw it. It is a synthetic example file too.",
+   "caption": {
+    "text": "An independent synthetic example file imported for validation: generated with the thermal model and other noise, not a measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "validate",
+   "action": "run",
+   "description": "Validate the kept calibration on the independent run",
+   "params": {
+    "what": "laboratory.validate",
+    "study": "st-thermal",
+    "status": "validated within uncertainty"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The kept calibration is tested on the independent run. It is validated within the measurement uncertainty, inside the range the data cover and nowhere else.",
+   "caption": {
+    "text": "The kept calibration validated on independent synthetic example data, not a measurement: the residuals with the calibrated and the original values.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "validate-shot",
+   "action": "capture",
+   "description": "The validation",
+   "params": {
+    "name": "demo-l-7-validation.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "residuals",
+   "action": "run",
+   "description": "Step 8: the independent run against the calibrated model, with its residual",
+   "params": {
+    "what": "laboratory.compare",
+    "study": "st-thermal",
+    "kind": "transient",
+    "measured": {
+     "role": "validation"
+    },
+    "model": "calibrated",
+    "verdict": "consistent",
+    "minFractionWithin": 0.9
+   },
+   "timeoutSeconds": 120,
+   "narration": "The residuals: the independent run against the calibrated model. They scatter about zero, all but a few inside the grey band of twice the measurement's uncertainty. The nominal model's drifted out.",
+   "caption": {
+    "text": "The independent synthetic run, not a measurement, against the calibrated model: the overlay and the residual with twice the stated uncertainty either side.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "residuals-shot",
+   "action": "capture",
+   "description": "The residuals",
+   "params": {
+    "name": "demo-l-8-residuals.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "apply",
+   "action": "run",
+   "description": "Step 9: apply the calibration as a new material revision",
+   "params": {
+    "what": "laboratory.apply",
+    "study": "st-thermal"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Applying the calibration creates a new revision of the material: the fitted conductivity with its uncertainty and the calibration it came from. The original material is unchanged.",
+   "caption": {
+    "text": "A new material revision with a conductivity fitted to synthetic example data, not a measurement, beside the unchanged original.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "apply-shot",
+   "action": "capture",
+   "description": "The new material revision",
+   "params": {
+    "name": "demo-l-9-revision.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "preserve",
+   "action": "run",
+   "description": "Step 10: check the original record without changing it",
+   "params": {
+    "what": "laboratory.preserve",
+    "study": "st-thermal"
+   },
+   "timeoutSeconds": 60,
+   "narration": "Last, the original record is checked, never repaired: the kept files still hold their original bytes and are read-only, the stored data match them, and the original material keeps its values.",
+   "caption": {
+    "text": "The original record checked without changing anything: digests, read-only originals, stored data against a fresh reading, the original material.",
+    "provenance": "computed"
+   }
+  },
+  {
+   "id": "preserve-shot",
+   "action": "capture",
+   "description": "The original record",
+   "params": {
+    "name": "demo-l-10-original-record.png",
+    "target": "window"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "study-report",
+   "action": "run",
+   "description": "The study's report, into the run folder",
+   "params": {
+    "what": "laboratory.report",
+    "study": "st-thermal",
+    "file": "c-thermal-study-report.md"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The study's report lists every record: the imports, the comparisons, the calibration, its validation and the new revision. It is written into the run folder.",
+   "caption": {
+    "text": "The laboratory study's report of this run, written into the run folder with its digest. Its data are synthetic examples, not a measurement.",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "conclusion",
+   "action": "pause",
+   "description": "Synthetic data verify the method; a measured file takes the same steps.",
+   "params": {
+    "text": "Synthetic data verify the method; a measured file takes the same steps."
+   },
+   "timeoutSeconds": 60,
+   "narration": "Every value here came from synthetic example files. They verify the method, not the material. A measured file goes through the same steps unchanged.",
+   "caption": {
+    "text": "Synthetic example data verify the laboratory's method; they are not physical evidence about the material.",
+    "provenance": "explanatory"
+   }
+  }
+ ]
+}

@@ -9,7 +9,7 @@ and the visualization techniques, layers, presets, probes and views built on it
 II, the unified data model; RES-VIS-001..012), REQ-CHAT-20261128-013 (Part III,
 scalar fields; RES-VIS-013..018), REQ-CHAT-20261128-014 (Part VI, sections 6.1 and 6.2, vector glyphs; RES-VIS-019..021), REQ-CHAT-20261128-015 (Part IV, volumes; RES-VIS-022..025), REQ-CHAT-20261128-016 (Part V, particles; RES-VIS-026..029), REQ-CHAT-20261128-017 (Part VI, sections 6.3-6.7, flow lines and LIC; RES-VIS-030..034), REQ-CHAT-20261128-018 (Part III, section 3.4, isosurfaces; RES-VIS-035..037), REQ-CHAT-20261128-019 (Part VII, tensors; RES-VIS-038..041), REQ-CHAT-20261128-020 (Part VIII, waves and phase; RES-VIS-042..046), REQ-CHAT-20261128-021 (Part IX, structures and materials; RES-VIS-047..051), REQ-CHAT-20261128-022 (Part X, sections 10.1-10.4, analytical views; RES-VIS-052..056), REQ-CHAT-20261128-023 (Part X, sections 10.5-10.7, uncertainty, sensitivity and residuals; RES-VIS-057..060), REQ-CHAT-20261128-024 (Part XI, energy flow; RES-VIS-061..064), REQ-CHAT-20261128-025 (Part XII, interactive exploration; RES-VIS-065..070), REQ-CHAT-20261128-026 (Part XIII, the layer manager; RES-VIS-071..073), REQ-CHAT-20261128-027 (Parts XIV and XV, presets and encodings; RES-VIS-074..077), REQ-CHAT-20261128-028 (Part XVI, GPU performance and rendering infrastructure; RES-VIS-078..080), REQ-CHAT-20261128-029 (Part XVII, configuration and reproducibility; RES-VIS-081..083), REQ-CHAT-20261128-030 (Part XVIII, Demo Studio integration; RES-VIS-084..086), REQ-CHAT-20261128-031 (Part XIX, GUI integration; RES-VIS-087..089), REQ-CHAT-20261128-032 (Parts XX and XXI, testing, validation and documentation; RES-VIS-090..092).
 The prompt is complete.
-**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration), ADR-000269 (the layer stack), ADR-000270 (presets and encodings), ADR-000271 (GPU performance), ADR-000272 (configurations), ADR-000273 (the workspace and the Demo Studio), ADR-000274 (the visualization dock), ADR-000275 (validation and documentation).
+**Decisions:** ADR-000248 (the data model), ADR-000253 (scalar fields), ADR-000254 (vector glyphs), ADR-000256 (volumes), ADR-000257 (particles), ADR-000260 (flow lines and LIC), ADR-000261 (isosurfaces), ADR-000262 (tensors), ADR-000263 (waves and phase), ADR-000264 (structures and materials), ADR-000265 (analytical views), ADR-000266 (uncertainty and residuals), ADR-000267 (energy flow), ADR-000268 (interactive exploration), ADR-000269 (the layer stack), ADR-000270 (presets and encodings), ADR-000271 (GPU performance), ADR-000272 (configurations), ADR-000273 (the workspace and the Demo Studio), ADR-000274 (the visualization dock), ADR-000275 (validation and documentation); ADR-000315 (multiscale labels; architecture views as datasets).
 
 **Builds on:** `application_foundation.md` (the viewport and its render layers),
 `living_wave_engine.md` (the volume layer and camera paths), `accounting.md`
@@ -52,8 +52,12 @@ derived, imported), its uncertainty by source (measurement, model, parameter,
 numerical - never merged), its assumptions and its derivation. The facts that
 may be missing - source solver, source result, uncertainty, resolution,
 computed precision - are either stated or declared unknown with the reason;
-a dataset that leaves one silently empty is invalid.
-*Verification:* `VisualizationModel.UnitsMustParseAndMissingFactsMustBeDeclared`.
+a dataset that leaves one silently empty is invalid. A dataset that belongs to
+a multiscale description says whether it resolves the internal architecture
+(`resolved`) or stands for it (`homogenized`) and which scale it describes
+(component, representative, cell, local); legends say so, and any other value
+is refused (REQ-CHAT-20261128-110, RES-FAM-054).
+*Verification:* `VisualizationModel.UnitsMustParseAndMissingFactsMustBeDeclared`; `ArchitectureVisualization.AnEffectiveTensorKeepsItsPrincipalAxesAndItsDirectionalValues`.
 
 ### RES-VIS-004 — Geometry with its connectivity
 
@@ -414,8 +418,19 @@ stagnated below a minimum speed, reached the maximum length, steps or time, or
 needed a step too small. Along it the time of flight is recorded and named
 what it is: the time of a massless tracer in a steady velocity field, or only
 a parameter otherwise.
+A set may have a point budget over all its lines (`FlowOptions::maximumPoints`):
+the seeds share it evenly, a line ends at its share (with that reason), and
+when there are more seeds than the budget gives lines of 16 points, every n-th
+seed is traced; a budgeted line is exactly the beginning of the line the field
+gives, and the set states what it left out. Seeds over a whole dataset
+(`seedsAcross`) are every n-th sample with the stride raised to keep within a
+line budget, listed only once the stride is known, so the work of a streamline
+layer is bounded whatever the dataset's size (REQ-CHAT-20261203-003: a layer
+seeded over a whole two-dimensional intensity field had no budget and hung the
+application).
 *Verification:* `VisualizationFlow.TheStreamlinesOfARigidRotationAreCirclesWithTheirTimeOfFlight`,
-`VisualizationFlow.AUniformFieldGivesStraightLinesThatStopAtTheBoundaryBothWays`.
+`VisualizationFlow.AUniformFieldGivesStraightLinesThatStopAtTheBoundaryBothWays`,
+`VisualizationFlow.AStreamlineSetKeepsWithinItsBudgetsWhateverTheFieldsSizeAndSaysWhatItLeftOut`.
 
 ### RES-VIS-031 — Pathlines and streaklines, kept apart from streamlines
 
@@ -463,8 +478,9 @@ into six tetrahedra along its main diagonal, so the surface is the exact,
 crack-free level set of the piecewise-linear interpolant; shared vertices,
 triangles oriented from the values above the level to those below, shading
 normals from the data's gradient; the geometry is never smoothed. Cells with a
-masked sample are left out and counted; nearest-sample and cell-constant data
-are refused.
+masked sample are left out and counted; nearest-sample, cell-constant and
+sample-only data are refused with what the data holds between its samples, by
+the one rule the layer check asks too (`isosurfaceSource`, RES-VIS-072).
 *Verification:* `VisualizationIsosurfaces.TheLevelSetOfALinearFieldIsItsExactPlane`,
 `VisualizationIsosurfaces.ASphereIsClosedOrientedAndFoundToSecondOrder`,
 `VisualizationIsosurfaces.MaskedCellsAreLeftOutAndWhatHasNoLevelSetIsRefused`.
@@ -787,7 +803,16 @@ a plane or surface (complex phasors as they are are drawn as phase and
 magnitude, RES-VIS-042), a volume a three-dimensional grid, glyphs and
 streamlines a real vector, tensor glyphs a real symmetric tensor; every other
 technique needs a quantity of phasors chosen first.
-*Verification:* `VisualizationScene.TechniquesAreCheckedAgainstTheDataAndTheStackRoundTrips`.
+A volume or an isosurface is checked by the rule that draws it (`volumeSource`,
+the volume layer's; `isosurfaceSource`, the extraction's): a layer the check
+accepts is drawn, and one it refuses is refused for the reason the drawing
+would give - an isosurface of a per-cell statistic (a full-wave run's peak
+pressure or exposure, nearest-sample) is refused when it is added, saying why
+and that it can be shown as a volume, instead of being accepted and drawing
+nothing (REQ-CHAT-20261203-002).
+*Verification:* `VisualizationScene.TechniquesAreCheckedAgainstTheDataAndTheStackRoundTrips`,
+`VisualizationAdapters.TheLayerCheckAcceptsTheIsosurfacesTheExtractionDrawsAndRefusesTheRestForItsReason`,
+`LayerStackRender.AnIsosurfaceOrVolumeTheCheckAcceptsIsDrawnAndOneItRefusesGivesTheCheckReason`.
 
 ### RES-VIS-073 — The stack drawn, saved and restored
 
@@ -865,14 +890,19 @@ report is said, not shown as zero.
 
 ### RES-VIS-080 — Budgets, level of detail and stated fallbacks
 
-Budgets of particles, glyphs, voxels, triangles and GPU bytes; above one, a view
-draws every n-th particle or glyph, or a volume sampled every n-th voxel on all
-axes, and the notice is part of the layer's legend and of the diagnostics; draft,
+Budgets of particles, glyphs, voxels, triangles, streamline lines (1 000) and
+points (200 000) and GPU bytes; above one, a view draws every n-th particle or
+glyph, a volume sampled every n-th voxel on all axes, or streamlines from every
+n-th sample cut at their share of the points, and the notice is part of the
+layer's legend and of the diagnostics (shown once the layer is built for a
+frame, and in the Demo Studio's screenshot result); draft,
 normal and high quality state what they change; a feature the GPU lacks is a
 capability with its fallback, stated. A lower-quality picture is never
 substituted silently.
 *Verification:* `VisualizationPerformance.DecimationKeepsWithinTheBudgetAndSaysSo`,
-`GpuPerformance.LargePopulationsAreOneDrawWithinTheirBudgets`.
+`GpuPerformance.LargePopulationsAreOneDrawWithinTheirBudgets`,
+`LayerStackRender.StreamlinesOverAWholeLargeFieldKeepWithinTheBudgetAndSayWhatTheyLeaveOut`,
+`VisualizationPanelTest.AStreamlineLayerThatLeavesLinesOutSaysSoInTheDiagnosticsAndTheScreenshot`.
 
 
 ## Configuration and reproducibility (Part XVII; REQ-CHAT-20261128-029, ADR-000272)

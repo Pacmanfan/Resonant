@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-g-experimental-correlation",
- "sequenceVersion": "2",
+ "sequenceVersion": "3",
  "name": "G. Experimental correlation",
  "steps": [
   {
@@ -111,6 +111,142 @@
    "narration": "The metrics show how far the model is from the data, frequency by frequency. With real measurements, the same steps compare a model with reality.",
    "caption": {
     "text": "Comparison with synthetic example data, not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-open",
+   "action": "open-project",
+   "description": "Open the laboratory's dielectric reflection example (a copy in the run folder)",
+   "params": {
+    "path": "examples/laboratory/d-dielectric-reflection.resonant",
+    "copyToRunDirectory": true
+   },
+   "timeoutSeconds": 60,
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   },
+   "narration": "The laboratory goes further: a calibration, then a check on data it has not seen. Its example is a dielectric sheet on a metal plate, with two synthetic runs.",
+   "caption": {
+    "text": "Synthetic example data generated with the layered model, not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-layout",
+   "action": "workspace",
+   "description": "The Laboratory panel",
+   "params": {
+    "panel": "laboratory",
+    "docks": [
+     "laboratory",
+     "scene"
+    ],
+    "tab": "study"
+   },
+   "timeoutSeconds": 60
+  },
+  {
+   "id": "lab-study",
+   "action": "show",
+   "description": "The study: a dielectric sheet on a metal plate",
+   "params": {
+    "panel": "laboratory",
+    "tab": "study",
+    "study": "st-dielectric"
+   },
+   "timeoutSeconds": 60,
+   "narration": "The study states its hypothesis: the data sheet's permittivity and loss tangent describe this sheet."
+  },
+  {
+   "id": "lab-import",
+   "action": "run",
+   "description": "Import the first run for the calibration, with its report",
+   "params": {
+    "what": "laboratory.import",
+    "study": "st-dielectric",
+    "file": "examples/laboratory/data/d-s11.csv",
+    "role": "calibration"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The first run is imported for the calibration, with its report: its units, its uncertainty and its provenance, synthetic.",
+   "caption": {
+    "text": "Synthetic example data generated with the layered model, not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-calibrate",
+   "action": "run",
+   "description": "Calibrate the sheet's permittivity and loss tangent on the first run",
+   "params": {
+    "what": "laboratory.calibrate",
+    "study": "st-dielectric",
+    "parameters": [
+     "sheet.permittivity",
+     "sheet.lossTangent"
+    ],
+    "status": "calibrated",
+    "identifiability": {
+     "permittivity": "identified",
+     "lossTangent": "identified"
+    },
+    "keep": true
+   },
+   "timeoutSeconds": 300,
+   "narration": "Resonant fits the layered model to the first run only: the sheet's permittivity and loss tangent, each with its uncertainty, and both identified.",
+   "caption": {
+    "text": "Calibrated on the first synthetic run only (generated with permittivity 4.2 and loss tangent 0.02), not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-import-validation",
+   "action": "run",
+   "description": "Import the repeat run for the validation",
+   "params": {
+    "what": "laboratory.import",
+    "study": "st-dielectric",
+    "file": "examples/laboratory/data/d-s11-repeat.csv",
+    "role": "validation"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The repeat run is imported for the validation. The calibration has not seen it.",
+   "caption": {
+    "text": "Synthetic example data generated with the layered model, not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-validate",
+   "action": "run",
+   "description": "Validate the calibration on the repeat run, never on its own data",
+   "params": {
+    "what": "laboratory.validate",
+    "study": "st-dielectric",
+    "status": "validated within uncertainty"
+   },
+   "timeoutSeconds": 120,
+   "narration": "The calibrated model is checked against the repeat run: it agrees within the combined uncertainty of model and data.",
+   "caption": {
+    "text": "Validated on the repeat run, a dataset the calibration did not use; synthetic, not a measurement",
+    "provenance": "synthetic"
+   }
+  },
+  {
+   "id": "lab-conclusion",
+   "action": "pause",
+   "description": "Calibrate on one run, validate on another",
+   "params": {
+    "text": "Calibrate on one run, validate on another: never on the same data."
+   },
+   "timeoutSeconds": 60,
+   "narration": "Calibrate on one run, validate on another: never on the same data. With measured files, the same steps judge a real model.",
+   "caption": {
+    "text": "The method shown on synthetic data, not a measurement",
     "provenance": "synthetic"
    }
   }

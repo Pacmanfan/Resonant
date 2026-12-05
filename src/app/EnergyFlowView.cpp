@@ -130,7 +130,9 @@ void EnergyFlowView::paintEvent(QPaintEvent*)
                 return &boxes[i];
         return nullptr;
     };
-    // Bands.
+    // Bands. Their labels never cover one another (REQ-CHAT-20261128-052): a label that would is moved down a line.
+    std::vector<QRectF> labels;
+    const QFontMetrics fm = p.fontMetrics();
     for (const Edge& e : edges_) {
         const QRectF* a = box(e.from);
         const QRectF* b = box(e.to);
@@ -155,8 +157,16 @@ void EnergyFlowView::paintEvent(QPaintEvent*)
         p.setPen(QPen(c, e.width, Qt::SolidLine, Qt::FlatCap));
         p.setBrush(Qt::NoBrush);
         p.drawPath(path);
+        QRectF r = fm.boundingRect(e.label).adjusted(-2, -1, 2, 1);
+        r.moveBottomLeft(path.pointAtPercent(0.5) + QPointF(4, -4));
+        for (int guard = 0; guard < 20 && std::any_of(labels.begin(), labels.end(), [&](const QRectF& o) { return o.intersects(r); }); ++guard)
+            r.translate(0, r.height() + 1);
+        labels.push_back(r);
+        QColor back = pal.color(QPalette::Base);
+        back.setAlpha(200);
+        p.fillRect(r, back);
         p.setPen(pal.color(QPalette::Text));
-        p.drawText(path.pointAtPercent(0.5) + QPointF(4, -4), e.label);
+        p.drawText(r, Qt::AlignCenter, e.label);
     }
     // Nodes.
     for (size_t i = 0; i < nodes_.size(); ++i) {
@@ -164,9 +174,10 @@ void EnergyFlowView::paintEvent(QPaintEvent*)
         p.setPen(pal.color(QPalette::Text));
         p.setBrush(n.member ? pal.color(QPalette::AlternateBase) : pal.color(QPalette::Window));
         p.drawRoundedRect(boxes[i], 4, 4);
-        QString text = n.name;
+        p.drawText(boxes[i].adjusted(4, 0, -4, 0), Qt::AlignVCenter | Qt::AlignLeft, fm.elidedText(n.name, Qt::ElideRight, boxes[i].width() - 8));
+        // What a member stores, under its box rather than cut off inside it.
         if (n.member && n.stored != 0.0)
-            text += QStringLiteral("  (stored %1)").arg(number(n.stored));
-        p.drawText(boxes[i].adjusted(4, 0, -4, 0), Qt::AlignVCenter | Qt::AlignLeft, p.fontMetrics().elidedText(text, Qt::ElideRight, boxes[i].width() - 8));
+            p.drawText(QRectF(boxes[i].left(), boxes[i].bottom() + 2, boxes[i].width() + 40, fm.height()), Qt::AlignLeft | Qt::AlignTop,
+                       tr("stored %1 %2").arg(number(n.stored), unit_));
     }
 }

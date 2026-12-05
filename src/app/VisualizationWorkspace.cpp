@@ -5,13 +5,16 @@
 #include "FdtdController.h"
 #include "MainWindow.h"
 #include "ViewportWidget.h"
+#include "WaveAnimationController.h"
 
+#include "coupling/EngineeredStructureVisualization.h"
 #include "coupling/VisualizationAdapters.h"
 #include "render/LayerStackRenderer.h"
 #include "visualization/Presets.h"
 
 #include <QCryptographicHash>
 #include <QFile>
+#include <QPointer>
 
 #include <algorithm>
 
@@ -79,6 +82,13 @@ void VisualizationWorkspace::attach(ViewportWidget* viewport)
     viewport_->makeCurrent();
     renderer_ = static_cast<resonant::render::LayerStackRenderer*>(
         viewport_->renderer().addLayer(std::make_unique<resonant::render::LayerStackRenderer>()));
+    // After a frame that rebuilt layers, what is not drawn and what is left out are current: say so
+    // once the frame is done (queued: the callback runs inside the frame).
+    QPointer<VisualizationWorkspace> self(this);
+    renderer_->setBuiltCallback([self] {
+        if (self)
+            QMetaObject::invokeMethod(self.data(), [self] { if (self) emit self->layersBuilt(); }, Qt::QueuedConnection);
+    });
     viewport_->doneCurrent();
     push();
 }
@@ -128,6 +138,51 @@ std::vector<std::string> VisualizationWorkspace::importResults(MainWindow& windo
         const auto r = window.electromagnetics().results().back();
         add("electromagnetics/E", resonant::coupling::emFieldDataset(r, 'E'));
         add("electromagnetics/H", resonant::coupling::emFieldDataset(r, 'H'));
+    }
+    // The wave experiment's configurations (RES-META-033): each current result's peak pressure, exposure, snapshots and
+    // materials in three dimensions, for volumes and isosurfaces. A stale result is not shown as current.
+    for (const WaveAnimationController::Slot& slot : window.waveAnimation().entries())
+        if (slot.result && !slot.stale) {
+            const std::string base = "wave/" + slot.configuration.id;
+            add(base + "/peak", resonant::coupling::fdtdStatisticDataset(slot.result, "peak"));
+            add(base + "/exposure", resonant::coupling::fdtdStatisticDataset(slot.result, "exposure"));
+            add(base + "/snapshots", resonant::coupling::fdtdSnapshotDataset(slot.result));
+            add(base + "/material", resonant::coupling::fdtdMaterialDataset(slot.result));
+        }
+    push();
+    return ids;
+}
+
+std::vector<std::string> VisualizationWorkspace::registerFocusing(const std::string& prefix, std::shared_ptr<const resonant::fdtd::FocusResult> r,
+                                                                   double flowFromX)
+{
+    namespace c = resonant::coupling;
+    std::vector<std::string> ids;
+    const auto add = [&](const std::string& id, Result<vis::FieldDataset> d) {
+        if (!d)
+            return;
+        registry_.add(prefix + "/" + id, std::shared_ptr<const vis::FieldDataset>(std::make_shared<const vis::FieldDataset>(d.take())));
+        ids.push_back(prefix + "/" + id);
+    };
+    add("pressure", c::focusPressureDataset(r));
+    add("energy", c::focusEnergyDataset(r));
+    add("intensity", c::focusIntensityDataset(r));
+    add("flow", c::focusFlowDataset(r, flowFromX));
+    add("material", c::focusMaterialDataset(r));
+    add("propagation", c::focusPropagationDataset(r));
+    if (r && r->hasReference) {
+        add("gain", c::focusGainDataset(r));
+        add("without/pressure", c::focusPressureDataset(r, true));
+        add("without/energy", c::focusEnergyDataset(r, true));
+        add("without/intensity", c::focusIntensityDataset(r, true));
+    }
+    // Tracers on every sixteenth cell (20 mm apart on 1.25 mm cells): the engine draws each with a radius of a
+    // hundredth of the population's extent, so a denser lattice would hide the field beneath it.
+    c::TracerOptions tracerOptions;
+    tracerOptions.stride = 16;
+    if (auto tracers = c::focusDisplacementTracers(r, tracerOptions)) {
+        registry_.add(prefix + "/tracers", std::shared_ptr<const vis::ParticleDataset>(std::make_shared<const vis::ParticleDataset>(tracers.take())));
+        ids.push_back(prefix + "/tracers");
     }
     push();
     return ids;
@@ -204,6 +259,11 @@ void VisualizationWorkspace::clearLayers()
 std::map<std::string, std::string> VisualizationWorkspace::problems() const
 {
     return renderer_ ? renderer_->problems() : std::map<std::string, std::string>{};
+}
+
+std::map<std::string, std::vector<std::string>> VisualizationWorkspace::notices() const
+{
+    return renderer_ ? renderer_->notices() : std::map<std::string, std::vector<std::string>>{};
 }
 
 std::vector<std::string> VisualizationWorkspace::drawnLayers() const
@@ -398,10 +458,27 @@ Status VisualizationWorkspace::demoAction(const json& p, json& result, MainWindo
 {
     const std::string op = str(p, "op");
     if (op == "import") {
+        const std::string as = str(p, "as");
+        if (as.find('/') != std::string::npos)
+            return Status::failure("'as' is a plain name, without '/'");
         const auto ids = importResults(window);
         result["datasets"] = ids;
         if (ids.empty())
             return Status::failure("the application holds no result the visualization can show yet");
+        // Also under a name of the demonstration's own (REQ-CHAT-20261128-047): a later import replaces
+        // "acoustics/pressure", "acoustics/<as>/pressure" keeps this result, so two runs can be shown and compared.
+        if (!as.empty()) {
+            json named = json::array();
+            for (const std::string& id : ids)
+                if (const auto slash = id.find('/'); slash != std::string::npos)
+                    if (auto field = registry_.field(id)) {
+                        const std::string alias = id.substr(0, slash) + "/" + as + id.substr(slash);
+                        registry_.add(alias, field);
+                        named.push_back(alias);
+                    }
+            push();
+            result["named"] = named;
+        }
         return Status::success();
     }
     if (op == "add") {
@@ -494,6 +571,9 @@ Status VisualizationWorkspace::demoAction(const json& p, json& result, MainWindo
             return Status::failure(image.message());
         result["digest"] = digest(image.value()).toStdString();
         result["size"] = {image.value().width(), image.value().height()};
+        // What the layers drawn in the frame left out to keep within the budget, in the run's record.
+        if (const auto left = notices(); !left.empty())
+            result["notices"] = left;
         return Status::success();
     }
     return Status::failure("unknown layers operation '" + op + "' (import, add, update, remove, visible, move, technique, preset, clear, time, probe, "

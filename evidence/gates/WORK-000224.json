@@ -1,0 +1,46 @@
+{
+ "work": "WORK-000224",
+ "runs": [
+  {
+   "at": "2026-12-04T10:22:10.597737+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000224",
+   "request": "2026-11-28-part-xii-microstructure-and-ma-req-chat-20261128-110.md",
+   "request_id": "REQ-CHAT-20261128-110",
+   "request_fingerprint": "10d5c55e67e13746e0bc13ade7f70c6bf2b0f96fcb8998c2968ca60917cea797",
+   "request_code_paths": [
+    "src/app/MainWindow.cpp",
+    "src/app/MatterController.cpp",
+    "src/app/MatterController.h",
+    "src/app/MatterPanel.cpp",
+    "src/app/MatterPanel.h",
+    "src/app/forms/MatterPanel.ui",
+    "src/core/coupling/ArchitectureVisualization.cpp",
+    "src/core/coupling/ArchitectureVisualization.h",
+    "src/core/coupling/MatterMicrostructure.cpp",
+    "src/core/coupling/MatterMicrostructure.h",
+    "src/core/services/MatterServices.cpp",
+    "src/core/visualization/ColorMap.cpp",
+    "src/core/visualization/DataMetadata.cpp",
+    "src/core/visualization/DataMetadata.h",
+    "src/core/visualization/DatasetJson.cpp",
+    "tests/app/test_matter_panel.cpp",
+    "tests/core/test_architecture_visualization.cpp"
+   ],
+   "test_runs": [
+    "20261204T050436-938795"
+   ],
+   "evidence": [
+    "VER-000224"
+   ],
+   "head": "26f010ea5709737d25678baae7df04c9ad1a019e",
+   "agent_id": "agent-dev-20261204031431-68f802",
+   "fails": [],
+   "warns": [
+    "32 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

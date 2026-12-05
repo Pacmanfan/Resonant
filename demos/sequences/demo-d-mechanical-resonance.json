@@ -2,7 +2,7 @@
  "format": "resonant.demo-sequence",
  "version": 1,
  "id": "demo-d-mechanical-resonance",
- "sequenceVersion": "2",
+ "sequenceVersion": "3",
  "name": "D. Mechanical resonance",
  "steps": [
   {
@@ -75,6 +75,19 @@
    "timeoutSeconds": 60
   },
   {
+   "id": "orbit-mode1",
+   "action": "camera",
+   "description": "The camera goes a quarter of the way round the beam, keeping it in the middle of the view",
+   "params": {
+    "op": "orbit",
+    "around": "ex-me-beam",
+    "degrees": 90,
+    "seconds": 6
+   },
+   "notes": "A camera move only (RES-DEMO-024): the mode shape is the one just calculated; the orbit shows it from the side and from the front.",
+   "timeoutSeconds": 60
+  },
+  {
    "id": "explain-mode1",
    "action": "pause",
    "description": "The first natural frequency: the beam bends once, the tip moves most.",
@@ -87,7 +100,28 @@
    "caption": {
     "text": "First calculated mode shape: linear elasticity, the project's mesh",
     "provenance": "computed"
-   }
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "anchor": "viewport",
+     "x": 0.78,
+     "y": 0.12,
+     "text": "first natural frequency",
+     "value": {
+      "step": "modal",
+      "pointer": "/frequenciesHz/0"
+     },
+     "unit": "Hz",
+     "digits": 3
+    },
+    {
+     "kind": "label",
+     "anchor": "world",
+     "object": "ex-me-beam",
+     "text": "clamped at one end, free at the other"
+    }
+   ]
   },
   {
    "id": "mode2",
@@ -99,7 +133,13 @@
     "result": 0,
     "item": 1
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
   },
   {
    "id": "mode3",
@@ -111,7 +151,13 @@
     "result": 0,
     "item": 2
    },
-   "timeoutSeconds": 60
+   "timeoutSeconds": 60,
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
   },
   {
    "id": "explain-modes",
@@ -139,7 +185,13 @@
     "object": "ex-me-actuator"
    },
    "timeoutSeconds": 60,
-   "narration": "Now the same beam, with a shaker pushing at its tip."
+   "narration": "Now the same beam, with a shaker pushing at its tip.",
+   "transition": {
+    "kind": "dissolve",
+    "seconds": 0.6,
+    "easing": "smooth",
+    "color": "#000000"
+   }
   },
   {
    "id": "harmonic-tab",

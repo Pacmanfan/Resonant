@@ -1,0 +1,281 @@
+{
+  "request_id": "REQ-CHAT-20261128-180",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:47:53-05:00",
+  "created_utc": "2026-11-28T17:47:53+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 19. Numerical integrity and model fidelity\n\nThis milestone introduces additional complexity because local models, physical coupling, communication, and control all interact.\n\nEstablish explicit numerical and scientific safeguards.\n\nFor every model, identify:\n- Governing equations.\n- Assumptions.\n- Boundary conditions.\n- Spatial resolution.\n- Temporal resolution.\n- Solver method.\n- Coupling method.\n- Stability constraints.\n- Convergence criteria.\n- Model fidelity.\n- Known limitations.\n\nFor coupled transient simulations, investigate:\n- Time-step compatibility.\n- Coupling stability.\n- Numerical energy drift.\n- Synchronization of subsystem solvers.\n- Propagation-delay accuracy.\n- Accumulated approximation error.\n\nFor frequency-domain network models, document assumptions about linearity, stationarity, and coupling.\n\nProvide independent checks against simpler analytical or reduced-order models where possible.\n\nUse appropriate convergence tests and conservation checks.\n\nA visually impressive result is not sufficient evidence of a correct distributed simulation.\n\n# 20. Testing requirements\n\nAdd comprehensive tests across the new architecture.\n\n## Core tests\n\n- Node identity and lifecycle.\n- Physical network construction.\n- Information network construction.\n- Separation of physical and informational relationships.\n- Coupling-model behavior.\n- Node state propagation.\n- Local sensing.\n- State estimation.\n- Local controller operation.\n- Cooperative objectives.\n- Synchronization.\n- Communication latency.\n- Message loss and stale information.\n- Fault detection.\n- Recovery.\n- Distributed optimization.\n- Energy accounting.\n- Model-fidelity reporting.\n\n## Physics tests\n\n- Acoustic propagation between nodes.\n- Phase-sensitive interference.\n- Coupled resonator behavior.\n- Frequency-dependent coupling.\n- Material-state-dependent propagation.\n- Conservation across connected nodes.\n- Isolated-node versus coupled-network comparisons.\n\nUse analytical solutions and independently constructed reference cases wherever possible.\n\n## Integration tests\n\n- Four-node CAN-1 construction.\n- Independent operation.\n- Centralized coordination.\n- Decentralized coordination.\n- Material-state cooperation.\n- Fault recovery.\n- Synchronization sensitivity.\n- Energy accounting.\n- Experimental Laboratory data association.\n- Automation and MCP operations.\n- Demo U execution.\n\n## GUI tests\n\nTest:\n- Network creation.\n- Node editing.\n- Connection creation.\n- Physical versus informational connection display.\n- Node inspection.\n- Local and global objectives.\n- Simulation controls.\n- Network analysis.\n- Fault injection.\n- Visualization synchronization.\n- Save and reload.\n\n## Regression tests\n\nRun all relevant existing tests.\n\nDo not weaken or delete existing tests to make the new implementation pass.\n\nInvestigate the known flaky cancellation test `Jobs/RunningJobIsCancelledPromptly` if it affects the full test suite.\n\n# 21. Documentation and engineering governance\n\nCreate or update:\n\n- Distributed Physical Systems architecture documentation.\n- Physical coupling model documentation.\n- Information-channel documentation.\n- Distributed control architecture.\n- Synchronization and timing documentation.\n- Fault-tolerance documentation.\n- Model-fidelity documentation.\n- CAN-1 reference application documentation.\n- Demo U documentation.\n- API and MCP documentation.\n- Numerical validation report.\n- Test coverage report.\n\nUpdate:\n- `IMPLEMENTATION_STATUS.md`\n- `DEMO_CATALOG.md`\n- Relevant architecture indexes.\n- Feature coverage documentation.\n- Relevant user documentation.\n\nCreate the required:\n- ADR.\n- WORK record.\n- VER evidence record.\n\nFollow the existing request, ticket, and evidence conventions.\n\nDo not invent request identifiers. Use the project's established intake and allocation process.\n\n# 23. Definition of done\n\nThis milestone is complete only when:\n\n1. RESONANT has a reusable Distributed Physical Systems Framework.\n2. Physical coupling and information exchange are modeled separately.\n3. Multiple independently identifiable physical nodes can be constructed.\n4. Nodes can interact through actual modeled physical mechanisms.\n5. Local sensing and state estimation are represented explicitly.\n6. Centralized and decentralized coordination can be compared.\n7. Communication latency and synchronization errors affect results where relevant.\n8. Field-programmable material states can participate in cooperative behavior where supported.\n9. Faults can be introduced and their physical and operational consequences evaluated.\n10. Network-level energy accounting is implemented.\n11. Distributed optimization can be evaluated against appropriate baselines.\n12. The Distributed Physical Systems Studio is functional.\n13. The CAN-1 reference application runs reproducibly.\n14. Demo U uses real CAN-1 simulation results.\n15. Automation and MCP interfaces expose the major capabilities.\n16. Numerical and physical validation is documented.\n17. Tests pass, including the relevant T2 completion gate.\n18. Documentation, ADR, WORK, and VER records are complete.\n19. Implementation status and demo coverage are accurate.\n20. The work is committed and pushed according to project conventions.\n\n# 24. Scientific and architectural principles\n\nThroughout this milestone, preserve these principles:\n\n- Physical coupling is not the same as software communication.\n- Local knowledge is not global knowledge.\n- A distributed system is not automatically decentralized.\n- Coordination does not guarantee improved performance.\n- Physical waves must obey the modeled propagation physics.\n- Material-state changes must follow real constitutive mechanisms.\n- Synchronization errors and delays must have consequences.\n- Energy transferred between nodes must not be counted twice.\n- Fault tolerance must be demonstrated through recalculated physical behavior.\n- Emergent behavior must be reproducible and quantitatively demonstrated.\n- Simulation, measurement, and experimental validation must remain distinguishable.\n- Model limitations must be visible to the user.\n\nDo not introduce unnecessary external dependencies.\n\nDo not create placeholder controls that appear functional but have no meaningful implementation.\n\nDo not substitute a graph visualization for physical network simulation.\n\nDo not hide reduced-order approximations behind polished presentation.\n\nThe objective is not to make RESONANT appear more sophisticated. It is to make its underlying engineering capabilities more sophisticated.",
+  "file": "requests/inbox/2026-11-28-19-numerical-integrity-and-mod-req-chat-20261128-180.md",
+  "attachments": [],
+  "context": "Stage 8 of 8 of Prompt 38 (REQ-CHAT-20261128-173, distributed physical intelligence and cooperative wave systems): Numerical integrity, validation and completion. Extends the existing subsystems; one data model and one implementation per abstraction, no parallel systems.",
+  "text_sha256": "4f54dcd89ca5746d8478f3f5d400641e638b722acd59930602a7d764c4ef1110",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: introduces, milestone",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone introduces additional complexity because local models, physical coupling, communication, and control all interact."
+      },
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "introduces",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone introduces additional complexity because local models, physical coupling, communication, and control all interact."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide independent checks against simpler analytical or reduced-order models where possible."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Add comprehensive tests across the new architecture."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Cooperative objectives."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Communication latency."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "weak",
+        "note": "bullet",
+        "sentence": "Distributed optimization."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objectives",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Local and global objectives."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create or update:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Feature coverage documentation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Create the required:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "This milestone is complete only when:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "reusable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT has a reusable Distributed Physical Systems Framework."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Framework",
+        "strength": "strong",
+        "note": "",
+        "sentence": "RESONANT has a reusable Distributed Physical Systems Framework."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "latency",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Communication latency and synchronization errors affect results where relevant."
+      },
+      {
+        "category": "PERFORMANCE",
+        "where": "body",
+        "phrase": "optimization",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Distributed optimization can be evaluated against appropriate baselines."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "expose",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Automation and MCP interfaces expose the major capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Automation and MCP interfaces expose the major capabilities."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "milestone",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Throughout this milestone, preserve these principles:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "introduce",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not introduce unnecessary external dependencies."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "create",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Do not create placeholder controls that appear functional but have no meaningful implementation."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "objective",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The objective is not to make RESONANT appear more sophisticated."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "capabilities",
+        "strength": "strong",
+        "note": "",
+        "sentence": "It is to make its underlying engineering capabilities more sophisticated."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 2,
+        "body": 17
+      },
+      "BUG": {
+        "head": 0,
+        "body": 8
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 4
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 15
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 3
+      }
+    },
+    "evidence_total": 51,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000239"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-04T17:06:06.265575+00:00",
+    "by": "agent-dev-20261204103256-eeab5e",
+    "gates": [
+      {
+        "work": "WORK-000239",
+        "at": "2026-12-04T17:05:52.861896+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "280725533b5ec8c91fb1d24b0c880f5ecd5bcb1042de36fea6f5e32c1e2b16e6",
+        "test_runs": [
+          "20261204T114454-3134312"
+        ]
+      }
+    ]
+  }
+}

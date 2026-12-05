@@ -79,6 +79,18 @@ project in `examples/matter` to see one.
   its nodes. Nothing is smoothed beyond what the solver computed. The magnetic
   field is listed but not available, because no solver here computes it for
   a stack.
+- **Inside** and **Open in the visualization workspace:** show what is inside a
+  feature or region, such as a lattice, a foam or a grain structure. Name the
+  feature in the options. Its voxel model then goes to the visualization
+  workspace, in four levels:
+  - the component, with the cell's effective conductivity;
+  - the cell repeated;
+  - one cell, with its phases, interfaces, local heat flux or electric field,
+    and the thin walls and overhangs the process cannot make;
+  - a small region around the largest flux.
+
+  Every dataset says whether it is *resolved* (the inside is in the model) or
+  *homogenized* (an effective value stands for it).
 - **Export CAD...:** writes the stack's regions as closed solids:
   - STEP: faceted solids, one per region, in metres;
   - STL: one solid per region.
@@ -98,9 +110,33 @@ puts the alternatives side by side without forming a single score. **Create
 physical system** sends a stack to the Coupled Energy–Matter Engine. Every change
 is one undo step.
 
+## The workspace and the guided workflow
+
+The **Workspace** tab lists the fourteen steps of the guided workflow. They run
+from choosing an architecture family to saving a new material revision. The tab
+also lists the fifteen parts of the work, from the architecture to its revision
+history. Each line is read from the project:
+
+- **done:** the project holds what the step makes;
+- **attention:** it holds it, with a finding to look at;
+- **open:** not yet done;
+- **not applicable:** the step does not apply, with the reason.
+
+Each line also gives its evidence. **Go to the selected step** opens the tab or
+the panel (Laboratory, Optimization Studio, Material Scales) where the step is
+done. The built-in workflow **Architected matter: the guided review of an
+architecture** (Tools > Workflows...) checks an architecture's
+manufacturability, homogenizes a feature's cell and writes a report.
+
+The **History** tab lists the revisions of the architecture: where each came
+from, why, and what changed. It also lists the revisions derived from it.
+**Compare** adds geometry, constituent and effective properties, mass,
+uncertainty and agreement with experiment to the analyses' results.
+
 ## Limits
 
 - Curved layered bodies (a bell's profile) are analyzed in three dimensions, linearly; interface damage evolution is not modelled.
 - Piezoelectric conversion is a single-mode cantilever model.
 - The example data are representative handbook values, labelled as such.
 - An optimized or explored architecture is a prediction until it is measured.
+- An effective (homogenized) value stands for the cells only when the wavelength is long against them: for a steel and epoxy layered cell the wave speed it gives is about 1 % off at ten cells per wavelength and 10 % off at four.

@@ -23,6 +23,7 @@
 #include "MaterialScalesPanel.h"
 #include "AccountingController.h"
 #include "AccountingPanel.h"
+#include "EnergyFlowPresenter.h"
 #include "ElectricBellController.h"
 #include "ElectricBellPanel.h"
 #include "EnergyHarvesterController.h"
@@ -31,6 +32,10 @@
 #include "AdaptivePanel.h"
 #include "ProgrammableController.h"
 #include "ProgrammablePanel.h"
+#include "DistributedController.h"
+#include "DistributedPanel.h"
+#include "FpcmController.h"
+#include "FpcmPanel.h"
 #include "PhysicalComputingController.h"
 #include "PhysicalComputingPanel.h"
 #include "LaboratoryController.h"
@@ -57,6 +62,7 @@
 #include "DemoController.h"
 #include "WaveAnimationController.h"
 #include "BellPresentationController.h"
+#include "PendulumPresentationController.h"
 #include "WaveAnimationPanel.h"
 #include "DemoStudioPanel.h"
 #include "HelpTopics.h"
@@ -201,7 +207,11 @@ MainWindow::MainWindow(QWidget* parent)
     connectDemos();
     connectWaveAnimation();
     connectBellPresentation();
+    // The Resonant Pendulum (Demonstration N, REQ-CHAT-20261128-053): calculated when a project holds its apparatus.
+    pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
+    connectDistributed();
+    connectFpcm();
 
     unsavedChangesPrompt = [this] {
         return QMessageBox::warning(this, QStringLiteral("Unsaved changes"),
@@ -660,6 +670,34 @@ void MainWindow::connectMatter()
     });
     matter_->setSceneBounds([this] { return ui_->viewport->sceneBounds(); });
     connect(matter_, &MatterController::frameRequested, this, [this](const resonant::Aabb& box) { ui_->viewport->frameBox(box); });
+    // A workspace step done in another dock (REQ-CHAT-20261128-111).
+    connect(ui_->matterPanel, &MatterPanel::dockRequested, this, [this](const QString& dock) {
+        QDockWidget* target = dock == QStringLiteral("Laboratory")            ? ui_->laboratoryDock
+                              : dock == QStringLiteral("Optimization Studio") ? ui_->optimizationDock
+                              : dock == QStringLiteral("Material Scales")     ? ui_->materialScalesDock
+                                                                              : nullptr;
+        if (!target)
+            return;
+        target->show();
+        target->raise();
+    });
+    // An architecture's internal structure and its fields in the visualization workspace (REQ-CHAT-20261128-110):
+    // the datasets are registered under matter/, where the workspace's layers, probes and comparisons take them.
+    connect(ui_->matterPanel, &MatterPanel::visualizationRequested, this, [this](const QString& architecture, const QString& options) {
+        nlohmann::json report;
+        auto sets = matter_->visualizationDatasets(architecture, nlohmann::json::parse(options.toStdString()), report);
+        if (!sets) {
+            ui_->matterPanel->setVisualizationError(QString::fromStdString(sets.message()));
+            return;
+        }
+        QStringList registered;
+        for (const auto& [id, dataset] : sets.value()) {
+            visualization().registerField("matter/" + id, dataset);
+            registered << QStringLiteral("matter/") + QString::fromStdString(id);
+        }
+        ui_->matterPanel->setVisualizationResult(report, registered);
+        statusBar()->showMessage(tr("Matter: %n dataset(s) in the visualization workspace", nullptr, static_cast<int>(registered.size())), 5000);
+    });
 }
 
 void MainWindow::updateExtraItems()
@@ -707,6 +745,28 @@ void MainWindow::connectPhysicalComputing()
     // The full-wave field of a run, frame by frame (REQ-CHAT-20261128-152).
     connect(physicalComputing_, &PhysicalComputingController::fieldChanged, this,
             [this](const resonant::render::ComplexFieldGrid& grid, const resonant::render::FieldDisplay& display) { ui_->viewport->setField(grid, display); });
+    // The Studio's modules open the application's existing editors (REQ-CHAT-20261128-170, RES-PHC-072).
+    connect(ui_->physicalComputingPanel, &PhysicalComputingPanel::editorRequested, this, [this](const QString& editor) {
+        if (editor == QLatin1String("materials")) {
+            ui_->actionMaterialLibrary->trigger();
+            return;
+        }
+        QDockWidget* dock = editor == QLatin1String("geometry")                  ? ui_->sceneDock
+                            : editor == QLatin1String("material-state")          ? ui_->materialStateDock
+                            : editor == QLatin1String("resonators")              ? ui_->acousticsDock
+                            : editor == QLatin1String("metamaterials")           ? ui_->mechanicsDock
+                            : editor == QLatin1String("programmable-structures") ? ui_->programmableDock
+                            : editor == QLatin1String("laboratory")              ? ui_->laboratoryDock
+                                                                                 : nullptr;
+        if (!dock)
+            return;
+        if (editor == QLatin1String("geometry")) {
+            ui_->propertiesDock->show();
+            ui_->propertiesDock->raise();
+        }
+        dock->show();
+        dock->raise();
+    });
 }
 
 void MainWindow::connectAdaptive()
@@ -726,12 +786,75 @@ void MainWindow::connectProgrammable()
     ui_->programmablePanel->setController(programmable_);
 }
 
+DistributedPanel& MainWindow::distributedPanel()
+{
+    return *ui_->distributedPanel;
+}
+
+// The Distributed Systems panel (REQ-CHAT-20261128-178): its own dock beside the programmable structures,
+// its datasets shown in the visualization workspace.
+void MainWindow::connectDistributed()
+{
+    distributed_ = new DistributedController(controller_, this);
+    distributed_->setVisualization(visualization_);
+    ui_->distributedPanel->setController(distributed_);
+    ui_->menuPanels->addAction(ui_->distributedDock->toggleViewAction());
+    tabifyDockWidget(ui_->programmableDock, ui_->distributedDock);
+}
+
+FpcmPanel& MainWindow::fpcmPanel()
+{
+    return *ui_->fpcmPanel;
+}
+
+// The Field-Programmable Materials panel (REQ-CHAT-20261128-160): its own dock beside the other studios,
+// its datasets shown in the visualization workspace.
+void MainWindow::connectFpcm()
+{
+    fpcm_ = new FpcmController(controller_, this);
+    fpcm_->setVisualization(visualization_);
+    ui_->fpcmPanel->setController(fpcm_);
+    ui_->menuPanels->addAction(ui_->fpcmDock->toggleViewAction());
+    tabifyDockWidget(ui_->distributedDock, ui_->fpcmDock);
+}
+
 void MainWindow::connectAccounting()
 {
     accounting_ = new AccountingController(controller_, this);
     ui_->accountingPanel->setController(accounting_);
     connect(accounting_, &AccountingController::runFailed, this,
             [this](const QString& message) { statusBar()->showMessage(tr("Accounting: %1").arg(message), 8000); });
+    // "Show in space" (REQ-CHAT-20261128-052): the study's energy in the viewport, the tracers playing.
+    connect(ui_->accountingPanel, &AccountingPanel::energySceneRequested, this, [this](const QString& study) {
+        auto shown = showEnergyScene(study, {{"map", "em-density"}, {"vectors", "poynting"}, {"tracers", true}});
+        if (!shown) {
+            statusBar()->showMessage(tr("Accounting: %1").arg(QString::fromStdString(shown.message())), 8000);
+            return;
+        }
+        energyFlow().play(6.0);
+    });
+}
+
+EnergyFlowPresenter& MainWindow::energyFlow()
+{
+    if (!energyFlow_)
+        energyFlow_ = new EnergyFlowPresenter(*visualization_, this);
+    return *energyFlow_;
+}
+
+resonant::Result<nlohmann::json> MainWindow::showEnergyScene(const QString& studyId, const nlohmann::json& view)
+{
+    using R = resonant::Result<nlohmann::json>;
+    auto scene = accounting_->energyScene(studyId);
+    if (!scene)
+        return R::failure(scene.message());
+    auto shown = energyFlow().show(scene.value(), view);
+    if (!shown)
+        return R::failure(shown.message());
+    ui_->accountingPanel->setSceneChecks(scene.value()->checks);
+    nlohmann::json out = scene.value()->toJson();
+    out["shown"] = shown.value();
+    return out;
 }
 
 ElectricBellPanel& MainWindow::electricBellPanel()

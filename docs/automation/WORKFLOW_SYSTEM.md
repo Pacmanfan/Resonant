@@ -36,7 +36,10 @@ status and outputs (`WorkflowRun`).
 ## Templates
 
 Built in: `acoustic.linear-array-focus`, `acoustic.reflector-optimization`,
-`mechanical.modal-and-forced`, `em.dipole-pattern`, `em.array-steering`. The
+`mechanical.modal-and-forced`, `em.dipole-pattern`, `em.array-steering`, and
+`matter.architecture-review` (the guided review of an architecture, with the
+actions `matter.workspace`, `matter.manufacturability`, `matter.homogenize`
+and `matter.revise`; RES-FAM-055). The
 example workflow pack plugin adds `examples.acoustic-spacing-sweep` and
 `examples.em-frequency-check`. Every template is run by the tests with real
 actions (`tests/core/test_automation.cpp`, `tests/core/test_plugins.cpp`).

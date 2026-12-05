@@ -1,0 +1,43 @@
+{
+ "format": "resonant.demo-component",
+ "version": 1,
+ "id": "section-opening",
+ "kind": "presentation-sequence",
+ "name": "Section opening",
+ "description": "Opens a part of a presentation: a recording marker with the part's title, then the overview of the scene held while the narration introduces it.",
+ "parameters": {
+  "title": {
+   "description": "the part's title (the marker's name)"
+  },
+  "narration": {
+   "description": "what is said to introduce it (explanatory: no number)"
+  },
+  "seconds": {
+   "description": "the least time the overview is shown",
+   "default": 4
+  }
+ },
+ "steps": [
+  {
+   "id": "marker",
+   "action": "marker",
+   "params": {
+    "name": "${title}"
+   }
+  },
+  {
+   "id": "overview",
+   "action": "camera",
+   "params": {
+    "op": "bookmark",
+    "bookmark": "overview",
+    "seconds": 2
+   },
+   "narration": "${narration}",
+   "pace": {
+    "mode": "fixed",
+    "seconds": "${seconds}"
+   }
+  }
+ ]
+}

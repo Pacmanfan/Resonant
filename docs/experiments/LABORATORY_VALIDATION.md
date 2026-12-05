@@ -22,3 +22,11 @@ The datasets in `examples/laboratory/data` came from closed forms (the FRFs, the
 ring-down, the coupon, the energy measurements) or from Resonant's own models. The
 thermal runs come from the coupled evolution, and the S11 from the layered model.
 Each was generated once with the parameters stated in its header and seeded noise.
+
+## Architected matter (Part XV, REQ-CHAT-20261128-113)
+
+Data ingestion, metadata, unit conversion, calibration, identifiability,
+independent validation, residuals and revision creation for architected
+matter are mapped to their tests in `../materials/ARCHITECTED_MATTER_VALIDATION.md`
+(15.6). The calibrations use synthetic data, labelled synthetic, compared with
+the truth they were generated from within four standard errors.

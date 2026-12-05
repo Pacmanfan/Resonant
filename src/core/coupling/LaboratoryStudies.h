@@ -50,4 +50,19 @@ Result<nlohmann::json> extractResonances(const nlohmann::json& spec, const Datas
 nlohmann::json explainRecord(const nlohmann::json& record, const laboratory::Workspace& workspace, const Project& project);
 Result<std::string> laboratoryReport(const std::string& studyId, const laboratory::Workspace& workspace, const Project& project, const std::string& format);
 
+// The original record of a study, checked and never changed (REQ-CHAT-20261128-051, RES-LAB-021).
+// measurementRoot is the project's measurement store (experiments::measurementRootFor); the kept
+// source files lie beside it. Each check names what it looked at and says preserved, changed or missing:
+//   source     the kept original file of each import the study used still holds the bytes its import
+//              report names (SHA-256) and is read-only
+//   dataset    each dataset of the study is in the store, names that digest, and equals a fresh reading
+//              of the kept original bytes, value for value
+//   original   each calibration's starting values are still the project's (a thermal material's
+//              property: the material itself; other models' values are kept in the calibration record)
+//   revision   each application made a new revision beside the original (a material whose fitted
+//              properties name the calibration)
+// with the number of records the study holds. "preserved" is false when any check is not.
+Result<nlohmann::json> checkOriginalRecord(const std::string& studyId, const laboratory::Workspace& workspace, const Project& project,
+                                           const std::string& measurementRoot);
+
 }  // namespace resonant::coupling

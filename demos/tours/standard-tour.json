@@ -38,6 +38,16 @@
    "narration": "Next: automation from Python."
   },
   {
+   "demo": "demo-l-experiment-to-model",
+   "optional": true,
+   "narration": "Next: from experiment to model, where a measurement corrects a model's parameters. Its data files are synthetic, and say so."
+  },
+  {
+   "demo": "demo-m-energy-ledger",
+   "optional": true,
+   "narration": "Next: the energy ledger, where every joule of a microwave beam heating food is followed and accounted for."
+  },
+  {
    "demo": "demo-v-living-wave-engine",
    "optional": true,
    "narration": "Next: the living wave engine."
@@ -51,6 +61,16 @@
    "demo": "demo-o-energy-harvester",
    "optional": true,
    "narration": "Then: the resonant energy harvester, from sound to electrical power."
+  },
+  {
+   "demo": "demo-j-energy-focusing-metamaterial",
+   "optional": true,
+   "narration": "Then: an energy-focusing metamaterial, a flat slab of rods that gathers sound by its inner structure."
+  },
+  {
+   "demo": "demo-n-resonant-pendulum",
+   "optional": true,
+   "narration": "Then: the resonant pendulum, two pendulums that share their energy through a twisting rod."
   }
  ]
 }

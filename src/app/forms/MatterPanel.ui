@@ -106,6 +106,14 @@
          <item><widget class="QPushButton" name="viewClearButton"><property name="text"><string>Clear</string></property></widget></item>
         </layout>
        </item>
+       <item>
+        <layout class="QHBoxLayout" name="microstructureRow">
+         <item><widget class="QLabel" name="microstructureLabel"><property name="text"><string>Inside:</string></property></widget></item>
+         <item><widget class="QLineEdit" name="microstructureEdit"><property name="placeholderText"><string>{"feature": "...", "solve": "thermal", "voidConductivity": 0.026}</string></property><property name="toolTip"><string>JSON: a feature or region whose internal architecture to show ("feature" or "region"), voxels per cell edge ("voxels"), the cell repeated ("repeat"), local fields and the effective tensor ("solve": "thermal" or "electrostatic", "voidConductivity" for pores), the local region ("localBox"), and the stack's view ("stack", "field"). Every dataset says whether it is resolved or homogenized and at which scale.</string></property></widget></item>
+         <item><widget class="QPushButton" name="visualizeButton"><property name="text"><string>Open in the visualization workspace</string></property><property name="toolTip"><string>Registers the architecture's datasets (phases, interfaces, local fields, effective tensor, manufacturing maps) in the visualization workspace under matter/, where its layers, probes and comparisons show them.</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QLabel" name="visualizeLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
        <item><widget class="QLabel" name="viewScaleLabel"><property name="minimumSize"><size><width>0</width><height>18</height></size></property><property name="scaledContents"><bool>true</bool></property></widget></item>
        <item><widget class="QLabel" name="viewLegendLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property><property name="textInteractionFlags"><set>Qt::TextSelectableByMouse</set></property></widget></item>
        <item>
@@ -115,6 +123,33 @@
         </widget>
        </item>
        <item><spacer name="viewSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="workspaceTab">
+      <attribute name="title"><string>Workspace</string></attribute>
+      <layout class="QVBoxLayout" name="workspaceLayout">
+       <item><widget class="QLabel" name="workspaceNextLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+       <item><widget class="QTreeWidget" name="workspaceTree">
+        <property name="toolTip"><string>The guided workflow's fourteen steps and the fifteen parts of the work on this architecture, each read from the project: done, attention (done, with a finding), open or not applicable, with its evidence and where it is done.</string></property>
+        <property name="columnCount"><number>4</number></property>
+        <column><property name="text"><string>Step</string></property></column>
+        <column><property name="text"><string>Status</string></property></column>
+        <column><property name="text"><string>Evidence</string></property></column>
+        <column><property name="text"><string>Where</string></property></column>
+       </widget></item>
+       <item>
+        <layout class="QHBoxLayout" name="workspaceButtons">
+         <item><widget class="QPushButton" name="workspaceRefreshButton"><property name="text"><string>Refresh</string></property></widget></item>
+         <item><widget class="QPushButton" name="workspaceGoButton"><property name="text"><string>Go to the selected step</string></property><property name="toolTip"><string>Opens the tab of this panel or the dock where the selected step is done.</string></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="historyTab">
+      <attribute name="title"><string>History</string></attribute>
+      <layout class="QVBoxLayout" name="historyLayout">
+       <item><widget class="QTableWidget" name="historyTable"><property name="toolTip"><string>The revision records of this architecture: each revision, where it came from, why (calibrated, optimized, derived, as-built), its basis and what changed. The source of a revision is never overwritten.</string></property></widget></item>
+       <item><widget class="QLabel" name="historyDerivedLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
       </layout>
      </widget>
      <widget class="QWidget" name="compareTab">

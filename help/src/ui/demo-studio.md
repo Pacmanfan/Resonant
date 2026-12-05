@@ -5,7 +5,7 @@ category: User Interface Reference
 order: 120
 status: available
 summary: Repeatable, narrated demonstrations of Resonant's capabilities walked step by step with the application's own commands, recorded as voiced videos, toured one after the other, with a manifest of every run.
-keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next]
+keywords: [demo, demonstration, presenter, presentation, recording, video, manifest, narration, voice, walk-through, tour, back, next, camera, orbit, bookmark, fly-through, keyframe, timeline, pace, transition, annotation, package, export, import, version, migration]
 related: [py.workflows, ui.help-window, ui.main-window, py.console]
 ---
 
@@ -36,6 +36,17 @@ assumptions), its status, duration and steps. Where a demonstration gives its
 full definition (D does), the panel also shows its scientific objective, what
 you will learn, the physics it needs, its geometry and materials, the numbers
 it checks with their ranges, and its time limit when it runs unattended.
+
+Above the description is the demonstration's preview: the application as it
+looked after one step of a recorded run, with the step and the date. The
+preview, a thumbnail and a summary of that run's results are kept with the
+demonstration, each with a record of how it was made. The demonstration
+catalog lists every demonstration with its objective, duration, required
+capabilities, preview, visualization techniques, how to run it and its
+limitations; it is made from the demonstrations themselves:
+
+    resonant --run-demo demo-d-mechanical-resonance --demo-assets demos/assets
+    resonant --demo-catalog DEMO_CATALOG.md
 
 ## Running one
 
@@ -105,6 +116,100 @@ A tour walks several demonstrations one after the other, each introduced by a
 sentence. Choose it beside **Tour** and press **Run Tour**. A demonstration that
 a tour lists as optional and that is not installed is passed.
 
+## Camera moves and bookmarks
+
+A demonstration moves the camera with **shots**: an orbit round a structure,
+a pan, a zoom or a dolly, a focus on an object, a region or the peak of the
+field shown, a keyframed move, a path (circle, ellipse, line, spline, your own
+waypoints, or one that follows a target) or a fly-through. Each move is eased,
+so the camera starts and stops gently, and it never jumps unless the
+demonstration asks for a cut.
+
+Before a shot plays, Resonant checks that it is safe. The eye never goes
+inside a structure or so close to one that it would be clipped, never zooms to
+an extreme, keeps the subject in view, and never turns or zooms faster than
+the eye can follow. A move that would go into a structure stops at its
+surface; a shot that would lose its subject or move too fast is not played,
+and its step says why.
+
+The **Camera** row offers the bookmarks: the initial overview, front, side,
+top, isometric, a close-up of the selection, and the field. Each frames what
+is in the project, so it works in every demonstration. **Go** moves the
+viewport there. **Save View...** keeps the camera as it is under a name of
+your choice; your saved views are offered in every demonstration.
+
+## The presentation timeline
+
+**Author...** shows the selected demonstration in time, lane by lane: its
+steps, camera moves, calculations, changes of what is drawn, annotations,
+graphs, numerical callouts, narration and recording markers. A wait that
+only the run can end (a calculation, the presenter, a condition) has a ragged
+end. Click or drag to scrub and select a step; zoom with + and - or
+Ctrl+wheel; **Play**, **Pause**, **Stop**, **Restart** and **Loop** run the
+presentation as edited.
+
+For the selected step you can set how long it is shown, when the
+presentation goes on (by itself, after a fixed time, when the presenter
+presses Next, when a condition holds, or when every calculation has
+finished), its place, a transition (the picture dissolves or fades through
+black; the data are never blended), and when each of its annotations
+appears. **Save Sequence As...** keeps your version. Annotations can be
+labels, arrows, leader lines, highlighted regions, an object's box,
+coordinate markers, numbers the run computed with their units, quantities,
+equations and legends, on the screen or attached to objects in the 3D view.
+
+## Authoring a demonstration
+
+The same window is the authoring workspace. **Add Step** inserts a step of
+the chosen action after the selected one, with the parameters it needs;
+**Duplicate** and **Remove** copy and delete steps (a step another one reads
+cannot be removed). The tabs edit everything else:
+
+- **Content**: the step's id, description, time limit, caption, narration,
+  parameters, expected state and annotations. Renaming a step renames what
+  reads it.
+- **Camera**: keyframes. Move the viewport where you want it and press
+  **Add Key from View**; **View Key** shows a key again.
+- **Visualization**: what a visualization step shows, or the visualization
+  workspace's layers as they are now (**Use Workspace Layers**).
+- **Notes**: talking points, explanation, key results and warnings for the
+  presenter.
+- **Demonstration**: name, description, objective, learning objectives,
+  project, initial camera and visualization, time limit.
+- **Recording**: the recording profile and package Demo Studio preselects.
+- **Validation**: **Check** lists every problem before a run.
+
+Every change is checked and refused with the reason. **New
+Demonstration...** starts one from scratch; **Save Sequence As...** and
+**Save Profile As...** keep your files.
+
+## Reusable components
+
+Parts of a demonstration can be written once and used by every demonstration:
+camera sequences (an orbit round a subject), visualization presets (an
+animated mode shape), presentation sequences (a titled opening), annotation
+sets (a scale legend), recording profiles (a square picture) and data
+displays (a number the run computed, as a callout). Resonant comes with one
+of each; your own are kept in your data folder.
+
+In the authoring workspace, pick one under **Component** and press **Use**:
+a step that uses it is inserted after the selected step, and its parameters
+(such as the object to orbit) are filled in under **Content**. On the
+timeline it lasts as long as the steps it becomes. **Save as Component...**
+keeps the selected step, or its annotations, as a component of your own. A
+component's recording profile is offered in Demo Studio's **Recording** list.
+
+## Checked before it runs
+
+**Check** in Demo Studio looks at the selected demonstration before you run
+it: the physics it calculates with (including Python and workflows), its data
+files, the projects it opens and the objects it names, what it shows, the
+order of its steps, its camera moves and bookmarks, the recording you chose
+(a video needs ffmpeg) and the folder it writes to. A demonstration with an
+error is not started: the status line says what is missing. Warnings (an
+object a step may create, a narration that will be shown but not spoken)
+let it run. Every run's manifest keeps the check.
+
 ## Presenter mode
 
 **Tools > Presenter Mode** (F11), or **Run in presenter mode**, hides the menus,
@@ -124,6 +229,30 @@ with its SHA-256, the solver settings, the outcome, message, start time and
 duration of every step, what each step calculated, the screenshots and the
 presenter notes. **Export Manifest...** saves a copy. Two runs of a demonstration
 from a clean start give the same calculated values.
+
+## Sharing a demonstration
+
+**Export Package...** writes the selected demonstration into a folder you can
+pass on: its steps, the projects it opens, its data, camera views, recorded
+narration, notes, a `README.md` and `package.json`, which lists every file with
+its role, where it comes from (Resonant, or your own), whether its data are
+measured, synthetic or computed, its licence and its checksum. Files of your own
+and data that may not be passed on are listed and left out, unless you confirm
+that you are authorized to share them; the package records that you did.
+
+**Import Package...** checks a package (every file and its checksum, nothing
+outside it, the demonstration loading) and adds the demonstration to your list,
+marked as imported. It cannot replace one of Resonant's own demonstrations. The
+reusable components the package brought are loaded with it and used by it
+alone.
+
+Each demonstration shows its version. A demonstration written for an earlier
+Resonant still opens: it is read through a migration, and the panel says so and
+what its author should check. On the command line:
+
+    resonant --export-demo demo-b-acoustic-focusing --demo-package-output <folder>
+    resonant --import-demo <folder>
+    resonant --migrate-demo <profile file> --migrate-demo-output <profile file>
 
 ## Recorded videos
 

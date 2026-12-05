@@ -27,6 +27,9 @@
 namespace resonant {
 class SceneObject;
 }
+namespace resonant::coupling {
+class NetworkOperation;  // distributed physical systems: a network operation session (DistributedSession.h)
+}
 
 namespace resonant::services {
 
@@ -792,6 +795,13 @@ private:
 // physical computing (computation classes, data labels, layers, every kind with its parameters
 // and status) and the validation of a design (computing/ComputingDesign.h). Later stages of
 // Prompt 36 add the runs. Nothing here changes the project.
+// A change made by the Physical Computing Studio's automation (REQ-CHAT-20261128-170): the project
+// mutation and what it made (the edited design and its revisions, or the planned study).
+struct ComputingChange {
+    Mutation mutation;
+    nlohmann::json result = nlohmann::json::object();
+};
+
 class PhysicalComputingService {
 public:
     explicit PhysicalComputingService(Session& s) : s_(s) {}
@@ -822,6 +832,14 @@ public:
     // {"<element>.<parameter>": value}, "seed",
     // "fileName", "study", "role"}. The file says it is synthetic; the import keeps its bytes.
     Outcome<LabChange> acquire(const CallContext& c, const nlohmann::json& spec);
+    // The Physical Computing Studio's automation (REQ-CHAT-20261128-170, RES-PHC-076): a design edit
+    // (coupling::editComputingDesign: a section's object set or removed, a material-state setting) as
+    // one undoable step, with the revisions it chained; a result exported ({"result" | "resultId",
+    // "format": json | csv}); a laboratory study with its measurement plan for a stored design's
+    // configuration (coupling::computingExperimentStudy).
+    Outcome<ComputingChange> edit(const CallContext& c, const std::string& designId, const nlohmann::json& edit);
+    Outcome<std::string> exportResult(const CallContext& c, const nlohmann::json& spec);
+    Outcome<ComputingChange> createExperiment(const CallContext& c, const nlohmann::json& spec);
 
     static constexpr const char* kExtension = "physical-computing";
     static constexpr const char* kResultKind = "physical-computing";
@@ -852,6 +870,62 @@ public:
     Outcome<Mutation> configure(const CallContext& c, const nlohmann::json& request);
     // {"structure", "from", "to"}: the simulated transition, applied only when feasible
     Outcome<nlohmann::json> transition(const CallContext& c, const nlohmann::json& request);
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+};
+
+// Distributed physical systems (REQ-CHAT-20261128-178, RES-DPS-037, ADR-000303): the systems a project
+// keeps, every edit and evaluation by name with the core's checks (coupling/DistributedOperations.h), and
+// one network operation per system (initialize, start, pause, step, resume, stop, reset; faults, the
+// medium, moves and modes while it runs; coupling/DistributedSession.h). The operations live in the
+// session, not in the project: they are runs, not data.
+class DistributedSystemService {
+public:
+    explicit DistributedSystemService(Session& s);
+    ~DistributedSystemService();
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"systems": [documents]}
+    Outcome<nlohmann::json> systems(const CallContext& c);
+    // {"operation", "system" | "inline", ...}
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    Outcome<Mutation> setSystem(const CallContext& c, const nlohmann::json& document);
+    Outcome<Mutation> deleteSystem(const CallContext& c, const std::string& id);
+    // {"system", "operation", ...}: one edit, validated, as an undoable change
+    Outcome<Mutation> edit(const CallContext& c, const nlohmann::json& request);
+    // {"system", "action", ...}: {"action", "status", "result"}
+    Outcome<nlohmann::json> operate(const CallContext& c, const nlohmann::json& request);
+    // The operation of a system (null when none was initialized).
+    const coupling::NetworkOperation* operation(const std::string& system) const;
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(Project&)>& apply);
+    Session& s_;
+    std::map<std::string, std::unique_ptr<coupling::NetworkOperation>> operations_;
+};
+
+// Field-programmable constitutive materials (REQ-CHAT-20261128-160, RES-FPCM-032, ADR-000312): the
+// workspace a project keeps, every edit and evaluation by name with the core's envelope and fidelity
+// checks (coupling/FpcmOperations.h), and the long evaluations (simulate, sweep, compare, wave,
+// sensitivity, inverseDesign) as jobs with cancellation, their results kept by the session.
+class FieldProgrammableMaterialService {
+public:
+    explicit FieldProgrammableMaterialService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // The project's workspace document (format resonant.field-programmable-materials).
+    Outcome<nlohmann::json> workspace(const CallContext& c);
+    // {"operation", "workspace" (inline) | the project's, ...}: nothing changes.
+    Outcome<nlohmann::json> evaluate(const CallContext& c, const nlohmann::json& request);
+    // {"operation", ...}: one edit, validated, as an undoable change.
+    Outcome<Mutation> edit(const CallContext& c, const nlohmann::json& request);
+    // A long evaluation as a job (cancellable); its result is kept by the session.
+    Outcome<JobView> start(const CallContext& c, const nlohmann::json& request);
+    Outcome<nlohmann::json> result(const CallContext& c, const std::string& resultId);
+
+    static constexpr const char* kResultKind = "field-programmable-materials";
 
 private:
     Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
@@ -890,6 +964,8 @@ public:
     EnergyHarvesterService energyHarvester;
     PhysicalComputingService computing;
     ProgrammableStructureService programmable;
+    DistributedSystemService distributed;
+    FieldProgrammableMaterialService fpcm;
 
 private:
     Session& session_;

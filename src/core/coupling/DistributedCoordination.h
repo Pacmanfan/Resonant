@@ -20,6 +20,9 @@
 //   6. synchronization messages correct the clocks (a reference node, or consensus);
 //   7. the true state, the measurements, the estimates, the commands, the messages and the
 //      energies are recorded.
+// Since stage 6 (RES-DPS-034, ADR-000303) the run is CoordinationEngine, stepped epoch by epoch; at
+// the start of an epoch the faults, the operator's mode changes, the moves and the changes of the
+// medium scheduled for it take effect (runCoordination steps the engine to its end).
 //
 // The four architectures are four information and control dependencies, not labels:
 //   centralized    the central node runs phase-stepping (or model-phase) on every driven node,
@@ -48,6 +51,7 @@
 #include <functional>
 #include <limits>
 #include <map>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -107,6 +111,26 @@ struct CoordinationOptions {
         double value = 0.0;
     };
     std::vector<Fault> faults;
+    // Stage 6 (RES-DPS-034): changes an operator makes while the network runs.
+    //   A change of the medium at `time`: the named environment properties (density, sound-speed,
+    //   attenuation, temperature) take the new values in the true physics from that epoch on. The
+    //   nodes are not told; model-phase keeps the system as described, and wave-mediated channels
+    //   keep the transfer of the medium the run started in.
+    struct EnvironmentChange {
+        double time = 0.0;
+        std::map<std::string, computing::Quantity> properties;
+        std::string note;
+    };
+    std::vector<EnvironmentChange> environmentChanges;
+    //   A node's operating mode set at `time` (a reconfiguration by the operator): off, standby and
+    //   fallback are silent, failed is silent and deaf; the others drive by their law.
+    struct ModeChange {
+        double time = 0.0;
+        std::string node;
+        distributed::OperatingMode mode = distributed::OperatingMode::Autonomous;
+        std::string reason;
+    };
+    std::vector<ModeChange> modeChanges;
     // Health supervision: a node that sends health status and is not heard for this many of its
     // periods is declared failed and isolated (centralized stepping and supervision only).
     double silenceFactor = 3.0;
@@ -142,6 +166,7 @@ struct CoordinationRecord {
     std::map<std::string, ChannelStatistics> channels;
     std::map<std::string, long> messageFlow; // "from -> to: kind" -> count delivered
     double controlEnergy = 0.0;              // J, acoustic power injected by the actuators (pilot included)
+    double ductLossEnergy = 0.0;             // J, lost in the ducts' walls (RES-DPS-042)
     double radiatedEnergy = 0.0;             // J, sent into the medium beyond every port (the far field)
     std::map<std::string, double> absorbedEnergy;  // J per port (node.interface), taken by its device
     double communicationEnergy = 0.0;        // J
@@ -156,10 +181,59 @@ struct CoordinationRecord {
     std::vector<Detection> detections;
     std::vector<std::string> faultLog;       // time: fault begins / ends
     std::vector<std::string> assumptions, warnings, notExecuted;
+    // The run's numerical integrity (RES-DPS-042, coupling/DistributedIntegrity.h): the time scales the
+    // epoch is checked against, and the worst of every epoch's network solve.
+    double longestDelay = 0.0;               // s, the longest propagation delay of a coupling (at the start)
+    double slowestDecay = 0.0;               // s, the longest amplitude decay time of a resonant port (at the start)
+    std::string slowestDecayPort;
+    double largestEnergyResidual = 0.0;      // max over the epochs of |injected - radiated - absorbed - duct loss| / injected
+    double largestSolveResidual = 0.0;       // max over the epochs of the linear solve's relative residual
+    double smallestReciprocalCondition = 1.0;  // min over the epochs of the LU's reciprocal condition estimate
+    long epochsSimulated = 0;
     nlohmann::json toJson() const;
 };
 
+// Executes the run to its end: CoordinationEngine stepped through every epoch.
 Result<CoordinationRecord> runCoordination(const distributed::System& system, const CoordinationOptions& options);
+
+// The same execution one epoch at a time (stage 6, RES-DPS-034), so that a run can be paused,
+// stepped, resumed and changed while it runs. Every epoch is computed exactly as runCoordination
+// computes it: a run stepped to its end gives the record runCoordination gives. Changes
+// (`schedule`) take effect at the first epoch at or after their time, which must not lie before
+// the next epoch: what has been simulated is never rewritten.
+class CoordinationEngine {
+public:
+    static Result<CoordinationEngine> create(const distributed::System& system, const CoordinationOptions& options);
+    CoordinationEngine(CoordinationEngine&&) noexcept;
+    CoordinationEngine& operator=(CoordinationEngine&&) noexcept;
+    ~CoordinationEngine();
+
+    // One control epoch. Fails at the end of the planned duration, or when the physics cannot be solved.
+    Status step();
+    long epoch() const;   // epochs simulated
+    long epochs() const;  // epochs planned
+    double time() const;  // s, the simulated time of the next epoch
+    bool finished() const;
+    // A longer (never shorter than what was simulated) planned duration.
+    Status extend(double duration);
+
+    Status schedule(const CoordinationOptions::Fault& fault);
+    Status schedule(const CoordinationOptions::Move& move);
+    Status schedule(const CoordinationOptions::EnvironmentChange& change);
+    Status schedule(const CoordinationOptions::ModeChange& change);
+
+    const CoordinationOptions& options() const;
+    const distributed::System& system() const;           // as described (what model-phase knows)
+    const distributed::System& physicalSystem() const;   // as it is now: moved nodes, the changed medium
+    const NetworkSolution* lastField() const;            // the true field of the last epoch (none before the first)
+    // The record so far, with its summary (efficiencies, errors, channel statistics) up to now.
+    CoordinationRecord record() const;
+
+private:
+    struct Impl;
+    explicit CoordinationEngine(std::unique_ptr<Impl> impl);
+    std::unique_ptr<Impl> impl_;
+};
 
 // --- stability (RES-DPS-020) -------------------------------------------------------------------
 

@@ -1,0 +1,54 @@
+{
+ "format": "resonant.demo-component",
+ "version": 1,
+ "id": "computed-number",
+ "kind": "data-display",
+ "name": "A computed number",
+ "description": "A panel with a result and the number an earlier step of the run computed, with its unit, as a callout: never typed in.",
+ "parameters": {
+  "panel": {
+   "description": "the panel that shows the result",
+   "default": "analysis"
+  },
+  "source": {
+   "description": "the id of the step whose result holds the number",
+   "example": "modal"
+  },
+  "pointer": {
+   "description": "the JSON pointer of the number in that result",
+   "example": "/frequenciesHz/0"
+  },
+  "label": {
+   "description": "what the number is",
+   "example": "first mode"
+  },
+  "unit": {
+   "description": "its unit",
+   "example": "Hz"
+  }
+ },
+ "steps": [
+  {
+   "id": "show",
+   "action": "show",
+   "params": {
+    "panel": "${panel}"
+   },
+   "annotations": [
+    {
+     "kind": "value",
+     "text": "${label}",
+     "value": {
+      "step": "${source}",
+      "pointer": "${pointer}"
+     },
+     "unit": "${unit}",
+     "digits": 4,
+     "anchor": "window",
+     "x": 0.8,
+     "y": 0.1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "format": "resonant.demo-profile",
+ "version": 1,
+ "id": "demo-s-material-that-changes-its-mind",
+ "name": "S. A Material That Changes Its Mind",
+ "description": "A plate whose piezoelectric patches change how it guides a flexural wave when their electrical circuits change: a fixed-property material, the field-responsive regions and their mechanism, an addressable cell's electrodes with its solved field, a commanded state cell by cell, the stiffness map it gives, the wave field and its energy, a second electrical configuration, the quantitative comparison with the baseline (EPEWL-1), and the energy and operating limits - every number calculated.",
+ "audience": "materials engineers, structural-dynamics and metamaterial researchers",
+ "domain": "mechanical",
+ "status": "available",
+ "project": "examples/fpcm/epewl-1.resonant",
+ "workspace": "fpcm",
+ "requires": [],
+ "data": [],
+ "sequence": "demos/sequences/demo-s-material-that-changes-its-mind.json",
+ "expected": [
+  "the plate's flexural wave through short-circuited patches (a fixed-property material)",
+  "the shunt mechanism, its relation and its kind of change; one addressable cell's electrodes, solved potential and field",
+  "the lens configuration as a commanded state, its cell-by-cell capacitance and shunted modulus maps",
+  "the programmed plate's wave field, energy density and scattered field against the baseline",
+  "EPEWL-1's baseline, two electrical configurations, their foci, the focal shift and the control energy, written to the run folder",
+  "the second configuration's state and energy distribution; the driven cell's energy and envelope classes; the validation status"
+ ],
+ "camera": {},
+ "visualization": {},
+ "screenshots": [],
+ "notes": "demos/presenter_notes/demo-s-material-that-changes-its-mind.md",
+ "durationMinutes": 7,
+ "completion": [
+  "every step done",
+  "the EPEWL-1 study and the workspace report written to the run folder"
+ ],
+ "limitations": [
+  "a numerical simulation of illustrative values: no material sample, electrode or test equipment exists, and nothing is measured",
+  "the mechanism is a passive shunt's effective stiffness: about 4 % in the flexural wavenumber, so the focus is gentle (under twice the baseline's energy density) and long",
+  "the voltage-driven cell's prestress is not carried by the plate model (no geometric stiffness); EPEWL-1 estimates it in closed form",
+  "the control field, the material state and the wave field are shown as layers of one viewport, each in its own frame (the region's or the plate's), not as linked side-by-side views",
+  "ideal shunts: a capacitor bank's steps, losses and switching energy are not modelled"
+ ],
+ "remaining": [
+  "a measured field-responsive material (the laboratory's synthetic files verify only the method)",
+  "linked side-by-side views"
+ ],
+ "story": {
+  "problem": "Can an electrical control change how a solid guides a wave, without changing what the solid is made of?",
+  "configure": "A 1 mm aluminium plate with 14 x 12 PZT-5A patches whose electrodes are closed by programmable circuits, and one cell driven by a voltage.",
+  "calculate": "The solved control field of a cell, the commanded state of every cell, the property maps, the plate's harmonic wave field and energy, EPEWL-1's comparison of two configurations with the baseline, the control energy and the envelope.",
+  "meaning": "A capacitance across a piezoelectric patch keeps part of its electromechanical stiffening; a gradient of capacitances is a gradient of wave speed, and the wave bends to it.",
+  "inspect": "State, stiffness, displacement, energy density and scattered field maps; the transverse energy through each focus; the study's conclusions and limitations.",
+  "value": "A field-responsive material shown end to end, from the control input to the wave, with every number computed and every limit stated.",
+  "assumptions": "Linear piezoelectricity, ideal passive shunts, Kirchhoff plate elements with laminated patch cells, an absorbing border, illustrative PZT-5A and aluminium; simulated, not measured."
+ }
+}

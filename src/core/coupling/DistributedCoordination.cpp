@@ -103,19 +103,193 @@ bool drives(const NodeRuntime& n) { return !n.actuators.empty(); }
 }  // namespace
 
 // --- the engine -------------------------------------------------------------------------------
+//
+// The state of a run between epochs (stage 6, RES-DPS-034). `setup` is what runCoordination did
+// before its epoch loop, `advance` one pass of that loop and `summarize` what it computed after it;
+// the names of the members are the names the run's variables had, so the physics reads as before.
 
-Result<CoordinationRecord> runCoordination(const System& system, const CoordinationOptions& o)
-{
-    using R = Result<CoordinationRecord>;
-    if (Status v = system.validate(); !v.ok())
-        return R::failure(v.message());
-    if (!(o.frequencyHz > 0.0) || !(o.duration > 0.0) || !(o.epoch > 0.0) || o.epoch > o.duration)
-        return R::failure("the coordination run needs a positive frequency, duration and epoch (the epoch not longer than the run)");
-    const distributed::Coordination coordination = system.coordination.value_or(distributed::Coordination{});
-    const std::string architecture = coordination.architecture;
-    const double w = 2.0 * kPi * o.frequencyHz;
-
+struct CoordinationEngine::Impl {
+    distributed::System system;  // as described; every runtime points into this copy
+    CoordinationOptions o;
+    distributed::Coordination coordination;
+    std::string architecture;
+    double w = 0.0;
     CoordinationRecord rec;
+    std::set<std::string> networkWarnings;  // the network's warnings already recorded in the run
+    NetworkSolution operatorAt;  // the network operator of the system as described
+    std::optional<MessageNetwork> messaging;
+    std::vector<NodeRuntime> nodes;
+    std::map<std::string, size_t> index;
+    NodeRuntime* target = nullptr;
+    NodeRuntime* central = nullptr;
+    int targetRow = -1;
+    System physical;  // the physical system, changed by the moves and the medium's changes as the run goes
+    std::vector<bool> moved, environmentApplied, modeApplied;
+    int settle = 0;
+    std::map<std::string, double> interference;  // in-band operating field at each node (Pa rms), updated per epoch
+    optimization::Random jitterRandom{1};
+    double estimationSum = 0.0, measurementSum = 0.0;
+    long estimationCount = 0, measurementCount = 0;
+    std::optional<double> lastTargetReport;
+    long epochs = 0;
+    long e = 0;  // epochs simulated
+    std::vector<bool> faultOn;
+    std::optional<NetworkSolution> last;
+
+    NodeRuntime* nodeOf(const std::string& id)
+    {
+        const auto it = index.find(id);
+        return it == index.end() ? nullptr : &nodes[it->second];
+    }
+    double optimumOf(const NetworkSolution& s) const
+    {
+        double sum = 0.0;
+        if (targetRow < 0)
+            return sum;
+        for (const auto& n : nodes) {
+            if (&n == target)
+                continue;
+            for (const auto& a : n.actuators)
+                for (size_t k = 0; k < s.inputs.size(); ++k)
+                    if (s.inputs[k].id == a.input)
+                        sum += a.maximum * std::abs(s.H(targetRow, static_cast<int>(k)));
+        }
+        return sum;
+    }
+    // The schedule of pilot slots.
+    bool inPilot(const NodeRuntime& n, double t) const
+    {
+        if (o.pilotPeriod > 0.0) {
+            const double k = std::floor(t / o.pilotPeriod + 1e-9);
+            if (t - k * o.pilotPeriod < o.pilotEpochs * o.epoch - 1e-12)
+                return true;
+        }
+        return std::any_of(n.extraSlots.begin(), n.extraSlots.end(), [&](const auto& s) { return t >= s.first - 1e-12 && t < s.second - 1e-12; });
+    }
+    // Sending helper: a message from node `from` to `to` on the first channel that carries it.
+    bool sendMessage(NodeRuntime& from, const std::string& to, MessageKind kind, const std::string& topic, std::vector<double> payload, double t,
+                     bool reliable)
+    {
+        MessageNetwork& net = *messaging;
+        const std::string channel = net.channelFor(from.id, to, kind);
+        if (channel.empty())
+            return false;
+        std::map<std::string, double> inBand;
+        if (const auto* ch = system.channel(channel); ch && ch->signalling) {
+            const double lo = ch->signalling->carrierHz, hi = lo + ch->signalling->alphabet * ch->signalling->symbolRateHz;
+            if (o.frequencyHz >= lo - ch->signalling->symbolRateHz && o.frequencyHz <= hi)
+                inBand = interference;
+        }
+        Message m;
+        m.kind = kind;
+        m.from = from.id;
+        m.to = to;
+        m.channel = channel;
+        m.stamp = from.clock.local(t);
+        m.topic = topic;
+        m.payload = std::move(payload);
+        m.reliable = reliable;
+        m.bits = 32 + 32 * static_cast<int>(m.payload.size());
+        return net.send(m, t, inBand);
+    }
+    void decide(double t, const NodeRuntime& n, const std::string& action) { rec.decisions.push_back(fmt(t, 6) + " s, " + n.id + ": " + action); }
+    // A command to a driven node: applied directly when the controller commands itself.
+    void command(NodeRuntime& controller, const std::string& unit, double phase, double t, const std::string& topic)
+    {
+        NodeRuntime* u = nodeOf(unit);
+        if (!u)
+            return;
+        if (topic == "phase" && u == &controller) {
+            for (auto& a : u->actuators)
+                a.command = std::polar(a.maximum, phase);
+            return;
+        }
+        if (!sendMessage(controller, unit, MessageKind::ConfigurationUpdate, topic, {phase}, t, true))
+            rec.warnings.push_back(controller.id + " cannot reach " + unit + " with a configuration update: no channel carries it");
+    }
+    double jitterOf(const NodeRuntime& n) { return n.clock.model.jitterRms > 0.0 ? n.clock.model.jitterRms * jitterRandom.normal() : 0.0; }
+    // Faults: which are active, and their effects this epoch.
+    const CoordinationOptions::Fault* faulted(const std::string& kind, const std::string& id) const
+    {
+        for (size_t k = 0; k < o.faults.size(); ++k)
+            if (faultOn[k] && o.faults[k].kind == kind && (o.faults[k].node == id || o.faults[k].channel == id))
+                return &o.faults[k];
+        return nullptr;
+    }
+    // The latency of a detection: since the last injected fault that silences or concerns the node.
+    double faultStart(const std::string& node, double t) const
+    {
+        double start = kNaN;
+        for (const auto& fl : o.faults) {
+            if (fl.time > t)
+                continue;
+            const auto* ch = system.channel(fl.channel);
+            if (fl.node == node || (ch && ch->from == node))
+                start = std::isnan(start) ? fl.time : std::max(start, fl.time);
+        }
+        return start;
+    }
+
+    // A temperature alone does not change a medium whose density and sound speed are stated.
+    Status checkMedium(const CoordinationOptions::EnvironmentChange& c) const
+    {
+        const auto& p = system.environment.properties;
+        if (c.properties.count("temperature") && !c.properties.count("density") && !c.properties.count("sound-speed") && p.count("density")
+            && p.count("sound-speed"))
+            return Status::failure("the medium states its density and sound speed: a temperature alone does not change them (give the new density "
+                                   "and sound speed)");
+        return Status::success();
+    }
+
+    Status setup();
+    Status advance();
+    void summarize(CoordinationRecord& r) const;
+};
+
+namespace {
+
+Status checkFault(const CoordinationOptions::Fault& fl)
+{
+    static const std::set<std::string> kinds{"sensor-failure", "actuator-failure", "node-shutdown", "communication-loss", "delayed-information",
+                                             "stale-measurements", "reduced-authority", "controller-instability", "coupling-degradation",
+                                             "material-failure"};
+    if (!kinds.count(fl.kind))
+        return Status::failure("'" + fl.kind + "' is not a kind of fault");
+    if (fl.until <= fl.time)
+        return Status::failure("a fault must end after it begins");
+    return Status::success();
+}
+
+Status checkEnvironment(const CoordinationOptions::EnvironmentChange& c)
+{
+    static const std::map<std::string, std::string> units{
+        {"density", "kg/m^3"}, {"sound-speed", "m/s"}, {"attenuation", "1/m"}, {"temperature", "K"}};
+    if (c.properties.empty())
+        return Status::failure("a change of the medium names at least one property");
+    for (const auto& [name, value] : c.properties) {
+        const auto u = units.find(name);
+        if (u == units.end())
+            return Status::failure("'" + name + "' is not a property of the medium the network solves (density, sound-speed, attenuation, temperature)");
+        if (value.unit != u->second)
+            return Status::failure("the medium's " + name + " is given in " + u->second + ", not '" + value.unit + "'");
+        if (!std::isfinite(value.value) || (name != "attenuation" && !(value.value > 0.0)) || value.value < 0.0)
+            return Status::failure("the medium's " + name + " must be " + (name == "attenuation" ? "non-negative" : "positive"));
+    }
+    return Status::success();
+}
+
+}  // namespace
+
+Status CoordinationEngine::Impl::setup()
+{
+    if (Status v = system.validate(); !v.ok())
+        return Status::failure(v.message());
+    if (!(o.frequencyHz > 0.0) || !(o.duration > 0.0) || !(o.epoch > 0.0) || o.epoch > o.duration)
+        return Status::failure("the coordination run needs a positive frequency, duration and epoch (the epoch not longer than the run)");
+    coordination = system.coordination.value_or(distributed::Coordination{});
+    architecture = coordination.architecture;
+    w = 2.0 * kPi * o.frequencyHz;
+
     rec.system = system.identity.id;
     rec.architecture = architecture;
     rec.frequency = o.frequencyHz;
@@ -124,16 +298,26 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
     // The network operator of the system: the true physics of every epoch.
     auto base = solveNetwork(system, o.frequencyHz, {}, o.network);
     if (!base)
-        return R::failure(base.message());
-    const NetworkSolution& operatorAt = base.value();
-    const double c0 = operatorAt.medium.soundSpeed;
+        return Status::failure(base.message());
+    operatorAt = base.take();
     double longestDelay = 0.0;
     for (const auto& c : operatorAt.couplings)
         longestDelay = std::max(longestDelay, c.delay);
     if (o.epoch < 5.0 * longestDelay)
         rec.warnings.push_back("the epoch (" + fmt(o.epoch) + " s) is not long against the longest propagation delay (" + fmt(longestDelay)
                                + " s): the quasi-static field of an epoch is an approximation");
-    (void)c0;
+    rec.longestDelay = longestDelay;
+    // The settling of the field: a resonant port rings for its decay time after a change, which the
+    // steady state of an epoch leaves out (RES-DPS-042).
+    for (const PortDecay& d : portDecayTimes(system, o.frequencyHz, &operatorAt)) {
+        if (d.time > rec.slowestDecay) {
+            rec.slowestDecay = d.time;
+            rec.slowestDecayPort = d.port;
+        }
+    }
+    if (o.epoch < 5.0 * rec.slowestDecay)
+        rec.warnings.push_back("the epoch (" + fmt(o.epoch) + " s) is not long against the slowest settling time (" + fmt(rec.slowestDecay)
+                               + " s, the decay of " + rec.slowestDecayPort + "): the steady state of an epoch leaves its ringing out");
 
     // Messages.
     MessagingOptions mo;
@@ -141,14 +325,13 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
     mo.seed = o.seed * 7919 + 1;
     mo.maximumAge = o.maximumAge;
     mo.network = o.network;
-    auto messaging = MessageNetwork::create(system, mo);
-    if (!messaging)
-        return R::failure(messaging.message());
-    MessageNetwork& net = messaging.value();
+    auto created = MessageNetwork::create(system, mo);
+    if (!created)
+        return Status::failure(created.message());
+    messaging.emplace(created.take());
+    MessageNetwork& net = *messaging;
 
     // Nodes.
-    std::vector<NodeRuntime> nodes;
-    std::map<std::string, size_t> index;
     std::uint64_t seed = o.seed;
     for (const auto& n : system.nodes) {
         NodeRuntime rt;
@@ -179,16 +362,24 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
             const auto* i = n.interface(s.interface);
             if (!i || i->domain != Domain::Acoustic || s.quantity != "pressure")
                 continue;
+            if (s.characteristics && s.characteristics->sampleRateHz > 0.0) {
+                const double ratio = 1.0 / (s.characteristics->sampleRateHz * o.epoch);
+                // Faster than the epoch it reads once per epoch (stated in the assumptions); slower and off
+                // the grid, its reading instants move to the epochs.
+                if (ratio > 1.0 + 1e-9 && std::abs(ratio - std::round(ratio)) > 1e-9 * ratio)
+                    rec.warnings.push_back("sensor " + rt.id + "/" + s.id + ": its sample period (" + fmt(1.0 / s.characteristics->sampleRateHz)
+                                           + " s) is not a whole number of epochs: it reads at the first epoch after each sample instant");
+            }
             auto ps = PhasorSensor::create(s, o.epoch, ++seed * 104729);
             if (!ps)
-                return R::failure(ps.message());
+                return Status::failure(ps.message());
             rt.sensor = ps.take();
             rt.sensorOutput = rt.id + "/" + s.id;
             const double sigma = std::max(rt.sensor->standardUncertainty(), 1e-12);
             const double var = sigma * sigma;
             auto est = PhasorEstimator::create(var, o.walkVariance > 0.0 ? o.walkVariance : 1e-2 * var, Complex(0.0), 1.0);
             if (!est)
-                return R::failure(est.message());
+                return Status::failure(est.message());
             rt.estimator = est.take();
             break;
         }
@@ -198,17 +389,18 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
             } else {
                 rt.law = p->controlLaw;
                 rt.period = 1.0 / p->updateRateHz;
+                const double ratio = rt.period / o.epoch;
+                if (std::abs(ratio - std::round(ratio)) > 1e-9 * std::max(ratio, 1.0) || ratio < 1.0 - 1e-9)
+                    rec.warnings.push_back("policy " + rt.id + "/" + p->id + ": its update period (" + fmt(rt.period)
+                                           + " s) is not a whole number of epochs: it runs every " + fmt(std::max(std::ceil(ratio - 1e-12), 1.0))
+                                           + " epoch(s), at " + fmt(1.0 / (std::max(std::ceil(ratio - 1e-12), 1.0) * o.epoch)) + " Hz");
             }
         }
         index[rt.id] = nodes.size();
         nodes.push_back(std::move(rt));
     }
-    const auto nodeOf = [&](const std::string& id) -> NodeRuntime* {
-        const auto it = index.find(id);
-        return it == index.end() ? nullptr : &nodes[it->second];
-    };
-    NodeRuntime* target = nodeOf(coordination.target);
-    NodeRuntime* central = nodeOf(coordination.central);
+    target = nodeOf(coordination.target);
+    central = nodeOf(coordination.central);
     for (const auto& g : coordination.groups)
         for (size_t k = 0; k < g.size(); ++k) {
             nodeOf(g[k])->leader = g.front();
@@ -217,33 +409,19 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
         }
 
     // Which output is the target's sensor, and the optimum there (true network, ideal phases).
-    int targetRow = -1;
     if (target && target->sensor)
         for (size_t r = 0; r < operatorAt.outputs.size(); ++r)
             if (operatorAt.outputs[r].id == target->sensorOutput)
                 targetRow = static_cast<int>(r);
     if (targetRow < 0)
         rec.warnings.push_back("no target node with a pressure sensor: the objective is not measured");
-    // The physical system: the one described, changed by the moves as the run goes.
-    System physical = system;
-    std::vector<bool> moved(o.moves.size(), false);
-    const auto optimumOf = [&](const NetworkSolution& s) {
-        double sum = 0.0;
-        if (targetRow < 0)
-            return sum;
-        for (const auto& n : nodes) {
-            if (&n == target)
-                continue;
-            for (const auto& a : n.actuators)
-                for (size_t k = 0; k < s.inputs.size(); ++k)
-                    if (s.inputs[k].id == a.input)
-                        sum += a.maximum * std::abs(s.H(targetRow, static_cast<int>(k)));
-        }
-        return sum;
-    };
+    physical = system;
+    moved.assign(o.moves.size(), false);
+    environmentApplied.assign(o.environmentChanges.size(), false);
+    modeApplied.assign(o.modeChanges.size(), false);
 
     // Settling of a phase step: the command's way, the actuator, the target's sensor and the report's way.
-    int settle = o.settleEpochs;
+    settle = o.settleEpochs;
     if (settle <= 0) {
         double wait = 0.0;
         for (const auto& ch : system.channels)
@@ -286,58 +464,6 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
         st.active = architecture != "hierarchical" || &n == central;
     }
 
-    // The schedule of pilot slots.
-    const auto inPilot = [&](const NodeRuntime& n, double t) {
-        if (o.pilotPeriod > 0.0) {
-            const double k = std::floor(t / o.pilotPeriod + 1e-9);
-            if (t - k * o.pilotPeriod < o.pilotEpochs * o.epoch - 1e-12)
-                return true;
-        }
-        return std::any_of(n.extraSlots.begin(), n.extraSlots.end(), [&](const auto& s) { return t >= s.first - 1e-12 && t < s.second - 1e-12; });
-    };
-
-    // Sending helper: a message from node `from` to `to` on the first channel that carries it.
-    std::map<std::string, double> interference;  // in-band operating field at each node (Pa rms), updated per epoch
-    const auto sendMessage = [&](NodeRuntime& from, const std::string& to, MessageKind kind, const std::string& topic,
-                                 std::vector<double> payload, double t, bool reliable) {
-        const std::string channel = net.channelFor(from.id, to, kind);
-        if (channel.empty())
-            return false;
-        std::map<std::string, double> inBand;
-        if (const auto* ch = system.channel(channel); ch && ch->signalling) {
-            const double lo = ch->signalling->carrierHz, hi = lo + ch->signalling->alphabet * ch->signalling->symbolRateHz;
-            if (o.frequencyHz >= lo - ch->signalling->symbolRateHz && o.frequencyHz <= hi)
-                inBand = interference;
-        }
-        Message m;
-        m.kind = kind;
-        m.from = from.id;
-        m.to = to;
-        m.channel = channel;
-        m.stamp = from.clock.local(t);
-        m.topic = topic;
-        m.payload = std::move(payload);
-        m.reliable = reliable;
-        m.bits = 32 + 32 * static_cast<int>(m.payload.size());
-        return net.send(m, t, inBand);
-    };
-    const auto decide = [&](double t, const NodeRuntime& n, const std::string& action) {
-        rec.decisions.push_back(fmt(t, 6) + " s, " + n.id + ": " + action);
-    };
-    // A command to a driven node: applied directly when the controller commands itself.
-    const auto command = [&](NodeRuntime& controller, const std::string& unit, double phase, double t, const std::string& topic) {
-        NodeRuntime* u = nodeOf(unit);
-        if (!u)
-            return;
-        if (topic == "phase" && u == &controller) {
-            for (auto& a : u->actuators)
-                a.command = std::polar(a.maximum, phase);
-            return;
-        }
-        if (!sendMessage(controller, unit, MessageKind::ConfigurationUpdate, topic, {phase}, t, true))
-            rec.warnings.push_back(controller.id + " cannot reach " + unit + " with a configuration update: no channel carries it");
-    };
-
     // Warn early about information that cannot arrive.
     for (auto& n : nodes) {
         if (n.law == "phase-stepping" && target && net.channelFor(target->id, n.id, MessageKind::Measurement).empty())
@@ -357,46 +483,37 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
     rec.nodes.resize(nodes.size());
     for (size_t i = 0; i < nodes.size(); ++i)
         rec.nodes[i].node = nodes[i].id;
-    optimization::Random jitterRandom(o.seed * 31 + 7);
-    const auto jitterOf = [&](const NodeRuntime& n) { return n.clock.model.jitterRms > 0.0 ? n.clock.model.jitterRms * jitterRandom.normal() : 0.0; };
-    double estimationSum = 0.0, measurementSum = 0.0;
-    long estimationCount = 0, measurementCount = 0;
-    std::optional<double> lastTargetReport;
-    const long epochs = static_cast<long>(std::floor(o.duration / o.epoch + 1e-9));
-    // Faults: which are active, and their effects this epoch.
-    std::vector<bool> faultOn(o.faults.size(), false);
-    const auto faulted = [&](const std::string& kind, const std::string& id) -> const CoordinationOptions::Fault* {
-        for (size_t k = 0; k < o.faults.size(); ++k)
-            if (faultOn[k] && o.faults[k].kind == kind && (o.faults[k].node == id || o.faults[k].channel == id))
-                return &o.faults[k];
-        return nullptr;
-    };
-    // The latency of a detection: since the last injected fault that silences or concerns the node.
-    const auto faultStart = [&](const std::string& node, double t) {
-        double start = kNaN;
-        for (const auto& fl : o.faults) {
-            if (fl.time > t)
-                continue;
-            const auto* ch = system.channel(fl.channel);
-            if (fl.node == node || (ch && ch->from == node))
-                start = std::isnan(start) ? fl.time : std::max(start, fl.time);
-        }
-        return start;
-    };
-    for (const auto& fl : o.faults) {
-        static const std::set<std::string> kinds{"sensor-failure", "actuator-failure", "node-shutdown", "communication-loss", "delayed-information",
-                                                 "stale-measurements", "reduced-authority", "controller-instability", "coupling-degradation",
-                                                 "material-failure"};
-        if (!kinds.count(fl.kind))
-            return R::failure("'" + fl.kind + "' is not a kind of fault");
-        if (fl.until <= fl.time)
-            return R::failure("a fault must end after it begins");
+    jitterRandom = optimization::Random(o.seed * 31 + 7);
+    epochs = static_cast<long>(std::floor(o.duration / o.epoch + 1e-9));
+    if (o.duration - static_cast<double>(epochs) * o.epoch > 1e-9 * o.duration)
+        rec.warnings.push_back("the duration (" + fmt(o.duration) + " s) is not a whole number of epochs: the last "
+                               + fmt(o.duration - static_cast<double>(epochs) * o.epoch) + " s are not simulated");
+    faultOn.assign(o.faults.size(), false);
+    for (const auto& fl : o.faults)
+        if (Status s = checkFault(fl); !s)
+            return s;
+    for (const auto& c : o.environmentChanges) {
+        if (Status s = checkEnvironment(c); !s)
+            return s;
+        if (Status s = checkMedium(c); !s)
+            return s;
     }
+    for (const auto& m : o.modeChanges)
+        if (!nodeOf(m.node))
+            return Status::failure("a mode change names no node of the system ('" + m.node + "')");
+    if (!o.environmentChanges.empty())
+        rec.assumptions.push_back("changes of the medium act on the true physics only: the nodes are not told, model-phase keeps the system "
+                                  "as described, and wave-mediated channels keep the transfer of the medium the run started in");
     for (auto& n : nodes)
         for (const auto& m : nodes)
             n.lastHeard[m.id] = 0.0;
+    return Status::success();
+}
 
-    for (long e = 0; e < epochs; ++e) {
+Status CoordinationEngine::Impl::advance()
+{
+    MessageNetwork& net = *messaging;
+    {
         const double t = e * o.epoch;
         // 0. Faults that begin or end now.
         for (size_t k = 0; k < o.faults.size(); ++k) {
@@ -424,6 +541,18 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
                         decide(t, *n, "restarts after its shutdown (recovery)");
                     }
                 }
+            }
+        }
+        // 0b. Operating modes an operator sets now (stage 6).
+        for (size_t k = 0; k < o.modeChanges.size(); ++k) {
+            const auto& mc = o.modeChanges[k];
+            if (modeApplied[k] || mc.time > t + 1e-12)
+                continue;
+            modeApplied[k] = true;
+            if (NodeRuntime* n = nodeOf(mc.node)) {
+                n->mode = mc.mode;
+                decide(t, *n, "operating mode set to " + std::string(distributed::nameOf(mc.mode)) + " by the operator"
+                                  + (mc.reason.empty() ? std::string() : " (" + mc.reason + ")"));
             }
         }
         // 1. Actuators: their outputs this epoch.
@@ -460,6 +589,16 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
                 moved[k] = true;
                 rec.decisions.push_back(fmt(t, 6) + " s, environment: " + o.moves[k].node + " moved (the nodes are not told)");
             }
+        for (size_t k = 0; k < o.environmentChanges.size(); ++k)
+            if (!environmentApplied[k] && o.environmentChanges[k].time <= t + 1e-12) {
+                std::string what;
+                for (const auto& [name, value] : o.environmentChanges[k].properties) {
+                    physical.environment.properties[name] = value;
+                    what += (what.empty() ? "" : ", ") + name + " " + fmt(value.value) + " " + value.unit;
+                }
+                environmentApplied[k] = true;
+                rec.decisions.push_back(fmt(t, 6) + " s, environment: the medium changes (" + what + "; the nodes are not told)");
+            }
         System current = physical;
         NetworkOptions currentOptions = o.network;
         for (size_t k = 0; k < o.faults.size(); ++k) {
@@ -474,10 +613,21 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
         }
         auto field = solveNetwork(current, o.frequencyHz, drive, currentOptions);
         if (!field)
-            return R::failure(field.message());
-        const NetworkSolution& f = field.value();
+            return Status::failure(field.message());
+        last = field.take();
+        const NetworkSolution& f = *last;
         rec.controlEnergy += f.energy.injected * o.epoch;
         rec.radiatedEnergy += f.energy.radiated * o.epoch;
+        rec.ductLossEnergy += f.energy.ductLoss * o.epoch;
+        if (f.energy.injected > 0.0)
+            rec.largestEnergyResidual = std::max(rec.largestEnergyResidual, std::abs(f.energy.residual) / f.energy.injected);
+        rec.largestSolveResidual = std::max(rec.largestSolveResidual, f.solveResidual);
+        rec.smallestReciprocalCondition = std::min(rec.smallestReciprocalCondition, f.reciprocalCondition);
+        ++rec.epochsSimulated;
+        // What the network says about an epoch is said about the run: each warning once, with its first time.
+        for (const auto& warning : f.warnings)
+            if (networkWarnings.insert(warning).second)
+                rec.warnings.push_back("network at t = " + fmt(static_cast<double>(e) * o.epoch) + " s: " + warning);
         for (const auto& port : f.ports)
             if (port.absorbed != 0.0)
                 rec.absorbedEnergy[port.id] += port.absorbed * o.epoch;
@@ -518,7 +668,7 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
             }
             if (n.estimator) {
                 if (Status s = n.estimator->update(measurement); !s.ok())
-                    return R::failure(s.message());
+                    return Status::failure(s.message());
             }
             const Complex local = truth * std::exp(-kJ * w * offset);
             tr.truePressure.push_back(truth);
@@ -825,18 +975,24 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
         }
         rec.targetReported.push_back(lastTargetReport ? std::sqrt(*lastTargetReport) : kNaN);
     }
+    ++e;
+    return Status::success();
+}
 
-    rec.channels = net.statistics();
-    for (const auto& [id, s] : rec.channels)
-        rec.communicationEnergy += s.energy;
-    rec.estimationError = estimationCount > 0 ? std::sqrt(estimationSum / estimationCount) : 0.0;
-    rec.measurementError = measurementCount > 0 ? std::sqrt(measurementSum / measurementCount) : 0.0;
-    rec.targetOptimum = rec.optimum.empty() ? 0.0 : rec.optimum.back();
-    if (rec.targetOptimum > 0.0 && !rec.targetTrue.empty()) {
+void CoordinationEngine::Impl::summarize(CoordinationRecord& out) const
+{
+    out.channels = messaging->statistics();
+    out.communicationEnergy = 0.0;
+    for (const auto& [id, s] : out.channels)
+        out.communicationEnergy += s.energy;
+    out.estimationError = estimationCount > 0 ? std::sqrt(estimationSum / estimationCount) : 0.0;
+    out.measurementError = measurementCount > 0 ? std::sqrt(measurementSum / measurementCount) : 0.0;
+    out.targetOptimum = out.optimum.empty() ? 0.0 : out.optimum.back();
+    if (out.targetOptimum > 0.0 && !out.targetTrue.empty()) {
         std::vector<double> eff;  // the epochs without a pilot
-        for (size_t i = 0; i < rec.targetTrue.size(); ++i)
-            if (!rec.pilot[i])
-                eff.push_back(rec.optimum[i] > 0.0 ? std::pow(rec.targetTrue[i] / rec.optimum[i], 2) : 0.0);
+        for (size_t i = 0; i < out.targetTrue.size(); ++i)
+            if (!out.pilot[i])
+                eff.push_back(out.optimum[i] > 0.0 ? std::pow(out.targetTrue[i] / out.optimum[i], 2) : 0.0);
         if (!eff.empty()) {
             const size_t tail = std::max<size_t>(1, eff.size() / 10);
             double sum = 0.0, all = 0.0;
@@ -845,11 +1001,138 @@ Result<CoordinationRecord> runCoordination(const System& system, const Coordinat
                 if (i >= eff.size() - tail)
                     sum += eff[i];
             }
-            rec.finalEfficiency = sum / static_cast<double>(tail);
-            rec.meanEfficiency = all / static_cast<double>(eff.size());
+            out.finalEfficiency = sum / static_cast<double>(tail);
+            out.meanEfficiency = all / static_cast<double>(eff.size());
         }
     }
-    return rec;
+}
+
+CoordinationEngine::CoordinationEngine(std::unique_ptr<Impl> impl) : impl_(std::move(impl)) {}
+CoordinationEngine::CoordinationEngine(CoordinationEngine&&) noexcept = default;
+CoordinationEngine& CoordinationEngine::operator=(CoordinationEngine&&) noexcept = default;
+CoordinationEngine::~CoordinationEngine() = default;
+
+Result<CoordinationEngine> CoordinationEngine::create(const System& system, const CoordinationOptions& options)
+{
+    auto impl = std::make_unique<Impl>();
+    impl->system = system;
+    impl->o = options;
+    if (Status s = impl->setup(); !s)
+        return Result<CoordinationEngine>::failure(s.message());
+    return CoordinationEngine(std::move(impl));
+}
+
+Status CoordinationEngine::step()
+{
+    if (finished())
+        return Status::failure("the run has reached its planned duration (" + fmt(impl_->o.duration) + " s)");
+    return impl_->advance();
+}
+
+long CoordinationEngine::epoch() const { return impl_->e; }
+long CoordinationEngine::epochs() const { return impl_->epochs; }
+double CoordinationEngine::time() const { return impl_->e * impl_->o.epoch; }
+bool CoordinationEngine::finished() const { return impl_->e >= impl_->epochs; }
+
+Status CoordinationEngine::extend(double duration)
+{
+    const long n = static_cast<long>(std::floor(duration / impl_->o.epoch + 1e-9));
+    if (!(duration > 0.0) || n < impl_->e)
+        return Status::failure("a run cannot be made shorter than what it has simulated (" + fmt(time()) + " s)");
+    impl_->o.duration = duration;
+    impl_->epochs = n;
+    return Status::success();
+}
+
+namespace {
+
+Status notBefore(double when, double now, const std::string& what)
+{
+    if (!std::isfinite(when) || when < now - 1e-12)
+        return Status::failure(what + " at " + fmt(when, 6) + " s lies before the next epoch (" + fmt(now, 6) + " s): what was simulated is not rewritten");
+    return Status::success();
+}
+
+}  // namespace
+
+Status CoordinationEngine::schedule(const CoordinationOptions::Fault& fault)
+{
+    if (Status s = notBefore(fault.time, time(), "a fault"); !s)
+        return s;
+    if (Status s = checkFault(fault); !s)
+        return s;
+    const bool channelFault = fault.kind == "communication-loss" || fault.kind == "delayed-information" || fault.kind == "stale-measurements";
+    if (channelFault && !impl_->system.channel(fault.channel))
+        return Status::failure("the system has no channel '" + fault.channel + "'");
+    if (fault.kind == "coupling-degradation" && !impl_->system.coupling(fault.node))
+        return Status::failure("the system has no coupling '" + fault.node + "'");
+    if (!channelFault && fault.kind != "coupling-degradation" && fault.kind != "material-failure" && !impl_->nodeOf(fault.node))
+        return Status::failure("the system has no node '" + fault.node + "'");
+    impl_->o.faults.push_back(fault);
+    impl_->faultOn.push_back(false);
+    return Status::success();
+}
+
+Status CoordinationEngine::schedule(const CoordinationOptions::Move& move)
+{
+    if (Status s = notBefore(move.time, time(), "a move"); !s)
+        return s;
+    if (!impl_->nodeOf(move.node))
+        return Status::failure("the system has no node '" + move.node + "'");
+    impl_->o.moves.push_back(move);
+    impl_->moved.push_back(false);
+    return Status::success();
+}
+
+Status CoordinationEngine::schedule(const CoordinationOptions::EnvironmentChange& change)
+{
+    if (Status s = notBefore(change.time, time(), "a change of the medium"); !s)
+        return s;
+    if (Status s = checkEnvironment(change); !s)
+        return s;
+    if (Status s = impl_->checkMedium(change); !s)
+        return s;
+    if (impl_->o.environmentChanges.empty())
+        impl_->rec.assumptions.push_back("changes of the medium act on the true physics only: the nodes are not told, model-phase keeps the system "
+                                         "as described, and wave-mediated channels keep the transfer of the medium the run started in");
+    impl_->o.environmentChanges.push_back(change);
+    impl_->environmentApplied.push_back(false);
+    return Status::success();
+}
+
+Status CoordinationEngine::schedule(const CoordinationOptions::ModeChange& change)
+{
+    if (Status s = notBefore(change.time, time(), "a mode change"); !s)
+        return s;
+    if (!impl_->nodeOf(change.node))
+        return Status::failure("the system has no node '" + change.node + "'");
+    impl_->o.modeChanges.push_back(change);
+    impl_->modeApplied.push_back(false);
+    return Status::success();
+}
+
+const CoordinationOptions& CoordinationEngine::options() const { return impl_->o; }
+const System& CoordinationEngine::system() const { return impl_->system; }
+const System& CoordinationEngine::physicalSystem() const { return impl_->physical; }
+const NetworkSolution* CoordinationEngine::lastField() const { return impl_->last ? &*impl_->last : nullptr; }
+
+CoordinationRecord CoordinationEngine::record() const
+{
+    CoordinationRecord r = impl_->rec;
+    impl_->summarize(r);
+    return r;
+}
+
+Result<CoordinationRecord> runCoordination(const System& system, const CoordinationOptions& o)
+{
+    auto engine = CoordinationEngine::create(system, o);
+    if (!engine)
+        return Result<CoordinationRecord>::failure(engine.message());
+    CoordinationEngine& run = engine.value();
+    while (!run.finished())
+        if (Status s = run.step(); !s)
+            return Result<CoordinationRecord>::failure(s.message());
+    return run.record();
 }
 
 json CoordinationRecord::toJson() const
@@ -879,6 +1162,10 @@ json CoordinationRecord::toJson() const
             {"frequency", frequency}, {"epoch", epoch}, {"time", time}, {"targetTrue", targetTrue}, {"targetReported", reported},
             {"targetOptimum", targetOptimum}, {"optimum", optimum}, {"pilot", pilot}, {"finalEfficiency", finalEfficiency}, {"meanEfficiency", meanEfficiency},
             {"nodes", nodesJson}, {"channels", ch}, {"messageFlow", messageFlow}, {"controlEnergy", controlEnergy},
+            {"radiatedEnergy", radiatedEnergy}, {"absorbedEnergy", absorbedEnergy}, {"ductLossEnergy", ductLossEnergy},
+            {"integrity", {{"longestDelay", longestDelay}, {"slowestDecay", slowestDecay}, {"slowestDecayPort", slowestDecayPort},
+                           {"largestEnergyResidual", largestEnergyResidual}, {"largestSolveResidual", largestSolveResidual},
+                           {"smallestReciprocalCondition", smallestReciprocalCondition}, {"epochsSimulated", epochsSimulated}}},
             {"communicationEnergy", communicationEnergy}, {"estimationError", estimationError}, {"measurementError", measurementError},
             {"decisions", decisions}, {"assumptions", assumptions}, {"warnings", warnings}, {"notExecuted", notExecuted}};
 }
