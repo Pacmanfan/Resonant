@@ -41,6 +41,10 @@
 #include <string>
 #include <vector>
 
+namespace resonant {
+class JobContext;
+}
+
 namespace resonant::coupling {
 
 // The bell's definition.
@@ -93,7 +97,9 @@ struct HandBellModes {
     std::vector<std::string> assumptions;
     nlohmann::json toJson() const;  // without the shapes
 };
-Result<HandBellModes> handBellModes(const HandBell& bell, int count = 12);
+// A job's context, when given, is asked during the eigensolve whether to stop (REQ-CHAT-20261204-009); a
+// cancelled calculation here and below fails with "cancelled".
+Result<HandBellModes> handBellModes(const HandBell& bell, int count = 12, JobContext* context = nullptr);
 
 struct HandBellStrike {
     std::vector<double> time, force, indentation;  // s, N, m during the contact
@@ -104,7 +110,7 @@ struct HandBellStrike {
     std::vector<std::string> assumptions;
     nlohmann::json toJson() const;
 };
-Result<HandBellStrike> strikeHandBell(const HandBell& bell, const HandBellModes& modes);
+Result<HandBellStrike> strikeHandBell(const HandBell& bell, const HandBellModes& modes, JobContext* context = nullptr);
 
 struct HandBellRingingOptions {
     double duration = 2.0;           // s of ringing heard and fed to the chain
@@ -181,7 +187,7 @@ struct HandBellCavityChain {
 };
 // Over the mouth's own samples (from rest at the first), the cavity's pressure kept on each.
 Result<HandBellCavityChain> solveCavityChain(const ElectricBellSystem& system, const manipulators::HelmholtzSpec& spec, const BellPressureInput& mouth,
-                                             double tunedTo = 0.0, int samples = 4000, double stepsPerPeriod = 100.0);
+                                             double tunedTo = 0.0, int samples = 4000, double stepsPerPeriod = 100.0, JobContext* context = nullptr);
 // Steady at one frequency: the load's time-averaged power per squared blocked mouth amplitude
 // (W/Pa^2), the cavity's pressure and the tip's deflection over the mouth's pressure.
 struct HandBellCavityHarmonic {
@@ -244,11 +250,15 @@ struct HandBellRinging {
 // The struck bell ringing, its sound at the face of the system's resonator and at the listener,
 // and (options.chain) the electrical chain driven by it. The bell hangs beside the resonator's
 // face (options.height, options.offset); the system's own source is not used.
-Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSystem& system, const HandBellRingingOptions& options = {});
+// A job's context, when given, receives the progress of each part (the modes, the strike, each partial's
+// full-wave runs, the sound in time, the chain) and is asked inside each whether to stop.
+Result<HandBellRinging> ringHandBell(const HandBell& bell, const ElectricBellSystem& system, const HandBellRingingOptions& options = {},
+                                     JobContext* context = nullptr);
 // The same from the bell's modes already computed, handBellModes(bell, handBellRingingModeCount(options)),
 // such as the demonstration's preview: the same result without solving the eigenproblem again (on the
 // converged reference mesh the solve takes tens of seconds, REQ-CHAT-20261130-020).
-Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, const ElectricBellSystem& system, const HandBellRingingOptions& options = {});
+Result<HandBellRinging> ringHandBell(const HandBell& bell, HandBellModes modes, const ElectricBellSystem& system, const HandBellRingingOptions& options = {},
+                                     JobContext* context = nullptr);
 // How many of the bell's lowest modes the ringing computes: its strike is integrated through them.
 int handBellRingingModeCount(const HandBellRingingOptions& options);
 

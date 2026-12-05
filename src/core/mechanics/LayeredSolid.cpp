@@ -1290,7 +1290,7 @@ Result<LayeredStaticResult> solveLayeredStatic(const LayeredBody& body, const La
 
 // --- modal ---------------------------------------------------------------------------------
 
-Result<LayeredModalResult> solveLayeredModal(const LayeredBody& body, const LayeredSupports& supports, int count)
+Result<LayeredModalResult> solveLayeredModal(const LayeredBody& body, const LayeredSupports& supports, int count, JobContext* context)
 {
     using R = Result<LayeredModalResult>;
     for (const auto& i : body.interfaces)
@@ -1310,7 +1310,9 @@ Result<LayeredModalResult> solveLayeredModal(const LayeredBody& body, const Laye
     if (debonded)
         out.warnings.push_back("debonded regions are traction-free in the modes: their faces may pass through each other in a mode shape (no contact)");
     const SystemMatrices system = assemble(out.mesh.structure);
-    auto modes = solveModal(out.mesh.structure, system, count);
+    if (context && context->cancelRequested())
+        return R::failure("cancelled");
+    auto modes = solveModal(out.mesh.structure, system, count, context);
     if (!modes)
         return R::failure(modes.message());
     for (const auto& mode : modes.value().modes) {

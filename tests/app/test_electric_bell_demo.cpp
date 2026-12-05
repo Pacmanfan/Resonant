@@ -27,7 +27,11 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdio>
+#include <fstream>
 #include <functional>
+#include <mutex>
+#include <optional>
 
 using namespace resonant;
 using namespace resonant::demo;
@@ -60,6 +64,8 @@ protected:
     }
     void TearDown() override
     {
+        if (!window_)
+            return;  // a case that closed and destroyed the window itself
         if (window_->demos().isRunning())
             window_->demos().stop();
         waitUntil([&] { return !window_->demos().isRunning(); }, 30000);
@@ -285,4 +291,134 @@ TEST_F(ElectricBellDemo, TheBellsComputedSoundIsWrittenAndNamedComputed)
     never["sounds"][0]["output"] = "never-written.wav";
     EXPECT_EQ(runSequence({kOpen, never}), QStringLiteral("failed"));
     EXPECT_NE(window_->demos().lastRun().message.find("computed sound"), std::string::npos) << window_->demos().lastRun().message;
+}
+
+// --- cancelling the struck bell's calculation (REQ-CHAT-20261204-009, RES-BELLDEMO-010) -------------------
+//
+// Each case opens the example with its own description, so the session holds no result for it and the
+// calculation starts. The stop is measured on the job's own clock (JobManager's running time when it was
+// cancelled and when it ended), never by waiting a fixed time; the job waited on is found by its name.
+
+namespace {
+
+// The example with its system's description changed: the same physics, a configuration this session has not calculated.
+QString freshBellProject(const QString& folder, const std::string& tag)
+{
+    std::ifstream in(QDir(QStringLiteral(RESONANT_SOURCE_DIR)).absoluteFilePath(QStringLiteral("examples/conversion/electric-bell.resonant")).toStdString());
+    nlohmann::json project = nlohmann::json::parse(in);
+    nlohmann::json& system = project["extensions"]["electricBell"]["systems"][0];
+    system["description"] = system.value("description", std::string()) + " (" + tag + ")";
+    const QString path = folder + QStringLiteral("/bell-") + QString::fromStdString(tag) + QStringLiteral(".resonant");
+    std::ofstream(path.toStdString()) << project.dump(1);
+    return path;
+}
+
+std::optional<JobInfo> bellJob(DocumentController& document, const std::string& part)
+{
+    std::optional<JobInfo> found;
+    for (const JobInfo& info : document.jobs().jobs())
+        if (info.name.find("The Electric Bell: " + part) == 0)
+            found = info;  // the latest of that name
+    return found;
+}
+
+const std::string kPreviewJob = "the bell's modes", kRingingJob = "the struck bell's sound";
+
+}  // namespace
+
+// Cancelled while the bell's modes are solved (the eigensolve: its sparse factorization or its Lanczos run), the
+// preview job ends within a fraction of a second; the ringing job, queued behind it, at once.
+TEST_F(ElectricBellDemo, CancellingTheBellsModesEndsTheJobsWithinAFractionOfASecond)
+{
+    ASSERT_TRUE(window_->openProjectFile(freshBellProject(out_.path(), "cancel-modes")));
+    DocumentController& document = window_->controller();
+    ASSERT_TRUE(bell().isPreparing());
+    // Inside the eigensolve by the job's own state: its progress names it, and it has run two seconds.
+    std::optional<JobInfo> running;
+    ASSERT_TRUE(waitUntil([&] {
+        running = bellJob(document, kPreviewJob);
+        return running && running->state == JobState::Running && running->message.find("the eigensolve") != std::string::npos &&
+               running->elapsedSeconds >= 2.0;
+    }, 120000)) << (running ? running->message : std::string("no preview job"));
+    const double atCancel = document.jobs().info(running->id)->elapsedSeconds;
+    bell().cancel();
+    const std::optional<JobInfo> ended = document.jobs().wait(running->id, std::chrono::milliseconds(60000));
+    ASSERT_TRUE(ended.has_value());
+    EXPECT_EQ(ended->state, JobState::Cancelled) << ended->message;
+    EXPECT_LT(ended->elapsedSeconds - atCancel, 1.0) << "the job ended " << ended->elapsedSeconds - atCancel << " s after it was cancelled";
+    std::printf("[ measured ] the preview job ended %.3f s after its cancellation (at %.1f s, in: %s)\n", ended->elapsedSeconds - atCancel, atCancel,
+                running->message.c_str());
+    const std::optional<JobInfo> ringing = bellJob(document, kRingingJob);
+    ASSERT_TRUE(ringing.has_value());
+    const std::optional<JobInfo> ringingEnded = document.jobs().wait(ringing->id, std::chrono::milliseconds(60000));
+    ASSERT_TRUE(ringingEnded.has_value());
+    EXPECT_EQ(ringingEnded->state, JobState::Cancelled);
+    EXPECT_FALSE(document.jobs().hasUnfinishedJobs());
+    ASSERT_TRUE(waitUntil([&] { return !bell().isPreparing(); }, 10000));
+    EXPECT_FALSE(bell().hasResult());
+}
+
+// Cancelled while a partial's sound is time-stepped by the full-wave solver (the ringing job starts from the
+// preview, so its first part is that run), the ringing job ends within a fraction of a second.
+TEST_F(ElectricBellDemo, CancellingTheFullWaveRunEndsTheJobWithinAFractionOfASecond)
+{
+    ASSERT_TRUE(window_->openProjectFile(freshBellProject(out_.path(), "cancel-full-wave")));
+    DocumentController& document = window_->controller();
+    std::optional<JobInfo> running;
+    ASSERT_TRUE(waitUntil([&] {
+        running = bellJob(document, kRingingJob);
+        return running && running->state == JobState::Running && running->message.find("full-wave): time stepping") != std::string::npos;
+    }, 600000)) << (running ? running->message : std::string("no ringing job"));
+    EXPECT_TRUE(bell().hasPreview());
+    const double atCancel = document.jobs().info(running->id)->elapsedSeconds;
+    bell().cancel();
+    const std::optional<JobInfo> ended = document.jobs().wait(running->id, std::chrono::milliseconds(60000));
+    ASSERT_TRUE(ended.has_value());
+    EXPECT_EQ(ended->state, JobState::Cancelled) << ended->message;
+    EXPECT_LT(ended->elapsedSeconds - atCancel, 1.0) << "the job ended " << ended->elapsedSeconds - atCancel << " s after it was cancelled";
+    std::printf("[ measured ] the ringing job ended %.3f s after its cancellation (at %.1f s, in: %s)\n", ended->elapsedSeconds - atCancel, atCancel,
+                running->message.c_str());
+    EXPECT_FALSE(document.jobs().hasUnfinishedJobs());
+}
+
+// Closing the window while the bell's modes are solved does not wait for the calculation: the job is cancelled
+// and ends within a fraction of a second, and the window is gone without blocking in the job's join.
+TEST_F(ElectricBellDemo, ClosingTheWindowDuringTheCalculationDoesNotWaitForIt)
+{
+    ASSERT_TRUE(window_->openProjectFile(freshBellProject(out_.path(), "close-window")));
+    DocumentController& document = window_->controller();
+    std::optional<JobInfo> running;
+    ASSERT_TRUE(waitUntil([&] {
+        running = bellJob(document, kPreviewJob);
+        return running && running->state == JobState::Running && running->message.find("the eigensolve") != std::string::npos &&
+               running->elapsedSeconds >= 2.0;
+    }, 120000)) << (running ? running->message : std::string("no preview job"));
+    // The job's last word, heard on its worker thread while the window is destroyed.
+    struct Heard {
+        std::mutex mutex;
+        std::optional<JobInfo> end;
+    };
+    auto heard = std::make_shared<Heard>();
+    const Id previewId = running->id;
+    document.jobs().addListener([heard, previewId](const JobInfo& info) {
+        if (info.id == previewId && isFinished(info.state)) {
+            std::lock_guard lock(heard->mutex);
+            heard->end = info;
+        }
+    });
+    const double atClose = document.jobs().info(previewId)->elapsedSeconds;
+    QElapsedTimer closing;
+    closing.start();
+    window_->close();
+    window_.reset();
+    const qint64 closedIn = closing.elapsed();
+    std::lock_guard lock(heard->mutex);
+    ASSERT_TRUE(heard->end.has_value());
+    EXPECT_EQ(heard->end->state, JobState::Cancelled) << heard->end->message;
+    EXPECT_LT(heard->end->elapsedSeconds - atClose, 1.0) << "the job ended " << heard->end->elapsedSeconds - atClose << " s after the window closed";
+    // The window itself (its scene, panels and viewport included) is gone in a few seconds at most, not after the
+    // half minute the eigensolve still had to run.
+    EXPECT_LT(closedIn, 5000) << closedIn << " ms";
+    std::printf("[ measured ] the window closed in %lld ms; the preview job ended %.3f s after the close\n", static_cast<long long>(closedIn),
+                heard->end->elapsedSeconds - atClose);
 }
