@@ -231,6 +231,7 @@ stable material structure**. It falls apart within 5 ms of the field's removal.
 - **Control energy.** The radiated acoustic power, not the electrical input.
 - **Consolidation.** None: no model of fusing, bonding or sintering beads is validated.
 - **No measurement.** No measured assembly is compared; the study is a computation.
-- **No example document yet.** Named studies carry an example document, but the matter fabricator's
-  project extension `matterFabricator` comes with the Studio (stage 8, REQ-CHAT-20261130-018). Until
-  then VMA-1 is run by `runVma1Study` and its test.
+- **Example document.** `examples/fabricator/vma-1.resonant` holds VMA-1's cube attempt as a Matter
+  Fabricator Studio experiment (stage 8, REQ-CHAT-20261130-018, `MATTER_FABRICATOR_STUDIO.md`); its
+  settings are `vma1CubeSettings`, the study's, checked by `MatterFabricator.TheVma1ExampleIsTheReferenceStudysCube`.
+  The study with its fallbacks (tetrahedron, pair, one) is run by `runVma1Study` and its test.

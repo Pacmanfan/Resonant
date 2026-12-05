@@ -149,6 +149,7 @@ Status LayerStackRenderer::build(const vis::Layer& layer, Built& b)
             return Status::failure("the registry has no particles '" + layer.dataset + "'");
         vis::ParticleEncoding encoding;
         encoding.color = layer.quantity.derivation == "as-is" ? layer.quantity.component : std::string();
+        encoding.radius = std::max(layer.glyphScale, 0.0);  // the radius drawn (0: a hundredth of the population's extent)
         auto view = vis::particleView(*particles, layer.timeSource == "fixed" ? layer.fixedTime : time_, encoding);
         if (!view)
             return Status::failure(view.message());

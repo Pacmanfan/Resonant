@@ -5,8 +5,8 @@ screenshot manifest, `demos/profiles/` and the Python package; `python/tests`
 fails when this report is out of date. A major user-facing feature is not complete
 without a help topic (RES-HELP-012).
 
-**43 features.** Help topic: 43/43. Illustrated with a screenshot: 25/43. Example project: 35/43. Demonstration: 26/43. Python API: 34/43.
-Help: 146 topics in 12 categories.
+**44 features.** Help topic: 44/44. Illustrated with a screenshot: 25/44. Example project: 36/44. Demonstration: 26/44. Python API: 35/44.
+Help: 147 topics in 12 categories.
 
 | Feature | Help topic | Status | Screenshots | Example projects | Demos | Python API |
 |---|---|---|---|---|---|---|
@@ -35,6 +35,7 @@ Help: 146 topics in 12 categories.
 | Multiscale materials and lineage | `concepts.multiscale` | available | - | multiscale/a-crystalline-argon.resonant, multiscale/c-porous-composite.resonant | - | resonant_api (MultiscaleService) |
 | Energy, momentum and force accounting | `concepts.accounting` | available | energy-ledger.png | accounting/d-coupled-resonators.resonant, accounting/e-microwave-absorption.resonant | M | resonant_api (AccountingService) |
 | Functionally architected matter | `concepts.architected-matter` | available | - | matter/b-energy-converter.resonant, matter/c-thermal-barrier.resonant, matter/k-architected-panel.resonant | K | resonant_api (MatterService) |
+| The Matter Fabricator Studio | `ui.matter-fabricator-studio` | available | - | fabricator/vma-1.resonant, fabricator/studio.resonant | - | resonant_api (MatterFabricatorService) |
 | Experimental laboratory | `exp.laboratory` | available | laboratory-calibration.png | laboratory/a-resonator-frf.resonant, laboratory/c-thermal-slab.resonant | L | resonant_api (LaboratoryService) |
 | Dynamic material state | `concepts.material-state` | available | - | materialstate/c-plastic-bar.resonant, materialstate/d-damage-resonance.resonant | - | resonant_api (MaterialStateService) |
 | Topology optimization | `opt.topology` | experimental | - | - | - | - |

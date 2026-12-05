@@ -1,0 +1,63 @@
+syntax = "proto3";
+package resonant.v1;
+
+import "google/protobuf/struct.proto";
+import "resonant/v1/common/metadata.proto";
+import "resonant/v1/common/validation.proto";
+
+message GetMatterFabricatorCatalogRequest { RequestHeader header = 1; }
+// {"kinds": [{"kind", "title", "defaults"}], "materials", "outlines", "edges", "particleMaterials", "media", "targetKinds", "planes"}
+message GetMatterFabricatorCatalogResponse { ResponseHeader header = 1; google.protobuf.Struct catalog = 2; }
+
+message GetMatterFabricatorWorkspaceRequest { RequestHeader header = 1; }
+// {"experiments": [...], "targets": [...]}
+message GetMatterFabricatorWorkspaceResponse { ResponseHeader header = 1; google.protobuf.Struct workspace = 2; }
+
+// {"experiment": "<id>" or "inline": {...}, "count"}
+message GetMatterPlateModesRequest { RequestHeader header = 1; google.protobuf.Struct spec = 2; }
+// {"frequencies": [Hz, ...]}
+message GetMatterPlateModesResponse { ResponseHeader header = 1; google.protobuf.Struct modes = 2; }
+
+// {"experiment": "<id>" or "inline": {...}}
+message RunMatterExperimentRequest { RequestHeader header = 1; google.protobuf.Struct spec = 2; }
+// The summary (title, model, fidelity, labels, quantities, validity, notCalculated, assumptions), the datasets
+// and layers by id and the playback span.
+message RunMatterExperimentResponse { ResponseHeader header = 1; google.protobuf.Struct result = 2; }
+
+// An experiment {"id", "name", "kind", "parameters"} (the parameters that differ from the kind's defaults).
+message SetMatterExperimentRequest { RequestHeader header = 1; google.protobuf.Struct experiment = 2; }
+message SetMatterExperimentResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeleteMatterExperimentRequest { RequestHeader header = 1; string experiment_id = 2; }
+message DeleteMatterExperimentResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// A target design {"id", "name", "kind" (line, ring, square-lattice, grid, object), its pattern's settings or
+// "positions", "tolerance"}.
+message SetMatterTargetRequest { RequestHeader header = 1; google.protobuf.Struct target = 2; }
+message SetMatterTargetResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+message DeleteMatterTargetRequest { RequestHeader header = 1; string target_id = 2; }
+message DeleteMatterTargetResponse { ResponseHeader header = 1; ChangeSummary changes = 2; }
+
+// The Matter Fabricator Studio: four experiments with vibration and sound - grains on a Chladni plate, water in a
+// singing bowl, particles held and moved by an acoustic field (the sculptor), and a target arrangement assembled in
+// three dimensions - each computed by a stated model and labelled with its fidelity; what a model does not
+// calculate is listed with the result. The experiments and target designs are kept in the project.
+service MatterFabricatorService {
+  // The four kinds with their defaults, the materials with mechanical properties, the target kinds, media and particles.
+  rpc GetMatterFabricatorCatalog(GetMatterFabricatorCatalogRequest) returns (GetMatterFabricatorCatalogResponse);
+  // The experiments and target designs the project keeps.
+  rpc GetMatterFabricatorWorkspace(GetMatterFabricatorWorkspaceRequest) returns (GetMatterFabricatorWorkspaceResponse);
+  // The lowest natural frequencies of a Chladni experiment's plate, from the plate model. Nothing of the project is changed.
+  rpc GetMatterPlateModes(GetMatterPlateModesRequest) returns (GetMatterPlateModesResponse);
+  // Runs an experiment (by id, or inline) to the end and returns its summary and datasets' ids. Nothing of the project is changed.
+  rpc RunMatterExperiment(RunMatterExperimentRequest) returns (RunMatterExperimentResponse);
+  // Stores an experiment in the project (replacing the one with the same id), as an undoable change.
+  rpc SetMatterExperiment(SetMatterExperimentRequest) returns (SetMatterExperimentResponse);
+  // Removes an experiment from the project, as an undoable change.
+  rpc DeleteMatterExperiment(DeleteMatterExperimentRequest) returns (DeleteMatterExperimentResponse);
+  // Stores a target design in the project (replacing the one with the same id), as an undoable change; one that cannot be built is refused.
+  rpc SetMatterTarget(SetMatterTargetRequest) returns (SetMatterTargetResponse);
+  // Removes a target design from the project, as an undoable change.
+  rpc DeleteMatterTarget(DeleteMatterTargetRequest) returns (DeleteMatterTargetResponse);
+}

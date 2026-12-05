@@ -390,6 +390,11 @@
    <attribute name="dockWidgetArea"><number>2</number></attribute>
    <widget class="EnergyHarvesterPanel" name="energyHarvesterPanel"/>
   </widget>
+  <widget class="QDockWidget" name="matterFabricatorDock">
+   <property name="windowTitle"><string>Matter Fabricator Studio</string></property>
+   <attribute name="dockWidgetArea"><number>2</number></attribute>
+   <widget class="MatterFabricatorPanel" name="matterFabricatorPanel"/>
+  </widget>
   <widget class="QDockWidget" name="materialStateDock">
    <property name="windowTitle"><string>Material State</string></property>
    <attribute name="dockWidgetArea"><number>2</number></attribute>
@@ -1045,6 +1050,7 @@
   <customwidget><class>AccountingPanel</class><extends>QWidget</extends><header>AccountingPanel.h</header><container>1</container></customwidget>
   <customwidget><class>ElectricBellPanel</class><extends>QWidget</extends><header>ElectricBellPanel.h</header><container>1</container></customwidget>
   <customwidget><class>EnergyHarvesterPanel</class><extends>QWidget</extends><header>EnergyHarvesterPanel.h</header><container>1</container></customwidget>
+  <customwidget><class>MatterFabricatorPanel</class><extends>QWidget</extends><header>MatterFabricatorPanel.h</header><container>1</container></customwidget>
   <customwidget><class>MaterialStatePanel</class><extends>QWidget</extends><header>MaterialStatePanel.h</header><container>1</container></customwidget>
   <customwidget><class>MaterialScalesPanel</class><extends>QWidget</extends><header>MaterialScalesPanel.h</header><container>1</container></customwidget>
   <customwidget><class>FdtdPanel</class><extends>QWidget</extends><header>FdtdPanel.h</header><container>1</container></customwidget>

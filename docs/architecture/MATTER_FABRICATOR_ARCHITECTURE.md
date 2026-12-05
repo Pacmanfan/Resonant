@@ -394,6 +394,21 @@ Consolidation is "none modelled", and a named mechanism is refused (RES-VMF-046)
   that would be a stand-in (for example droplets, which are Level 3) is not
   shown as a result: the act states what is not calculated.
 
+**Implemented** (REQ-CHAT-20261130-018, `docs/physics/MATTER_FABRICATOR_STUDIO.md`):
+- the extension `matterFabricator` and the four experiments, `coupling/MatterFabricator`: each the run of
+  its stated model, with visualization datasets (grids, particles, outlines as lines) and a summary of the
+  model, fidelity, quantities, validity and what is not calculated;
+- `MatterFabricatorService` and the automation API's `MatterFabricatorService` with MCP tools;
+- the panel (`.ui` form) with the target-design view, a background run, the run drawn by the viewport's
+  layer stack (colour maps, contours, glyphs, particles, outlines; no second renderer) and its playback;
+- the examples `examples/fabricator/vma-1.resonant` (the reference study's settings) and `studio.resonant`.
+
+Deviations from the plan above: the plate is drawn flat with its acceleration as the colour map (not as a
+deformed surface), the bowl's wall as lines and the water surface as a grid (not as meshes); the cinematic,
+engineering and analytical modes are the layer stack's presets (`visualization/Presets.h`, the same layers and
+renderers), chosen in the Studio's **Style**, rather than the wave animation's own modes, which belong to its
+separate renderer. Demo W is stage 9.
+
 ## 8. Module placement (layering)
 
 | Module | Adds | Stage |
@@ -447,7 +462,8 @@ reference tests and its evidence.
 | Fabrication record, stability after removal | implemented: the frame's four-part record for an assembly (feedstock, field program, consolidation none modelled, final structure) with evidence origins, its process state in `materialstate`; the decay after removal (a fall in air, sedimentation in a liquid) with the one-dimensional reference; no consolidation mechanism recorded without its model (stage 6, REQ-CHAT-20261130-016, `docs/physics/FABRICATION_RECORD.md`) |
 | Consolidation of an assembled structure | research-only (frame of Prompt 41) |
 | Inverse design of trapping fields | implemented: the `acoustic.trapping` adapter (the arrays' amplitudes and, where allowed, the frequency; phases designed in each evaluation; no position a variable), the Gor'kov and assembly models, NSGA-II runs with the front checked by the assembly, infeasible targets with their binding limit (stage 7, REQ-CHAT-20261130-017, `docs/physics/TRAPPING_INVERSE_DESIGN.md`) |
-| Matter Fabricator Studio, Demo W | planned (stages 8, 9) |
+| Matter Fabricator Studio | implemented: the extension `matterFabricator`, the four experiments as runs of their stated models with datasets and summaries, the service and automation API, the panel with the target-design view, the run drawn by the viewport's layer stack and played back, the VMA-1 example (stage 8, REQ-CHAT-20261130-018, `docs/physics/MATTER_FABRICATOR_STUDIO.md`) |
+| Demo W | planned (stage 9) |
 
 ## 11. Literature named by this page
 

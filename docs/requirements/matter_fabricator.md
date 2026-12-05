@@ -1,6 +1,6 @@
 # The Vibrational Matter Fabricator (RES-VMF)
 
-**Owner of:** `RES-VMF-001..049`
+**Owner of:** `RES-VMF-001..055`
 
 **Request:** REQ-CHAT-20261129-004 (Prompt 40, the Vibrational Matter Fabricator:
 stage 1 - the audit, the physical capability selection, the fidelity levels and
@@ -491,3 +491,78 @@ value, its bound and a statement:
 The adapter requires every problem to hold the targets feasible and every target holding its particle, so no
 candidate of infeasible targets, and no drive that does not hold every particle, is reported as feasible.
 *Verification:* `TrappingOptimization.InfeasibleTargetsAreReportedWithTheirBindingLimit`.
+
+### RES-VMF-050 — The Studio's experiments kept in the project (REQ-CHAT-20261130-018)
+A project keeps the Matter Fabricator Studio's experiments and target designs in the extension `matterFabricator`
+(format `resonant.matter-fabricator-workspace`, version 1; `coupling/MatterFabricator`). An experiment has an id,
+a name, one of four kinds - `chladni` (grains on a vibrating plate), `bowl` (water in a singing bowl), `sculptor`
+(particles held and moved between two patterns by an acoustic field), `assembly` (a target arrangement assembled
+in three dimensions) - and the parameters that differ from its kind's stated defaults; a target design is a line,
+ring, square lattice, grid or a free arrangement of positions (`object`), with a tolerance. The workspace is saved
+and reloaded with the project unchanged; an empty one leaves no extension; an unknown format, an unknown kind, a
+duplicate or empty id and a target that cannot be built are refused with the reason.
+*Verification:* `MatterFabricator.TheWorkspaceIsKeptInTheProjectAndReadBack`.
+
+### RES-VMF-051 — Every experiment is the stated model's run
+A run of an experiment is the run of the existing model of its kind with the experiment's settings, and nothing
+else: the Chladni plate (RES-VMF-002..011: the plate's modes and harmonic response, the grains moved by the computed
+deflection; a mode number drives at the plate model's own frequency, the force scaled to the stated peak
+acceleration), the singing bowl with water (RES-VMF-018..029: the wet singing mode and the surface waves at a stated
+rim amplitude or a fraction of the first onset), and the sculptor and the assembly (RES-VMF-034..046: two opposed
+arrays, the drive designed at every update, the particles integrated from a disordered start, never placed). Each
+run gives the datasets of the visualization model (RES-VIS: grids of the peak acceleration and deflection, the
+water surface over the drive's periods, the pressure amplitude and the radiation force on a plane at the program's
+updates, the grains' and particles' trajectories, outlines, arrays and targets as lines), each with its source,
+precision, resolution and unknown uncertainty stated; and a summary: the model, its fidelity, the labels, every
+quantity computed with its unit, the validity checks, the assumptions and what the model does not calculate (for
+example droplets in the bowl, consolidation of an assembled arrangement). A material without mechanical properties,
+a free plate without support and settings outside a model's range are refused. The settings of an assembly can be
+read without running it, and the VMA-1 example's are the reference study's (RES-VMF-044).
+*Verification:* `MatterFabricator.TheChladniPlateRunsItsModelAndGivesItsDatasets`,
+`MatterFabricator.TheBowlShowsTheComputedWaterSurface`,
+`MatterFabricator.TheSculptorAndTheAssemblyMoveParticlesInTheComputedField`,
+`MatterFabricator.TheVma1ExampleIsTheReferenceStudysCube`.
+
+### RES-VMF-052 — The service and the automation API
+`MatterFabricatorService` (`services/Services.h`) gives the catalog (the kinds with their defaults, the materials
+with mechanical properties, the outlines, edges, particle materials, media, target kinds and planes), the workspace,
+a Chladni experiment's plate modes, and a run by id or inline (the summary, the datasets and layers by id and the
+playback span); runs and modes change nothing. Storing and deleting experiments and target designs are undoable
+changes. The automation API offers the same as `MatterFabricatorService` (`proto/resonant/v1/fabricator`), and
+the MCP tools at their levels (read for the catalog, workspace, modes and runs; modify for storing and deleting).
+*Verification:* `MatterFabricatorService.StoresExperimentsAndRunsThemByName`,
+`python/tests/test_matter_fabricator_api.py` (through `PythonApi.ThePackageTestsPassAgainstThisBuildsModule`).
+
+### RES-VMF-053 — The Studio panel
+**Panels > Matter Fabricator Studio** is a dock with a `.ui` form: the experiment's kind, its saved experiments
+(save under a name, delete), the geometry, material and excitation of each kind (the plate's outline, size,
+thickness, edge, material, the mode or frequency, drive point and peak acceleration, the grains; the bowl's
+dimensions, material, fill depth, harmonic and rim amplitude or onset fraction; the arrays' frequency, size,
+separation and amplitude, the medium, the particle material and radius, the move time and the field's plane), the
+plate's computed modes, and a run in the background with its progress and cancel. The results show the summary of
+RES-VMF-051 and the scalar fields the colour map can show. The run's datasets are drawn in the main viewport by the
+visualization workspace's layer stack - colour maps, contours, glyphs, particles and outlines, with no second
+renderer - so the Visualization panel lists and edits them; the view is framed from the side the result is read
+from (the plate from above, the field's plane face on). Particles too small to see are drawn enlarged by a stated
+factor, named in the layer; the assembly's beads are drawn at their size. A style chooses how the same datasets are
+drawn: the Studio's layers, or the layer stack's engineering, cinematic or analytical preset for the run's fields and
+particles (with the run's outlines kept), every layer of which is drawn.
+*Verification:* `MatterFabricatorPanelTest.AChladniPlateRunsAndPlaysInTheViewport`,
+`MatterFabricatorPanelTest.TheAssemblyBuildsTheDesignedTargetInTheComputedField`.
+
+### RES-VMF-054 — The target-design view
+The Studio's target-design (object-design) view states a target arrangement - a line, ring, square lattice, grid or
+a table of positions - with its centre, size, axis and tolerance, draws it from above and from the front to one
+stated scale with each position's tolerance, lists the generated positions (a generated pattern can be turned into
+an editable free arrangement), shows it in the viewport, and keeps it in the project; an assembly experiment names
+the target design it builds. A design that cannot be built is shown with the reason instead of a drawing.
+*Verification:* `MatterFabricatorPanelTest.ATargetIsDesignedAndKeptInTheProject`,
+`MatterFabricatorPanelTest.TheAssemblyBuildsTheDesignedTargetInTheComputedField`.
+
+### RES-VMF-055 — Playback of the computed frames
+A run's frames are played through the time they were computed for (the grains' simulated seconds, the water's
+drive periods, the assembly program's milliseconds) over a chosen wall-clock length, looped or stopped at the end,
+by the play button and the time slider; the time shown is the simulated time with the program phase it falls in, and
+every layer shows the frame at or before it (the scene's time). No frame is interpolated or invented between the
+computed ones.
+*Verification:* `MatterFabricatorPanelTest.AChladniPlateRunsAndPlaysInTheViewport`.

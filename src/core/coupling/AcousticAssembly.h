@@ -187,6 +187,7 @@ struct AssemblyRun {
     std::vector<std::pair<std::string, double>> phases;  // name, start time (s)
     std::vector<double> phaseEnergy;             // J the sources radiate in each phase
     std::shared_ptr<const ParticleRun> run;
+    std::shared_ptr<const FieldSchedule> schedule;  // the field at every update (the Studio draws it, REQ-CHAT-20261130-018)
     TrapSearch initialTraps;                     // traps near the particles at the start (step 3)
     AssemblyMetrics metrics;
     bool assembled = false;                      // every particle placed at the end of the hold, none lost
@@ -219,5 +220,8 @@ struct Vma1Settings {
 // vertical; if they cannot be assembled, a regular tetrahedron of alternate corners (four), a pair, one.
 // Each attempt is run and reported in full; the first that assembles ends the study.
 Result<nlohmann::json> runVma1Study(const Vma1Settings& settings = {}, JobContext* context = nullptr);
+// The settings of the study's first attempt, the cube (what runAssembly takes), so that another document of
+// VMA-1 - the Matter Fabricator Studio's example (REQ-CHAT-20261130-018) - can be checked against it.
+AssemblySettings vma1CubeSettings(const Vma1Settings& settings = {});
 
 }  // namespace resonant::coupling

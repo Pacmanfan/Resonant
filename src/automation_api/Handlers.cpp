@@ -29,6 +29,7 @@
 #include "resonant/v1/electricbell/electric_bell_service.pb.h"
 #include "resonant/v1/programmable/programmable_service.pb.h"
 #include "resonant/v1/distributed/distributed_service.pb.h"
+#include "resonant/v1/fabricator/matter_fabricator_service.pb.h"
 #include "resonant/v1/fpcm/fpcm_service.pb.h"
 #include "resonant/v1/harvester/energy_harvester_service.pb.h"
 #include "resonant/v1/optimization/optimization_service.pb.h"
@@ -3062,6 +3063,80 @@ void Dispatcher::registerAutomation()
             if (!r)
                 return r.error();
             return structOf(r.value(), out.mutable_result());
+        });
+
+    // The Matter Fabricator Studio (REQ-CHAT-20261130-018, RES-VMF-052).
+    const auto fabricatorChanged = [](v1::ResponseHeader* header, v1::ChangeSummary* changes, const services::Mutation& m) {
+        detail::mutated(header, m);
+        toProto(m.changes, changes);
+    };
+    unary<v1::GetMatterFabricatorCatalogRequest, v1::GetMatterFabricatorCatalogResponse>(
+        "MatterFabricatorService", "GetMatterFabricatorCatalog", Permission::Read, false, true,
+        [this](const v1::GetMatterFabricatorCatalogRequest&, v1::GetMatterFabricatorCatalogResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().matterFabricator.catalog(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_catalog());
+        });
+    unary<v1::GetMatterFabricatorWorkspaceRequest, v1::GetMatterFabricatorWorkspaceResponse>(
+        "MatterFabricatorService", "GetMatterFabricatorWorkspace", Permission::Read, false, true,
+        [this](const v1::GetMatterFabricatorWorkspaceRequest&, v1::GetMatterFabricatorWorkspaceResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().matterFabricator.workspace(c);
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_workspace());
+        });
+    unary<v1::GetMatterPlateModesRequest, v1::GetMatterPlateModesResponse>(
+        "MatterFabricatorService", "GetMatterPlateModes", Permission::Read, false, true,
+        [this](const v1::GetMatterPlateModesRequest& in, v1::GetMatterPlateModesResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().matterFabricator.plateModes(c, jsonOf(in.spec()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_modes());
+        });
+    unary<v1::RunMatterExperimentRequest, v1::RunMatterExperimentResponse>(
+        "MatterFabricatorService", "RunMatterExperiment", Permission::Read, false, true,
+        [this](const v1::RunMatterExperimentRequest& in, v1::RunMatterExperimentResponse& out, const CallContext& c) -> Failure {
+            auto r = session_.services().matterFabricator.run(c, jsonOf(in.spec()));
+            if (!r)
+                return r.error();
+            return structOf(r.value(), out.mutable_result());
+        });
+    unary<v1::SetMatterExperimentRequest, v1::SetMatterExperimentResponse>(
+        "MatterFabricatorService", "SetMatterExperiment", Permission::Modify, true, false,
+        [this, fabricatorChanged](const v1::SetMatterExperimentRequest& in, v1::SetMatterExperimentResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().matterFabricator.setExperiment(c, jsonOf(in.experiment()));
+            if (!m)
+                return m.error();
+            fabricatorChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteMatterExperimentRequest, v1::DeleteMatterExperimentResponse>(
+        "MatterFabricatorService", "DeleteMatterExperiment", Permission::Modify, true, false,
+        [this, fabricatorChanged](const v1::DeleteMatterExperimentRequest& in, v1::DeleteMatterExperimentResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().matterFabricator.deleteExperiment(c, in.experiment_id());
+            if (!m)
+                return m.error();
+            fabricatorChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::SetMatterTargetRequest, v1::SetMatterTargetResponse>(
+        "MatterFabricatorService", "SetMatterTarget", Permission::Modify, true, false,
+        [this, fabricatorChanged](const v1::SetMatterTargetRequest& in, v1::SetMatterTargetResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().matterFabricator.setTarget(c, jsonOf(in.target()));
+            if (!m)
+                return m.error();
+            fabricatorChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
+        });
+    unary<v1::DeleteMatterTargetRequest, v1::DeleteMatterTargetResponse>(
+        "MatterFabricatorService", "DeleteMatterTarget", Permission::Modify, true, false,
+        [this, fabricatorChanged](const v1::DeleteMatterTargetRequest& in, v1::DeleteMatterTargetResponse& out, const CallContext& c) -> Failure {
+            auto m = session_.services().matterFabricator.deleteTarget(c, in.target_id());
+            if (!m)
+                return m.error();
+            fabricatorChanged(out.mutable_header(), out.mutable_changes(), m.value());
+            return std::nullopt;
         });
 
     // Adaptive-system studies (REQ-CHAT-20261128-123, RES-ADS-006).

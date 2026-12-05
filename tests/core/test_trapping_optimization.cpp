@@ -1,4 +1,4 @@
-// Tests for the inverse design of trapping fields (REQ-CHAT-20261130-017, Prompt 40 stage 7; RES-VMF-047..050;
+// Tests for the inverse design of trapping fields (REQ-CHAT-20261130-017, Prompt 40 stage 7; RES-VMF-047..049;
 // docs/physics/TRAPPING_INVERSE_DESIGN.md).
 
 #include "coupling/AcousticAssembly.h"

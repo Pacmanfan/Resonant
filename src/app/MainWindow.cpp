@@ -28,6 +28,8 @@
 #include "ElectricBellPanel.h"
 #include "EnergyHarvesterController.h"
 #include "EnergyHarvesterPanel.h"
+#include "MatterFabricatorController.h"
+#include "MatterFabricatorPanel.h"
 #include "AdaptiveController.h"
 #include "AdaptivePanel.h"
 #include "ProgrammableController.h"
@@ -141,6 +143,7 @@ MainWindow::MainWindow(QWidget* parent)
     ui_->menuPanels->addAction(ui_->accountingDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->electricBellDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->energyHarvesterDock->toggleViewAction());
+    ui_->menuPanels->addAction(ui_->matterFabricatorDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->adaptiveDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->programmableDock->toggleViewAction());
     ui_->menuPanels->addAction(ui_->physicalComputingDock->toggleViewAction());
@@ -210,6 +213,7 @@ MainWindow::MainWindow(QWidget* parent)
     // The Resonant Pendulum (Demonstration N, REQ-CHAT-20261128-053): calculated when a project holds its apparatus.
     pendulumPresentation_ = new PendulumPresentationController(controller_, ui_->viewport, this);
     connectVisualization();
+    connectMatterFabricator();  // draws through the visualization workspace
     connectDistributed();
     connectFpcm();
 
@@ -244,6 +248,7 @@ MainWindow::MainWindow(QWidget* parent)
     tabifyDockWidget(ui_->accountingDock, ui_->laboratoryDock);
     tabifyDockWidget(ui_->accountingDock, ui_->electricBellDock);
     tabifyDockWidget(ui_->electricBellDock, ui_->energyHarvesterDock);
+    tabifyDockWidget(ui_->energyHarvesterDock, ui_->matterFabricatorDock);
     tabifyDockWidget(ui_->laboratoryDock, ui_->matterDock);
     tabifyDockWidget(ui_->matterDock, ui_->demoStudioDock);
     tabifyDockWidget(ui_->analysisDock, ui_->pythonConsoleDock);
@@ -900,6 +905,22 @@ void MainWindow::connectEnergyHarvester()
     });
     connect(optimization_, &OptimizationController::problemsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);
     connect(optimization_, &OptimizationController::runsChanged, ui_->energyHarvesterPanel, &EnergyHarvesterPanel::refresh);
+}
+
+MatterFabricatorPanel& MainWindow::matterFabricatorPanel()
+{
+    return *ui_->matterFabricatorPanel;
+}
+
+// The Matter Fabricator Studio (REQ-CHAT-20261130-018): the four experiments run in the background (MatterFabricatorService's
+// model) and are drawn in the viewport by the visualization workspace's layers, so the Visualization panel shows and edits them.
+void MainWindow::connectMatterFabricator()
+{
+    matterFabricator_ = new MatterFabricatorController(controller_, this);
+    matterFabricator_->setVisualization(visualization_);
+    ui_->matterFabricatorPanel->setController(matterFabricator_);
+    connect(matterFabricator_, &MatterFabricatorController::failed, this,
+            [this](const QString& message) { statusBar()->showMessage(tr("Matter Fabricator Studio: %1").arg(message), 8000); });
 }
 
 MaterialStatePanel& MainWindow::materialStatePanel()

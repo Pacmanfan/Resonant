@@ -616,6 +616,7 @@ Result<AssemblyRun> runAssembly(const AssemblySettings& settings, JobContext* co
     if (!result)
         return R::failure(result.message());
     out.run = std::make_shared<const ParticleRun>(std::move(result.value()));
+    out.schedule = std::make_shared<const FieldSchedule>(schedule);  // the fields are shared, not copied
     const ParticleRun& r = *out.run;
     const auto frameAt = [&](double t) {
         size_t best = 0;
@@ -781,19 +782,64 @@ Result<AssemblyRun> runAssembly(const AssemblySettings& settings, JobContext* co
 
 // --- VMA-1 ---------------------------------------------------------------------------------------
 
-Result<json> runVma1Study(const Vma1Settings& s, JobContext* context)
+namespace {
+
+// One attempt of the study: its target, turned an eighth of a turn about the vertical.
+AssemblySettings vma1Attempt(const Vma1Settings& s, const TrappingSetup& setup, const std::string& name, const std::vector<Vec3>& positions)
 {
-    using R = Result<json>;
-    if (s.elementsPerSide < 2 || !(s.amplitudePa > 0.0) || !(s.tolerance > 0.0))
-        return R::failure("VMA-1 needs at least 2 x 2 elements, a positive amplitude and a positive tolerance");
-    const TrappingSetup setup = opposedArrays(40e3, airCarrier().medium, 0.06, s.elementsPerSide, 0.0105, s.amplitudePa);
     const double lambda = setup.medium.soundSpeed / setup.frequencyHz;
-    const double side = lambda;  // two node planes a wavelength apart
+    AssemblySettings a;
+    a.setup = setup;
+    a.particle = expandedPolystyreneBead(0.5e-3);
+    a.material = expandedPolystyreneContact();
+    a.fluid = airCarrier();
+    a.target = objectTarget(name, positions, s.tolerance);
+    a.reconfigured = transformedTarget(a.target, Vec3::UnitZ(), 0.25 * kPi);
+    a.reconfigured->name = name + ", turned an eighth of a turn about the vertical";
+    a.particleCount = static_cast<int>(positions.size());
+    // A disordered start the field can capture: beads three quarters of a wavelength apart (closer traps
+    // merge) in a cloud around the cube, between its node planes.
+    a.cloudLower = Vec3(-0.009, -0.009, -0.5 * lambda);
+    a.cloudUpper = Vec3(0.009, 0.009, 0.5 * lambda);
+    a.startSeparation = 0.75 * lambda;
+    a.startDraws = 6;
+    a.seed = s.seed;
+    a.regionLower = Vec3(-0.016, -0.016, -0.015);
+    a.regionUpper = Vec3(0.016, 0.016, 0.015);
+    return a;
+}
+
+TrappingSetup vma1Setup(const Vma1Settings& s)
+{
+    return opposedArrays(40e3, airCarrier().medium, 0.06, s.elementsPerSide, 0.0105, s.amplitudePa);
+}
+
+std::vector<Vec3> vma1Corners(double side)
+{
     std::vector<Vec3> corners;
     for (int k : {-1, 1})
         for (int j : {-1, 1})
             for (int i : {-1, 1})
                 corners.emplace_back(0.5 * side * i, 0.5 * side * j, 0.5 * side * k);
+    return corners;
+}
+
+}  // namespace
+
+AssemblySettings vma1CubeSettings(const Vma1Settings& s)
+{
+    const TrappingSetup setup = vma1Setup(s);
+    return vma1Attempt(s, setup, "cube (8 corners)", vma1Corners(setup.medium.soundSpeed / setup.frequencyHz));
+}
+
+Result<json> runVma1Study(const Vma1Settings& s, JobContext* context)
+{
+    using R = Result<json>;
+    if (s.elementsPerSide < 2 || !(s.amplitudePa > 0.0) || !(s.tolerance > 0.0))
+        return R::failure("VMA-1 needs at least 2 x 2 elements, a positive amplitude and a positive tolerance");
+    const TrappingSetup setup = vma1Setup(s);
+    const double lambda = setup.medium.soundSpeed / setup.frequencyHz;
+    const std::vector<Vec3> corners = vma1Corners(lambda);  // two node planes a wavelength apart
     const auto pick = [&](std::initializer_list<int> which) {
         std::vector<Vec3> p;
         for (int w : which)
@@ -827,24 +873,7 @@ Result<json> runVma1Study(const Vma1Settings& s, JobContext* context)
     for (const Attempt& at : attempts) {
         if (isCancelled(context))
             return R::failure("cancelled");
-        AssemblySettings a;
-        a.setup = setup;
-        a.particle = bead;
-        a.material = expandedPolystyreneContact();
-        a.fluid = airCarrier();
-        a.target = objectTarget(at.name, at.positions, s.tolerance);
-        a.reconfigured = transformedTarget(a.target, Vec3::UnitZ(), 0.25 * kPi);
-        a.reconfigured->name = at.name + ", turned an eighth of a turn about the vertical";
-        a.particleCount = static_cast<int>(at.positions.size());
-        // A disordered start the field can capture: beads three quarters of a wavelength apart (closer traps
-        // merge) in a cloud around the cube, between its node planes.
-        a.cloudLower = Vec3(-0.009, -0.009, -0.5 * lambda);
-        a.cloudUpper = Vec3(0.009, 0.009, 0.5 * lambda);
-        a.startSeparation = 0.75 * lambda;
-        a.startDraws = 6;
-        a.seed = s.seed;
-        a.regionLower = Vec3(-0.016, -0.016, -0.015);
-        a.regionUpper = Vec3(0.016, 0.016, 0.015);
+        AssemblySettings a = vma1Attempt(s, setup, at.name, at.positions);
         auto run = runAssembly(a, context);
         if (!run)
             return R::failure(at.name + ": " + run.message());

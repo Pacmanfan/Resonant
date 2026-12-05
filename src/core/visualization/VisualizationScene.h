@@ -48,7 +48,7 @@ struct Layer {
     QuantitySelection quantity;
     ColorScale scale;
     double opacity = 1.0;
-    double glyphScale = 0.0;      // glyph techniques: m per unit (0: automatic)
+    double glyphScale = 0.0;      // glyph techniques: m per unit; particles: the radius drawn, m (0: automatic)
     int stride = 1;               // sampling density: every stride-th sample
     std::vector<double> levels;   // contours and isosurfaces (empty: automatic)
     std::string timeSource = "shared";  // "shared" (the scene's time) or "fixed"

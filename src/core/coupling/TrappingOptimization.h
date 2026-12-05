@@ -1,6 +1,6 @@
 #pragma once
 
-// Inverse design of trapping fields (REQ-CHAT-20261130-017, Prompt 40 stage 7; RES-VMF-047..050; ADR-000293;
+// Inverse design of trapping fields (REQ-CHAT-20261130-017, Prompt 40 stage 7; RES-VMF-047..049; ADR-000293;
 // docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 5; docs/physics/TRAPPING_INVERSE_DESIGN.md).
 //
 // The optimization framework's adapter for programmable trapping fields: which drive of the arrays traps

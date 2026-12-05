@@ -29,6 +29,7 @@ carries a `resonant.v1.Error` (see [errors](#errors)).
 - [LaboratoryService](#laboratoryservice) (24 methods)
 - [MaterialService](#materialservice) (6 methods)
 - [MaterialStateService](#materialstateservice) (12 methods)
+- [MatterFabricatorService](#matterfabricatorservice) (8 methods)
 - [MatterService](#matterservice) (23 methods)
 - [MultiphysicsService](#multiphysicsservice) (8 methods)
 - [MultiscaleService](#multiscaleservice) (17 methods)
@@ -289,6 +290,21 @@ Dynamic material state: constitutive models (plasticity, damage, viscoelasticity
 | `RunMaterialStateStudy` | `RunMaterialStateStudyRequest` | `RunMaterialStateStudyResponse` | Runs a stored or inline study as a job; the result id is in the finished job's results. |
 | `SaveMaterialStateRecord` | `SaveMaterialStateRecordRequest` | `SaveMaterialStateRecordResponse` | Stores a result as a record in the project; one undo step. |
 | `SetMaterialStateStudy` | `SetMaterialStateStudyRequest` | `SetMaterialStateStudyResponse` | Adds a study, or replaces the one with its id; one undo step. |
+
+## MatterFabricatorService
+
+The Matter Fabricator Studio: four experiments with vibration and sound - grains on a Chladni plate, water in a singing bowl, particles held and moved by an acoustic field (the sculptor), and a target arrangement assembled in three dimensions - each computed by a stated model and labelled with its fidelity; what a model does not calculate is listed with the result. The experiments and target designs are kept in the project.
+
+| Method | Request | Response | Description |
+|---|---|---|---|
+| `DeleteMatterExperiment` | `DeleteMatterExperimentRequest` | `DeleteMatterExperimentResponse` | Removes an experiment from the project, as an undoable change. |
+| `DeleteMatterTarget` | `DeleteMatterTargetRequest` | `DeleteMatterTargetResponse` | Removes a target design from the project, as an undoable change. |
+| `GetMatterFabricatorCatalog` | `GetMatterFabricatorCatalogRequest` | `GetMatterFabricatorCatalogResponse` | The four kinds with their defaults, the materials with mechanical properties, the target kinds, media and particles. |
+| `GetMatterFabricatorWorkspace` | `GetMatterFabricatorWorkspaceRequest` | `GetMatterFabricatorWorkspaceResponse` | The experiments and target designs the project keeps. |
+| `GetMatterPlateModes` | `GetMatterPlateModesRequest` | `GetMatterPlateModesResponse` | The lowest natural frequencies of a Chladni experiment's plate, from the plate model. Nothing of the project is changed. |
+| `RunMatterExperiment` | `RunMatterExperimentRequest` | `RunMatterExperimentResponse` | Runs an experiment (by id, or inline) to the end and returns its summary and datasets' ids. Nothing of the project is changed. |
+| `SetMatterExperiment` | `SetMatterExperimentRequest` | `SetMatterExperimentResponse` | Stores an experiment in the project (replacing the one with the same id), as an undoable change. |
+| `SetMatterTarget` | `SetMatterTargetRequest` | `SetMatterTargetResponse` | Stores a target design in the project (replacing the one with the same id), as an undoable change; one that cannot be built is refused. |
 
 ## MatterService
 
@@ -1488,6 +1504,34 @@ Deletes a material; assignments to it are removed in the same undoable step.
 | `study_id` | `string` |  |
 
 ### DeleteMaterialStateStudyResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### DeleteMatterExperimentRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `experiment_id` | `string` |  |
+
+### DeleteMatterExperimentResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### DeleteMatterTargetRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `target_id` | `string` |  |
+
+### DeleteMatterTargetResponse
 
 | Field | Type | Description |
 |---|---|---|
@@ -2906,6 +2950,54 @@ field: empty for the geometry, or one of the view's fields (see the matter capab
 |---|---|---|
 | `header` | `ResponseHeader` |  |
 | `capabilities` | `google.protobuf.Struct` |  |
+
+### GetMatterFabricatorCatalogRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetMatterFabricatorCatalogResponse
+
+{"kinds": [{"kind", "title", "defaults"}], "materials", "outlines", "edges", "particleMaterials", "media", "targetKinds", "planes"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `catalog` | `google.protobuf.Struct` |  |
+
+### GetMatterFabricatorWorkspaceRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+
+### GetMatterFabricatorWorkspaceResponse
+
+{"experiments": [...], "targets": [...]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `workspace` | `google.protobuf.Struct` |  |
+
+### GetMatterPlateModesRequest
+
+{"experiment": "<id>" or "inline": {...}, "count"}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `spec` | `google.protobuf.Struct` |  |
+
+### GetMatterPlateModesResponse
+
+{"frequencies": [Hz, ...]}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `modes` | `google.protobuf.Struct` |  |
 
 ### GetMultiscaleModelRequest
 
@@ -4370,6 +4462,24 @@ How a result was produced (docs/reference/PROTOBUF_API.md "Provenance").
 | `header` | `ResponseHeader` |  |
 | `job` | `Job` |  |
 
+### RunMatterExperimentRequest
+
+{"experiment": "<id>" or "inline": {...}}
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `spec` | `google.protobuf.Struct` |  |
+
+### RunMatterExperimentResponse
+
+The summary (title, model, fidelity, labels, quantities, validity, notCalculated, assumptions), the datasets and layers by id and the playback span.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `result` | `google.protobuf.Struct` |  |
+
 ### RunPhysicalComputingRequest
 
 | Field | Type | Description |
@@ -4639,6 +4749,38 @@ The definition (format resonant.energy-harvester) with an id.
 | `study` | `google.protobuf.Struct` |  |
 
 ### SetMaterialStateStudyResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetMatterExperimentRequest
+
+An experiment {"id", "name", "kind", "parameters"} (the parameters that differ from the kind's defaults).
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `experiment` | `google.protobuf.Struct` |  |
+
+### SetMatterExperimentResponse
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `ResponseHeader` |  |
+| `changes` | `ChangeSummary` |  |
+
+### SetMatterTargetRequest
+
+A target design {"id", "name", "kind" (line, ring, square-lattice, grid, object), its pattern's settings or "positions", "tolerance"}.
+
+| Field | Type | Description |
+|---|---|---|
+| `header` | `RequestHeader` |  |
+| `target` | `google.protobuf.Struct` |  |
+
+### SetMatterTargetResponse
 
 | Field | Type | Description |
 |---|---|---|

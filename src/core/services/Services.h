@@ -29,6 +29,7 @@ class SceneObject;
 }
 namespace resonant::coupling {
 class NetworkOperation;  // distributed physical systems: a network operation session (DistributedSession.h)
+struct MatterFabricatorWorkspace;  // the Matter Fabricator Studio's experiments and target designs (MatterFabricator.h)
 }
 
 namespace resonant::services {
@@ -770,6 +771,31 @@ private:
     Session& s_;
 };
 
+// The Matter Fabricator Studio (REQ-CHAT-20261130-018, RES-VMF-052): the catalog of the four experiments, their
+// defaults, the materials and the target kinds; the experiments and target designs a project keeps; the plate's
+// modes; and a run of an experiment by name (coupling/MatterFabricator). A run and the modes change nothing;
+// storing and deleting are undoable changes.
+class MatterFabricatorService {
+public:
+    explicit MatterFabricatorService(Session& s) : s_(s) {}
+    Outcome<nlohmann::json> catalog(const CallContext& c);
+    // {"experiments": [...], "targets": [...]}
+    Outcome<nlohmann::json> workspace(const CallContext& c);
+    // {"experiment": "<id>" | "inline": {...}, "count"}: {"frequencies": [Hz, ...]} of a Chladni experiment's plate
+    Outcome<nlohmann::json> plateModes(const CallContext& c, const nlohmann::json& request);
+    // {"experiment": "<id>" | "inline": {...}}: the run's summary, its datasets and layers by id, and its playback span
+    Outcome<nlohmann::json> run(const CallContext& c, const nlohmann::json& request);
+    Outcome<Mutation> setExperiment(const CallContext& c, const nlohmann::json& definition);
+    Outcome<Mutation> deleteExperiment(const CallContext& c, const std::string& id);
+    Outcome<Mutation> setTarget(const CallContext& c, const nlohmann::json& definition);
+    Outcome<Mutation> deleteTarget(const CallContext& c, const std::string& id);
+
+private:
+    Outcome<Mutation> change(const CallContext& c, const std::string& operation, const std::string& description,
+                             const std::function<Outcome<bool>(coupling::MatterFabricatorWorkspace&)>& apply);
+    Session& s_;
+};
+
 // The energy harvester (REQ-CHAT-20261128-119, RES-REH-034): the catalog, the devices and revisions a project keeps,
 // every evaluation by name; storing a device and keeping a revision are undoable changes.
 class EnergyHarvesterService {
@@ -966,6 +992,7 @@ public:
     ProgrammableStructureService programmable;
     DistributedSystemService distributed;
     FieldProgrammableMaterialService fpcm;
+    MatterFabricatorService matterFabricator;
 
 private:
     Session& session_;

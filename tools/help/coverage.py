@@ -53,6 +53,8 @@ FEATURES = [
     ("Functionally architected matter", "concepts.architected-matter", ["matter/b-energy-converter.resonant", "matter/c-thermal-barrier.resonant",
                                                                      "matter/k-architected-panel.resonant"], ["demo-k-architected-matter"],
      "resonant_api (MatterService)"),
+    ("The Matter Fabricator Studio", "ui.matter-fabricator-studio", ["fabricator/vma-1.resonant", "fabricator/studio.resonant"], [],
+     "resonant_api (MatterFabricatorService)"),
     ("Experimental laboratory", "exp.laboratory", ["laboratory/a-resonator-frf.resonant", "laboratory/c-thermal-slab.resonant"], ["demo-l-experiment-to-model"],
      "resonant_api (LaboratoryService)"),
     ("Dynamic material state", "concepts.material-state", ["materialstate/c-plastic-bar.resonant", "materialstate/d-damage-resonance.resonant"], [],

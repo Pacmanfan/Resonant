@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MatterFabricatorPanel</class>
+ <widget class="QWidget" name="MatterFabricatorPanel">
+  <layout class="QVBoxLayout" name="mainLayout">
+   <item>
+    <layout class="QHBoxLayout" name="kindRow">
+     <item><widget class="QLabel" name="kindLabel"><property name="text"><string>Experiment</string></property></widget></item>
+     <item><widget class="QComboBox" name="kindCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property><property name="toolTip"><string>The four experiments of the Vibrational Matter Fabricator</string></property></widget></item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="savedRow">
+     <item><widget class="QLabel" name="savedLabel"><property name="text"><string>Saved</string></property></widget></item>
+     <item><widget class="QComboBox" name="savedCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property><property name="toolTip"><string>The experiments the project keeps</string></property></widget></item>
+     <item><widget class="QLineEdit" name="nameEdit"><property name="placeholderText"><string>Name</string></property></widget></item>
+     <item><widget class="QPushButton" name="saveButton"><property name="text"><string>Save</string></property><property name="toolTip"><string>Keep this experiment in the project (an undoable change)</string></property></widget></item>
+     <item><widget class="QPushButton" name="deleteButton"><property name="text"><string>Delete</string></property></widget></item>
+    </layout>
+   </item>
+   <item><widget class="QLabel" name="ruleLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>Every effect shown is calculated from a stated model and labelled with its fidelity; what a model does not calculate is listed with the results.</string></property></widget></item>
+   <item>
+    <widget class="QTabWidget" name="tabs">
+     <widget class="QWidget" name="setupTab">
+      <attribute name="title"><string>Setup</string></attribute>
+      <layout class="QVBoxLayout" name="setupLayout">
+       <item>
+        <widget class="QScrollArea" name="setupScroll">
+         <property name="widgetResizable"><bool>true</bool></property>
+         <widget class="QWidget" name="setupContents">
+          <layout class="QVBoxLayout" name="setupContentsLayout">
+           <item>
+            <widget class="QStackedWidget" name="kindStack">
+             <widget class="QWidget" name="chladniPage">
+              <layout class="QVBoxLayout" name="chladniLayout">
+               <item>
+                <widget class="QGroupBox" name="plateGroup">
+                 <property name="title"><string>Plate geometry and material</string></property>
+                 <layout class="QFormLayout" name="plateForm">
+                  <item row="0" column="0"><widget class="QLabel" name="outlineLabel"><property name="text"><string>Outline</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QComboBox" name="outlineCombo"/></item>
+                  <item row="1" column="0"><widget class="QLabel" name="plateWidthLabel"><property name="text"><string>Width</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QDoubleSpinBox" name="plateWidthSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>10</double></property><property name="maximum"><double>2000</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="2" column="0"><widget class="QLabel" name="plateHeightLabel"><property name="text"><string>Height</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QDoubleSpinBox" name="plateHeightSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>10</double></property><property name="maximum"><double>2000</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="plateRadiusLabel"><property name="text"><string>Radius (disc, polygon)</string></property></widget></item>
+                  <item row="3" column="1"><widget class="QDoubleSpinBox" name="plateRadiusSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>5</double></property><property name="maximum"><double>1000</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="4" column="0"><widget class="QLabel" name="plateSideLabel"><property name="text"><string>Side (triangle)</string></property></widget></item>
+                  <item row="4" column="1"><widget class="QDoubleSpinBox" name="plateSideSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>10</double></property><property name="maximum"><double>2000</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="5" column="0"><widget class="QLabel" name="sidesLabel"><property name="text"><string>Sides (polygon)</string></property></widget></item>
+                  <item row="5" column="1"><widget class="QSpinBox" name="sidesSpin"><property name="minimum"><number>3</number></property><property name="maximum"><number>64</number></property></widget></item>
+                  <item row="6" column="0"><widget class="QLabel" name="thicknessLabel"><property name="text"><string>Thickness</string></property></widget></item>
+                  <item row="6" column="1"><widget class="QDoubleSpinBox" name="thicknessSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.05</double></property><property name="maximum"><double>50</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="7" column="0"><widget class="QLabel" name="edgeLabel"><property name="text"><string>Edge</string></property></widget></item>
+                  <item row="7" column="1"><widget class="QComboBox" name="edgeCombo"/></item>
+                  <item row="8" column="0"><widget class="QLabel" name="clampLabel"><property name="text"><string>Support</string></property></widget></item>
+                  <item row="8" column="1"><widget class="QCheckBox" name="centreClampCheck"><property name="text"><string>Clamped at the centre</string></property></widget></item>
+                  <item row="9" column="0"><widget class="QLabel" name="plateMaterialLabel"><property name="text"><string>Material</string></property></widget></item>
+                  <item row="9" column="1"><widget class="QComboBox" name="plateMaterialCombo"/></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="plateDriveGroup">
+                 <property name="title"><string>Excitation</string></property>
+                 <layout class="QFormLayout" name="plateDriveForm">
+                  <item row="0" column="0"><widget class="QLabel" name="modeLabel"><property name="text"><string>Mode</string></property></widget></item>
+                  <item row="0" column="1">
+                   <layout class="QHBoxLayout" name="modeRow">
+                    <item><widget class="QSpinBox" name="modeSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>40</number></property><property name="specialValueText"><string>stated frequency</string></property><property name="toolTip"><string>Drive at the plate model's n-th natural frequency (0: at the stated frequency)</string></property></widget></item>
+                    <item><widget class="QPushButton" name="modesButton"><property name="text"><string>Compute Modes</string></property><property name="toolTip"><string>The plate's lowest natural frequencies, from its model</string></property></widget></item>
+                   </layout>
+                  </item>
+                  <item row="1" column="0"><widget class="QLabel" name="plateFrequencyLabel"><property name="text"><string>Frequency</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QDoubleSpinBox" name="plateFrequencySpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0</double></property><property name="maximum"><double>100000</double></property><property name="suffix"><string> Hz</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="2" column="0"><widget class="QLabel" name="modesListLabel"><property name="text"><string>Modes</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QLabel" name="modesList"><property name="wordWrap"><bool>true</bool></property><property name="text"><string>not computed</string></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="drivePointLabel"><property name="text"><string>Drive point (x, y)</string></property></widget></item>
+                  <item row="3" column="1">
+                   <layout class="QHBoxLayout" name="drivePointRow">
+                    <item><widget class="QDoubleSpinBox" name="driveXSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>-1000</double></property><property name="maximum"><double>1000</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                    <item><widget class="QDoubleSpinBox" name="driveYSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>-1000</double></property><property name="maximum"><double>1000</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                   </layout>
+                  </item>
+                  <item row="4" column="0"><widget class="QLabel" name="gammaLabel"><property name="text"><string>Largest peak acceleration</string></property></widget></item>
+                  <item row="4" column="1"><widget class="QDoubleSpinBox" name="gammaSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1.1</double></property><property name="maximum"><double>1000</double></property><property name="suffix"><string> g</string></property><property name="toolTip"><string>The drive force is scaled so that the plate's largest peak acceleration is this many g</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="grainGroup">
+                 <property name="title"><string>Grains</string></property>
+                 <layout class="QFormLayout" name="grainForm">
+                  <item row="0" column="0"><widget class="QLabel" name="grainCountLabel"><property name="text"><string>Count</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QSpinBox" name="grainCountSpin"><property name="minimum"><number>0</number></property><property name="maximum"><number>200000</number></property><property name="singleStep"><number>500</number></property></widget></item>
+                  <item row="1" column="0"><widget class="QLabel" name="grainDiameterLabel"><property name="text"><string>Diameter</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QDoubleSpinBox" name="grainDiameterSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.01</double></property><property name="maximum"><double>10</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="2" column="0"><widget class="QLabel" name="rimLabel"><property name="text"><string>Edge of the plate</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QCheckBox" name="rimCheck"><property name="text"><string>A rim keeps the grains on the plate</string></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="durationLabel"><property name="text"><string>Simulated time</string></property></widget></item>
+                  <item row="3" column="1"><widget class="QDoubleSpinBox" name="durationSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.5</double></property><property name="maximum"><double>600</double></property><property name="suffix"><string> s</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+             <widget class="QWidget" name="bowlPage">
+              <layout class="QVBoxLayout" name="bowlLayout">
+               <item>
+                <widget class="QGroupBox" name="bowlGroup">
+                 <property name="title"><string>Bowl geometry and material</string></property>
+                 <layout class="QFormLayout" name="bowlForm">
+                  <item row="0" column="0"><widget class="QLabel" name="rimRadiusLabel"><property name="text"><string>Rim radius</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QDoubleSpinBox" name="rimRadiusSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>10</double></property><property name="maximum"><double>500</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="1" column="0"><widget class="QLabel" name="bowlHeightLabel"><property name="text"><string>Depth</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QDoubleSpinBox" name="bowlHeightSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>5</double></property><property name="maximum"><double>500</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="2" column="0"><widget class="QLabel" name="baseRadiusLabel"><property name="text"><string>Flat base radius</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QDoubleSpinBox" name="baseRadiusSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0</double></property><property name="maximum"><double>400</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="wallLabel"><property name="text"><string>Wall (bottom, rim)</string></property></widget></item>
+                  <item row="3" column="1">
+                   <layout class="QHBoxLayout" name="wallRow">
+                    <item><widget class="QDoubleSpinBox" name="bottomThicknessSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.2</double></property><property name="maximum"><double>50</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                    <item><widget class="QDoubleSpinBox" name="rimThicknessSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.2</double></property><property name="maximum"><double>50</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                   </layout>
+                  </item>
+                  <item row="4" column="0"><widget class="QLabel" name="bowlMaterialLabel"><property name="text"><string>Material</string></property></widget></item>
+                  <item row="4" column="1"><widget class="QComboBox" name="bowlMaterialCombo"/></item>
+                  <item row="5" column="0"><widget class="QLabel" name="fillLabel"><property name="text"><string>Water depth</string></property></widget></item>
+                  <item row="5" column="1"><widget class="QDoubleSpinBox" name="fillSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>500</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="bowlDriveGroup">
+                 <property name="title"><string>Excitation</string></property>
+                 <layout class="QFormLayout" name="bowlDriveForm">
+                  <item row="0" column="0"><widget class="QLabel" name="harmonicLabel"><property name="text"><string>Singing mode (n, 0)</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QSpinBox" name="harmonicSpin"><property name="minimum"><number>2</number></property><property name="maximum"><number>4</number></property></widget></item>
+                  <item row="1" column="0"><widget class="QLabel" name="rimAmplitudeLabel"><property name="text"><string>Rim amplitude</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QDoubleSpinBox" name="rimAmplitudeSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0</double></property><property name="maximum"><double>1000</double></property><property name="suffix"><string> um</string></property><property name="specialValueText"><string>a fraction of the onset</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="2" column="0"><widget class="QLabel" name="onsetLabel"><property name="text"><string>Fraction of the first onset</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QDoubleSpinBox" name="onsetSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.01</double></property><property name="maximum"><double>5</double></property><property name="singleStep"><double>0.05</double></property><property name="toolTip"><string>The rim amplitude as a fraction of the first nonlinear onset (Faraday waves or the linear waves' steepness limit)</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="periodsLabel"><property name="text"><string>Periods shown</string></property></widget></item>
+                  <item row="3" column="1"><widget class="QDoubleSpinBox" name="periodsSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.5</double></property><property name="maximum"><double>50</double></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+             <widget class="QWidget" name="sculptorPage">
+              <layout class="QVBoxLayout" name="sculptorLayout">
+               <item>
+                <widget class="QGroupBox" name="patternGroup">
+                 <property name="title"><string>Trap patterns</string></property>
+                 <layout class="QFormLayout" name="patternForm">
+                  <item row="0" column="0"><widget class="QLabel" name="fromLabel"><property name="text"><string>First pattern</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QComboBox" name="fromCombo"><property name="toolTip"><string>The pattern the particles are captured into</string></property></widget></item>
+                  <item row="1" column="0"><widget class="QLabel" name="toLabel"><property name="text"><string>Reconfigured into</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QComboBox" name="toCombo"/></item>
+                  <item row="2" column="0"><widget class="QLabel" name="patternCountLabel"><property name="text"><string>Particles</string></property></widget></item>
+                  <item row="2" column="1"><widget class="QSpinBox" name="patternCountSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>16</number></property></widget></item>
+                  <item row="3" column="0"><widget class="QLabel" name="patternSizeLabel"><property name="text"><string>Pattern size</string></property></widget></item>
+                  <item row="3" column="1"><widget class="QDoubleSpinBox" name="patternSizeSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.5</double></property><property name="maximum"><double>40</double></property><property name="suffix"><string> mm</string></property><property name="toolTip"><string>The line's length, the ring's radius</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+             <widget class="QWidget" name="assemblyPage">
+              <layout class="QVBoxLayout" name="assemblyLayout">
+               <item>
+                <widget class="QGroupBox" name="assemblyGroup">
+                 <property name="title"><string>Target</string></property>
+                 <layout class="QFormLayout" name="assemblyForm">
+                  <item row="0" column="0"><widget class="QLabel" name="targetLabel"><property name="text"><string>Target design</string></property></widget></item>
+                  <item row="0" column="1"><widget class="QComboBox" name="targetCombo"><property name="toolTip"><string>A target design of the project (the Target Design tab)</string></property></widget></item>
+                  <item row="1" column="0"><widget class="QLabel" name="turnLabel"><property name="text"><string>Reconfigure: turn about the vertical</string></property></widget></item>
+                  <item row="1" column="1"><widget class="QDoubleSpinBox" name="turnSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>-180</double></property><property name="maximum"><double>180</double></property><property name="suffix"><string> deg</string></property><property name="specialValueText"><string>no reconfiguration</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </widget>
+           </item>
+           <item>
+            <widget class="QGroupBox" name="acousticGroup">
+             <property name="title"><string>Arrays, medium and particles</string></property>
+             <layout class="QFormLayout" name="acousticForm">
+              <item row="0" column="0"><widget class="QLabel" name="arrayFrequencyLabel"><property name="text"><string>Frequency</string></property></widget></item>
+              <item row="0" column="1"><widget class="QDoubleSpinBox" name="arrayFrequencySpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>1</double></property><property name="maximum"><double>1000</double></property><property name="suffix"><string> kHz</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+              <item row="1" column="0"><widget class="QLabel" name="elementsLabel"><property name="text"><string>Elements per side (two opposed arrays)</string></property></widget></item>
+              <item row="1" column="1"><widget class="QSpinBox" name="elementsSpin"><property name="minimum"><number>2</number></property><property name="maximum"><number>32</number></property></widget></item>
+              <item row="2" column="0"><widget class="QLabel" name="separationLabel"><property name="text"><string>Separation</string></property></widget></item>
+              <item row="2" column="1"><widget class="QDoubleSpinBox" name="separationSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>10</double></property><property name="maximum"><double>500</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+              <item row="3" column="0"><widget class="QLabel" name="amplitudeLabel"><property name="text"><string>Element amplitude (at 1 m)</string></property></widget></item>
+              <item row="3" column="1"><widget class="QDoubleSpinBox" name="amplitudeSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.01</double></property><property name="maximum"><double>100</double></property><property name="suffix"><string> Pa</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+              <item row="4" column="0"><widget class="QLabel" name="mediumLabel"><property name="text"><string>Medium</string></property></widget></item>
+              <item row="4" column="1"><widget class="QComboBox" name="mediumCombo"/></item>
+              <item row="5" column="0"><widget class="QLabel" name="particleLabel"><property name="text"><string>Particle material</string></property></widget></item>
+              <item row="5" column="1"><widget class="QComboBox" name="particleCombo"/></item>
+              <item row="6" column="0"><widget class="QLabel" name="particleRadiusLabel"><property name="text"><string>Particle radius</string></property></widget></item>
+              <item row="6" column="1"><widget class="QDoubleSpinBox" name="particleRadiusSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>5</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+              <item row="7" column="0"><widget class="QLabel" name="moveTimeLabel"><property name="text"><string>Move time</string></property></widget></item>
+              <item row="7" column="1"><widget class="QDoubleSpinBox" name="moveTimeSpin"><property name="decimals"><number>0</number></property><property name="minimum"><double>10</double></property><property name="maximum"><double>10000</double></property><property name="suffix"><string> ms</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+              <item row="8" column="0"><widget class="QLabel" name="planeLabel"><property name="text"><string>Field shown on the plane</string></property></widget></item>
+              <item row="8" column="1"><widget class="QComboBox" name="planeCombo"/></item>
+             </layout>
+            </widget>
+           </item>
+           <item><spacer name="setupSpacer"><property name="orientation"><enum>Qt::Vertical</enum></property></spacer></item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="runRow">
+         <item><widget class="QPushButton" name="runButton"><property name="text"><string>Run</string></property><property name="toolTip"><string>Calculate the experiment in the background and show it in the viewport</string></property></widget></item>
+         <item><widget class="QPushButton" name="cancelButton"><property name="text"><string>Cancel</string></property><property name="enabled"><bool>false</bool></property></widget></item>
+         <item><widget class="QProgressBar" name="progressBar"><property name="maximum"><number>100</number></property><property name="value"><number>0</number></property></widget></item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="targetTab">
+      <attribute name="title"><string>Target Design</string></attribute>
+      <layout class="QVBoxLayout" name="targetLayout">
+       <item>
+        <layout class="QHBoxLayout" name="designRow">
+         <item><widget class="QComboBox" name="designCombo"><property name="sizePolicy"><sizepolicy hsizetype="Expanding" vsizetype="Fixed"><horstretch>1</horstretch><verstretch>0</verstretch></sizepolicy></property><property name="toolTip"><string>The target designs the project keeps</string></property></widget></item>
+         <item><widget class="QLineEdit" name="designNameEdit"><property name="placeholderText"><string>Name</string></property></widget></item>
+         <item><widget class="QPushButton" name="designSaveButton"><property name="text"><string>Save</string></property></widget></item>
+         <item><widget class="QPushButton" name="designDeleteButton"><property name="text"><string>Delete</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QFormLayout" name="designForm">
+         <item row="0" column="0"><widget class="QLabel" name="designKindLabel"><property name="text"><string>Arrangement</string></property></widget></item>
+         <item row="0" column="1"><widget class="QComboBox" name="designKindCombo"/></item>
+         <item row="1" column="0"><widget class="QLabel" name="centreLabel"><property name="text"><string>Centre (x, y, z)</string></property></widget></item>
+         <item row="1" column="1">
+          <layout class="QHBoxLayout" name="centreRow">
+           <item><widget class="QDoubleSpinBox" name="centreXSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>-100</double></property><property name="maximum"><double>100</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+           <item><widget class="QDoubleSpinBox" name="centreYSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>-100</double></property><property name="maximum"><double>100</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+           <item><widget class="QDoubleSpinBox" name="centreZSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>-100</double></property><property name="maximum"><double>100</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+          </layout>
+         </item>
+         <item row="2" column="0"><widget class="QLabel" name="designCountLabel"><property name="text"><string>Positions (line, ring)</string></property></widget></item>
+         <item row="2" column="1"><widget class="QSpinBox" name="designCountSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>64</number></property></widget></item>
+         <item row="3" column="0"><widget class="QLabel" name="designSizeLabel"><property name="text"><string>Length, radius or spacing</string></property></widget></item>
+         <item row="3" column="1"><widget class="QDoubleSpinBox" name="designSizeSpin"><property name="decimals"><number>2</number></property><property name="minimum"><double>0.1</double></property><property name="maximum"><double>100</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+         <item row="4" column="0"><widget class="QLabel" name="designGridLabel"><property name="text"><string>Columns, rows, layers</string></property></widget></item>
+         <item row="4" column="1">
+          <layout class="QHBoxLayout" name="designGridRow">
+           <item><widget class="QSpinBox" name="columnsSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>16</number></property></widget></item>
+           <item><widget class="QSpinBox" name="rowsSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>16</number></property></widget></item>
+           <item><widget class="QSpinBox" name="layersSpin"><property name="minimum"><number>1</number></property><property name="maximum"><number>16</number></property></widget></item>
+          </layout>
+         </item>
+         <item row="5" column="0"><widget class="QLabel" name="axisLabel"><property name="text"><string>Line direction or plane normal</string></property></widget></item>
+         <item row="5" column="1"><widget class="QComboBox" name="axisCombo"/></item>
+         <item row="6" column="0"><widget class="QLabel" name="toleranceLabel"><property name="text"><string>Tolerance</string></property></widget></item>
+         <item row="6" column="1"><widget class="QDoubleSpinBox" name="toleranceSpin"><property name="decimals"><number>3</number></property><property name="minimum"><double>0.001</double></property><property name="maximum"><double>10</double></property><property name="suffix"><string> mm</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="positionsTable">
+         <property name="toolTip"><string>The positions of an object (mm); generated arrangements are listed read-only</string></property>
+         <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+         <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+         <column><property name="text"><string>x (mm)</string></property></column>
+         <column><property name="text"><string>y (mm)</string></property></column>
+         <column><property name="text"><string>z (mm)</string></property></column>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="positionsRow">
+         <item><widget class="QPushButton" name="addPositionButton"><property name="text"><string>Add Position</string></property></widget></item>
+         <item><widget class="QPushButton" name="removePositionButton"><property name="text"><string>Remove Position</string></property></widget></item>
+         <item><widget class="QPushButton" name="toObjectButton"><property name="text"><string>Edit as Object</string></property><property name="toolTip"><string>Turn the generated arrangement into an object whose positions can be edited</string></property></widget></item>
+         <item><widget class="QPushButton" name="previewButton"><property name="text"><string>Show in Viewport</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="TargetPreviewWidget" name="targetPreview"><property name="minimumSize"><size><width>240</width><height>150</height></size></property></widget></item>
+       <item><widget class="QLabel" name="designStatus"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="resultsTab">
+      <attribute name="title"><string>Results</string></attribute>
+      <layout class="QVBoxLayout" name="resultsLayout">
+       <item>
+        <layout class="QHBoxLayout" name="playRow">
+         <item><widget class="QPushButton" name="playButton"><property name="text"><string>Play</string></property><property name="checkable"><bool>true</bool></property><property name="enabled"><bool>false</bool></property></widget></item>
+         <item><widget class="QSlider" name="timeSlider"><property name="orientation"><enum>Qt::Horizontal</enum></property><property name="maximum"><number>1000</number></property><property name="enabled"><bool>false</bool></property></widget></item>
+         <item><widget class="QLabel" name="timeLabel"><property name="text"><string>-</string></property></widget></item>
+        </layout>
+       </item>
+       <item>
+        <layout class="QFormLayout" name="playForm">
+         <item row="0" column="0"><widget class="QLabel" name="lengthLabel"><property name="text"><string>Playback length</string></property></widget></item>
+         <item row="0" column="1">
+          <layout class="QHBoxLayout" name="lengthRow">
+           <item><widget class="QDoubleSpinBox" name="playbackSpin"><property name="decimals"><number>1</number></property><property name="minimum"><double>0.5</double></property><property name="maximum"><double>600</double></property><property name="value"><double>10</double></property><property name="suffix"><string> s</string></property><property name="keyboardTracking"><bool>false</bool></property></widget></item>
+           <item><widget class="QCheckBox" name="loopCheck"><property name="text"><string>Loop</string></property><property name="checked"><bool>true</bool></property></widget></item>
+          </layout>
+         </item>
+         <item row="1" column="0"><widget class="QLabel" name="quantityLabel"><property name="text"><string>Colour map shows</string></property></widget></item>
+         <item row="1" column="1"><widget class="QComboBox" name="quantityCombo"/></item>
+         <item row="2" column="0"><widget class="QLabel" name="styleLabel"><property name="text"><string>Style</string></property></widget></item>
+         <item row="2" column="1"><widget class="QComboBox" name="styleCombo"><property name="toolTip"><string>How the run's datasets are drawn: the Studio's layers, or a visualization preset of the layer stack; the data are the same in every style</string></property></widget></item>
+        </layout>
+       </item>
+       <item><widget class="QTextBrowser" name="summaryText"/></item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+   <item><widget class="QLabel" name="statusLabel"><property name="wordWrap"><bool>true</bool></property><property name="text"><string/></property></widget></item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget><class>TargetPreviewWidget</class><extends>QWidget</extends><header>TargetPreviewWidget.h</header></customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

@@ -1,0 +1,118 @@
+{
+ "work": "WORK-000261",
+ "runs": [
+  {
+   "at": "2026-12-05T13:24:25.350591+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000261",
+   "request": "2026-11-30-matter-fabricator-studio-promp-req-chat-20261130-018.md",
+   "request_id": "REQ-CHAT-20261130-018",
+   "request_fingerprint": "ab926697c0c650eb7fb1d0bea984252e887c2e9ef2af47881d95b7811a23ff6f",
+   "request_code_paths": [
+    "examples/fabricator/studio.resonant",
+    "examples/fabricator/vma-1.resonant",
+    "proto/resonant/v1/fabricator/matter_fabricator_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_matter_fabricator_api.py",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/MatterFabricatorController.cpp",
+    "src/app/MatterFabricatorController.h",
+    "src/app/MatterFabricatorPanel.cpp",
+    "src/app/MatterFabricatorPanel.h",
+    "src/app/TargetPreviewWidget.cpp",
+    "src/app/TargetPreviewWidget.h",
+    "src/app/forms/MainWindow.ui",
+    "src/app/forms/MatterFabricatorPanel.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/AcousticAssembly.cpp",
+    "src/core/coupling/AcousticAssembly.h",
+    "src/core/coupling/MatterFabricator.cpp",
+    "src/core/coupling/MatterFabricator.h",
+    "src/core/coupling/TrappingOptimization.h",
+    "src/core/services/MatterFabricatorServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "src/core/visualization/VisualizationScene.h",
+    "src/render/LayerStackRenderer.cpp",
+    "tests/app/test_matter_fabricator_panel.cpp",
+    "tests/core/test_matter_fabricator.cpp",
+    "tests/core/test_trapping_optimization.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261205T081252-3519996"
+   ],
+   "evidence": [
+    "VER-000266"
+   ],
+   "head": "1ce39305c2ff93e0b3fecd728f12b85ba56e30de",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [
+    "1 open item(s) in the work record (unchecked / partial / not done, not waived): - Not done in this stage (stated in the architecture): the wave animation's pres"
+   ],
+   "warns": [
+    "47 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 13
+  },
+  {
+   "at": "2026-12-05T13:34:27.584154+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000261",
+   "request": "2026-11-30-matter-fabricator-studio-promp-req-chat-20261130-018.md",
+   "request_id": "REQ-CHAT-20261130-018",
+   "request_fingerprint": "6f1e19d04bc00c3a3f51c8bf20fc2b6114411fc24389d84049607eec42ac2a20",
+   "request_code_paths": [
+    "examples/fabricator/studio.resonant",
+    "examples/fabricator/vma-1.resonant",
+    "proto/resonant/v1/fabricator/matter_fabricator_service.proto",
+    "python/resonant_api/mcp.py",
+    "python/tests/test_matter_fabricator_api.py",
+    "src/app/MainWindow.cpp",
+    "src/app/MainWindow.h",
+    "src/app/MatterFabricatorController.cpp",
+    "src/app/MatterFabricatorController.h",
+    "src/app/MatterFabricatorPanel.cpp",
+    "src/app/MatterFabricatorPanel.h",
+    "src/app/TargetPreviewWidget.cpp",
+    "src/app/TargetPreviewWidget.h",
+    "src/app/forms/MainWindow.ui",
+    "src/app/forms/MatterFabricatorPanel.ui",
+    "src/automation_api/Handlers.cpp",
+    "src/core/coupling/AcousticAssembly.cpp",
+    "src/core/coupling/AcousticAssembly.h",
+    "src/core/coupling/MatterFabricator.cpp",
+    "src/core/coupling/MatterFabricator.h",
+    "src/core/coupling/TrappingOptimization.h",
+    "src/core/services/MatterFabricatorServices.cpp",
+    "src/core/services/ProjectServices.cpp",
+    "src/core/services/Services.h",
+    "src/core/visualization/VisualizationScene.h",
+    "src/render/LayerStackRenderer.cpp",
+    "tests/app/test_matter_fabricator_panel.cpp",
+    "tests/core/test_matter_fabricator.cpp",
+    "tests/core/test_trapping_optimization.cpp",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261205T081252-3519996",
+    "20261205T083408-3639194"
+   ],
+   "evidence": [
+    "VER-000266",
+    "VER-000267"
+   ],
+   "head": "1ce39305c2ff93e0b3fecd728f12b85ba56e30de",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "50 unowned change(s) in the tree (not this request's; never committed by it)",
+    "test run 20261205T082718-3611018: BLOCKED (tier t2, all scope) \u2014 some suites could not run; it does not cover the request"
+   ],
+   "passes": 16
+  }
+ ]
+}
