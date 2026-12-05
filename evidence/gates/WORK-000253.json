@@ -1,0 +1,39 @@
+{
+ "work": "WORK-000253",
+ "runs": [
+  {
+   "at": "2026-12-05T08:14:27.818678+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000253",
+   "request": "2026-11-28-18-reference-application-progr-req-chat-20261128-171.md",
+   "request_id": "REQ-CHAT-20261128-171",
+   "request_fingerprint": "9dd3cd68e43fbbad537aa3668eba2601e14859d94c50118d2b8a45d5a8dc2309",
+   "request_code_paths": [
+    "demos/coverage.json",
+    "demos/profiles/demo-t-programmable-physical-computer.json",
+    "examples/computing/papn-1.resonant",
+    "src/core/coupling/ComputingReferenceStudy.cpp",
+    "src/core/coupling/ComputingReferenceStudy.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "tests/core/test_computing_reference_study.cpp",
+    "tools/computing/make_papn1.py",
+    "tools/help/coverage.py"
+   ],
+   "test_runs": [
+    "20261205T030546-2415260"
+   ],
+   "evidence": [
+    "VER-000258"
+   ],
+   "head": "c758aabd9918a4638c720b327830ebf4e900ab23",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "24 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

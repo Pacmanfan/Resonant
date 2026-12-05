@@ -681,6 +681,25 @@ class ManifestTest(unittest.TestCase):
                 for patterns in group.get("together") or []:
                     self.assertTrue(patterns and all(isinstance(p, str) for p in patterns), f"{suite['id']}/{name}")
 
+    def test_the_ctest_registration_runs_what_the_manifest_runs_alone_or_together(self):
+        # The CMake verification runs CTest in parallel shards grouped as the qmake run groups the cases
+        # (REQ-CHAT-20261202-006, ADR-000328): the load-sensitive cases alone, and a "together" set in one
+        # process. tests/*/CMakeLists.txt name them in GoogleTest's form (Suite.Test): they must follow the
+        # manifest, or CTest would split a cache-sharing set or run a load-sensitive case under load.
+        lists = {"core": REPO / "tests/core/CMakeLists.txt", "app": REPO / "tests/app/CMakeLists.txt"}
+        gtest = lambda case: case.replace("/", ".", 1)  # noqa: E731
+        for suite in run_tests.load_manifest()["suites"]:
+            path = lists.get(suite["id"])
+            if path is None or not path.exists():
+                continue
+            text = path.read_text(encoding="utf-8")
+            for case in suite.get("load_sensitive") or []:
+                self.assertIn(gtest(case), text, f"{path.name}: load-sensitive {case}")
+            for name, group in suite["groups"].items():
+                for patterns in group.get("together") or []:
+                    for pattern in patterns:
+                        self.assertIn(gtest(pattern), text, f"{path.name}: together set of {suite['id']}/{name}")
+
     def test_tiers_are_cumulative(self):
         manifest = run_tests.load_manifest()
         self.assertEqual(run_tests.tier_set(manifest, "t2"), {"t0", "t1", "t2"})

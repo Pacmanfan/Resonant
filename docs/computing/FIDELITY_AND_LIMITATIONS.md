@@ -82,7 +82,7 @@ acquisitions exercise the laboratory's methods and say so.
 | physical operations reuse existing simulation | met |
 | resonator networks designed and evaluated as processing systems | met (lumped networks, the piston path) |
 | field-programmable states alter supported behaviour | met (shunted strips: `examples/computing/programmable-*.resonant`, Demo T) |
-| at least three operations demonstrated in PAPN-1 | not met: PAPN-1 is REQ-CHAT-20261128-171 and does not exist |
+| at least three operations demonstrated in PAPN-1 | met (REQ-CHAT-20261128-171, `PAPN_1.md`): band selection, cancellation and multi-channel features on four configurations of one programmed network, each through the whole chain from the control field to the error with its readout and manufacturing uncertainty; the material and the network coupled sequentially (quasi-static strips), stated |
 | at least one material-state-dependent operation | met (Demo T's filter) |
 | two physical configurations compared | met |
 | digital references available, quantitatively compared | met |
@@ -91,7 +91,7 @@ acquisitions exercise the laboratory's methods and say so.
 | Physical Computing Studio functional | met (REQ-CHAT-20261128-170) |
 | Experimental Laboratory integration | met for programmed networks (synthetic and imported data; no hardware) |
 | automation and MCP documented and tested | the API and Python: met; MCP: every request kind through `run_physical_computing`, the Studio's three methods not yet MCP tools |
-| Demo T runs unattended with its manifest | met, on a two-cavity network, not on PAPN-1 |
+| Demo T runs unattended with its manifest | met, on a two-cavity network; PAPN-1 is run by its study (`{"kind": "study", "study": "papn-1"}`), not by a demonstration |
 | field-programmable computation and adaptation | met (REQ-CHAT-20261128-166): what the materials can change computed with ranges, the chain to the network response, operations profiled with calculated outcomes and a feasibility verdict, reproducible switching, adaptive runs labelled hybrid (`FIELD_PROGRAMMABLE_NETWORKS.md`, `ADAPTIVE_COMPUTING.md`); anisotropy and orientation changes are not supported by the implemented mechanisms |
 | nonlinear programmable processing | met (REQ-CHAT-20261128-169): nonlinear networks characterized as processing systems on the existing dynamics (sweeps, jumps, hysteresis, the Duffing harmonic balance, transfer and operating range, coupled modes, coexistence, noise, sensitivity, chaos), a register stating which nonlinear operations are implemented, characterized or not supported, and a material state programming a bistable element's threshold (`NONLINEAR_COMPUTING.md`); only threshold and hysteretic memory are operations |
 

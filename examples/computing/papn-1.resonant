@@ -1,0 +1,1098 @@
+{
+ "format": "resonant-project",
+ "schemaVersion": 1,
+ "application": {
+  "name": "Resonant",
+  "version": "0.1.0"
+ },
+ "project": {
+  "id": "ex-programmable-cavities",
+  "name": "PAPN-1 programmable acoustic processing network",
+  "createdUtc": "2026-12-04T00:00:00Z",
+  "modifiedUtc": "2026-12-04T00:00:00Z"
+ },
+ "units": {
+  "angle": "rad",
+  "axes": "right-handed; X horizontal, Y depth, Z vertical (up)",
+  "frequency": "Hz",
+  "length": "m",
+  "mass": "kg",
+  "rotation": "intrinsic Z-Y-X Euler angles stored as [x, y, z]",
+  "time": "s"
+ },
+ "materials": [],
+ "scene": {
+  "objects": [
+   {
+    "id": "pc-cavity-a",
+    "type": "geometry",
+    "name": "Open resonator A (cavity)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.02,
+      "height": 0.03
+     }
+    }
+   },
+   {
+    "id": "pc-neck-a",
+    "type": "geometry",
+    "name": "Neck of A (the loudspeaker's mouth)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.0,
+      0.0,
+      0.0325
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.012,
+      "height": 0.005
+     }
+    }
+   },
+   {
+    "id": "pc-cavity-b",
+    "type": "geometry",
+    "name": "Closed cavity B (100 cm^3)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.05,
+      0.0,
+      0.02
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.05,
+      "depth": 0.05,
+      "height": 0.04
+     }
+    }
+   },
+   {
+    "id": "pc-piston",
+    "type": "geometry",
+    "name": "Piston between A and B (radius 10 mm, 0.1 kg)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.022,
+      0.0,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      1.5707963267948966,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "cylinder",
+     "parameters": {
+      "radius": 0.01,
+      "height": 0.003
+     }
+    }
+   },
+   {
+    "id": "pc-strip-1",
+    "type": "geometry",
+    "name": "Suspension strip 1 (PZT-5A, 20 mm x 1 mm x 0.05 mm)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.022,
+      0.012,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.02,
+      "depth": 0.001,
+      "height": 0.0005
+     }
+    }
+   },
+   {
+    "id": "pc-strip-2",
+    "type": "geometry",
+    "name": "Suspension strip 2 (PZT-5A, 20 mm x 1 mm x 0.05 mm)",
+    "visible": true,
+    "transform": {
+     "position": [
+      0.022,
+      -0.012,
+      0.015
+     ],
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "scale": [
+      1,
+      1,
+      1
+     ]
+    },
+    "children": [],
+    "geometry": {
+     "kind": "box",
+     "parameters": {
+      "width": 0.02,
+      "depth": 0.001,
+      "height": 0.0005
+     }
+    }
+   }
+  ]
+ },
+ "simulations": [],
+ "extensions": {
+  "fpcm": {
+   "channels": [],
+   "format": "resonant.field-programmable-materials",
+   "history": [],
+   "materials": [
+    {
+     "calibration": {
+      "calibration": "",
+      "datasets": [],
+      "producedRevision": "",
+      "status": "uncalibrated"
+     },
+     "controls": [
+      {
+       "description": "the circuit across the electrodes",
+       "id": "shunt",
+       "kind": "shunt-impedance",
+       "unit": "-"
+      }
+     ],
+     "envelope": [],
+     "id": "pzt-shunted",
+     "material": {
+      "reference": "PZT-5A",
+      "revision": "",
+      "source": "piezoelectric-catalog"
+     },
+     "mechanism": "piezoelectric.shunt-stiffness",
+     "name": "Shunted PZT-5A layer",
+     "note": "illustrative: the PZT-5A handbook constants with an illustrative spread; not a datasheet",
+     "parameters": {
+      "d31": {
+       "provenance": "illustrative",
+       "source": "the PZT-5A handbook value with an illustrative spread",
+       "uncertainty": 5e-12,
+       "unit": "C/N",
+       "value": -1.71e-10
+      }
+     },
+     "provenance": "unstated",
+     "state": [
+      {
+       "class": "reversible",
+       "description": "",
+       "key": "electricField",
+       "label": "Electric field",
+       "unit": "V/m"
+      }
+     ],
+     "transition": {
+      "hysteresisModel": "",
+      "kind": "instantaneous",
+      "note": "",
+      "parameters": {},
+      "reversible": true
+     }
+    }
+   ],
+   "regions": [
+    {
+     "cellsX": 1,
+     "cellsY": 2,
+     "electrodes": [],
+     "id": "suspension-1",
+     "length": 0.02,
+     "material": "pzt-shunted",
+     "name": "Piston 1's suspension: two strips of the shunted layer",
+     "object": "",
+     "thickness": 5e-05,
+     "width": 0.002
+    },
+    {
+     "cellsX": 1,
+     "cellsY": 2,
+     "electrodes": [],
+     "id": "suspension-2",
+     "length": 0.02,
+     "material": "pzt-shunted",
+     "name": "Piston 2's suspension: two strips of the shunted layer",
+     "object": "",
+     "thickness": 5e-05,
+     "width": 0.002
+    }
+   ],
+   "version": 1
+  },
+  "physical-computing": {
+   "format": "resonant.physical-computing-workspace",
+   "version": 1,
+   "designs": [
+    {
+     "format": "resonant.physical-computing",
+     "version": 1,
+     "id": "papn-1",
+     "name": "PAPN-1: programmable acoustic processing network",
+     "revision": 1,
+     "parentKey": "",
+     "description": "Two open resonators (the inputs), three closed cavities (the outputs), two necks and two pistons whose suspensions are shunted piezoelectric strips: the strips' material state programs the band each piston passes, and so which operation the network performs. REQ-CHAT-20261128-171.",
+     "devices": [
+      {
+       "id": "papn",
+       "name": "PAPN-1",
+       "backend": "acoustic.helmholtz-network",
+       "description": "two open Helmholtz resonators driven by loudspeakers, three closed cavities read by microphones, two necks and two rigid pistons whose suspensions are shunted piezoelectric strips",
+       "modelFidelity": "",
+       "network": {
+        "nodes": [
+         {
+          "id": "r1",
+          "kind": "helmholtz-resonator",
+          "name": "Input resonator 1 (open mouth)",
+          "physicalRef": "",
+          "domain": "",
+          "parameters": {
+           "cavityRadius": 0.02,
+           "cavityLength": 0.03,
+           "neckRadius": 0.012,
+           "neckLength": 0.005,
+           "flanged": true,
+           "opening": "outside"
+          }
+         },
+         {
+          "id": "r2",
+          "kind": "helmholtz-resonator",
+          "name": "Input resonator 2 (open mouth)",
+          "physicalRef": "",
+          "domain": "",
+          "parameters": {
+           "cavityRadius": 0.02,
+           "cavityLength": 0.03,
+           "neckRadius": 0.012,
+           "neckLength": 0.005,
+           "flanged": true,
+           "opening": "outside"
+          }
+         },
+         {
+          "id": "c1",
+          "kind": "acoustic-cavity",
+          "name": "Output cavity 1",
+          "physicalRef": "",
+          "domain": "",
+          "parameters": {
+           "volume": 0.00015
+          }
+         },
+         {
+          "id": "c2",
+          "kind": "acoustic-cavity",
+          "name": "Output cavity 2, where the pistons combine",
+          "physicalRef": "",
+          "domain": "",
+          "parameters": {
+           "volume": 0.0001
+          }
+         },
+         {
+          "id": "c3",
+          "kind": "acoustic-cavity",
+          "name": "Output cavity 3",
+          "physicalRef": "",
+          "domain": "",
+          "parameters": {
+           "volume": 8e-05
+          }
+         }
+        ],
+        "couplings": [
+         {
+          "id": "n1",
+          "kind": "acoustic-neck",
+          "from": "r1",
+          "to": "c1",
+          "name": "Neck r1-c1",
+          "physicalRef": "",
+          "parameters": {
+           "radius": 0.004,
+           "length": 0.03
+          }
+         },
+         {
+          "id": "p1",
+          "kind": "acoustic-piston",
+          "from": "r1",
+          "to": "c2",
+          "name": "Programmable piston 1",
+          "physicalRef": "",
+          "parameters": {
+           "mass": 0.1,
+           "radius": 0.01,
+           "damping": 0.5
+          }
+         },
+         {
+          "id": "p2",
+          "kind": "acoustic-piston",
+          "from": "r2",
+          "to": "c2",
+          "name": "Programmable piston 2",
+          "physicalRef": "",
+          "parameters": {
+           "mass": 0.1,
+           "radius": 0.01,
+           "damping": 0.5
+          }
+         },
+         {
+          "id": "n3",
+          "kind": "acoustic-neck",
+          "from": "r2",
+          "to": "c3",
+          "name": "Neck r2-c3",
+          "physicalRef": "",
+          "parameters": {
+           "radius": 0.004,
+           "length": 0.025
+          }
+         }
+        ],
+        "inputs": [
+         {
+          "id": "m1",
+          "node": "r1",
+          "name": "Loudspeaker at mouth 1",
+          "quantity": "pressure",
+          "limits": {
+           "lowFrequency": 50.0,
+           "highFrequency": 1000.0,
+           "maximumAmplitude": 5.0
+          }
+         },
+         {
+          "id": "m2",
+          "node": "r2",
+          "name": "Loudspeaker at mouth 2",
+          "quantity": "pressure",
+          "limits": {
+           "lowFrequency": 50.0,
+           "highFrequency": 1000.0,
+           "maximumAmplitude": 5.0
+          }
+         }
+        ],
+        "outputs": [
+         {
+          "id": "q2",
+          "node": "c2",
+          "name": "Microphone in cavity 2",
+          "quantity": "pressure",
+          "limits": {}
+         },
+         {
+          "id": "q1",
+          "node": "c1",
+          "name": "Microphone in cavity 1",
+          "quantity": "pressure",
+          "limits": {}
+         },
+         {
+          "id": "q3",
+          "node": "c3",
+          "name": "Microphone in cavity 3",
+          "quantity": "pressure",
+          "limits": {}
+         }
+        ]
+       },
+       "programmableElements": [
+        {
+         "id": "p1-strips",
+         "name": "Piston 1's suspension strips",
+         "region": "suspension-1",
+         "materialRevision": "d229e60ea12d4661",
+         "target": "p1",
+         "parameter": "stiffness",
+         "geometry": "axial-strip",
+         "geometryParameters": {},
+         "cells": []
+        },
+        {
+         "id": "p2-strips",
+         "name": "Piston 2's suspension strips",
+         "region": "suspension-2",
+         "materialRevision": "d229e60ea12d4661",
+         "target": "p2",
+         "parameter": "stiffness",
+         "geometry": "axial-strip",
+         "geometryParameters": {},
+         "cells": []
+        }
+       ],
+       "encodings": [
+        {
+         "channels": [
+          "m1"
+         ],
+         "kind": "amplitude",
+         "limits": {},
+         "note": ""
+        },
+        {
+         "channels": [
+          "m2"
+         ],
+         "kind": "amplitude",
+         "limits": {},
+         "note": ""
+        }
+       ],
+       "limitations": [
+        "lumped acoustic model: the cavities, the necks and the pistons small against the wavelength",
+        "the pistons are rigid and their suspensions quasi-static strips; no full-wave layout of a piston path exists",
+        "the loudspeakers and microphones are models"
+       ],
+       "parentKey": "",
+       "revision": 1,
+       "provenance": {
+        "origin": "authored",
+        "author": "resonant",
+        "tool": "tools/computing/make_papn1.py",
+        "created": "2026-12-05T00:00:00Z",
+        "derivedFrom": [],
+        "note": "illustrative dimensions and damping"
+       }
+      }
+     ],
+     "configurations": [
+      {
+       "id": "open",
+       "name": "Every strip open-circuited",
+       "device": "papn",
+       "description": "both suspensions at their stiffest: both pistons pass the same band",
+       "materialStates": [
+        {
+         "region": "suspension-1",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "open",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        },
+        {
+         "region": "suspension-2",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "open",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        }
+       ],
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "nodeParameters": {},
+       "disabledCouplings": [],
+       "parentKey": "",
+       "revision": 1,
+       "provenance": {
+        "origin": "authored",
+        "author": "",
+        "tool": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": ""
+       }
+      },
+      {
+       "id": "short",
+       "name": "Every strip short-circuited",
+       "device": "papn",
+       "description": "both suspensions at their softest: both bands move down",
+       "materialStates": [
+        {
+         "region": "suspension-1",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "short",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        },
+        {
+         "region": "suspension-2",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "short",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        }
+       ],
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "nodeParameters": {},
+       "disabledCouplings": [],
+       "parentKey": "",
+       "revision": 1,
+       "provenance": {
+        "origin": "authored",
+        "author": "",
+        "tool": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": ""
+       }
+      },
+      {
+       "id": "split",
+       "name": "Piston 1 open, piston 2 short",
+       "device": "papn",
+       "description": "the two pistons pass different bands; between them their paths into c2 are nearly opposite in phase",
+       "materialStates": [
+        {
+         "region": "suspension-1",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "open",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        },
+        {
+         "region": "suspension-2",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "short",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        }
+       ],
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "nodeParameters": {},
+       "disabledCouplings": [],
+       "parentKey": "",
+       "revision": 1,
+       "provenance": {
+        "origin": "authored",
+        "author": "",
+        "tool": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": ""
+       }
+      },
+      {
+       "id": "baffle-off",
+       "name": "Every strip open, the mouths' baffles removed",
+       "device": "papn",
+       "description": "a boundary condition: the mouths radiate unflanged instead of into a half space",
+       "materialStates": [
+        {
+         "region": "suspension-1",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "open",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        },
+        {
+         "region": "suspension-2",
+         "cells": [],
+         "materialRevision": "d229e60ea12d4661",
+         "controls": {},
+         "snapshot": "",
+         "shunt": {
+          "kind": "open",
+          "capacitance": 0.0,
+          "resistance": 0.0
+         }
+        }
+       ],
+       "activeInputs": [],
+       "activeOutputs": [],
+       "couplingParameters": {},
+       "nodeParameters": {
+        "r1": {
+         "flanged": false
+        },
+        "r2": {
+         "flanged": false
+        }
+       },
+       "disabledCouplings": [],
+       "parentKey": "",
+       "revision": 1,
+       "provenance": {
+        "origin": "authored",
+        "author": "",
+        "tool": "",
+        "created": "",
+        "derivedFrom": [],
+        "note": ""
+       }
+      }
+     ],
+     "task": {
+      "id": "papn-task",
+      "name": "PAPN-1 operations",
+      "description": "",
+      "sequences": [],
+      "operations": [
+       {
+        "id": "filter",
+        "name": "Band selection from input 1 into cavity 2",
+        "kind": "frequency-selective-filter",
+        "inputs": [
+         "x"
+        ],
+        "outputs": [
+         "y"
+        ],
+        "parameters": {
+         "filterType": "band-pass",
+         "centerFrequency": 296.0,
+         "bandwidth": 0.79
+        },
+        "precision": {
+         "metric": "relative-rms",
+         "tolerance": 0.2
+        },
+        "references": [
+         "analytical",
+         "digital",
+         "simulated"
+        ]
+       },
+       {
+        "id": "cancel",
+        "name": "Cancel input 2 against input 1 in cavity 2",
+        "kind": "cancellation",
+        "inputs": [
+         "a",
+         "b"
+        ],
+        "outputs": [
+         "s"
+        ],
+        "parameters": {
+         "frequency": 286.2
+        },
+        "precision": {
+         "metric": "absolute-error",
+         "tolerance": 0.1
+        },
+        "references": [
+         "analytical",
+         "simulated"
+        ]
+       },
+       {
+        "id": "features",
+        "name": "Frequency-response features of the three cavities",
+        "kind": "feature-extraction",
+        "inputs": [
+         "x"
+        ],
+        "outputs": [
+         "y"
+        ],
+        "parameters": {},
+        "references": [
+         "digital",
+         "simulated"
+        ]
+       }
+      ],
+      "representations": [
+       {
+        "id": "x",
+        "kind": "signal",
+        "length": 4096,
+        "minimum": -1.0,
+        "maximum": 1.0,
+        "unit": "1",
+        "name": "",
+        "alphabet": 0,
+        "resolution": 0.0
+       },
+       {
+        "id": "y",
+        "kind": "signal",
+        "length": 4096,
+        "unit": "1",
+        "name": "",
+        "alphabet": 0,
+        "resolution": 0.0
+       },
+       {
+        "id": "a",
+        "kind": "real-scalar",
+        "length": 1,
+        "minimum": -1.0,
+        "maximum": 1.0,
+        "resolution": 0.01,
+        "unit": "1",
+        "name": "",
+        "alphabet": 0
+       },
+       {
+        "id": "b",
+        "kind": "real-scalar",
+        "length": 1,
+        "minimum": -1.0,
+        "maximum": 1.0,
+        "resolution": 0.01,
+        "unit": "1",
+        "name": "",
+        "alphabet": 0
+       },
+       {
+        "id": "s",
+        "kind": "real-scalar",
+        "length": 1,
+        "unit": "1",
+        "name": "",
+        "alphabet": 0,
+        "resolution": 0.0
+       }
+      ]
+     },
+     "encodings": [
+      {
+       "id": "ea",
+       "name": "The value a as loudspeaker 1's amplitude",
+       "kind": "amplitude",
+       "representation": "a",
+       "device": "papn",
+       "channels": [
+        "m1"
+       ],
+       "parameters": {
+        "referenceAmplitude": 1.0,
+        "signed": true,
+        "carrierFrequency": 286.2
+       }
+      },
+      {
+       "id": "eb",
+       "name": "The value b as loudspeaker 2's amplitude",
+       "kind": "amplitude",
+       "representation": "b",
+       "device": "papn",
+       "channels": [
+        "m2"
+       ],
+       "parameters": {
+        "referenceAmplitude": 1.0,
+        "signed": true,
+        "carrierFrequency": 286.2
+       }
+      }
+     ],
+     "excitations": [
+      {
+       "id": "identification",
+       "name": "Identification noise at both mouths",
+       "kind": "noise",
+       "device": "papn",
+       "channels": [
+        "m1",
+        "m2"
+       ],
+       "phaseReference": "",
+       "parameters": {
+        "lowFrequency": {
+         "value": 100.0,
+         "unit": "Hz"
+        },
+        "highFrequency": {
+         "value": 800.0,
+         "unit": "Hz"
+        },
+        "rms": {
+         "value": 1.0,
+         "unit": "Pa"
+        },
+        "seed": 5
+       }
+      }
+     ],
+     "readouts": [
+      {
+       "id": "mics",
+       "name": "Cavity microphones (models)",
+       "device": "papn",
+       "decoding": "amplitude",
+       "decodingParameters": {},
+       "calibration": "",
+       "sampling": {
+        "rate": 16000.0,
+        "duration": 0.2
+       },
+       "sensors": [
+        {
+         "id": "mic2",
+         "channel": "q2",
+         "kind": "linear",
+         "name": "",
+         "parameters": {
+          "noiseRms": 0.002,
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "range": 20.0
+         }
+        },
+        {
+         "id": "mic1",
+         "channel": "q1",
+         "kind": "linear",
+         "name": "",
+         "parameters": {
+          "noiseRms": 0.002,
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "range": 20.0
+         }
+        },
+        {
+         "id": "mic3",
+         "channel": "q3",
+         "kind": "linear",
+         "name": "",
+         "parameters": {
+          "noiseRms": 0.002,
+          "bandwidth": 5000.0,
+          "bits": 16,
+          "range": 20.0
+         }
+        }
+       ]
+      }
+     ],
+     "uncertaintyModels": [
+      {
+       "id": "tolerances",
+       "name": "Manufacturing tolerances and the strips' stiffness",
+       "method": "monte-carlo",
+       "samples": 60,
+       "seed": 9,
+       "parameters": [
+        {
+         "path": "coupling:p1.mass",
+         "distribution": "normal",
+         "spread": 0.02,
+         "relative": true
+        },
+        {
+         "path": "coupling:p2.mass",
+         "distribution": "normal",
+         "spread": 0.02,
+         "relative": true
+        },
+        {
+         "path": "coupling:p1.radius",
+         "distribution": "normal",
+         "spread": 0.01,
+         "relative": true
+        },
+        {
+         "path": "coupling:p2.radius",
+         "distribution": "normal",
+         "spread": 0.01,
+         "relative": true
+        },
+        {
+         "path": "coupling:p1.stiffness",
+         "distribution": "normal",
+         "spread": 0.03,
+         "relative": true
+        },
+        {
+         "path": "coupling:p2.stiffness",
+         "distribution": "normal",
+         "spread": 0.03,
+         "relative": true
+        }
+       ]
+      }
+     ],
+     "benchmarks": [
+      {
+       "id": "papn-bench",
+       "name": "The three operations in every configuration",
+       "operations": [
+        "filter",
+        "cancel",
+        "features"
+       ],
+       "configurations": [
+        "open",
+        "short",
+        "split",
+        "baffle-off"
+       ],
+       "metrics": [
+        "relative-rms",
+        "absolute-error",
+        "repeatability",
+        "snr",
+        "latency",
+        "energy"
+       ],
+       "repeats": 60,
+       "seed": 4,
+       "conditions": {
+        "temperature": "20 degC (air density and sound speed of the medium)"
+       },
+       "boundary": {
+        "figures": {
+         "digitization": {
+          "source": "illustrative converter figure",
+          "unit": "W",
+          "value": 0.2
+         },
+         "excitation": {
+          "source": "illustrative loudspeaker amplifier figure",
+          "unit": "W",
+          "value": 0.5
+         },
+         "sensing": {
+          "source": "illustrative microphone bias figure",
+          "unit": "W",
+          "value": 0.05
+         }
+        },
+        "included": [
+         "excitation",
+         "sensing",
+         "digitization"
+        ],
+        "note": "illustrative figures, labelled as such"
+       }
+      }
+     ],
+     "calibrations": [],
+     "references": [],
+     "validations": [],
+     "noiseModels": [],
+     "provenance": {
+      "origin": "authored",
+      "author": "resonant",
+      "tool": "tools/computing/make_papn1.py",
+      "created": "2026-12-05T00:00:00Z",
+      "derivedFrom": [],
+      "note": "illustrative dimensions and damping; the operating points are taken from the model: the filter is centred on the open state's band (295.81 Hz, to the nearest hertz) with its computed -3 dB width (0.79 Hz); the cancellation runs at 286.2 Hz, where the split state's two paths into c2 come closest to opposite (|1 + H2/H1| = 0.072); material constants from the PZT-5A handbook values with an illustrative spread; nothing is built or measured"
+     }
+    }
+   ]
+  }
+ }
+}

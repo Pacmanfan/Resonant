@@ -43,7 +43,7 @@ whose parts carry their computation records (`coupling/ComputingRequests.h`).
 | `transition` | from, to, rateLimit, timeConstant, holdingPower, powerPerUnitRate, idealized, channel, amplitude, frequency, tolerance, output, before, after | a reconfiguration by an actuator: ledger, settling, cost |
 | `characterize` | configuration, noiseRms, noiseTrials, basinGrid, driveAmplitude, driveFrequency, lyapunovPeriods, seed | a nonlinear configuration's states, loop, threshold, basins, chaos |
 | `field` | configuration, frequency, inputs, samples, margin | the free-field interference pressure on a plane (a visualization dataset) |
-| `study` | study (`rapn-1`) | the RAPN-1 reference study |
+| `study` | study (`rapn-1`, `papn-1`) | the RAPN-1 reference study; the PAPN-1 study of the programmed network (computed with the project's materials, `PAPN_1.md`) |
 | `full-wave` | configuration, drive, cellSize, duration, sourceHeight, waveform, frequency, cycles, backend, frames, frameStride, viscous, recorded, useRecorded | a Helmholtz network's own geometry in the FDTD solver against the lumped network, with frames of the field (`RAPN_1_FULL_WAVE.md`) |
 | `program` | configuration, frequency | the material programming of a configuration stage by stage: each cell's setting, state and constitutive response, each element's parameter, the electrical control (a shunt applies no field), the operating limits; reduced-order record |
 | `transfer` | configuration, input, output, frequencies (or from, to, points), backend, cellSize | H(omega; q, c), a transfer relationship computed by the configuration's model (through its material state when programmed) |

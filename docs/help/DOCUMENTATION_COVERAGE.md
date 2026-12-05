@@ -49,7 +49,7 @@ Help: 146 topics in 12 categories.
 | Help | `ui.help-window` | available | help-window.png | - | A | - |
 | Demo Studio and presenter mode | `ui.demo-studio` | available | demo-studio.png, presenter-mode.png | - | A | - |
 | Adaptive resonant systems | `concepts.adaptive-systems` | available | adaptive-response.png | adaptive/ars-1.resonant, mechanics/i-resonant-pendulum.resonant | P, N | resonant_api (AdaptiveSystemsService) |
-| Physical computing | `concepts.physical-computing` | available | physical-computing.png | computing/rapn-1.resonant, computing/programmable-resonator.resonant, computing/programmable-cavities.resonant | R, T | resonant_api (PhysicalComputingService) |
+| Physical computing | `concepts.physical-computing` | available | physical-computing.png | computing/rapn-1.resonant, computing/papn-1.resonant, computing/programmable-resonator.resonant, computing/programmable-cavities.resonant | R, T | resonant_api (PhysicalComputingService) |
 | Programmable structures | `concepts.programmable-structures` | available | programmable-structure.png | programmable/waveguide-router.resonant, programmable/pws-1.resonant | Q | resonant_api (ProgrammableStructureService) |
 | Distributed physical systems | `concepts.distributed-systems` | available | - | distributed/cooperative-focusing.resonant, distributed/can-1.resonant | U | resonant_api (DistributedSystemService) |
 | Field-programmable materials | `concepts.field-programmable-materials` | available | - | fpcm/programmable-plate.resonant, fpcm/epewl-1.resonant | S | resonant_api (FieldProgrammableMaterialService) |

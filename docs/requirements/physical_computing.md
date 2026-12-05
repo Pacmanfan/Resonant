@@ -1162,8 +1162,8 @@ resulting operation (the band moves below the requested one; three material stat
 accuracy, uncertainty, energy and integrity (the benchmark with Monte Carlo tolerances, a stated
 boundary and each model's integrity). It runs unattended and writes the comparison and the benchmark
 beside its artifact manifest. Its captions label every result simulated or reduced-order and say that
-nothing was built or measured. It does not use or imply PAPN-1 (REQ-CHAT-20261128-171, a separate design
-that does not exist yet). Not shown: a wave field (no full-wave layout of a piston path exists) and a
+nothing was built or measured. It does not use or imply PAPN-1 (REQ-CHAT-20261128-171, RES-PHC-094..097),
+a separate and larger design. Not shown: a wave field (no full-wave layout of a piston path exists) and a
 control field (the strips are shunt-controlled).
 *Verification:* `DemoStudioTest.EveryDemonstrationRunsFromACleanStateWithRealResults`,
 `ComputingStudio.TheMaterialStateOfAPistonsSuspensionChoosesTheBandTwoCavitiesSelect`.
@@ -1175,9 +1175,10 @@ CreatePhysicalComputingExperiment) are MCP tools like the others when the MCP ad
 until then they are API and Python methods and every request kind reaches MCP through
 `run_physical_computing` (stated in `docs/computing/API_AND_MCP.md`). Of Prompt 37's completion criteria
 (section 25), `IMPLEMENTATION_STATUS.md` and `docs/computing/FIDELITY_AND_LIMITATIONS.md` state which are
-met and which are not: PAPN-1 and its three operations (REQ-CHAT-20261128-171) are not delivered, so
-the milestone is not complete (field-programmable computation and adaptation, REQ-CHAT-20261128-166, is:
-RES-PHC-082..087; nonlinear programmable processing, REQ-CHAT-20261128-169, is: RES-PHC-088..093); every operation is listed
+met and which are not. PAPN-1 and its three operations are delivered (REQ-CHAT-20261128-171:
+RES-PHC-094..097), as are field-programmable computation and adaptation (REQ-CHAT-20261128-166:
+RES-PHC-082..087) and nonlinear programmable processing (REQ-CHAT-20261128-169: RES-PHC-088..093); the
+criterion not fully met is the Studio's three methods as MCP tools (above). Every operation is listed
 as physically modelled (reduced-order or full-wave), digitally computed or hybrid, and none as
 experimentally validated, because no measurement of a built network exists.
 *Verification:* the documentation audits; `ComputingExperiment.AProgrammedNetworkIsCalibratedIntoNewRevisionsAndValidatedOnHeldOutData`.
@@ -1362,3 +1363,107 @@ element - computed through the materials (operations through `runProgrammedOpera
 and responses on the resolved network, each reporting its material state); a pulse between the two states'
 thresholds switches the element in one state and not in the other.
 *Verification:* `ComputingNonlinearResponse.AMaterialStateProgramsTheThresholdOfABistableElement`.
+
+### RES-PHC-094 — PAPN-1, the programmable acoustic processing network
+
+PAPN-1, the Programmable Acoustic Physical Processing Network (REQ-CHAT-20261128-171, ADR-000331),
+is a design kept in `examples/computing/papn-1.resonant` and written by
+`tools/computing/make_papn1.py`. The network is small enough to analyse by hand: two open Helmholtz
+resonators driven by loudspeaker pressures (the inputs), three closed cavities read by microphones (the
+outputs; the microphone of cavity 2, where the two paths combine, is listed first and is the output an
+operation reads unless it names another), two necks and two rigid pistons. Each piston's suspension
+is a programmable element: two strips of a region of the project's field-programmable material
+(Demonstration T's shunted PZT-5A layer, referenced at its revision). The circuit across each strip's
+electrodes sets the strip's stiffness.
+
+The network has four configurations of one network:
+- every strip open;
+- every strip short-circuited;
+- split: piston 1 open, piston 2 short;
+- every strip open with the mouths' baffles removed.
+
+The first three differ only in their material state. The last differs only in a boundary condition.
+
+It has three operations:
+- a band-pass from input 1 into cavity 2;
+- the cancellation of input 2 against input 1 in cavity 2;
+- the frequency-response features of the three cavities.
+
+The operating points are taken from the model, never typed in. The filter is centred on the open
+state's band, rounded to the nearest hertz, with its computed -3 dB width. The cancellation runs where
+the split state's two paths into cavity 2 come closest to opposite. The dimensions, the damping and
+the material's spread are illustrative and labelled so. No PAPN-1 has been built or measured.
+*Verification:* `ComputingReferenceStudy.PapnIsASmallProgrammedNetworkWithBoundaryAndMaterialConfigurations`.
+
+### RES-PHC-095 — Every operation through the whole chain
+
+The request `{"kind": "study", "study": "papn-1"}` (`coupling::runPapnStudy`) is computed with the
+project's field-programmable materials and refused without them. It runs every operation on every
+configuration and reports the chain stage by stage:
+- the task;
+- the network (its boundary and its configuration key);
+- the input encoding (for a combination, the drive each encoding gives its channel);
+- the material configuration;
+- the control-field chain from the configuration's `program` request: control input, material state,
+  constitutive response, and the element value the network uses;
+- the physical response;
+- the output measured through the design's readout, with the sensor model's noise, quantization, band
+  limit and calibration, repeated with independent seeds (the benchmark's repeats and seed);
+- the decoded result:
+  - for the filter, each test tone's measured amplitude over the response's peak gain;
+  - for a combination, the complex value on input 1's scale, so that a residual in quadrature counts as
+    error;
+  - for the features, each peak with its measured amplitude;
+- the digital reference:
+  - the second-order band-pass;
+  - the operation on the encoded values;
+  - the damped natural frequencies of the model's eigenvalues;
+- the comparison against the operation's stated precision;
+- the error with its uncertainty: the readout's U = 2 sigma, and the Monte Carlo interval of the
+  headline over the design's uncertainty model, in which the strips' stiffness spread stands for the
+  material's.
+*Verification:* `ComputingReferenceStudy.PapnRunsEveryOperationThroughTheWholeChainOnEveryConfiguration`.
+
+### RES-PHC-096 — The material state changes the operation
+
+The study compares every pair of configurations that differ only in their material state. For each
+operation it gives whether each configuration realizes it and how the headline moves.
+`materialChangesAnOperation` is true when such a pair differs in what it realizes. Pairs that differ
+only in the network's parameters, such as a boundary condition, are reported apart.
+
+Two other code paths must agree with the chains:
+- each operation's profile (`operation-profile`) gives the same realizing configurations;
+- the configurations visited in sequence and back reproduce their keys, modes and transfers.
+
+In PAPN-1:
+- shorting every strip softens both suspensions and moves the band out of the filter's precision;
+- the split state realizes the cancellation, which equal states do not;
+- removing the baffles moves the response without changing what is realized.
+*Verification:* `ComputingReferenceStudy.PapnsMaterialStateChangesWhatTheNetworkComputes`.
+
+### RES-PHC-097 — Checks, answers and limitations of PAPN-1
+
+The study's checks:
+- each open resonator alone, with its baffled mouth: the lumped model against the plane-wave stepped
+  duct, with the neck's proportions stated. The plane-wave model has only a baffled mouth, so the
+  unbaffled configurations are named and not checked against it;
+- the time integration against the phasor solution;
+- the power balance of every harmonic run;
+- the profiles' agreement;
+- the reproducibility of switching.
+
+The answers come from the numbers:
+- which configurations realize each operation;
+- whether changing only the material state changes an operation;
+- whether each realized band survives the manufacturing tolerances (the Monte Carlo interval of its
+  centre against the band's width);
+- whether each realized cancellation survives them (its error's interval against the tolerance).
+
+The limitations are stated. The material and the network are coupled sequentially: the strips'
+quasi-static stiffness at a material point becomes the suspension stiffness, and the network does not
+act back on the material. The acoustic model is lumped. The transducers are models. The feature
+frequencies are not identified through the readout.
+
+The same design and materials give the same study. Through the request funnel it gives the same
+table, and an unknown study is refused.
+*Verification:* `ComputingReferenceStudy.PapnsChecksAndAnswersComeFromTheRuns`.

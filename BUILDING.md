@@ -196,7 +196,16 @@ mode alone would share `$HOME/.qttest` between all runs on the machine),
 and `tools/verify_cmake_build.sh` runs CTest with a home and XDG
 directories of its own run (a new directory in the system temp directory,
 outside the source tree even when `TMPDIR` points into it, removed at the
-end), so no private-home workaround is needed around it.
+end), so no private-home workaround is needed around it. CTest runs the
+test programs in parallel shards (`ctest -j`, `RESONANT_CTEST_JOBS`, default 6)
+grouped as the qmake run groups them: the core suite in four shards; the
+application suite in two shards outside the demonstrations, one process for the
+struck bell's cases (they share one calculation) and two shards of the other
+demonstrations; the load-sensitive cases alone at the end. Each CTest test gets
+a home and XDG directories of its own inside the run's profile
+(`tests/support/ctest_private_profile.sh`; REQ-CHAT-20261202-006, ADR-000328).
+`ctest -N --test-dir build/cmake-verify` lists them; a plain `ctest` outside the
+script runs them in the caller's environment.
 
 ## Warnings
 

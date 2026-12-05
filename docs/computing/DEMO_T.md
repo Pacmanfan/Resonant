@@ -14,8 +14,9 @@ open or short-circuited sets the layer's effective modulus, the suspension's sti
 narrow band the piston passes into the closed cavity. Every number and curve is computed during the
 run; the texts carry none. Nothing is built or measured.
 
-PAPN-1, the reference application of programmable computing (REQ-CHAT-20261128-171), does not exist
-yet; this demonstration does not use it or imply it. Its network is a smaller, separate design.
+PAPN-1, the reference application of programmable computing (REQ-CHAT-20261128-171, `PAPN_1.md`), is a
+separate and larger design run by its own study; this demonstration does not use it. Its network is the
+two-cavity piston path whose material PAPN-1's suspensions reuse.
 
 ## The stages
 

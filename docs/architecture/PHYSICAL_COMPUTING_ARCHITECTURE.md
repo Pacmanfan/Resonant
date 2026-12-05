@@ -162,7 +162,8 @@ REQ-CHAT-20261128-143 holds the whole prompt; its stages are separate requests.
   It extends this architecture and does not build a second one: material-state encodings are
   new encoding kinds of the same catalog; field-programmable networks are configurations of
   the same devices; its operation library adds operation kinds; its inverse design is an
-  optimization adapter on this design document; PAPN-1 grows out of RAPN-1; its studio is this
+  optimization adapter on this design document; PAPN-1 grows out of RAPN-1 (its study sits beside
+  RAPN-1's, `docs/computing/PAPN_1.md`); its studio is this
   studio. Nothing of Prompt 37 is implemented by this milestone.
 - **Prompt 35, programmable structures** (REQ-CHAT-20261128-133..142) describes reconfigurable
   structures, their configurations and transitions in `src/core/programmable`. Section 7 of

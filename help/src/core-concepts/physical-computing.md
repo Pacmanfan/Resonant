@@ -74,7 +74,7 @@ Choose a request kind on the **Run** page and press **Run**:
 | transition | a change of configuration by an actuator: parametric work, settling and measurement time |
 | characterize | the states, loop, threshold, noise tolerance and chaos of a nonlinear element |
 | field | the pressure field of a free-field device on a plane |
-| study | the RAPN-1 reference study: every operation on every configuration, its checks and answers |
+| study | `rapn-1`: the RAPN-1 reference study, every operation on every configuration with its checks and answers; `papn-1`: the PAPN-1 study of a programmed network, each operation through the whole chain from the material state to the error and its uncertainty |
 | full-wave | a resonator network's own geometry in the full-wave solver: the field and the cavities against the lumped network |
 | program | a configuration's material programming: each cell's shunt, its material state and its stiffness, then each element's parameter and the network's response |
 | transfer | the transfer function of a configuration from one input to one output |
@@ -154,5 +154,8 @@ checked first.
   correlator.
 - No speed or energy advantage is claimed without stated figures inside a complete system boundary.
 - RAPN-1 is a design: nothing in the Studio or in Demo R is a measurement of a built network.
+- PAPN-1 (`examples/computing/papn-1.resonant`) is a design too. Its pistons' suspensions are shunted
+  piezoelectric strips, and their stiffness is computed from the material and then given to the
+  network: the network does not act back on the material.
 - Every programmed element is shunt-controlled: a passive shunt applies no field, so the Studio shows
   each cell's shunt rather than a field.
