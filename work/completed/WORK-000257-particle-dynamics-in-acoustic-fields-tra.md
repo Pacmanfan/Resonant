@@ -1,12 +1,13 @@
 # WORK-000257: Particle dynamics in acoustic fields: trapping fields, traps, force balance, contact and the energy ledger
 
-**Status:** active
+**Status:** completed
 **Type:** feature
 **Request:** requests/processing/2026-11-30-particle-dynamics-in-acoustic--req-chat-20261130-014.md
 **Requirements:** RES-VMF-034, RES-VMF-035, RES-VMF-036, RES-VMF-037, RES-VMF-038, RES-VMF-039
 **Decision:** ADR-000293
-**Evidence:** pending
+**Evidence:** VER-000262
 **Test-Suites:** core
+**Test-Run:** 20261205T051610-2941959 (t2, affected suites, PASS)
 
 ## Scope
 
@@ -62,3 +63,4 @@ REQ-CHAT-20261130-014 -> RES-VMF-034, RES-VMF-035, RES-VMF-036, RES-VMF-037, RES
 ## Transitions
 
 - 2026-12-05T10:15:22.265122+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-05T10:25:38.403467+00:00 active -> completed by agent-dev-20261204224355-fd84e4

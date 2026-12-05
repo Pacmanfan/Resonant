@@ -1,0 +1,35 @@
+{
+ "work": "WORK-000257",
+ "runs": [
+  {
+   "at": "2026-12-05T10:25:32.342080+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000257",
+   "request": "2026-11-30-particle-dynamics-in-acoustic--req-chat-20261130-014.md",
+   "request_id": "REQ-CHAT-20261130-014",
+   "request_fingerprint": "3a378491ff8039cf5cd6a87180235654b1e32ac6787100c200f9ab106f1a2473",
+   "request_code_paths": [
+    "src/core/coupling/ParticleDynamics.cpp",
+    "src/core/coupling/ParticleDynamics.h",
+    "src/core/coupling/TrappingField.cpp",
+    "src/core/coupling/TrappingField.h",
+    "tests/core/test_particle_dynamics.cpp",
+    "tests/core/test_reference_results.cpp"
+   ],
+   "test_runs": [
+    "20261205T051610-2941959"
+   ],
+   "evidence": [
+    "VER-000262"
+   ],
+   "head": "964dbed4cf08e3b1707ac93bc43e067e10968ce9",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "5 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}
