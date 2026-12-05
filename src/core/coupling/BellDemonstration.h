@@ -125,7 +125,9 @@ struct BellDemonstration {
     nlohmann::json toJson() const;               // the demonstration's report (no time samples)
 };
 
-Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& system, const BellDemonstrationOptions& options = {});
+// A job's context, when given, is asked between the solves whether to stop (a cancelled run fails with "cancelled").
+Result<BellDemonstration> computeBellDemonstration(const ElectricBellSystem& system, const BellDemonstrationOptions& options = {},
+                                                   JobContext* context = nullptr);
 
 // The resonator through its thickness, from the definition and the lumped section.
 Result<BellSection> bellSection(const ElectricBellSystem& system);
@@ -215,7 +217,12 @@ struct StruckBellPreview {
     Vec3 strikePoint() const;        // world: the inside of the lip where the clapper strikes
     Vec3 strikeNormal() const;       // world: into the wall there
 };
-Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options = {});
+// Run as a job (REQ-CHAT-20261204-009): the job's context, when given, receives each part's progress (the
+// modes, the strike; then each partial's full-wave runs, the sound in time, the chains and the readings) and
+// is asked inside every long part - the eigensolve's factorization and Lanczos run, the time stepping, the
+// synthesis - whether to stop; a cancelled calculation ends at the next check and fails with "cancelled".
+Result<StruckBellPreview> computeStruckBellPreview(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options = {},
+                                                   JobContext* context = nullptr);
 
 struct StruckBellDemonstration {
     StruckBellPreview preview;          // its placement is the ringing's own frame
@@ -246,9 +253,11 @@ struct StruckBellDemonstration {
     double seconds = 0.0;               // wall time of the ringing and the readings
     nlohmann::json toJson() const;
 };
-Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options = {});
+Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const HandBell& bell, const StruckBellOptions& options = {},
+                                                               JobContext* context = nullptr);
 // The same from a preview already computed (its bell and placement are used).
-Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const StruckBellPreview& preview, const StruckBellOptions& options = {});
+Result<StruckBellDemonstration> computeStruckBellDemonstration(const ElectricBellSystem& system, const StruckBellPreview& preview, const StruckBellOptions& options = {},
+                                                               JobContext* context = nullptr);
 
 // The envelope of a kept partial's pressure at the listener at time t after the strike began
 // (Pa: the amplitude of its decaying oscillation; zero before it arrives).

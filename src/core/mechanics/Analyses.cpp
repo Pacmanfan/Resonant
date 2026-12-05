@@ -186,6 +186,8 @@ Result<ModalSolution> solveModal(const StructuralModel& model, const SystemMatri
         out.totalMass(axis) = influence[static_cast<size_t>(axis)].dot(system.mass * influence[static_cast<size_t>(axis)]);
     }
     for (Eigen::Index r = 0; r < e.values.size(); ++r) {
+        if (context && context->cancelRequested())  // REQ-CHAT-20261204-009: each mode's mass products take a moment on a large mesh
+            return Result<ModalSolution>::failure("cancelled");
         Mode mode;
         mode.omega = std::sqrt(std::max(0.0, e.values(r)));
         mode.frequencyHz = mode.omega / twoPi;

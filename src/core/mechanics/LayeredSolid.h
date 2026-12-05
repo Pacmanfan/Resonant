@@ -42,6 +42,10 @@
 #include <string>
 #include <vector>
 
+namespace resonant {
+class JobContext;
+}
+
 namespace resonant::mechanics {
 
 // The surface the first layer lies on, parameterized by (u, v) in [0, 1]^2.
@@ -240,8 +244,9 @@ struct LayeredModalResult {
     std::string fidelity;
     std::vector<std::string> assumptions, warnings;
 };
-// Refuses frictional contact (stick or slip depends on the load).
-Result<LayeredModalResult> solveLayeredModal(const LayeredBody& body, const LayeredSupports& supports, int count);
+// Refuses frictional contact (stick or slip depends on the load). A job's context, when given, is asked
+// during the factorization and the Lanczos run whether to stop (a cancelled solve fails with "cancelled").
+Result<LayeredModalResult> solveLayeredModal(const LayeredBody& body, const LayeredSupports& supports, int count, JobContext* context = nullptr);
 
 struct LayeredThermalBoundary {
     std::optional<double> innerTemperature, outerTemperature;  // K
