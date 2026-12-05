@@ -1,0 +1,31 @@
+{
+ "work": "WORK-000246",
+ "runs": [
+  {
+   "at": "2026-12-05T04:15:12.531689+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000246",
+   "request": "2026-12-03-the-layering-suite-s-cache-ign-req-chat-20261203-001.md",
+   "request_id": "REQ-CHAT-20261203-001",
+   "request_fingerprint": "871eda216fb3b9556c349c96f3ad10a5f084cee9111e6434affacef94214766f",
+   "request_code_paths": [
+    "scripts/test_manifest.json",
+    "scripts/tests/test_run_tests.py"
+   ],
+   "test_runs": [
+    "20261204T230737-646392"
+   ],
+   "evidence": [
+    "VER-000246"
+   ],
+   "head": "35dc65dce096265b2b50f12cbe0393280a0b0a55",
+   "agent_id": "agent-dev-20261204224355-fd84e4",
+   "fails": [],
+   "warns": [
+    "10 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

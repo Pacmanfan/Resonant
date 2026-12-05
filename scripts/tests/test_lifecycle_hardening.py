@@ -156,6 +156,71 @@ class Sweep(Base):
         self.assertEqual(self.p.where(name), ["processing"])
         self.assertEqual(self.p.read("src/app.txt"), "hello gamma\n")
 
+    # A track works in its own git worktree: its uncommitted work and its commits on the track branch are
+    # not in the checkout the sweep runs from (REQ-CHAT-20261202-003, ADR-000323).
+    def track_worktree(self, branch="track/epsilon") -> Path:
+        tree = self.p.base / branch.replace("/", "-")
+        self.p.git("worktree", "add", "-q", "-b", branch, str(tree), "HEAD")
+        return tree
+
+    def test_dead_owner_with_work_only_in_another_worktree_is_left_for_explicit_recovery(self):
+        s = self.p.sleeper()
+        name = self.p.request("Add an epsilon option to the demo")
+        path = self.p.claim(name, A, s.pid)
+        self.p.ok("claim.py", "--own", path, "--paths", "src/app.txt", agent=A)
+        tree = self.track_worktree()
+        (tree / "src/app.txt").write_text("hello epsilon, in the track's worktree\n")
+        self.p.kill(s)
+        report = self.sweep(apply=True)
+        self.assertEqual([a for a in report["actions"] if a["target"] == name], [], report)
+        row = next(f for f in report["findings"] if f.get("target") == name)
+        self.assertTrue(row.get("recoverable"), row)
+        self.assertNotIn("safe to requeue", row["issue"])
+        self.assertTrue(any("src/app.txt" in p and str(tree.resolve()) in p for p in row["pending"]), row)
+        self.assertEqual(self.p.where(name), ["processing"])
+        self.assertTrue(self.p.lock_file(name).exists())
+
+    def test_dead_owner_with_unmerged_commits_on_a_track_branch_is_not_requeued(self):
+        s = self.p.sleeper()
+        name = self.p.request("Add a zeta option to the demo")
+        path = self.p.claim(name, A, s.pid)
+        self.p.ok("claim.py", "--own", path, "--paths", "src/app.txt", agent=A)
+        rid = json.loads(self.p.lock_file(name).read_text())["request_id"]
+        tree = self.track_worktree("track/zeta")
+        (tree / "src/app.txt").write_text("hello zeta, committed on the track branch\n")
+        subprocess.run(["git", "commit", "-q", "-a", "-m", f"zeta\n\nRequest-Id: {rid}"], cwd=str(tree), check=True,
+                       capture_output=True)
+        self.p.kill(s)
+        report = self.sweep(apply=True)
+        self.assertEqual([a for a in report["actions"] if a["target"] == name], [], report)
+        row = next(f for f in report["findings"] if f.get("target") == name)
+        self.assertTrue(any("1 commit(s)" in p and "track/zeta" in p for p in row["pending"]), row)
+        self.assertEqual(self.p.where(name), ["processing"])
+
+    def test_another_requests_rows_in_a_worktree_manifest_do_not_hold_a_claim(self):
+        # A shared manifest counts only when its difference names the request: another request's rows in
+        # a worktree's copy of work.txt are not this claim's work, so it is still requeued.
+        s = self.p.sleeper()
+        name = self.p.request("Add an eta option to the demo")
+        path = self.p.claim(name, A, s.pid)
+        self.p.ok("claim.py", "--own", path, "--shared", "--paths", "work/work.txt", agent=A)
+        tree = self.track_worktree("track/eta")
+        manifest = tree / "work/work.txt"
+        manifest.write_text(manifest.read_text() + "WORK-999999 | active | someone else's | x | REQ-X | -\n")
+        self.p.kill(s)
+        report = self.sweep(apply=True)
+        self.assertIn("requeued-dead-owner", [a["action"] for a in report["actions"] if a["target"] == name], report)
+
+    def test_a_claim_records_the_checkouts_it_works_in(self):
+        name = self.p.request("Add a theta option to the demo")
+        path = self.p.claim(name, A)
+        self.assertEqual(json.loads(self.p.lock_file(name).read_text()).get("checkouts"), [str(self.p.root.resolve())])
+        tree = self.track_worktree("track/theta")
+        self.p.ok("claim.py", "--own", Path(path).name, "--paths", "src/app.txt", agent=A,
+                  env={"AGENT_PROCESS_ROOT": str(tree)})
+        self.assertEqual(json.loads(self.p.lock_file(name).read_text()).get("checkouts"),
+                         [str(self.p.root.resolve()), str(tree.resolve())])
+
     def test_stale_owner_is_never_auto_repaired(self):
         name = self.p.request("Add a delta option to the demo")
         self.p.claim(name, A)
