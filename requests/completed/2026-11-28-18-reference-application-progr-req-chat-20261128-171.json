@@ -1,0 +1,152 @@
+{
+  "request_id": "REQ-CHAT-20261128-171",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T12:44:24-05:00",
+  "created_utc": "2026-11-28T17:44:24+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# 18. Reference Application: Programmable Acoustic Processing Network\n\nImplement:\n\n**PAPN-1 \u2014 Programmable Acoustic Physical Processing Network**\n\nThis should be the first complete demonstration of programmable physical computation.\n\nDesign a parameterized acoustic network containing:\n\n- Multiple acoustic resonators.\n- Defined coupling paths.\n- Electrically addressable material regions where supported.\n- Configurable boundary conditions.\n- Multiple input excitation channels.\n- Multiple output measurement channels.\n- Reconfigurable physical configurations.\n\nUse actual existing acoustic models.\n\nBegin with a small network that can be independently analyzed.\n\nImplement at least three defensible computational operations:\n\n1. Frequency-selective filtering.\n2. Multi-input interference-based combination or cancellation.\n3. Multi-channel frequency-response feature extraction.\n\nAt least one operation must demonstrate a genuine effect from field-programmable material behavior.\n\nFor each operation:\n\n- Define the computational task.\n- Define the physical network.\n- Define input encoding.\n- Define material configuration.\n- Calculate the control-field response where applicable.\n- Calculate the physical response.\n- Measure the output.\n- Decode the result.\n- Calculate the digital reference.\n- Compare results.\n- Report error and uncertainty.\n\nDemonstrate at least two distinct physical configurations of the same network.\n\nWhere appropriate, demonstrate that changing the material configuration changes the computational operation.\n\nDo not hardcode expected outputs.\n\nAll results must come from actual model execution.\n\nIf the current acoustic solver cannot support a particular material coupling mechanism, use a supported reduced-order or sequential model and disclose the limitation.",
+  "file": "requests/inbox/2026-11-28-18-reference-application-progr-req-chat-20261128-171.md",
+  "attachments": [],
+  "context": "Stage 9 of 10 of Prompt 37 (REQ-CHAT-20261128-163, programmable wave-field computing): PAPN-1 programmable acoustic processing network. Extends the first Prompt 36's physical-computing architecture (REQ-CHAT-20261128-143..152) and the field-programmable materials (-153..162); no parallel systems.",
+  "text_sha256": "d0444030e9c4928d3f8dffad07a956b3dbfa5664a688d6fca8ce7f7cf0b1d1fa",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Design",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Design a parameterized acoustic network containing:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Configurable",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Configurable boundary conditions."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement at least three defensible computational operations:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "feature",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Multi-channel frequency-response feature extraction."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 4
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 1
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 1
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 7,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000253"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "4c8a121e27d48c7dcb34bd175984a714fbb01750",
+      "at": "2026-12-05T07:26:12.866237+00:00",
+      "paths": [
+        "docs/requirements/physical_computing.md",
+        "docs/requirements/requirements.txt",
+        "examples/computing/papn-1.resonant",
+        "src/core/coupling/ComputingReferenceStudy.cpp",
+        "src/core/coupling/ComputingReferenceStudy.h",
+        "src/core/coupling/ComputingRequests.cpp",
+        "tests/core/test_computing_reference_study.cpp",
+        "tools/computing/make_papn1.py"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T08:14:41.854795+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000253",
+        "at": "2026-12-05T08:14:27.818678+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "9dd3cd68e43fbbad537aa3668eba2601e14859d94c50118d2b8a45d5a8dc2309",
+        "test_runs": [
+          "20261205T030546-2415260"
+        ]
+      }
+    ]
+  }
+}
