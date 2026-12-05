@@ -1,0 +1,127 @@
+{
+  "request_id": "REQ-CHAT-20261202-004",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-12-02T12:24:59-05:00",
+  "created_utc": "2026-12-02T17:24:59+00:00",
+  "id_date": "2026-12-02",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Evidence run copies with machine paths are not caught by any test: the repository Identity scan skips evidence/, so a run record copied into evidence/VER-*/ that still holds /home/... paths can land again unnoticed. REQ-AUTO-20261130-001 redacted the 22 existing copies with evidence.py redact-runs (0 remain on master 867d6af), and ADR-000284 left the preventive check to a separate process-change request, which this is. Expected: a check in the static tier (t0) fails when any tracked file under evidence/ contains a machine path, using the same redaction rules as evidence.py redact-runs --check.",
+  "file": "requests/inbox/2026-12-02-evidence-run-copies-with-machi-req-chat-20261202-004.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "abd852edd986640b1c60223a7b2cc584b140169e86cf39d6108cf476b9e9db1b",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "BUG",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests BUG: request statement is framed as bug: fails)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "process-change",
+        "strength": "strong",
+        "note": "",
+        "sentence": "REQ-AUTO-20261130-001 redacted the 22 existing copies with evidence.py redact-runs (0 remain on master 867d6af), and ADR-000284 left the preventive check to a separate process-change request, which th"
+      },
+      {
+        "category": "BUG",
+        "where": "head",
+        "phrase": "fails",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expected: a check in the static tier (t0) fails when any tracked file under evidence/ contains a machine path, using the same redaction rules as evidence.py redact-runs --check."
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 1,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 1,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000247"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "ac9745aa649e2f65bbf411cfd73f449dc6fa65f5",
+      "at": "2026-12-05T04:15:39.662461+00:00",
+      "paths": [
+        "docs/decisions/ADR-000325-evidence-carries-no-machine-paths-checked-in-t0.md",
+        "docs/decisions/decisions.txt",
+        "docs/requirements/development_operations.md",
+        "scripts/evidence.py",
+        "scripts/tests/test_devsys_tooling.py",
+        "work/active/WORK-000247-evidence-carries-no-machine-paths-checke.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T04:30:01.389704+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000247",
+        "at": "2026-12-05T04:29:53.232871+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "5693df8ca00c172e791467630f6afa3e9088fe6fa206c009edb66a97c5b25663",
+        "test_runs": [
+          "20261204T232202-1021835"
+        ]
+      }
+    ]
+  }
+}
