@@ -69,10 +69,14 @@ json FullWaveLayout::toJson() const
     json cs = json::array(), ts = json::array();
     for (const auto& c : cavities)
         cs.push_back({{"node", c.node}, {"open", c.open}, {"axis", {c.x, c.y}}, {"radius", c.radius}, {"zTop", c.zTop}, {"zBottom", c.zBottom},
-                      {"neckRadius", c.neckRadius}, {"neckLength", c.neckLength}});
-    for (const auto& t : tubes)
-        ts.push_back({{"coupling", t.coupling}, {"from", t.from}, {"to", t.to}, {"start", vec(t.start)}, {"end", vec(t.end)}, {"radius", t.radius},
-                      {"gap", t.gap}});
+                      {"neckRadius", c.neckRadius}, {"neckLength", c.neckLength}, {"shape", c.fromVolume ? "a cylinder holding the declared volume" : "the design's"}});
+    for (const auto& t : tubes) {
+        json e = {{"coupling", t.coupling}, {"from", t.from}, {"to", t.to}, {"start", vec(t.start)}, {"end", vec(t.end)}, {"radius", t.radius},
+                  {"gap", t.gap}, {"kind", t.piston ? "piston" : "neck"}};
+        if (t.piston)
+            e["pistonAt"] = vec(t.pistonAt);
+        ts.push_back(e);
+    }
     return {{"device", device}, {"cavities", cs}, {"necks", ts}, {"zCouplings", zCouplings}, {"lower", vec(lower)}, {"upper", vec(upper)},
             {"frame", "x, y across the baffle, z out of it; the baffle face is z = 0, the network lies below it"}};
 }
@@ -94,9 +98,22 @@ Result<FullWaveLayout> layoutHelmholtzNetwork(const computing::PhysicalComputing
     out.device = dev->identity.id;
     std::map<std::string, FullWaveLayout::Cavity> cav;
     std::vector<std::string> order;
+    std::map<std::string, double> volumeOnly;  // acoustic cavities: shaped once the open cavities' depth is known
     for (const auto& n : dev->network.nodes) {
+        if (n.kind == "acoustic-cavity") {
+            const double v = num(n.parameters, "volume");
+            if (!(v > 0.0))
+                return R::failure("'" + n.id + "' needs a volume");
+            FullWaveLayout::Cavity c;
+            c.node = n.id;
+            c.fromVolume = true;
+            cav[n.id] = c;
+            volumeOnly[n.id] = v;
+            order.push_back(n.id);
+            continue;
+        }
         if (n.kind != "helmholtz-resonator")
-            return R::failure("'" + n.id + "' is a " + n.kind + ": only cylindrical Helmholtz resonators have a shape to lay out");
+            return R::failure("'" + n.id + "' is a " + n.kind + ": only cylindrical Helmholtz resonators and acoustic cavities have a shape to lay out");
         FullWaveLayout::Cavity c;
         c.node = n.id;
         c.radius = num(n.parameters, "cavityRadius");
@@ -119,8 +136,8 @@ Result<FullWaveLayout> layoutHelmholtzNetwork(const computing::PhysicalComputing
     for (const auto& k : dev->network.couplings) {
         if (k.kind == "abstract")
             continue;
-        if (k.kind != "acoustic-neck")
-            return R::failure("'" + k.id + "' is a " + k.kind + ": the layout joins cavities by necks only");
+        if (k.kind != "acoustic-neck" && k.kind != "acoustic-piston")
+            return R::failure("'" + k.id + "' is a " + k.kind + ": the layout joins cavities by necks and pistons only");
         if (k.to.empty())
             return R::failure("'" + k.id + "' opens to the outside: the layout's mouths are the resonators' own necks");
         adjacent[k.from].push_back(&k);
@@ -128,8 +145,31 @@ Result<FullWaveLayout> layoutHelmholtzNetwork(const computing::PhysicalComputing
         ++edges;
     }
     if (edges + 1 != order.size())
-        return R::failure("the necks do not form a tree over the cavities (" + std::to_string(edges) + " necks, " + std::to_string(order.size()) +
-                          " cavities): a loop cannot be laid out in a plane by this method");
+        return R::failure("the necks and pistons do not form a tree over the cavities (" + std::to_string(edges) + " couplings, " +
+                          std::to_string(order.size()) + " cavities): a loop cannot be laid out in a plane by this method");
+    // The depth every open cavity covers: the coupling depth is its middle, and a cavity given by its volume fills it.
+    double top = 0.0, bottom = -1e9;
+    bool anyOpen = false;
+    for (const auto& id : order)
+        if (cav[id].open) {
+            anyOpen = true;
+            top = std::min(top, cav[id].zTop);
+            bottom = std::max(bottom, cav[id].zBottom);
+        }
+    if (!anyOpen)
+        return R::failure("no resonator opens to the outside: there is nothing to drive");
+    if (!(top > bottom))
+        return R::failure("the open cavities share no depth where the coupling necks could join them");
+    for (const auto& [id, v] : volumeOnly) {
+        cav[id].zTop = top;
+        cav[id].zBottom = bottom;
+        cav[id].radius = std::sqrt(v / (kPi * (top - bottom)));
+    }
+    // The wall-to-wall length a coupling is given: a neck's length, a piston's bore.
+    const auto gapOf = [](const computing::PhysicalCoupling& k) {
+        const double L = num(k.parameters, "length");
+        return k.kind == "acoustic-piston" ? (L > 0.0 ? L : kPistonBore) : L;
+    };
     std::string root;
     for (const auto& id : order)
         if (cav[id].open) {
@@ -150,9 +190,11 @@ Result<FullWaveLayout> layoutHelmholtzNetwork(const computing::PhysicalComputing
             const std::string other = k->from == at ? k->to : k->from;
             if (placed.count(other))
                 continue;
-            const double L = num(k->parameters, "length"), a = num(k->parameters, "radius");
+            const double L = gapOf(*k), a = num(k->parameters, "radius");
             if (!(L > 0.0) || !(a > 0.0))
                 return R::failure("'" + k->id + "' needs a radius and a length");
+            if (k->kind == "acoustic-piston" && (!(a < cav[at].radius) || !(a < cav[other].radius)))
+                return R::failure("'" + k->id + "': a piston is narrower than the cavities it sits between");
             bool done = false;
             for (const Vec3& u : directions) {
                 const double dist = cav[at].radius + L + cav[other].radius;
@@ -178,17 +220,9 @@ Result<FullWaveLayout> layoutHelmholtzNetwork(const computing::PhysicalComputing
     if (placed.size() != order.size())
         return R::failure("the necks do not join every cavity");
     // One depth for the coupling necks: the middle of the depths every open cavity covers; the closed cavities are centred on it.
-    double top = 0.0, bottom = -1e9;
-    for (const auto& id : order)
-        if (cav[id].open) {
-            top = std::min(top, cav[id].zTop);
-            bottom = std::max(bottom, cav[id].zBottom);
-        }
-    if (!(top > bottom))
-        return R::failure("the open cavities share no depth where the coupling necks could join them");
     out.zCouplings = 0.5 * (top + bottom);
     for (const auto& id : order)
-        if (!cav[id].open) {
+        if (!cav[id].open && !cav[id].fromVolume) {
             const double length = cav[id].zTop - cav[id].zBottom;
             cav[id].zTop = out.zCouplings + 0.5 * length;
             cav[id].zBottom = out.zCouplings - 0.5 * length;
@@ -201,11 +235,16 @@ Result<FullWaveLayout> layoutHelmholtzNetwork(const computing::PhysicalComputing
         t.from = k->from;
         t.to = k->to;
         t.radius = num(k->parameters, "radius");
-        t.gap = num(k->parameters, "length");
+        t.gap = gapOf(*k);
+        t.piston = k->kind == "acoustic-piston";
         const auto& a = cav[k->from];
         const auto& b = cav[k->to];
         t.start = Vec3(a.x, a.y, out.zCouplings);
         t.end = Vec3(b.x, b.y, out.zCouplings);
+        if (t.piston) {
+            const Vec3 u = (t.end - t.start).normalized();
+            t.pistonAt = t.start + u * (a.radius + 0.5 * t.gap);
+        }
         for (const auto* c : {&a, &b})
             if (out.zCouplings + t.radius > c->zTop || out.zCouplings - t.radius < c->zBottom)
                 return R::failure("'" + k->id + "' does not fit within the depth of '" + c->node + "'");
@@ -298,7 +337,7 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
     // The configuration: its cavities as the layout's, its necks open, plugged or sleeved.
     for (const auto& n : dev->network.nodes) {
         const json now = computing::effectiveNodeParameters(*dev, *cfg, n.id), was = n.parameters;
-        for (const char* key : {"cavityRadius", "cavityLength", "neckRadius", "neckLength"})
+        for (const char* key : {"cavityRadius", "cavityLength", "neckRadius", "neckLength", "volume"})
             if (std::abs(num(now, key) - num(was, key)) > 1e-12)
                 return R::failure("the configuration changes '" + n.id + "'s " + key + ": the full-wave geometry keeps the device's cavities");
     }
@@ -308,15 +347,35 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
         double radius = 0.0;
         bool sleeve = false;  // a rigid wall around a protruding length
         double wall = 0.0;
+        const FullWaveLayout::Tube* piston = nullptr;  // a piston's bore: the disk at its middle
+        double mass = 0.0, stiffness = 0.0, damping = 0.0;
     };
     std::vector<Bore> bores;
     json necks = json::array();
     for (const auto& t : lay.tubes) {
         if (!computing::couplingActive(*cfg, t.coupling)) {
-            necks.push_back({{"coupling", t.coupling}, {"state", "plugged"}, {"note", "disabled in the configuration: the neck is closed (rigid)"}});
+            necks.push_back({{"coupling", t.coupling}, {"state", "plugged"},
+                             {"note", std::string("disabled in the configuration: the ") + (t.piston ? "piston's bore" : "neck") + " is closed (rigid)"}});
             continue;
         }
         const json p = computing::effectiveCouplingParameters(*dev, *cfg, t.coupling);
+        if (t.piston) {
+            // The piston as the configuration gives it: a programmed stiffness is in place (resolved before the run).
+            Bore b{t.coupling, t.start, t.end, num(p, "radius"), false, 0.0, &t, num(p, "mass"), num(p, "stiffness"), num(p, "damping")};
+            if (std::abs(b.radius - t.radius) > 1e-12)
+                return R::failure("the configuration changes the piston '" + t.coupling + "'s radius: the full-wave geometry keeps the device's bores");
+            if (!(b.mass > 0.0))
+                return R::failure("the piston '" + t.coupling + "' needs a mass");
+            if (t.gap < 3.0 * o.cellSize - 1e-12)
+                return R::failure("the piston '" + t.coupling + "'s bore (" + std::to_string(t.gap * 1e3) +
+                                  " mm) is shorter than three cells: the piston needs a cell of air on each side; use smaller cells");
+            bores.push_back(b);
+            necks.push_back({{"coupling", t.coupling}, {"state", "piston"}, {"radius", b.radius}, {"bore", t.gap}, {"mass", b.mass},
+                             {"stiffness", b.stiffness}, {"damping", b.damping},
+                             {"naturalFrequencyHz", std::sqrt(b.stiffness / b.mass) / (2.0 * kPi)},
+                             {"diameterCells", 2.0 * b.radius / o.cellSize}});
+            continue;
+        }
         const double a = num(p, "radius"), L = num(p, "length");
         bores.push_back({t.coupling, t.start, t.end, a, false, 0.0});
         json e = {{"coupling", t.coupling}, {"state", "open"}, {"radius", a}, {"length", L}, {"diameterCells", 2.0 * a / o.cellSize}};
@@ -365,16 +424,17 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
     g.cellMaterial.assign(g.interiorCells(), 0);
     auto centre = [&](int i, int j, int k) -> Vec3 { return origin + dx * Vec3(i + 0.5, j + 0.5, k + 0.5); };  // a Vec3, not an expression of a temporary
     size_t rigidCells = 0;
-    std::map<std::string, size_t> cavityCells;
+    std::map<std::string, size_t> cavityCells, boreCells;  // boreCells: a piston bore's air outside the cavities, by the cavity it opens into
     for (int k = 0; k < g.nz; ++k)
         for (int j = 0; j < g.ny; ++j)
             for (int i = 0; i < g.nx; ++i) {
                 const Vec3 p = centre(i, j, k);
-                bool air = p.z() > 0.0;
+                bool air = p.z() > 0.0, inCavity = false;
                 for (const auto& c : lay.cavities) {
                     const double r2 = (p.x() - c.x) * (p.x() - c.x) + (p.y() - c.y) * (p.y() - c.y);
                     if (r2 <= c.radius * c.radius && p.z() >= c.zBottom && p.z() <= c.zTop) {
                         air = true;
+                        inCavity = true;
                         ++cavityCells[c.node];
                     }
                     if (c.open && r2 <= c.neckRadius * c.neckRadius && p.z() >= c.zTop && p.z() <= 0.0)
@@ -385,8 +445,16 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
                     const auto [r, t] = segmentDistance(p, b.a, b.b);
                     if (t < 0.0 || t > 1.0)
                         continue;
-                    if (!b.sleeve && r <= b.radius)
+                    if (!b.sleeve && r <= b.radius) {
+                        // The bore's air on each side of the piston's disk (the disk's own plane of cells is the piston).
+                        if (b.piston && !inCavity && !air) {
+                            const int axis = std::abs(b.b.x() - b.a.x()) > std::abs(b.b.y() - b.a.y()) ? 0 : 1;
+                            const int index = axis == 0 ? i : j;
+                            if (index != static_cast<int>(std::floor((b.piston->pistonAt[axis] - origin[axis]) / dx)))
+                                ++boreCells[(p - b.piston->pistonAt).dot(b.b - b.a) < 0.0 ? b.piston->from : b.piston->to];
+                        }
                         air = true;
+                    }
                     if (b.sleeve && r > b.radius && r <= b.radius + b.wall)
                         wall = true;
                 }
@@ -395,6 +463,49 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
                     ++rigidCells;
                 }
             }
+    // The pistons: a disk of rigid cells across each bore at its middle, one cell thick, on the solver's
+    // mass-spring-damper boundary. Its cells' centres lie within the bore's radius of the axis.
+    json pistonReport = json::array();
+    for (const auto& b : bores) {
+        if (!b.piston)
+            continue;
+        const Vec3 u = (b.b - b.a).normalized();
+        fdtd::GridPiston q;
+        q.axis = std::abs(u.x()) > 0.5 ? 0 : 1;
+        q.mass = b.mass;
+        q.stiffness = b.stiffness;
+        q.damping = b.damping;
+        q.label = b.coupling;
+        const Vec3 at = b.piston->pistonAt;
+        const int plane = static_cast<int>(std::floor((at[q.axis] - origin[q.axis]) / dx));
+        const int reach = static_cast<int>(std::ceil(b.radius / dx)) + 1;
+        const int ck = static_cast<int>(std::floor((at.z() - origin.z()) / dx));
+        const int cAcross = static_cast<int>(std::floor((at[1 - q.axis] - origin[1 - q.axis]) / dx));
+        for (int a2 = -reach; a2 <= reach; ++a2)
+            for (int a1 = -reach; a1 <= reach; ++a1) {
+                std::array<int, 3> cell{0, 0, ck + a2};
+                cell[static_cast<size_t>(q.axis)] = plane;
+                cell[static_cast<size_t>(1 - q.axis)] = cAcross + a1;
+                if (cell[0] < 0 || cell[1] < 0 || cell[2] < 0 || cell[0] >= g.nx || cell[1] >= g.ny || cell[2] >= g.nz)
+                    continue;
+                const Vec3 c = centre(cell[0], cell[1], cell[2]), off = c - at;
+                if ((off - off.dot(u) * u).norm() > b.radius + 1e-12)
+                    continue;
+                auto& m = g.cellMaterial[g.interiorIndex(cell[0], cell[1], cell[2])];
+                if (m != 0)
+                    continue;
+                m = 1;
+                ++rigidCells;
+                q.cells.push_back(cell);
+            }
+        if (q.cells.empty())
+            return R::failure("the piston '" + b.coupling + "' covers no cell: its radius is below the cell size");
+        const double area = static_cast<double>(q.cells.size()) * dx * dx, design = kPi * b.radius * b.radius;
+        pistonReport.push_back({{"coupling", b.coupling}, {"axis", q.axis == 0 ? "x" : "y"}, {"cells", q.cells.size()}, {"area", area},
+                                {"design", design}, {"relative", area / design - 1.0}, {"centre", vec(at)}, {"mass", q.mass},
+                                {"stiffness", q.stiffness}, {"damping", q.damping}, {"naturalFrequencyHz", q.naturalFrequencyHz()}});
+        pr.pistons.push_back(std::move(q));
+    }
     // The staircase: each neck's cross-section and each cavity's volume as the grid holds them, and
     // the lumped parameters of that geometry (an equivalent neck radius, a cavity length for the volume).
     json staircase = json::array();
@@ -425,8 +536,13 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
             }
         return static_cast<double>(cells) * dx * dx;
     };
+    for (const json& q : pistonReport) {
+        const std::string id = q["coupling"].get<std::string>();
+        staircase.push_back({{"kind", "piston"}, {"id", id}, {"area", q["area"]}, {"design", q["design"]}, {"relative", q["relative"]}});
+        gridGeometry[id + ".radius"] = std::sqrt(q["area"].get<double>() / kPi);
+    }
     for (const auto& b : bores) {
-        if (b.sleeve)
+        if (b.sleeve || b.piston)
             continue;
         const double area = crossSection(0.5 * (b.a + b.b), (b.b - b.a).normalized(), b.radius), design = kPi * b.radius * b.radius;
         staircase.push_back({{"kind", "coupling neck"}, {"id", b.coupling}, {"area", area}, {"design", design}, {"relative", area / design - 1.0}});
@@ -438,9 +554,18 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
             staircase.push_back({{"kind", "mouth neck"}, {"id", c.node}, {"area", area}, {"design", design}, {"relative", area / design - 1.0}});
             gridGeometry[c.node + ".neckRadius"] = std::sqrt(area / kPi);
         }
-        const double v = kPi * c.radius * c.radius * (c.zTop - c.zBottom), held = static_cast<double>(cavityCells[c.node]) * dx * dx * dx;
-        staircase.push_back({{"kind", "cavity"}, {"id", c.node}, {"volume", held}, {"design", v}, {"relative", held / v - 1.0}});
-        gridGeometry[c.node + ".cavityLength"] = (c.zTop - c.zBottom) * held / v;
+        // A piston bore's air between the cavity's wall and the piston belongs to the cavity it opens into.
+        const double v = kPi * c.radius * c.radius * (c.zTop - c.zBottom);
+        const double bore = static_cast<double>(boreCells[c.node]) * dx * dx * dx;
+        const double held = static_cast<double>(cavityCells[c.node]) * dx * dx * dx + bore;
+        json e = {{"kind", "cavity"}, {"id", c.node}, {"volume", held}, {"design", v}, {"relative", held / v - 1.0}};
+        if (bore > 0.0)
+            e["pistonBore"] = bore;
+        staircase.push_back(e);
+        if (c.fromVolume)
+            gridGeometry[c.node + ".volume"] = held;
+        else
+            gridGeometry[c.node + ".cavityLength"] = (c.zTop - c.zBottom) * held / v;
     }
     // The drive: a point source above the driven mouth.
     std::string driveChannel = o.drive;
@@ -629,7 +754,12 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
     // The modes, when the run is long enough to resolve them: the cavity spectra's peaks against the lumped network's undamped modes.
     json modes = json::object();
     const double T = static_cast<double>(n) * g.dt;
-    if (T >= 0.2) {
+    if (o.waveform == "burst") {
+        // A tone burst drives the network at its carrier: the strongest peak near a mode is the driven response,
+        // not the mode (REQ-CHAT-20261130-008: a piston tuned away from the carrier would be matched to it).
+        modes = {{"note", "a tone burst drives the network at its carrier: its spectrum is the driven response, so the modes are not identified "
+                          "from it (a Ricker pulse excites them)"}};
+    } else if (T >= 0.2) {
         auto lm = computingModes(m);
         auto lmg = computingModes(gridModel.value());
         std::vector<double> lumpedHz, lumpedGridHz;
@@ -733,6 +863,26 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
         }
     }
     json frames = {{"times", out.snapshotTimes}, {"planes", planes}, {"stride", out.snapshotStride}};
+    // The pistons: their motion over the run (as the probes, every keep-th sample) and their ledger.
+    for (size_t q = 0; q < out.pistons.size() && q < pistonReport.size(); ++q) {
+        const auto& tr = out.pistons[q];
+        json times = json::array(), velocity = json::array(), displacement = json::array();
+        for (size_t k = 0; k < tr.displacement.size(); k += keep) {
+            times.push_back(static_cast<double>(k + 1) * g.dt);
+            velocity.push_back(tr.velocity[k]);
+            displacement.push_back(tr.displacement[k]);
+        }
+        const fdtd::PistonState& f = tr.final;
+        json& e = pistonReport[q];
+        e["times"] = times;
+        e["velocity"] = velocity;
+        e["displacement"] = displacement;
+        e["traceMeaning"] = "the velocity at (k + 1/2) dt and the displacement at (k + 1) dt for sample time (k + 1) dt, along +axis (m/s, m)";
+        e["ledger"] = {{"work", f.work}, {"kinetic", f.kinetic}, {"spring", f.spring}, {"dissipated", f.dissipated}, {"residual", f.residual()},
+                       {"fieldWork", f.fieldWork},
+                       {"meaning", "J: the pressure's work on the piston = its kinetic and spring energy + what its damper took (residual: what is "
+                                   "left); fieldWork: what the field gave through the piston's faces"}};
+    }
     computing::ComputationRecord rec;
     rec.computation = computing::ComputationClass::Simulated;
     rec.label = computing::DataLabel::Simulated;
@@ -744,6 +894,9 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
     rec.assumptions = {"linear acoustics in air at rest", "rigid walls, staircased at the cell size", "a rigid baffle at z = 0 (the network's face)",
                        "absorbing layers on the open faces of the grid"};
     rec.omittedEffects = {"viscous and thermal boundary-layer losses (the solver is inviscid)", "wall vibration", "nonlinear losses at the necks"};
+    if (!pr.pistons.empty())
+        rec.assumptions.push_back("pistons: rigid disks one cell thick on a mass-spring-damper boundary; a programmed stiffness is the material "
+                                  "state's, computed before the run (sequential: the field does not act back on the material)");
     return json{{"format", "resonant.physical-computing-full-wave"},
                 {"version", 1},
                 {"label", "simulated"},
@@ -759,6 +912,7 @@ Result<json> runHelmholtzFullWave(const computing::PhysicalComputingDesign& sour
                 {"drive", {{"channel", driveChannel}, {"mouth", drive->node}, {"source", vec(sourceAt)}, {"waveform", o.waveform},
                            {"frequencyHz", o.frequencyHz}, {"cycles", o.cycles}, {"strength", o.strength}, {"blocked", blocked}}},
                 {"lumped", {{"viscous", o.viscousLumped}, {"record", computing::toJson(lumped.value().record)}, {"gridGeometry", gridGeometry}}},
+                {"pistons", pistonReport},
                 {"probes", probes},
                 {"comparison", comparison},
                 {"modes", modes},

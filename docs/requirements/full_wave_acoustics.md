@@ -158,3 +158,54 @@ exact series of a monopole outside a layered fluid sphere (RES-LWE-013).
 *Verification:* `FdtdRecording.StrideSnapshotsAndFieldStatisticsFollowTheField`,
 `FdtdSettings.TheNewRecordingSettingsAreStoredAndAFixedCellSizeSetsTheGrid`,
 `FdtdPropagation3D.AMonopoleBehindALayeredSphereMatchesTheExactSeries`.
+
+### RES-FULLWAVE-020 — A rigid piston on a suspension
+
+The solver carries rigid pistons on a mass-spring-damper suspension, on the CPU
+and the CUDA backends (REQ-CHAT-20261130-008, ADR-000332). A piston is a set of
+rigid cells one cell thick across an axis of the grid, each with fluid on both
+sides along it, moving as one body. The faces on both sides of its cells carry
+its velocity, and the pressure difference across it drives it:
+
+    m dV/dt = A Σ (p_lower − p_upper) − k X − d V,      dX/dt = V
+
+with A the area of a cell's face (per metre along the invariant direction in
+2D, as m, k and d are). The velocity is stepped with the field's velocities, the
+damper by the mean of the old and the new velocity, the displacement with the
+pressure: the field's own leapfrog. A piston that the time step cannot follow,
+cells that are not rigid, not in one plane or without fluid on both sides, and
+a piston inside an audited energy box are refused with the reason.
+
+Each piston reports its velocity, displacement and force over the run and its
+ledger: the pressure's work on it, its kinetic and spring energy, what its
+damper took, and the work the field did through its faces. The piston was
+validated before anything used it:
+
+- **Closed forms.** The plane-wave transmission through a piston filling a duct
+  against T = 1 / (1 + Z_m / (2 H ρ c)), Z_m = d + j(ωm − k/ω), from 250 Hz to
+  1 kHz through the suspension's resonance (the slab's one-cell thickness is
+  removed as the phase e^{jω dx/c} it adds). The natural frequency of a piston
+  between two closed cavities against the lumped model with the two air springs.
+- **Energy balance.** The piston's ledger (work = kinetic + spring + dissipated)
+  and the field's (its energy changes by the work through the piston's faces and
+  what a source still adds) close to rounding, with and without damping.
+- **CPU against CUDA.** The CUDA kernels repeat the CPU's operations in its
+  order: the probes and the piston's traces agree to 1e-12 of their range.
+- **Grid resolution.** The transmission's error against the closed form at
+  4, 2 and 1 mm cells falls as the cells shrink (first order: the force reads the
+  pressure half a cell from the faces). The change between the two finer grids
+  is stated as the finer grid's uncertainty.
+
+The full-wave model of a Helmholtz network lays out a piston coupling as a bore
+of its radius between the two cavities, the piston a disk of rigid cells at the
+bore's middle, and a cavity given only by its volume as a closed cylinder
+holding that volume (RES-PHC-048..050). A programmed piston takes the stiffness
+of its material state, resolved before the run.
+*Verification:* `FdtdPiston.APistonFillingADuctTransmitsAsTheClosedForm`,
+`FdtdPiston.APistonBetweenTwoClosedCavitiesRingsAtTheLumpedFrequency`,
+`FdtdPiston.ThePistonsLedgerAndTheFieldsCloseToRounding`,
+`FdtdPiston.TheCudaBackendGivesTheCpuReferencesNumbers`,
+`FdtdPiston.TheChangeWithTheGridResolutionIsTheStatedUncertainty`,
+`FdtdPiston.BadPistonsAreRefusedWithTheReason`,
+`ComputingFullWave.ACavityGivenByItsVolumeAndAPistonAreLaidOut`,
+`ComputingFullWave.AProgrammedPistonPathRunsFullWaveInBothMaterialStates`.

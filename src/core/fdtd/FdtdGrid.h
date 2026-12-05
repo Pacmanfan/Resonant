@@ -142,6 +142,47 @@ struct GridResonator {
     double naturalFrequencyHz() const;
 };
 
+// A rigid piston on a suspension (REQ-CHAT-20261130-008): a set of rigid cells one cell thick
+// across `axis`, each with fluid on both sides along it, that moves as one body along the axis.
+// The faces on both sides of its cells carry its velocity V (the fluid sees a moving wall, so the
+// volume one side loses the other gains), and the pressure difference across it drives it:
+//
+//     m dV/dt = A sum over its cells of (p_lower - p_upper) - k X - d V ,      dX/dt = V ,
+//
+// A the area of a cell's face (dx^2; dx per metre in 2D, where m, k and d are per metre along the
+// invariant direction too). V is stepped with the velocities (half steps), the damper by the mean of
+// the old and the new V, X with the pressure: the field's own leapfrog, so that
+//   - the piston's ledger closes to rounding: the work of the pressure on it equals its kinetic and
+//     spring energy (m V^2 / 2 and k X(t) X(t + dt) / 2, the leapfrog's) plus what the damper took;
+//   - the field's energy() changes by exactly the work it does on the piston through those faces
+//     (with the step's mean pressures), as through an audited box's face.
+// The cells must be rigid (their other faces stay still) and inside the region, not next to its
+// boundary.
+struct GridPiston {
+    int axis = 0;                            // 0 x, 1 y, 2 z (not in 2D)
+    std::vector<std::array<int, 3>> cells;   // interior cells (i, j, k), all at one index along the axis
+    double mass = 0.0;                       // kg (3D), kg/m (2D)
+    double stiffness = 0.0;                  // N/m (3D), N/m^2 (2D)
+    double damping = 0.0;                    // N s/m (3D), N s/m^2 (2D)
+    std::string label;
+
+    double naturalFrequencyHz() const;       // sqrt(k / m) / 2 pi, of the suspension alone
+};
+
+// A piston's state and ledger since the start: joules (3D) or joules per metre (2D).
+struct PistonState {
+    double velocity = 0.0;      // m/s, at time() - dt/2 (along +axis)
+    double displacement = 0.0;  // m, at time()
+    double force = 0.0;         // N (N/m in 2D): the pressure's force at the last step, A sum (p_lower - p_upper)
+    double kinetic = 0.0;       // m V^2 / 2
+    double spring = 0.0;        // k X(t - dt) X(t) / 2
+    double work = 0.0;          // done on the piston by the pressure (the piston's side of the ledger)
+    double fieldWork = 0.0;     // done by the field through the piston's faces, with the step's mean pressures
+    double dissipated = 0.0;    // by the damper
+    // What the piston's ledger leaves unexplained; zero to rounding.
+    double residual() const { return work - kinetic - spring - dissipated; }
+};
+
 // A box of interior cells whose energy is audited step by step (RES-META-025):
 // [i0, i1) x [j0, j1) x [k0, k1). The audit is the discrete form of
 //
@@ -190,6 +231,13 @@ public:
     // since the start: joules (3D) or joules per metre (2D).
     double resonatorEnergy(size_t n) const;
     double resonatorDissipated(size_t n) const { return resonators_[n].dissipated; }
+
+    // Adds a rigid piston. Fails for no cells, cells not in one plane across the axis, a cell that is not
+    // rigid, a side that is not fluid, cells at the region's edge, a non-positive mass, negative stiffness or
+    // damping, or a piston the time step cannot follow (stated with the limit).
+    Status addPiston(const GridPiston& piston);
+    size_t pistonCount() const { return pistons_.size(); }
+    PistonState pistonState(size_t n) const;
 
     // Starts auditing a box; returns its index. Fails for a box outside the region or empty.
     Result<size_t> addEnergyBox(const EnergyBox& box);
@@ -270,6 +318,18 @@ private:
         double flow = 0.0, volume = 0.0, dissipated = 0.0;
     };
     std::vector<ActiveResonator> resonators_;
+    struct ActivePiston {
+        std::vector<size_t> lowerCell, upperCell;   // padded cells on each side
+        std::vector<size_t> lowerFace, upperFace;   // indices into the axis's velocity array
+        int axis = 0;
+        double area = 0.0, mass = 0.0, stiffness = 0.0, damping = 0.0;
+        double velocity = 0.0, displacement = 0.0, previousDisplacement = 0.0, force = 0.0;
+        double work = 0.0, fieldWork = 0.0, dissipated = 0.0;
+    };
+    std::vector<ActivePiston> pistons_;
+    std::vector<double>& faceVelocities(int axis) { return axis == 0 ? vx_ : (axis == 1 ? vy_ : vz_); }
+    void advancePistons();   // V from t - dt/2 to t + dt/2 using p(t); the faces take it; half the field's work
+    void finishPistons();    // the other half of the field's work with p(t + dt); X to t + dt
     struct AuditedBox {
         EnergyBox box;
         EnergyAudit audit;

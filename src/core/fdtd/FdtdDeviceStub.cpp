@@ -22,5 +22,6 @@ bool fdtdCudaPressureField(FdtdCudaState*, std::vector<float>&, std::string& err
 bool fdtdCudaEnergy(FdtdCudaState*, double&, std::string& error) { error = kNoCuda; return false; }
 bool fdtdCudaMaxAbsPressure(FdtdCudaState*, double&, std::string& error) { error = kNoCuda; return false; }
 std::string fdtdCudaDeviceName(const FdtdCudaState*) { return {}; }
+bool fdtdCudaPistonState(FdtdCudaState*, int, std::array<double, 7>&, std::string& error) { error = kNoCuda; return false; }
 }  // namespace resonant::fdtd
 #endif

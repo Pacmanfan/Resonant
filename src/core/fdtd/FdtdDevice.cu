@@ -161,6 +161,53 @@ __global__ void sourcesKernel(Arrays a, const size_t* cells, const double* incre
     }
 }
 
+// A rigid piston on the device: its sides, its faces and its state (FdtdDevicePiston::state's order).
+struct PistonDevice {
+    int axis, count;
+    const size_t *lowerCell, *upperCell, *lowerFace, *upperFace;
+    double area, mass, stiffness, damping;
+    double* state;
+};
+
+// One thread per piston, in FdtdSolver::advancePistons' order, operation for operation.
+__global__ void pistonAdvanceKernel(Arrays a, PistonDevice q, double dt)
+{
+    if (blockIdx.x != 0 || threadIdx.x != 0)
+        return;
+    double* st = q.state;
+    double sum = 0.0;
+    for (int n = 0; n < q.count; ++n)
+        sum += a.p[q.lowerCell[n]] - a.p[q.upperCell[n]];
+    const double force = q.area * sum;
+    const double h = 0.5 * dt * q.damping / q.mass;
+    const double next = ((1.0 - h) * st[0] + dt / q.mass * (force - q.stiffness * st[1])) / (1.0 + h);
+    const double mean = 0.5 * (next + st[0]);
+    st[4] += force * mean * dt;
+    st[6] += q.damping * mean * mean * dt;
+    st[0] = next;
+    st[3] = force;
+    double* v = q.axis == 0 ? a.vx : (q.axis == 1 ? a.vy : a.vz);
+    for (int n = 0; n < q.count; ++n) {
+        v[q.lowerFace[n]] = next;
+        v[q.upperFace[n]] = next;
+    }
+    st[5] += 0.5 * dt * q.area * next * sum;
+}
+
+// FdtdSolver::finishPistons.
+__global__ void pistonFinishKernel(Arrays a, PistonDevice q, double dt)
+{
+    if (blockIdx.x != 0 || threadIdx.x != 0)
+        return;
+    double* st = q.state;
+    double sum = 0.0;
+    for (int n = 0; n < q.count; ++n)
+        sum += a.p[q.lowerCell[n]] - a.p[q.upperCell[n]];
+    st[5] += 0.5 * dt * q.area * st[0] * sum;
+    st[2] = st[1];
+    st[1] += dt * st[0];
+}
+
 __global__ void gatherKernel(Arrays a, const size_t* cells, int count, double* out)
 {
     const int q = blockIdx.x * blockDim.x + threadIdx.x;
@@ -261,6 +308,7 @@ struct FdtdCudaState {
     size_t* probeCells = nullptr;
     double* probeValues = nullptr;
     int probeCapacity = 0;
+    std::vector<PistonDevice> pistons;
     std::string deviceName;
 };
 
@@ -344,6 +392,26 @@ FdtdCudaState* fdtdCudaCreate(const FdtdDeviceLayout& l, int device, std::string
     if (good && s->sourceCount > 0)
         good = upload(s, s->sourceCells, l.sourceCell.data(), l.sourceCell.size(), error)
                && allocate(s, s->sourceIncrements, l.sourceCell.size(), error);
+    for (const FdtdDevicePiston& hp : l.pistons) {
+        if (!good)
+            break;
+        PistonDevice q{};
+        q.axis = hp.axis;
+        q.count = static_cast<int>(hp.lowerCell.size());
+        q.area = hp.area;
+        q.mass = hp.mass;
+        q.stiffness = hp.stiffness;
+        q.damping = hp.damping;
+        size_t *lowerCell = nullptr, *upperCell = nullptr, *lowerFace = nullptr, *upperFace = nullptr;
+        good = upload(s, lowerCell, hp.lowerCell.data(), hp.lowerCell.size(), error) && upload(s, upperCell, hp.upperCell.data(), hp.upperCell.size(), error)
+               && upload(s, lowerFace, hp.lowerFace.data(), hp.lowerFace.size(), error) && upload(s, upperFace, hp.upperFace.data(), hp.upperFace.size(), error)
+               && upload(s, q.state, hp.state.data(), hp.state.size(), error);
+        q.lowerCell = lowerCell;
+        q.upperCell = upperCell;
+        q.lowerFace = lowerFace;
+        q.upperFace = upperFace;
+        s->pistons.push_back(q);
+    }
     if (good)
         good = allocate(s, s->partial, std::max(static_cast<size_t>(l.ny) * static_cast<size_t>(l.nz),
                                                 static_cast<size_t>(l.interior[1]) * static_cast<size_t>(l.interior[2])),
@@ -371,7 +439,11 @@ bool fdtdCudaStep(FdtdCudaState* s, const double* increments, std::string& error
     velocityYKernel<<<blocks(static_cast<size_t>(d.nx) * static_cast<size_t>(d.ny + 1) * static_cast<size_t>(d.nz)), 256>>>(d, s->arrays);
     if (!d.is2D)
         velocityZKernel<<<blocks(static_cast<size_t>(d.nx) * static_cast<size_t>(d.ny) * static_cast<size_t>(d.nz + 1)), 256>>>(d, s->arrays);
+    for (const PistonDevice& q : s->pistons)
+        pistonAdvanceKernel<<<1, 1>>>(s->arrays, q, d.dt);
     pressureKernel<<<blocks(d.cells), 256>>>(d, s->arrays);
+    for (const PistonDevice& q : s->pistons)
+        pistonFinishKernel<<<1, 1>>>(s->arrays, q, d.dt);
     if (s->sourceCount > 0) {
         if (!ok(cudaMemcpy(s->sourceIncrements, increments, static_cast<size_t>(s->sourceCount) * sizeof(double), cudaMemcpyHostToDevice),
                 "cudaMemcpy", error))
@@ -379,6 +451,15 @@ bool fdtdCudaStep(FdtdCudaState* s, const double* increments, std::string& error
         sourcesKernel<<<1, 1>>>(s->arrays, s->sourceCells, s->sourceIncrements, s->sourceCount);
     }
     return launched(error);
+}
+
+bool fdtdCudaPistonState(FdtdCudaState* s, int piston, std::array<double, 7>& out, std::string& error)
+{
+    if (piston < 0 || piston >= static_cast<int>(s->pistons.size())) {
+        error = "no such piston";
+        return false;
+    }
+    return ok(cudaMemcpy(out.data(), s->pistons[static_cast<size_t>(piston)].state, out.size() * sizeof(double), cudaMemcpyDeviceToHost), "cudaMemcpy", error);
 }
 
 bool fdtdCudaGather(FdtdCudaState* s, const size_t* cells, int count, double* out, std::string& error)

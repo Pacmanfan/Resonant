@@ -1,17 +1,23 @@
 // The full-wave model of a Helmholtz network (REQ-CHAT-20261128-152, RES-PHC-048..050): RAPN-1's
 // geometry laid out and written into the FDTD grid, its configurations as plugs and sleeves, a
-// short coarse run against the lumped network, the frames, and the grid study.
+// short coarse run against the lumped network, the frames, and the grid study. A programmed
+// piston path (REQ-CHAT-20261130-008): Demonstration T's resonator, piston and cavity, the piston
+// on the solver's mass-spring-damper boundary in both of its material states.
 #include "LaboratoryFixture.h"
 
 #include "compute/Compute.h"
 #include "computing/ComputingDesign.h"
 #include "coupling/ComputingFullWave.h"
 #include "coupling/ComputingRequests.h"
+#include "coupling/ComputingViews.h"
+#include "fpcm/FieldProgrammableMaterial.h"
+#include "project/Project.h"
 #include "project/ProjectSerializer.h"
 
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <cstdio>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -44,7 +50,122 @@ const json* row(const json& rows, const std::string& key, const std::string& val
     return nullptr;
 }
 
+struct Programmed {
+    computing::PhysicalComputingDesign design;
+    fpcm::Workspace materials;
+};
+
+// Demonstration T's piston path: resonator A, piston p (on PZT-5A strips), cavity B given by its volume.
+const Programmed& pistonPath()
+{
+    static const Programmed loaded = [] {
+        auto file = loadProjectFile(std::filesystem::path(RESONANT_SOURCE_DIR) / "examples/computing/programmable-cavities.resonant");
+        EXPECT_TRUE(file) << file.message();
+        auto d = computing::designFromJson(file.value().project->extensions.at("physical-computing")["designs"].at(0));
+        EXPECT_TRUE(d) << d.message();
+        auto w = fpcm::workspaceOf(*file.value().project);
+        EXPECT_TRUE(w) << w.message();
+        return Programmed{d.take(), w.take()};
+    }();
+    return loaded;
+}
+
+json pistonRun(const std::string& configuration)
+{
+    const Programmed& p = pistonPath();
+    auto r = coupling::runComputingRequest(p.design,
+                                           {{"kind", "full-wave"}, {"configuration", configuration}, {"cellSize", 2e-3}, {"duration", 0.06},
+                                            {"waveform", "ricker"}, {"frequency", 300.0}, {"frames", 6}},
+                                           nullptr, &p.materials);
+    EXPECT_TRUE(r) << r.message();
+    return r ? r.value()["result"] : json();
+}
+
 }  // namespace
+
+TEST(ComputingFullWave, ACavityGivenByItsVolumeAndAPistonAreLaidOut)
+{
+    const auto& d = pistonPath().design;
+    auto lay = coupling::layoutHelmholtzNetwork(d, "cavities");
+    ASSERT_TRUE(lay) << lay.message();
+    const auto& L = lay.value();
+    ASSERT_EQ(L.cavities.size(), 2u);
+    ASSERT_EQ(L.tubes.size(), 1u);
+    const auto* a = L.cavity("A");
+    const auto* b = L.cavity("B");
+    ASSERT_TRUE(a && b);
+    // B is a closed cylinder as deep as A's cavity, holding its declared volume.
+    EXPECT_TRUE(b->fromVolume);
+    EXPECT_FALSE(b->open);
+    EXPECT_NEAR(b->zTop, a->zTop, 1e-12);
+    EXPECT_NEAR(b->zBottom, a->zBottom, 1e-12);
+    EXPECT_NEAR(3.141592653589793 * b->radius * b->radius * (b->zTop - b->zBottom), 1e-4, 1e-12);
+    // The piston sits in a bore of its radius, 6 mm between the side walls (no length given), at the bore's middle.
+    const auto& t = L.tubes[0];
+    EXPECT_TRUE(t.piston);
+    EXPECT_NEAR(t.radius, 0.01, 1e-12);
+    EXPECT_NEAR(t.gap, coupling::kPistonBore, 1e-12);
+    EXPECT_NEAR((b->x - a->x) * (b->x - a->x) + (b->y - a->y) * (b->y - a->y), std::pow(a->radius + t.gap + b->radius, 2), 1e-12);
+    EXPECT_NEAR((t.pistonAt - t.start).norm(), a->radius + 0.5 * t.gap, 1e-12);
+    // Cells too coarse for a cell of air on each side of the piston are refused with the reason.
+    auto coarse = coupling::runComputingRequest(d, {{"kind", "full-wave"}, {"configuration", "open"}, {"cellSize", 4e-3}, {"duration", 0.001}},
+                                                nullptr, &pistonPath().materials);
+    ASSERT_FALSE(coarse);
+    EXPECT_NE(coarse.message().find("three cells"), std::string::npos) << coarse.message();
+}
+
+TEST(ComputingFullWave, AProgrammedPistonPathRunsFullWaveInBothMaterialStates)
+{
+    std::map<std::string, json> runs;
+    for (const std::string state : {"open", "short"})
+        runs[state] = pistonRun(state);
+    for (const auto& [state, run] : runs) {
+        ASSERT_TRUE(run.contains("pistons")) << state;
+        ASSERT_EQ(run["pistons"].size(), 1u);
+        const json& q = run["pistons"][0];
+        // The disk of cells against the piston's area: a circle of five cells' radius, staircased.
+        EXPECT_LT(std::abs(q["relative"].get<double>()), 0.1) << q.dump();
+        EXPECT_NEAR(q["mass"].get<double>(), 0.1, 1e-12);
+        // The piston's own ledger closes: the pressure's work is its kinetic and spring energy and its damper's loss.
+        const json& ledger = q["ledger"];
+        const double scale = std::abs(ledger["work"].get<double>()) + ledger["dissipated"].get<double>() + ledger["kinetic"].get<double>();
+        ASSERT_GT(scale, 0.0);
+        EXPECT_LT(std::abs(ledger["residual"].get<double>()), 1e-9 * scale) << ledger.dump();
+        EXPECT_GT(ledger["dissipated"].get<double>(), 0.0);
+        // Cavity B's pressure against the lumped network over the first 10 ms: the same physics, two models.
+        const json* b = row(run["comparison"], "node", "B");
+        ASSERT_TRUE(b) << run["comparison"].dump();
+        std::printf("[full-wave piston] %s: k %.0f N/m (f0 %.1f Hz), disk %zu cells (area %+.1f %%), B early: correlation %.3f, relative RMS %.3f, peak "
+                    "ratio %.3f; grid geometry: correlation %.3f, relative RMS %.3f; ledger residual %.1e of %.3e J\n",
+                    state.c_str(), q["stiffness"].get<double>(), q["naturalFrequencyHz"].get<double>(), q["cells"].get<size_t>(),
+                    100.0 * q["relative"].get<double>(), (*b)["nominalEarly"]["correlation"].get<double>(),
+                    (*b)["nominalEarly"]["relativeRms"].get<double>(), (*b)["nominalEarly"]["peakRatio"].get<double>(),
+                    (*b)["gridGeometryEarly"]["correlation"].get<double>(), (*b)["gridGeometryEarly"]["relativeRms"].get<double>(),
+                    ledger["residual"].get<double>(), scale);
+        // With the grid's own disk and volumes the two models are one network (a few per cent is the lumped end
+        // corrections against the field's); against the design's, the staircase adds its part.
+        EXPECT_GT((*b)["gridGeometryEarly"]["correlation"].get<double>(), 0.99) << b->dump();
+        EXPECT_LT((*b)["gridGeometryEarly"]["relativeRms"].get<double>(), 0.05) << b->dump();
+        EXPECT_LT((*b)["nominalEarly"]["relativeRms"].get<double>(), 0.15) << b->dump();
+        EXPECT_NE(run["record"]["assumptions"].dump().find("pistons"), std::string::npos);
+        // The Studio shows the piston's motion beside the cavities' pressures.
+        bool pistonView = false;
+        for (const auto& v : coupling::computingViews(run))
+            if (v.id == "piston-p") {
+                pistonView = true;
+                ASSERT_EQ(v.curves.size(), 1u);
+                EXPECT_EQ(v.curves[0].x.size(), q["times"].size());
+                EXPECT_NE(v.note.find("N/m"), std::string::npos) << v.note;
+            }
+        EXPECT_TRUE(pistonView);
+    }
+    // The material state is the piston's stiffness: shorting the strips softens it and lowers its frequency.
+    const double open = runs["open"]["pistons"][0]["stiffness"].get<double>(), shorted = runs["short"]["pistons"][0]["stiffness"].get<double>();
+    EXPECT_LT(shorted, open);
+    EXPECT_LT(runs["short"]["pistons"][0]["naturalFrequencyHz"].get<double>(), runs["open"]["pistons"][0]["naturalFrequencyHz"].get<double>());
+    // And the field differs: B's pressure is not the same in the two states.
+    EXPECT_NE(row(runs["open"]["probes"], "node", "B")->at("fdtd"), row(runs["short"]["probes"], "node", "B")->at("fdtd"));
+}
 
 TEST(ComputingFullWave, TheNetworkIsLaidOutWithItsNecksAsTheGapsBetweenCavities)
 {

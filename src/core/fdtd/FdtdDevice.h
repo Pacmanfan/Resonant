@@ -8,12 +8,22 @@
 // The kernels repeat FdtdSolver::updateVelocity / updatePressure operation
 // for operation in double precision without fused multiply-add, so the
 // fields are the CPU reference's numbers.
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <string>
 #include <vector>
 
 namespace resonant::fdtd {
+
+// A rigid piston (FdtdGrid.h, GridPiston): its cells' sides and faces as padded indices, and its state
+// in the order velocity, displacement, previous displacement, force, work, field work, dissipated.
+struct FdtdDevicePiston {
+    int axis = 0;
+    std::vector<size_t> lowerCell, upperCell, lowerFace, upperFace;
+    double area = 0.0, mass = 0.0, stiffness = 0.0, damping = 0.0;
+    std::array<double, 7> state{};
+};
 
 struct FdtdDeviceLayout {
     int nx = 1, ny = 1, nz = 1;        // cells including absorbing layers
@@ -35,13 +45,15 @@ struct FdtdDeviceLayout {
     int boundary[6] = {0, 0, 0, 0, 0, 0};  // 0 rigid, 1 pressure release, 2 impedance, 3 absorbing
     double impedance[6] = {0, 0, 0, 0, 0, 0};
     std::vector<size_t> sourceCell;
+    std::vector<FdtdDevicePiston> pistons;
 };
 
 struct FdtdCudaState;
 
 FdtdCudaState* fdtdCudaCreate(const FdtdDeviceLayout& layout, int device, std::string& error);
 void fdtdCudaDestroy(FdtdCudaState* state);
-// Velocity, pressure, then the sources (increments: scale * integral, in order).
+// Velocity, the pistons, pressure, the pistons' second half, then the sources (increments: scale *
+// integral, in order) - FdtdSolver::step's order.
 bool fdtdCudaStep(FdtdCudaState* state, const double* sourceIncrements, std::string& error);
 // Pressure at padded cells, for probes.
 bool fdtdCudaGather(FdtdCudaState* state, const size_t* cells, int count, double* out, std::string& error);
@@ -52,5 +64,7 @@ bool fdtdCudaPressureField(FdtdCudaState* state, std::vector<float>& out, std::s
 bool fdtdCudaEnergy(FdtdCudaState* state, double& energy, std::string& error);
 bool fdtdCudaMaxAbsPressure(FdtdCudaState* state, double& value, std::string& error);
 std::string fdtdCudaDeviceName(const FdtdCudaState* state);
+// A piston's state (FdtdDevicePiston::state's order).
+bool fdtdCudaPistonState(FdtdCudaState* state, int piston, std::array<double, 7>& out, std::string& error);
 
 }  // namespace resonant::fdtd

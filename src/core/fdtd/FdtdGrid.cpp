@@ -344,6 +344,142 @@ void FdtdSolver::applyResonators()
     }
 }
 
+double GridPiston::naturalFrequencyHz() const
+{
+    return mass > 0.0 && stiffness > 0.0 ? std::sqrt(stiffness / mass) / 6.283185307179586476925 : 0.0;
+}
+
+Status FdtdSolver::addPiston(const GridPiston& q)
+{
+    const std::string name = q.label.empty() ? std::string("a piston") : "piston '" + q.label + "'";
+    if (q.axis < 0 || q.axis > 2 || (spec_.is2D() && q.axis == 2))
+        return Status::failure(name + ": the axis must be x, y" + std::string(spec_.is2D() ? "" : " or z") + " of the grid");
+    if (q.cells.empty())
+        return Status::failure(name + " has no cells");
+    if (!(q.mass > 0.0) || !(q.stiffness >= 0.0) || !(q.damping >= 0.0) || !std::isfinite(q.mass) || !std::isfinite(q.stiffness) ||
+        !std::isfinite(q.damping))
+        return Status::failure(name + " needs a positive mass and a non-negative stiffness and damping");
+    const std::array<int, 3> n{spec_.nx, spec_.ny, spec_.nz};
+    const int plane = q.cells.front()[static_cast<size_t>(q.axis)];
+    if (plane < 1 || plane > n[static_cast<size_t>(q.axis)] - 2)
+        return Status::failure(name + " must lie inside the region with a cell of fluid on each side along its axis, not at the region's edge");
+    ActivePiston a;
+    a.axis = q.axis;
+    a.mass = q.mass;
+    a.stiffness = q.stiffness;
+    a.damping = q.damping;
+    a.area = spec_.is2D() ? spec_.dx : spec_.dx * spec_.dx;
+    std::vector<size_t> seen;
+    double sideStiffness = 0.0;  // N/m per unit of K-weighted volume: sum over cells and sides of K A^2 / V_cell
+    const double cellVolume = spec_.is2D() ? spec_.dx * spec_.dx : spec_.dx * spec_.dx * spec_.dx;
+    const size_t sx = static_cast<size_t>(nx_ + 1), sy = static_cast<size_t>(nx_), strideZ = static_cast<size_t>(nx_) * static_cast<size_t>(ny_);
+    for (const auto& c : q.cells) {
+        if (c[static_cast<size_t>(q.axis)] != plane)
+            return Status::failure(name + ": its cells must lie in one plane across its axis (one cell thick)");
+        for (size_t d = 0; d < 3; ++d)
+            if (c[d] < 0 || c[d] >= n[d])
+                return Status::failure(name + " has a cell outside the region");
+        const int ii = c[0] + padLo_[0], jj = c[1] + padLo_[1], kk = c[2] + padLo_[2];
+        const size_t cell = index(ii, jj, kk);
+        if (std::find(seen.begin(), seen.end(), cell) != seen.end())
+            return Status::failure(name + " lists a cell twice");
+        seen.push_back(cell);
+        if (!spec_.materials[material_[cell]].rigid)
+            return Status::failure(name + ": its cells must be rigid (the piston's body); cell (" + std::to_string(c[0]) + ", " + std::to_string(c[1]) + ", " +
+                                   std::to_string(c[2]) + ") is not");
+        size_t lower = 0, upper = 0, lowerFace = 0, upperFace = 0;
+        if (q.axis == 0) {
+            lower = cell - 1;
+            upper = cell + 1;
+            lowerFace = static_cast<size_t>(ii) + sx * (static_cast<size_t>(jj) + static_cast<size_t>(ny_) * static_cast<size_t>(kk));
+            upperFace = lowerFace + 1;
+        } else if (q.axis == 1) {
+            lower = cell - sy;
+            upper = cell + sy;
+            lowerFace = static_cast<size_t>(ii) + sy * (static_cast<size_t>(jj) + static_cast<size_t>(ny_ + 1) * static_cast<size_t>(kk));
+            upperFace = lowerFace + sy;
+        } else {
+            lower = cell - strideZ;
+            upper = cell + strideZ;
+            lowerFace = cell;
+            upperFace = cell + strideZ;
+        }
+        const CellMaterial& lo = spec_.materials[material_[lower]];
+        const CellMaterial& hi = spec_.materials[material_[upper]];
+        if (!lo.isFluid() || !hi.isFluid())
+            return Status::failure(name + ": each of its cells needs fluid on both sides along its axis");
+        sideStiffness += (lo.bulkModulus() + hi.bulkModulus()) * a.area * a.area / cellVolume;
+        a.lowerCell.push_back(lower);
+        a.upperCell.push_back(upper);
+        a.lowerFace.push_back(lowerFace);
+        a.upperFace.push_back(upperFace);
+    }
+    for (const AuditedBox& b : boxes_)
+        for (size_t m = 0; m < a.lowerCell.size(); ++m)
+            if (inBox(b.box, a.lowerCell[m]) || inBox(b.box, a.upperCell[m]) || inBox(b.box, seen[m]))
+                return Status::failure(name + " lies in the audited box '" + b.box.label + "': a box's audit does not follow a piston's faces");
+    // The piston moves against its suspension and the cells it compresses on both sides; the leapfrog
+    // pair is stable while that frequency times the step stays below 2. A margin is kept, as for a resonator.
+    const double limit = 1.6 / std::sqrt((q.stiffness + sideStiffness) / q.mass);
+    if (spec_.dt > limit)
+        return Status::failure(name + ": the time step " + std::to_string(spec_.dt) + " s is too long for it (limit " + std::to_string(limit) +
+                               " s): its mass is too small for the cells it moves; use a larger mass or a coarser cell");
+    pistons_.push_back(std::move(a));
+    return Status::success();
+}
+
+PistonState FdtdSolver::pistonState(size_t n) const
+{
+    const ActivePiston& a = pistons_[n];
+    PistonState s;
+    s.velocity = a.velocity;
+    s.displacement = a.displacement;
+    s.force = a.force;
+    s.kinetic = 0.5 * a.mass * a.velocity * a.velocity;
+    s.spring = 0.5 * a.stiffness * a.previousDisplacement * a.displacement;
+    s.work = a.work;
+    s.fieldWork = a.fieldWork;
+    s.dissipated = a.dissipated;
+    return s;
+}
+
+void FdtdSolver::advancePistons()
+{
+    // In this order, operation for operation, on the CUDA backend too (pistonAdvanceKernel).
+    for (ActivePiston& a : pistons_) {
+        double sum = 0.0;
+        for (size_t n = 0; n < a.lowerCell.size(); ++n)
+            sum += p_[a.lowerCell[n]] - p_[a.upperCell[n]];
+        const double force = a.area * sum;
+        // The damper by the mean of the old and the new velocity (unconditionally stable in d).
+        const double h = 0.5 * spec_.dt * a.damping / a.mass;
+        const double next = ((1.0 - h) * a.velocity + spec_.dt / a.mass * (force - a.stiffness * a.displacement)) / (1.0 + h);
+        const double mean = 0.5 * (next + a.velocity);
+        a.work += force * mean * spec_.dt;
+        a.dissipated += a.damping * mean * mean * spec_.dt;
+        a.velocity = next;
+        a.force = force;
+        std::vector<double>& v = faceVelocities(a.axis);
+        for (size_t n = 0; n < a.lowerFace.size(); ++n) {
+            v[a.lowerFace[n]] = next;
+            v[a.upperFace[n]] = next;
+        }
+        a.fieldWork += 0.5 * spec_.dt * a.area * next * sum;
+    }
+}
+
+void FdtdSolver::finishPistons()
+{
+    for (ActivePiston& a : pistons_) {
+        double sum = 0.0;
+        for (size_t n = 0; n < a.lowerCell.size(); ++n)
+            sum += p_[a.lowerCell[n]] - p_[a.upperCell[n]];
+        a.fieldWork += 0.5 * spec_.dt * a.area * a.velocity * sum;
+        a.previousDisplacement = a.displacement;
+        a.displacement += spec_.dt * a.velocity;
+    }
+}
+
 void FdtdSolver::updateVelocity()
 {
     const size_t count = spec_.materials.size();
@@ -509,11 +645,13 @@ void FdtdSolver::step()
 {
     updateVelocity();  // v from t - dt/2 to t + dt/2, using p(t)
     advanceResonatorFlow();  // lumped resonators: U from t - dt/2 to t + dt/2, using p(t)
+    advancePistons();  // pistons: V from t - dt/2 to t + dt/2, using p(t); their faces take it
     if (!boxes_.empty()) {
         previousPressure_ = p_;
         injections_.clear();
     }
     updatePressure();  // p from t to t + dt, using v(t + dt/2)
+    finishPistons();   // the field's work through the pistons' faces; X to t + dt
     applySources();
     applyResonators();
     if (!boxes_.empty())
@@ -549,6 +687,10 @@ Result<size_t> FdtdSolver::addEnergyBox(const EnergyBox& box)
                 if (kappa_[material_[c]] != 0.0 && loss_[material_[c]] < 1.0)
                     a.lossyCells.push_back(c);
             }
+    for (const ActivePiston& q : pistons_)
+        for (size_t m = 0; m < q.lowerCell.size(); ++m)
+            if (inBox(box, q.lowerCell[m]) || inBox(box, q.upperCell[m]))
+                return R::failure("the energy box '" + box.label + "' contains a piston: a box's audit does not follow a piston's faces");
     a.audit.initial = boxEnergy(box);
     boxes_.push_back(std::move(a));
     return boxes_.size() - 1;
@@ -762,6 +904,20 @@ FdtdDeviceLayout FdtdSolver::deviceLayout() const
     }
     for (const ActiveSource& a : sources_)
         l.sourceCell.push_back(a.cell);
+    for (const ActivePiston& a : pistons_) {
+        FdtdDevicePiston q;
+        q.axis = a.axis;
+        q.lowerCell = a.lowerCell;
+        q.upperCell = a.upperCell;
+        q.lowerFace = a.lowerFace;
+        q.upperFace = a.upperFace;
+        q.area = a.area;
+        q.mass = a.mass;
+        q.stiffness = a.stiffness;
+        q.damping = a.damping;
+        q.state = {a.velocity, a.displacement, a.previousDisplacement, a.force, a.work, a.fieldWork, a.dissipated};
+        l.pistons.push_back(std::move(q));
+    }
     return l;
 }
 
