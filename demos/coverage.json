@@ -325,7 +325,8 @@
    },
    "demonstrations": [
     "demo-f-inverse-design",
-    "demo-o-energy-harvester"
+    "demo-o-energy-harvester",
+    "demo-k-architected-matter"
    ]
   },
   {
@@ -433,7 +434,8 @@
      "matter.view",
      "matter.visualize",
      "matter.manufacturability",
-     "matter.compare"
+     "matter.compare",
+     "matter.evaluate"
     ]
    },
    "demonstrations": [
@@ -457,7 +459,8 @@
    },
    "demonstrations": [
     "demo-l-experiment-to-model",
-    "demo-g-experimental-correlation"
+    "demo-g-experimental-correlation",
+    "demo-k-architected-matter"
    ]
   },
   {

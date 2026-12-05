@@ -358,9 +358,61 @@ void MatterPanel::showEvaluation(const QString& operation, const json& result)
         const QString value = c.contains("value") && c["value"].is_number() ? QStringLiteral(" (%1)").arg(c["value"].get<double>()) : QString();
         lines << QStringLiteral("  - %1: %2%3 - %4").arg(text(c, "title"), text(c, "status"), value, text(c, "message"));
     }
+    // A finite-cell study (REQ-CHAT-20261128-112): the resolved blocks of N x N x N cells between their two
+    // boundary conditions, beside the periodic (homogenized) value they tend to.
+    const auto number = [](const json& j, const char* key) { return j.contains(key) && j[key].is_number() ? j[key].get<double>() : 0.0; };
+    if (result.contains("finite") && result["finite"].is_array() && result.contains("periodic")) {
+        const QString unit = text(result, "unit");
+        lines << tr("  Homogenized (periodic cell): %1 %2").arg(number(result, "periodic"), 0, 'g', 4).arg(unit);
+        for (const json& row : result["finite"])
+            lines << tr("  %1 x %1 x %1 cells, resolved: between %2 (uniform flux) and %3 %4 (uniform gradient); gap %5 % of the periodic value")
+                         .arg(static_cast<int>(number(row, "cells")))
+                         .arg(number(row, "uniformFlux"), 0, 'g', 4)
+                         .arg(number(row, "uniformGradient"), 0, 'g', 4)
+                         .arg(unit)
+                         .arg(100.0 * number(row, "relativeGap"), 0, 'f', 0);
+        if (result.contains("note"))
+            lines << QStringLiteral("  %1").arg(text(result, "note"));
+    }
+    // An explicit microstructure (the cell resolved voxel by voxel): its resolution and its phases.
+    if (result.contains("resolution") && result["resolution"].is_object()) {
+        const json resolution = result["resolution"];  // held: a reference into a temporary would dangle
+        const json voxels = resolution.value("voxels", json::array());
+        const json edges = resolution.value("resolvedDimensions", json::array());
+        if (voxels.is_array() && voxels.size() == 3 && edges.is_array() && !edges.empty() && edges[0].is_number())
+            lines << tr("  Voxels: %1 x %2 x %3 over a cell of %4 mm")
+                         .arg(voxels[0].get<double>())
+                         .arg(voxels[1].get<double>())
+                         .arg(voxels[2].get<double>())
+                         .arg(1e3 * edges[0].get<double>(), 0, 'g', 3);
+        if (result.contains("nominalFeature") && result["nominalFeature"].is_object()) {
+            const json nominal = result["nominalFeature"];
+            lines << tr("  Nominal feature: %1 mm, %2 voxels across (%3)")
+                         .arg(1e3 * number(nominal, "size"), 0, 'g', 3)
+                         .arg(number(nominal, "voxelsAcross"), 0, 'f', 1)
+                         .arg(nominal.value("resolved", false) ? tr("resolved") : tr("not resolved"));
+        }
+        for (const json& phase : resolution.value("phases", json::array()))
+            lines << tr("  Phase %1: volume fraction %2, mean thickness %3 mm (%4 voxels)")
+                         .arg(text(phase, "phase"))
+                         .arg(number(phase, "fraction"), 0, 'f', 3)
+                         .arg(1e3 * number(phase, "thickness"), 0, 'g', 3)
+                         .arg(number(phase, "thicknessVoxels"), 0, 'f', 1);
+        for (const json& in : resolution.value("interfaces", json::array()))
+            if (in.contains("between") && in["between"].is_array() && in["between"].size() == 2)
+                lines << tr("  Interface %1 / %2: %3 mm^2 in the cell")
+                             .arg(QString::fromStdString(in["between"][0].dump()).remove(QLatin1Char('"')),
+                                  QString::fromStdString(in["between"][1].dump()).remove(QLatin1Char('"')))
+                             .arg(1e6 * number(in, "area"), 0, 'g', 3);
+    }
     for (const json& n : result.value("notes", json::array()))
         if (n.is_string())
             lines << QStringLiteral("  %1").arg(QString::fromStdString(n.get<std::string>()));
+    for (const json& n : result.value("limitations", json::array()))
+        if (n.is_string())
+            lines << tr("  Limitation: %1").arg(QString::fromStdString(n.get<std::string>()));
+    if (result.contains("fidelity"))
+        lines << tr("Fidelity: %1").arg(text(result, "fidelity"));
     if (result.contains("source"))
         lines << tr("Source: %1").arg(text(result, "source"));
     if (lines.size() == 1)
