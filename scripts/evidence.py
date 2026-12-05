@@ -7,6 +7,7 @@
     python3 scripts/evidence.py attach-run VER-000045 RUN_ID
     python3 scripts/evidence.py show VER-000045
     python3 scripts/evidence.py redact-runs --check | --request <request file>
+    python3 scripts/evidence.py check-paths
 
 ``create`` allocates the VER id, writes the record with the fields the
 completion gate requires (Status, Requirements, Work, Command, Result,
@@ -25,7 +26,10 @@ evidence carries no machine paths. Every path inside a worktree of this clone
 (this checkout, the main worktree, the linked ones) becomes repository-relative
 and the rest of the user's home directory ``~``. ``redact-runs`` applies the
 same to copies already in evidence/ (``--check`` lists them, exit 1, and
-changes nothing).
+changes nothing). ``check-paths`` applies the same rules to every file of
+evidence/ that git would commit (tracked, or new and not ignored): it lists the
+files that carry a machine path and exits 1. The static tier runs it on every
+run (``audits/evidence_paths``; REQ-CHAT-20261202-004, ADR-000325).
 """
 from __future__ import annotations
 
@@ -154,6 +158,44 @@ def run_copies_with_machine_paths(root: Path) -> list[tuple[Path, str]]:
     return out
 
 
+def evidence_files_with_machine_paths(root: Path) -> list[Path]:
+    """Every file of evidence/ that git would commit (tracked, or new and not
+    ignored) and that carries a path of this machine by the rules of
+    ``portable``: a run record copy compared as the portable copy would be
+    written, any other text file as text (REQ-CHAT-20261202-004, ADR-000325)."""
+    evidence = cfgmod.path(root, "evidence")
+    top = proc.checkout_root(root)
+    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--",
+                             str(evidence)], cwd=str(top), capture_output=True)
+    if listed.returncode != 0:
+        return []
+    prefixes = machine_prefixes(root)
+    out = []
+    for name in sorted(set(filter(None, listed.stdout.decode("utf-8", "replace").split("\0")))):
+        path = top / name
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue                     # deleted, or not text: no path to read
+        portable_text = _portable_json(path, prefixes) if path.name.startswith("run-") and path.suffix == ".json" \
+            else None
+        if portable_text is None:
+            portable_text = _portable_text(text, prefixes)
+        if portable_text != text:
+            out.append(path)
+    return out
+
+
+def check_paths(root: Path) -> int:
+    found = evidence_files_with_machine_paths(root)
+    for path in found:
+        print(f"MACHINE-PATHS {proc.rel(root, path)}")
+    print(f"{len(found)} evidence file(s) with machine paths"
+          + (" (run record copies: python3 scripts/evidence.py redact-runs --request <file>; "
+             "other files: replace the path with a repository-relative one or ~)" if found else ""))
+    return 1 if found else 0
+
+
 def redact_runs(root: Path, request: str | None, agent_id: str | None, check: bool) -> int:
     found = run_copies_with_machine_paths(root)
     for path, _ in found:
@@ -199,6 +241,11 @@ def _create(root, work_id, agent_id, status, command, result, runs, notes, recor
     import subprocess
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
     run_lines = "".join(f"**Test-Run:** {rid}\n" for rid in runs)
+    # The record is committed: the command, result and notes an agent passes
+    # often name a request by its absolute path. They get the same redaction
+    # as the run record copies (REQ-CHAT-20261202-004, ADR-000325).
+    prefixes = machine_prefixes(root)
+    command, result, notes = (_portable_text(v, prefixes) if v else v for v in (command, result, notes))
     text = TEMPLATE.format(ver_id=ver_id, title=title, status=status.upper(), requirements=requirements,
                            work_id=work_id, command=command, result=result, runs=run_lines, head=head or "-",
                            now=proc.now_iso(), agent=agent_id, notes=notes or "-")
@@ -244,6 +291,7 @@ def main(argv=None) -> int:
     x = sub.add_parser("redact-runs", help="make the run record copies in evidence/ portable (no machine paths)")
     x.add_argument("--check", action="store_true", help="list the copies that carry machine paths; change nothing")
     x.add_argument("--request", help="the request that registers the rewritten copies")
+    sub.add_parser("check-paths", help="list the files of evidence/ that carry machine paths (exit 1 if any)")
     for p in (c, r, x):
         p.add_argument("--agent-id", default=os.environ.get("AGENT_ID"))
     a = ap.parse_args(argv)
@@ -270,6 +318,8 @@ def main(argv=None) -> int:
             return 0
         if a.cmd == "redact-runs":
             return redact_runs(root, a.request, a.agent_id, a.check)
+        if a.cmd == "check-paths":
+            return check_paths(root)
         if a.cmd == "show":
             ev = sorted(cfgmod.path(root, "evidence").glob(f"{a.ver}-*.md"))
             if not ev:

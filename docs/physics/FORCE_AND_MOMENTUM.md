@@ -70,7 +70,9 @@ fluxes:    F/A = (1 + R - T) I / c
 The coupled engine's participants report no momentum; their momentum check
 says "insufficient data". Also not accounted:
 
-- the acoustic radiation force (Gor'kov potential, radiation stress);
+- the acoustic radiation force as momentum: the Gor'kov force on a small sphere is computed
+  (`docs/physics/ACOUSTIC_RADIATION_FORCE.md`, RES-VMF-031) but enters no momentum check, and the
+  radiation stress of a field is not computed;
 - the Maxwell stress of the Yee and FDTD solvers;
 - the molecular-dynamics momentum;
 - fluid momentum transport.

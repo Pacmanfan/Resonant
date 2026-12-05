@@ -63,6 +63,17 @@ struct Transfer {
     bool nearSource = false;                        // the point is inside the source's near-source limit
 };
 
+// The transfer with its first and second spatial derivatives (RES-VMF-030): the
+// acoustic radiation force needs the gradients of |P|^2 and |V|^2, hence the
+// second derivatives of P.
+struct TransferDerivatives {
+    Complex value = Complex(0.0, 0.0);                      // per unit source amplitude (1/1)
+    Eigen::Vector3cd gradient = Eigen::Vector3cd::Zero();   // 1/m
+    Eigen::Matrix3cd hessian = Eigen::Matrix3cd::Zero();    // d^2/dx_i dx_j, 1/m^2, symmetric
+    bool nearSource = false;  // inside the near-source limit: no derivatives are given
+    bool exact = false;       // the derivatives are exact for this source and model
+};
+
 // A propagation model answers one question: what complex pressure does a
 // unit-strength source produce at a point? Models are interchangeable.
 class PropagationModel {
@@ -77,6 +88,12 @@ public:
 
     virtual Transfer transfer(const PointSource& source, const Vec3& point, const Medium& medium,
                               bool withGradient = false) const = 0;
+
+    // The transfer with its gradient and second derivatives, where the model
+    // offers them. The default offers none: the value and gradient of
+    // transfer(), a zero matrix and `exact` false.
+    virtual bool providesSecondDerivatives() const { return false; }
+    virtual TransferDerivatives derivatives(const PointSource& source, const Vec3& point, const Medium& medium) const;
 };
 
 // Homogeneous free field:
@@ -97,6 +114,16 @@ public:
 
     Transfer transfer(const PointSource& source, const Vec3& point, const Medium& medium,
                       bool withGradient = false) const override;
+
+    // With g(r) = exp(-(alpha + j k) r) / r times the directivity at the point:
+    //   grad G = g'(r) n,   d2G/dx_i dx_j = g'' n_i n_j + (g' / r) (delta_ij - n_i n_j),
+    //   g' = -(gamma + 1/r) g,  g'' = ((gamma + 1/r)^2 + 1/r^2) g,  gamma = alpha + j k,
+    // so that the Laplacian is gamma^2 G (the Helmholtz equation). Exact for an
+    // omnidirectional source (or with directivity off); for a directional one
+    // the directivity is held at its value at the point (its angular
+    // derivatives are not included) and `exact` is false.
+    bool providesSecondDerivatives() const override { return true; }
+    TransferDerivatives derivatives(const PointSource& source, const Vec3& point, const Medium& medium) const override;
 
 private:
     PropagationOptions options_;

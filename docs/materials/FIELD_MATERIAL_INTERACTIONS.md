@@ -105,12 +105,15 @@ a temporary arrangement held only while the field is on.
 velocity come from `src/core/acoustics` (`FieldEvaluator`, the free-field
 superposition `FreeFieldModel`, `Focusing`) and from the full-wave
 `src/core/fdtd` (per-cell density and sound speed). The radiation force on a
-particle is not computed: `docs/physics/FORCE_AND_MOMENTUM.md` lists the
-acoustic radiation force (Gor'kov potential) as not accounted, a planned
-adapter. Status: architecturally represented (here), not implemented.
+small sphere is computed from the free field's exact second derivatives
+(`coupling::RadiationForceModel`, RES-VMF-030..033,
+`docs/physics/ACOUSTIC_RADIATION_FORCE.md`): Gor'kov's potential, the force and
+the trap stiffness, refused outside its validity. Status: implemented at Level 2
+for small spheres in the free field; not for full-wave (FDTD) fields.
 
 **Gaps.** Particle tracking with radiation force and drag; secondary forces;
-non-spherical particles; concentration effects.
+non-spherical and large particles; viscous and thermal corrections; the force in
+a full-wave field; concentration effects.
 
 **References.** L-ACO-1 (the radiation force on small particles, tutorial
 derivation), L-ACO-2 (viscous fluid), L-ACO-3, L-ACO-4 (reviews); Gor'kov's
