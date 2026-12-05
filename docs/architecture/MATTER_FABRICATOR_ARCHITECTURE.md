@@ -241,6 +241,11 @@ F_z = 4 pi a^3 Phi k E_ac sin(2 k z), with E_ac = P_0^2 / (4 rho_0 c_0^2):
 for Phi > 0 the stable positions are the pressure nodes, for Phi < 0 the
 antinodes, and the trap stiffness there is 8 pi a^3 |Phi| k^2 E_ac.
 
+**Status:** implemented by stage 4a (REQ-CHAT-20261130-013, RES-VMF-030..033):
+`acoustics::FieldDerivatives` and `PlaneWaveEvaluator`, `coupling::RadiationForceModel`,
+`docs/physics/ACOUSTIC_RADIATION_FORCE.md`. The image sources of a rigid plane and
+trap finding are not part of it.
+
 ### 4.5 Particle dynamics (stage 4, Level 2)
 
 m dv/dt = F_rad + F_drag + (m - m_f) g + F_contact, with the Stokes drag
@@ -411,7 +416,8 @@ reference tests and its evidence.
 | Water in the bowl | planned, Level 2 (stage 3b) |
 | Droplets, breakup, wave breaking | Level 3: not calculated |
 | Phased-array pressure and velocity fields | implemented (reused, Level 1) |
-| Acoustic radiation force, particle dynamics, trapping | planned (stage 4) |
+| Acoustic radiation force on small spheres | implemented (stage 4a, REQ-CHAT-20261130-013) |
+| Particle dynamics, trapping | planned (stage 4b) |
 | Assembly, VMA-1 | planned (stage 5) |
 | Consolidation of an assembled structure | research-only (frame of Prompt 41) |
 | Inverse design of trapping fields | planned (stage 7) |

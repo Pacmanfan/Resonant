@@ -135,6 +135,17 @@
       "scripts.tests.test_devsys_tooling.NoShellNeeded.test_registered_commands_use_the_running_interpreter_and_no_shell"
      ],
      "expected_seconds": 15
+    },
+    "evidence_paths": {
+     "tiers": [
+      "t0"
+     ],
+     "command": [
+      "python3",
+      "scripts/evidence.py",
+      "check-paths"
+     ],
+     "expected_seconds": 1
     }
    }
   },
@@ -374,7 +385,11 @@
    },
    "inputs": [
     "tools/check_layering.py",
-    "src/**"
+    "src/**",
+    "*.pro",
+    "*.pri",
+    "proto/**",
+    "tests/**"
    ]
   }
  ],

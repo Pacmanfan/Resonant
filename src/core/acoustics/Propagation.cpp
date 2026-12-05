@@ -59,6 +59,17 @@ std::vector<PointSource> collectSources(const Scene& scene, const std::vector<Id
     return sources;
 }
 
+TransferDerivatives PropagationModel::derivatives(const PointSource& source, const Vec3& point, const Medium& medium) const
+{
+    const Transfer t = transfer(source, point, medium, true);
+    TransferDerivatives result;
+    result.value = t.value;
+    result.gradient = t.gradient;
+    result.nearSource = t.nearSource;
+    result.exact = false;
+    return result;
+}
+
 std::vector<std::string> FreeFieldModel::assumptions() const
 {
     std::vector<std::string> list = {
@@ -109,6 +120,31 @@ Transfer FreeFieldModel::transfer(const PointSource& source, const Vec3& point, 
         const Complex radial = -(Complex(alpha, k) + 1.0 / r) * result.value;
         result.gradient = radial * direction.cast<Complex>();
     }
+    return result;
+}
+
+TransferDerivatives FreeFieldModel::derivatives(const PointSource& source, const Vec3& point, const Medium& medium) const
+{
+    TransferDerivatives result;
+    const Transfer t = transfer(source, point, medium, false);
+    result.value = t.value;
+    result.nearSource = t.nearSource;
+    if (t.nearSource)
+        return result;  // the point-source model is not valid there: no derivatives, not exact
+    const Vec3 offset = point - source.position;
+    const double r = offset.norm();
+    const Vec3 n = offset / r;
+    const double k = medium.wavenumber(source.frequencyHz);
+    const double alpha = options_.includeAttenuation ? medium.attenuation : 0.0;
+    const Complex gamma(alpha, k);
+    const Complex g = t.value;  // directivity * r_ref * exp(-gamma r) / r
+    const Complex g1 = -(gamma + 1.0 / r) * g;
+    const Complex g2 = ((gamma + 1.0 / r) * (gamma + 1.0 / r) + 1.0 / (r * r)) * g;
+    const Eigen::Vector3cd nc = n.cast<Complex>();
+    result.gradient = g1 * nc;
+    const Eigen::Matrix3cd nn = nc * nc.transpose();
+    result.hessian = g2 * nn + (g1 / r) * (Eigen::Matrix3cd::Identity() - nn);
+    result.exact = !options_.includeDirectivity || source.directivity.model == DirectivityModel::Omnidirectional;
     return result;
 }
 

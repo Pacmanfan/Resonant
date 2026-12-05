@@ -1,6 +1,7 @@
 #include "demo/Demo.h"
 
 #include "demo/Recording.h"
+#include "demo/ScientificAnimation.h"
 #include "demo/VisualizationChoreography.h"
 
 #include <algorithm>
@@ -60,6 +61,9 @@ const std::vector<std::string>& stepActions()
         "marker",         // params: name, description; records a recording marker (step, time, frame) in the manifest (RES-DEMO-023)
         "wait",           // params: until (idle: every running calculation has finished); event-based, bounded by the time limit
         "verify",         // params: a numerical verification criterion (step or file, pointer, min and/or max, unit, description)
+        "playback",       // params: kind (transient | harmonic | modal: RES-DEMO-027, ScientificAnimation) with from, to, rate or seconds;
+                          //         frequency, phase, phaseReference, cyclesPerSecond, cycles, amplitudeScale; mode or modes, result,
+                          //         dataset; graph {dataset, point, component}; overlay; or op close: plays simulation data on one clock
         "use",            // params: component (a reusable component's id: camera sequence, visualization preset, presentation
                           //         sequence or data display), with (its parameters); replaced by the component's steps before
                           //         the sequence is checked, laid out or run (RES-DEMO-029, DemoComponents)
@@ -719,6 +723,10 @@ Status DemoSequence::validate() const
         // The visualization choreography's operations (RES-DEMO-026); the workspace's own are checked when they run.
         if (s.action == "layers" && s.params.is_object() && isChoreography(s.params.value("op", std::string())))
             if (Status st = validateChoreography(s.params); !st)
+                return Status::failure(id + "/" + s.id + ": " + st.message());
+        // Scientific animation (RES-DEMO-027): the kind and its clock, checked before a run; the data decide the rest when it plays.
+        if (s.action == "playback")
+            if (Status st = validatePlayback(s.params); !st)
                 return Status::failure(id + "/" + s.id + ": " + st.message());
         if (s.action == "marker") {
             const auto markerName = s.params.find("name");

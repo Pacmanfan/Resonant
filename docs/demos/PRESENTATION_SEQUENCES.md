@@ -25,10 +25,10 @@ nine lanes:
 |---|---|
 | steps | every step, for as long as it is shown |
 | camera | camera steps and shots (RES-DEMO-024), and the camera moves of playback segments |
-| simulation | calculations (`run`, `workflow`, `python`, `wait`, a wave experiment's or a bell's or pendulum's preparation) and played segments of simulated time |
+| simulation | calculations (`run`, `workflow`, `python`, `wait`, a wave experiment's or a bell's or pendulum's preparation) and played segments of simulated time (also `playback`, RES-DEMO-027) |
 | visualization | changes of what is drawn (`visualization`, `layers`, results shown) |
 | annotations | labels, arrows, leader lines, highlights, boxes, markers, equations, legends |
-| graphs | panels with plots and tables shown or arranged |
+| graphs | panels with plots and tables shown or arranged; a `playback` step's graph |
 | callouts | numerical callouts and physical quantities |
 | narration | what each step says, with its delay and its clip or reading time |
 | markers | recording markers |

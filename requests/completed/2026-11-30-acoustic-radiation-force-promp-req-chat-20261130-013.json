@@ -1,0 +1,149 @@
+{
+  "request_id": "REQ-CHAT-20261130-013",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-30T15:32:15-05:00",
+  "created_utc": "2026-11-30T20:32:15+00:00",
+  "id_date": "2026-11-30",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "Acoustic radiation force (Prompt 40 stage 4a): add second derivatives of the free-field acoustic transfer to the acoustics domain (exact for monopoles) and a coupling adapter for the Gor'kov potential and force on small spheres with their contrast factors, evaluating its validity (k a, the viscous boundary layer against the radius, travelling-wave dominance, sphericity) and refusing configurations outside it; reference tests: the one-dimensional standing-wave closed form and the trap stiffness.",
+  "file": "requests/inbox/2026-11-30-acoustic-radiation-force-promp-req-chat-20261130-013.md",
+  "attachments": [],
+  "context": "Part of Prompt 40, the Vibrational Matter Fabricator (REQ-CHAT-20261129-004), stage 4a of the stage plan in docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md section 9 (ADR-000293, RES-VMF; fidelity levels and models in sections 3-6). Its requirements are added to docs/requirements/matter_fabricator.md.",
+  "text_sha256": "827abcdc838be3fa0148e0adedadfcfa644d2b0b7b91b56a9ab6242020abd685",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "REFACTOR",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "override FEATURE accepted (text alone suggests REFACTOR: request statement is framed as refactor: boundary)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "add",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Acoustic radiation force (Prompt 40 stage 4a): add second derivatives of the free-field acoustic transfer to the acoustics domain (exact for monopoles) and a coupling adapter for the Gor'kov potential"
+      },
+      {
+        "category": "REFACTOR",
+        "where": "head",
+        "phrase": "boundary",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Acoustic radiation force (Prompt 40 stage 4a): add second derivatives of the free-field acoustic transfer to the acoustics domain (exact for monopoles) and a coupling adapter for the Gor'kov potential"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 0
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 1,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 2,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000242"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "70116f0e0768205513d0115affa2e2d8a5b89b5b",
+      "at": "2026-12-05T03:58:57.853553+00:00",
+      "paths": [
+        "docs/requirements/matter_fabricator.md",
+        "src/core/acoustics/FieldEvaluator.cpp",
+        "src/core/acoustics/FieldEvaluator.h",
+        "src/core/acoustics/PlaneWaveField.cpp",
+        "src/core/acoustics/PlaneWaveField.h",
+        "src/core/acoustics/Propagation.cpp",
+        "src/core/acoustics/Propagation.h",
+        "src/core/coupling/AcousticRadiationForce.cpp",
+        "src/core/coupling/AcousticRadiationForce.h",
+        "tests/core/test_radiation_force.cpp",
+        "tests/core/test_reference_results.cpp",
+        "work/active/WORK-000242-acoustic-radiation-force-second-derivati.md",
+        "work/work.txt"
+      ]
+    },
+    {
+      "sha": "284cce7484fef4f677f3e10227f5b2730ba2009f",
+      "at": "2026-12-05T04:24:44.628293+00:00",
+      "paths": [
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/architecture/FIELD_PROGRAMMABLE_MATTER_ARCHITECTURE.md",
+        "docs/architecture/MATTER_FABRICATOR_ARCHITECTURE.md",
+        "docs/materials/FIELD_MATERIAL_INTERACTIONS.md",
+        "docs/physics/ACOUSTIC_RADIATION_FORCE.md",
+        "docs/physics/FORCE_AND_MOMENTUM.md",
+        "docs/requirements/requirements.txt",
+        "docs/verification/REFERENCE_RESULTS.md",
+        "work/active/WORK-000242-acoustic-radiation-force-second-derivati.md"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T04:42:43.680987+00:00",
+    "by": "agent-dev-20261204122642-76a903",
+    "gates": [
+      {
+        "work": "WORK-000242",
+        "at": "2026-12-05T04:42:32.933342+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "062574852b3e51934fc84928c81340b18456de03046ccf946d677c2e7de12387",
+        "test_runs": [
+          "20261204T232820-1134821"
+        ]
+      }
+    ]
+  }
+}

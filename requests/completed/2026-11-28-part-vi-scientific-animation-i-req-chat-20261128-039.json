@@ -1,0 +1,166 @@
+{
+  "request_id": "REQ-CHAT-20261128-039",
+  "source": "chat",
+  "type": "FEATURE",
+  "priority": "NORMAL",
+  "created": "2026-11-28T11:36:00-05:00",
+  "created_utc": "2026-11-28T16:36:00+00:00",
+  "id_date": "2026-11-28",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "# PART VI \u2014 SCIENTIFIC ANIMATION\n\nImplement animation control that is explicitly connected to simulation data.\n\n## 6.1 Time-dependent animation\n\nSupport:\n\n- Transient field animation.\n- Mechanical deformation.\n- Wave propagation.\n- Particle movement.\n- Vector field evolution.\n- Volume evolution.\n- Thermal diffusion.\n- Energy transfer.\n- Resonance.\n- Coupled dynamics.\n\n## 6.2 Frequency-domain animation\n\nWhere mathematically appropriate, support animated phase progression through frequency-domain results.\n\nProvide:\n\n- Frequency selection.\n- Phase selection.\n- Animation speed.\n- Cycle count.\n- Phase reference.\n- Amplitude scaling.\n\nClearly distinguish reconstructed time-harmonic fields from actual transient simulations.\n\n## 6.3 Modal animation\n\nSupport:\n\n- Mode selection.\n- Frequency display.\n- Modal deformation.\n- Amplitude scaling.\n- Phase control.\n- Reference geometry.\n- Multiple mode comparisons.\n\nDo not confuse modal visualization with a complete transient response.\n\n## 6.4 Synchronization\n\nEvery animation must have a common timeline reference.\n\nA particle animation, field visualization, structural deformation, and graph must remain synchronized.",
+  "file": "requests/inbox/2026-11-28-part-vi-scientific-animation-i-req-chat-20261128-039.md",
+  "attachments": [],
+  "context": "Step 7 of 24 of Prompt 29 (REQ-CHAT-20261128-033, Demo Studio evolution and scientific video production): Scientific animation synchronization. Extends Demo Studio (commit 5e62735) and builds on Prompt 28's visualization engine; the demonstration schema and timeline are owned by one request at a time.",
+  "text_sha256": "b7d4599c72267c4f66842ab135af2715715fbe7ea5059264434f73fcfa716b62",
+  "classification": {
+    "proposed_type": "FEATURE",
+    "proposed_source": "override",
+    "normalized_type": "FEATURE",
+    "heuristic_type": "FEATURE",
+    "final_type": "FEATURE",
+    "confidence": "medium",
+    "validation": "PASS",
+    "classifier_reason": "request statement is framed as feature: Implement",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "FEATURE",
+        "where": "head",
+        "phrase": "Implement",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Implement animation control that is explicitly connected to simulation data."
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Provide",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Provide:"
+      },
+      {
+        "category": "FEATURE",
+        "where": "body",
+        "phrase": "Support",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Support:"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 1,
+        "body": 3
+      },
+      "BUG": {
+        "head": 0,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 0,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 0,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 0,
+        "body": 0
+      }
+    },
+    "evidence_total": 4,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000212"
+    ]
+  },
+  "commits": [
+    {
+      "sha": "487552636fd7184aeb48fa934478f63eb983f1b3",
+      "at": "2026-12-05T03:50:25.169060+00:00",
+      "paths": [
+        "DECISIONS.md",
+        "IMPLEMENTATION_STATUS.md",
+        "docs/README.md",
+        "docs/decisions/ADR-000309-scientific-animation-one-simulation-clock.md",
+        "docs/decisions/decisions.txt",
+        "docs/demos/DEMO_SEQUENCE_FORMAT.md",
+        "docs/demos/DEMO_STUDIO_GAP_REPORT.md",
+        "docs/demos/DEMO_SYSTEM_ARCHITECTURE.md",
+        "docs/demos/PRESENTATION_SEQUENCES.md",
+        "docs/demos/SCIENTIFIC_ANIMATION.md",
+        "docs/demos/VISUALIZATION_CHOREOGRAPHY.md",
+        "docs/requirements/automation.md",
+        "docs/requirements/requirements.txt",
+        "help/src/ui/demo-studio.md",
+        "src/app/AcousticController.cpp",
+        "src/app/AcousticController.h",
+        "src/app/DemoController.cpp",
+        "src/app/DemoController.h",
+        "src/app/MechanicsController.h",
+        "src/app/SimulationAnimator.cpp",
+        "src/app/SimulationAnimator.h",
+        "src/core/demo/Demo.cpp",
+        "src/core/demo/PresentationTimeline.cpp",
+        "src/core/demo/RunState.cpp",
+        "src/core/demo/ScientificAnimation.cpp",
+        "src/core/demo/ScientificAnimation.h",
+        "tests/app/test_scientific_animation.cpp",
+        "tests/core/test_scientific_animation.cpp",
+        "work/active/WORK-000212-scientific-animation-transient-frequency.md",
+        "work/work.txt"
+      ]
+    }
+  ],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T05:09:36.730957+00:00",
+    "by": "agent-dev-20261204002727-6b7467",
+    "gates": [
+      {
+        "work": "WORK-000212",
+        "at": "2026-12-05T05:09:14.887924+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "11b62ac97e87f3dabec6abcd3794c696bf40a18e473d49da36e1db75f4a64124",
+        "test_runs": [
+          "20261204T235922-1360419"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,221 @@
+{
+ "work": "WORK-000230",
+ "runs": [
+  {
+   "at": "2026-12-04T12:02:57.105909+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000230",
+   "request": "2026-11-28-8-nonlinear-physical-processin-req-chat-20261128-169.md",
+   "request_id": "REQ-CHAT-20261128-169",
+   "request_fingerprint": "6ce2faa28efc67cdabe37c0e6f306b0ae86aa344a3d27cdd382ce48b65e44c5f",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "tests/core/test_computing_nonlinear_response.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261204T064101-1533736"
+   ],
+   "evidence": [
+    "VER-000230"
+   ],
+   "head": "68a3edf742c987f484b3260e475e2bc30bfa7015",
+   "agent_id": "agent-dev-20261204040314-2ad69d",
+   "fails": [],
+   "warns": [
+    "27 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-04T14:22:49.606112+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000230",
+   "request": "2026-11-28-8-nonlinear-physical-processin-req-chat-20261128-169.md",
+   "request_id": "REQ-CHAT-20261128-169",
+   "request_fingerprint": "6ce2faa28efc67cdabe37c0e6f306b0ae86aa344a3d27cdd382ce48b65e44c5f",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "tests/core/test_computing_nonlinear_response.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261204T064101-1533736",
+    "20261204T085931-2281201"
+   ],
+   "evidence": [
+    "VER-000230"
+   ],
+   "head": "081eff9748a7022a117560157d89c7ff39cc9a0d",
+   "agent_id": "agent-dev-20261204040314-2ad69d",
+   "fails": [
+    "test run 20261204T071949-1761746: FAIL (tier t2, affected scope) \u2014 a linked run failed",
+    "Work claims COMPLETED but gate fails \u2014 must not mark complete"
+   ],
+   "warns": [
+    "1 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  },
+  {
+   "at": "2026-12-04T14:23:02.217335+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000230",
+   "request": "2026-11-28-8-nonlinear-physical-processin-req-chat-20261128-169.md",
+   "request_id": "REQ-CHAT-20261128-169",
+   "request_fingerprint": "6ce2faa28efc67cdabe37c0e6f306b0ae86aa344a3d27cdd382ce48b65e44c5f",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "tests/core/test_computing_nonlinear_response.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261204T064101-1533736",
+    "20261204T085931-2281201"
+   ],
+   "evidence": [
+    "VER-000230"
+   ],
+   "head": "081eff9748a7022a117560157d89c7ff39cc9a0d",
+   "agent_id": "agent-dev-20261204040314-2ad69d",
+   "fails": [
+    "test run 20261204T071949-1761746: FAIL (tier t2, affected scope) \u2014 a linked run failed",
+    "drift_detect: 1 FAIL finding(s): UNVERIFIED_COMPLETION: work/completed/WORK-000230-nonlinear-physical-processing-nonlinear.md is completed without a PASS",
+    "Work claims COMPLETED but gate fails \u2014 must not mark complete"
+   ],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-04T14:23:19.387472+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000230",
+   "request": "2026-11-28-8-nonlinear-physical-processin-req-chat-20261128-169.md",
+   "request_id": "REQ-CHAT-20261128-169",
+   "request_fingerprint": "6ce2faa28efc67cdabe37c0e6f306b0ae86aa344a3d27cdd382ce48b65e44c5f",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "tests/core/test_computing_nonlinear_response.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261204T064101-1533736",
+    "20261204T085931-2281201"
+   ],
+   "evidence": [
+    "VER-000230"
+   ],
+   "head": "081eff9748a7022a117560157d89c7ff39cc9a0d",
+   "agent_id": "agent-dev-20261204040314-2ad69d",
+   "fails": [
+    "drift_detect: 1 FAIL finding(s): UNVERIFIED_COMPLETION: work/completed/WORK-000230-nonlinear-physical-processing-nonlinear.md is completed without a PASS",
+    "Work claims COMPLETED but gate fails \u2014 must not mark complete"
+   ],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-05T03:42:07.224152+00:00",
+   "verdict": "FAIL",
+   "gate_version": 3,
+   "work": "WORK-000230",
+   "request": "2026-11-28-8-nonlinear-physical-processin-req-chat-20261128-169.md",
+   "request_id": "REQ-CHAT-20261128-169",
+   "request_fingerprint": "6ce2faa28efc67cdabe37c0e6f306b0ae86aa344a3d27cdd382ce48b65e44c5f",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "tests/core/test_computing_nonlinear_response.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261204T064101-1533736",
+    "20261204T085931-2281201"
+   ],
+   "evidence": [
+    "VER-000230"
+   ],
+   "head": "081eff9748a7022a117560157d89c7ff39cc9a0d",
+   "agent_id": "agent-dev-20261204040314-2ad69d",
+   "fails": [
+    "drift_detect: 1 FAIL finding(s): UNVERIFIED_COMPLETION: work/completed/WORK-000230-nonlinear-physical-processing-nonlinear.md is completed without a PASS",
+    "Work claims COMPLETED but gate fails \u2014 must not mark complete"
+   ],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  },
+  {
+   "at": "2026-12-05T03:56:46.387569+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000230",
+   "request": "2026-11-28-8-nonlinear-physical-processin-req-chat-20261128-169.md",
+   "request_id": "REQ-CHAT-20261128-169",
+   "request_fingerprint": "6ce2faa28efc67cdabe37c0e6f306b0ae86aa344a3d27cdd382ce48b65e44c5f",
+   "request_code_paths": [
+    "proto/resonant/v1/computing/physical_computing_service.proto",
+    "src/app/PhysicalComputingPanel.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.cpp",
+    "src/core/coupling/ComputingNonlinearResponse.h",
+    "src/core/coupling/ComputingRequests.cpp",
+    "src/core/coupling/ComputingRequests.h",
+    "src/core/coupling/ComputingStudio.cpp",
+    "tests/core/test_computing_nonlinear_response.cpp",
+    "tests/core/test_computing_requests.cpp"
+   ],
+   "test_runs": [
+    "20261204T064101-1533736",
+    "20261204T085931-2281201"
+   ],
+   "evidence": [
+    "VER-000230"
+   ],
+   "head": "e7c4eb58c0bcb13c5426f97a640ea2ca90432dc4",
+   "agent_id": "agent-dev-20261204040314-2ad69d",
+   "fails": [],
+   "warns": [
+    "2 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 15
+  }
+ ]
+}

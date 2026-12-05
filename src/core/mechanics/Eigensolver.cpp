@@ -1,7 +1,8 @@
 #include "mechanics/Eigensolver.h"
 
+#include "mechanics/SparseLdlt.h"
+
 #include <Eigen/Eigenvalues>
-#include <Eigen/SparseCholesky>
 #include <Eigen/SparseLU>
 
 #include <algorithm>
@@ -56,11 +57,15 @@ Result<EigenSolution> lowestEigenpairs(const Eigen::SparseMatrix<double>& k, con
         out.vectors = solver.eigenvectors().leftCols(count);
         out.method = "dense generalized symmetric eigensolver (all " + std::to_string(n) + " eigenpairs)";
     } else {
-        // Factor K - sigma M once.
+        // Factor K - sigma M once (SparseLdlt: Eigen's simplicial LDL^T, asking the job between rows whether to
+        // stop; on a converged mesh the factorization is the longest single step of the solve, REQ-CHAT-20261204-009).
         const Eigen::SparseMatrix<double> a = k - shift * m;
-        Eigen::SimplicialLDLT<Eigen::SparseMatrix<double>> ldlt(a);
+        SparseLdlt ldlt;
+        const SparseLdlt::Outcome factored = ldlt.compute(a, context);
+        if (factored == SparseLdlt::Outcome::Cancelled)
+            return Failure::failure("cancelled");
         Eigen::SparseLU<Eigen::SparseMatrix<double>> lu;
-        const bool useLu = ldlt.info() != Eigen::Success;
+        const bool useLu = factored != SparseLdlt::Outcome::Factorized;
         if (useLu) {
             lu.compute(a);
             if (lu.info() != Eigen::Success)
@@ -139,6 +144,8 @@ Result<EigenSolution> lowestEigenpairs(const Eigen::SparseMatrix<double>& k, con
                 found = Pairs{};
                 bool converged = true;
                 for (int r = 0; r < take; ++r) {
+                    if (context && context->cancelRequested())
+                        return Status::failure("cancelled");
                     const double theta = tri.eigenvalues()(order[static_cast<size_t>(r)]);
                     Eigen::VectorXd x = q.leftCols(built) * tri.eigenvectors().col(order[static_cast<size_t>(r)]);
                     x /= std::sqrt(x.dot(m * x));
@@ -183,6 +190,8 @@ Result<EigenSolution> lowestEigenpairs(const Eigen::SparseMatrix<double>& k, con
             Eigen::MatrixXd locked(n, static_cast<Eigen::Index>(accepted.vectors.size()));
             for (size_t c = 0; c < accepted.vectors.size(); ++c)
                 locked.col(static_cast<Eigen::Index>(c)) = accepted.vectors[c];
+            if (context && context->cancelRequested())
+                return Failure::failure("cancelled");
             const Eigen::MatrixXd mLocked = m * locked;
             Pairs extra;
             ++restarts;
@@ -240,6 +249,8 @@ Result<EigenSolution> lowestEigenpairs(const Eigen::SparseMatrix<double>& k, con
             out.method += "; the restart limit was reached: a degenerate cluster may be incomplete";
     }
     for (Eigen::Index r = 0; r < out.values.size(); ++r) {
+        if (context && context->cancelRequested())
+            return Failure::failure("cancelled");
         // A sign convention for reproducible shapes: the largest component positive.
         Eigen::Index largest = 0;
         out.vectors.col(r).cwiseAbs().maxCoeff(&largest);

@@ -6,24 +6,75 @@ share one schema. Nothing generated is committed. The set is found through
 RESONANT_API_DESCRIPTORS, the installed copy
 (share/resonant/automation/resonant_api.desc), or, in a source checkout with
 protoc available, compiled from proto/ on first use.
+
+It works with the distribution's protobuf (4.21) and the newer releases (6.x)
+alike (REQ-CHAT-20261202-007); protobuf_problem() says why another release
+cannot serve it.
 """
 
 from __future__ import annotations
 
+import inspect
 import os
 import pathlib
 import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
-from google.protobuf import descriptor_pb2, descriptor_pool, message_factory
+import google.protobuf
+from google.protobuf import descriptor_pb2, descriptor_pool, json_format, message_factory
 
 _PACKAGE_DIR = pathlib.Path(__file__).resolve().parent
 
 API_PACKAGE = "resonant.v1"
 TRANSPORT_PACKAGE = "resonant.transport.v2"
+
+# Two calls the client needs differ between protobuf releases (REQ-CHAT-20261202-007):
+# - a message class from a descriptor: message_factory.GetMessageClass in the newer releases,
+#   which the distribution's protobuf 4.21 lacks; MessageFactory.GetPrototype there, which the
+#   newer releases have removed (6.33 has no GetPrototype);
+# - MessageToDict's option to print the fields left at their defaults (scalars without presence,
+#   repeated fields and maps; never singular messages, oneof members or proto3 `optional`
+#   fields): always_print_fields_with_no_presence, formerly including_default_value_fields.
+_DEFAULTS_OPTIONS = ("always_print_fields_with_no_presence", "including_default_value_fields")
+
+
+def _defaults_option() -> Optional[str]:
+    try:
+        parameters = inspect.signature(json_format.MessageToDict).parameters
+    except (TypeError, ValueError):
+        return None
+    return next((name for name in _DEFAULTS_OPTIONS if name in parameters), None)
+
+
+# MessageToDict's keyword that prints the fields at their defaults, as this protobuf names it.
+PRINT_DEFAULTS_OPTION: Optional[str] = _defaults_option()
+
+
+def protobuf_problem() -> Optional[str]:
+    """Why the protobuf this interpreter loads cannot serve the client, or None when it can."""
+    missing = []
+    if not hasattr(message_factory, "GetMessageClass") and not hasattr(message_factory.MessageFactory, "GetPrototype"):
+        missing.append("message_factory.GetMessageClass or MessageFactory.GetPrototype (message classes)")
+    if _defaults_option() is None:
+        missing.append("MessageToDict's " + " or ".join(_DEFAULTS_OPTIONS) + " (fields at their defaults)")
+    if not missing:
+        return None
+    where = pathlib.Path(google.protobuf.__file__).parent
+    return f"protobuf {google.protobuf.__version__} ({where}) lacks what the Resonant Python API needs: " + "; ".join(missing)
+
+
+def _class_maker(pool) -> Callable:
+    """This protobuf's call that makes the message class of a descriptor of `pool`."""
+    get_message_class = getattr(message_factory, "GetMessageClass", None)
+    if get_message_class is not None:
+        return get_message_class
+    factory = message_factory.MessageFactory(pool)
+    if hasattr(factory, "GetPrototype"):
+        return factory.GetPrototype  # one factory for the pool, so nested messages share their classes
+    raise RuntimeError(protobuf_problem() or f"protobuf {google.protobuf.__version__} cannot build message classes")
 
 
 @dataclass
@@ -119,6 +170,7 @@ class Contract:
         self.messages: Dict[str, MessageDoc] = {}
         self.services: Dict[str, str] = {}  # full name -> comment
         self._classes: Dict[str, type] = {}
+        self._make_class: Optional[Callable] = None  # chosen on first use (see _class_maker)
         for f in self.file_set.file:
             if not f.package.startswith("resonant."):
                 continue
@@ -159,7 +211,9 @@ class Contract:
     def message_class(self, full_name: str) -> type:
         cls = self._classes.get(full_name)
         if cls is None:
-            cls = message_factory.GetMessageClass(self.pool.FindMessageTypeByName(full_name))
+            if self._make_class is None:
+                self._make_class = _class_maker(self.pool)
+            cls = self._make_class(self.pool.FindMessageTypeByName(full_name))
             self._classes[full_name] = cls
         return cls
 

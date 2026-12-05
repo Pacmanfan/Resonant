@@ -1,0 +1,47 @@
+{
+ "work": "WORK-000212",
+ "runs": [
+  {
+   "at": "2026-12-05T05:09:14.887924+00:00",
+   "verdict": "PASS",
+   "gate_version": 3,
+   "work": "WORK-000212",
+   "request": "2026-11-28-part-vi-scientific-animation-i-req-chat-20261128-039.md",
+   "request_id": "REQ-CHAT-20261128-039",
+   "request_fingerprint": "11b62ac97e87f3dabec6abcd3794c696bf40a18e473d49da36e1db75f4a64124",
+   "request_code_paths": [
+    "src/app/AcousticController.cpp",
+    "src/app/AcousticController.h",
+    "src/app/DemoController.cpp",
+    "src/app/DemoController.h",
+    "src/app/MechanicsController.h",
+    "src/app/SimulationAnimator.cpp",
+    "src/app/SimulationAnimator.h",
+    "src/core/demo/Demo.cpp",
+    "src/core/demo/Demo.h",
+    "src/core/demo/DemoAuthoring.cpp",
+    "src/core/demo/PresentationTimeline.cpp",
+    "src/core/demo/RunState.cpp",
+    "src/core/demo/ScientificAnimation.cpp",
+    "src/core/demo/ScientificAnimation.h",
+    "tests/app/test_scientific_animation.cpp",
+    "tests/core/test_demo_run_state.cpp",
+    "tests/core/test_demo_timeline.cpp",
+    "tests/core/test_scientific_animation.cpp"
+   ],
+   "test_runs": [
+    "20261204T235922-1360419"
+   ],
+   "evidence": [
+    "VER-000251"
+   ],
+   "head": "bfd45ce379a7fcee25ce4e474be0253e70a9dcca",
+   "agent_id": "agent-dev-20261204002727-6b7467",
+   "fails": [],
+   "warns": [
+    "6 unowned change(s) in the tree (not this request's; never committed by it)"
+   ],
+   "passes": 14
+  }
+ ]
+}

@@ -104,6 +104,8 @@ json requestTemplate(const QString& kind, const json& design)
     }
     if (k == "characterize")
         return {{"kind", "characterize"}, {"configuration", ""}};
+    if (k == "nonlinear-response")
+        return {{"kind", "nonlinear-response"}, {"configuration", ""}, {"points", 41}, {"noiseRms", 0.0}};
     if (k == "integrity")
         return {{"kind", "integrity"}, {"configuration", configuration("coupled")}, {"frequency", 110.0}};
     if (k == "program")

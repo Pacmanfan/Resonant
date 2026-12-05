@@ -126,7 +126,7 @@ std::string primaryKind(const DemoStep& step)
             return "verification";
         return "visualization";  // move, present, play, show, close
     }
-    if (a == "visualization" || a == "show" || a == "workspace" || a == "presenter" || a == "help" || a == "layers")
+    if (a == "visualization" || a == "show" || a == "workspace" || a == "presenter" || a == "help" || a == "layers" || a == "playback")
         return "visualization";
     if (a == "camera")
         return "camera";
@@ -156,6 +156,7 @@ std::vector<std::string> stepOperations(const DemoStep& step)
                        ((a == "animate" || a == "bell") && (op == "prepare" || op == "await" || op == "move" || op == "play" || op == "show")) ||
                        (a == "pendulum" && (op == "prepare" || op == "play")) || (a == "camera" && plannedSeconds(step.params) > 0.0) ||
                        (a == "layers" && (op == "animate" || op == "spotlight" || op == "compare") && step.params.value("seconds", 0.0) > 0.0) ||
+                       (a == "playback" && op != "close") ||  // a scientific animation plays (RES-DEMO-027)
                        !step.pace.empty();  // a camera shot plays (RES-DEMO-024); a pace waits (RES-DEMO-025)
     if (waits)
         add("wait");

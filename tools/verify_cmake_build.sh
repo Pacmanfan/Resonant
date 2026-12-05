@@ -70,6 +70,21 @@ if command -v python3 >/dev/null 2>&1; then
         fi
     done
     echo "CTest profile: the user's Python packages import (numpy, protobuf where installed)"
+    # The protobuf the profile loads can still be another release than the user's (the
+    # distribution's, whenever the user's site directory is not reached). It must serve the
+    # Python API, or the run stops here with the reason instead of failing in the
+    # application's tests (REQ-CHAT-20261202-007).
+    if HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
+        XDG_CACHE_HOME="$profile/cache" python3 -c "import google.protobuf" >/dev/null 2>&1; then
+        protobuf="$(HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
+            XDG_CACHE_HOME="$profile/cache" PYTHONPATH="$root/python${PYTHONPATH:+:$PYTHONPATH}" python3 -c \
+            'import google.protobuf; from resonant_api.contract import protobuf_problem; p = protobuf_problem(); print(p or "protobuf " + google.protobuf.__version__); raise SystemExit(1 if p else 0)' \
+            2>&1 | tail -n 1)" || {
+            echo "the private CTest profile's protobuf cannot serve the Python API: $protobuf" >&2
+            exit 1
+        }
+        echo "CTest profile: $protobuf serves the Python API"
+    fi
 fi
 HOME="$profile/home" XDG_CONFIG_HOME="$profile/config" XDG_DATA_HOME="$profile/data" \
     XDG_CACHE_HOME="$profile/cache" XDG_STATE_HOME="$profile/state" XDG_RUNTIME_DIR="$profile/runtime" \
