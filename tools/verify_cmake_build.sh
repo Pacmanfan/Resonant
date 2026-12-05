@@ -48,6 +48,18 @@ base="${TMPDIR:-/tmp}"
 if [ ! -d "$base" ] || inside "$base" "$root"; then
     base=/tmp
 fi
+# A Unix socket's path holds at most 107 bytes, and the tests open sockets
+# deep inside their profiles: the longest is the automation server tests'
+# <base>/resonant-ctest.XXXXXX/<test>/tmp/resonant-server-test-<12>/a.sock
+# under the longest test name. A long TMPDIR - scripts/run_tests.py's private
+# one, for example - would put it past the limit and fail those tests for a
+# reason that is not theirs, so the system temp directory is used instead
+# (REQ-CHAT-20261202-006).
+deepest="$base/resonant-ctest.XXXXXX/resonant_app_tests_demos_0/tmp/resonant-server-test-XXXXXXXXXXXX/a.sock"
+if [ "${#deepest}" -gt 107 ]; then
+    echo "CTest profile: TMPDIR is too long for the tests' sockets (${#deepest} > 107 bytes); using /tmp"
+    base=/tmp
+fi
 profile="$(mktemp -d "$base/resonant-ctest.XXXXXX")"
 trap 'rm -rf "$profile"' EXIT
 if inside "$profile" "$root"; then

@@ -1,12 +1,13 @@
 # WORK-000251: The CMake verification runs CTest in parallel shards grouped as the qmake run groups them
 
-**Status:** active
+**Status:** completed
 **Type:** PROCESS-CHANGE
 **Request:** requests/processing/2026-12-02-the-cmake-verification-group-c-req-chat-20261202-006.md
 **Requirements:** REQ-DEVOPS-046
 **Decision:** ADR-000328
-**Evidence:** pending
+**Evidence:** VER-000257
 **Test-Suites:** scripts, cmake
+**Test-Run:** 20261205T023554-2256301, 20261205T025656-2320915
 
 ## Scope
 
@@ -38,7 +39,8 @@ instruction is recorded as the human review of this process-change work
 - `tests/support/ctest_private_profile.sh` (new): each CTest test runs in a
   home, XDG directories and TMPDIR of its own under the run's profile.
 - `tools/verify_cmake_build.sh`: `ctest -j` (`RESONANT_CTEST_JOBS`, default 6)
-  with `RESONANT_CTEST_PROFILE`.
+  with `RESONANT_CTEST_PROFILE`; the profile falls back to the system temp
+  directory when a long TMPDIR would push the tests' sockets past 107 bytes.
 - `scripts/test_manifest.json`: `cmake/build_and_ctest`'s expected time from
   the measured run below.
 - `docs/requirements/development_operations.md`: REQ-DEVOPS-046 amended;
@@ -51,7 +53,16 @@ instruction is recorded as the human review of this process-change work
   (the CMake lists name every load-sensitive case and `together` pattern of
   the manifest).
 - The CMake verification itself (`tools/verify_cmake_build.sh`, the
-  `cmake/build_and_ctest` group) on this tree: CMAKE_RESULT.
+  `cmake/build_and_ctest` group) on this tree: PASS, run
+  20261205T023554-2256301, 592 s (an incremental CMake build and the
+  parallel CTest; the earlier serial CTest alone took over 20 minutes).
+  The first run of this change (20261205T021031-2159395) failed two
+  automation-socket cases with "the socket path is too long": the CTest
+  profile was nested under the orchestrator's private TMPDIR, putting the
+  deepest socket path at 121 bytes, past the 107-byte limit of a Unix
+  socket. `tools/verify_cmake_build.sh` now uses the system temp directory
+  when the caller's TMPDIR would make that path too long (98 bytes under
+  /tmp); the rerun passed every case.
 
 ## Regression impact and documentation
 
@@ -66,3 +77,4 @@ REQ-CHAT-20261202-006 -> REQ-DEVOPS-046 -> WORK-000251 -> evidence (pending)
 ## Transitions
 
 - 2026-12-05T05:57:38.394092+00:00 created in active by agent-dev-20261204224355-fd84e4
+- 2026-12-05T08:06:49.655245+00:00 active -> completed by agent-dev-20261204224355-fd84e4
