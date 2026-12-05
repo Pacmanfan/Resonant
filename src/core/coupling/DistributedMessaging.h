@@ -17,7 +17,7 @@
 //              network operator's pressure there with the sender's actuator at the signalling
 //              amplitude (coupling/DistributedNetwork.h, all scattering included). With the
 //              receiver's sensor noise sigma per sample at its sample rate fs, and interference
-//              of rms amplitude a_i in the band treated as Gaussian noise,
+//              of peak amplitude a_i (variance a_i^2 / 2) in the band treated as Gaussian noise,
 //                  Es / N0 = (A^2 / 2) T_s / N0,   N0 = 2 (sigma^2 + a_i^2 / 2) / fs,
 //              the symbol error probability is the noncoherent orthogonal M-ary one
 //              (computing::noncoherentOrthogonalErrorProbability, Proakis 4.5-43), a message of

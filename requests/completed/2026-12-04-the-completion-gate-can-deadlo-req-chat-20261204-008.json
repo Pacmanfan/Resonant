@@ -1,0 +1,161 @@
+{
+  "request_id": "REQ-CHAT-20261204-008",
+  "source": "chat",
+  "type": "PROCESS-CHANGE",
+  "priority": "NORMAL",
+  "created": "2026-12-04T09:24:33-05:00",
+  "created_utc": "2026-12-04T14:24:33+00:00",
+  "id_date": "2026-12-04",
+  "timezone": "EST (UTC-05:00)",
+  "status": "completed",
+  "original_text": "The completion gate can deadlock on its own earlier FAIL: completion_gate.py --record runs drift_detect, whose lifecycle check (UNVERIFIED_COMPLETION, drift_detect.py around line 343) fails a completed work item whose latest gate-record verdict is not PASS. Once a FAIL verdict has been appended for a completed work item (2026-12-04: WORK-000230 of REQ-CHAT-20261128-169, after its notes briefly named a crashed run), every later --record evaluates that FAIL and appends another FAIL, so the work can never pass again; completed is a terminal work state, so it cannot go back to active either. Expected: the gate excludes the work item it is evaluating from the drift lifecycle check (or drift reads the newest PASS for the current code fingerprint), so a fresh evaluation that passes every other check records PASS, keeping every earlier verdict in the record.",
+  "file": "requests/inbox/2026-12-04-the-completion-gate-can-deadlo-req-chat-20261204-008.md",
+  "attachments": [],
+  "context": "",
+  "text_sha256": "a0e7ba503f36cc59d5cbdf6add01f11ff03629df9a8085f94184c37d10a58cf2",
+  "classification": {
+    "proposed_type": "PROCESS-CHANGE",
+    "proposed_source": "override",
+    "normalized_type": "PROCESS-CHANGE",
+    "heuristic_type": "CRASH",
+    "final_type": "PROCESS-CHANGE",
+    "confidence": "high",
+    "validation": "PASS",
+    "classifier_reason": "override PROCESS-CHANGE accepted (text alone suggests CRASH: reported fatal runtime failure: crashed)",
+    "correction_reason": null,
+    "normalization_note": null,
+    "evidence": [
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "completion gate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The completion gate can deadlock on its own earlier FAIL: completion_gate.py --record runs drift_detect, whose lifecycle check (UNVERIFIED_COMPLETION, drift_detect.py around line 343) fails a complete"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "completion_gate",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The completion gate can deadlock on its own earlier FAIL: completion_gate.py --record runs drift_detect, whose lifecycle check (UNVERIFIED_COMPLETION, drift_detect.py around line 343) fails a complete"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "drift_detect",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The completion gate can deadlock on its own earlier FAIL: completion_gate.py --record runs drift_detect, whose lifecycle check (UNVERIFIED_COMPLETION, drift_detect.py around line 343) fails a complete"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "drift_detect",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The completion gate can deadlock on its own earlier FAIL: completion_gate.py --record runs drift_detect, whose lifecycle check (UNVERIFIED_COMPLETION, drift_detect.py around line 343) fails a complete"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "work item",
+        "strength": "strong",
+        "note": "",
+        "sentence": "The completion gate can deadlock on its own earlier FAIL: completion_gate.py --record runs drift_detect, whose lifecycle check (UNVERIFIED_COMPLETION, drift_detect.py around line 343) fails a complete"
+      },
+      {
+        "category": "CRASH",
+        "where": "head",
+        "phrase": "crashed",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Once a FAIL verdict has been appended for a completed work item (2026-12-04: WORK-000230 of REQ-CHAT-20261128-169, after its notes briefly named a crashed run), every later --record evaluates that FAI"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "work item",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Once a FAIL verdict has been appended for a completed work item (2026-12-04: WORK-000230 of REQ-CHAT-20261128-169, after its notes briefly named a crashed run), every later --record evaluates that FAI"
+      },
+      {
+        "category": "PROCESS-CHANGE",
+        "where": "head",
+        "phrase": "work item",
+        "strength": "strong",
+        "note": "",
+        "sentence": "Expected: the gate excludes the work item it is evaluating from the drift lifecycle check (or drift reads the newest PASS for the current code fingerprint), so a fresh evaluation that passes every oth"
+      }
+    ],
+    "scores": {
+      "FEATURE": {
+        "head": 0,
+        "body": 0
+      },
+      "BUG": {
+        "head": 4,
+        "body": 0
+      },
+      "CRASH": {
+        "head": 1,
+        "body": 0
+      },
+      "REGRESSION": {
+        "head": 0,
+        "body": 0
+      },
+      "PERFORMANCE": {
+        "head": 0,
+        "body": 0
+      },
+      "REFACTOR": {
+        "head": 0,
+        "body": 0
+      },
+      "BUILD": {
+        "head": 0,
+        "body": 0
+      },
+      "DOCUMENTATION": {
+        "head": 0,
+        "body": 0
+      },
+      "INVESTIGATION": {
+        "head": 2,
+        "body": 0
+      },
+      "PROCESS-CHANGE": {
+        "head": 7,
+        "body": 0
+      }
+    },
+    "evidence_total": 14,
+    "validator": "scripts/request_classification.py"
+  },
+  "links": {
+    "work": [
+      "WORK-000243"
+    ]
+  },
+  "commits": [],
+  "resolution": {
+    "from": "processing",
+    "to": "completed",
+    "at": "2026-12-05T03:55:49.375563+00:00",
+    "by": "agent-dev-20261204224355-fd84e4",
+    "gates": [
+      {
+        "work": "WORK-000243",
+        "at": "2026-12-05T03:55:34.329461+00:00",
+        "verdict": "PASS",
+        "request_fingerprint": "130d4133c70be942b925832d15d0ebe28104242d3053164ecca3f6276670a320",
+        "test_runs": [
+          "20261204T224739-482423"
+        ]
+      }
+    ]
+  }
+}
